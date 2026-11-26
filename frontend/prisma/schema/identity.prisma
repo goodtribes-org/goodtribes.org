@@ -185,6 +185,10 @@ model User {
   aiCreditEntriesCreated  AiCreditEntry[]   @relation("AiCreditEntriesCreated")
   aiCreditRequestsMade    AiCreditRequest[] @relation("AiCreditRequestsMade")
   aiCreditRequestsDecided AiCreditRequest[] @relation("AiCreditRequestsDecided")
+  // Coachen (#367): how hard the coach pushes, or OFF; and its conversation.
+  coachLevel                    CoachLevel                     @default(CALM)
+  coachMessages                 CoachMessage[]                 @relation("CoachMessages")
+  coachPromises                 CoachPromise[]                 @relation("CoachPromises")
 }
 
 model Skill {

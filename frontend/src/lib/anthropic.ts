@@ -152,6 +152,45 @@ export async function getAiSiteStatus(): Promise<{ usedPct: number; paused: bool
   return { usedPct: Math.min(100, Math.round((spend / budget) * 100)), paused: spend >= budget * SITE_PAUSE_AT, pauseAtPct: SITE_PAUSE_AT * 100 };
 }
 
+// ─── Coachen's budget per person (#367) ─────────────────────────────────────
+// The coach coaches a person, not a project, so its calls can't be charged to
+// a project's credits. Each person gets their own monthly coach budget (30-day
+// window, same cost weighting); every coach call also counts against the
+// site's cap above. Default $1/month, tunable via AI_COACH_MONTHLY_BUDGET_USD
+// — the amount is Niklas's decision (flagged in the PR).
+const DEFAULT_COACH_BUDGET_USD = 1;
+const COACH_BUDGET_WINDOW_SECONDS = 30 * 24 * 60 * 60;
+const coachSpendKey = (userId: string) => `ai:spend:coach:${userId}`;
+
+export function aiCoachMonthlyBudgetMicroUsd(): number {
+  const n = Number(process.env.AI_COACH_MONTHLY_BUDGET_USD);
+  return Math.round((Number.isFinite(n) && n > 0 ? n : DEFAULT_COACH_BUDGET_USD) * 1_000_000);
+}
+
+export async function checkAiCoachBudget(userId: string): Promise<boolean> {
+  try {
+    return (Number(await withTimeout(redisPub.get(coachSpendKey(userId)), RATE_LIMIT_TIMEOUT_MS)) || 0) < aiCoachMonthlyBudgetMicroUsd();
+  } catch {
+    return true;
+  }
+}
+
+export async function recordAiCoachSpend(userId: string, microUsd: number): Promise<void> {
+  if (microUsd <= 0) return;
+  try {
+    await withTimeout(
+      (async () => {
+        const key = coachSpendKey(userId);
+        const total = await redisPub.incrby(key, Math.ceil(microUsd));
+        if (total === Math.ceil(microUsd)) await redisPub.expire(key, COACH_BUDGET_WINDOW_SECONDS);
+      })(),
+      RATE_LIMIT_TIMEOUT_MS,
+    );
+  } catch {
+    // fail open
+  }
+}
+
 // The old per-project call counter, kept only as a runaway-loop backstop
 // (a bug firing thousands of tiny calls would barely dent a cost budget).
 // Default 500 / 30 days — far above normal use. Tunable via
