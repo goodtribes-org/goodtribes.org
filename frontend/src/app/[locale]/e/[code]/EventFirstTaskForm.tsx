@@ -65,7 +65,7 @@ export default function EventFirstTaskForm({ dreams, aiAvailable }: { dreams: { 
       {aiAvailable && (
         <div className="flex flex-col gap-2">
           <button type="button" onClick={suggest} disabled={suggesting} className="self-start rounded-full border border-[#E8531F]/40 bg-[#FFF4EE] px-4 py-2 text-sm font-semibold text-[#C2410C] disabled:opacity-60">
-            ✨ {suggesting ? tTask("suggesting") : suggestions ? tTask("suggestAgain") : tTask("suggest")}
+            {suggesting ? tTask("suggesting") : suggestions ? tTask("suggestAgain") : tTask("suggest")}
           </button>
           {aiError && <p className="text-xs text-[#C62828]">{aiError}</p>}
           {suggestions && suggestions.length > 1 && (

@@ -65,7 +65,7 @@ export async function persistAiMessage(roomId: string, body: string, aiUserId: s
   if (room) {
     const recipients = await getNotificationRecipients(room, aiUserId);
     if (recipients.length > 0) {
-      const title = "AI svarade i Idéverkstaden";
+      const title = "Nytt svar i Idéverkstaden";
       const notifBody = htmlToText(body).slice(0, 120);
       const url = `/ideaverkstad/${roomId}`;
       await prisma.notification
@@ -117,12 +117,12 @@ export async function triggerAiThreadReply(room: Room, triggeredByUserId: string
     if (!gate.ok) {
       const text =
         gate.reason === "not_configured"
-          ? "AI är inte konfigurerad just nu."
+          ? "Hjälpen är inte tillgänglig just nu."
           : gate.reason === "mode"
-            ? "AI är avstängt i projektets AI-inställningar."
+            ? "Det här är avstängt i projektets inställningar."
             : gate.reason === "budget_exceeded"
-              ? "Projektets AI-krediter är slut."
-            : "AI är tillfälligt otillgänglig just nu, försök igen om en stund.";
+              ? "Projektets krediter är slut."
+            : "Det gick inte att svara just nu, försök igen om en stund.";
       await persistAiMessage(room.id, text, aiUser.id);
       return;
     }

@@ -167,7 +167,6 @@ export default function StepAiHelp({
         <>
           <p className="text-center text-sm text-dark-slate/70">{t(`aiIntro_${step}`)}</p>
           <button type="button" onClick={ask} disabled={pending} className={primary}>
-            <span aria-hidden>✨</span>
             {pending ? t("aiThinking") : t("aiSuggest")}
           </button>
         </>
@@ -216,7 +215,6 @@ export function TestSummaryHelp({ slug }: { slug: string }) {
         <>
           <p className="text-center text-sm text-dark-slate/70">{t("summaryIntro")}</p>
           <button type="button" onClick={ask} disabled={pending} className={primary}>
-            <span aria-hidden>✨</span>
             {pending ? t("aiThinking") : t("summaryButton")}
           </button>
         </>

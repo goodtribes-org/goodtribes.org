@@ -135,7 +135,6 @@ export function SdgAiButton({ slug }: { slug: string }) {
         disabled={pending}
         className="inline-flex items-center gap-2 rounded-full bg-seagrass px-5 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-seagrass/90 disabled:opacity-60"
       >
-        <span aria-hidden>✨</span>
         {pending ? t("sdgAiChoosing") : t("sdgAiChoose")}
       </button>
       {note && <p className={`max-w-lg text-xs ${note.error ? "text-watermelon" : "text-dark-slate/60"}`}>{note.text}</p>}

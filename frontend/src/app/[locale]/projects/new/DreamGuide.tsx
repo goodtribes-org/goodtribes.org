@@ -276,7 +276,7 @@ export default function DreamGuide({
                 {followUps[area] && (
                   <div className="mt-3 rounded-xl border border-seagrass/30 bg-seagrass/5 p-4">
                     <label htmlFor={`guide-${area}-followup`} className="text-sm font-medium text-dark-slate">
-                      <span aria-hidden>✨</span> {followUps[area]!.question}
+                      {followUps[area]!.question}
                     </label>
                     <textarea
                       id={`guide-${area}-followup`}

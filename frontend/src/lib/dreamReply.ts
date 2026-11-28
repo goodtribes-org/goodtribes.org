@@ -12,7 +12,7 @@ import { htmlToText } from "@/lib/htmlToText";
 import { publishToRoom } from "@/lib/redis";
 import { permanentAiFailure } from "@/lib/aiFailure";
 
-const AI_UNAVAILABLE_TEXT = "AI är inte tillgänglig just nu. Du kan pausa och fortsätta senare, eller fylla i guiden själv.";
+const AI_UNAVAILABLE_TEXT = "Samtalet kan inte fortsätta just nu. Du kan pausa och fortsätta senare, eller fylla i guiden själv.";
 
 // The room's typing indicator expires after 4 s, so repeat it while the
 // model works. The AI's own message clears it, like any author's.

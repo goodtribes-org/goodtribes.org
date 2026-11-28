@@ -54,13 +54,13 @@ export function withLanguageClient(client: AnthropicSdk, locale: ContentLocale):
 
 const TEXT = {
   sv: {
-    draftNote: "Utkast från AI:n — ändra fritt.",
-    draftNoteFromIdea: "Utkast från AI:n utifrån Idéfasens underlag — ändra fritt.",
-    draftNoteFromUppstart: "Utkast från AI:n utifrån Uppstartens underlag — ändra fritt.",
-    draftNoteFromPilot: "Utkast från AI:n utifrån pilotens resultat — ändra fritt.",
-    draftNoteDecision: "Utkast från AI:n — beslutet är teamets.",
-    draftNoteImpact: "Utkast från AI:n — siffrorna återges som de rapporterats, utan egna summor.",
-    proposalSuffix: "(Förslag från AI:n — justera nivåerna.)",
+    draftNote: "Utkast — ändra fritt.",
+    draftNoteFromIdea: "Utkast utifrån Idéfasens underlag — ändra fritt.",
+    draftNoteFromUppstart: "Utkast utifrån Uppstartens underlag — ändra fritt.",
+    draftNoteFromPilot: "Utkast utifrån pilotens resultat — ändra fritt.",
+    draftNoteDecision: "Utkast — beslutet är teamets.",
+    draftNoteImpact: "Utkast — siffrorna återges som de rapporterats, utan egna summor.",
+    proposalSuffix: "(Förslag — justera nivåerna.)",
     gateProposalSuffix: "(Förslag från beslutsunderlaget vid fasgrinden — justera nivåerna.)",
     // Wiki page titles (slugs stay the same in every language)
     // "Vad testar vi?" (#320, lib/mvp.ts composeHypothesis)
@@ -139,13 +139,13 @@ const TEXT = {
     cardReachWhy: "Det här skalningsmålet eller området är inte nått. Gör en plan för att nå det, eller ändra målet.",
   },
   en: {
-    draftNote: "AI draft — change anything.",
-    draftNoteFromIdea: "AI draft based on the Idea phase — change anything.",
-    draftNoteFromUppstart: "AI draft based on Start-up — change anything.",
-    draftNoteFromPilot: "AI draft based on the pilot's results — change anything.",
-    draftNoteDecision: "AI draft — the decision is the team's.",
-    draftNoteImpact: "AI draft — figures are given as reported, never summed.",
-    proposalSuffix: "(Proposed by the AI — adjust the levels.)",
+    draftNote: "Draft — change anything.",
+    draftNoteFromIdea: "Draft based on the Idea phase — change anything.",
+    draftNoteFromUppstart: "Draft based on Start-up — change anything.",
+    draftNoteFromPilot: "Draft based on the pilot's results — change anything.",
+    draftNoteDecision: "Draft — the decision is the team's.",
+    draftNoteImpact: "Draft — figures are given as reported, never summed.",
+    proposalSuffix: "(Suggested — adjust the levels.)",
     gateProposalSuffix: "(Proposed in the phase-gate brief — adjust the levels.)",
     hypWe: "We believe",
     hypWant: "want",

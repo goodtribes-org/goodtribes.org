@@ -221,7 +221,7 @@ export default function NewIdeaForm({ initial, fromThread }: Props) {
                 disabled={isPending}
                 className="flex items-center gap-1.5 text-xs font-medium text-seagrass hover:text-dark-slate transition-colors disabled:opacity-50"
               >
-                {isPending ? "Analyzing…" : "✨ Suggest with AI"}
+                {isPending ? "Analyzing…" : "Suggest goals"}
               </button>
             )}
           </div>

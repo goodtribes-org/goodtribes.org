@@ -157,12 +157,15 @@ export default function CoachThread({
         <div ref={endRef} />
       </div>
 
+      {/* Said quietly, once: the coach isn't a person (EU AI Act, art. 50). */}
+      <p className="m-0 border-t border-[#E4E4DF] px-4 pt-2 text-[11px] text-dark-slate/50">{t("notHuman")}</p>
+
       <form
         onSubmit={(e) => {
           e.preventDefault();
           send(text);
         }}
-        className="flex gap-2 border-t border-[#E4E4DF] p-3"
+        className="flex gap-2 p-3"
       >
         <input
           value={text}
