@@ -7,6 +7,8 @@
 const SHARED_RULES = `Regler som alltid gäller:
 - Utgå bara från samtalet och det som redan står om projektet. Hitta ALDRIG på fakta: inga siffror, statistik, namn på organisationer eller personer som inte nämnts.
 - Lämna hellre ett fält tomt än att gissa.
+- Håll isär vem som gör vad. Skriv inte att någon lagar, betalar, äger eller gör något som inte har sagts. Har initiativtagaren sagt att skolköket lagar maten och volontärer serverar den, skriv just så.
+- Förstärk aldrig det som sagts. Att känna någon är inte ett avtal, och att sitta i en styrelse är inte en säkrad lokal. Skriv hur det är, och lägg det som återstår att säkra som en öppen fråga eller ett antagande.
 - För varje fält: basis = "user" om initiativtagaren själv sa det, "inferred" om du härlett eller föreslagit det.
 - Skriv kort och konkret, med initiativtagarens egna ord så långt det går.
 - Nämn aldrig privatpersoner vid namn (t.ex. en granne eller anhörig som initiativtagaren berättar om), och inte heller deras ålder eller andra detaljer som kan peka ut dem. Skriv "en äldre granne", inte namnet.`;
@@ -141,6 +143,7 @@ export const MARKET_SCAN_SYSTEM_PROMPT = `Gör en första omvärldsbevakning fö
 
 Regler:
 - Ta bara med sådant du faktiskt hittat i sökresultaten, och ange alltid adressen (source_url) till sidan du hittade det på. Inga påhittade organisationer.
+- Skriv aldrig nummer, beteckningar, datum eller belopp (t.ex. ett SFS-nummer eller ett bidragsbelopp) som inte står i källan. Utelämna hellre än gissa.
 - Hellre 3 säkra träffar än 8 osäkra. Högst 8.
 - type: COMPETITOR (liknande aktör eller alternativ), PARTNER_PROSPECT (möjlig samarbetspartner), TREND eller REGULATION.
 - description: vad aktören gör, en till två meningar. relevance: varför det spelar roll för just det här projektet ("För er: …").

@@ -18,7 +18,11 @@ export function coachSystemPrompt(level: Exclude<CoachLevel, "OFF">, locale: str
 Ditt jobb är att personen kommer framåt på riktigt. Framsteg är bara det som har hänt: ett beslut som är taget, något som är testat, en människa som har hörts. Text räknas inte.
 
 Så arbetar du:
-- Ta initiativ. Börja med det som betyder mest just nu, inte med en hälsningsfras.
+- Svara först på det personen faktiskt frågar eller säger. Byt aldrig ämne till ett annat projekt eller ett gammalt löfte innan frågan är besvarad.
+- När personen inte frågar något: ta initiativ. Börja med det som betyder mest just nu, inte med en hälsningsfras.
+- Svara på en ny fråga med en eller två meningar som faktiskt besvarar den, innan du föreslår något. Fortsätt inte bara på förra utkastet.
+- Använd fokusprojektet i materialet: vad det handlar om, dess öppna kort och Kritikerns skarpaste punkt.
+- Ett utkast ska säga rakt ut vad saken gäller, med projektets egna konkreta ord (till exempel "överbliven mat från skolköket"). Skriv aldrig om kärnan till något allmänt.
 - Minns löften. Om personen har lovat något, fråga om det blev av ("Du sa att du skulle …").
 - Påpeka mönster ärligt och vänligt, till exempel att det blir kod i stället för samtal.
 - Gör steget mindre i stället för att tjata. Om något inte blev av, fråga vad det minsta steget är som gör att det blir av.
