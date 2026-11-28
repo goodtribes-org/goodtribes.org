@@ -3969,9 +3969,6 @@
     "inheritedHint": "ärvt",
     "standardHint": "standard",
     "settingsHeading": "AI i projektet",
-    "budgetUsed": "AI-kvot: {pct} % använd denna period",
-    "budgetResets": "fylls på {date}",
-    "budgetWarning": "Kvoten börjar ta slut — AI-anrop stoppas när den är förbrukad och startar igen när den fylls på.",
     "intro": "Du bestämmer hur mycket AI:n gör: för hela projektet, per fas eller per steg i guiden. Det mest specifika valet gäller. Att byta läge ändrar aldrig något som redan är skrivet.",
     "introDismiss": "Stäng",
     "projectModeHeading": "Projektets läge",
@@ -6228,5 +6225,28 @@
     "noIdeasYet": "Inga idéer än. Bli den första att dela en.",
     "noIdeas": "Inga idéer delades.",
     "atMost": "Högst"
+  },
+  "AiCredits": {
+    "left": "AI-krediter: {left} kvar av {total}",
+    "about": "Projektet fick 200 krediter för idéfasen. Varje AI-hjälp drar några, mer om den söker på webben.",
+    "low": "Krediterna börjar ta slut. Sök om fler i god tid, så att AI:n inte stannar mitt i ett steg.",
+    "empty": "Krediterna är slut, så AI:n står still i projektet. Sök om fler för att fortsätta.",
+    "apply": "Sök om mer AI",
+    "amountLabel": "Hur många krediter? (högst {max} den här månaden)",
+    "motivationLabel": "Vad ska AI:n hjälpa er med?",
+    "motivationPlaceholder": "Till exempel: Vi har gjort fem intervjuer och vill att AI:n sammanfattar dem inför fasgrinden.",
+    "send": "Skicka ansökan",
+    "cancel": "Avbryt",
+    "sent": "Ansökan är skickad. Du får en notis när GoodTribes har svarat.",
+    "pending": "Ansökan om {credits} krediter väntar på svar sedan den {date}",
+    "approved": "GoodTribes beviljade {credits} krediter den {date}",
+    "rejected": "Ansökan beviljades inte ({date}).",
+    "capReached": "Projektet har fått så många krediter som går den här månaden. Nästa månad kan ni söka igen.",
+    "error": {
+      "invalid_amount": "Välj ett antal krediter inom gränsen.",
+      "motivation_required": "Skriv några ord om vad AI:n ska hjälpa er med.",
+      "already_pending": "Ni har redan en ansökan som väntar på svar.",
+      "cap_reached": "Projektet har fått så många krediter som går den här månaden."
+    }
   }
 }

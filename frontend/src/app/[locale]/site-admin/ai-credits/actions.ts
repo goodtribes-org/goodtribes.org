@@ -1,0 +1,30 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { requireAdminSession } from "@/lib/authz";
+import { decideAiCreditRequest } from "@/lib/aiCredits";
+import { createNotification } from "@/lib/notify";
+
+// A site admin's decision on a project's application for more AI credits
+// (#370). The requester is told either way.
+export async function decideAiCredits(requestId: string, approve: boolean, formData: FormData) {
+  const adminId = await requireAdminSession();
+  const note = String(formData.get("note") ?? "");
+  const res = approve
+    ? await decideAiCreditRequest(requestId, adminId, { approve: true, credits: Number(formData.get("credits")), note })
+    : await decideAiCreditRequest(requestId, adminId, { approve: false, note });
+  if (!res.ok) return;
+
+  const { request, granted } = res;
+  if (request.requestedById) {
+    await createNotification({
+      userId: request.requestedById,
+      type: "ai_credits",
+      title: approve ? `${request.project.title} fick ${granted} AI-krediter` : `Ansökan om AI-krediter för ${request.project.title} beviljades inte`,
+      body: note.trim() || undefined,
+      url: `/projects/${request.project.slug}/edit`,
+    });
+  }
+  revalidatePath("/site-admin/ai-credits");
+  revalidatePath(`/projects/${request.project.slug}/edit`);
+}

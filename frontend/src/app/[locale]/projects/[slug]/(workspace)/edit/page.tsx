@@ -14,7 +14,7 @@ import WorkspacePageHeader from "@/components/WorkspacePageHeader";
 import type { Locale } from "next-intl";
 import { isAiProjectStartAvailable } from "@/lib/aiProjectStart";
 import { getProjectAiSettings } from "@/lib/aiMode";
-import { getAiProjectBudgetStatus } from "@/lib/anthropic";
+import { getAiCreditStatus } from "@/lib/aiCredits";
 import AiModeSettings from "./AiModeSettings";
 
 
@@ -82,7 +82,7 @@ export default async function EditProjectPage({
   // appear once an Anthropic key is configured (they'd control nothing
   // otherwise).
   const [aiSettings, aiBudget] = (await isAiProjectStartAvailable(session.user.id))
-    ? await Promise.all([getProjectAiSettings(project.id), getAiProjectBudgetStatus(project.id)])
+    ? await Promise.all([getProjectAiSettings(project.id), getAiCreditStatus(project.id)])
     : [null, null];
 
   return (
@@ -140,7 +140,7 @@ export default async function EditProjectPage({
         <AiModeSettings
           slug={slug}
           initial={aiSettings}
-          budget={{ usedPct: aiBudget.usedPct, resetsAt: aiBudget.resetsAt?.toISOString() ?? null }}
+          credits={aiBudget}
         />
       )}
       {isOwner && (

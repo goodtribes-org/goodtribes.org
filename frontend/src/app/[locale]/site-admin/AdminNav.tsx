@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  Award, BookOpen, Building, Building2, ClipboardCheck, Coins, FileText, Flag, FolderKanban, Gavel, GraduationCap, HandCoins, Home,
+  Award, BookOpen, Bot, Building, Building2, ClipboardCheck, Coins, FileText, Flag, FolderKanban, Gavel, GraduationCap, HandCoins, Home,
   Landmark, LayoutDashboard, Megaphone, MessageSquareText, PieChart, QrCode, Scale, ShoppingBag, Sparkles, ToggleLeft, TrendingUp, Users,
   type LucideIcon,
 } from "lucide-react";
@@ -21,6 +21,7 @@ const ICONS: Record<string, LucideIcon> = {
   "/site-admin/projects": FolderKanban,
   "/site-admin/invoicing": GraduationCap,
   "/site-admin/legal-type": Landmark,
+  "/site-admin/ai-credits": Bot,
   "/site-admin/profit-distribution": PieChart,
   "/site-admin/impact-fund": HandCoins,
   "/site-admin/funding-sources": BookOpen,

@@ -2,14 +2,14 @@ import type AnthropicSdk from "@anthropic-ai/sdk";
 import type { AiMode, ProjectPhase } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import {
-  checkAiProjectBudget,
   checkAiProjectCallLimit,
   checkAiRateLimit,
   createAnthropicClient,
   isAiEnabled,
   isAiTemporarilyUnavailable,
-  recordAiProjectSpend,
+  recordAiSiteSpend,
 } from "@/lib/anthropic";
+import { hasAiCredits, recordAiCreditSpend } from "@/lib/aiCredits";
 import { costMicroUsd } from "@/lib/aiCost";
 import { logger } from "@/lib/logger";
 import { normalizeContentLocale, withLanguageClient } from "@/lib/aiLanguage";
@@ -183,7 +183,7 @@ export async function getAiClientFor(req: AiGateRequest): Promise<AiGateResult> 
   if (req.userId && !(await checkAiRateLimit(req.userId))) return { ok: false, reason: "rate_limited", mode };
   if (req.projectId) {
     const [withinBudget, withinCallLimit] = await Promise.all([
-      checkAiProjectBudget(req.projectId),
+      hasAiCredits(req.projectId),
       checkAiProjectCallLimit(req.projectId),
     ]);
     if (!withinBudget || !withinCallLimit) return { ok: false, reason: "budget_exceeded", mode };
@@ -202,9 +202,10 @@ export async function getAiClientFor(req: AiGateRequest): Promise<AiGateResult> 
   return { ok: true, client: withLanguageClient(client, normalizeContentLocale(locale)), mode };
 }
 
-// Charges every messages.create's real cost to the project's AI budget (see
-// checkAiProjectBudget) and logs it — also for calls with no project
-// (the idea feed), which only get logged. One gate can serve
+// Charges every messages.create's real cost to the project's AI credits
+// (lib/aiCredits.ts, #370) and to the site's monthly cap, and logs it.
+// Calls with no project (the idea feed, Drömguiden's follow-up) are charged
+// to the site's cap only. One gate can serve
 // many calls (runIdeaFill does every section and web search on one client),
 // which is exactly why the charge happens here per call and not at the gate.
 // Returns the SDK's own promise untouched (the charge hangs off a side
@@ -226,7 +227,8 @@ export function withSpendMetering(client: AnthropicSdk, projectId: string | null
             if (!usage) return;
             const cost = costMicroUsd(params.model, usage);
             logger.info("ai call", { feature, projectId, model: params.model, costMicroUsd: cost });
-            if (projectId) void recordAiProjectSpend(projectId, cost);
+            void recordAiSiteSpend(cost);
+            if (projectId) void recordAiCreditSpend(projectId, cost, feature);
           },
           () => {}, // the caller handles the error; a failed call isn't charged
         );
@@ -242,13 +244,13 @@ export function withSpendMetering(client: AnthropicSdk, projectId: string | null
 export function aiGateMessage(reason: AiGateBlockReason): string {
   switch (reason) {
     case "not_configured":
-      return "AI är inte konfigurerad just nu.";
+      return "AI:n är inte tillgänglig just nu.";
     case "mode":
       return "AI är avstängt för det här i projektets AI-inställningar.";
     case "rate_limited":
       return "För många AI-anrop just nu — försök igen om en stund.";
     case "budget_exceeded":
-      return "Projektets AI-kvot för månaden är slut. Den fylls på av sig själv — eller kontakta GoodTribes.";
+      return "Projektets AI-krediter är slut. Projektets ledare kan söka om fler under AI-inställningarna.";
   }
 }
 

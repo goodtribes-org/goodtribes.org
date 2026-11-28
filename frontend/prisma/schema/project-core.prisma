@@ -222,6 +222,9 @@ model Project {
   @@index([basedOnIdeaId])
   @@index([fundingCallId])
   @@index([publishedAt])
+  // AI-krediter (#370)
+  aiCreditEntries  AiCreditEntry[]
+  aiCreditRequests AiCreditRequest[]
 }
 
 // Per-locale override of title/summary/description for a Project. The base

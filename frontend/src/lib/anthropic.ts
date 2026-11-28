@@ -91,74 +91,65 @@ export function checkAiRateLimit(userId: string): Promise<boolean> {
   return checkRateLimit(`rl:ai:${userId}`, AI_RATE_LIMIT, AI_RATE_LIMIT_WINDOW_SECONDS);
 }
 
-// A ceiling per project on top of the per-user limit: the AI-guided start
-// and later the AI project manager can run many calls for one project
-// without anyone clicking, so each project gets a monthly AI budget.
-//
-// Since 2026-09-29 the budget is weighted by what the calls actually cost
-// (docs/plans/viktad-ai-budget.md): getAiClientFor's client charges every
-// messages.create's real cost (lib/aiCost.ts) to the project, and the gate
-// only checks there's budget left before a call. Before that it counted
-// gate calls, so a cheap Haiku tweak cost as much budget as anything else,
-// while a whole Idé fill (one gate, many web-searching calls) counted as 1.
-// A call or fill started with budget left is allowed to finish, so the
-// budget can be overshot by at most one run — better than cutting a fill
-// off halfway. Tunable via AI_PROJECT_MONTHLY_BUDGET_USD. Fails open on a
-// Redis outage, like every rate limit here.
-const AI_PROJECT_BUDGET_WINDOW_SECONDS = 30 * 24 * 60 * 60;
-const DEFAULT_PROJECT_BUDGET_USD = 2;
+// A project's own AI money lives in lib/aiCredits.ts since #370 (a pot for
+// the Idé phase, then credits a site admin grants) — durable in Postgres,
+// not a 30-day Redis window. What stays here is the cap for the whole site.
+const AI_PROJECT_CALL_WINDOW_SECONDS = 30 * 24 * 60 * 60;
 
-export function aiProjectMonthlyBudgetMicroUsd(): number {
-  const n = Number(process.env.AI_PROJECT_MONTHLY_BUDGET_USD);
-  return Math.round((Number.isFinite(n) && n > 0 ? n : DEFAULT_PROJECT_BUDGET_USD) * 1_000_000);
+// ─── The site's cap (#370) ──────────────────────────────────────────────────
+// All AI on goodtribes.org together may cost at most what GoodTribes has in
+// Claude API money: $140 a month (Niklas, 2026-11-28; AI_SITE_MONTHLY_BUDGET_USD).
+// Every call is charged here (withSpendMetering), whoever it's for. At 95 %
+// AI is paused for the rest of the calendar month: getAiClientFor and the
+// AI entry points then behave exactly as during an outage
+// (isAiTemporarilyUnavailable), so features hide calmly instead of failing
+// mid-call when Anthropic's own limit is hit. A run started below the line
+// may finish, which is what the 5 % is for. Fails open on a Redis outage,
+// like everything here — Anthropic Console's monthly limit is the last guard.
+const DEFAULT_SITE_BUDGET_USD = 140;
+const SITE_PAUSE_AT = 0.95;
+const SITE_SPEND_TTL_SECONDS = 40 * 24 * 60 * 60;
+
+export function aiSiteMonthlyBudgetMicroUsd(): number {
+  const n = Number(process.env.AI_SITE_MONTHLY_BUDGET_USD);
+  return Math.round((Number.isFinite(n) && n > 0 ? n : DEFAULT_SITE_BUDGET_USD) * 1_000_000);
 }
 
-const spendKey = (projectId: string) => `ai:spend:project:${projectId}`;
+const siteSpendKey = (now = new Date()) => `ai:spend:site:${now.toISOString().slice(0, 7)}`;
 
-export async function getAiProjectSpend(projectId: string): Promise<number> {
+export async function getAiSiteSpend(): Promise<number> {
   try {
-    const v = await withTimeout(redisPub.get(spendKey(projectId)), RATE_LIMIT_TIMEOUT_MS);
-    return Number(v) || 0;
+    return Number(await withTimeout(redisPub.get(siteSpendKey()), RATE_LIMIT_TIMEOUT_MS)) || 0;
   } catch {
     return 0;
   }
 }
 
-export async function checkAiProjectBudget(projectId: string): Promise<boolean> {
-  return (await getAiProjectSpend(projectId)) < aiProjectMonthlyBudgetMicroUsd();
-}
-
-// Same fixed 30-day window as the old call counter: the first charge in a
-// window sets the expiry.
-export async function recordAiProjectSpend(projectId: string, microUsd: number): Promise<void> {
+export async function recordAiSiteSpend(microUsd: number): Promise<void> {
   if (microUsd <= 0) return;
   try {
     await withTimeout(
       (async () => {
-        const total = await redisPub.incrby(spendKey(projectId), microUsd);
-        if (total === microUsd) await redisPub.expire(spendKey(projectId), AI_PROJECT_BUDGET_WINDOW_SECONDS);
+        const key = siteSpendKey();
+        const total = await redisPub.incrby(key, Math.ceil(microUsd));
+        if (total === Math.ceil(microUsd)) await redisPub.expire(key, SITE_SPEND_TTL_SECONDS);
       })(),
       RATE_LIMIT_TIMEOUT_MS,
     );
   } catch {
-    // fail open — a lost charge only makes the budget slightly generous
+    // fail open — a lost charge only makes the cap slightly generous
   }
 }
 
-// For the AI settings UI: share of the budget used, and when the window
-// resets (null before the first charge). Shown as a percentage, never in
-// dollars — the dollar figure is a weight, not the invoice (see aiCost.ts).
-export async function getAiProjectBudgetStatus(projectId: string): Promise<{ usedPct: number; resetsAt: Date | null }> {
-  try {
-    const [spend, ttl] = await withTimeout(
-      Promise.all([getAiProjectSpend(projectId), redisPub.ttl(spendKey(projectId))]),
-      RATE_LIMIT_TIMEOUT_MS,
-    );
-    const usedPct = Math.min(100, Math.round((spend / aiProjectMonthlyBudgetMicroUsd()) * 100));
-    return { usedPct, resetsAt: ttl > 0 ? new Date(Date.now() + ttl * 1000) : null };
-  } catch {
-    return { usedPct: 0, resetsAt: null };
-  }
+export async function isAiSitePaused(): Promise<boolean> {
+  return (await getAiSiteSpend()) >= aiSiteMonthlyBudgetMicroUsd() * SITE_PAUSE_AT;
+}
+
+/** For site admin: share of this month's cap used, and whether AI is paused. Percent only, never dollars. */
+export async function getAiSiteStatus(): Promise<{ usedPct: number; paused: boolean; pauseAtPct: number }> {
+  const spend = await getAiSiteSpend();
+  const budget = aiSiteMonthlyBudgetMicroUsd();
+  return { usedPct: Math.min(100, Math.round((spend / budget) * 100)), paused: spend >= budget * SITE_PAUSE_AT, pauseAtPct: SITE_PAUSE_AT * 100 };
 }
 
 // The old per-project call counter, kept only as a runaway-loop backstop
@@ -171,7 +162,7 @@ export function aiProjectMonthlyLimit(): number {
 }
 
 export function checkAiProjectCallLimit(projectId: string): Promise<boolean> {
-  return checkRateLimit(`rl:ai:project:${projectId}`, aiProjectMonthlyLimit(), AI_PROJECT_BUDGET_WINDOW_SECONDS);
+  return checkRateLimit(`rl:ai:project:${projectId}`, aiProjectMonthlyLimit(), AI_PROJECT_CALL_WINDOW_SECONDS);
 }
 
 // Prompt-caching helpers (2026-09-29), for call sites that resend a growing
@@ -242,6 +233,8 @@ const AI_OUTAGE_KEY = "ai:unavailable";
 const AI_OUTAGE_SECONDS = 10 * 60;
 
 export async function isAiTemporarilyUnavailable(): Promise<boolean> {
+  // The site's monthly cap (#370) pauses AI the same calm way an outage does.
+  if (await isAiSitePaused()) return true;
   try {
     return (await withTimeout(redisPub.exists(AI_OUTAGE_KEY), RATE_LIMIT_TIMEOUT_MS)) === 1;
   } catch {
