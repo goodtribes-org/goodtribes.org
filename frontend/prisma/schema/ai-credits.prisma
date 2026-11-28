@@ -1,0 +1,59 @@
+// AI-krediter (#370). Every project gets a one-off pot for the Idé phase
+// ($2); after that a project applies for more and a site admin grants it.
+// The ledger is append-only: the balance is the sum of the rows. Amounts are
+// micro-dollars (the same weights lib/aiCost.ts charges); the UI shows
+// credits, 100 credits = $1, never dollars.
+
+enum AiCreditKind {
+  // The Idé phase's pot, one per project (grantKey "idea-pot:<projectId>").
+  PHASE_GRANT
+  // Granted by a site admin on an AiCreditRequest (grantKey "request:<id>").
+  GRANTED
+  // What one AI call cost, negative.
+  SPEND
+}
+
+model AiCreditEntry {
+  id             String       @id @default(cuid())
+  projectId      String
+  project        Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  kind           AiCreditKind
+  // + for grants, − for spend.
+  amountMicroUsd Int
+  // Which AI feature a SPEND row paid for.
+  feature        String?
+  // Makes a grant happen at most once, whatever runs twice.
+  grantKey       String?      @unique
+  createdById    String?
+  createdBy      User?        @relation("AiCreditEntriesCreated", fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt      DateTime     @default(now())
+
+  @@index([projectId, createdAt])
+}
+
+enum AiCreditRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model AiCreditRequest {
+  id             String                @id @default(cuid())
+  projectId      String
+  project        Project               @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  requestedById  String?
+  requestedBy    User?                 @relation("AiCreditRequestsMade", fields: [requestedById], references: [id], onDelete: SetNull)
+  credits        Int
+  motivation     String
+  status         AiCreditRequestStatus @default(PENDING)
+  // What the admin granted (may be less than asked).
+  grantedCredits Int?
+  decidedById    String?
+  decidedBy      User?                 @relation("AiCreditRequestsDecided", fields: [decidedById], references: [id], onDelete: SetNull)
+  decidedAt      DateTime?
+  decisionNote   String?
+  createdAt      DateTime              @default(now())
+
+  @@index([status, createdAt])
+  @@index([projectId, createdAt])
+}

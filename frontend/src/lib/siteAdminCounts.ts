@@ -6,7 +6,7 @@ import type { AdminQueue } from "@/lib/siteAdminNav";
 // each queue's own page lists. A queue nobody can see the depth of is a
 // queue nobody works.
 export async function getAdminQueueCounts(): Promise<Record<AdminQueue, number>> {
-  const [contentFlags, ethics, impactReports, suggestions, invoicing, legalType, profitDistribution, fundingCalls, applications] = await Promise.all([
+  const [contentFlags, ethics, impactReports, suggestions, invoicing, legalType, profitDistribution, fundingCalls, applications, aiCredits] = await Promise.all([
     prisma.contentFlag.count({ where: { status: "PENDING" } }),
     prisma.projectFlag.count({ where: { status: "pending" } }),
     countPendingImpactReports(),
@@ -20,6 +20,8 @@ export async function getAdminQueueCounts(): Promise<Record<AdminQueue, number>>
     }),
     // Applications waiting for GoodTribes' review (#346).
     prisma.fundingApplication.count({ where: { status: "in_review" } }),
+    // Applications for more AI credits (#370).
+    prisma.aiCreditRequest.count({ where: { status: "PENDING" } }),
   ]);
-  return { contentFlags, ethics, impactReports, suggestions, invoicing, legalType, profitDistribution, fundingCalls, applications };
+  return { contentFlags, ethics, impactReports, suggestions, invoicing, legalType, profitDistribution, fundingCalls, applications, aiCredits };
 }

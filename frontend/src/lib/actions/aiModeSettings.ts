@@ -85,3 +85,19 @@ export async function setAiProjectManager(projectSlug: string, enabled: boolean)
   await prisma.project.update({ where: { id: projectId }, data: { aiProjectManager: enabled } });
   revalidateProject(projectSlug);
 }
+
+// AI-krediter (#370): a lead applies for more credits when the Idé phase's
+// pot is used up. A site admin decides at /site-admin/ai-credits.
+export async function applyForAiCredits(
+  projectSlug: string,
+  credits: number,
+  motivation: string,
+): Promise<{ ok: true } | { ok: false; error: import("@/lib/aiCredits").CreditRequestError }> {
+  const { projectId, userId } = await requireProjectLead(projectSlug);
+  const { requestAiCredits } = await import("@/lib/aiCredits");
+  const res = await requestAiCredits(projectId, userId, Number(credits), String(motivation ?? ""));
+  if (!res.ok) return res;
+  revalidateProject(projectSlug);
+  revalidatePath("/site-admin/ai-credits");
+  return { ok: true };
+}

@@ -3969,9 +3969,6 @@
     "inheritedHint": "inherited",
     "standardHint": "default",
     "settingsHeading": "AI in this project",
-    "budgetUsed": "AI quota: {pct}% used this period",
-    "budgetResets": "refills {date}",
-    "budgetWarning": "The quota is running low — AI calls stop when it is used up and resume when it refills.",
     "intro": "You decide how much the AI does: for the whole project, per phase or per guide step. The most specific choice applies. Changing mode never changes anything already written.",
     "introDismiss": "Close",
     "projectModeHeading": "Project mode",
@@ -6228,5 +6225,28 @@
     "noIdeasYet": "No ideas yet. Be the first to share one.",
     "noIdeas": "No ideas were shared.",
     "atMost": "At most"
+  },
+  "AiCredits": {
+    "left": "AI credits: {left} left of {total}",
+    "about": "The project got 200 credits for the Idea phase. Each bit of AI help uses a few, more when it searches the web.",
+    "low": "Credits are running low. Apply for more in good time so the AI doesn't stop in the middle of a step.",
+    "empty": "Credits are used up, so AI is paused in this project. Apply for more to continue.",
+    "apply": "Apply for more AI",
+    "amountLabel": "How many credits? (at most {max} this month)",
+    "motivationLabel": "What should the AI help you with?",
+    "motivationPlaceholder": "For example: We've done five interviews and want the AI to summarise them before the phase gate.",
+    "send": "Send application",
+    "cancel": "Cancel",
+    "sent": "Your application is sent. You'll get a notification when GoodTribes has answered.",
+    "pending": "An application for {credits} credits has been waiting since {date}.",
+    "approved": "GoodTribes granted {credits} credits on {date}.",
+    "rejected": "The application was not granted ({date}).",
+    "capReached": "The project has had as many credits as possible this month. You can apply again next month.",
+    "error": {
+      "invalid_amount": "Choose a number of credits within the limit.",
+      "motivation_required": "Write a few words about what the AI should help with.",
+      "already_pending": "You already have an application waiting for an answer.",
+      "cap_reached": "The project has had as many credits as possible this month."
+    }
   }
 }

@@ -181,6 +181,10 @@ model User {
   dreamConversations DreamConversation[] @relation("DreamConversations")
   roleNeedsFilled               ProjectRoleNeed[]              @relation("RoleNeedFilledBy")
   createdChallenges             Challenge[]                    @relation("ChallengeCreator")
+  // AI-krediter (#370)
+  aiCreditEntriesCreated  AiCreditEntry[]   @relation("AiCreditEntriesCreated")
+  aiCreditRequestsMade    AiCreditRequest[] @relation("AiCreditRequestsMade")
+  aiCreditRequestsDecided AiCreditRequest[] @relation("AiCreditRequestsDecided")
 }
 
 model Skill {
