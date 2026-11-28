@@ -85,7 +85,6 @@ export default function CanvasAiBar({
           disabled={pending}
           className="col-start-2 inline-flex items-center gap-2 rounded-full border border-dark-slate/15 bg-white px-5 py-2.5 text-sm font-semibold text-dark-slate shadow-sm transition hover:border-dark-slate/30 hover:bg-dry-sage/10 disabled:opacity-60"
         >
-          <span aria-hidden className="text-[#E08A00]">✨</span>
           {pending ? t("reviewing") : t("review")}
         </button>
         {error && <p className="col-span-3 text-center text-xs text-watermelon">{error}</p>}

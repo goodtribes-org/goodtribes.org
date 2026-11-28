@@ -255,13 +255,13 @@ export function withSpendMetering(client: AnthropicSdk, projectId: string | null
 export function aiGateMessage(reason: AiGateBlockReason): string {
   switch (reason) {
     case "not_configured":
-      return "AI:n är inte tillgänglig just nu.";
+      return "Det här är inte tillgängligt just nu.";
     case "mode":
-      return "AI är avstängt för det här i projektets AI-inställningar.";
+      return "Det här är avstängt i projektets inställningar.";
     case "rate_limited":
-      return "För många AI-anrop just nu — försök igen om en stund.";
+      return "Många förfrågningar just nu — försök igen om en stund.";
     case "budget_exceeded":
-      return "Projektets AI-krediter är slut. Projektets ledare kan söka om fler under AI-inställningarna.";
+      return "Projektets krediter är slut. Projektets ledare kan söka om fler i inställningarna.";
   }
 }
 

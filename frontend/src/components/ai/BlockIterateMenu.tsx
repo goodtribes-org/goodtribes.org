@@ -67,7 +67,7 @@ export default function BlockIterateMenu({
   if (view.kind === "closed") {
     return (
       <button type="button" onClick={() => setView({ kind: "menu" })} className="mt-2 self-start text-[11px] font-medium text-seagrass hover:text-coral transition-colors">
-        ✨ {t("open")}
+        {t("open")}
       </button>
     );
   }

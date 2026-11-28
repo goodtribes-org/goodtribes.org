@@ -34,7 +34,7 @@ const COPY = {
     welcomeSubject: "Välkommen till GoodTribes!",
     welcomeHeading: "Välkommen till GoodTribes 👋",
     welcomeBody:
-      "Här förverkligar människor idéer som gör världen bättre, tillsammans. Berätta om din dröm så hjälper AI-guiden dig att göra den till ett projekt – eller hitta ett projekt som behöver just det du kan.",
+      "Här förverkligar människor idéer som gör världen bättre, tillsammans. Berätta om din dröm så hjälper guiden dig att göra den till ett projekt – eller hitta ett projekt som behöver just det du kan.",
     welcomeButton: "Starta ett projekt →",
     welcomeMore: (projects: string) => `Eller ${projects} och se vad andra gör.`,
     welcomeProjects: "titta bland projekten",
@@ -47,7 +47,7 @@ const COPY = {
     welcomeSubject: "Welcome to GoodTribes!",
     welcomeHeading: "Welcome to GoodTribes 👋",
     welcomeBody:
-      "This is where people make ideas that improve the world real, together. Tell us about your dream and the AI guide helps you turn it into a project – or find a project that needs exactly what you can do.",
+      "This is where people make ideas that improve the world real, together. Tell us about your dream and the guide helps you turn it into a project – or find a project that needs exactly what you can do.",
     welcomeButton: "Start a project →",
     welcomeMore: (projects: string) => `Or ${projects} and see what others are doing.`,
     welcomeProjects: "browse the projects",

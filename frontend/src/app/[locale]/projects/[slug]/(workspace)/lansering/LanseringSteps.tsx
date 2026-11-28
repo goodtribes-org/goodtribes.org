@@ -128,7 +128,6 @@ export function CriteriaMetrics({ slug, criteria, canEdit, aiHelp }: { slug: str
         <div className={aiBox}>
           <p className="text-center text-sm text-dark-slate/70">{t("aiMetricsIntro")}</p>
           <button type="button" onClick={ask} disabled={pending} className={aiButton}>
-            <span aria-hidden>✨</span>
             {pending ? t("aiThinking") : t("aiSuggest")}
           </button>
           {error && <p className="text-center text-xs text-watermelon">{error}</p>}
@@ -334,7 +333,6 @@ export function LanseringAiHelp({ slug, kind, current }: { slug: string; kind: E
         <>
           <p className="text-center text-sm text-dark-slate/70">{t(kind === "results" ? "aiResultsIntro" : "aiPlanIntro")}</p>
           <button type="button" onClick={ask} disabled={pending} className={aiButton}>
-            <span aria-hidden>✨</span>
             {pending ? t("aiThinking") : t("aiSuggest")}
           </button>
         </>

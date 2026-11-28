@@ -80,7 +80,7 @@ export default function FirstTaskPrompt({ projectId, slug, published, aiAvailabl
       <div className="mt-3 flex flex-wrap gap-2">
         {aiAvailable && (
           <button type="button" onClick={suggest} disabled={suggesting} className="inline-flex items-center gap-1.5 rounded-full bg-seagrass px-4 py-2 text-sm font-semibold text-white hover:bg-seagrass/90 disabled:opacity-60">
-            <span aria-hidden>✨</span> {suggesting ? t("suggesting") : suggestions ? t("suggestAgain") : t("suggest")}
+            {suggesting ? t("suggesting") : suggestions ? t("suggestAgain") : t("suggest")}
           </button>
         )}
         <button type="button" onClick={() => setWriting((v) => !v)} className="rounded-full border border-seagrass/40 px-4 py-2 text-sm font-semibold text-seagrass hover:bg-white">

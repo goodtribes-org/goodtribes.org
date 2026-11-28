@@ -51,7 +51,6 @@ export default function EtableraAiHelp({ slug, kind, canUse }: { slug: string; k
         <>
           <p className="text-center text-sm text-dark-slate/70">{t(`aiIntro_${kind}`)}</p>
           <button type="button" onClick={ask} disabled={pending} className={aiButton}>
-            <span aria-hidden>✨</span>
             {pending ? t("aiThinking") : t("aiSuggest")}
           </button>
         </>

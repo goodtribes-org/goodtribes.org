@@ -91,7 +91,7 @@ describe("workflows and log", () => {
   });
 
   it("marks proposed success criteria as a proposal", () => {
-    expect(successCriteriaText(["A", "B"])).toBe("- A\n- B\n\n(Förslag från AI:n — justera nivåerna.)");
+    expect(successCriteriaText(["A", "B"])).toBe("- A\n- B\n\n(Förslag — justera nivåerna.)");
   });
 });
 

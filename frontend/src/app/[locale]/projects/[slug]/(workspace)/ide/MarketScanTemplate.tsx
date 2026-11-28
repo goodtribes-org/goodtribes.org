@@ -90,7 +90,7 @@ export default function MarketScanTemplate({
             disabled={running}
             className="inline-flex items-center gap-2 rounded-full bg-seagrass px-5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-seagrass/90 disabled:opacity-60"
           >
-            <span aria-hidden>✨</span> {running ? t("aiRunning") : t("aiRun")}
+            {running ? t("aiRunning") : t("aiRun")}
           </button>
           {runNote && <p className={`text-xs ${runNote.error ? "text-watermelon" : "text-dark-slate/60"}`}>{runNote.text}</p>}
           <a href="#mall" className="text-xs text-dark-slate/50 hover:text-dark-slate">{t("orManual")}</a>
@@ -99,7 +99,7 @@ export default function MarketScanTemplate({
 
       {aiCount > 0 && (
         <div className="rounded-2xl border border-seagrass/30 bg-seagrass/5 p-4 text-sm text-dark-slate/75">
-          <span className="font-semibold text-dark-slate">✨ {t("aiDoneHeading", { count: aiCount })}</span> {t("aiDoneBody")}
+          <span className="font-semibold text-dark-slate">{t("aiDoneHeading", { count: aiCount })}</span> {t("aiDoneBody")}
           {aiButton && (
             <button type="button" onClick={run} disabled={running} className="ml-2 text-xs font-medium text-seagrass hover:underline disabled:opacity-60">
               {running ? t("aiRunning") : t("aiMore")}

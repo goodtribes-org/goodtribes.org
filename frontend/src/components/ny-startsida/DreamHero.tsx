@@ -308,7 +308,7 @@ export default function DreamHero() {
           {/* The question and, on the far right, where you are (Niklas, 2026-10-16). */}
           <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
             <p id="nh-question" className={`${newHomeDisplayFont.className} m-0 text-[19px] font-bold leading-snug text-[#1B1F1D] sm:text-[22px]`}>
-              {followUp ? <><span aria-hidden>✨</span> {followUp.question}</> : area ? tg(`questions.${area}.title`) : tg("conditions.heading")}
+              {followUp ? <>{followUp.question}</> : area ? tg(`questions.${area}.title`) : tg("conditions.heading")}
             </p>
             <p className="m-0 shrink-0 text-[13px] font-bold text-[#C2410C]">
               {tg("boxProgress", { area: area ? tg(`questions.${area}.area`) : tg("conditions.area"), step: step + 1, total })}
