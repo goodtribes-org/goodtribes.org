@@ -6,7 +6,7 @@ jest.mock("../lib/aiMode", () => ({ getAiClientFor: jest.fn() }));
 jest.mock("../lib/featureFlags", () => ({ isFeatureEnabled: jest.fn() }));
 jest.mock("../lib/yourTribe", () => ({ getYourTribe: jest.fn() }));
 
-import { parseCoachReply } from "../lib/coach";
+import { historyStart, parseCoachReply } from "../lib/coach";
 
 describe("parseCoachReply", () => {
   it("rejects a reply without a message", () => {
@@ -41,5 +41,17 @@ describe("parseCoachReply", () => {
     const r = parseCoachReply({ message: "a".repeat(5000), quick_replies: ["b".repeat(100)] });
     expect(r?.message.length).toBe(2000);
     expect(r?.quickReplies[0].length).toBe(40);
+  });
+});
+
+describe("historyStart", () => {
+  // The window's start moves in steps of ten, so the prompt cache keeps hitting.
+  it("keeps the start still for ten turns at a time", () => {
+    expect(historyStart(5)).toBe(0);
+    expect(historyStart(20)).toBe(0);
+    expect(historyStart(29)).toBe(0);
+    expect(historyStart(30)).toBe(10);
+    expect(historyStart(39)).toBe(10);
+    expect(historyStart(40)).toBe(20);
   });
 });

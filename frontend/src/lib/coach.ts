@@ -1,7 +1,7 @@
 import type { CoachLevel } from "@prisma/client";
 import { getTranslations } from "next-intl/server";
 import { prisma } from "@/lib/prisma";
-import { isAiEnabled } from "@/lib/anthropic";
+import { cachedSystemBlock, isAiEnabled, withCacheBreakpoint } from "@/lib/anthropic";
 import { getAiClientFor } from "@/lib/aiMode";
 import { isFeatureEnabled } from "@/lib/featureFlags";
 import { getYourTribe } from "@/lib/yourTribe";
@@ -20,6 +20,7 @@ import { coachSystemPrompt, COACH_TOOL } from "@/lib/prompts/coach";
 const MODEL = "claude-sonnet-4-6";
 const REQUEST_OPTIONS = { timeout: 60_000, maxRetries: 1 };
 const HISTORY = 20;
+const HISTORY_STEP = 10;
 // The coach opens the conversation itself when you come back after this long.
 const OPENING_AFTER_MS = 12 * 60 * 60 * 1000;
 const MAX_QUICK_REPLIES = 3;
@@ -39,6 +40,19 @@ function view(m: { id: string; role: "COACH" | "USER"; body: string; quickReplie
 async function recent(userId: string) {
   const rows = await prisma.coachMessage.findMany({ where: { userId }, orderBy: { createdAt: "desc" }, take: HISTORY });
   return rows.reverse();
+}
+
+// What the model sees: the last 20–29 messages, with the start moved in steps
+// of ten. A window that slid by one each turn would change the beginning of
+// the prompt every time and the prompt cache would never hit (it would only
+// add the cost of writing it); this way the start stays put for ten turns.
+export function historyStart(total: number): number {
+  return Math.floor(Math.max(0, total - HISTORY) / HISTORY_STEP) * HISTORY_STEP;
+}
+
+async function promptHistory(userId: string) {
+  const total = await prisma.coachMessage.count({ where: { userId } });
+  return prisma.coachMessage.findMany({ where: { userId }, orderBy: { createdAt: "asc" }, skip: historyStart(total) });
 }
 
 export async function getCoachState(userId: string): Promise<CoachState> {
@@ -127,7 +141,7 @@ export async function coachTurn(userId: string, text: string | null, locale: str
     return { ok: false, reason: gate.reason === "rate_limited" ? "rate_limited" : gate.reason === "budget_exceeded" ? "budget_exceeded" : "unavailable" };
   }
 
-  const history = await recent(userId);
+  const history = await promptHistory(userId);
   // The model needs a user turn to answer; when the coach opens, that turn is
   // the situation itself.
   // Consecutive messages from the same side (two openers in a row) are joined,
@@ -156,10 +170,14 @@ export async function coachTurn(userId: string, text: string | null, locale: str
       {
         model: MODEL,
         max_tokens: 800,
-        system: coachSystemPrompt(level, locale),
+        // Prompt cache: the instructions, and the conversation up to this
+        // turn, are the same as last turn — only the situation at the end is
+        // new. Within a conversation they're read from the cache at a tenth
+        // of the price.
+        system: cachedSystemBlock(coachSystemPrompt(level, locale)),
         tools: [COACH_TOOL],
         tool_choice: { type: "tool", name: COACH_TOOL.name },
-        messages,
+        messages: withCacheBreakpoint(messages),
       },
       REQUEST_OPTIONS,
     );
