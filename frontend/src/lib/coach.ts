@@ -5,6 +5,7 @@ import { cachedSystemBlock, isAiEnabled, withCacheBreakpoint } from "@/lib/anthr
 import { getAiClientFor } from "@/lib/aiMode";
 import { isFeatureEnabled } from "@/lib/featureFlags";
 import { getYourTribe } from "@/lib/yourTribe";
+import { getPhaseWork } from "@/lib/phaseWork";
 import { wrapUntrusted } from "@/lib/untrusted";
 import { logger } from "@/lib/logger";
 import { coachSystemPrompt, COACH_TOOL } from "@/lib/prompts/coach";
@@ -84,9 +85,11 @@ async function context(userId: string, now: number, locale: string): Promise<str
     : t.kind === "draft" ? `- ${t.project} är ett opublicerat utkast sedan ${t.days} dagar`
     : `- Impactpuls väntar i ${t.project}`,
   );
+  const focus = await focusProject(tribe.pulse.find((p) => p.isLead) ?? tribe.pulse[0], (k) => (tStep.has(k) ? tStep(k) : k));
   const material = [
     `Projekt:\n${projects.join("\n") || "- (inga projekt än)"}`,
     `Att göra (${tribe.todoTotal} totalt):\n${todos.join("\n") || "- (inget)"}`,
+    ...(focus ? [focus] : []),
   ].join("\n\n");
   const open = promises.map((p) => `- [${p.id}] ${p.text} (lovat ${day(p.createdAt)}${p.dueAt ? `, till ${day(p.dueAt)}` : ""})`);
   return [
@@ -94,6 +97,30 @@ async function context(userId: string, now: number, locale: string): Promise<str
     wrapUntrusted("personens projekt och att göra", material),
     `Öppna löften:\n${open.join("\n") || "- (inga)"}`,
   ].join("\n\n");
+}
+
+// The project the person is most active in, in some depth: what it is, the
+// open cards of its current phase and Kritikern's sharpest point. Without it
+// the coach only knew titles and statuses and gave generic advice — and wrote
+// drafts that missed what the project is about (AI walkthrough 2026-11-28).
+type PulseProject = { id: string; slug: string; title: string; phase: string };
+async function focusProject(p: PulseProject | undefined, stepName: (key: string) => string): Promise<string | null> {
+  if (!p) return null;
+  const [project, work, critique] = await Promise.all([
+    prisma.project.findUnique({ where: { id: p.id }, select: { summary: true } }),
+    getPhaseWork(p.slug, p.phase as Parameters<typeof getPhaseWork>[1]).catch(() => null),
+    prisma.aiInsight.findFirst({ where: { projectId: p.id, kind: "CRITIQUE" }, orderBy: { createdAt: "desc" }, select: { content: true } }),
+  ]);
+  if (!project) return null;
+  const points = ((critique?.content as { points?: { text?: string; severity?: string }[] } | null)?.points ?? []).filter((x) => x.text);
+  const sharpest = points.find((x) => x.severity === "high") ?? points[0];
+  const cards = (work?.openCards ?? []).map((c) => `- ${c.title}${c.stepKey ? ` (steg: ${stepName(c.stepKey)})` : ""}`);
+  return [
+    `Fokusprojekt (det personen är mest aktiv i): ${p.title}`,
+    `Vad det är: ${project.summary ?? "(ingen sammanfattning än)"}`,
+    `Öppna kort i nuvarande fas (${work?.open ?? 0} st):\n${cards.join("\n") || "- (inga)"}`,
+    ...(sharpest?.text ? [`Kritikerns skarpaste punkt: ${sharpest.text}`] : []),
+  ].join("\n");
 }
 
 type Reply = { message: string; quickReplies: string[]; draft: string | null; promise: { text: string; dueInDays?: number } | null; done: string[] };
