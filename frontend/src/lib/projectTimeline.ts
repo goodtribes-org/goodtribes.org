@@ -1,0 +1,160 @@
+import type { PhaseGateOutcome, ProjectPhase } from "@prisma/client";
+import { prisma } from "@/lib/prisma";
+import { DISPLAY_PHASES, getChecklistForPhase, phaseIndex } from "@/lib/projectPhase";
+import { cardPhaseFor, type CardPhase } from "@/lib/phaseWork";
+import { getPriorityTokenValue } from "@/lib/priorityTokens";
+import { getAutoDoneKeys } from "@/lib/projectSignals";
+
+// The project timeline (#379): the board's own cards, sorted by phase and
+// step instead of by column. No data of its own — a card's phase/stepKey,
+// column, assignee and token value already say everything. Done cards show
+// who actually got tokens (the ledger), open cards what they're worth. A
+// card is opened on the board (/tasks?card=), so there's one truth.
+
+export type TimelinePerson = { id: string; name: string | null; image: string | null };
+export type TimelineCard = {
+  id: string;
+  title: string;
+  column: string;
+  done: boolean;
+  /** What the card pays when it lands in Done. */
+  worth: number;
+  /** Who got tokens for it (done cards), from the ledger. */
+  earned: { person: TimelinePerson; tokens: number }[];
+  assignee: TimelinePerson | null;
+  due: string | null;
+};
+export type TimelineStep = { key: string; done: boolean; here: boolean; cards: TimelineCard[] };
+export type TimelineGate = { outcome: PhaseGateOutcome; note: string | null; date: string; by: string | null; openTaskCount: number | null };
+export type TimelinePhase = {
+  phase: CardPhase;
+  status: "done" | "current" | "coming";
+  steps: TimelineStep[];
+  /** Cards tagged with the phase but with no (or an unknown) step. */
+  loose: TimelineCard[];
+  gates: TimelineGate[];
+  worth: number;
+  earned: number;
+};
+export type Timeline = { phases: TimelinePhase[]; untagged: TimelineCard[]; wishlist: number; share: { mine: number; total: number } };
+
+// What a card is worth: a locked value, or its priority's.
+export function cardWorth(card: { lockedTokenValue: number | null; priority: string }): number {
+  return card.lockedTokenValue ?? getPriorityTokenValue(card.priority);
+}
+
+export type RawCard = {
+  id: string;
+  title: string;
+  column: string;
+  phase: ProjectPhase | null;
+  stepKey: string | null;
+  priority: string;
+  lockedTokenValue: number | null;
+  dueDate: Date | null;
+  assignee: TimelinePerson | null;
+  ledger: { tokens: number; reason: string; user: TimelinePerson }[];
+};
+
+// A done card also pays small bonuses to whoever created and approved it
+// (mintCardCompletion). Those are for creating/approving, not the work, so
+// the timeline leaves them out: "+20 ✦" means what the doers got.
+const BONUS_REASONS = ["Kortskapare-bonus:", "Godkännande-bonus:"];
+const isWorkPayout = (reason: string) => !BONUS_REASONS.some((b) => reason.startsWith(b));
+
+function toCard(c: RawCard): TimelineCard {
+  const byUser = new Map<string, { person: TimelinePerson; tokens: number }>();
+  for (const l of c.ledger.filter((x) => isWorkPayout(x.reason))) {
+    const e = byUser.get(l.user.id) ?? { person: l.user, tokens: 0 };
+    e.tokens += l.tokens;
+    byUser.set(l.user.id, e);
+  }
+  const done = c.column === "DONE";
+  return {
+    id: c.id,
+    title: c.title,
+    column: c.column,
+    done,
+    worth: cardWorth(c),
+    earned: done ? [...byUser.values()].filter((e) => e.tokens > 0) : [],
+    assignee: c.assignee,
+    due: c.dueDate ? c.dueDate.toISOString().slice(0, 10) : null,
+  };
+}
+
+const sum = (cards: TimelineCard[], f: (c: TimelineCard) => number) => cards.reduce((n, c) => n + f(c), 0);
+const earnedOf = (c: TimelineCard) => c.earned.reduce((n, e) => n + e.tokens, 0);
+
+/** Pure: arranges the cards into phases and steps (unit-tested). */
+export function buildTimeline(input: {
+  currentPhase: ProjectPhase;
+  cards: RawCard[];
+  doneKeys: Set<string>;
+  gates: (Omit<TimelineGate, "date"> & { fromPhase: ProjectPhase; createdAt: Date })[];
+}): Omit<Timeline, "wishlist" | "share"> {
+  const current = cardPhaseFor(input.currentPhase);
+  const committed = input.cards.filter((c) => c.column !== "BACKLOG").map((c) => ({ raw: c, card: toCard(c) }));
+
+  const phases = DISPLAY_PHASES.map((p): TimelinePhase => {
+    const phase = p.value as CardPhase;
+    const status = phase === current ? "current" : phaseIndex(phase) < phaseIndex(current) ? "done" : "coming";
+    const mine = committed.filter((x) => x.raw.phase && cardPhaseFor(x.raw.phase) === phase);
+    const keys = getChecklistForPhase(phase).map((i) => i.key);
+    // "Du är här": the first step of the current phase that isn't done.
+    const here = status === "current" ? keys.find((k) => !input.doneKeys.has(k)) : undefined;
+    const steps = keys.map((key) => ({
+      key,
+      done: input.doneKeys.has(key),
+      here: key === here,
+      cards: mine.filter((x) => x.raw.stepKey === key).map((x) => x.card),
+    }));
+    const loose = mine.filter((x) => !x.raw.stepKey || !keys.includes(x.raw.stepKey)).map((x) => x.card);
+    const all = mine.map((x) => x.card);
+    const gates = input.gates
+      .filter((g) => cardPhaseFor(g.fromPhase) === phase)
+      .map(({ outcome, note, by, openTaskCount, createdAt }) => ({ outcome, note, by, openTaskCount, date: createdAt.toISOString().slice(0, 10) }));
+    return { phase, status, steps, loose, gates, worth: sum(all, (c) => c.worth), earned: sum(all, earnedOf) };
+  });
+
+  const untagged = committed.filter((x) => !x.raw.phase).map((x) => x.card);
+  return { phases, untagged };
+}
+
+export async function getProjectTimeline(project: { id: string; slug: string; phase: ProjectPhase }, userId: string | null): Promise<Timeline> {
+  const [cards, wishlist, checklist, autoDone, gates, holdings] = await Promise.all([
+    prisma.kanbanCard.findMany({
+      where: { projectSlug: project.slug, source: { not: "github" }, column: { not: "BACKLOG" } },
+      orderBy: [{ createdAt: "asc" }],
+      select: {
+        id: true,
+        title: true,
+        column: true,
+        phase: true,
+        stepKey: true,
+        priority: true,
+        lockedTokenValue: true,
+        dueDate: true,
+        assignee: { select: { id: true, name: true, image: true } },
+        tokenLedger: { select: { tokens: true, reason: true, user: { select: { id: true, name: true, image: true } } } },
+      },
+    }),
+    prisma.kanbanCard.count({ where: { projectSlug: project.slug, source: { not: "github" }, column: "BACKLOG" } }),
+    prisma.initiativeChecklistItem.findMany({ where: { projectId: project.id, completedAt: { not: null } }, select: { itemKey: true } }),
+    getAutoDoneKeys(project.id, project.slug),
+    prisma.phaseGateDecision.findMany({ where: { projectId: project.id }, orderBy: { createdAt: "asc" } }),
+    prisma.tokenLedger.groupBy({ by: ["userId"], where: { projectSlug: project.slug }, _sum: { tokens: true } }),
+  ]);
+  const deciders = gates.length
+    ? new Map((await prisma.user.findMany({ where: { id: { in: [...new Set(gates.map((g) => g.decidedById))] } }, select: { id: true, name: true } })).map((u) => [u.id, u.name]))
+    : new Map<string, string | null>();
+
+  const built = buildTimeline({
+    currentPhase: project.phase,
+    cards: cards.map(({ tokenLedger, ...c }) => ({ ...c, ledger: tokenLedger })),
+    doneKeys: new Set([...checklist.map((c) => c.itemKey), ...autoDone]),
+    gates: gates.map((g) => ({ outcome: g.outcome, note: g.note, by: deciders.get(g.decidedById) ?? null, openTaskCount: g.openTaskCount, fromPhase: g.fromPhase, createdAt: g.createdAt })),
+  });
+  const total = holdings.reduce((n, h) => n + Math.max(0, h._sum.tokens ?? 0), 0);
+  const mine = userId ? Math.max(0, holdings.find((h) => h.userId === userId)?._sum.tokens ?? 0) : 0;
+  return { ...built, wishlist, share: { mine, total } };
+}

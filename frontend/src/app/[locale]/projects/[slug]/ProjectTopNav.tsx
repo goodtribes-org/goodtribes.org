@@ -9,6 +9,7 @@ import { createPortal } from "react-dom";
 import { useTranslations } from "next-intl";
 import {
   ListChecks,
+  GitCommitVertical,
   Calendar,
   MessageCircle,
   Users2,
@@ -72,6 +73,7 @@ type T = ReturnType<typeof useTranslations>;
 function workItems(t: T): NavItem[] {
   return [
     { label: t("navTasks"), href: "/tasks", icon: ListChecks },
+    { label: t("navTimeline"), href: "/tidslinje", icon: GitCommitVertical },
     { label: t("navCalendar"), href: "/calendar", icon: Calendar },
     { label: t("navRoadmap"), href: "/roadmap", icon: Route },
   ];

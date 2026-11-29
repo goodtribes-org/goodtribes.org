@@ -1,0 +1,45 @@
+export const dynamic = "force-dynamic";
+
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
+import { auth } from "@/auth";
+import { prisma } from "@/lib/prisma";
+import { notFoundUnlessVisible } from "@/lib/projectDraftGate";
+import { isCommercialLegalType } from "@/lib/legalType";
+import { getProjectTimeline } from "@/lib/projectTimeline";
+import WorkspacePageHeader from "@/components/WorkspacePageHeader";
+import TimelineView from "./TimelineView";
+
+// The project timeline (#379): the board's cards by phase and step, with
+// what each is worth in tokens. See lib/projectTimeline.ts.
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string; locale: string }> }): Promise<Metadata> {
+  const { slug, locale } = await params;
+  await notFoundUnlessVisible(slug);
+  const [project, t] = await Promise.all([
+    prisma.project.findUnique({ where: { slug }, select: { title: true } }),
+    getTranslations({ locale, namespace: "ProjectTimeline" }),
+  ]);
+  if (!project) return {};
+  return { title: t("pageTitle", { projectTitle: project.title }) };
+}
+
+export default async function TimelinePage({ params }: { params: Promise<{ slug: string; locale: string }> }) {
+  const { slug, locale } = await params;
+  await notFoundUnlessVisible(slug);
+  const [session, project, t] = await Promise.all([
+    auth(),
+    prisma.project.findUnique({ where: { slug }, select: { id: true, slug: true, phase: true, legalType: true } }),
+    getTranslations({ locale, namespace: "ProjectTimeline" }),
+  ]);
+  if (!project) notFound();
+  const timeline = await getProjectTimeline(project, session?.user?.id ?? null);
+
+  return (
+    <div className="max-w-3xl">
+      <WorkspacePageHeader title={t("heading")} help={t("helpText")} />
+      <TimelineView slug={slug} timeline={timeline} commercial={isCommercialLegalType(project.legalType)} />
+    </div>
+  );
+}
