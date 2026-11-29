@@ -817,7 +817,8 @@
     "navGroupsLabel": "Project menu",
     "navImpactModel": "Impact model",
     "navCustomerModel": "Customer model",
-    "invite": "+ Invite"
+    "invite": "+ Invite",
+    "navTimeline": "Timeline"
   },
   "MembersManager": {
     "pageTitle": "Project members",
@@ -6299,5 +6300,39 @@
     "taskDue": "“{task}” in {project} is due {due}. How is it going?",
     "task": "Time for “{task}” in {project}?",
     "someone": "Someone"
+  },
+  "ProjectTimeline": {
+    "pageTitle": "Timeline – {projectTitle}",
+    "heading": "Timeline",
+    "helpText": "The board's cards sorted by phase and step. An open card shows how many tokens it pays when done, and a done card who got them. Click a card to open it on the board.",
+    "share": "Your share: <strong>{pct}%</strong> of the project's tokens ({mine} of {total}).",
+    "tokensCommercial": "Tokens give you a voice in the project's decisions and a share of the profit if the project makes a profit.",
+    "tokensNonprofit": "Tokens give you a voice in the project's decisions.",
+    "empty": "No cards are tied to the phases yet.",
+    "toBoard": "To the board →",
+    "wishlist": "{count, plural, one {# card} other {# cards}} on the wishlist.",
+    "status": {
+      "done": "Done",
+      "current": "In progress",
+      "coming": "Coming"
+    },
+    "phaseDetail": "{done} of {steps} steps",
+    "earnedOf": "{earned} of {worth} ✦",
+    "here": "You are here",
+    "loose": "No step in the phase",
+    "gate": "Phase gate",
+    "gateNone": "No decision yet.",
+    "openAtGate": "{count, plural, one {# card open} other {# cards open}} at the decision",
+    "earnedTitle": "Tokens paid out when the card was done",
+    "worthTitle": "Tokens this card pays when it's done",
+    "unclaimed": "Nobody has taken this card yet",
+    "untagged": "Not tied to any step ({count})",
+    "untaggedHint": "Pick a phase and step in the card on the board, and it lands in the right place here.",
+    "column": {
+      "TODO": "To do",
+      "DOING": "Doing",
+      "REVIEW": "In review",
+      "DONE": "Done"
+    }
   }
 }

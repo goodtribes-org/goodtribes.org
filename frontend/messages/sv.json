@@ -817,7 +817,8 @@
     "navGroupsLabel": "Projektmeny",
     "navImpactModel": "Impactmodell",
     "navCustomerModel": "Kundmodell",
-    "invite": "+ Bjud in"
+    "invite": "+ Bjud in",
+    "navTimeline": "Tidslinje"
   },
   "MembersManager": {
     "pageTitle": "Projektmedlemmar",
@@ -6299,5 +6300,39 @@
     "taskDue": "”{task}” i {project} ska vara klar {due}. Hur går det?",
     "task": "Dags för ”{task}” i {project}?",
     "someone": "Någon"
+  },
+  "ProjectTimeline": {
+    "pageTitle": "Tidslinje – {projectTitle}",
+    "heading": "Tidslinje",
+    "helpText": "Tavlans kort sorterade efter fas och steg. Ett öppet kort visar hur många tokens det ger när det blir klart, och ett klart kort vem som fick dem. Klicka på ett kort för att öppna det på tavlan.",
+    "share": "Din andel: <strong>{pct} %</strong> av projektets tokens ({mine} av {total}).",
+    "tokensCommercial": "Tokens ger dig en röst i projektets beslut och en andel av vinsten om projektet går med vinst.",
+    "tokensNonprofit": "Tokens ger dig en röst i projektets beslut.",
+    "empty": "Inga kort är kopplade till faserna än.",
+    "toBoard": "Till tavlan →",
+    "wishlist": "{count, plural, one {# kort} other {# kort}} på önskelistan.",
+    "status": {
+      "done": "Klar",
+      "current": "Pågår",
+      "coming": "Kommande"
+    },
+    "phaseDetail": "{done} av {steps} steg",
+    "earnedOf": "{earned} av {worth} ✦",
+    "here": "Du är här",
+    "loose": "Utan steg i fasen",
+    "gate": "Fasgrind",
+    "gateNone": "Inget beslut än.",
+    "openAtGate": "{count, plural, one {# kort öppet} other {# kort öppna}} vid beslutet",
+    "earnedTitle": "Tokens som betalades ut när kortet blev klart",
+    "worthTitle": "Så många tokens ger kortet när det blir klart",
+    "unclaimed": "Ingen har tagit kortet än",
+    "untagged": "Inte kopplade till något steg ({count})",
+    "untaggedHint": "Välj fas och steg i kortet på tavlan, så hamnar det på rätt plats här.",
+    "column": {
+      "TODO": "Att göra",
+      "DOING": "Pågår",
+      "REVIEW": "Granskas",
+      "DONE": "Klart"
+    }
   }
 }

@@ -21,6 +21,7 @@ export const PROJECT_HUBS: Hub[] = [
     icon: ListChecks,
     tabs: [
       { key: "tasks", href: "/tasks", labelKey: "navTasks" },
+      { key: "timeline", href: "/tidslinje", labelKey: "navTimeline" },
       { key: "calendar", href: "/calendar", labelKey: "navCalendar" },
       { key: "roadmap", href: "/roadmap", labelKey: "navRoadmap" },
     ],
