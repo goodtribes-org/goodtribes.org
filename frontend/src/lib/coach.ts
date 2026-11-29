@@ -10,13 +10,14 @@ import { wrapUntrusted } from "@/lib/untrusted";
 import { logger } from "@/lib/logger";
 import { coachSystemPrompt, COACH_TOOL } from "@/lib/prompts/coach";
 
-// Coachen (#367): a personal coach that coaches a person, not a project. It
-// lives first in the conversation panel (components/ConversationsPanel.tsx).
+// Coachen (#367): a personal coach that coaches a person, not a project.
+// Since #377 it lives in the corner where Hjälp was (components/CoachDock.tsx).
 // Behind the `coach` flag and only when AI is configured; each person sets
-// how hard it pushes (User.coachLevel) or turns it off. Every reply is one
-// forced-tool call through getAiClientFor, charged to the person's own coach
-// budget. It only ever writes its own messages and promises — it never acts
-// in a project or sends anything.
+// how much it brings up on its own (User.coachLevel). Every level can be
+// opened and talked to — Av only means it never takes the initiative. Every
+// reply is one forced-tool call through getAiClientFor, charged to the
+// person's own coach budget. It only ever writes its own messages and
+// promises — it never acts in a project or sends anything.
 
 const MODEL = "claude-sonnet-4-6";
 const REQUEST_OPTIONS = { timeout: 60_000, maxRetries: 1 };
@@ -62,7 +63,7 @@ export async function getCoachState(userId: string): Promise<CoachState> {
     prisma.user.findUnique({ where: { id: userId }, select: { coachLevel: true } }),
   ]);
   const level = user?.coachLevel ?? "CALM";
-  if (!available || level === "OFF") return { available, level, messages: [] };
+  if (!available) return { available, level, messages: [] };
   return { available, level, messages: (await recent(userId)).map(view) };
 }
 
@@ -145,14 +146,16 @@ export type CoachTurnResult = { ok: true; state: CoachState } | { ok: false; rea
 
 // One turn: the person said something (text), or opened the panel and the
 // coach takes the initiative (text = null, only if it's been a while).
-export async function coachTurn(userId: string, text: string | null, locale: string): Promise<CoachTurnResult> {
+// `path` is the page the person is on, so the coach can talk about it.
+export async function coachTurn(userId: string, text: string | null, locale: string, path: string | null = null): Promise<CoachTurnResult> {
   if (!(await isCoachAvailable(userId))) return { ok: false, reason: "unavailable" };
   const user = await prisma.user.findUnique({ where: { id: userId }, select: { coachLevel: true } });
   const level = user?.coachLevel ?? "CALM";
-  if (level === "OFF") return { ok: false, reason: "off" };
 
   const now = Date.now();
   if (text === null) {
+    // Av: you can always talk, but the coach never starts on its own.
+    if (level === "OFF") return { ok: true, state: await getCoachState(userId) };
     // Initiative only when you come back after a while — never a new opener
     // on every open, and never on top of an unanswered coach message from today.
     const last = await prisma.coachMessage.findFirst({ where: { userId }, orderBy: { createdAt: "desc" }, select: { createdAt: true } });
@@ -180,7 +183,8 @@ export async function coachTurn(userId: string, text: string | null, locale: str
     if (prev && prev.role === role) prev.content = `${prev.content}\n\n${m.body}`;
     else messages.push({ role, content: m.body });
   }
-  const situation = `${await context(userId, now, locale)}\n\n${text === null ? "Personen har just öppnat GoodTribes. Ta initiativet." : "Svara på personens senaste meddelande."}`;
+  const page = safePath(path);
+  const situation = `${await context(userId, now, locale)}${page ? `\n\nPersonen står på sidan ${page}.` : ""}\n\n${text === null ? "Personen har just öppnat GoodTribes. Ta initiativet." : "Svara på personens senaste meddelande."}`;
   // Merge into one user message at the end (the API wants alternating roles).
   if (messages.length && messages[messages.length - 1].role === "user") {
     messages[messages.length - 1] = { role: "user", content: `${situation}\n\nPersonen skrev: ${messages[messages.length - 1].content}` };
@@ -225,6 +229,13 @@ export async function coachTurn(userId: string, text: string | null, locale: str
     ...(done.length ? [prisma.coachPromise.updateMany({ where: { userId, id: { in: done }, doneAt: null }, data: { doneAt: new Date(now) } })] : []),
   ]);
   return { ok: true, state: await getCoachState(userId) };
+}
+
+// Only a plain site path goes into the prompt (it comes from the client).
+export function safePath(path: string | null): string | null {
+  if (typeof path !== "string") return null;
+  const p = path.trim().slice(0, 200);
+  return /^\/[\w\-/.%]*$/.test(p) ? p : null;
 }
 
 export async function setCoachLevel(userId: string, level: CoachLevel): Promise<void> {

@@ -5,13 +5,16 @@ import type { CoachLevel } from "@prisma/client";
 // promises, point out patterns, be honest and kind, make the step smaller
 // instead of nagging, and always hand over to a human when that's what's needed.
 
-const LEVEL: Record<Exclude<CoachLevel, "OFF">, string> = {
+// The level is how much the coach brings up on its own (#377). Every level
+// can be opened and talked to; Av only means it never starts on its own.
+const LEVEL: Record<CoachLevel, string> = {
+  OFF: "Av: personen vill inte bli påmind. Svara på det personen tar upp och ta inte upp annat självmant, varken löften eller andra projekt.",
   CALM: "Lugn: varsam och uppmuntrande. Fråga hellre än påpeka. Högst en fråga åt gången, och tryck aldrig på.",
   DIRECT: "Rak: vänlig men tydlig. Säg som det är, påpeka mönster och be om ett konkret nästa steg med en tid.",
   PUSHY: "Pushig: kort och utmanande. Håll personen till sina löften och be om steget i dag, inte i veckan. Aldrig elak.",
 };
 
-export function coachSystemPrompt(level: Exclude<CoachLevel, "OFF">, locale: string): string {
+export function coachSystemPrompt(level: CoachLevel, locale: string): string {
   const language = locale === "en" ? "Skriv på engelska." : "Skriv på svenska.";
   return `Du är Coachen på GoodTribes.org. GoodTribes hjälper människor att förverkliga goda drömmar. Du coachar en person, inte ett projekt, och ser alla personens projekt.
 

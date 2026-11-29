@@ -1,12 +1,14 @@
 "use client";
 
-// Coachen (#367) inside the conversation panel: the coach's conversation with
-// you, its quick replies and drafts, and how hard it pushes. "Jag vill prata
-// med en människa" is always there and takes you to your people in the same
-// panel — never "call us".
+// Coachen (#367): the coach's conversation with you, its quick replies and
+// drafts, and how much it brings up on its own. Since #377 it lives in the
+// corner dialog (CoachDock), and it's told which page you're on. "Jag vill
+// prata med en människa" is always there and takes you to your people in the
+// conversation panel — never "call us".
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
+import { usePathname } from "@/i18n/navigation";
 import type { CoachLevel } from "@prisma/client";
 import { changeCoachLevel, sendToCoach } from "@/app/coach-actions";
 import type { CoachState, CoachTurnResult } from "@/lib/coach";
@@ -36,6 +38,7 @@ export default function CoachThread({
 }) {
   const t = useTranslations("Coach");
   const locale = useLocale();
+  const pathname = usePathname();
   const [text, setText] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
@@ -60,7 +63,7 @@ export default function CoachThread({
     setText("");
     // Show your words right away; the coach's answer follows.
     onState({ ...state, messages: [...state.messages, { id: `local-${Date.now()}`, role: "USER", body: value, quickReplies: [], draft: null, createdAt: new Date().toISOString() }] });
-    startTransition(async () => handle(await sendToCoach(value, locale)));
+    startTransition(async () => handle(await sendToCoach(value, locale, pathname)));
   }
 
   function level(l: CoachLevel) {
@@ -93,8 +96,9 @@ export default function CoachThread({
           ))}
         </span>
       </div>
+      <p className="m-0 px-4 pb-2 pt-1 text-[11px] text-dark-slate/50">{t(`levelHelp.${state.level}`)}</p>
 
-      <div className="flex-1 space-y-3 overflow-y-auto p-4 text-sm">
+      <div className="flex-1 space-y-3 overflow-y-auto border-t border-[#E4E4DF] p-4 text-sm">
         {state.messages.length === 0 && !thinking && !pending && <p className="m-0 text-dark-slate/60">{t("empty")}</p>}
         {state.messages.map((m) =>
           m.role === "USER" ? (

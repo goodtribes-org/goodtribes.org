@@ -1,6 +1,7 @@
 "use client";
 
-// The help panel behind "Hjälp" at the right end of the personal bar. It
+// The help panel behind "Hjälp" — since #377 inside the coach's dialog in
+// the corner (CoachDock), or the whole dialog when there's no coach. It
 // follows the page you're on (lib/helpContext.ts):
 // 1. "Om den här sidan" — the page's own help text (the same one its "?"
 //    button shows),
@@ -21,7 +22,9 @@ type ProjectHelp = { phase: DisplayPhase; nextStepKey: string | null; nextStepHr
 
 const guideHref = (slug: string, phase: DisplayPhase) => `/projects/${slug}/guide${phase === "IDEA" ? "" : `/${phase.toLowerCase()}`}`;
 
-export default function HelpPanel({ onClose }: { onClose: () => void }) {
+// `embedded`: inside the coach's dialog (CoachDock, #377), which has its own
+// frame — and with `hideClose`, its own close button too.
+export default function HelpPanel({ onClose, embedded = false, hideClose = false }: { onClose: () => void; embedded?: boolean; hideClose?: boolean }) {
   const t = useTranslations("HelpPanel");
   const tAll = useTranslations();
   const tPhase = useTranslations("ProjectPhase");
@@ -59,7 +62,11 @@ export default function HelpPanel({ onClose }: { onClose: () => void }) {
   const nothing = !showPage && !showPhase && guides.length === 0;
 
   return (
-    <div role="dialog" aria-label={t("label")} className="flex max-h-[min(70vh,560px)] flex-col overflow-hidden rounded-2xl border border-[#E4E4DF] bg-white shadow-2xl">
+    <div
+      role={embedded ? undefined : "dialog"}
+      aria-label={t("label")}
+      className={embedded ? "flex min-h-0 flex-1 flex-col overflow-hidden bg-white" : "flex max-h-[min(70vh,560px)] flex-col overflow-hidden rounded-2xl border border-[#E4E4DF] bg-white shadow-2xl"}
+    >
       <div className="flex items-center gap-1 border-b border-[#E4E4DF] px-2 py-2">
         {(["guides", "contact"] as const).map((k) => (
           <button
@@ -72,9 +79,11 @@ export default function HelpPanel({ onClose }: { onClose: () => void }) {
             {t(`tabs.${k}`)}
           </button>
         ))}
-        <button type="button" onClick={onClose} aria-label={t("close")} className="ml-auto px-2 text-lg leading-none text-dark-slate/50 hover:text-dark-slate">
-          ×
-        </button>
+        {!hideClose && (
+          <button type="button" onClick={onClose} aria-label={t("close")} className="ml-auto px-2 text-lg leading-none text-dark-slate/50 hover:text-dark-slate">
+            ×
+          </button>
+        )}
       </div>
 
       {tab === "guides" ? (

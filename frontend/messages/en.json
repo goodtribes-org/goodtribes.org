@@ -5339,15 +5339,11 @@
     "openInMessages": "Open in Messages →",
     "unreadCount": "{count, plural, one {# unread conversation} other {# unread conversations}}",
     "newCount": "{count, plural, one {# new since last time} other {# new since last time}}",
-    "attachment": "📎 An attachment – open in Messages",
-    "coach": "The coach",
-    "coachIntro": "Your coach – sees all your projects",
-    "coachOff": "The coach is turned off.",
-    "coachTurnOn": "Turn on"
+    "attachment": "📎 An attachment – open in Messages"
   },
   "Coach": {
     "about": "The coach · sees all your projects",
-    "levelLabel": "How hard the coach pushes",
+    "levelLabel": "How much the coach brings up on its own",
     "level": {
       "OFF": "Off",
       "CALM": "Calm",
@@ -5368,7 +5364,21 @@
       "budget_exceeded": "The coach's budget for this month is used up.",
       "failed": "The coach couldn't answer. Try again."
     },
-    "notHuman": "The coach isn't a person. To talk to someone on the team, find them in your conversations."
+    "notHuman": "The coach isn't a person. To talk to someone on the team, find them in your conversations.",
+    "levelHelp": {
+      "OFF": "Says nothing on its own. Open me when you want to talk.",
+      "CALM": "Only gets in touch when something waits for your answer.",
+      "DIRECT": "One message a day, and the next step when something is done.",
+      "PUSHY": "Like Direct, plus promises that have passed and projects standing still."
+    },
+    "corner": "Coach",
+    "cornerHelp": "Help",
+    "openAria": "Open the coach",
+    "answer": "Reply",
+    "notNow": "Not now",
+    "close": "Close",
+    "tabCoach": "Coach",
+    "tabHelp": "Help and guides"
   },
   "PersonalBar": {
     "aria": "Your GoodTribes",
@@ -5394,7 +5404,8 @@
     "projectsMoving": "{moving} of {total} moving",
     "projectsMovingAria": "{count, plural, one {# project moving} other {# projects moving}}",
     "weeklyAria": "Activity per week, oldest first: {counts}",
-    "help": "Help"
+    "help": "Help",
+    "coach": "Coach"
   },
   "HelpPanel": {
     "label": "Help",
@@ -6277,5 +6288,16 @@
       "already_pending": "You already have an application waiting for an answer.",
       "cap_reached": "The project has had as many credits as possible this month."
     }
+  },
+  "CoachNudge": {
+    "joinRequest": "{name} wants to join {project}. Will you reply?",
+    "coachWaiting": "The coach is waiting for your answer.",
+    "promiseLate": "You said you would {text}. Did it happen?",
+    "projectStill": "{project} has been standing still for a while. Would one small step today do?",
+    "taskOverdue": "“{task}” in {project} is overdue. What's the smallest step today?",
+    "nextStep": "Next step in {project}: {step}. Shall we take it?",
+    "taskDue": "“{task}” in {project} is due {due}. How is it going?",
+    "task": "Time for “{task}” in {project}?",
+    "someone": "Someone"
   }
 }

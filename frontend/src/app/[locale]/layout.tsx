@@ -15,6 +15,7 @@ import PersonalBar from "@/components/PersonalBar";
 import EventBar from "@/components/EventBar";
 import HeaderMine from "@/components/HeaderMine";
 import ConversationsPanel from "@/components/ConversationsPanel";
+import CoachDock from "@/components/CoachDock";
 import PresenceHeartbeat from "@/components/PresenceHeartbeat";
 import UserEventsProvider from "@/components/UserEventsProvider";
 import SideMenu from "@/components/SideMenu";
@@ -299,6 +300,7 @@ export default async function LocaleLayout({
             {/* Personal bar along the bottom of every page on a phone: Att göra · Mina projekt · Kalender · Hjälp */}
             {session?.user && <PersonalBar />}
             {session?.user && <ConversationsPanel />}
+            {session?.user && <CoachDock />}
           </UserEventsProvider>
           </SessionProvider>
         </NextIntlClientProvider>
