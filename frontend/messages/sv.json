@@ -5339,15 +5339,11 @@
     "openInMessages": "Öppna i Meddelanden →",
     "unreadCount": "{count, plural, one {# oläst samtal} other {# olästa samtal}}",
     "newCount": "{count, plural, one {# nytt sedan sist} other {# nya sedan sist}}",
-    "attachment": "📎 En bifogad fil – öppna i Meddelanden",
-    "coach": "Coachen",
-    "coachIntro": "Din coach – ser alla dina projekt",
-    "coachOff": "Coachen är avstängd.",
-    "coachTurnOn": "Slå på"
+    "attachment": "📎 En bifogad fil – öppna i Meddelanden"
   },
   "Coach": {
     "about": "Coachen · ser alla dina projekt",
-    "levelLabel": "Hur hårt coachen pushar",
+    "levelLabel": "Hur mycket coachen tar upp självmant",
     "level": {
       "OFF": "Av",
       "CALM": "Lugn",
@@ -5368,7 +5364,21 @@
       "budget_exceeded": "Coachens budget för den här månaden är slut.",
       "failed": "Coachen kunde inte svara. Försök igen."
     },
-    "notHuman": "Coachen är inte en människa. Vill du prata med någon i teamet hittar du dem i dina samtal."
+    "notHuman": "Coachen är inte en människa. Vill du prata med någon i teamet hittar du dem i dina samtal.",
+    "levelHelp": {
+      "OFF": "Säger inget självmant. Öppna mig när du vill prata.",
+      "CALM": "Hör av mig bara när något väntar på ditt svar.",
+      "DIRECT": "Ett meddelande om dagen, och nästa steg när något blir klart.",
+      "PUSHY": "Som Rak, plus löften som passerat och projekt som står still."
+    },
+    "corner": "Coachen",
+    "cornerHelp": "Hjälp",
+    "openAria": "Öppna coachen",
+    "answer": "Svara",
+    "notNow": "Inte nu",
+    "close": "Stäng",
+    "tabCoach": "Coachen",
+    "tabHelp": "Hjälp och guider"
   },
   "PersonalBar": {
     "aria": "Ditt GoodTribes",
@@ -5394,7 +5404,8 @@
     "projectsMoving": "{moving} av {total} i rörelse",
     "projectsMovingAria": "{count, plural, one {# projekt i rörelse} other {# projekt i rörelse}}",
     "weeklyAria": "Aktivitet per vecka, äldst först: {counts}",
-    "help": "Hjälp"
+    "help": "Hjälp",
+    "coach": "Coachen"
   },
   "HelpPanel": {
     "label": "Hjälp",
@@ -6277,5 +6288,16 @@
       "already_pending": "Ni har redan en ansökan som väntar på svar.",
       "cap_reached": "Projektet har fått så många krediter som går den här månaden."
     }
+  },
+  "CoachNudge": {
+    "joinRequest": "{name} vill gå med i {project}. Vill du svara?",
+    "coachWaiting": "Coachen väntar på ditt svar.",
+    "promiseLate": "Du sa att du skulle {text}. Blev det av?",
+    "projectStill": "{project} har stått still ett tag. Räcker ett litet steg i dag?",
+    "taskOverdue": "”{task}” i {project} är försenad. Vad är minsta steget i dag?",
+    "nextStep": "Nästa steg i {project}: {step}. Ska vi ta det?",
+    "taskDue": "”{task}” i {project} ska vara klar {due}. Hur går det?",
+    "task": "Dags för ”{task}” i {project}?",
+    "someone": "Någon"
   }
 }
