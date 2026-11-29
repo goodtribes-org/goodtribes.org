@@ -6299,7 +6299,8 @@
     "nextStep": "Next step in {project}: {step}. Shall we take it?",
     "taskDue": "“{task}” in {project} is due {due}. How is it going?",
     "task": "Time for “{task}” in {project}?",
-    "someone": "Someone"
+    "someone": "Someone",
+    "objection": "{name} has an objection to “{decision}” in {project}. Will you answer?"
   },
   "ProjectTimeline": {
     "pageTitle": "Timeline – {projectTitle}",
@@ -6333,6 +6334,71 @@
       "DOING": "Doing",
       "REVIEW": "In review",
       "DONE": "Done"
+    },
+    "newDecision": "New decision",
+    "newDecisionHint": "The decision holds right away. The team can support, ask or object afterwards, and you answer.",
+    "titlePlaceholder": "What have you decided?",
+    "whyPlaceholder": "Why? (optional)",
+    "noStep": "No particular step",
+    "newDecisionError": "The decision couldn't be saved.",
+    "decide": "Decide",
+    "close": "Close",
+    "decision": "Decision",
+    "openReactions": "{count, plural, one {# waiting for an answer} other {# waiting for an answer}}",
+    "objectionsAnswered": "{count, plural, one {# objection answered} other {# objections answered}}"
+  },
+  "Decisions": {
+    "label": "Decision",
+    "loading": "Loading…",
+    "notFound": "The decision doesn't exist.",
+    "close": "Close",
+    "gate": "Phase gate",
+    "decision": "Decision",
+    "whyPlaceholder": "Why?",
+    "saveChange": "Save the change",
+    "cancel": "Cancel",
+    "changeHint": "What the decision said before stays in the discussion, and open questions and objections count as answered.",
+    "decidedBy": "Decided by {name} · holds right away",
+    "change": "Change the decision",
+    "support": "Support",
+    "question": "Question",
+    "objection": "Objection",
+    "meter": "Objections: <strong>{tokens}</strong> of {total} tokens",
+    "voteAt": "vote at {threshold}",
+    "holds": "The decision holds meanwhile. Whoever decided answers questions and objections.",
+    "toVote": "To the vote →",
+    "noTalk": "No comments yet.",
+    "kind": {
+      "QUESTION": "Question",
+      "OBJECTION": "Objection",
+      "ANSWER": "Answer",
+      "CHANGE": "Changed"
+    },
+    "answered": "answered",
+    "waiting": "waiting for an answer",
+    "changedFrom": "Changed the decision. It used to say: “{title}”",
+    "cards": "Cards that came out of the decision",
+    "cardPlaceholder": "New card, e.g. Tell the neighbours",
+    "addCard": "Add",
+    "waitingForYou": "{count, plural, one {A question or objection is waiting for your answer} other {# questions or objections are waiting for your answer}}",
+    "placeholder": {
+      "COMMENT": "Write a comment",
+      "QUESTION": "What do you wonder?",
+      "OBJECTION": "What can't you live with, and why?",
+      "ANSWER": "Answer the questions and objections"
+    },
+    "send": {
+      "COMMENT": "Send",
+      "QUESTION": "Ask",
+      "OBJECTION": "Object",
+      "ANSWER": "Answer"
+    },
+    "asComment": "Write a regular comment instead",
+    "error": {
+      "not_found": "The decision no longer exists.",
+      "not_member": "Only the project's members can do that.",
+      "not_allowed": "Only whoever decided, or the project's leads, can do that.",
+      "invalid": "Write something first."
     }
   }
 }

@@ -71,6 +71,8 @@ model User {
   aiTaskReviews           AiTaskReview[]            @relation("AiTaskReviews")
   createdPolls            Poll[]                    @relation("CreatedPolls")
   pollVotes               PollVote[]                @relation("UserPollVotes")
+  decisionsDecided        ProjectDecision[]         @relation("DecisionsDecided")
+  decisionReactions       DecisionReaction[]        @relation("DecisionReactions")
   sprintsCreated          Sprint[]                  @relation("SprintsCreated")
   sprintContributions     SprintContribution[]
   sprintVotes             SprintVote[]

@@ -6299,7 +6299,8 @@
     "nextStep": "Nästa steg i {project}: {step}. Ska vi ta det?",
     "taskDue": "”{task}” i {project} ska vara klar {due}. Hur går det?",
     "task": "Dags för ”{task}” i {project}?",
-    "someone": "Någon"
+    "someone": "Någon",
+    "objection": "{name} har en invändning mot ”{decision}” i {project}. Vill du svara?"
   },
   "ProjectTimeline": {
     "pageTitle": "Tidslinje – {projectTitle}",
@@ -6333,6 +6334,71 @@
       "DOING": "Pågår",
       "REVIEW": "Granskas",
       "DONE": "Klart"
+    },
+    "newDecision": "Nytt beslut",
+    "newDecisionHint": "Beslutet gäller direkt. Teamet kan visa stöd, fråga eller invända i efterhand, och du svarar.",
+    "titlePlaceholder": "Vad har ni bestämt?",
+    "whyPlaceholder": "Varför? (valfritt)",
+    "noStep": "Inget särskilt steg",
+    "newDecisionError": "Beslutet kunde inte sparas.",
+    "decide": "Besluta",
+    "close": "Stäng",
+    "decision": "Beslut",
+    "openReactions": "{count, plural, one {# väntar på svar} other {# väntar på svar}}",
+    "objectionsAnswered": "{count, plural, one {# invändning besvarad} other {# invändningar besvarade}}"
+  },
+  "Decisions": {
+    "label": "Beslut",
+    "loading": "Laddar…",
+    "notFound": "Beslutet finns inte.",
+    "close": "Stäng",
+    "gate": "Fasgrind",
+    "decision": "Beslut",
+    "whyPlaceholder": "Varför?",
+    "saveChange": "Spara ändringen",
+    "cancel": "Avbryt",
+    "changeHint": "Det beslutet sa förut finns kvar i diskussionen, och öppna frågor och invändningar räknas som besvarade.",
+    "decidedBy": "Beslutat av {name} · gäller direkt",
+    "change": "Ändra beslutet",
+    "support": "Stöd",
+    "question": "Fråga",
+    "objection": "Invändning",
+    "meter": "Invändningar: <strong>{tokens}</strong> av {total} tokens",
+    "voteAt": "röstning vid {threshold}",
+    "holds": "Beslutet gäller under tiden. Den som beslutat svarar på frågor och invändningar.",
+    "toVote": "Till röstningen →",
+    "noTalk": "Inga kommentarer än.",
+    "kind": {
+      "QUESTION": "Fråga",
+      "OBJECTION": "Invändning",
+      "ANSWER": "Svar",
+      "CHANGE": "Ändrat"
+    },
+    "answered": "besvarad",
+    "waiting": "väntar på svar",
+    "changedFrom": "Ändrade beslutet. Det sa förut: ”{title}”",
+    "cards": "Kort som kom ur beslutet",
+    "cardPlaceholder": "Nytt kort, t.ex. Meddela grannarna",
+    "addCard": "Lägg till",
+    "waitingForYou": "{count, plural, one {En fråga eller invändning väntar på ditt svar} other {# frågor eller invändningar väntar på ditt svar}}",
+    "placeholder": {
+      "COMMENT": "Skriv en kommentar",
+      "QUESTION": "Vad undrar du?",
+      "OBJECTION": "Vad kan du inte leva med, och varför?",
+      "ANSWER": "Svara på frågorna och invändningarna"
+    },
+    "send": {
+      "COMMENT": "Skicka",
+      "QUESTION": "Fråga",
+      "OBJECTION": "Invänd",
+      "ANSWER": "Svara"
+    },
+    "asComment": "Skriv som vanlig kommentar i stället",
+    "error": {
+      "not_found": "Beslutet finns inte längre.",
+      "not_member": "Bara projektets medlemmar kan göra det.",
+      "not_allowed": "Bara den som beslutade, eller projektets ledare, kan göra det.",
+      "invalid": "Skriv något först."
     }
   }
 }

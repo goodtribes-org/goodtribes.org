@@ -28,6 +28,7 @@ model Poll {
   createdAt     DateTime     @default(now())
   options       PollOption[]
   votes         PollVote[]
+  decision      ProjectDecision?
 
   @@index([projectSlug])
 }

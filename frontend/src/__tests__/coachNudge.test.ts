@@ -50,3 +50,14 @@ describe("coach nudges by rules (#377)", () => {
     expect(pickNudge({ ...base, level: "PUSHY", todos: [overdue, join], promises: [latePromise] })).toMatchObject({ kind: "waiting" });
   });
 });
+
+describe("objections as coach nudges (#380)", () => {
+  const objection = { id: "r1", who: "Ali", decision: "Lunch på tisdagar", project: "Lunch i Sjöstan", href: "/projects/lunch/tidslinje?beslut=d2" };
+  it("an objection to your decision waits for your answer: shown from Lugn up, never on Av", () => {
+    expect(pickNudge({ ...base, level: "CALM", objections: [objection] })).toMatchObject({ kind: "waiting", key: "objection", href: objection.href, values: { name: "Ali" } });
+    expect(pickNudge({ ...base, level: "OFF", objections: [objection] })).toBeNull();
+  });
+  it("comes before a join request", () => {
+    expect(pickNudge({ ...base, todos: [join], objections: [objection] })).toMatchObject({ key: "objection" });
+  });
+});

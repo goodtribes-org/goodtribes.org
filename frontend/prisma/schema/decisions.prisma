@@ -1,0 +1,57 @@
+// Beslut i tidslinjen (#380): a decision holds from the moment it's taken.
+// The others react afterwards — support, a question or an objection — and
+// the one who decided answers (or changes the decision). Only if objections
+// reach a third of the project's Tribe Tokens does it become a real vote
+// (an ordinary Poll, linked here). Decisions are never work: they don't sit
+// in a column or pay tokens, but they can give rise to cards
+// (KanbanCard.decisionId). Gate decisions (PhaseGateDecision) get the same
+// reactions through DecisionReaction.gateDecisionId.
+
+enum DecisionReactionKind {
+  SUPPORT
+  QUESTION
+  OBJECTION
+  COMMENT
+  ANSWER // the decider's reply; closes the open questions/objections
+  CHANGE // the decision was changed; text holds what it said before
+}
+
+model ProjectDecision {
+  id          String        @id @default(cuid())
+  projectId   String
+  project     Project       @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  phase       ProjectPhase?
+  stepKey     String?
+  title       String
+  why         String?       @db.Text
+  decidedById String
+  decidedBy   User          @relation("DecisionsDecided", fields: [decidedById], references: [id])
+  // The vote that objections started, if any.
+  pollId      String?       @unique
+  poll        Poll?         @relation(fields: [pollId], references: [id], onDelete: SetNull)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  reactions   DecisionReaction[]
+  cards       KanbanCard[]  @relation("CardFromDecision")
+
+  @@index([projectId, createdAt])
+}
+
+model DecisionReaction {
+  id             String               @id @default(cuid())
+  // Exactly one of these is set.
+  decisionId     String?
+  decision       ProjectDecision?     @relation(fields: [decisionId], references: [id], onDelete: Cascade)
+  gateDecisionId String?
+  gateDecision   PhaseGateDecision?   @relation(fields: [gateDecisionId], references: [id], onDelete: Cascade)
+  userId         String
+  user           User                 @relation("DecisionReactions", fields: [userId], references: [id], onDelete: Cascade)
+  kind           DecisionReactionKind
+  text           String?              @db.Text
+  // Questions and objections: when the decider answered.
+  answeredAt     DateTime?
+  createdAt      DateTime             @default(now())
+
+  @@index([decisionId, createdAt])
+  @@index([gateDecisionId, createdAt])
+}

@@ -7,6 +7,7 @@ import { prisma } from "@/lib/prisma";
 import { coachTurn, getCoachState, isCoachAvailable, setCoachLevel as saveCoachLevel, type CoachState, type CoachTurnResult } from "@/lib/coach";
 import { pickNudge, type NudgeKind } from "@/lib/coachNudge";
 import { getYourTribe } from "@/lib/yourTribe";
+import { objectionsWaitingFor } from "@/lib/decisions";
 
 // Coachen (#367, in the corner since #377). The person is always taken from
 // the session, never from the client.
@@ -44,7 +45,7 @@ export async function changeCoachLevel(level: CoachLevel): Promise<CoachState | 
   return getCoachState(userId);
 }
 
-export type CoachCorner = { available: boolean; level: CoachLevel; nudge: { id: string; kind: NudgeKind; text: string } | null };
+export type CoachCorner = { available: boolean; level: CoachLevel; nudge: { id: string; kind: NudgeKind; text: string; href?: string } | null };
 
 /** What the corner button shows: whether the coach is there, and its one
  *  sentence (rules over your own data — no model call, costs nothing). */
@@ -56,19 +57,20 @@ export async function loadCoachCorner(locale: string): Promise<CoachCorner | nul
   if (!available || level === "OFF") return { available, level, nudge: null };
 
   const now = Date.now();
-  const [tribe, promises, lastCoach, lastUser, t, tStep] = await Promise.all([
+  const [tribe, promises, lastCoach, lastUser, t, tStep, objections] = await Promise.all([
     getYourTribe(userId, now, { lastEvents: false }),
     prisma.coachPromise.findMany({ where: { userId, doneAt: null }, orderBy: { createdAt: "desc" }, take: 10, select: { id: true, text: true, dueAt: true } }),
     prisma.coachMessage.findFirst({ where: { userId, role: "COACH" }, orderBy: { createdAt: "desc" }, select: { id: true, createdAt: true } }),
     prisma.coachMessage.findFirst({ where: { userId, role: "USER" }, orderBy: { createdAt: "desc" }, select: { createdAt: true } }),
     getTranslations({ locale: loc(locale), namespace: "CoachNudge" }),
     getTranslations({ locale: loc(locale), namespace: "ProjectPhaseChecklist" }),
+    objectionsWaitingFor(userId),
   ]);
   const unansweredCoach = lastCoach && (!lastUser || lastUser.createdAt < lastCoach.createdAt) ? lastCoach : null;
-  const nudge = pickNudge({ level, todos: tribe.todos, pulse: tribe.pulse, promises, unansweredCoach, now });
+  const nudge = pickNudge({ level, todos: tribe.todos, pulse: tribe.pulse, promises, unansweredCoach, objections, now });
   if (!nudge) return { available, level, nudge: null };
   const values = { ...nudge.values };
   if (values.step) values.step = tStep.has(values.step) ? tStep(values.step) : values.step;
-  if (nudge.key === "joinRequest" && !values.name) values.name = t("someone");
-  return { available, level, nudge: { id: nudge.id, kind: nudge.kind, text: t(nudge.key as never, values as never) } };
+  if ((nudge.key === "joinRequest" || nudge.key === "objection") && !values.name) values.name = t("someone");
+  return { available, level, nudge: { id: nudge.id, kind: nudge.kind, text: t(nudge.key as never, values as never), href: nudge.href } };
 }

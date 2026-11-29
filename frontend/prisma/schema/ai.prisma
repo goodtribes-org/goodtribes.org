@@ -309,6 +309,7 @@ model PhaseGateDecision {
   openTaskCount Int?
   decidedById String
   createdAt   DateTime         @default(now())
+  reactions   DecisionReaction[]
 
   @@index([projectId, createdAt])
 }
