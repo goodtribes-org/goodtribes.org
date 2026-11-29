@@ -9,7 +9,8 @@ import type { TodoItem, PulseStatus } from "@/lib/yourTribe";
 // projects standing still.
 
 export type NudgeKind = "waiting" | "daily" | "push";
-export type Nudge = { id: string; kind: NudgeKind; key: string; values: Record<string, string> };
+// href: where clicking the sentence leads (e.g. the decision with an objection).
+export type Nudge = { id: string; kind: NudgeKind; key: string; values: Record<string, string>; href?: string };
 
 export type NudgeInput = {
   level: CoachLevel;
@@ -18,6 +19,8 @@ export type NudgeInput = {
   promises: { id: string; text: string; dueAt: Date | null }[];
   /** The coach's last message, if it is newer than the person's last one. */
   unansweredCoach: { id: string; createdAt: Date } | null;
+  /** Objections to your decisions still waiting for your answer (#380). */
+  objections?: { id: string; who: string | null; decision: string; project: string; href: string }[];
   now: number;
 };
 
@@ -37,7 +40,10 @@ export function pickNudge(input: NudgeInput): Nudge | null {
   const kinds = allowedKinds(level);
   const candidates: Nudge[] = [];
 
-  // Waiting for your answer: someone wants to join, or the coach asked something.
+  // Waiting for your answer: an objection to your decision, someone wants
+  // to join, or the coach asked something.
+  const objection = input.objections?.[0];
+  if (objection) candidates.push({ id: `objection-${objection.id}`, kind: "waiting", key: "objection", values: { name: objection.who ?? "", decision: objection.decision, project: objection.project }, href: objection.href });
   const join = todos.find((t) => t.kind === "joinRequest");
   if (join && join.kind === "joinRequest") candidates.push({ id: `join-${join.id}`, kind: "waiting", key: "joinRequest", values: { name: join.name ?? "", project: join.project } });
   if (unansweredCoach && now - unansweredCoach.createdAt.getTime() < 3 * DAY) {

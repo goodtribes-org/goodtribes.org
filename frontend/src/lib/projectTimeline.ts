@@ -24,14 +24,18 @@ export type TimelineCard = {
   assignee: TimelinePerson | null;
   due: string | null;
 };
-export type TimelineStep = { key: string; done: boolean; here: boolean; cards: TimelineCard[] };
-export type TimelineGate = { outcome: PhaseGateOutcome; note: string | null; date: string; by: string | null; openTaskCount: number | null };
+// A decision (#380) with its reactions counted: support, and questions or
+// objections still waiting for an answer.
+export type TimelineDecision = { id: string; title: string; why: string | null; date: string; by: string | null; support: number; objections: number; open: number };
+export type TimelineStep = { key: string; done: boolean; here: boolean; cards: TimelineCard[]; decisions: TimelineDecision[] };
+export type TimelineGate = { id: string; outcome: PhaseGateOutcome; note: string | null; date: string; by: string | null; openTaskCount: number | null; support: number; objections: number; open: number };
 export type TimelinePhase = {
   phase: CardPhase;
   status: "done" | "current" | "coming";
   steps: TimelineStep[];
   /** Cards tagged with the phase but with no (or an unknown) step. */
   loose: TimelineCard[];
+  looseDecisions: TimelineDecision[];
   gates: TimelineGate[];
   worth: number;
   earned: number;
@@ -82,6 +86,7 @@ function toCard(c: RawCard): TimelineCard {
   };
 }
 
+const strip = ({ phase: _p, stepKey: _s, ...d }: TimelineDecision & { phase: ProjectPhase | null; stepKey: string | null }): TimelineDecision => d;
 const sum = (cards: TimelineCard[], f: (c: TimelineCard) => number) => cards.reduce((n, c) => n + f(c), 0);
 const earnedOf = (c: TimelineCard) => c.earned.reduce((n, e) => n + e.tokens, 0);
 
@@ -91,6 +96,7 @@ export function buildTimeline(input: {
   cards: RawCard[];
   doneKeys: Set<string>;
   gates: (Omit<TimelineGate, "date"> & { fromPhase: ProjectPhase; createdAt: Date })[];
+  decisions?: (TimelineDecision & { phase: ProjectPhase | null; stepKey: string | null })[];
 }): Omit<Timeline, "wishlist" | "share"> {
   const current = cardPhaseFor(input.currentPhase);
   const committed = input.cards.filter((c) => c.column !== "BACKLOG").map((c) => ({ raw: c, card: toCard(c) }));
@@ -100,6 +106,8 @@ export function buildTimeline(input: {
     const status = phase === current ? "current" : phaseIndex(phase) < phaseIndex(current) ? "done" : "coming";
     const mine = committed.filter((x) => x.raw.phase && cardPhaseFor(x.raw.phase) === phase);
     const keys = getChecklistForPhase(phase).map((i) => i.key);
+    // Decisions without a phase belong to the phase the project is in.
+    const myDecisions = (input.decisions ?? []).filter((d) => (d.phase ? cardPhaseFor(d.phase) : current) === phase);
     // "Du är här": the first step of the current phase that isn't done.
     const here = status === "current" ? keys.find((k) => !input.doneKeys.has(k)) : undefined;
     const steps = keys.map((key) => ({
@@ -107,21 +115,32 @@ export function buildTimeline(input: {
       done: input.doneKeys.has(key),
       here: key === here,
       cards: mine.filter((x) => x.raw.stepKey === key).map((x) => x.card),
+      decisions: myDecisions.filter((d) => d.stepKey === key).map(strip),
     }));
     const loose = mine.filter((x) => !x.raw.stepKey || !keys.includes(x.raw.stepKey)).map((x) => x.card);
     const all = mine.map((x) => x.card);
     const gates = input.gates
       .filter((g) => cardPhaseFor(g.fromPhase) === phase)
-      .map(({ outcome, note, by, openTaskCount, createdAt }) => ({ outcome, note, by, openTaskCount, date: createdAt.toISOString().slice(0, 10) }));
-    return { phase, status, steps, loose, gates, worth: sum(all, (c) => c.worth), earned: sum(all, earnedOf) };
+      .map(({ fromPhase: _f, createdAt, ...g }) => ({ ...g, date: createdAt.toISOString().slice(0, 10) }));
+    const looseDecisions = myDecisions.filter((d) => !d.stepKey || !keys.includes(d.stepKey)).map(strip);
+    return { phase, status, steps, loose, looseDecisions, gates, worth: sum(all, (c) => c.worth), earned: sum(all, earnedOf) };
   });
 
   const untagged = committed.filter((x) => !x.raw.phase).map((x) => x.card);
   return { phases, untagged };
 }
 
+export function countReactions(rs: { kind: string; answeredAt: Date | null }[]): { support: number; objections: number; open: number } {
+  return {
+    support: rs.filter((r) => r.kind === "SUPPORT").length,
+    objections: rs.filter((r) => r.kind === "OBJECTION").length,
+    open: rs.filter((r) => (r.kind === "OBJECTION" || r.kind === "QUESTION") && !r.answeredAt).length,
+  };
+}
+
 export async function getProjectTimeline(project: { id: string; slug: string; phase: ProjectPhase }, userId: string | null): Promise<Timeline> {
-  const [cards, wishlist, checklist, autoDone, gates, holdings] = await Promise.all([
+  const reactionCounts = { select: { kind: true, answeredAt: true } } as const;
+  const [cards, wishlist, checklist, autoDone, gates, holdings, decisions] = await Promise.all([
     prisma.kanbanCard.findMany({
       where: { projectSlug: project.slug, source: { not: "github" }, column: { not: "BACKLOG" } },
       orderBy: [{ createdAt: "asc" }],
@@ -141,8 +160,13 @@ export async function getProjectTimeline(project: { id: string; slug: string; ph
     prisma.kanbanCard.count({ where: { projectSlug: project.slug, source: { not: "github" }, column: "BACKLOG" } }),
     prisma.initiativeChecklistItem.findMany({ where: { projectId: project.id, completedAt: { not: null } }, select: { itemKey: true } }),
     getAutoDoneKeys(project.id, project.slug),
-    prisma.phaseGateDecision.findMany({ where: { projectId: project.id }, orderBy: { createdAt: "asc" } }),
+    prisma.phaseGateDecision.findMany({ where: { projectId: project.id }, orderBy: { createdAt: "asc" }, include: { reactions: reactionCounts } }),
     prisma.tokenLedger.groupBy({ by: ["userId"], where: { projectSlug: project.slug }, _sum: { tokens: true } }),
+    prisma.projectDecision.findMany({
+      where: { projectId: project.id },
+      orderBy: { createdAt: "asc" },
+      select: { id: true, title: true, why: true, phase: true, stepKey: true, createdAt: true, decidedBy: { select: { name: true } }, reactions: reactionCounts },
+    }),
   ]);
   const deciders = gates.length
     ? new Map((await prisma.user.findMany({ where: { id: { in: [...new Set(gates.map((g) => g.decidedById))] } }, select: { id: true, name: true } })).map((u) => [u.id, u.name]))
@@ -152,7 +176,8 @@ export async function getProjectTimeline(project: { id: string; slug: string; ph
     currentPhase: project.phase,
     cards: cards.map(({ tokenLedger, ...c }) => ({ ...c, ledger: tokenLedger })),
     doneKeys: new Set([...checklist.map((c) => c.itemKey), ...autoDone]),
-    gates: gates.map((g) => ({ outcome: g.outcome, note: g.note, by: deciders.get(g.decidedById) ?? null, openTaskCount: g.openTaskCount, fromPhase: g.fromPhase, createdAt: g.createdAt })),
+    gates: gates.map((g) => ({ id: g.id, outcome: g.outcome, note: g.note, by: deciders.get(g.decidedById) ?? null, openTaskCount: g.openTaskCount, fromPhase: g.fromPhase, createdAt: g.createdAt, ...countReactions(g.reactions) })),
+    decisions: decisions.map((d) => ({ id: d.id, title: d.title, why: d.why, phase: d.phase, stepKey: d.stepKey, by: d.decidedBy.name, date: d.createdAt.toISOString().slice(0, 10), ...countReactions(d.reactions) })),
   });
   const total = holdings.reduce((n, h) => n + Math.max(0, h._sum.tokens ?? 0), 0);
   const mine = userId ? Math.max(0, holdings.find((h) => h.userId === userId)?._sum.tokens ?? 0) : 0;

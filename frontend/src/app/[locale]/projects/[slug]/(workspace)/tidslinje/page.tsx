@@ -8,6 +8,8 @@ import { prisma } from "@/lib/prisma";
 import { notFoundUnlessVisible } from "@/lib/projectDraftGate";
 import { isCommercialLegalType } from "@/lib/legalType";
 import { getProjectTimeline } from "@/lib/projectTimeline";
+import { getProjectRole } from "@/lib/authz";
+import { stepKeysFor } from "@/lib/phaseWork";
 import WorkspacePageHeader from "@/components/WorkspacePageHeader";
 import TimelineView from "./TimelineView";
 
@@ -25,8 +27,15 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return { title: t("pageTitle", { projectTitle: project.title }) };
 }
 
-export default async function TimelinePage({ params }: { params: Promise<{ slug: string; locale: string }> }) {
+export default async function TimelinePage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ slug: string; locale: string }>;
+  searchParams: Promise<{ beslut?: string; grind?: string }>;
+}) {
   const { slug, locale } = await params;
+  const { beslut, grind } = await searchParams;
   await notFoundUnlessVisible(slug);
   const [session, project, t] = await Promise.all([
     auth(),
@@ -34,12 +43,22 @@ export default async function TimelinePage({ params }: { params: Promise<{ slug:
     getTranslations({ locale, namespace: "ProjectTimeline" }),
   ]);
   if (!project) notFound();
-  const timeline = await getProjectTimeline(project, session?.user?.id ?? null);
+  const userId = session?.user?.id ?? null;
+  const [timeline, role] = await Promise.all([getProjectTimeline(project, userId), userId ? getProjectRole(project.id, userId) : null]);
+  // A link from a notification or the coach opens that decision.
+  const initialTarget = beslut ? { decisionId: beslut } : grind ? { gateDecisionId: grind } : null;
 
   return (
     <div className="max-w-3xl">
       <WorkspacePageHeader title={t("heading")} help={t("helpText")} />
-      <TimelineView slug={slug} timeline={timeline} commercial={isCommercialLegalType(project.legalType)} />
+      <TimelineView
+        slug={slug}
+        timeline={timeline}
+        commercial={isCommercialLegalType(project.legalType)}
+        isMember={!!role && role !== "FOLLOWER"}
+        currentSteps={stepKeysFor(project.phase)}
+        initialTarget={initialTarget}
+      />
     </div>
   );
 }

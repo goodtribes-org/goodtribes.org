@@ -89,9 +89,24 @@ describe("project timeline (#379)", () => {
       currentPhase: "PILOT",
       doneKeys: new Set(),
       cards: [],
-      gates: [{ outcome: "CONTINUE", note: "Klart", by: "Niklas", openTaskCount: 2, fromPhase: "IDEA", createdAt: new Date("2026-11-20T10:00:00Z") }],
+      gates: [{ id: "g1", outcome: "CONTINUE", note: "Klart", by: "Niklas", openTaskCount: 2, support: 1, objections: 0, open: 0, fromPhase: "IDEA", createdAt: new Date("2026-11-20T10:00:00Z") }],
     });
-    expect(tl.phases.find((p) => p.phase === "IDEA")!.gates).toEqual([{ outcome: "CONTINUE", note: "Klart", by: "Niklas", openTaskCount: 2, date: "2026-11-20" }]);
+    expect(tl.phases.find((p) => p.phase === "IDEA")!.gates).toEqual([{ id: "g1", outcome: "CONTINUE", note: "Klart", by: "Niklas", openTaskCount: 2, support: 1, objections: 0, open: 0, date: "2026-11-20" }]);
     expect(tl.phases.find((p) => p.phase === "IDEA")!.status).toBe("done");
+  });
+
+  it("decisions go under their step; without a step, loose in their phase", () => {
+    const d = (over: object) => ({ id: "d", title: "Beslut", why: null, date: "2026-11-29", by: "Niklas", support: 0, objections: 0, open: 0, phase: "IDEA" as const, stepKey: null, ...over });
+    const tl = buildTimeline({
+      currentPhase: "IDEA",
+      doneKeys: new Set(),
+      gates: [],
+      cards: [],
+      decisions: [d({ id: "d1", stepKey: "target_audience_interviews" }), d({ id: "d2" }), d({ id: "d3", phase: null })],
+    });
+    const idea = tl.phases.find((p) => p.phase === "IDEA")!;
+    expect(idea.steps.find((s) => s.key === "target_audience_interviews")!.decisions.map((x) => x.id)).toEqual(["d1"]);
+    expect(idea.looseDecisions.map((x) => x.id)).toEqual(["d2", "d3"]);
+    expect(idea.steps[0].decisions[0] ?? null).toBeNull();
   });
 });

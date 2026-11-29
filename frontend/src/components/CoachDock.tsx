@@ -16,7 +16,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { usePathname } from "@/i18n/navigation";
+import { usePathname, useRouter } from "@/i18n/navigation";
 import type { CoachState } from "@/lib/coach";
 import { loadCoach, loadCoachCorner, openCoach, type CoachCorner } from "@/app/coach-actions";
 import CoachThread, { CoachMark } from "./CoachThread";
@@ -56,6 +56,7 @@ export default function CoachDock() {
   const t = useTranslations("Coach");
   const locale = useLocale();
   const pathname = usePathname();
+  const router = useRouter();
   const [corner, setCorner] = useState<CoachCorner | null>(null);
   const [open, setOpen] = useState(false);
   const [tab, setTab] = useState<"coach" | "help">("coach");
@@ -141,6 +142,9 @@ export default function CoachDock() {
   }, [open]);
 
   const nudge = corner?.nudge && !dismissed.includes(corner.nudge.id) ? corner.nudge : null;
+  // A sentence about something on a page (an objection to your decision)
+  // leads there; otherwise it opens the coach.
+  const answer = () => (nudge?.href ? router.push(nudge.href) : show());
 
   function dismiss() {
     if (!nudge) return;
@@ -158,14 +162,14 @@ export default function CoachDock() {
           {nudge && (
             <div role="status" className="pointer-events-auto w-[min(300px,calc(100vw-24px))] rounded-2xl rounded-br-sm border border-[#E4E4DF] bg-white p-3.5 text-dark-slate shadow-[0_12px_32px_-12px_rgba(37,51,49,.25)]">
               <div className="flex items-start gap-2">
-                <button type="button" onClick={show} className="flex-1 text-left text-sm leading-snug hover:underline">
+                <button type="button" onClick={answer} className="flex-1 text-left text-sm leading-snug hover:underline">
                   {nudge.text}
                 </button>
                 <button type="button" onClick={dismiss} aria-label={t("notNow")} className="-mr-1 -mt-1 px-1 text-lg leading-none text-dark-slate/50 hover:text-dark-slate">
                   ×
                 </button>
               </div>
-              <button type="button" onClick={show} className="mt-2.5 rounded-full bg-[#E8531F] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#C2410C]">
+              <button type="button" onClick={answer} className="mt-2.5 rounded-full bg-[#E8531F] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#C2410C]">
                 {t("answer")}
               </button>
             </div>

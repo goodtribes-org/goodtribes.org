@@ -103,6 +103,9 @@ model KanbanCard {
   project         Project                    @relation(fields: [projectSlug], references: [slug], onDelete: Cascade)
   estimate        TaskEstimate?
   tokenLedger     TokenLedger[]              @relation("KanbanTokens")
+  // The decision this card came out of (#380), if any.
+  decisionId      String?
+  decision        ProjectDecision?           @relation("CardFromDecision", fields: [decisionId], references: [id], onDelete: SetNull)
   aiTaskRuns      AiTaskRun[]                @relation("KanbanAiRuns")
   subtasks        KanbanCardSubtask[]
   comments        KanbanCardComment[]

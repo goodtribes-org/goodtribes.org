@@ -5,17 +5,38 @@
 // (open) or who got them (done). The current phase is open, the others fold.
 // A card opens on the board, so a change there shows here too.
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
-import { Link } from "@/i18n/navigation";
-import type { Timeline, TimelineCard, TimelinePerson, TimelinePhase } from "@/lib/projectTimeline";
+import { Link, useRouter } from "@/i18n/navigation";
+import type { Timeline, TimelineCard, TimelineDecision, TimelinePerson, TimelinePhase } from "@/lib/projectTimeline";
+import type { DecisionTarget } from "@/lib/decisions";
+import DecisionDialog from "./DecisionDialog";
+import { newDecision } from "./decision-actions";
 
 const ACCENT = "#E8531F";
 const GREEN = "#2F6B35";
 const GREY = "#C9C5BC";
 
-export default function TimelineView({ slug, timeline, commercial }: { slug: string; timeline: Timeline; commercial: boolean }) {
+export default function TimelineView({
+  slug,
+  timeline,
+  commercial,
+  isMember,
+  currentSteps,
+  initialTarget,
+}: {
+  slug: string;
+  timeline: Timeline;
+  commercial: boolean;
+  isMember: boolean;
+  /** The current phase's step keys, for "Nytt beslut". */
+  currentSteps: string[];
+  /** Opened from a link (?beslut= / ?grind=), e.g. a notification. */
+  initialTarget: DecisionTarget | null;
+}) {
   const t = useTranslations("ProjectTimeline");
+  const [target, setTarget] = useState<DecisionTarget | null>(initialTarget);
+  const [creating, setCreating] = useState(false);
   const { share } = timeline;
   const pct = share.total > 0 ? Math.round((share.mine / share.total) * 100) : 0;
   const nothing = timeline.phases.every((p) => p.worth === 0) && timeline.untagged.length === 0;
@@ -31,6 +52,14 @@ export default function TimelineView({ slug, timeline, commercial }: { slug: str
         {commercial ? t("tokensCommercial") : t("tokensNonprofit")}
       </p>
 
+      {isMember && (
+        <div className="mt-4">
+          <button type="button" onClick={() => setCreating(true)} className="rounded-full border border-[#E4E4DF] bg-white px-4 py-1.5 text-sm font-semibold hover:border-[#E8531F]">
+            + {t("newDecision")}
+          </button>
+        </div>
+      )}
+
       {nothing && (
         <p className="mt-6 text-sm text-dark-slate/60">
           {t("empty")}{" "}
@@ -42,7 +71,7 @@ export default function TimelineView({ slug, timeline, commercial }: { slug: str
 
       <ol className="m-0 mt-6 list-none space-y-4 p-0">
         {timeline.phases.map((p) => (
-          <Phase key={p.phase} phase={p} slug={slug} />
+          <Phase key={p.phase} phase={p} slug={slug} onOpen={setTarget} />
         ))}
       </ol>
 
@@ -56,11 +85,14 @@ export default function TimelineView({ slug, timeline, commercial }: { slug: str
           </Link>
         </p>
       )}
+
+      {target && <DecisionDialog slug={slug} target={target} onClose={() => setTarget(null)} />}
+      {creating && <NewDecision slug={slug} steps={currentSteps} onClose={() => setCreating(false)} onCreated={(id) => { setCreating(false); setTarget({ decisionId: id }); }} />}
     </div>
   );
 }
 
-function Phase({ phase: p, slug }: { phase: TimelinePhase; slug: string }) {
+function Phase({ phase: p, slug, onOpen }: { phase: TimelinePhase; slug: string; onOpen: (t: DecisionTarget) => void }) {
   const t = useTranslations("ProjectTimeline");
   const tPhase = useTranslations("ProjectPhase");
   const tStep = useTranslations("ProjectPhaseChecklist");
@@ -109,13 +141,15 @@ function Phase({ phase: p, slug }: { phase: TimelinePhase; slug: string }) {
                   {worth > 0 && <span className="ml-auto text-[11px] text-dark-slate/60">{t("earnedOf", { earned: Math.round(earned), worth: Math.round(worth) })}</span>}
                 </div>
                 {s.cards.length > 0 && <Cards cards={s.cards} slug={slug} />}
+                {s.decisions.length > 0 && <Decisions decisions={s.decisions} onOpen={onOpen} />}
               </li>
             );
           })}
-          {p.loose.length > 0 && (
+          {(p.loose.length > 0 || p.looseDecisions.length > 0) && (
             <li className="py-2">
               <p className="m-0 text-xs font-semibold text-dark-slate/60">{t("loose")}</p>
-              <Cards cards={p.loose} slug={slug} />
+              {p.loose.length > 0 && <Cards cards={p.loose} slug={slug} />}
+              {p.looseDecisions.length > 0 && <Decisions decisions={p.looseDecisions} onOpen={onOpen} />}
             </li>
           )}
           <li className="relative py-2">
@@ -127,17 +161,20 @@ function Phase({ phase: p, slug }: { phase: TimelinePhase; slug: string }) {
               <p className="m-0 text-xs text-dark-slate/60">{t("gateNone")}</p>
             ) : (
               <ul className="m-0 mt-1 list-none space-y-1 p-0">
-                {p.gates.map((g, i) => (
-                  <li key={i} className="flex items-start gap-2 text-sm">
-                    <span className="shrink-0 rounded-full bg-[#12486C] px-2 py-0.5 text-[11px] font-bold text-white">{tGate(`outcome_${g.outcome}`)}</span>
-                    <span className="min-w-0 flex-1">
-                      {g.note && <span className="block">{g.note}</span>}
-                      <span className="block text-xs text-dark-slate/60">
-                        {g.by ?? ""}
-                        {g.openTaskCount ? ` · ${t("openAtGate", { count: g.openTaskCount })}` : ""}
+                {p.gates.map((g) => (
+                  <li key={g.id}>
+                    <button type="button" onClick={() => onOpen({ gateDecisionId: g.id })} className="flex w-full items-start gap-2 rounded-lg px-2 py-1.5 text-left text-sm hover:bg-[#F6F6F3]">
+                      <span className="shrink-0 rounded-full bg-[#12486C] px-2 py-0.5 text-[11px] font-bold text-white">{tGate(`outcome_${g.outcome}`)}</span>
+                      <span className="min-w-0 flex-1">
+                        {g.note && <span className="block">{g.note}</span>}
+                        <span className="block text-xs text-dark-slate/60">
+                          {g.by ?? ""}
+                          {g.openTaskCount ? ` · ${t("openAtGate", { count: g.openTaskCount })}` : ""}
+                          <Reactions support={g.support} objections={g.objections} open={g.open} />
+                        </span>
                       </span>
-                    </span>
-                    <span className="shrink-0 text-[11px] text-dark-slate/60">{g.date}</span>
+                      <span className="shrink-0 text-[11px] text-dark-slate/60">{g.date}</span>
+                    </button>
                   </li>
                 ))}
               </ul>
@@ -180,6 +217,91 @@ function Cards({ cards, slug }: { cards: TimelineCard[]; slug: string }) {
         );
       })}
     </ul>
+  );
+}
+
+function Decisions({ decisions, onOpen }: { decisions: TimelineDecision[]; onOpen: (t: DecisionTarget) => void }) {
+  const t = useTranslations("ProjectTimeline");
+  return (
+    <ul className="m-0 mt-1 list-none space-y-0.5 p-0">
+      {decisions.map((d) => (
+        <li key={d.id}>
+          <button type="button" onClick={() => onOpen({ decisionId: d.id })} className="flex w-full items-start gap-2 rounded-lg px-2 py-1.5 text-left text-sm hover:bg-[#F6F6F3]">
+            <span className="mt-0.5 shrink-0 rounded-full bg-[#12486C] px-2 py-0.5 text-[10px] font-bold text-white">{t("decision")}</span>
+            <span className="min-w-0 flex-1">
+              {d.title}
+              <span className="block text-xs text-dark-slate/60">
+                {d.by ?? ""}
+                <Reactions support={d.support} objections={d.objections} open={d.open} />
+              </span>
+            </span>
+            <span className="shrink-0 text-[11px] text-dark-slate/60">{d.date}</span>
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Reactions({ support, objections, open }: { support: number; objections: number; open: number }) {
+  const t = useTranslations("ProjectTimeline");
+  return (
+    <>
+      {support > 0 && <> · 👍 {support}</>}
+      {open > 0 ? (
+        <span className="font-bold text-[#B42318]"> · {t("openReactions", { count: open })}</span>
+      ) : objections > 0 ? (
+        <> · {t("objectionsAnswered", { count: objections })}</>
+      ) : null}
+    </>
+  );
+}
+
+function NewDecision({ slug, steps, onClose, onCreated }: { slug: string; steps: string[]; onClose: () => void; onCreated: (id: string) => void }) {
+  const t = useTranslations("ProjectTimeline");
+  const tStep = useTranslations("ProjectPhaseChecklist");
+  const router = useRouter();
+  const [title, setTitle] = useState("");
+  const [why, setWhy] = useState("");
+  const [step, setStep] = useState("");
+  const [error, setError] = useState(false);
+  const [pending, start] = useTransition();
+  return (
+    <div className="fixed inset-0 z-[70] flex items-end justify-center bg-[rgba(37,51,49,.18)] sm:items-center" onClick={onClose}>
+      <form
+        role="dialog"
+        aria-label={t("newDecision")}
+        onClick={(e) => e.stopPropagation()}
+        onSubmit={(e) => {
+          e.preventDefault();
+          start(async () => {
+            const res = await newDecision(slug, { title, why, stepKey: step || null });
+            if (!res.ok || !res.id) return setError(true);
+            router.refresh();
+            onCreated(res.id);
+          });
+        }}
+        className="w-full max-w-lg space-y-3 rounded-t-2xl bg-white p-5 text-dark-slate shadow-[0_24px_60px_-16px_rgba(37,51,49,.3)] sm:rounded-2xl"
+      >
+        <div className="flex items-center">
+          <p className="m-0 text-base font-bold">{t("newDecision")}</p>
+          <button type="button" onClick={onClose} aria-label={t("close")} className="ml-auto text-xl leading-none text-dark-slate/50">×</button>
+        </div>
+        <p className="m-0 text-xs text-dark-slate/60">{t("newDecisionHint")}</p>
+        <input value={title} onChange={(e) => setTitle(e.target.value)} required maxLength={200} placeholder={t("titlePlaceholder")} className="w-full rounded-lg border border-[#E4E4DF] px-3 py-2 text-sm outline-none focus:border-[#E8531F]" />
+        <textarea value={why} onChange={(e) => setWhy(e.target.value)} rows={3} maxLength={2000} placeholder={t("whyPlaceholder")} className="w-full resize-none rounded-lg border border-[#E4E4DF] px-3 py-2 text-sm outline-none focus:border-[#E8531F]" />
+        <select value={step} onChange={(e) => setStep(e.target.value)} className="w-full rounded-lg border border-[#E4E4DF] px-3 py-2 text-sm">
+          <option value="">{t("noStep")}</option>
+          {steps.map((k) => (
+            <option key={k} value={k}>{tStep.has(k) ? tStep(k) : k}</option>
+          ))}
+        </select>
+        {error && <p className="m-0 text-xs text-[#B42318]">{t("newDecisionError")}</p>}
+        <button type="submit" disabled={pending || !title.trim()} className="rounded-full bg-[#E8531F] px-4 py-2 text-sm font-semibold text-white disabled:opacity-40">
+          {t("decide")}
+        </button>
+      </form>
+    </div>
   );
 }
 

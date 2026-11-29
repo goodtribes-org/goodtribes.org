@@ -1,0 +1,104 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { auth } from "@/auth";
+import { prisma } from "@/lib/prisma";
+import {
+  addReaction,
+  answerDecision,
+  changeDecision,
+  createDecision,
+  getDecisionView,
+  toggleSupport,
+  type DecisionResult,
+  type DecisionTarget,
+  type DecisionView,
+} from "@/lib/decisions";
+import { isRealMember } from "@/lib/authz";
+import { cardPhaseFor, isStepOf } from "@/lib/phaseWork";
+import { createCard } from "../kanban/actions";
+
+// Beslut i tidslinjen (#380). The person always comes from the session; the
+// rules (who may react, answer, change) live in lib/decisions.ts.
+
+async function me() {
+  return (await auth())?.user?.id ?? null;
+}
+
+function validTarget(t: unknown): DecisionTarget | null {
+  const o = (t ?? {}) as Record<string, unknown>;
+  if (typeof o.decisionId === "string" && o.decisionId) return { decisionId: o.decisionId };
+  if (typeof o.gateDecisionId === "string" && o.gateDecisionId) return { gateDecisionId: o.gateDecisionId };
+  return null;
+}
+
+const refresh = (slug: string) => revalidatePath(`/projects/${slug}/tidslinje`);
+
+export async function loadDecision(target: DecisionTarget): Promise<DecisionView | null> {
+  const t = validTarget(target);
+  return t ? getDecisionView(t, await me()) : null;
+}
+
+export async function newDecision(slug: string, input: { title: string; why?: string; stepKey?: string | null }): Promise<DecisionResult & { id?: string }> {
+  const userId = await me();
+  if (!userId) return { ok: false, reason: "not_member" };
+  const project = await prisma.project.findUnique({ where: { slug }, select: { phase: true } });
+  if (!project) return { ok: false, reason: "not_found" };
+  // Tied to the project's current phase, and to one of its steps if given.
+  const stepKey = isStepOf(project.phase, input.stepKey) ? input.stepKey : null;
+  const res = await createDecision(userId, slug, { title: input.title, why: input.why, phase: cardPhaseFor(project.phase), stepKey });
+  if (res.ok) refresh(slug);
+  return res;
+}
+
+export async function supportDecision(slug: string, target: DecisionTarget): Promise<DecisionResult> {
+  const userId = await me();
+  const t = validTarget(target);
+  if (!userId || !t) return { ok: false, reason: "not_member" };
+  const res = await toggleSupport(userId, t);
+  if (res.ok) refresh(slug);
+  return res;
+}
+
+export async function reactToDecision(slug: string, target: DecisionTarget, kind: "COMMENT" | "QUESTION" | "OBJECTION", text: string): Promise<DecisionResult> {
+  const userId = await me();
+  const t = validTarget(target);
+  if (!userId || !t || !["COMMENT", "QUESTION", "OBJECTION"].includes(kind)) return { ok: false, reason: "invalid" };
+  const res = await addReaction(userId, t, kind, text);
+  if (res.ok) refresh(slug);
+  return res;
+}
+
+export async function answerToDecision(slug: string, target: DecisionTarget, text: string): Promise<DecisionResult> {
+  const userId = await me();
+  const t = validTarget(target);
+  if (!userId || !t) return { ok: false, reason: "not_allowed" };
+  const res = await answerDecision(userId, t, text);
+  if (res.ok) refresh(slug);
+  return res;
+}
+
+export async function updateDecision(slug: string, decisionId: string, input: { title: string; why?: string }): Promise<DecisionResult> {
+  const userId = await me();
+  if (!userId || typeof decisionId !== "string") return { ok: false, reason: "not_allowed" };
+  const res = await changeDecision(userId, decisionId, input);
+  if (res.ok) refresh(slug);
+  return res;
+}
+
+/** A card that comes out of a decision, in the decision's phase and step. Goes
+ *  through the board's own createCard, so its rules (and tokens) apply. */
+export async function cardFromDecision(slug: string, decisionId: string, title: string): Promise<DecisionResult> {
+  const userId = await me();
+  if (!userId) return { ok: false, reason: "not_member" };
+  const d = await prisma.projectDecision.findUnique({ where: { id: decisionId }, select: { phase: true, stepKey: true, project: { select: { id: true, slug: true } } } });
+  if (!d || d.project.slug !== slug) return { ok: false, reason: "not_found" };
+  if (!(await isRealMember(d.project.id, userId))) return { ok: false, reason: "not_member" };
+  const name = typeof title === "string" ? title.trim().slice(0, 200) : "";
+  if (!name) return { ok: false, reason: "invalid" };
+  const created = await createCard(slug, name, "TODO", undefined, undefined, undefined, undefined, undefined, undefined, "strategi", { phase: d.phase, stepKey: d.stepKey });
+  if (!("cardId" in created) || !created.cardId) return { ok: false, reason: "not_allowed" };
+  await prisma.kanbanCard.update({ where: { id: created.cardId }, data: { decisionId } });
+  refresh(slug);
+  return { ok: true };
+}
