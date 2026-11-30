@@ -1,0 +1,134 @@
+export const dynamic = "force-dynamic";
+
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
+import { auth } from "@/auth";
+import { prisma } from "@/lib/prisma";
+import { notFoundUnlessVisible } from "@/lib/projectDraftGate";
+import { getProjectRole, isLeadRole, isSiteAdmin } from "@/lib/authz";
+import { getOpenFirstTasks } from "@/lib/firstTasks";
+import { newHomeDisplayFont } from "@/components/ny-startsida/fonts";
+import FirstTasksPanel from "../../FirstTasksPanel";
+
+// Stöd (#398): the ways to help a project, side by side — time and know-how
+// (the first tasks and the skills it asks for), money (its funding campaign)
+// and things (resources). Resources have no place in the data yet (#387), so
+// for now that column sends you to Kommentarer to offer what you have.
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string; locale: string }> }): Promise<Metadata> {
+  const { slug, locale } = await params;
+  await notFoundUnlessVisible(slug);
+  const [project, t] = await Promise.all([prisma.project.findUnique({ where: { slug }, select: { title: true } }), getTranslations({ locale, namespace: "ProjectPublic" })]);
+  if (!project) return {};
+  return { title: t("supportTitle", { projectTitle: project.title }) };
+}
+
+const box = "rounded-2xl border border-[#E4E4DF] bg-white p-4";
+const kr = (n: number, currency: string) => `${n.toLocaleString("sv-SE")} ${currency === "SEK" ? "kr" : currency}`;
+
+export default async function SupportPage({ params }: { params: Promise<{ slug: string; locale: string }> }) {
+  const { slug, locale } = await params;
+  await notFoundUnlessVisible(slug);
+  const [session, t] = await Promise.all([auth(), getTranslations({ locale, namespace: "ProjectPublic" })]);
+  const project = await prisma.project.findUnique({
+    where: { slug },
+    select: {
+      id: true,
+      title: true,
+      neededSkills: { select: { skill: { select: { id: true, name: true, slug: true } } }, orderBy: { addedAt: "asc" } },
+      fundingCampaign: { select: { title: true, description: true, goal: true, currency: true, deadline: true, status: true, pledges: { select: { amount: true, userId: true } } } },
+    },
+  });
+  if (!project) notFound();
+  const userId = session?.user?.id ?? null;
+  const [role, admin, tasks, columns] = await Promise.all([
+    userId ? getProjectRole(project.id, userId) : null,
+    userId ? isSiteAdmin(userId) : false,
+    getOpenFirstTasks(slug, userId),
+    prisma.kanbanCard.groupBy({ by: ["column", "assigneeId"], where: { projectSlug: slug, source: { not: "github" } }, _count: { _all: true } }),
+  ]);
+  const isLead = isLeadRole(role) || admin;
+  const isMember = !!role && role !== "FOLLOWER";
+  const sum = (f: (c: (typeof columns)[number]) => boolean) => columns.filter(f).reduce((n, c) => n + c._count._all, 0);
+  const work = { done: sum((c) => c.column === "DONE"), doing: sum((c) => c.column === "IN_PROGRESS" || c.column === "REVIEW"), free: sum((c) => c.column === "TODO" && !c.assigneeId) };
+
+  const campaign = project.fundingCampaign;
+  const raised = campaign?.pledges.reduce((n, p) => n + p.amount, 0) ?? 0;
+  const backers = new Set(campaign?.pledges.map((p) => p.userId)).size;
+  const pct = campaign && campaign.goal > 0 ? Math.min(100, Math.round((raised / campaign.goal) * 100)) : 0;
+  const daysLeft = campaign?.deadline ? Math.max(0, Math.ceil((campaign.deadline.getTime() - Date.now()) / 86400000)) : null;
+  const base = `/projects/${slug}`;
+
+  return (
+    <div className="mx-auto w-full max-w-[1012px] px-4 pb-16 pt-6 sm:max-w-[1044px] sm:px-8">
+      <h1 className={`${newHomeDisplayFont.className} text-3xl font-bold text-dark-slate`}>{t("supportHeading")}</h1>
+      <p className="mt-2 max-w-2xl text-sm text-dark-slate/65">{isMember ? t("supportIntroMember") : t("supportIntro")}</p>
+
+      <div className="mt-6 grid gap-6 lg:grid-cols-3">
+        {/* Tid och kunskap */}
+        <section className="min-w-0">
+          <h2 className="text-lg font-bold text-dark-slate">⏱ {t("timeHeading")}</h2>
+          <p className="mt-1 text-sm text-dark-slate/55">{t("timeIntro")}</p>
+          <div className="mt-4 space-y-4">
+            <div className={box}>
+              <FirstTasksPanel tasks={tasks} slug={slug} projectTitle={project.title} userId={userId} />
+              <p className="mt-3 text-xs text-dark-slate/55">{t.rich("workSoFar", { ...work, strong: (c) => <strong className="text-dark-slate">{c}</strong> })}</p>
+            </div>
+            {project.neededSkills.length > 0 && (
+              <div className={box}>
+                <p className="text-xs font-bold uppercase tracking-[0.08em] text-dark-slate/55">{t("skillsHeading")}</p>
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {project.neededSkills.map(({ skill }) => (
+                    <Link key={skill.id} href={`/skill/${skill.slug}`} className="rounded-full bg-dry-sage px-3 py-1 text-xs text-dark-slate hover:bg-muted-teal/30">{skill.name}</Link>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        </section>
+
+        {/* Pengar */}
+        <section className="min-w-0">
+          <h2 className="text-lg font-bold text-dark-slate">💰 {t("moneyHeading")}</h2>
+          <p className="mt-1 text-sm text-dark-slate/55">{t("moneyIntro")}</p>
+          <div className={`${box} mt-4`}>
+            {campaign && campaign.status === "active" ? (
+              <>
+                <p className="font-semibold text-dark-slate">{campaign.title}</p>
+                {campaign.description && <p className="mt-1 line-clamp-4 text-sm text-dark-slate/70">{campaign.description}</p>}
+                <p className="mt-3 flex items-baseline gap-1.5">
+                  <span className="text-xl font-bold text-dark-slate">{kr(raised, campaign.currency)}</span>
+                  <span className="text-sm text-dark-slate/60">{t("ofGoal", { goal: kr(campaign.goal, campaign.currency) })}</span>
+                </p>
+                <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-[#EEEBE4]">
+                  <div className="h-full rounded-full bg-seagrass" style={{ width: `${pct}%` }} />
+                </div>
+                <p className="mt-1.5 text-xs text-dark-slate/55">
+                  {t("backers", { count: backers })} · {pct} %{daysLeft !== null ? ` · ${t("daysLeft", { days: daysLeft })}` : ""}
+                </p>
+                <Link href={`${base}/funding`} className="mt-3 block w-full rounded-xl bg-seagrass px-4 py-2 text-center text-sm font-bold text-white hover:bg-seagrass/90">{t("giveMoney")}</Link>
+              </>
+            ) : (
+              <>
+                <p className="text-sm text-dark-slate/65">{t("noCampaign")}</p>
+                {isLead && <Link href={`${base}/funding`} className="mt-3 inline-block text-sm font-semibold text-seagrass hover:underline">{t("startCampaign")} →</Link>}
+              </>
+            )}
+          </div>
+        </section>
+
+        {/* Resurser — until #387 gives them a place, offers go to Kommentarer */}
+        <section className="min-w-0">
+          <h2 className="text-lg font-bold text-dark-slate">📦 {t("resourcesHeading")}</h2>
+          <p className="mt-1 text-sm text-dark-slate/55">{t("resourcesIntro")}</p>
+          <div className={`${box} mt-4`}>
+            <p className="text-sm text-dark-slate/70">{t("resourcesText")}</p>
+            <Link href={`${base}/kommentarer`} className="mt-3 inline-block rounded-xl border border-[#E4E4DF] px-4 py-2 text-sm font-semibold text-dark-slate hover:bg-[#F6F6F3]">{t("offerSomething")}</Link>
+          </div>
+        </section>
+      </div>
+    </div>
+  );
+}

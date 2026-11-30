@@ -1,6 +1,5 @@
 import { notFoundUnlessVisible } from "@/lib/projectDraftGate";
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import ReactMarkdown from "react-markdown";
@@ -9,41 +8,33 @@ import type { useTranslations } from "next-intl";
 import { sanitizeHtml } from "@/lib/sanitizeHtml";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/auth";
-import { JoinRequestsPanel } from "./JoinSection";
+import { JoinRequestsPanel } from "../JoinSection";
 import FlagContentButton from "@/components/FlagContentButton";
-import { SdgIcon } from "@/components/SdgIcon";
-import Tooltip from "@/components/Tooltip";
-import { SDG_COLORS, SDG_LABELS_SV, SDG_UN_URLS } from "@/lib/sdg";
+import { SDG_COLORS } from "@/lib/sdg";
 import { getFounderWords } from "@/lib/founderWords";
 import { latestInsight, type SynthesisContent } from "@/lib/ideaInsights";
-import ProjectVoice from "./ProjectVoice";
-import PublishedShare from "./PublishedShare";
+import ProjectVoice from "../ProjectVoice";
+import PublishedShare from "../PublishedShare";
 import ProposeChange from "@/components/ProposeChange";
 import QRCode from "qrcode";
-import FirstTasksPanel from "./FirstTasksPanel";
+import FirstTasksPanel from "../FirstTasksPanel";
 import { getOpenFirstTasks } from "@/lib/firstTasks";
-import ProjectTopNav from "./ProjectTopNav";
-import ProjectMenuRow from "./ProjectMenuRow";
 import { newHomeDisplayFont } from "@/components/ny-startsida/fonts";
 import { getAutoDoneKeys } from "@/lib/projectSignals";
 import OwnershipBanner from "@/components/OwnershipBanner";
-import { handwritingFontThin } from "@/lib/fonts";
-import { isLeadRole, isSiteAdmin, isLastFounder } from "@/lib/authz";
-import { isCommercialLegalType } from "@/lib/legalType";
+import { isLeadRole, isSiteAdmin } from "@/lib/authz";
 import { buildMetadata, APP_URL } from "@/lib/metadata";
 import { shareDescription } from "@/lib/shareCard";
-import { getLikeCommentData } from "@/lib/socialInteractions";
 import { fetchActivityItems } from "@/lib/activityFeed";
 import { resolveProjectContent } from "@/lib/contentTranslation";
 import { routing } from "@/i18n/routing";
 import type { Locale } from "next-intl";
-import MiniCalendar from "./MiniCalendar";
+import MiniCalendar from "../MiniCalendar";
 import { VerifiedImpactPanel } from "@/components/VerifiedImpactPanel";
 import { ImpactStoryCard } from "@/components/ImpactStoryCard";
 import { InterestSection } from "@/components/InterestSection";
-import PhaseChecklistWidget from "./PhaseChecklistWidget";
-import ProjectQuickActions from "./ProjectQuickActions";
-import MostActiveMembersWidget from "./MostActiveMembersWidget";
+import PhaseChecklistWidget from "../PhaseChecklistWidget";
+import MostActiveMembersWidget from "../MostActiveMembersWidget";
 
 // Activity events about the board, folded into one line in the "Nyheter" tab.
 const TASK_EVENT_TYPES = new Set(["task_created", "task_moved", "task_completed", "todo_completed"]);
@@ -99,6 +90,7 @@ export default async function ProjectDetailPage({
   await notFoundUnlessVisible(slug);
   const session = await auth();
   const t = await getTranslations("ProjectDetailPage");
+  const tPub = await getTranslations("ProjectPublic");
 
   const project = await prisma.project.findUnique({
     where: { slug },
@@ -131,9 +123,7 @@ export default async function ProjectDetailPage({
   const content = resolveProjectContent(project, project.translations, locale as Locale);
   const sdgGoalsList = (project as typeof project & { sdgGoals: number[] }).sdgGoals;
   const sdgColorA = SDG_COLORS[sdgGoalsList[0]] ?? "#254441";
-  const sdgColorB = SDG_COLORS[sdgGoalsList[1]] ?? "#12486C";
   const founderWords = await getFounderWords(project.id, project.description);
-  const coverQuote = founderWords.dream ?? content.summary ?? null;
 
   const userId = session?.user?.id;
   const userMembership = project.members.find((m) => m.user.id === userId);
@@ -154,9 +144,7 @@ export default async function ProjectDetailPage({
   // relationship) see the project's own feed above the project text;
   // everyone else sees it below, after the description/update sections.
   const isRealMember = isMember && userMembership?.role !== "FOLLOWER";
-  const canLeave = isRealMember && userId ? !(await isLastFounder(project.id, userId)) : false;
 
-  const { likeCount, liked } = await getLikeCommentData("project", project.id, userId ?? null);
   const shareUrl = `${APP_URL}/${locale}/projects/${slug}`;
   const shareText = shareDescription({ summary: content.summary, dream: founderWords.dream, description: content.description }) ?? undefined;
   // Just published (#273): the draft banner and the settings page send the
@@ -187,7 +175,7 @@ export default async function ProjectDetailPage({
   const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
   const monthEnd = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59);
 
-  const [latestUpdate, fundingCampaign, monthEvents, userJoinRequest, myOwnershipInterest, kanbanCards, tokenTotals, checklistItems] =
+  const [latestUpdate, fundingCampaign, monthEvents, myOwnershipInterest, kanbanCards, tokenTotals, checklistItems] =
     await Promise.all([
       prisma.blogPost.findFirst({
         where: { projectSlug: slug },
@@ -213,12 +201,6 @@ export default async function ProjectDetailPage({
         orderBy: { startsAt: "asc" },
         select: { id: true, title: true, startsAt: true },
       }),
-      userId && !isMember
-        ? prisma.projectJoinRequest.findFirst({
-            where: { project: { slug }, userId },
-            select: { status: true },
-          })
-        : Promise.resolve(null),
       userId && project.abandonedAt
         ? prisma.projectOwnershipInterest.findUnique({
             where: { projectId_userId: { projectId: project.id, userId } },
@@ -281,11 +263,6 @@ export default async function ProjectDetailPage({
 
   const projectLinks: string[] = (project as typeof project & { links: string[] }).links ?? [];
 
-  const sortedMembers = [...project.members].sort((a, b) =>
-    a.role === "FOUNDER" && b.role !== "FOUNDER" ? -1
-    : b.role === "FOUNDER" && a.role !== "FOUNDER" ? 1 : 0
-  );
-
   const memberMap = new Map(project.members.map((m) => [m.user.id, m.user]));
   const mostActiveMembers = tokenTotals
     .map((t) => {
@@ -303,133 +280,12 @@ export default async function ProjectDetailPage({
     doing: kanbanCards.filter((c) => c.column === "IN_PROGRESS" || c.column === "REVIEW").length,
     free: kanbanCards.filter((c) => c.column === "TODO" && !c.assigneeId).length,
   };
-  const founder = sortedMembers.find((m) => m.role === "FOUNDER");
   const box = "rounded-2xl border border-[#E4E4DF] bg-white p-4";
   const boxHead = "text-xs font-bold uppercase tracking-[0.08em] text-dark-slate/55";
 
   return (
     <div className="flex flex-1 flex-col">
       {publishedQr && <PublishedShare url={shareUrl} title={content.title} text={shareText} qr={publishedQr} slug={slug} />}
-      <ProjectTopNav
-        slug={slug}
-        title={content.title}
-        isOwner={!!isOwnerOrAdmin}
-        isCommercial={isCommercialLegalType(project.legalType)}
-        phase={project.phase}
-        completedChecklistKeys={checklistItems.map((c) => c.itemKey)}
-        centerTitle
-        titleInHeader={false}
-      />
-
-      <div className="relative -mt-8" style={{ marginLeft: "calc(50% - 50vw)", width: "100vw" }}>
-        {/* The picture, blurred, behind the card */}
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-[300px] overflow-hidden lg:h-[420px]" aria-hidden>
-          {project.imageUrl ? (
-            <Image src={project.imageUrl} alt="" fill unoptimized className="scale-110 object-cover blur-[3px] saturate-[1.15]" sizes="100vw" />
-          ) : (
-            <div className="absolute inset-0" style={{ background: `linear-gradient(120deg, ${sdgColorA}33 0%, #F6EFE4 45%, ${sdgColorB}33 100%)` }} />
-          )}
-          <div className="absolute inset-0" style={{ background: "linear-gradient(to bottom, rgba(255,255,255,.35) 0%, rgba(255,255,255,.55) 55%, #FCFCFB 100%)" }} />
-        </div>
-
-        <div className="relative mx-auto max-w-[1012px] px-4 pt-6 sm:max-w-[1044px] sm:px-8">
-          <div className="rounded-[24px] bg-white p-4 sm:p-5" style={{ boxShadow: "0 18px 50px -24px rgba(27,31,29,.28), 0 2px 8px rgba(27,31,29,.05)" }}>
-            <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_270px] lg:gap-[22px]">
-              {/* The picture — or, without one, the dream in the founder's own words */}
-              <div className="relative overflow-hidden rounded-3xl bg-[#EEE] aspect-[16/11] lg:aspect-auto lg:min-h-[420px]">
-                {project.imageUrl ? (
-                  <Image src={project.imageUrl} alt={content.title} fill unoptimized className="object-cover" />
-                ) : coverQuote ? (
-                  <div
-                    className="flex h-full w-full flex-col justify-center overflow-hidden px-8 sm:px-12"
-                    style={{ background: `radial-gradient(circle at 85% 15%, ${sdgColorB} 0%, transparent 55%), linear-gradient(135deg, ${sdgColorA}, #12486C)` }}
-                  >
-                    <p className={`${handwritingFontThin.className} line-clamp-5 text-2xl leading-snug text-white sm:text-[32px]`}>”{coverQuote}”</p>
-                  </div>
-                ) : (
-                  <div className="flex h-full w-full items-center justify-center bg-dry-sage/20">
-                    <span className="text-6xl font-bold text-dark-slate/20">{content.title[0]}</span>
-                  </div>
-                )}
-              </div>
-
-              {/* All the text on the right: the name and what it is, the team, the dream, the way in, the goals */}
-              <div className="flex min-w-0 flex-col gap-4">
-                <div>
-                  <h1 className={`${newHomeDisplayFont.className} text-[26px] font-bold leading-tight tracking-tight text-dark-slate sm:text-[30px]`}>{content.title}</h1>
-                  {content.summary && <p className="mt-2 text-[15px] leading-snug text-dark-slate/75">{content.summary}</p>}
-                </div>
-                {project.members.length > 0 && (
-                  <div>
-                    <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-dark-slate/55">
-                      {t("teamHeading")} · <span className="font-normal normal-case tracking-normal">{t("membersCount", { count: project.members.length })}</span>
-                    </p>
-                    <div className="mt-2 flex flex-wrap gap-2.5">
-                      {sortedMembers.slice(0, 8).map((m) => {
-                        const isFounder = m.role === "FOUNDER";
-                        const cls = `relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-dry-sage text-sm font-semibold text-dark-slate ring-2 ${isFounder ? "ring-seagrass" : "ring-white"}`;
-                        const inner = m.user.image ? <Image src={m.user.image} alt={m.user.name ?? ""} fill className="object-cover" unoptimized /> : (m.user.name ?? "?").charAt(0).toUpperCase();
-                        return (
-                          <Tooltip key={m.user.id} lines={[m.user.name ?? "", ...(isFounder ? [t("founderLabel")] : [])]}>
-                            {m.user.showProfile ? <Link href={`/members/${m.user.id}`} className={cls}>{inner}</Link> : <span className={cls}>{inner}</span>}
-                          </Tooltip>
-                        );
-                      })}
-                      {project.members.length > 8 && (
-                        <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#EEEBE4] text-xs font-semibold text-dark-slate/60">+{project.members.length - 8}</span>
-                      )}
-                    </div>
-                  </div>
-                )}
-
-                {/* Without a picture the dream already fills the picture's place */}
-                {founderWords.dream && project.imageUrl && (
-                  <blockquote className="border-l-[3px] border-coral pl-3">
-                    <p className="text-[15px] font-semibold leading-snug text-dark-slate">”{founderWords.dream}”</p>
-                    {founder?.user.name && <footer className="mt-1 text-xs text-dark-slate/55">{founder.user.name}, {t("founderLabel").toLowerCase()}</footer>}
-                  </blockquote>
-                )}
-
-                <ProjectQuickActions
-                  variant="hero"
-                  projectId={project.id}
-                  slug={slug}
-                  userId={userId ?? null}
-                  isRealMember={isRealMember}
-                  canLeave={canLeave}
-                  initialIsFollowing={userMembership?.role === "FOLLOWER"}
-                  existingJoinStatus={userJoinRequest?.status ?? null}
-                  initialLikeCount={likeCount}
-                  initialLiked={liked}
-                  shareUrl={shareUrl}
-                  shareTitle={content.title}
-                  shareText={shareText}
-                />
-
-                {sdgGoalsList.length > 0 && (
-                  <div>
-                    <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-dark-slate/45">{t("agenda2030Label")}</p>
-                    <div className="grid grid-cols-6 gap-1">
-                      {[...Array.from({ length: 17 }, (_, i) => i + 1), 18].map((n) => {
-                        const isSelected = sdgGoalsList.includes(n) || n === 18;
-                        return (
-                          <Tooltip key={n} lines={[t("sdgBadgeLabel", { number: n }), SDG_LABELS_SV[n] ?? ""]}>
-                            <a href={SDG_UN_URLS[n] ?? "https://www.un.org/sustainabledevelopment/sustainable-development-goals/"} target="_blank" rel="noopener noreferrer" className="block transition-transform hover:scale-125" style={isSelected ? undefined : { filter: "grayscale(1)", opacity: 0.45 }}>
-                              <SdgIcon n={n} size={38} />
-                            </a>
-                          </Tooltip>
-                        );
-                      })}
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <ProjectMenuRow slug={slug} projectId={project.id} active="projektet" />
 
       {/* The story on the left, a narrow column of short boxes on the right — the same edges as the card */}
       <div className="mx-auto w-full max-w-[1012px] px-4 pb-12 pt-6 sm:max-w-[1044px] sm:px-8">
@@ -509,7 +365,7 @@ export default async function ProjectDetailPage({
                   <p className="line-clamp-3 text-sm text-dark-slate/60">{latestUpdate.body}</p>
                   <div className="mt-3 flex items-center justify-between">
                     <span className="text-xs text-dark-slate/40">{relativeTime(latestUpdate.createdAt, t)}</span>
-                    <Link href={`/projects/${slug}/updates`} className="text-xs font-medium text-seagrass hover:text-seagrass/80">{t("allUpdatesLink")}</Link>
+                    <Link href={`/projects/${slug}/uppdateringar`} className="text-xs font-medium text-seagrass hover:text-seagrass/80">{t("allUpdatesLink")}</Link>
                   </div>
                 </div>
               </section>
@@ -573,7 +429,7 @@ export default async function ProjectDetailPage({
           {/* The right column: short boxes, each worth a visitor's glance */}
           <aside className="flex flex-col gap-4">
             <section id="stod" className={`${box} scroll-mt-24`}>
-              <h2 className={`${newHomeDisplayFont.className} text-xl font-bold text-dark-slate`}>{t("needsHeading")}</h2>
+              <div className="flex items-baseline justify-between gap-2"><h2 className={`${newHomeDisplayFont.className} text-xl font-bold text-dark-slate`}>{t("needsHeading")}</h2><Link href={`/projects/${slug}/stod`} className="shrink-0 text-xs font-semibold text-seagrass hover:underline">{tPub("seeAllSupport")}</Link></div>
               {!isRealMember && (
                 <div className="mt-3">
                   <FirstTasksPanel tasks={openFirstTasks} slug={slug} projectTitle={content.title} userId={userId ?? null} />
@@ -684,7 +540,7 @@ export default async function ProjectDetailPage({
       {!isRealMember && (
         <div className="sticky bottom-0 z-30 flex items-center gap-3 border-t border-[#E4E4DF] bg-white px-4 py-3 lg:hidden">
           <p className="min-w-0 flex-1 text-xs text-dark-slate/60">{t("mobileHelpNote")}</p>
-          <a href="#stod" className="rounded-xl bg-coral px-5 py-2.5 font-bold text-white">{t("mobileHelpCta")}</a>
+          <a href={`/projects/${slug}/stod`} className="rounded-xl bg-coral px-5 py-2.5 font-bold text-white">{t("mobileHelpCta")}</a>
         </div>
       )}
     </div>
