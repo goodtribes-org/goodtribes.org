@@ -263,7 +263,7 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
         centerTitle
       />
       <div className="-mt-8" style={{ marginLeft: "calc(50% - 50vw)", width: "100vw" }}>
-        <ProjectMenuRow slug={slug} projectId={project.id} active="arbetsyta" />
+        <ProjectMenuRow slug={slug} projectId={project.id} />
         <div className="mx-auto w-full max-w-[1012px] px-4 pb-12 pt-4 sm:max-w-[1044px] sm:px-8">
           {/* Above the tiles: who's in, and where the project is */}
           <div className="flex items-center justify-between gap-3">

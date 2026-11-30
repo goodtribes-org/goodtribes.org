@@ -7,11 +7,8 @@ import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { notFoundUnlessVisible } from "@/lib/projectDraftGate";
 import { getProjectRole, isLeadRole, isSiteAdmin } from "@/lib/authz";
-import { isCommercialLegalType } from "@/lib/legalType";
 import { timeAgo } from "@/lib/timeAgo";
 import { newHomeDisplayFont } from "@/components/ny-startsida/fonts";
-import ProjectTopNav from "../ProjectTopNav";
-import ProjectMenuRow from "../ProjectMenuRow";
 import FaqView from "./FaqView";
 
 // FAQ (#386): the team's answers to common questions (ProjectFaq).
@@ -34,10 +31,9 @@ export default async function FaqPage({ params }: { params: Promise<{ slug: stri
   const project = await prisma.project.findUnique({ where: { slug }, select: { id: true, title: true, phase: true, legalType: true } });
   if (!project) notFound();
   const userId = session?.user?.id ?? null;
-  const [role, admin, ticked] = await Promise.all([
+  const [role, admin] = await Promise.all([
     userId ? getProjectRole(project.id, userId) : null,
     userId ? isSiteAdmin(userId) : false,
-    prisma.initiativeChecklistItem.findMany({ where: { projectId: project.id, completedAt: { not: null } }, select: { itemKey: true } }),
   ]);
   const canEdit = isLeadRole(role) || admin;
   const [answered, waiting] = await Promise.all([
@@ -49,17 +45,6 @@ export default async function FaqPage({ params }: { params: Promise<{ slug: stri
 
   return (
     <>
-      <ProjectTopNav
-        slug={slug}
-        title={project.title}
-        isOwner={canEdit}
-        isCommercial={isCommercialLegalType(project.legalType)}
-        phase={project.phase}
-        completedChecklistKeys={ticked.map((c) => c.itemKey)}
-        centerTitle
-      />
-      <div className="-mt-8" style={{ marginLeft: "calc(50% - 50vw)", width: "100vw" }}>
-        <ProjectMenuRow slug={slug} projectId={project.id} active="faq" />
         <div className="mx-auto w-full max-w-[720px] px-4 pb-16 pt-6 sm:px-8">
           <h1 className={`${newHomeDisplayFont.className} m-0 mb-5 text-3xl font-bold text-dark-slate`}>{t("faqHeading")}</h1>
           <FaqView
@@ -71,7 +56,6 @@ export default async function FaqPage({ params }: { params: Promise<{ slug: stri
             loginHref={`/login?callbackUrl=${encodeURIComponent(`/projects/${slug}/faq`)}`}
           />
         </div>
-      </div>
     </>
   );
 }
