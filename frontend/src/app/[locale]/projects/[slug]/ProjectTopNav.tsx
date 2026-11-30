@@ -351,7 +351,7 @@ export default function ProjectTopNav({
           <Link
             href={base}
             title={title}
-            className={`${newHomeDisplayFont.className} self-center truncate px-3 text-2xl font-bold tracking-tight text-dark-slate sm:text-[32px]`}
+            className={`${newHomeDisplayFont.className} self-center line-clamp-2 break-words px-2 text-[17px] font-bold leading-tight tracking-tight text-dark-slate sm:line-clamp-1 sm:px-3 sm:text-2xl lg:text-[32px]`}
           >
             {title}
           </Link>,
