@@ -759,7 +759,12 @@
     "upcomingHeading": "Coming up",
     "mobileHelpNote": "Time, skills or money – from 15 minutes",
     "mobileHelpCta": "Help out",
-    "latestNewsHeading": "Latest news"
+    "latestNewsHeading": "Latest news",
+    "menuComments": "Comments",
+    "menuFaq": "FAQ",
+    "faqBoxHeading": "Wondering about something?",
+    "faqBoxText": "Read the FAQ or ask the team. The answer lands in the FAQ.",
+    "faqBoxCta": "Ask a question"
   },
   "ProjectDraft": {
     "heading": "📝 Draft",
@@ -6455,5 +6460,47 @@
     "toolRoadmap": "Roadmap",
     "toolTokens": "Tokens",
     "weekdays": "M,T,W,T,F,S,S"
+  },
+  "ProjectConversation": {
+    "commentsTitle": "Comments – {projectTitle}",
+    "commentsHeading": "Comments",
+    "commentsIntro": "Say what you think, share something or ask a question. Everyone can read, and the team answers.",
+    "placeholder": "Write a comment …",
+    "replyPlaceholder": "Write a reply …",
+    "composerHint": "You need to be logged in, not a co-creator.",
+    "send": "Send",
+    "sending": "Sending …",
+    "loginToComment": "Log in to comment",
+    "loginNote": "– you don't need to be a co-creator.",
+    "empty": "Nobody has commented yet. Be the first!",
+    "someone": "Someone",
+    "team": "Team",
+    "like": "Like",
+    "reply": "Reply",
+    "faqTitle": "FAQ – {projectTitle}",
+    "faqHeading": "Frequently asked questions",
+    "faqEmpty": "The team hasn't written any answers yet. Feel free to ask.",
+    "faqWaiting": "{count, plural, one {# question waits} other {# questions wait}} for an answer",
+    "faqAdd": "Add a question and answer",
+    "faqQuestionPlaceholder": "The question",
+    "faqAnswerPlaceholder": "The answer",
+    "answer": "Answer",
+    "edit": "Edit",
+    "remove": "Remove",
+    "cancel": "Cancel",
+    "save": "Save",
+    "askHeading": "Can't find the answer?",
+    "askIntro": "Ask the team. The answer lands here, so the next person doesn't have to ask.",
+    "askButton": "Ask a question",
+    "askLogin": "Log in and ask a question",
+    "askSend": "Send the question",
+    "askSent": "Thanks! Your question went to the team, and the answer will appear here.",
+    "error": {
+      "empty": "Write something first.",
+      "tooLong": "The text is too long.",
+      "login": "You need to log in.",
+      "notFound": "It couldn't be found.",
+      "forbidden": "Only the project's leads can change this."
+    }
   }
 }
