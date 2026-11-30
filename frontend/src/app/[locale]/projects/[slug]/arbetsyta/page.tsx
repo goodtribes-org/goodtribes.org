@@ -8,7 +8,7 @@ import { getTranslations } from "next-intl/server";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { notFoundUnlessVisible } from "@/lib/projectDraftGate";
-import { getProjectRole, isLeadRole } from "@/lib/authz";
+import { getProjectRole, isLeadRole, isSiteAdmin } from "@/lib/authz";
 import { isCommercialLegalType } from "@/lib/legalType";
 import { getProjectTimeline, type TimelineCard } from "@/lib/projectTimeline";
 import { getAutoDoneKeys } from "@/lib/projectSignals";
@@ -18,6 +18,8 @@ import ProjectTopNav from "../ProjectTopNav";
 import ProjectMenuRow from "../ProjectMenuRow";
 import PhaseMenuBar from "../PhaseMenuBar";
 import WorkspaceTimeline, { type WsCard, type WsEntry } from "./WorkspaceTimeline";
+import WorkspaceHeadsUp from "./WorkspaceHeadsUp";
+import WorkspaceFeed from "./WorkspaceFeed";
 
 // Arbetsyta (#384): the work at a glance, after Basecamp's project page —
 // the team and the phase bar on top, then equal tiles straight on the site's
@@ -92,6 +94,10 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
       title: true,
       phase: true,
       legalType: true,
+      abandonedAt: true,
+      publishedAt: true,
+      githubBoard: { select: { projectUrl: true, projectTitle: true, ownerLogin: true, projectNumber: true, lastSyncedAt: true, lastSyncError: true } },
+      _count: { select: { joinRequests: { where: { status: "pending" } } } },
       members: { select: { role: true, user: { select: { id: true, name: true, image: true } } }, orderBy: { joinedAt: "asc" } },
     },
   });
@@ -99,13 +105,15 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
   const userId = session?.user?.id ?? null;
   const role = userId ? await getProjectRole(project.id, userId) : null;
   const isRealMember = !!role && role !== "FOLLOWER";
+  // Site admins get the lead's controls, as on the project page.
+  const isLead = isLeadRole(role) || (!!userId && (await isSiteAdmin(userId)));
 
   const now = new Date();
   const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
   const monthEnd = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59);
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
 
-  const [timeline, ticked, autoDoneKeys, cardCounts, todoCards, rooms, messages, monthEvents, upcomingEvents, upcomingMilestones, columns, wikiPages, files] = await Promise.all([
+  const [timeline, ticked, autoDoneKeys, cardCounts, todoCards, rooms, messages, monthEvents, upcomingEvents, upcomingMilestones, columns, wikiPages, githubOpen, files] = await Promise.all([
     getProjectTimeline(project, userId),
     prisma.initiativeChecklistItem.findMany({ where: { projectId: project.id, completedAt: { not: null } }, select: { itemKey: true } }),
     getAutoDoneKeys(project.id, slug),
@@ -146,6 +154,9 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
     prisma.milestone.findMany({ where: { projectId: project.id, dueDate: { gte: today } }, orderBy: { dueDate: "asc" }, take: 4, select: { id: true, title: true, dueDate: true } }),
     prisma.kanbanCard.groupBy({ by: ["column"], where: { projectSlug: slug, column: { not: "BACKLOG" } }, _count: { _all: true } }),
     prisma.wikiPage.findMany({ where: { projectSlug: slug, hiddenAt: null }, orderBy: { updatedAt: "desc" }, take: 6, select: { id: true, slug: true, title: true, updatedAt: true } }),
+    project.githubBoard
+      ? prisma.kanbanCard.groupBy({ by: ["githubType"], where: { projectSlug: slug, source: "github", githubState: "open", githubMerged: { not: true } }, _count: { _all: true } })
+      : Promise.resolve([]),
     isRealMember
       ? prisma.file.findMany({ where: { projectId: project.id }, orderBy: { createdAt: "desc" }, take: 6, select: { id: true, name: true, mimeType: true, createdAt: true } })
       : Promise.resolve([]),
@@ -231,7 +242,6 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
 
   const team = project.members.filter((m) => m.role !== "FOLLOWER");
   const followers = project.members.length - team.length;
-  const isLead = isLeadRole(role);
   const weekdays = t("weekdays").split(",");
   const moreTools = [
     { href: `${base}/funding`, label: t("toolFunding") },
@@ -273,6 +283,16 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
               <Link href={`${base}/invite`} className="rounded-lg border bg-white px-3 py-1 text-sm font-semibold text-dark-slate" style={{ borderColor: LINE }}>{t("invite")}</Link>
             )}
           </div>
+          {isRealMember && userId && (
+            <div className="mt-5">
+              <WorkspaceHeadsUp
+                project={{ id: project.id, slug, phase: project.phase, abandonedAt: project.abandonedAt, publishedAt: project.publishedAt, joinRequestCount: project._count.joinRequests }}
+                userId={userId}
+                userName={session?.user?.name ?? null}
+                isLead={isLead}
+              />
+            </div>
+          )}
           <div className="mt-5">
             <PhaseMenuBar
               slug={slug}
@@ -423,6 +443,20 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
               )}
             </Tile>
 
+            {/* GitHub: a read-only mirror of the mapped project board */}
+            {project.githubBoard && (
+              <Tile title="GitHub" href={`${base}/tasks`}>
+                <p className="m-0 break-all font-mono text-xs" style={{ color: GREEN }}>
+                  {project.githubBoard.projectTitle ?? `${project.githubBoard.ownerLogin}/${project.githubBoard.projectNumber}`}
+                </p>
+                <dl className="m-0 mt-4 grid grid-cols-2 gap-3">
+                  <div><dt className="text-xs" style={{ color: SUBTLE }}>{tDetail("openIssuesLabel")}</dt><dd className="m-0 text-2xl font-bold">{githubOpen.find((g) => g.githubType === "issue")?._count._all ?? 0}</dd></div>
+                  <div><dt className="text-xs" style={{ color: SUBTLE }}>{tDetail("openPrsLabel")}</dt><dd className="m-0 text-2xl font-bold">{githubOpen.find((g) => g.githubType === "pull_request")?._count._all ?? 0}</dd></div>
+                </dl>
+                {project.githubBoard.lastSyncError && <p className="m-0 mt-3 text-xs text-watermelon">{tDetail("syncFailedLabel", { error: project.githubBoard.lastSyncError })}</p>}
+              </Tile>
+            )}
+
             {/* More tools: until the project can pick its own tiles (needs storage — separate issue) */}
             <div>
               <p className="mb-1.5 text-[15px] font-bold" style={{ color: ACCENT }}>{t("addTool")}</p>
@@ -434,6 +468,11 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
                 ))}
               </div>
             </div>
+          </div>
+
+          {/* The feed and its post box, where the team talks (moved from the project page) */}
+          <div className="mt-10 max-w-[680px]">
+            <WorkspaceFeed projectId={project.id} slug={slug} userId={userId} />
           </div>
         </div>
       </div>
