@@ -55,6 +55,7 @@ import {
 } from "lucide-react";
 import type { ProjectPhaseValue } from "@/lib/projectPhase";
 import { groupNavItemsByPhase } from "@/lib/navPhaseGrouping";
+import { newHomeDisplayFont } from "@/components/ny-startsida/fonts";
 
 export type NavItem = {
   label: string;
@@ -198,6 +199,7 @@ export default function ProjectTopNav({
   phase,
   completedChecklistKeys,
   phaseStrip,
+  centerTitle = false,
 }: {
   slug: string;
   title: string;
@@ -208,6 +210,9 @@ export default function ProjectTopNav({
   // PROTOTYPE (proto/phases-top-tools-left): the phase bars in the header on
   // wide screens; the tool tabs move to ProjectSideNav there.
   phaseStrip?: React.ReactNode;
+  // The project home (#383): the project's name, large, in the middle of the
+  // site header on the GoodTribes row — no tabs or phase bars up there.
+  centerTitle?: boolean;
 }) {
   const pathname = usePathname();
   const t = useTranslations("ProjectSideNav");
@@ -291,10 +296,12 @@ export default function ProjectTopNav({
     setTitleSlot(document.getElementById(PROJECT_TITLE_SLOT_ID));
     // Tells the header's brand block to show the project name instead of
     // "GoodTribes BETA" (see #site-brand in [locale]/layout.tsx).
+    // With the name in the middle, the brand keeps "GoodTribes".
+    if (centerTitle) return;
     const brand = document.getElementById("site-brand");
     brand?.setAttribute("data-project", "");
     return () => brand?.removeAttribute("data-project");
-  }, []);
+  }, [centerTitle]);
   useEffect(() => {
     if (!headerSlot) return;
     const measure = () => {
@@ -339,7 +346,18 @@ export default function ProjectTopNav({
 
   return (
     <>
-      {titleSlot &&
+      {centerTitle && headerSlot &&
+        createPortal(
+          <Link
+            href={base}
+            title={title}
+            className={`${newHomeDisplayFont.className} self-center truncate px-3 text-2xl font-bold tracking-tight text-dark-slate sm:text-[32px]`}
+          >
+            {title}
+          </Link>,
+          headerSlot,
+        )}
+      {!centerTitle && titleSlot &&
         createPortal(
           <span className="flex min-w-0 items-center gap-2">
             <Link
@@ -362,7 +380,7 @@ export default function ProjectTopNav({
           </span>,
           titleSlot,
         )}
-      {headerSlot &&
+      {!centerTitle && headerSlot &&
         createPortal(
           <>
             {phaseStrip && <div className="hidden lg:flex h-full w-[760px] xl:w-[900px] max-w-full items-center">{phaseStrip}</div>}

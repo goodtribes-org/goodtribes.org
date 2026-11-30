@@ -5,12 +5,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import ReactMarkdown from "react-markdown";
 import { getTranslations } from "next-intl/server";
-import { overviewPathFor } from "@/lib/projectPhase";
+import { overviewPathFor, DISPLAY_PHASES, toDisplayPhase, PHASE_COLORS } from "@/lib/projectPhase";
 import type { useTranslations } from "next-intl";
 import { sanitizeHtml } from "@/lib/sanitizeHtml";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/auth";
-import { JoinButton, JoinRequestsPanel } from "./JoinSection";
+import { JoinRequestsPanel } from "./JoinSection";
 import FlagContentButton from "@/components/FlagContentButton";
 import { SdgIcon } from "@/components/SdgIcon";
 import Tooltip from "@/components/Tooltip";
@@ -30,9 +30,8 @@ import { getOpenFirstTasks } from "@/lib/firstTasks";
 import FirstTaskPrompt from "./FirstTaskPrompt";
 import { isAiProjectStartAvailable } from "@/lib/aiProjectStart";
 import ProjectTopNav from "./ProjectTopNav";
-import ProjectSideNav from "./ProjectSideNav";
-import PhaseMenuBar from "./PhaseMenuBar";
-import PhaseProgressStrip from "./PhaseProgressStrip";
+import ProjectMenuRow from "./ProjectMenuRow";
+import { newHomeDisplayFont } from "@/components/ny-startsida/fonts";
 import { getAutoDoneKeys } from "@/lib/projectSignals";
 import OwnershipBanner from "@/components/OwnershipBanner";
 import { handwritingFontThin } from "@/lib/fonts";
@@ -113,7 +112,6 @@ export default async function ProjectDetailPage({
   const session = await auth();
   const t = await getTranslations("ProjectDetailPage");
   const tPhase = await getTranslations("ProjectPhase");
-  const tFirst = await getTranslations("FirstTasks");
 
   const project = await prisma.project.findUnique({
     where: { slug },
@@ -144,16 +142,11 @@ export default async function ProjectDetailPage({
   if (!project) notFound();
 
   const content = resolveProjectContent(project, project.translations, locale as Locale);
-  // Polaroid-caption date, e.g. "19/8-26" — day/month-2digitYear, no leading zeros.
-  const createdDateLabel = t("sinceDate", {
-    date: project.createdAt.toLocaleDateString(locale === "sv" ? "sv-SE" : "en-GB", { month: "long", year: "numeric" }),
-  });
   const sdgGoalsList = (project as typeof project & { sdgGoals: number[] }).sdgGoals;
   const sdgColorA = SDG_COLORS[sdgGoalsList[0]] ?? "#254441";
   const sdgColorB = SDG_COLORS[sdgGoalsList[1]] ?? "#12486C";
   const founderWords = await getFounderWords(project.id, project.description);
   const coverQuote = founderWords.dream ?? content.summary ?? null;
-  const founderFirstName = founderWords.dream ? project.owner.name?.split(" ")[0] ?? null : null;
 
   const userId = session?.user?.id;
   const userMembership = project.members.find((m) => m.user.id === userId);
@@ -427,202 +420,137 @@ export default async function ProjectDetailPage({
     </section>
   );
 
+  // #383: the visitor's page — one card (picture and the way in), the menu row,
+  // then the story with a narrow column of what the project needs. Every part
+  // of the old page is still here, only placed anew.
+  const displayPhase = toDisplayPhase(project.phase);
+  const phaseIndex = DISPLAY_PHASES.findIndex((p) => p.value === displayPhase);
+  const phaseColor = PHASE_COLORS[project.phase] ?? "#F5B82E";
+  const work = {
+    done: kanbanCards.filter((c) => c.column === "DONE").length,
+    doing: kanbanCards.filter((c) => c.column === "IN_PROGRESS" || c.column === "REVIEW").length,
+    free: kanbanCards.filter((c) => c.column === "TODO" && !c.assigneeId).length,
+  };
+  const founder = sortedMembers.find((m) => m.role === "FOUNDER");
+  const box = "rounded-2xl border border-[#E4E4DF] bg-white p-4";
+  const boxHead = "text-xs font-bold uppercase tracking-[0.08em] text-dark-slate/55";
+
   return (
     <div className="flex flex-1 flex-col">
       {publishedQr && <PublishedShare url={shareUrl} title={content.title} text={shareText} qr={publishedQr} slug={slug} />}
       <ProjectTopNav
         slug={slug}
-        title={project.title}
+        title={content.title}
         isOwner={!!isOwnerOrAdmin}
         isCommercial={isCommercialLegalType(project.legalType)}
         phase={project.phase}
         completedChecklistKeys={checklistItems.map((c) => c.itemKey)}
-        phaseStrip={<PhaseProgressStrip projectId={project.id} slug={slug} viewing={project.phase} inHeader />}
+        centerTitle
       />
-      {/* Hero + side nav + page content: one continuous full-bleed row, so the rail runs from the hero down to the footer */}
-      <div
-        className="relative -mt-8"
-        style={{ marginLeft: "calc(50% - 50vw)", width: "100vw" }}
-      >
-        <div
-          className="absolute top-0 left-0 right-0 overflow-hidden border-b border-muted-teal/20"
-          style={{ height: "490px" }}
-        >
+
+      <div className="relative -mt-8" style={{ marginLeft: "calc(50% - 50vw)", width: "100vw" }}>
+        {/* The picture, blurred, behind the card */}
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-[300px] overflow-hidden lg:h-[420px]" aria-hidden>
           {project.imageUrl ? (
-            <>
-              {/* Lightly blurred, so the image is still recognisable behind the cards; a soft tone keeps them standing out. */}
-              <Image src={project.imageUrl} alt="" fill unoptimized className="object-cover blur-[6px] scale-105" sizes="100vw" />
-              <div className="absolute inset-0 bg-gradient-to-b from-black/10 to-black/35" />
-            </>
+            <Image src={project.imageUrl} alt="" fill unoptimized className="scale-110 object-cover blur-[3px] saturate-[1.15]" sizes="100vw" />
           ) : (
-            <div className="absolute inset-0" style={{ background: `linear-gradient(135deg, ${sdgColorA}, ${sdgColorB})` }} />
+            <div className="absolute inset-0" style={{ background: `linear-gradient(120deg, ${sdgColorA}33 0%, #F6EFE4 45%, ${sdgColorB}33 100%)` }} />
           )}
+          <div className="absolute inset-0" style={{ background: "linear-gradient(to bottom, rgba(255,255,255,.35) 0%, rgba(255,255,255,.55) 55%, #FCFCFB 100%)" }} />
         </div>
 
-        <div className="relative z-10 flex flex-col lg:flex-row -mb-12">
-        <ProjectSideNav
-          slug={slug}
-          isOwner={!!isOwnerOrAdmin}
-          isCommercial={isCommercialLegalType(project.legalType)}
-          phase={project.phase}
-          completedChecklistKeys={checklistItems.map((c) => c.itemKey)}
-        />
-        <div className="flex-1 min-w-0 pb-12">
-          <div className="px-4 pt-10 pb-10">
-            <div className="flex flex-wrap justify-center gap-5 items-stretch w-full max-w-[1160px] mx-auto">
-              {/* Card 1: project image — Polaroid-style, name written on the
-                  white border like a photo caption. */}
-              <div
-                className="shrink-0 bg-white w-full max-w-[660px] 2xl:max-w-[820px]"
-                style={{
-                  // No overflow-hidden here — the image is already fully bounded
-                  // by its own div below (position: relative + fixed height, so
-                  // `fill` never exceeds it), so this card doesn't need to clip
-                  // anything. It used to also clip Kalam's tall glyphs (ascenders
-                  // on the title, descenders like "j" on the slogan) whenever
-                  // they rendered slightly outside leading-none's tight 26px line
-                  // box — removing it here fixes that outright instead of
-                  // guessing at how many extra px of padding buffer they need.
-                  // Bottom padding covers for the missing slogan line (40px line
-                  // height + 3px gap) when there is none, so the blank zone below
-                  // the image still matches the title's zone above it.
-                  padding: project.slogan ? "0px 24px 0px" : "0px 24px 43px",
-                  boxShadow: "0 8px 40px rgba(0,0,0,0.55), 0 2px 8px rgba(0,0,0,0.3)", transform: "rotate(-3deg)", position: "relative", zIndex: 1,
-                }}
-              >
-                {/* line-height is explicit (not leading-none) because `truncate`
-                    sets overflow-hidden on this element itself — Kalam's tall
-                    glyphs (ascenders here, descenders like "j" on the slogan
-                    below) need a line box big enough to actually contain them,
-                    or they clip regardless of the card's own overflow setting.
-                    40px is the smallest that keeps the clip imperceptible —
-                    tested empirically, anything smaller visibly clips descenders. */}
-                <p className={`${handwritingFontThin.className} text-center truncate px-2`} style={{ fontSize: 26, lineHeight: "40px", color: "#1a3d8f", transform: "translateY(2px)" }}>
-                  {content.title} – {createdDateLabel}
-                </p>
-                <div className="relative w-full h-64 sm:h-80 md:h-[400px] 2xl:h-[460px] mt-[3px]">
-                  {project.imageUrl ? (
-                    <Image src={project.imageUrl} alt={content.title} fill unoptimized className="object-cover" />
-                  ) : coverQuote ? (
-                    // No image yet: the dream in the founder's own words, in the project's SDG colours.
-                    <div
-                      className="relative w-full h-full flex flex-col justify-center overflow-hidden px-8 sm:px-12"
-                      style={{ background: `radial-gradient(circle at 85% 15%, ${sdgColorB} 0%, transparent 55%), linear-gradient(135deg, ${sdgColorA}, #12486C)` }}
-                    >
-                      <span aria-hidden className="absolute -right-4 -top-10 select-none text-[180px] font-black leading-none text-white/10">”</span>
-                      <p className={`${handwritingFontThin.className} text-white text-2xl sm:text-[32px] leading-snug line-clamp-5`}>”{coverQuote}”</p>
-                      {founderFirstName && <p className="mt-3 text-sm text-white/80">— {founderFirstName}</p>}
-                    </div>
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center bg-dry-sage/20">
-                      <span className="text-6xl font-bold text-dark-slate/20">{content.title[0]}</span>
-                    </div>
-                  )}
-                </div>
-                {project.slogan && (
-                  <p className={`${handwritingFontThin.className} text-center truncate px-2 mt-[3px]`} style={{ fontSize: 26, lineHeight: "40px", color: "#1a3d8f" }}>
-                    &quot;{project.slogan}&quot;
-                  </p>
+        <div className="relative mx-auto max-w-[1012px] px-4 pt-6 sm:max-w-[1044px] sm:px-8">
+          <div className="rounded-[24px] bg-white p-4 sm:p-5" style={{ boxShadow: "0 18px 50px -24px rgba(27,31,29,.28), 0 2px 8px rgba(27,31,29,.05)" }}>
+            <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_270px] lg:gap-[22px]">
+              {/* The picture — or, without one, the dream in the founder's own words */}
+              <div className="relative overflow-hidden rounded-3xl bg-[#EEE] aspect-[16/11] lg:aspect-auto lg:min-h-[420px]">
+                {project.imageUrl ? (
+                  <Image src={project.imageUrl} alt={content.title} fill unoptimized className="object-cover" />
+                ) : coverQuote ? (
+                  <div
+                    className="flex h-full w-full flex-col justify-center overflow-hidden px-8 sm:px-12"
+                    style={{ background: `radial-gradient(circle at 85% 15%, ${sdgColorB} 0%, transparent 55%), linear-gradient(135deg, ${sdgColorA}, #12486C)` }}
+                  >
+                    <p className={`${handwritingFontThin.className} line-clamp-5 text-2xl leading-snug text-white sm:text-[32px]`}>”{coverQuote}”</p>
+                  </div>
+                ) : (
+                  <div className="flex h-full w-full items-center justify-center bg-dry-sage/20">
+                    <span className="text-6xl font-bold text-dark-slate/20">{content.title[0]}</span>
+                  </div>
                 )}
               </div>
-              {/* Card 2: team + SDG + join */}
-              <div
-                className="shrink-0 bg-white rounded-2xl p-5 flex flex-col w-full max-w-[320px] min-h-0 md:min-h-[400px] 2xl:min-h-[460px]"
-                style={{ boxShadow: "0 8px 40px rgba(0,0,0,0.55), 0 2px 8px rgba(0,0,0,0.3)", marginLeft: "-10px", transform: "rotate(3deg)" }}
-              >
+
+              {/* All the text on the right: team, the dream, the phase, the way in, the goals */}
+              <div className="flex min-w-0 flex-col gap-4">
                 {project.members.length > 0 && (
-                  <div className="mb-4">
-                    <p className="text-sm font-semibold text-dark-slate/70 mb-2 uppercase tracking-wide">
-                      {t("teamHeading")} <span className="text-[9px] font-normal text-dark-slate/40">· {t("membersCount", { count: project.members.length })}</span>
+                  <div>
+                    <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-dark-slate/55">
+                      {t("teamHeading")} · <span className="font-normal normal-case tracking-normal">{t("membersCount", { count: project.members.length })}</span>
                     </p>
-                    <div className="flex flex-wrap gap-3">
-                      {sortedMembers.slice(0, 12).map((m, i) => {
-                        const isProjectOwner = m.role === "FOUNDER";
-                        const initials = (m.user.name ?? "?").charAt(0).toUpperCase();
-                        const firstName = (m.user.name ?? "?").split(" ")[0];
-                        const avatarClass = `w-10 h-10 rounded-full overflow-hidden bg-dry-sage relative flex items-center justify-center text-sm font-semibold text-dark-slate shrink-0 ring-2 transition-all duration-200 ease-in-out hover:scale-[1.3] hover:shadow-lg cursor-pointer ${isProjectOwner ? "ring-seagrass" : "ring-white"}`;
-                        const avatarContent = m.user.image ? (
-                          <Image src={m.user.image} alt={m.user.name ?? ""} fill className="object-cover" unoptimized />
-                        ) : initials;
-                        const avatar = m.user.showProfile ? (
-                          <Link href={`/members/${m.user.id}`} className={avatarClass}>{avatarContent}</Link>
-                        ) : (
-                          <div className={avatarClass}>{avatarContent}</div>
-                        );
+                    <div className="mt-2 flex flex-wrap gap-2.5">
+                      {sortedMembers.slice(0, 8).map((m) => {
+                        const isFounder = m.role === "FOUNDER";
+                        const cls = `relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-dry-sage text-sm font-semibold text-dark-slate ring-2 ${isFounder ? "ring-seagrass" : "ring-white"}`;
+                        const inner = m.user.image ? <Image src={m.user.image} alt={m.user.name ?? ""} fill className="object-cover" unoptimized /> : (m.user.name ?? "?").charAt(0).toUpperCase();
                         return (
-                          <Tooltip key={i} lines={isProjectOwner ? [t("founderLabel")] : []}>
-                            <div className="flex flex-col items-center gap-1 w-10">
-                              {avatar}
-                              <span className="text-[9px] text-dark-slate/60 text-center truncate w-full leading-tight">{firstName}</span>
-                            </div>
+                          <Tooltip key={m.user.id} lines={[m.user.name ?? "", ...(isFounder ? [t("founderLabel")] : [])]}>
+                            {m.user.showProfile ? <Link href={`/members/${m.user.id}`} className={cls}>{inner}</Link> : <span className={cls}>{inner}</span>}
                           </Tooltip>
                         );
                       })}
-                      {project.members.length > 12 && (
-                        <div className="flex flex-col items-center gap-1 w-10">
-                          <div className="w-10 h-10 rounded-full ring-2 ring-white bg-muted-teal/20 flex items-center justify-center text-xs font-semibold text-dark-slate/60">+{project.members.length - 12}</div>
-                        </div>
+                      {project.members.length > 8 && (
+                        <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#EEEBE4] text-xs font-semibold text-dark-slate/60">+{project.members.length - 8}</span>
                       )}
                     </div>
                   </div>
                 )}
-                <div className="flex-1" />
-                {/* With open first tasks, the way in is one of them (#277); "gå med direkt" stays as a link. */}
-                {!isRealMember && openFirstTasks.length > 0 ? (
-                  <div className="mb-3">
-                    <a
-                      href="#forsta-uppgifter"
-                      className="flex justify-center w-full py-2.5 bg-coral text-white rounded-xl font-bold text-base hover:bg-coral/90 transition-colors shadow-md"
-                    >
-                      {tFirst("heroCta")}
-                    </a>
-                    <p className="mt-1.5 text-center text-[11px] text-dark-slate/60">
-                      {tFirst("heroCtaNote", { count: openFirstTasks.length })}{" "}
-                      {isMember ? null : userId ? (
-                        <JoinButton
-                          projectId={project.id}
-                          slug={slug}
-                          existingStatus={userJoinRequest?.status ?? null}
-                          label={tFirst("heroJoinDirect")}
-                          className="underline hover:text-coral"
-                        />
-                      ) : (
-                        <Link href={`/login?callbackUrl=${encodeURIComponent(`/projects/${slug}`)}`} className="underline hover:text-coral">
-                          {tFirst("heroJoinDirect")}
-                        </Link>
-                      )}
-                    </p>
-                  </div>
-                ) : !isMember && (
-                  <div className="mb-3">
-                    {userId ? (
-                      <JoinButton
-                        projectId={project.id}
-                        slug={slug}
-                        existingStatus={userJoinRequest?.status ?? null}
-                        label={t("joinCta")}
-                        className="flex justify-center w-full py-2.5 bg-coral text-white rounded-xl font-bold text-base hover:bg-coral/90 transition-colors shadow-md"
-                      />
-                    ) : (
-                      <Link
-                        href={`/login?callbackUrl=${encodeURIComponent(`/projects/${slug}`)}`}
-                        className="flex justify-center w-full py-2.5 bg-coral text-white rounded-xl font-bold text-base hover:bg-coral/90 transition-colors shadow-md"
-                      >
-                        {t("joinCta")}
-                      </Link>
-                    )}
-                  </div>
+
+                {/* Without a picture the dream already fills the picture's place */}
+                {founderWords.dream && project.imageUrl && (
+                  <blockquote className="border-l-[3px] border-coral pl-3">
+                    <p className="text-[15px] font-semibold leading-snug text-dark-slate">”{founderWords.dream}”</p>
+                    {founder?.user.name && <footer className="mt-1 text-xs text-dark-slate/55">{founder.user.name}, {t("founderLabel").toLowerCase()}</footer>}
+                  </blockquote>
                 )}
-                {(project as typeof project & { sdgGoals: number[] }).sdgGoals.length > 0 && (
-                  <div className="mt-2">
-                    <p className="text-[10px] font-semibold text-dark-slate/40 uppercase tracking-wider mb-1.5">{t("agenda2030Label")}</p>
+
+                <div>
+                  <div className="flex gap-1">
+                    {DISPLAY_PHASES.map((p, i) => (
+                      <span key={p.value} className="h-1.5 flex-1 rounded-full" style={{ background: i <= phaseIndex ? PHASE_COLORS[p.value] : "#E7E4DD", opacity: i < phaseIndex ? 0.55 : 1 }} />
+                    ))}
+                  </div>
+                  <p className="mt-1.5 text-sm">
+                    <strong style={{ color: phaseColor === "#F5B82E" ? "#B9860F" : phaseColor }}>{tPhase(project.phase)}</strong>
+                    <span className="text-dark-slate/55"> · {t("phaseOfSix", { n: phaseIndex + 1 })}</span>
+                  </p>
+                </div>
+
+                <ProjectQuickActions
+                  variant="hero"
+                  projectId={project.id}
+                  slug={slug}
+                  userId={userId ?? null}
+                  isRealMember={isRealMember}
+                  canLeave={canLeave}
+                  initialIsFollowing={userMembership?.role === "FOLLOWER"}
+                  existingJoinStatus={userJoinRequest?.status ?? null}
+                  initialLikeCount={likeCount}
+                  initialLiked={liked}
+                  shareUrl={shareUrl}
+                  shareTitle={content.title}
+                  shareText={shareText}
+                />
+
+                {sdgGoalsList.length > 0 && (
+                  <div>
+                    <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-dark-slate/45">{t("agenda2030Label")}</p>
                     <div className="grid grid-cols-6 gap-1">
                       {[...Array.from({ length: 17 }, (_, i) => i + 1), 18].map((n) => {
-                        const isSelected = (project as typeof project & { sdgGoals: number[] }).sdgGoals.includes(n) || n === 18;
+                        const isSelected = sdgGoalsList.includes(n) || n === 18;
                         return (
                           <Tooltip key={n} lines={[t("sdgBadgeLabel", { number: n }), SDG_LABELS_SV[n] ?? ""]}>
-                            <a href={SDG_UN_URLS[n] ?? "https://www.un.org/sustainabledevelopment/sustainable-development-goals/"} target="_blank" rel="noopener noreferrer" className="transition-all duration-200 ease-in-out hover:scale-[1.6] hover:shadow-lg block cursor-pointer">
-                              <SdgIcon n={n} size={44} dark={!isSelected} />
+                            <a href={SDG_UN_URLS[n] ?? "https://www.un.org/sustainabledevelopment/sustainable-development-goals/"} target="_blank" rel="noopener noreferrer" className="block transition-transform hover:scale-125" style={isSelected ? undefined : { filter: "grayscale(1)", opacity: 0.45 }}>
+                              <SdgIcon n={n} size={38} />
                             </a>
                           </Tooltip>
                         );
@@ -633,438 +561,303 @@ export default async function ProjectDetailPage({
               </div>
             </div>
           </div>
-
-      <div className="px-6">
-      <div className="max-w-6xl mx-auto">
-      <div className="mb-6">
-        {/* PROTOTYPE: on wide screens the phases live in the header. */}
-        <div className="lg:hidden">
-        <PhaseMenuBar
-          slug={slug}
-          phase={project.phase}
-          completedKeys={checklistItems.map((c) => c.itemKey)}
-          autoDoneKeys={autoDoneKeys}
-          canEdit={!!isOwnerOrAdmin}
-          showOverviews={showOverviews}
-          showNextStep={isRealMember && !project.abandonedAt}
-        />
         </div>
-        {showOverviews && isOwnerOrAdmin && !project.abandonedAt && (
-          <Link
-            href={`/projects/${slug}/${overviewPathFor(project.phase)}`}
-            className="mt-3 flex items-center justify-between gap-3 rounded-xl border border-seagrass/30 bg-seagrass/5 px-4 py-3 text-sm font-semibold text-seagrass hover:bg-seagrass/10"
-          >
-            {t("continuePhase", { phase: tPhase(project.phase) })} <span aria-hidden>→</span>
-          </Link>
+      </div>
+
+      <ProjectMenuRow
+        slug={slug}
+        active="projektet"
+        labels={{ project: t("menuProject"), support: t("menuSupport"), team: t("menuTeam"), updates: t("menuUpdates"), workspace: t("menuWorkspace") }}
+      />
+
+      {/* The story on the left, a narrow column of short boxes on the right — the same edges as the card */}
+      <div className="mx-auto w-full max-w-[1012px] px-4 pb-12 pt-6 sm:max-w-[1044px] sm:px-8">
+        {project.abandonedAt && (
+          <div className="mb-6">
+            <OwnershipBanner slug={slug} isFounder={!!isOwnerOrAdmin} userId={userId ?? null} alreadyExpressedInterest={!!myOwnershipInterest} />
+          </div>
         )}
-      </div>
+        {isOwnerOrAdmin && project.joinRequests.length > 0 && (
+          <div className="mb-6">
+            <JoinRequestsPanel requests={project.joinRequests} slug={slug} />
+          </div>
+        )}
 
-      {project.abandonedAt && (
-        <OwnershipBanner
-          slug={slug}
-          isFounder={!!isOwnerOrAdmin}
-          userId={userId ?? null}
-          alreadyExpressedInterest={!!myOwnershipInterest}
-        />
-      )}
-
-      {/* #233: the shared idea this project drives, credited to its author. */}
-      {project.basedOnIdea && !project.basedOnIdea.hiddenAt && (
-        <div className="max-w-2xl mx-auto mb-4 px-4 text-sm text-dark-slate/60 text-center">
-          <span aria-hidden>💡 </span>
-          {t.rich("basedOnIdea", {
-            author: project.basedOnIdea.author.name ?? "—",
-            idea: (chunks) => (
-              <Link href={`/ideas/${project.basedOnIdea!.id}`} className="text-seagrass hover:underline">
-                {chunks}
-              </Link>
-            ),
-          })}
-        </div>
-      )}
-
-      {project.forkedFromProject && (
-        <div className="max-w-2xl mx-auto mb-4 px-4 text-sm text-dark-slate/60 text-center">
-          {t("forkedFromLabel")}{" "}
-          <Link href={`/projects/${project.forkedFromProject.slug}`} className="text-seagrass hover:underline">
-            {project.forkedFromProject.title}
-          </Link>
-        </div>
-      )}
-
-      {project.forks.length > 0 && (
-        <div className="max-w-2xl mx-auto mb-6 px-4 flex items-center justify-center text-sm">
-          <span className="text-dark-slate/40">
-            {t("forksCountLabel", { count: project.forks.length })}{" "}
-            {project.forks.map((f, i) => (
-              <span key={f.slug}>
-                {i > 0 && ", "}
-                <Link href={`/projects/${f.slug}`} className="text-seagrass hover:underline">
-                  {f.title}
-                </Link>
-              </span>
-            ))}
-          </span>
-        </div>
-      )}
-
-      {isOwnerOrAdmin && project.joinRequests.length > 0 && (
-        <div className="mb-8">
-          <JoinRequestsPanel requests={project.joinRequests} slug={slug} />
-        </div>
-      )}
-
-      <div className="flex flex-col md:flex-row gap-5 items-stretch md:items-start md:-mr-7">
-        {/* Left: project story */}
-        <div className="flex-1 min-w-0 space-y-8">
-          <MemberNextSteps
-            heading={session?.user?.name ? t("nextStepsHeading", { name: session.user.name.split(" ")[0] }) : t("nextStepsHeadingNoName")}
-            items={memberNextSteps}
-          />
-
-          {isOwnerOrAdmin && leadOpenFirstTaskCount === 0 && (
-            <FirstTaskPrompt projectId={project.id} slug={slug} published={!!project.publishedAt} aiAvailable={aiForPrompt} />
-          )}
-
-          {isRealMember && feedSection}
-
-          <ProjectVoice
-            why={founderWords.why}
-            founderName={project.owner.name}
-            learnings={learnings}
-            accent={sdgColorA}
-            labels={{
-              why: t("whyHeading"),
-              whyBy: t("whyBy", { name: project.owner.name?.split(" ")[0] ?? "" }),
-              learned: t("learnedHeading"),
-              learnedSource: t("learnedSource"),
-            }}
-          />
-
-          <section>
-            <div className="mb-4 flex items-center justify-between gap-3">
-              <h2 className="text-base font-semibold text-dark-slate">{t("aboutProjectHeading")}</h2>
-              {canPropose && (
-                <ProposeChange
-                  slug={slug}
-                  variant="button"
-                  fields={[
-                    { field: "project.summary", label: tRev("field.summary"), current: project.summary },
-                    { field: "project.description", label: tRev("field.description"), current: project.description, rich: true },
-                  ]}
-                />
-              )}
-              {pendingRevisions > 0 && (
-                <Link href={`/projects/${slug}/changes`} className="rounded-full bg-coral/10 px-3 py-1 text-sm font-semibold text-coral hover:bg-coral/20">
-                  {tRev("pendingBadge", { count: pendingRevisions })} →
-                </Link>
-              )}
-            </div>
-            <div className="bg-white border border-muted-teal/30 rounded-xl p-6">
-              {content.summary && <p className="max-w-[760px] mx-auto mb-4 text-xl font-bold leading-snug text-dark-slate">{content.summary}</p>}
-              <CollapsibleStory more={t("readFullStory")} less={t("showLess")}>
-              {content.description ? (
-                content.description.trimStart().startsWith("<") ? (
-                  <article
-                    className="prose max-w-[760px] mx-auto text-dark-slate leading-relaxed
-                      prose-headings:text-dark-slate
-                      prose-a:text-seagrass prose-a:no-underline hover:prose-a:underline
-                      prose-strong:text-dark-slate prose-img:rounded-xl prose-img:max-w-full"
-                    dangerouslySetInnerHTML={{ __html: sanitizeHtml(content.description) }}
-                  />
-                ) : (
-                  <article className="prose max-w-[760px] mx-auto text-dark-slate leading-relaxed
-                    prose-headings:text-dark-slate
-                    prose-a:text-seagrass prose-a:no-underline hover:prose-a:underline
-                    prose-strong:text-dark-slate prose-img:rounded-xl">
-                    <ReactMarkdown>{content.description}</ReactMarkdown>
-                  </article>
-                )
-              ) : (
-                <p className="text-dark-slate/40 italic text-sm">{t("noDescriptionYet")}</p>
-              )}
-              </CollapsibleStory>
-            </div>
-          </section>
-
-          {latestUpdate && (
-            <section>
-              <h2 className="text-sm font-semibold text-dark-slate mb-3">{t("latestUpdateHeading")}</h2>
-              <div className="bg-white border border-muted-teal/30 rounded-xl p-4">
-                <p className="font-semibold text-dark-slate text-sm mb-1">{latestUpdate.title}</p>
-                <p className="text-sm text-dark-slate/60 line-clamp-3">{latestUpdate.body}</p>
-                <div className="flex items-center justify-between mt-3">
-                  <span className="text-xs text-dark-slate/40">
-                    {relativeTime(latestUpdate.createdAt, t)}
-                  </span>
-                  <Link
-                    href={`/projects/${slug}/updates`}
-                    className="text-xs text-seagrass hover:text-seagrass/80 font-medium"
-                  >
-                    {t("allUpdatesLink")}
-                  </Link>
-                </div>
-              </div>
-            </section>
-          )}
-
-          {!isRealMember && feedSection}
-        </div>
-
-        {/* Right sidebar — 320px to align with hero right card */}
-        <div className="w-full md:w-[320px] shrink-0 flex flex-col gap-5">
-
-          {/* Share / like / join-leave — the whole-project actions, always first so they're visible without scrolling */}
-          <ProjectQuickActions
-            projectId={project.id}
-            slug={slug}
-            userId={userId ?? null}
-            isRealMember={isRealMember}
-            canLeave={canLeave}
-            initialIsFollowing={userMembership?.role === "FOLLOWER"}
-            existingJoinStatus={userJoinRequest?.status ?? null}
-            initialLikeCount={likeCount}
-            initialLiked={liked}
-            shareUrl={shareUrl}
-            shareTitle={content.title}
-            shareText={shareText}
-            // Rendered even when empty, so a just-taken last task keeps its confirmation.
-            firstTasks={isRealMember ? undefined : <FirstTasksPanel tasks={openFirstTasks} slug={slug} projectTitle={content.title} userId={userId ?? null} />}
-            hasFirstTasks={openFirstTasks.length > 0}
-          />
-
-          {/* Verified impact (PRD 4d) — renders nothing until the Foundation
-              has verified at least one report, so it can only ever add
-              credibility, never advertise its absence */}
-          <VerifiedImpactPanel projectId={project.id} locale={locale} />
-
-          {/* The story from the Impact phase (#334): nothing until written */}
-          <ImpactStoryCard projectId={project.id} slug={slug} locale={locale} />
-
-          {/* "Jag vill att det här startar där jag bor" (#332) */}
-          <InterestSection projectId={project.id} slug={slug} locale={locale} />
-
-          {/* Phase checklist — same items/toggle as PhaseMenuBar's popover, always visible for the current phase */}
-          <PhaseChecklistWidget
-            slug={slug}
-            phase={project.phase}
-            completedKeys={checklistItems.map((c) => c.itemKey)}
-            autoDoneKeys={autoDoneKeys}
-            canEdit={isOwnerOrAdmin}
-            lastDecision={lastDecisionLabel}
-          />
-          <Link
-            href={`/projects/${slug}/roadmap`}
-            className="text-xs text-coral hover:text-watermelon font-medium transition-colors -mt-2"
-          >
-            {t("seeRoadmapLink")}
-          </Link>
-
-          {/* Skills needed */}
-          {project.neededSkills.length > 0 && (
-            <section>
-              <h2 className="text-sm font-semibold text-dark-slate mb-3">{t("skillsNeededHeading")}</h2>
-              <div className="flex flex-wrap gap-2">
-                {project.neededSkills.map(({ skill }) => (
-                  <Link
-                    key={skill.id}
-                    href={`/skill/${skill.slug}`}
-                    className="text-xs bg-dry-sage text-dark-slate px-3 py-1 rounded-full hover:bg-muted-teal/30 transition-colors"
-                  >
-                    {skill.name}
-                  </Link>
-                ))}
-              </div>
-            </section>
-          )}
-
-          {/* Links */}
-          {projectLinks.length > 0 && (
-            <section className="bg-white border border-muted-teal/30 rounded-xl p-4">
-              <h2 className="text-sm font-semibold text-dark-slate mb-3">{t("linksHeading")}</h2>
-              <ul className="space-y-2">
-                {projectLinks.map((url, i) => {
-                  let hostname = url;
-                  try {
-                    hostname = new URL(url).hostname.replace(/^www\./, "");
-                  } catch {}
-                  return (
-                    <li key={i}>
-                      <a
-                        href={url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex items-center gap-2 text-xs text-seagrass hover:underline"
-                      >
-                        <span className="text-dark-slate/40">🔗</span>
-                        <span className="truncate">{hostname}</span>
-                      </a>
-                    </li>
-                  );
-                })}
-              </ul>
-            </section>
-          )}
-
-          <MostActiveMembersWidget members={mostActiveMembers} slug={slug} t={t} />
-
-          {/* Empty boxes say nothing to a visitor (#275); members always see them. */}
-          {(isRealMember || kanbanCards.length > 0) && <KanbanSummaryWidget cards={kanbanCards} slug={slug} t={t} />}
-
-          {(isRealMember || kanbanCards.length > 0) && <TasksWithSubtasksWidget cards={kanbanCards} slug={slug} t={t} />}
-
-          <RecentChannelMessagesWidget
-            messages={recentChannelMessages.map((msg) => ({
-              id: msg.id,
-              body: msg.body,
-              timeLabel: relativeTime(msg.createdAt, t),
-              author: msg.author,
-              room: msg.room,
-            }))}
-            slug={slug}
-            t={t}
-          />
-
-          {/* GitHub — read-only mirror of the mapped project board */}
-          {project.githubBoard && (isRealMember || openGithubIssues + openGithubPrs > 0) && (
-            <section className="bg-white border border-muted-teal/30 rounded-xl p-4">
-              <h2 className="text-sm font-semibold text-dark-slate mb-3">{t("githubHeading")}</h2>
-              <a
-                href={
-                  project.githubBoard.projectUrl ??
-                  `https://github.com/orgs/${project.githubBoard.ownerLogin}/projects/${project.githubBoard.projectNumber}`
-                }
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-xs font-mono text-seagrass hover:underline break-all"
-              >
-                {project.githubBoard.projectTitle ??
-                  `${project.githubBoard.ownerLogin}/${project.githubBoard.projectNumber}`}
-              </a>
-              <dl className="mt-3 grid grid-cols-2 gap-2 text-xs">
-                <div>
-                  <dt className="text-dark-slate/50">{t("openIssuesLabel")}</dt>
-                  <dd className="text-base font-semibold text-dark-slate">{openGithubIssues}</dd>
-                </div>
-                <div>
-                  <dt className="text-dark-slate/50">{t("openPrsLabel")}</dt>
-                  <dd className="text-base font-semibold text-dark-slate">{openGithubPrs}</dd>
-                </div>
-              </dl>
-              {project.githubBoard.lastSyncError ? (
-                <p className="mt-3 text-xs text-watermelon">
-                  {t("syncFailedLabel", { error: project.githubBoard.lastSyncError })}
-                </p>
-              ) : project.githubBoard.lastSyncedAt ? (
-                <p className="mt-3 text-xs text-dark-slate/50">
-                  {t("syncedLabel", { time: relativeTime(project.githubBoard.lastSyncedAt, t) })}
-                </p>
-              ) : (
-                <p className="mt-3 text-xs text-dark-slate/50">{t("waitingFirstSyncLabel")}</p>
-              )}
-              <Link
-                href={`/projects/${slug}/tasks`}
-                className="mt-2 block text-xs text-seagrass hover:underline"
-              >
-                {t("viewAsTasksLink")}
-              </Link>
-            </section>
-          )}
-
-          {/* Calendar widget — for visitors only when something is coming up */}
-          {(isRealMember || upcomingEvents.length > 0) && (
-          <section className="bg-white border border-muted-teal/30 rounded-xl p-4">
-            <h2 className="text-sm font-semibold text-dark-slate mb-3">{t("calendarHeading")}</h2>
-            <MiniCalendar events={monthEvents} t={t} />
-            {upcomingEvents.length > 0 && (
-              <ul className="mt-3 space-y-1.5 border-t border-muted-teal/20 pt-3">
-                {upcomingEvents.slice(0, 3).map((ev) => (
-                  <li key={ev.id} className="flex gap-2 items-start text-xs">
-                    <span className="shrink-0 font-semibold text-coral tabular-nums w-10 text-right">
-                      {ev.startsAt.toLocaleDateString("sv-SE", { day: "numeric", month: "short" })}
-                    </span>
-                    <span className="text-dark-slate/70 leading-snug">{ev.title}</span>
-                  </li>
-                ))}
-              </ul>
+        <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-12">
+          <div className="min-w-0 space-y-8">
+            <MemberNextSteps
+              heading={session?.user?.name ? t("nextStepsHeading", { name: session.user.name.split(" ")[0] }) : t("nextStepsHeadingNoName")}
+              items={memberNextSteps}
+            />
+            {isOwnerOrAdmin && leadOpenFirstTaskCount === 0 && (
+              <FirstTaskPrompt projectId={project.id} slug={slug} published={!!project.publishedAt} aiAvailable={aiForPrompt} />
             )}
-            <Link
-              href={`/projects/${slug}/calendar`}
-              className="mt-2 block text-xs text-seagrass hover:underline"
-            >
-              {t("openCalendarLink")}
-            </Link>
-          </section>
-          )}
-
-          {/* Costs */}
-          {fundingCampaign && fundingCampaign.expenses.length > 0 && (
-            <section className="bg-white border border-muted-teal/30 rounded-xl p-4">
-              <h2 className="text-sm font-semibold text-dark-slate mb-3">{t("costsHeading")}</h2>
-              <ul className="space-y-2">
-                {fundingCampaign.expenses.map((exp) => (
-                  <li key={exp.id} className="flex justify-between items-center text-xs">
-                    <span className="text-dark-slate/70 truncate pr-2">{exp.title}</span>
-                    <span className="shrink-0 font-semibold text-dark-slate tabular-nums">
-                      {exp.amount.toLocaleString("sv-SE")} {fundingCampaign.currency}
-                    </span>
-                  </li>
-                ))}
-              </ul>
+            {showOverviews && isOwnerOrAdmin && !project.abandonedAt && (
               <Link
-                href={`/projects/${slug}/funding`}
-                className="mt-3 block text-xs text-seagrass hover:underline"
+                href={`/projects/${slug}/${overviewPathFor(project.phase)}`}
+                className="flex items-center justify-between gap-3 rounded-xl border border-seagrass/30 bg-seagrass/5 px-4 py-3 text-sm font-semibold text-seagrass hover:bg-seagrass/10"
               >
-                {t("allExpensesLink")}
+                {t("continuePhase", { phase: tPhase(project.phase) })} <span aria-hidden>→</span>
               </Link>
-            </section>
-          )}
+            )}
+            {isRealMember && feedSection}
 
-          {/* Funding widget */}
-          {fundingCampaign && (
-            <section className="bg-white border border-muted-teal/30 rounded-xl p-4">
-              <div className="space-y-2 mb-4">
-                <div className="flex justify-between items-end">
-                  <span className="text-xl font-bold text-dark-slate">
-                    {raised.toLocaleString("sv-SE")}
-                  </span>
-                  <span className="text-xs text-dark-slate/50">
-                    {t("fundingGoalLabel", { goal: fundingCampaign.goal.toLocaleString("sv-SE"), currency: fundingCampaign.currency })}
-                  </span>
-                </div>
-                <div className="w-full h-2 bg-muted-teal/20 rounded-full overflow-hidden">
-                  <div
-                    className="h-full bg-coral rounded-full transition-all"
-                    style={{ width: `${fundingPct}%` }}
+            <section>
+              <div className="mb-4 flex items-center justify-between gap-3">
+                <h2 className={`${newHomeDisplayFont.className} text-3xl font-bold text-dark-slate`}>{t("aboutProjectHeading")}</h2>
+                {canPropose && (
+                  <ProposeChange
+                    slug={slug}
+                    variant="button"
+                    fields={[
+                      { field: "project.summary", label: tRev("field.summary"), current: project.summary },
+                      { field: "project.description", label: tRev("field.description"), current: project.description, rich: true },
+                    ]}
                   />
-                </div>
-                <div className="flex justify-between text-xs text-dark-slate/50">
-                  <span className="font-semibold text-dark-slate">{t("fundingPercentLabel", { pct: fundingPct })}</span>
-                  {daysLeft !== null && <span>{t("daysLeftLabel", { days: daysLeft })}</span>}
-                </div>
+                )}
+                {pendingRevisions > 0 && (
+                  <Link href={`/projects/${slug}/changes`} className="rounded-full bg-coral/10 px-3 py-1 text-sm font-semibold text-coral hover:bg-coral/20">
+                    {tRev("pendingBadge", { count: pendingRevisions })} →
+                  </Link>
+                )}
               </div>
-              <Link
-                href={`/projects/${slug}/funding`}
-                className="block w-full text-center px-4 py-2.5 bg-coral text-white rounded-xl font-semibold text-sm hover:bg-coral/90 transition-colors"
-              >
-                {t("supportProjectButton")}
-              </Link>
+              {content.summary && <p className="mb-4 text-xl font-semibold leading-snug text-dark-slate">{content.summary}</p>}
+              <CollapsibleStory more={t("readFullStory")} less={t("showLess")}>
+                {content.description ? (
+                  content.description.trimStart().startsWith("<") ? (
+                    <article
+                      className="prose max-w-none text-[17px] leading-relaxed text-dark-slate/80 prose-headings:text-dark-slate prose-a:text-seagrass prose-a:no-underline hover:prose-a:underline prose-strong:text-dark-slate prose-img:max-w-full prose-img:rounded-xl"
+                      dangerouslySetInnerHTML={{ __html: sanitizeHtml(content.description) }}
+                    />
+                  ) : (
+                    <article className="prose max-w-none text-[17px] leading-relaxed text-dark-slate/80 prose-headings:text-dark-slate prose-a:text-seagrass prose-a:no-underline hover:prose-a:underline prose-strong:text-dark-slate prose-img:rounded-xl">
+                      <ReactMarkdown>{content.description}</ReactMarkdown>
+                    </article>
+                  )
+                ) : (
+                  <p className="text-sm italic text-dark-slate/40">{t("noDescriptionYet")}</p>
+                )}
+              </CollapsibleStory>
             </section>
-          )}
+
+            <ProjectVoice
+              why={founderWords.why}
+              founderName={project.owner.name}
+              learnings={learnings}
+              accent={sdgColorA}
+              labels={{
+                why: t("whyHeading"),
+                whyBy: t("whyBy", { name: project.owner.name?.split(" ")[0] ?? "" }),
+                learned: t("learnedHeading"),
+                learnedSource: t("learnedSource"),
+              }}
+            />
+
+            {/* Verified impact (PRD 4d) — renders nothing until a report is verified */}
+            <VerifiedImpactPanel projectId={project.id} locale={locale} />
+            <ImpactStoryCard projectId={project.id} slug={slug} locale={locale} />
+
+            {latestUpdate && (
+              <section>
+                <h2 className="mb-3 text-sm font-semibold text-dark-slate">{t("latestUpdateHeading")}</h2>
+                <div className={box}>
+                  <p className="mb-1 text-sm font-semibold text-dark-slate">{latestUpdate.title}</p>
+                  <p className="line-clamp-3 text-sm text-dark-slate/60">{latestUpdate.body}</p>
+                  <div className="mt-3 flex items-center justify-between">
+                    <span className="text-xs text-dark-slate/40">{relativeTime(latestUpdate.createdAt, t)}</span>
+                    <Link href={`/projects/${slug}/updates`} className="text-xs font-medium text-seagrass hover:text-seagrass/80">{t("allUpdatesLink")}</Link>
+                  </div>
+                </div>
+              </section>
+            )}
+
+            <InterestSection projectId={project.id} slug={slug} locale={locale} />
+
+            {(project.basedOnIdea && !project.basedOnIdea.hiddenAt) || project.forkedFromProject || project.forks.length > 0 || projectLinks.length > 0 ? (
+              <section className="space-y-2 rounded-2xl bg-[#F6F6F3] p-5 text-sm text-dark-slate/70">
+                {project.basedOnIdea && !project.basedOnIdea.hiddenAt && (
+                  <p>
+                    💡{" "}
+                    {t.rich("basedOnIdea", {
+                      author: project.basedOnIdea.author.name ?? "—",
+                      idea: (chunks) => <Link href={`/ideas/${project.basedOnIdea!.id}`} className="text-seagrass hover:underline">{chunks}</Link>,
+                    })}
+                  </p>
+                )}
+                {project.forkedFromProject && (
+                  <p>
+                    {t("forkedFromLabel")}{" "}
+                    <Link href={`/projects/${project.forkedFromProject.slug}`} className="text-seagrass hover:underline">{project.forkedFromProject.title}</Link>
+                  </p>
+                )}
+                {project.forks.length > 0 && (
+                  <p>
+                    {t("forksCountLabel", { count: project.forks.length })}{" "}
+                    {project.forks.map((f, i) => (
+                      <span key={f.slug}>
+                        {i > 0 && ", "}
+                        <Link href={`/projects/${f.slug}`} className="text-seagrass hover:underline">{f.title}</Link>
+                      </span>
+                    ))}
+                  </p>
+                )}
+                {projectLinks.length > 0 && (
+                  <ul className="flex flex-wrap gap-x-4 gap-y-1">
+                    {projectLinks.map((url, i) => {
+                      let hostname = url;
+                      try {
+                        hostname = new URL(url).hostname.replace(/^www\./, "");
+                      } catch {}
+                      return (
+                        <li key={i}>
+                          <a href={url} target="_blank" rel="noopener noreferrer" className="text-seagrass hover:underline">🔗 {hostname}</a>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </section>
+            ) : null}
+
+            {!isRealMember && feedSection}
+
+            {userId && !isOwnerOrAdmin && (
+              <div className="flex justify-end">
+                <FlagContentButton targetType="Project" targetId={project.id} />
+              </div>
+            )}
+          </div>
+
+          {/* The right column: short boxes, each worth a visitor's glance */}
+          <aside className="flex flex-col gap-4">
+            <section id="stod" className={`${box} scroll-mt-24`}>
+              <h2 className={`${newHomeDisplayFont.className} text-xl font-bold text-dark-slate`}>{t("needsHeading")}</h2>
+              {!isRealMember && (
+                <div className="mt-3">
+                  <FirstTasksPanel tasks={openFirstTasks} slug={slug} projectTitle={content.title} userId={userId ?? null} />
+                </div>
+              )}
+              {project.neededSkills.length > 0 && (
+                <div className="mt-3">
+                  <p className={boxHead}>{t("skillsNeededHeading")}</p>
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {project.neededSkills.map(({ skill }) => (
+                      <Link key={skill.id} href={`/skill/${skill.slug}`} className="rounded-full bg-dry-sage px-3 py-1 text-xs text-dark-slate transition-colors hover:bg-muted-teal/30">{skill.name}</Link>
+                    ))}
+                  </div>
+                </div>
+              )}
+              {kanbanCards.length > 0 && (
+                <p className="mt-3 text-xs text-dark-slate/55">{t.rich("workSoFar", { ...work, strong: (c) => <strong className="text-dark-slate">{c}</strong> })}</p>
+              )}
+              {fundingCampaign && (
+                <div className="mt-4 border-t border-[#EFECE5] pt-3">
+                  <div className="flex items-end justify-between">
+                    <span className="text-lg font-bold text-dark-slate">{raised.toLocaleString("sv-SE")}</span>
+                    <span className="text-xs text-dark-slate/50">{t("fundingGoalLabel", { goal: fundingCampaign.goal.toLocaleString("sv-SE"), currency: fundingCampaign.currency })}</span>
+                  </div>
+                  <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-muted-teal/20">
+                    <div className="h-full rounded-full bg-seagrass" style={{ width: `${fundingPct}%` }} />
+                  </div>
+                  <div className="mt-1 flex justify-between text-xs text-dark-slate/50">
+                    <span className="font-semibold text-dark-slate">{t("fundingPercentLabel", { pct: fundingPct })}</span>
+                    {daysLeft !== null && <span>{t("daysLeftLabel", { days: daysLeft })}</span>}
+                  </div>
+                  {fundingCampaign.expenses.length > 0 && (
+                    <ul className="mt-2 space-y-1">
+                      {fundingCampaign.expenses.slice(0, 3).map((exp) => (
+                        <li key={exp.id} className="flex justify-between text-xs">
+                          <span className="truncate pr-2 text-dark-slate/70">{exp.title}</span>
+                          <span className="shrink-0 font-semibold tabular-nums">{exp.amount.toLocaleString("sv-SE")} {fundingCampaign.currency}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  <Link href={`/projects/${slug}/funding`} className="mt-3 block w-full rounded-xl bg-coral px-4 py-2 text-center text-sm font-semibold text-white transition-colors hover:bg-coral/90">{t("supportProjectButton")}</Link>
+                </div>
+              )}
+            </section>
+
+            {/* Where the project is: the phase journey with its checklist (leads tick it) */}
+            <div>
+              <PhaseChecklistWidget
+                slug={slug}
+                phase={project.phase}
+                completedKeys={checklistItems.map((c) => c.itemKey)}
+                autoDoneKeys={autoDoneKeys}
+                canEdit={isOwnerOrAdmin}
+                lastDecision={lastDecisionLabel}
+              />
+              <Link href={`/projects/${slug}/roadmap`} className="mt-2 block text-sm font-semibold text-seagrass hover:underline">{t("seeRoadmapLink")}</Link>
+            </div>
+
+            {/* Coming up (was the month calendar) */}
+            {(isRealMember || upcomingEvents.length > 0) && (
+              <section className={box}>
+                <p className={boxHead}>{t("upcomingHeading")}</p>
+                {isRealMember && <div className="mt-2"><MiniCalendar events={monthEvents} t={t} /></div>}
+                {upcomingEvents.length > 0 && (
+                  <ul className="mt-2 space-y-2">
+                    {upcomingEvents.slice(0, 3).map((ev) => (
+                      <li key={ev.id} className="flex items-baseline gap-3 text-sm">
+                        <span className="w-12 shrink-0 text-xs font-bold text-coral">{ev.startsAt.toLocaleDateString("sv-SE", { day: "numeric", month: "short" })}</span>
+                        <span className="min-w-0 leading-snug">{ev.title}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <Link href={`/projects/${slug}/calendar`} className="mt-2 block text-xs text-seagrass hover:underline">{t("openCalendarLink")}</Link>
+              </section>
+            )}
+
+            <MostActiveMembersWidget members={mostActiveMembers} slug={slug} t={t} />
+
+            {(isRealMember || kanbanCards.length > 0) && <KanbanSummaryWidget cards={kanbanCards} slug={slug} t={t} />}
+            {(isRealMember || kanbanCards.length > 0) && <TasksWithSubtasksWidget cards={kanbanCards} slug={slug} t={t} />}
+
+            <RecentChannelMessagesWidget
+              messages={recentChannelMessages.map((msg) => ({ id: msg.id, body: msg.body, timeLabel: relativeTime(msg.createdAt, t), author: msg.author, room: msg.room }))}
+              slug={slug}
+              t={t}
+            />
+
+            {/* GitHub — read-only mirror of the mapped project board */}
+            {project.githubBoard && (isRealMember || openGithubIssues + openGithubPrs > 0) && (
+              <section className={box}>
+                <p className={boxHead}>{t("githubHeading")}</p>
+                <a
+                  href={project.githubBoard.projectUrl ?? `https://github.com/orgs/${project.githubBoard.ownerLogin}/projects/${project.githubBoard.projectNumber}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-2 block break-all font-mono text-xs text-seagrass hover:underline"
+                >
+                  {project.githubBoard.projectTitle ?? `${project.githubBoard.ownerLogin}/${project.githubBoard.projectNumber}`}
+                </a>
+                <dl className="mt-3 grid grid-cols-2 gap-2 text-xs">
+                  <div><dt className="text-dark-slate/50">{t("openIssuesLabel")}</dt><dd className="text-base font-semibold">{openGithubIssues}</dd></div>
+                  <div><dt className="text-dark-slate/50">{t("openPrsLabel")}</dt><dd className="text-base font-semibold">{openGithubPrs}</dd></div>
+                </dl>
+                {project.githubBoard.lastSyncError ? (
+                  <p className="mt-3 text-xs text-watermelon">{t("syncFailedLabel", { error: project.githubBoard.lastSyncError })}</p>
+                ) : project.githubBoard.lastSyncedAt ? (
+                  <p className="mt-3 text-xs text-dark-slate/50">{t("syncedLabel", { time: relativeTime(project.githubBoard.lastSyncedAt, t) })}</p>
+                ) : (
+                  <p className="mt-3 text-xs text-dark-slate/50">{t("waitingFirstSyncLabel")}</p>
+                )}
+                <Link href={`/projects/${slug}/tasks`} className="mt-2 block text-xs text-seagrass hover:underline">{t("viewAsTasksLink")}</Link>
+              </section>
+            )}
+          </aside>
         </div>
       </div>
 
-      {userId && !isOwnerOrAdmin && (
-        <div className="mt-6 pt-6 border-t border-muted-teal/20 flex justify-end items-center gap-3">
-          <FlagContentButton targetType="Project" targetId={project.id} />
+      {/* Phone: the way to help always within reach */}
+      {!isRealMember && (
+        <div className="sticky bottom-0 z-30 flex items-center gap-3 border-t border-[#E4E4DF] bg-white px-4 py-3 lg:hidden">
+          <p className="min-w-0 flex-1 text-xs text-dark-slate/60">{t("mobileHelpNote")}</p>
+          <a href="#stod" className="rounded-xl bg-coral px-5 py-2.5 font-bold text-white">{t("mobileHelpCta")}</a>
         </div>
       )}
-
-      </div>
-      </div>
-      </div>
-      </div>
-      </div>
     </div>
   );
 }
