@@ -30,6 +30,7 @@ export default function ProjectQuickActions({
   shareText,
   firstTasks,
   hasFirstTasks = false,
+  variant = "box",
 }: {
   projectId: string;
   slug: string;
@@ -46,6 +47,9 @@ export default function ProjectQuickActions({
   // Step 2 for visitors (#277): the project's open first tasks.
   firstTasks?: React.ReactNode;
   hasFirstTasks?: boolean;
+  // "hero": the project card's way in (#383) — Gå med (or Lämna) on top, then
+  // Gilla · Följ · Dela in one row. First tasks live in the page's own column.
+  variant?: "box" | "hero";
 }) {
   const t = useTranslations("ProjectDetailPage");
   const tLike = useTranslations("LikeCommentBlock");
@@ -116,6 +120,62 @@ export default function ProjectQuickActions({
     // Runs once, on the first render after login.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [userId]);
+
+  if (variant === "hero") {
+    const rowBtn = "flex items-center justify-center gap-1 whitespace-nowrap rounded-lg border px-1 py-1.5 text-[13px] font-semibold transition-colors cursor-pointer";
+    return (
+      <div>
+        {effectiveIsRealMember ? (
+          canLeave && (
+            <button
+              onClick={handleLeave}
+              disabled={isPending}
+              className="w-full rounded-xl border border-muted-teal/40 py-2 text-center text-xs font-medium text-dark-slate/50 transition-colors hover:text-coral disabled:opacity-50"
+            >
+              {t("leaveProjectButton")}
+            </button>
+          )
+        ) : userId ? (
+          <JoinButton
+            projectId={projectId}
+            slug={slug}
+            existingStatus={left ? null : existingJoinStatus}
+            label={t("joinCta")}
+            className="flex w-full justify-center rounded-xl bg-coral py-2.5 text-base font-bold text-white shadow-md transition-colors hover:bg-coral/90"
+          />
+        ) : (
+          <Link
+            href={`/login?callbackUrl=${encodeURIComponent(`/projects/${slug}`)}`}
+            className="flex w-full justify-center rounded-xl bg-coral py-2.5 text-base font-bold text-white shadow-md transition-colors hover:bg-coral/90"
+          >
+            {t("joinCta")}
+          </Link>
+        )}
+        <div className="mt-2 grid grid-cols-3 gap-1.5">
+          <button
+            onClick={handleLike}
+            title={!userId ? tLike("likeTooltipLoginRequired") : liked ? tLike("likeTooltipRemove") : tLike("likeTooltipAdd")}
+            className={`${rowBtn} ${liked ? "border-coral/40 bg-coral/5 text-coral" : "border-muted-teal/40 text-dark-slate/70 hover:border-coral/40 hover:text-coral"}`}
+          >
+            {liked ? "♥" : "♡"} {likeCount > 0 ? likeCount : tLike("likeButton")}
+          </button>
+          {effectiveIsRealMember ? (
+            <span className={`${rowBtn} cursor-default border-seagrass/40 text-seagrass`}>✓ {t("memberLabel")}</span>
+          ) : (
+            <button
+              onClick={handleFollow}
+              disabled={isPending}
+              title={t("followHint")}
+              className={`${rowBtn} border-seagrass/60 text-seagrass ${following ? "bg-seagrass/10" : "hover:bg-seagrass/5"}`}
+            >
+              {following ? `✓ ${t("followingButton")}` : `+ ${t("followButton")}`}
+            </button>
+          )}
+          <ShareButton url={shareUrl} title={shareTitle} text={shareText} variant="block" />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <section className="bg-white border border-muted-teal/30 rounded-xl p-4">

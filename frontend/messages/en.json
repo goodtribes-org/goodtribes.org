@@ -746,7 +746,19 @@
     "leaveProjectConfirm": "Are you sure you want to leave the project? You can apply to join again later.",
     "followButton": "Follow",
     "followingButton": "Following",
-    "continuePhase": "Continue in {phase} — everything on one page"
+    "continuePhase": "Continue in {phase} — everything on one page",
+    "menuProject": "Project",
+    "menuSupport": "Support",
+    "menuTeam": "Team",
+    "menuUpdates": "Updates",
+    "menuWorkspace": "Workspace",
+    "phaseOfSix": "phase {n} of 6",
+    "memberLabel": "Co-creator",
+    "needsHeading": "The project needs",
+    "workSoFar": "Work so far: <strong>{done} done</strong> · {doing} in progress · {free} open",
+    "upcomingHeading": "Coming up",
+    "mobileHelpNote": "Time, skills or money – from 15 minutes",
+    "mobileHelpCta": "Help out"
   },
   "ProjectDraft": {
     "heading": "📝 Draft",

@@ -746,7 +746,19 @@
     "leaveProjectConfirm": "Är du säker på att du vill lämna projektet? Du kan ansöka om att gå med igen senare.",
     "followButton": "Följ",
     "followingButton": "Följer",
-    "continuePhase": "Fortsätt i {phase} — allt på en sida"
+    "continuePhase": "Fortsätt i {phase} — allt på en sida",
+    "menuProject": "Projektet",
+    "menuSupport": "Stöd",
+    "menuTeam": "Teamet",
+    "menuUpdates": "Uppdateringar",
+    "menuWorkspace": "Arbetsyta",
+    "phaseOfSix": "fas {n} av 6",
+    "memberLabel": "Medskapare",
+    "needsHeading": "Projektet behöver",
+    "workSoFar": "Arbetet hittills: <strong>{done} klara</strong> · {doing} pågår · {free} lediga",
+    "upcomingHeading": "Kommande",
+    "mobileHelpNote": "Tid, kunskap eller pengar – från 15 minuter",
+    "mobileHelpCta": "Hjälp till"
   },
   "ProjectDraft": {
     "heading": "📝 Utkast",
