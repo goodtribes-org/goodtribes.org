@@ -289,7 +289,7 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
               />
             </div>
           )}
-          <div className="mt-5">
+          <div className="mt-5 overflow-x-auto" style={{ scrollbarWidth: "none" }}>
             <PhaseMenuBar
               slug={slug}
               phase={project.phase}

@@ -100,7 +100,7 @@ export function JoinRequestsPanel({
       </h3>
       <div className="space-y-3">
         {pending.map((req) => (
-          <div key={req.id} className="flex items-start gap-3">
+          <div key={req.id} className="flex flex-wrap items-start gap-3">
             {req.user.image && (
               <img src={req.user.image} alt="" className="w-8 h-8 rounded-full flex-shrink-0" />
             )}
@@ -110,7 +110,7 @@ export function JoinRequestsPanel({
                 <p className="text-xs text-dark-slate/60 mt-0.5">{req.message}</p>
               )}
             </div>
-            <div className="flex gap-2 flex-shrink-0">
+            <div className="flex flex-wrap gap-2 flex-shrink-0 max-sm:w-full max-sm:pl-11">
               <MessageButton toUserId={req.user.id} toUserName={req.user.name ?? t("thisPersonFallback")} />
               <button
                 disabled={isPending}

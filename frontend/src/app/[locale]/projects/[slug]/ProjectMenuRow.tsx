@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { getProjectMenuCounts } from "@/lib/projectConversation";
+import MenuRowScroll from "./MenuRowScroll";
 
 // The project's menu row (#383): what you want to know on the left, the way
 // into the work on the right, the chosen one with an orange line right under
@@ -32,11 +33,11 @@ export default async function ProjectMenuRow({ slug, projectId, active }: { slug
   };
   return (
     <nav className="sticky top-0 z-20 mt-8 bg-[#FCFCFB]/95 pb-2 backdrop-blur" aria-label={t("menuProject")}>
-      <div className="mx-auto flex max-w-[1160px] items-center gap-1 overflow-x-auto px-4 sm:px-8 lg:justify-center lg:gap-1.5" style={{ scrollbarWidth: "none" }}>
+      <MenuRowScroll className="relative mx-auto flex max-w-[1160px] items-center gap-1 overflow-x-auto px-4 sm:px-8 lg:justify-center lg:gap-1.5">
         {info.map((i) => item(i.key, i.label, i.href, i.count))}
         <span className="mx-2 h-6 w-px shrink-0 bg-[#D5D2CA]" aria-hidden />
         {item("arbetsyta", t("menuWorkspace"), `${base}/arbetsyta`)}
-      </div>
+      </MenuRowScroll>
     </nav>
   );
 }
