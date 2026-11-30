@@ -200,6 +200,7 @@ export default function ProjectTopNav({
   completedChecklistKeys,
   phaseStrip,
   centerTitle = false,
+  titleInHeader = true,
 }: {
   slug: string;
   title: string;
@@ -213,6 +214,8 @@ export default function ProjectTopNav({
   // The project home (#383): the project's name, large, in the middle of the
   // site header on the GoodTribes row — no tabs or phase bars up there.
   centerTitle?: boolean;
+  /** With centerTitle: false leaves the header to the logo, for pages that show the name themselves. */
+  titleInHeader?: boolean;
 }) {
   const pathname = usePathname();
   const t = useTranslations("ProjectSideNav");
@@ -346,7 +349,7 @@ export default function ProjectTopNav({
 
   return (
     <>
-      {centerTitle && headerSlot &&
+      {centerTitle && titleInHeader && headerSlot &&
         createPortal(
           <Link
             href={base}

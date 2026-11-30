@@ -5,7 +5,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import ReactMarkdown from "react-markdown";
 import { getTranslations } from "next-intl/server";
-import { DISPLAY_PHASES, toDisplayPhase, PHASE_COLORS } from "@/lib/projectPhase";
 import type { useTranslations } from "next-intl";
 import { sanitizeHtml } from "@/lib/sanitizeHtml";
 import { prisma } from "@/lib/prisma";
@@ -21,7 +20,6 @@ import ProjectVoice from "./ProjectVoice";
 import PublishedShare from "./PublishedShare";
 import ProposeChange from "@/components/ProposeChange";
 import QRCode from "qrcode";
-import CollapsibleStory from "./CollapsibleStory";
 import FirstTasksPanel from "./FirstTasksPanel";
 import { getOpenFirstTasks } from "@/lib/firstTasks";
 import ProjectTopNav from "./ProjectTopNav";
@@ -101,7 +99,6 @@ export default async function ProjectDetailPage({
   await notFoundUnlessVisible(slug);
   const session = await auth();
   const t = await getTranslations("ProjectDetailPage");
-  const tPhase = await getTranslations("ProjectPhase");
 
   const project = await prisma.project.findUnique({
     where: { slug },
@@ -301,9 +298,6 @@ export default async function ProjectDetailPage({
   // #383: the visitor's page — one card (picture and the way in), the menu row,
   // then the story with a narrow column of what the project needs. Every part
   // of the old page is still here, only placed anew.
-  const displayPhase = toDisplayPhase(project.phase);
-  const phaseIndex = DISPLAY_PHASES.findIndex((p) => p.value === displayPhase);
-  const phaseColor = PHASE_COLORS[project.phase] ?? "#F5B82E";
   const work = {
     done: kanbanCards.filter((c) => c.column === "DONE").length,
     doing: kanbanCards.filter((c) => c.column === "IN_PROGRESS" || c.column === "REVIEW").length,
@@ -324,6 +318,7 @@ export default async function ProjectDetailPage({
         phase={project.phase}
         completedChecklistKeys={checklistItems.map((c) => c.itemKey)}
         centerTitle
+        titleInHeader={false}
       />
 
       <div className="relative -mt-8" style={{ marginLeft: "calc(50% - 50vw)", width: "100vw" }}>
@@ -358,8 +353,12 @@ export default async function ProjectDetailPage({
                 )}
               </div>
 
-              {/* All the text on the right: team, the dream, the phase, the way in, the goals */}
+              {/* All the text on the right: the name and what it is, the team, the dream, the way in, the goals */}
               <div className="flex min-w-0 flex-col gap-4">
+                <div>
+                  <h1 className={`${newHomeDisplayFont.className} text-[26px] font-bold leading-tight tracking-tight text-dark-slate sm:text-[30px]`}>{content.title}</h1>
+                  {content.summary && <p className="mt-2 text-[15px] leading-snug text-dark-slate/75">{content.summary}</p>}
+                </div>
                 {project.members.length > 0 && (
                   <div>
                     <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-dark-slate/55">
@@ -390,18 +389,6 @@ export default async function ProjectDetailPage({
                     {founder?.user.name && <footer className="mt-1 text-xs text-dark-slate/55">{founder.user.name}, {t("founderLabel").toLowerCase()}</footer>}
                   </blockquote>
                 )}
-
-                <div>
-                  <div className="flex gap-1">
-                    {DISPLAY_PHASES.map((p, i) => (
-                      <span key={p.value} className="h-1.5 flex-1 rounded-full" style={{ background: i <= phaseIndex ? PHASE_COLORS[p.value] : "#E7E4DD", opacity: i < phaseIndex ? 0.55 : 1 }} />
-                    ))}
-                  </div>
-                  <p className="mt-1.5 text-sm">
-                    <strong style={{ color: phaseColor === "#F5B82E" ? "#B9860F" : phaseColor }}>{tPhase(project.phase)}</strong>
-                    <span className="text-dark-slate/55"> · {t("phaseOfSix", { n: phaseIndex + 1 })}</span>
-                  </p>
-                </div>
 
                 <ProjectQuickActions
                   variant="hero"
@@ -460,8 +447,8 @@ export default async function ProjectDetailPage({
         <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-12">
           <div className="min-w-0 space-y-8">
             <section>
-              <div className="mb-4 flex items-center justify-between gap-3">
-                <h2 className={`${newHomeDisplayFont.className} text-3xl font-bold text-dark-slate`}>{t("aboutProjectHeading")}</h2>
+              {(canPropose || pendingRevisions > 0) && (
+              <div className="mb-4 flex items-center justify-end gap-3">
                 {canPropose && (
                   <ProposeChange
                     slug={slug}
@@ -478,8 +465,8 @@ export default async function ProjectDetailPage({
                   </Link>
                 )}
               </div>
-              {content.summary && <p className="mb-4 text-xl font-semibold leading-snug text-dark-slate">{content.summary}</p>}
-              <CollapsibleStory more={t("readFullStory")} less={t("showLess")}>
+              )}
+              <>
                 {content.description ? (
                   content.description.trimStart().startsWith("<") ? (
                     <article
@@ -494,7 +481,7 @@ export default async function ProjectDetailPage({
                 ) : (
                   <p className="text-sm italic text-dark-slate/40">{t("noDescriptionYet")}</p>
                 )}
-              </CollapsibleStory>
+              </>
             </section>
 
             <ProjectVoice
