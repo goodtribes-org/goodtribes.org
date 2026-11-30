@@ -758,7 +758,8 @@
     "workSoFar": "Arbetet hittills: <strong>{done} klara</strong> · {doing} pågår · {free} lediga",
     "upcomingHeading": "Kommande",
     "mobileHelpNote": "Tid, kunskap eller pengar – från 15 minuter",
-    "mobileHelpCta": "Hjälp till"
+    "mobileHelpCta": "Hjälp till",
+    "latestNewsHeading": "Senaste nytt"
   },
   "ProjectDraft": {
     "heading": "📝 Utkast",

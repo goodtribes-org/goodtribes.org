@@ -5,7 +5,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import ReactMarkdown from "react-markdown";
 import { getTranslations } from "next-intl/server";
-import { overviewPathFor, DISPLAY_PHASES, toDisplayPhase, PHASE_COLORS } from "@/lib/projectPhase";
+import { DISPLAY_PHASES, toDisplayPhase, PHASE_COLORS } from "@/lib/projectPhase";
 import type { useTranslations } from "next-intl";
 import { sanitizeHtml } from "@/lib/sanitizeHtml";
 import { prisma } from "@/lib/prisma";
@@ -17,18 +17,13 @@ import Tooltip from "@/components/Tooltip";
 import { SDG_COLORS, SDG_LABELS_SV, SDG_UN_URLS } from "@/lib/sdg";
 import { getFounderWords } from "@/lib/founderWords";
 import { latestInsight, type SynthesisContent } from "@/lib/ideaInsights";
-import { getProjectJourney } from "@/lib/projectJourney";
 import ProjectVoice from "./ProjectVoice";
 import PublishedShare from "./PublishedShare";
 import ProposeChange from "@/components/ProposeChange";
 import QRCode from "qrcode";
 import CollapsibleStory from "./CollapsibleStory";
-import MemberNextSteps, { type NextStepItem } from "./MemberNextSteps";
-import FeedTabs from "./FeedTabs";
 import FirstTasksPanel from "./FirstTasksPanel";
 import { getOpenFirstTasks } from "@/lib/firstTasks";
-import FirstTaskPrompt from "./FirstTaskPrompt";
-import { isAiProjectStartAvailable } from "@/lib/aiProjectStart";
 import ProjectTopNav from "./ProjectTopNav";
 import ProjectMenuRow from "./ProjectMenuRow";
 import { newHomeDisplayFont } from "@/components/ny-startsida/fonts";
@@ -40,8 +35,7 @@ import { isCommercialLegalType } from "@/lib/legalType";
 import { buildMetadata, APP_URL } from "@/lib/metadata";
 import { shareDescription } from "@/lib/shareCard";
 import { getLikeCommentData } from "@/lib/socialInteractions";
-import ActivityFeed from "@/components/ActivityFeed";
-import { fetchActivityItems, getFeedInteractionData } from "@/lib/activityFeed";
+import { fetchActivityItems } from "@/lib/activityFeed";
 import { resolveProjectContent } from "@/lib/contentTranslation";
 import { routing } from "@/i18n/routing";
 import type { Locale } from "next-intl";
@@ -52,11 +46,7 @@ import { InterestSection } from "@/components/InterestSection";
 import PhaseChecklistWidget from "./PhaseChecklistWidget";
 import ProjectQuickActions from "./ProjectQuickActions";
 import MostActiveMembersWidget from "./MostActiveMembersWidget";
-import KanbanSummaryWidget from "./KanbanSummaryWidget";
-import TasksWithSubtasksWidget from "./TasksWithSubtasksWidget";
-import RecentChannelMessagesWidget from "./RecentChannelMessagesWidget";
 
-const FEED_PREVIEW_SIZE = 10;
 // Activity events about the board, folded into one line in the "Nyheter" tab.
 const TASK_EVENT_TYPES = new Set(["task_created", "task_moved", "task_completed", "todo_completed"]);
 
@@ -158,12 +148,6 @@ export default async function ProjectDetailPage({
   const canPropose = !!userId && !isOwnerOrAdmin && !!project.publishedAt && !project.hiddenAt;
   const pendingRevisions = isOwnerOrAdmin ? await prisma.projectRevision.count({ where: { projectId: project.id, status: "PENDING" } }) : 0;
   const tRev = await getTranslations("ProjectRevisions");
-  // The AI-guided journey: link the phase menu to each phase's one-page
-  // overview, and give leads a way straight back into the current phase.
-  // The phase pages are for every project (#309); logged-out visitors would
-  // only meet the login page there.
-  const showOverviews = !!userId;
-
   // A site-admin-hidden project (suspected criminal activity, see
   // contentModeration.ts) stays visible to its own members and site-admins,
   // 404s for everyone else — same pattern as idea/[id]'s hiddenAt gate.
@@ -188,23 +172,8 @@ export default async function ProjectDetailPage({
   // On-page preview only — always the 10 most recent, no pagination; the "Se hela
   // flödet →" link goes to /projects/[slug]/activity for the full paginated history.
   // Fetched twice as deep so "Nyheter" (people's posts, without task events) still has ten.
-  const feedItems = await fetchActivityItems(FEED_PREVIEW_SIZE * 2, { projectId: project.id, projectSlug: slug });
-  const feedPageItems = feedItems.slice(0, FEED_PREVIEW_SIZE);
-  const isTaskEvent = (i: (typeof feedItems)[number]) =>
-    i.targetType === "activityEvent" && !!i.activityType && TASK_EVENT_TYPES.has(i.activityType);
-  const feedNewsItems = feedItems.filter((i) => !isTaskEvent(i)).slice(0, FEED_PREVIEW_SIZE);
-  // The task events of the last week, folded into one line above "Nyheter".
-  const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
-  const recentTaskEvents = feedItems.filter((i) => isTaskEvent(i) && i.date.getTime() >= weekAgo);
-  const tasksCreatedThisWeek = recentTaskEvents.filter((i) => i.activityType === "task_created").length;
-  const tasksDoneThisWeek = recentTaskEvents.filter((i) => i.activityType === "task_completed" || i.activityType === "todo_completed").length;
-  const {
-    likeCountByTarget: feedLikeCountByTarget,
-    likedByMe: feedLikedByMe,
-    commentsByTarget: feedCommentsByTarget,
-    memberProjectIds: feedMemberProjectIds,
-    pendingJoinProjectIds: feedPendingJoinProjectIds,
-  } = await getFeedInteractionData([...new Map([...feedPageItems, ...feedNewsItems].map((i) => [i.id, i])).values()], userId ?? null);
+  const feedItems = await fetchActivityItems(6, { projectId: project.id, projectSlug: slug });
+  const feedNewsItems = feedItems.filter((i) => !(i.targetType === "activityEvent" && !!i.activityType && TASK_EVENT_TYPES.has(i.activityType)));
 
   // The project's voice and what it has learned (#275), and the last gate decision.
   const [synthesis, lastGateDecision] = await Promise.all([
@@ -221,7 +190,7 @@ export default async function ProjectDetailPage({
   const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
   const monthEnd = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59);
 
-  const [latestUpdate, fundingCampaign, monthEvents, userJoinRequest, myOwnershipInterest, kanbanCards, recentChannelMessages, tokenTotals, checklistItems] =
+  const [latestUpdate, fundingCampaign, monthEvents, userJoinRequest, myOwnershipInterest, kanbanCards, tokenTotals, checklistItems] =
     await Promise.all([
       prisma.blogPost.findFirst({
         where: { projectSlug: slug },
@@ -278,19 +247,6 @@ export default async function ProjectDetailPage({
         },
         orderBy: [{ column: "asc" }, { order: "asc" }],
       }),
-      prisma.message.findMany({
-        where: { room: { type: "PROJECT_CHANNEL", projectId: project.id }, threadParentId: null },
-        orderBy: { createdAt: "desc" },
-        take: 5,
-        select: {
-          id: true,
-          roomId: true,
-          body: true,
-          createdAt: true,
-          author: { select: { name: true, image: true } },
-          room: { select: { id: true, name: true } },
-        },
-      }),
       prisma.tokenLedger.groupBy({
         by: ["userId"],
         where: { projectSlug: slug },
@@ -318,50 +274,14 @@ export default async function ProjectDetailPage({
         )
       )
     : null;
-  const openGithub = kanbanCards.filter(
-    (c) => c.source === "github" && c.githubState === "open" && !c.githubMerged
-  );
-  const openGithubIssues = openGithub.filter((c) => c.githubType === "issue").length;
-  const openGithubPrs = openGithub.filter((c) => c.githubType === "pull_request").length;
 
   const upcomingEvents = monthEvents.filter((e) => e.startsAt >= now);
 
   // Första uppgifter (#277): open to visitors; leads see how many sign-ups wait.
-  const [openFirstTasks, pendingOffers, leadOpenFirstTaskCount, aiForPrompt] = await Promise.all([
+  const [openFirstTasks] = await Promise.all([
     isRealMember ? Promise.resolve([]) : getOpenFirstTasks(slug, userId ?? null),
-    isOwnerOrAdmin
-      ? prisma.taskOffer.findMany({ where: { status: "PENDING", card: { projectSlug: slug } }, select: { cardId: true }, orderBy: { createdAt: "asc" } })
-      : Promise.resolve([]),
-    // #284: leads are asked for a first task until one is open.
-    isOwnerOrAdmin && !project.abandonedAt
-      ? prisma.kanbanCard.count({ where: { projectSlug: slug, openToPublic: true, column: { not: "DONE" } } })
-      : Promise.resolve(1),
-    isOwnerOrAdmin ? isAiProjectStartAvailable(userId) : Promise.resolve(false),
   ]);
 
-  // Members' next steps (#275): what's waiting for them, at the top of the page.
-  const memberNextSteps: NextStepItem[] = [];
-  if (isRealMember && !project.abandonedAt) {
-    const tChecklist = await getTranslations("ProjectPhaseChecklist");
-    const inReview = kanbanCards.filter((c) => c.column === "REVIEW").length;
-    if (pendingOffers.length > 0) {
-      memberNextSteps.push({ key: "offers", label: t("nextStepOffers", { count: pendingOffers.length }), href: `/projects/${slug}/tasks?card=${pendingOffers[0].cardId}`, cta: t("nextStepOffersCta") });
-    }
-    if (isOwnerOrAdmin && inReview > 0) {
-      memberNextSteps.push({ key: "review", label: t("nextStepReview", { count: inReview }), href: `/projects/${slug}/tasks`, cta: t("nextStepReviewCta") });
-    }
-    const journey = await getProjectJourney({ id: project.id, slug, phase: project.phase });
-    if (journey.nextStepKey && journey.nextStepHref) {
-      memberNextSteps.push({ key: "step", label: t("nextStepPhase", { step: tChecklist(journey.nextStepKey) }), href: journey.nextStepHref, cta: t("nextStepPhaseCta") });
-    }
-    if (isOwnerOrAdmin && project.joinRequests.length > 0) {
-      memberNextSteps.push({ key: "join", label: t("nextStepJoin", { count: project.joinRequests.length }), href: `/projects/${slug}/members`, cta: t("nextStepJoinCta") });
-    }
-    const mine = kanbanCards.filter((c) => c.assigneeId === userId && c.column !== "DONE").length;
-    if (mine > 0) {
-      memberNextSteps.push({ key: "mine", label: t("nextStepMine", { count: mine }), href: `/projects/${slug}/tasks`, cta: t("nextStepMineCta") });
-    }
-  }
   const projectLinks: string[] = (project as typeof project & { links: string[] }).links ?? [];
 
   const sortedMembers = [...project.members].sort((a, b) =>
@@ -377,48 +297,6 @@ export default async function ProjectDetailPage({
       return { id: user.id, name: user.name ?? "Okänd", image: user.image, showProfile: user.showProfile, tokens: t._sum.tokens ?? 0 };
     })
     .filter((m): m is NonNullable<typeof m> => m !== null);
-
-  const renderFeed = (items: typeof feedPageItems) => (
-    <ActivityFeed
-      pageItems={items}
-      isLoggedIn={!!userId}
-      page={1}
-      total={items.length}
-      perPage={FEED_PREVIEW_SIZE}
-      basePath={`/projects/${slug}`}
-      likeCountByTarget={feedLikeCountByTarget}
-      likedByMe={feedLikedByMe}
-      commentsByTarget={feedCommentsByTarget}
-      memberProjectIds={feedMemberProjectIds}
-      pendingJoinProjectIds={feedPendingJoinProjectIds}
-      projectId={project.id}
-      emptyMessage={t("noActivityYet")}
-    />
-  );
-  const feedSection = (
-    <section>
-      <div className="flex items-center justify-between mb-3">
-        <h2 className="text-base font-semibold text-dark-slate">{t("activityHeading")}</h2>
-        <Link href={`/projects/${slug}/activity`} className="text-xs text-seagrass hover:underline">
-          {t("viewFullActivityFeed")}
-        </Link>
-      </div>
-      <FeedTabs
-        labels={{ news: t("feedTabNews"), all: t("feedTabAll") }}
-        news={
-          <>
-            {tasksCreatedThisWeek + tasksDoneThisWeek > 0 && (
-              <p className="mb-3 rounded-lg border border-muted-teal/30 bg-white px-3 py-2 text-xs text-dark-slate/70">
-                {t("feedTaskSummary", { created: tasksCreatedThisWeek, done: tasksDoneThisWeek })}
-              </p>
-            )}
-            {renderFeed(feedNewsItems)}
-          </>
-        }
-        all={renderFeed(feedPageItems)}
-      />
-    </section>
-  );
 
   // #383: the visitor's page — one card (picture and the way in), the menu row,
   // then the story with a narrow column of what the project needs. Every part
@@ -585,23 +463,6 @@ export default async function ProjectDetailPage({
 
         <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-12">
           <div className="min-w-0 space-y-8">
-            <MemberNextSteps
-              heading={session?.user?.name ? t("nextStepsHeading", { name: session.user.name.split(" ")[0] }) : t("nextStepsHeadingNoName")}
-              items={memberNextSteps}
-            />
-            {isOwnerOrAdmin && leadOpenFirstTaskCount === 0 && (
-              <FirstTaskPrompt projectId={project.id} slug={slug} published={!!project.publishedAt} aiAvailable={aiForPrompt} />
-            )}
-            {showOverviews && isOwnerOrAdmin && !project.abandonedAt && (
-              <Link
-                href={`/projects/${slug}/${overviewPathFor(project.phase)}`}
-                className="flex items-center justify-between gap-3 rounded-xl border border-seagrass/30 bg-seagrass/5 px-4 py-3 text-sm font-semibold text-seagrass hover:bg-seagrass/10"
-              >
-                {t("continuePhase", { phase: tPhase(project.phase) })} <span aria-hidden>→</span>
-              </Link>
-            )}
-            {isRealMember && feedSection}
-
             <section>
               <div className="mb-4 flex items-center justify-between gap-3">
                 <h2 className={`${newHomeDisplayFont.className} text-3xl font-bold text-dark-slate`}>{t("aboutProjectHeading")}</h2>
@@ -719,8 +580,6 @@ export default async function ProjectDetailPage({
               </section>
             ) : null}
 
-            {!isRealMember && feedSection}
-
             {userId && !isOwnerOrAdmin && (
               <div className="flex justify-end">
                 <FlagContentButton targetType="Project" targetId={project.id} />
@@ -812,39 +671,20 @@ export default async function ProjectDetailPage({
 
             <MostActiveMembersWidget members={mostActiveMembers} slug={slug} t={t} />
 
-            {(isRealMember || kanbanCards.length > 0) && <KanbanSummaryWidget cards={kanbanCards} slug={slug} t={t} />}
-            {(isRealMember || kanbanCards.length > 0) && <TasksWithSubtasksWidget cards={kanbanCards} slug={slug} t={t} />}
-
-            <RecentChannelMessagesWidget
-              messages={recentChannelMessages.map((msg) => ({ id: msg.id, body: msg.body, timeLabel: relativeTime(msg.createdAt, t), author: msg.author, room: msg.room }))}
-              slug={slug}
-              t={t}
-            />
-
-            {/* GitHub — read-only mirror of the mapped project board */}
-            {project.githubBoard && (isRealMember || openGithubIssues + openGithubPrs > 0) && (
+            {/* Senaste nytt: the three latest news, the full feed is in the workspace */}
+            {feedNewsItems.length > 0 && (
               <section className={box}>
-                <p className={boxHead}>{t("githubHeading")}</p>
-                <a
-                  href={project.githubBoard.projectUrl ?? `https://github.com/orgs/${project.githubBoard.ownerLogin}/projects/${project.githubBoard.projectNumber}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-2 block break-all font-mono text-xs text-seagrass hover:underline"
-                >
-                  {project.githubBoard.projectTitle ?? `${project.githubBoard.ownerLogin}/${project.githubBoard.projectNumber}`}
-                </a>
-                <dl className="mt-3 grid grid-cols-2 gap-2 text-xs">
-                  <div><dt className="text-dark-slate/50">{t("openIssuesLabel")}</dt><dd className="text-base font-semibold">{openGithubIssues}</dd></div>
-                  <div><dt className="text-dark-slate/50">{t("openPrsLabel")}</dt><dd className="text-base font-semibold">{openGithubPrs}</dd></div>
-                </dl>
-                {project.githubBoard.lastSyncError ? (
-                  <p className="mt-3 text-xs text-watermelon">{t("syncFailedLabel", { error: project.githubBoard.lastSyncError })}</p>
-                ) : project.githubBoard.lastSyncedAt ? (
-                  <p className="mt-3 text-xs text-dark-slate/50">{t("syncedLabel", { time: relativeTime(project.githubBoard.lastSyncedAt, t) })}</p>
-                ) : (
-                  <p className="mt-3 text-xs text-dark-slate/50">{t("waitingFirstSyncLabel")}</p>
-                )}
-                <Link href={`/projects/${slug}/tasks`} className="mt-2 block text-xs text-seagrass hover:underline">{t("viewAsTasksLink")}</Link>
+                <p className={boxHead}>{t("latestNewsHeading")}</p>
+                <ul className="mt-2 space-y-2.5">
+                  {feedNewsItems.slice(0, 3).map((item) => (
+                    <li key={item.id} className="text-sm leading-snug text-dark-slate">
+                      <span className="font-semibold">{item.avatarName?.split(" ")[0] ?? "?"}</span> {item.action}
+                      {item.body && <span className="line-clamp-1 text-dark-slate/60">{item.body.replace(/<[^>]*>/g, " ").trim()}</span>}
+                      <span className="block text-xs text-dark-slate/45">{relativeTime(item.date, t)}</span>
+                    </li>
+                  ))}
+                </ul>
+                <Link href={`/projects/${slug}/activity`} className="mt-3 block text-xs font-semibold text-seagrass hover:underline">{t("viewFullActivityFeed")}</Link>
               </section>
             )}
           </aside>

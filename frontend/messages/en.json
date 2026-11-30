@@ -758,7 +758,8 @@
     "workSoFar": "Work so far: <strong>{done} done</strong> · {doing} in progress · {free} open",
     "upcomingHeading": "Coming up",
     "mobileHelpNote": "Time, skills or money – from 15 minutes",
-    "mobileHelpCta": "Help out"
+    "mobileHelpCta": "Help out",
+    "latestNewsHeading": "Latest news"
   },
   "ProjectDraft": {
     "heading": "📝 Draft",
