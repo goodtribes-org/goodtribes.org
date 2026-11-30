@@ -34,7 +34,7 @@ export default function ProjectMenuRow({
       <div className="mx-auto flex max-w-[1160px] items-center gap-1 overflow-x-auto px-4 sm:px-8 lg:justify-center lg:gap-1.5" style={{ scrollbarWidth: "none" }}>
         {info.map((i) => item(i.key, i.label, i.href))}
         <span className="mx-2 h-6 w-px shrink-0 bg-[#D5D2CA]" aria-hidden />
-        {item("arbetsyta", labels.workspace, `${base}/tasks`)}
+        {item("arbetsyta", labels.workspace, `${base}/arbetsyta`)}
       </div>
     </nav>
   );
