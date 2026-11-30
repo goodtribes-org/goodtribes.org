@@ -226,6 +226,7 @@ model Project {
   // AI-krediter (#370)
   aiCreditEntries  AiCreditEntry[]
   aiCreditRequests AiCreditRequest[]
+  faqs             ProjectFaq[]
 }
 
 // Per-locale override of title/summary/description for a Project. The base

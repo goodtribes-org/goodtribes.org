@@ -759,7 +759,12 @@
     "upcomingHeading": "Kommande",
     "mobileHelpNote": "Tid, kunskap eller pengar – från 15 minuter",
     "mobileHelpCta": "Hjälp till",
-    "latestNewsHeading": "Senaste nytt"
+    "latestNewsHeading": "Senaste nytt",
+    "menuComments": "Kommentarer",
+    "menuFaq": "FAQ",
+    "faqBoxHeading": "Undrar du något?",
+    "faqBoxText": "Läs vanliga frågor, eller fråga teamet. Svaret hamnar i FAQ.",
+    "faqBoxCta": "Ställ en fråga"
   },
   "ProjectDraft": {
     "heading": "📝 Utkast",
@@ -6455,5 +6460,47 @@
     "toolRoadmap": "Färdplan",
     "toolTokens": "Tokens",
     "weekdays": "M,T,O,T,F,L,S"
+  },
+  "ProjectConversation": {
+    "commentsTitle": "Kommentarer – {projectTitle}",
+    "commentsHeading": "Kommentarer",
+    "commentsIntro": "Säg vad du tycker, berätta något eller ställ en fråga. Alla kan läsa, och teamet svarar.",
+    "placeholder": "Skriv en kommentar …",
+    "replyPlaceholder": "Skriv ett svar …",
+    "composerHint": "Du behöver vara inloggad, inte medskapare.",
+    "send": "Skicka",
+    "sending": "Skickar …",
+    "loginToComment": "Logga in för att kommentera",
+    "loginNote": "– du behöver inte vara medskapare.",
+    "empty": "Ingen har kommenterat än. Bli först!",
+    "someone": "Någon",
+    "team": "Teamet",
+    "like": "Gilla",
+    "reply": "Svara",
+    "faqTitle": "Vanliga frågor – {projectTitle}",
+    "faqHeading": "Vanliga frågor",
+    "faqEmpty": "Teamet har inte skrivit några svar än. Ställ gärna en fråga.",
+    "faqWaiting": "{count, plural, one {# fråga väntar} other {# frågor väntar}} på svar",
+    "faqAdd": "Lägg till en fråga och ett svar",
+    "faqQuestionPlaceholder": "Frågan",
+    "faqAnswerPlaceholder": "Svaret",
+    "answer": "Svara",
+    "edit": "Ändra",
+    "remove": "Ta bort",
+    "cancel": "Avbryt",
+    "save": "Spara",
+    "askHeading": "Hittar du inte svaret?",
+    "askIntro": "Fråga teamet. Svaret hamnar här, så nästa person slipper fråga.",
+    "askButton": "Ställ en fråga",
+    "askLogin": "Logga in och ställ en fråga",
+    "askSend": "Skicka frågan",
+    "askSent": "Tack! Frågan har gått till teamet, och svaret läggs här.",
+    "error": {
+      "empty": "Skriv något först.",
+      "tooLong": "Texten är för lång.",
+      "login": "Du behöver logga in.",
+      "notFound": "Det gick inte att hitta.",
+      "forbidden": "Bara projektets ledare kan ändra här."
+    }
   }
 }

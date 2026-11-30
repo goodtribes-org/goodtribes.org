@@ -147,3 +147,23 @@ model FeedComment {
 
   @@index([targetType, targetId])
 }
+
+// A project's FAQ (#386): questions the team answers on the project's FAQ
+// page. A visitor's "Ställ en fråga" lands here with answer = null and is
+// only shown to the project's leads until one of them answers it. The
+// public conversation about a project is FeedComment (targetType
+// "project", replies "projectComment") — this is only the FAQ.
+model ProjectFaq {
+  id         String    @id @default(cuid())
+  projectId  String
+  project    Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  question   String
+  answer     String?
+  askedById  String?
+  askedBy    User?     @relation("AskedProjectFaqs", fields: [askedById], references: [id], onDelete: SetNull)
+  order      Int       @default(0)
+  createdAt  DateTime  @default(now())
+  answeredAt DateTime?
+
+  @@index([projectId])
+}

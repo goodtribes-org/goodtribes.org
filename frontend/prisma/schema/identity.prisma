@@ -111,6 +111,7 @@ model User {
   feedPosts               FeedPost[]                @relation("AuthoredFeedPosts")
   feedLikes               FeedLike[]                @relation("FeedLikes")
   feedComments            FeedComment[]             @relation("AuthoredFeedComments")
+  askedProjectFaqs        ProjectFaq[]              @relation("AskedProjectFaqs")
   roomParticipations      RoomParticipant[]         @relation("RoomParticipant")
   sentMessages            Message[]                 @relation("SentMessages")
   messageReactions        MessageReaction[]         @relation("MessageReactions")

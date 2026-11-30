@@ -442,11 +442,7 @@ export default async function ProjectDetailPage({
         </div>
       </div>
 
-      <ProjectMenuRow
-        slug={slug}
-        active="projektet"
-        labels={{ project: t("menuProject"), support: t("menuSupport"), team: t("menuTeam"), updates: t("menuUpdates"), workspace: t("menuWorkspace") }}
-      />
+      <ProjectMenuRow slug={slug} projectId={project.id} active="projektet" />
 
       {/* The story on the left, a narrow column of short boxes on the right — the same edges as the card */}
       <div className="mx-auto w-full max-w-[1012px] px-4 pb-12 pt-6 sm:max-w-[1044px] sm:px-8">
@@ -687,6 +683,12 @@ export default async function ProjectDetailPage({
                 <Link href={`/projects/${slug}/activity`} className="mt-3 block text-xs font-semibold text-seagrass hover:underline">{t("viewFullActivityFeed")}</Link>
               </section>
             )}
+            {/* Undrar du något? — the way to the FAQ and to ask the team (#386) */}
+            <section className={box}>
+              <p className="text-sm font-semibold text-dark-slate">{t("faqBoxHeading")}</p>
+              <p className="mt-1 text-sm text-dark-slate/60">{t("faqBoxText")}</p>
+              <Link href={`/projects/${slug}/faq`} className="mt-3 block rounded-xl border border-[#E4E4DF] bg-white py-2 text-center text-sm font-semibold text-dark-slate hover:bg-[#F6F6F3]">{t("faqBoxCta")}</Link>
+            </section>
           </aside>
         </div>
       </div>
