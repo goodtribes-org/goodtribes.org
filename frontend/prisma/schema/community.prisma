@@ -167,3 +167,35 @@ model ProjectFaq {
 
   @@index([projectId])
 }
+
+// Resurser under Stöd (#400): things a project takes in or borrows — computers
+// from companies, a room, a car. Leads write the needs; anyone logged in
+// offers something on an open one. Offers are seen only by the leads and the
+// person who offered. A need is closed by fulfilledAt, never deleted by it.
+model ProjectResourceNeed {
+  id          String                 @id @default(cuid())
+  projectId   String
+  project     Project                @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  title       String
+  detail      String?
+  when        String?
+  order       Int                    @default(0)
+  createdAt   DateTime               @default(now())
+  fulfilledAt DateTime?
+  offers      ProjectResourceOffer[]
+
+  @@index([projectId])
+}
+
+model ProjectResourceOffer {
+  id        String              @id @default(cuid())
+  needId    String
+  need      ProjectResourceNeed @relation(fields: [needId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  message   String
+  createdAt DateTime            @default(now())
+
+  @@index([needId])
+  @@index([userId])
+}

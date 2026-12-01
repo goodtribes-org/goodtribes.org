@@ -112,6 +112,7 @@ export default async function ProjectDetailPage({
         include: { skill: { select: { id: true, name: true, slug: true } } },
         orderBy: { addedAt: "asc" },
       },
+      resourceNeeds: { where: { fulfilledAt: null }, orderBy: [{ order: "asc" }, { createdAt: "asc" }], select: { id: true, title: true } },
       forkedFromProject: { select: { title: true, slug: true } },
       basedOnIdea: { select: { id: true, title: true, hiddenAt: true, author: { select: { name: true } } } },
       forks: { select: { title: true, slug: true } },
@@ -472,6 +473,17 @@ export default async function ProjectDetailPage({
                     </ul>
                   )}
                   <Link href={`/projects/${slug}/funding`} className="mt-3 block w-full rounded-xl bg-coral px-4 py-2 text-center text-sm font-semibold text-white transition-colors hover:bg-coral/90">{t("supportProjectButton")}</Link>
+                </div>
+              )}
+              {/* Resurser (#400): the things it takes in or borrows, as chips */}
+              {project.resourceNeeds.length > 0 && (
+                <div className="mt-4 border-t border-[#EFECE5] pt-3">
+                  <p className={boxHead}>{tPub("resourcesHeading")}</p>
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {project.resourceNeeds.map((r) => (
+                      <Link key={r.id} href={`/projects/${slug}/stod#resurs-${r.id}`} className="rounded-full bg-[#FDF1E2] px-2.5 py-1 text-xs font-semibold text-[#9A5B10] hover:bg-[#FAE6CC]">{r.title}</Link>
+                    ))}
+                  </div>
                 </div>
               )}
             </section>

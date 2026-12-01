@@ -6541,6 +6541,24 @@
     "updatesHeading": "Updates",
     "writeUpdate": "Write an update",
     "updatesEmpty": "The team hasn't written an update yet.",
-    "seeAllSupport": "See all support →"
+    "seeAllSupport": "See all support →",
+    "resourceCanHelp": "I can help",
+    "resourceOfferPlaceholder": "What can you offer, and how can the team best reach you?",
+    "resourceSend": "Send",
+    "resourceThanks": "Thank you! The team has your offer and will be in touch.",
+    "resourceYouOffered": "You have offered to help here",
+    "resourceAdd": "+ Add something the project needs",
+    "resourceTitlePlaceholder": "What does the project need? E.g. Computers from companies",
+    "resourceDetailPlaceholder": "Describe briefly: how much, what condition, where",
+    "resourceWhenPlaceholder": "When? E.g. Ongoing or From January",
+    "resourceDone": "Solved",
+    "resourceDeleteConfirm": "Remove this need and the offers on it?",
+    "resourceReopen": "Reopen",
+    "resourceFulfilled": "Solved ({count})",
+    "resourceOffers": "{count, plural, one {# offer} other {# offers}}",
+    "resourceNoOffers": "No offers yet",
+    "resourceEmptyLead": "Add things the project needs, such as a room, computers or a car. Visitors can then offer them.",
+    "moveUp": "Move up",
+    "moveDown": "Move down"
   }
 }

@@ -227,6 +227,7 @@ model Project {
   aiCreditEntries  AiCreditEntry[]
   aiCreditRequests AiCreditRequest[]
   faqs             ProjectFaq[]
+  resourceNeeds    ProjectResourceNeed[]
 }
 
 // Per-locale override of title/summary/description for a Project. The base
