@@ -11,6 +11,7 @@ import { logger } from "@/lib/logger";
 import { coachSystemPrompt, COACH_TOOL } from "@/lib/prompts/coach";
 import { COACH_READ_TOOLS, coachViewer, runCoachTool } from "@/lib/coachTools";
 import type AnthropicSdk from "@anthropic-ai/sdk";
+import { AI_MODEL_SMART } from "@/lib/aiModels";
 
 // Coachen (#367): a personal coach that coaches a person, not a project.
 // Since #377 it lives in the corner where Hjälp was (components/CoachDock.tsx).
@@ -22,7 +23,7 @@ import type AnthropicSdk from "@anthropic-ai/sdk";
 // promises — it never acts in a project or sends anything. Since #402 it can
 // read what the person may see on the site (lib/coachTools.ts).
 
-const MODEL = "claude-sonnet-4-6";
+const MODEL = AI_MODEL_SMART;
 const REQUEST_OPTIONS = { timeout: 60_000, maxRetries: 1 };
 const HISTORY = 20;
 const HISTORY_STEP = 10;

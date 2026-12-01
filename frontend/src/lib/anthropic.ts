@@ -4,6 +4,7 @@ import { redisPub } from "@/lib/redis";
 import { checkRateLimit, RATE_LIMIT_TIMEOUT_MS, withTimeout } from "@/lib/rateLimit";
 import { permanentAiFailure } from "@/lib/aiFailure";
 import { logger } from "@/lib/logger";
+import { withModelCompat } from "@/lib/aiModels";
 
 // Which platform serves the Claude models. "anthropic" (default) is the
 // first-party Claude API, keyed by ANTHROPIC_API_KEY. "vertex" is Claude on
@@ -253,10 +254,12 @@ export function withCacheBreakpoint(messages: AnthropicSdk.MessageParam[]): Anth
 // to its system prompt, whichever provider serves it.
 export async function createAnthropicClient(): Promise<AnthropicSdk | null> {
   if (!isAiEnabled()) return null;
-  if (aiProvider() === "relay") return withUntrustedContentRule((await import("@/lib/aiRelay")).createRelayClient());
-  if (aiProvider() === "vertex") return withUntrustedContentRule(withOutageBreaker(await createVertexClient()));
+  // withModelCompat (#372) adapts each call to the model it goes to: forced
+  // tool use where the model rejects it, explicit effort, room for thinking.
+  if (aiProvider() === "relay") return withUntrustedContentRule(withModelCompat((await import("@/lib/aiRelay")).createRelayClient()));
+  if (aiProvider() === "vertex") return withUntrustedContentRule(withModelCompat(withOutageBreaker(await createVertexClient())));
   const Anthropic = (await import("@anthropic-ai/sdk")).default;
-  return withUntrustedContentRule(withOutageBreaker(new Anthropic()));
+  return withUntrustedContentRule(withModelCompat(withOutageBreaker(new Anthropic())));
 }
 
 // ─── Configured but not working ─────────────────────────────────────────────

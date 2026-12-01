@@ -11,6 +11,7 @@ import { logger } from "@/lib/logger";
 import { enqueueProjectUpdatedFundingMatch } from "@/lib/fundingMatching";
 import { createNotification } from "@/lib/notify";
 import { completenessFindings, needsGoodTribesReview, reviewLeadDays, suggestEntity } from "@/lib/fundingCalls/review";
+import { AI_MODEL_SMART, responseText } from "@/lib/aiModels";
 
 export async function setEstimatedFundingNeed(projectSlug: string, amountSek: number | null) {
   const session = await auth();
@@ -114,13 +115,13 @@ Finansieringskällans beskrivning: ${application.fundingSource.description ?? "E
 
   try {
     const message = await client.messages.create({
-      model: "claude-sonnet-4-6",
+      model: AI_MODEL_SMART,
       max_tokens: 2000,
       system:
         "Du är en erfaren bidragsansökningsskribent för svenska ideella och kommersiella impact-projekt. Skriv ett komplett utkast till bidragsansökan i markdown-format, baserat på projektets Lean Canvas och värdeerbjudande. Var konkret, undvik floskler, och anpassa tonen efter finansiärens beskrivning.",
       messages: [{ role: "user", content: wrapUntrusted("projektets material", context) }],
     });
-    const draftMarkdown = message.content[0].type === "text" ? message.content[0].text : "";
+    const draftMarkdown = responseText(message);
 
     await prisma.fundingApplication.update({
       where: { id: applicationId },

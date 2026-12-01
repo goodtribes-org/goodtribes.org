@@ -8,6 +8,7 @@ import { getAiClientFor } from "@/lib/aiMode";
 import { getAiParticipantUser } from "@/lib/aiParticipant";
 import { escapeHtml } from "@/lib/renderBody";
 import { draftText, type DraftText } from "@/lib/aiLanguage";
+import { AI_MODEL_SMART } from "@/lib/aiModels";
 
 // Shared status handling for the AI's background drafting on a phase's
 // one-page overview (Uppstart, Lansering, …), stored in PhaseFill as
@@ -63,7 +64,7 @@ export async function markPhaseFillPending(projectId: string, phase: ProjectPhas
 
 // ─── Shared building blocks for the phase fills ─────────────────────────────
 
-const MODEL = "claude-sonnet-4-6";
+const MODEL = AI_MODEL_SMART;
 
 export function fillStr(v: unknown): string {
   return typeof v === "string" ? v.trim() : "";

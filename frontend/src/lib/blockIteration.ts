@@ -1,5 +1,6 @@
 import { namesAreGrounded } from "@/lib/grounding";
 import type { BlockIterationMode } from "@/lib/prompts/blockIteration";
+import { AI_MODEL_FAST, AI_MODEL_SMART } from "@/lib/aiModels";
 
 // Pure helpers for "Förbättra" on one canvas block (see
 // lib/actions/blockIteration.ts for the server action). Kept free of
@@ -13,11 +14,11 @@ export type IterationAnswer = { question: string; answer: string };
 // step, so it gets Sonnet. Costs are charged per call by the weighted AI
 // budget (lib/aiCost.ts), which is what makes offering this per block safe.
 export const ITERATION_MODEL: Record<BlockIterationMode, string> = {
-  sharpen: "claude-haiku-4-5",
-  simplify: "claude-haiku-4-5",
-  challenge: "claude-haiku-4-5",
-  ask: "claude-haiku-4-5",
-  fromAnswers: "claude-sonnet-4-6",
+  sharpen: AI_MODEL_FAST,
+  simplify: AI_MODEL_FAST,
+  challenge: AI_MODEL_FAST,
+  ask: AI_MODEL_FAST,
+  fromAnswers: AI_MODEL_SMART,
 };
 
 export const MAX_ANSWER_LENGTH = 1000;

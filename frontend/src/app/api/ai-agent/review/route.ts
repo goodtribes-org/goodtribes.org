@@ -6,6 +6,7 @@ import { getAiClientFor, aiGateStatus, aiGateMessage } from "@/lib/aiMode";
 import { hasProjectRole, PROJECT_LEAD_ROLES } from "@/lib/authz";
 import { GITHUB_CARD_LOCKED_MESSAGE } from "@/lib/githubSync";
 import { awardTokens } from "@/lib/tokens";
+import { AI_MODEL_SMART, responseText } from "@/lib/aiModels";
 
 
 function buildSystemPrompt(projectTitle: string, projectDescription: string | null, agentType: string): string {
@@ -176,14 +177,14 @@ export async function POST(req: NextRequest) {
         : baseUserMessage;
 
       const message = await client.messages.create({
-        model: "claude-sonnet-4-6",
+        model: AI_MODEL_SMART,
         max_tokens: 2000,
         system: systemPrompt,
         messages: [{ role: "user", content: userMessage }],
       });
 
       const outputMarkdown =
-        message.content[0].type === "text" ? message.content[0].text : "";
+        responseText(message);
 
       await prisma.aiTaskRun.update({
         where: { id: newRun.id },

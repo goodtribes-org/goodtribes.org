@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { getAiClientFor, type AiGateBlockReason } from "@/lib/aiMode";
 import { wrapUntrusted } from "@/lib/untrusted";
 import { shortQuote, type Provenance } from "./types";
+import { AI_MODEL_SMART } from "@/lib/aiModels";
 
 // Utlysningar (#343): "Föreslå med AI" on an imported call, pressed by a
 // site admin — never run automatically, so the cost follows real use. The
@@ -15,7 +16,7 @@ import { shortQuote, type Provenance } from "./types";
 // Until there is a platform budget this runs without one, behind the
 // funding-calls-ai flag and the per-user rate limit only.
 
-const MODEL = "claude-sonnet-4-6";
+const MODEL = AI_MODEL_SMART;
 
 export const APPLICANT_TYPES: FundingApplicantType[] = ["COMPANY", "NONPROFIT", "UNIVERSITY", "MUNICIPALITY", "PUBLIC_AGENCY", "CONSORTIUM", "INDIVIDUAL", "OTHER"];
 

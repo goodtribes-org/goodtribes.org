@@ -7,6 +7,9 @@ describe("aiCost", () => {
     expect(modelPrice("claude-haiku-4-5-20251001")).toEqual({ input: 1, output: 5 });
     expect(modelPrice("claude-sonnet-4-6")).toEqual({ input: 3, output: 15 });
     expect(modelPrice("claude-sonnet-5")).toEqual({ input: 2, output: 10 });
+    // #372: the new models aren't charged as their older siblings
+    expect(modelPrice("claude-haiku-5-5")).toEqual({ input: 0.1, output: 0.5 });
+    expect(modelPrice("claude-sonnet-5-5")).toEqual({ input: 2, output: 10, cacheRead: 0.1 });
     expect(modelPrice("claude-opus-4-8")).toEqual({ input: 5, output: 25 });
     expect(modelPrice("claude-opus-5-5")).toEqual({ input: 4, output: 20 });
     expect(modelPrice("claude-fable-5-1")).toEqual({ input: 10, output: 50 });
@@ -23,6 +26,8 @@ describe("aiCost", () => {
   it("weights cache writes at 1.25x and cache reads at 0.1x input", () => {
     expect(costMicroUsd("claude-sonnet-4-6", usage({ cache_creation_input_tokens: 1000 }))).toBe(3750);
     expect(costMicroUsd("claude-sonnet-4-6", usage({ cache_read_input_tokens: 1000 }))).toBe(300);
+    expect(costMicroUsd("claude-sonnet-5-5", usage({ cache_read_input_tokens: 1000 }))).toBe(100);
+    expect(costMicroUsd("claude-haiku-5-5", usage({ input_tokens: 10_000, output_tokens: 1000 }))).toBe(1500);
   });
 
   it("adds $0.01 per web search", () => {

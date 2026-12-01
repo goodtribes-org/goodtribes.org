@@ -11,6 +11,7 @@ import { DREAM_REPLY_TOOL, DREAM_SYSTEM_PROMPT, dreamProgressNote } from "@/lib/
 import { htmlToText } from "@/lib/htmlToText";
 import { publishToRoom } from "@/lib/redis";
 import { permanentAiFailure } from "@/lib/aiFailure";
+import { AI_MODEL_SMART } from "@/lib/aiModels";
 
 const AI_UNAVAILABLE_TEXT = "Samtalet kan inte fortsätta just nu. Du kan pausa och fortsätta senare, eller fylla i guiden själv.";
 
@@ -79,7 +80,7 @@ export async function triggerDreamReply(room: Room, triggeredByUserId: string): 
     });
 
     const response = await gate.client.messages.create({
-      model: "claude-sonnet-4-6",
+      model: AI_MODEL_SMART,
       max_tokens: 1024,
       // DREAM_SYSTEM_PROMPT is fixed and cached; progressNote changes every
       // turn (covered/notes/open questions), so it stays a separate,

@@ -5,6 +5,7 @@ import { auth } from "@/auth";
 import { hasProjectRole, PROJECT_LEAD_ROLES } from "@/lib/authz";
 import { getNetworkStats } from "@/lib/networkStats";
 import { getAiClientFor, aiGateStatus, aiGateMessage } from "@/lib/aiMode";
+import { AI_MODEL_SMART, responseText } from "@/lib/aiModels";
 
 export async function POST(req: Request) {
   const session = await auth();
@@ -46,7 +47,7 @@ export async function POST(req: Request) {
     .join("\n");
 
   const message = await client.messages.create({
-    model: "claude-sonnet-4-6",
+    model: AI_MODEL_SMART,
     max_tokens: 1500,
     system: "Du är en expert på att analysera prestanda i globala projektnätverk på svenska.",
     messages: [
@@ -63,7 +64,7 @@ Max 300 ord. Använd markdown-rubriker (##).`,
     ],
   });
 
-  const insights = message.content[0].type === "text" ? message.content[0].text : "";
+  const insights = responseText(message);
 
   return NextResponse.json({ insights });
 }

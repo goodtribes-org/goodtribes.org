@@ -1,5 +1,6 @@
 import { getAiClientFor } from "@/lib/aiMode";
 import { wrapUntrusted } from "@/lib/untrusted";
+import { AI_MODEL_FAST, responseText } from "@/lib/aiModels";
 
 // userId rate-limits like every other AI call site (inside getAiClientFor) —
 // this runs on every kanban card creation, not behind a dedicated "ask AI"
@@ -24,7 +25,7 @@ export async function estimateTask(
       // estimate (hours/confidence/reasoning), runs on every card creation
       // with no dedicated button — Haiku is sufficient and much cheaper
       // for this volume.
-      model: "claude-haiku-4-5",
+      model: AI_MODEL_FAST,
       max_tokens: 200,
       system:
         'Du är en erfaren projektledare. Analysera följande arbetsuppgift och uppskatta hur många timmar den tar att slutföra för en kompetent person. Returnera ENBART giltig JSON utan markdown-formatering: { "hours": number, "confidence": "low|medium|high", "reasoning": string }',
@@ -36,7 +37,7 @@ export async function estimateTask(
       ],
     });
     const text =
-      response.content[0].type === "text" ? response.content[0].text : null;
+      responseText(response) || null;
     if (!text) return null;
     const parsed = JSON.parse(text.trim());
     if (

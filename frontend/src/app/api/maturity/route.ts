@@ -3,6 +3,7 @@ import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma"
 import { getAiClientFor } from "@/lib/aiMode";
 import { calculateMaturityScore } from "@/lib/projectMaturity";
+import { AI_MODEL_SMART, responseText } from "@/lib/aiModels";
 
 
 export async function POST(req: NextRequest) {
@@ -41,7 +42,7 @@ export async function POST(req: NextRequest) {
           // words of prose, not a scored rubric, so Sonnet (not Haiku) is the
           // safe cost cut — cuts cost meaningfully without the quality risk
           // of a much smaller model on open-ended strategic writing.
-          model: "claude-sonnet-4-6",
+          model: AI_MODEL_SMART,
           max_tokens: 1024,
           system:
             "Du är en erfaren skalningsexpert för sociala projekt. Skriv ett konkret och inspirerande skalningsplan på svenska. Använd markdown-formatering.",
@@ -59,7 +60,7 @@ export async function POST(req: NextRequest) {
           ],
         });
         const text =
-          response.content[0].type === "text" ? response.content[0].text : null;
+          responseText(response) || null;
         if (text) {
           scalingPlan = text;
           await prisma.projectMaturity.update({

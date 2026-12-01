@@ -11,7 +11,8 @@ import type AnthropicSdk from "@anthropic-ai/sdk";
 // $X per million tokens = X micro-dollars per token, so the table is in
 // $/MTok and costs come out in whole micro-dollars.
 
-type Price = { input: number; output: number };
+// cacheRead: where the model's cache-read price isn't 0.1x input.
+type Price = { input: number; output: number; cacheRead?: number };
 
 // First match wins — more specific IDs before their family. Unknown models
 // fall back to Opus pricing: overcharging the budget is safer than letting
@@ -20,8 +21,12 @@ const PRICES: [RegExp, Price][] = [
   [/^claude-(fable|mythos)/, { input: 10, output: 50 }],
   [/^claude-opus-5-5/, { input: 4, output: 20 }],
   [/^claude-opus/, { input: 5, output: 25 }],
+  [/^claude-sonnet-5-5/, { input: 2, output: 10, cacheRead: 0.1 }],
   [/^claude-sonnet-5/, { input: 2, output: 10 }],
   [/^claude-sonnet/, { input: 3, output: 15 }],
+  // Haiku 5.5 costs $0.50 / $2.50 above 100K prompt tokens; nothing here
+  // sends prompts that long, so the lower tier is used.
+  [/^claude-haiku-5-5/, { input: 0.1, output: 0.5 }],
   [/^claude-haiku/, { input: 1, output: 5 }],
 ];
 const FALLBACK_PRICE: Price = { input: 5, output: 25 };
@@ -44,7 +49,7 @@ export function costMicroUsd(model: string, usage: AnthropicSdk.Usage): number {
     (usage.input_tokens ?? 0) * p.input +
     (usage.output_tokens ?? 0) * p.output +
     (usage.cache_creation_input_tokens ?? 0) * p.input * CACHE_WRITE_FACTOR +
-    (usage.cache_read_input_tokens ?? 0) * p.input * CACHE_READ_FACTOR;
+    (p.cacheRead !== undefined ? (usage.cache_read_input_tokens ?? 0) * p.cacheRead : (usage.cache_read_input_tokens ?? 0) * p.input * CACHE_READ_FACTOR);
   const searches = (usage.server_tool_use?.web_search_requests ?? 0) * WEB_SEARCH_MICRO_USD;
   return Math.ceil(tokens + searches);
 }
