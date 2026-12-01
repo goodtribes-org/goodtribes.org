@@ -35,8 +35,9 @@ import {
   type GuideArea,
   type GuideInput,
 } from "@/lib/dreamGuide";
+import { AI_MODEL_FAST } from "@/lib/aiModels";
 
-const FOLLOW_UP_MODEL = "claude-haiku-4-5-20251001";
+const FOLLOW_UP_MODEL = AI_MODEL_FAST;
 
 async function localized(path: string): Promise<string> {
   return `/${await getLocale()}${path}`;

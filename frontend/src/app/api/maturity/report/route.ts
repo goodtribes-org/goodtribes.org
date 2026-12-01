@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma"
 import { auth } from "@/auth";
 import { hasProjectRole, PROJECT_LEAD_ROLES } from "@/lib/authz";
 import { getAiClientFor, aiGateStatus, aiGateMessage } from "@/lib/aiMode";
+import { AI_MODEL_SMART, responseText } from "@/lib/aiModels";
 
 
 export async function POST(req: Request) {
@@ -63,7 +64,7 @@ export async function POST(req: Request) {
     : "Inga mätvärden registrerade";
 
   const message = await client.messages.create({
-    model: "claude-sonnet-4-6",
+    model: AI_MODEL_SMART,
     max_tokens: 1500,
     system: "Du är en expert på att skriva sammanfattningar av samhällsprojekt på svenska.",
     messages: [
@@ -81,7 +82,7 @@ Max 400 ord. Använd markdown-rubriker (##).`,
   });
 
   const report =
-    message.content[0].type === "text" ? message.content[0].text : "";
+    responseText(message);
 
   await prisma.projectMaturity.upsert({
     where: { projectSlug },

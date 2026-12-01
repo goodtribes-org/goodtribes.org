@@ -15,8 +15,9 @@ import {
   INTERVIEW_SYNTHESIS_SYSTEM_PROMPT,
   INTERVIEW_SYNTHESIS_TOOL,
 } from "@/lib/prompts/ideaInsights";
+import { AI_MODEL_SMART } from "@/lib/aiModels";
 
-const MODEL = "claude-sonnet-4-6";
+const MODEL = AI_MODEL_SMART;
 const REQUEST_OPTIONS = { timeout: 90_000, maxRetries: 1 };
 
 // Canvas fields are addressed as "<entity>.<field>" in insights, e.g.

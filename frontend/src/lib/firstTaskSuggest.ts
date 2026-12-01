@@ -6,6 +6,7 @@ import { parseOpenQuestions } from "@/lib/dreamConversation";
 import { latestInsight, type CritiqueContent } from "@/lib/ideaInsights";
 import { getProjectJourney } from "@/lib/projectJourney";
 import { FIRST_TASK_TIMES } from "@/lib/firstTasks";
+import { AI_MODEL_SMART } from "@/lib/aiModels";
 
 // AI suggests first tasks (#284): "Vad är en sak någon annan kan hjälpa dig
 // med den här veckan?" Up to three small, concrete tasks someone from outside
@@ -13,7 +14,7 @@ import { FIRST_TASK_TIMES } from "@/lib/firstTasks";
 // open questions and Kritikern's main objection. Nothing is saved: the lead
 // picks, edits and opens one. AI never invents people, organisations or facts.
 
-const MODEL = "claude-sonnet-4-6";
+const MODEL = AI_MODEL_SMART;
 
 export type FirstTaskSuggestion = {
   title: string;

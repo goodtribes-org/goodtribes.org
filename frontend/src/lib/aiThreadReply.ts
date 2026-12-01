@@ -8,6 +8,7 @@ import { getNotificationRecipients } from "@/lib/rooms";
 import { escapeHtml } from "@/lib/renderBody";
 import type { Room } from "@prisma/client";
 import { htmlToText } from "@/lib/htmlToText";
+import { AI_MODEL_SMART, responseText } from "@/lib/aiModels";
 
 const SYSTEM_PROMPT = `Du är en kreativ problemlösare och projektdesigner med djup kunskap
 om globala samhällsutmaningar, social innovation och Agenda 2030.
@@ -142,7 +143,7 @@ export async function triggerAiThreadReply(room: Room, triggeredByUserId: string
 
     const system = await buildSystemPrompt(room);
     const response = await client.messages.create({
-      model: "claude-sonnet-4-6",
+      model: AI_MODEL_SMART,
       max_tokens: 1024,
       // Cached: the system prompt is fixed per room, and the growing thread
       // history reuses its previous-turn prefix — every @AI reply after the
@@ -152,7 +153,7 @@ export async function triggerAiThreadReply(room: Room, triggeredByUserId: string
       messages: withCacheBreakpoint(threadMessages),
     });
 
-    const text = response.content[0].type === "text" ? response.content[0].text : "";
+    const text = responseText(response);
     await persistAiMessage(room.id, `<p>${escapeHtml(text)}</p>`, aiUser.id);
   } catch {
     await persistAiMessage(

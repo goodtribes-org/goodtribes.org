@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma"
 import { getAiClientFor, aiGateStatus, aiGateMessage } from "@/lib/aiMode";
 import { isCardClaimant, isRealMember } from "@/lib/authz";
 import { GITHUB_CARD_LOCKED_MESSAGE } from "@/lib/githubSync";
+import { AI_MODEL_SMART, responseText } from "@/lib/aiModels";
 
 
 type AgentType = "writer" | "analyst" | "researcher";
@@ -96,14 +97,14 @@ export async function POST(req: NextRequest) {
     const userMessage = `Utför uppgiften som beskrivs i kortet nedan.\n\n${wrapUntrusted("kortet", `**${card.title}**\n\n${card.description ?? ""}\n\n${additionalContext ?? ""}`)}`;
 
     const message = await client.messages.create({
-      model: "claude-sonnet-4-6",
+      model: AI_MODEL_SMART,
       max_tokens: 2000,
       system: systemPrompt,
       messages: [{ role: "user", content: userMessage }],
     });
 
     const outputMarkdown =
-      message.content[0].type === "text" ? message.content[0].text : "";
+      responseText(message);
 
     await prisma.aiTaskRun.update({
       where: { id: aiTaskRun.id },

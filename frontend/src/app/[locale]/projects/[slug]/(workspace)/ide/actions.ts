@@ -24,6 +24,7 @@ import { LEAN_CANVAS_STORED_FIELDS } from "../lean-canvas/fields";
 import { VALUE_PROPOSITION_FIELDS } from "../value-proposition/fields";
 import { advanceProjectPhase } from "../edit/actions";
 import { draftText, normalizeContentLocale } from "@/lib/aiLanguage";
+import { AI_MODEL_SMART } from "@/lib/aiModels";
 
 const RETRYABLE: readonly FillSection[] = ["leanCanvas", "impactModel", "valueProposition", "marketScan", "interviewGuide", "critique"];
 
@@ -366,7 +367,7 @@ export async function draftAboutText(
 
   try {
     const res = await gate.client.messages.create({
-      model: "claude-sonnet-4-6",
+      model: AI_MODEL_SMART,
       max_tokens: 1500,
       system: ABOUT_DRAFT_PROMPT,
       tools: [ABOUT_DRAFT_TOOL],
