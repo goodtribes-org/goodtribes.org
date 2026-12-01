@@ -11,11 +11,11 @@ import { getProjectRole, isLeadRole, isSiteAdmin } from "@/lib/authz";
 import { getOpenFirstTasks } from "@/lib/firstTasks";
 import { newHomeDisplayFont } from "@/components/ny-startsida/fonts";
 import FirstTasksPanel from "../../FirstTasksPanel";
+import ResourcesColumn, { type ResourceNeedView } from "./ResourcesColumn";
 
 // Stöd (#398): the ways to help a project, side by side — time and know-how
 // (the first tasks and the skills it asks for), money (its funding campaign)
-// and things (resources). Resources have no place in the data yet (#387), so
-// for now that column sends you to Kommentarer to offer what you have.
+// and things (resources, #400: the needs the leads write, "Jag kan bidra").
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string; locale: string }> }): Promise<Metadata> {
   const { slug, locale } = await params;
@@ -38,6 +38,17 @@ export default async function SupportPage({ params }: { params: Promise<{ slug: 
       id: true,
       title: true,
       neededSkills: { select: { skill: { select: { id: true, name: true, slug: true } } }, orderBy: { addedAt: "asc" } },
+      resourceNeeds: {
+        orderBy: [{ order: "asc" }, { createdAt: "asc" }],
+        select: {
+          id: true,
+          title: true,
+          detail: true,
+          when: true,
+          fulfilledAt: true,
+          offers: { orderBy: { createdAt: "desc" }, select: { id: true, message: true, createdAt: true, userId: true, user: { select: { name: true, showProfile: true } } } },
+        },
+      },
       fundingCampaign: { select: { title: true, description: true, goal: true, currency: true, deadline: true, status: true, pledges: { select: { amount: true, userId: true } } } },
     },
   });
@@ -60,6 +71,19 @@ export default async function SupportPage({ params }: { params: Promise<{ slug: 
   const pct = campaign && campaign.goal > 0 ? Math.min(100, Math.round((raised / campaign.goal) * 100)) : 0;
   const daysLeft = campaign?.deadline ? Math.max(0, Math.ceil((campaign.deadline.getTime() - Date.now()) / 86400000)) : null;
   const base = `/projects/${slug}`;
+  // Offers are the leads' to read; a visitor only learns they already offered.
+  const offerDate = (d: Date) => d.toLocaleDateString(locale === "sv" ? "sv-SE" : "en-GB", { day: "numeric", month: "short" });
+  const needs: ResourceNeedView[] = project.resourceNeeds
+    .filter((n) => !n.fulfilledAt)
+    .map((n) => ({
+      id: n.id,
+      title: n.title,
+      detail: n.detail,
+      when: n.when,
+      myOffer: !!userId && n.offers.some((o) => o.userId === userId),
+      offers: isLead ? n.offers.map((o) => ({ id: o.id, userId: o.userId, name: o.user.name ?? t("someone"), showProfile: o.user.showProfile, message: o.message, when: offerDate(o.createdAt) })) : null,
+    }));
+  const fulfilled = isLead ? project.resourceNeeds.filter((n) => n.fulfilledAt).map((n) => ({ id: n.id, title: n.title })) : [];
 
   return (
     <div className="mx-auto w-full max-w-[1012px] px-4 pb-16 pt-6 sm:max-w-[1044px] sm:px-8">
@@ -119,14 +143,18 @@ export default async function SupportPage({ params }: { params: Promise<{ slug: 
           </div>
         </section>
 
-        {/* Resurser — until #387 gives them a place, offers go to Kommentarer */}
+        {/* Resurser (#400) */}
         <section className="min-w-0">
           <h2 className="text-lg font-bold text-dark-slate">📦 {t("resourcesHeading")}</h2>
           <p className="mt-1 text-sm text-dark-slate/55">{t("resourcesIntro")}</p>
-          <div className={`${box} mt-4`}>
-            <p className="text-sm text-dark-slate/70">{t("resourcesText")}</p>
-            <Link href={`${base}/kommentarer`} className="mt-3 inline-block rounded-xl border border-[#E4E4DF] px-4 py-2 text-sm font-semibold text-dark-slate hover:bg-[#F6F6F3]">{t("offerSomething")}</Link>
-          </div>
+          <ResourcesColumn
+            slug={slug}
+            needs={needs}
+            fulfilled={fulfilled}
+            isLead={isLead}
+            loggedIn={!!userId}
+            loginHref={`/login?callbackUrl=${encodeURIComponent(`${base}/stod`)}`}
+          />
         </section>
       </div>
     </div>

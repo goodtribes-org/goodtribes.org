@@ -6541,6 +6541,24 @@
     "updatesHeading": "Uppdateringar",
     "writeUpdate": "Skriv en uppdatering",
     "updatesEmpty": "Teamet har inte skrivit någon uppdatering än.",
-    "seeAllSupport": "Se allt stöd →"
+    "seeAllSupport": "Se allt stöd →",
+    "resourceCanHelp": "Jag kan bidra",
+    "resourceOfferPlaceholder": "Vad kan du bidra med, och hur når teamet dig enklast?",
+    "resourceSend": "Skicka",
+    "resourceThanks": "Tack! Teamet har fått ditt erbjudande och hör av sig.",
+    "resourceYouOffered": "Du har erbjudit dig här",
+    "resourceAdd": "+ Lägg till något projektet behöver",
+    "resourceTitlePlaceholder": "Vad behöver projektet? T.ex. Datorer från företag",
+    "resourceDetailPlaceholder": "Beskriv kort: hur mycket, vilket skick, var",
+    "resourceWhenPlaceholder": "När? T.ex. Löpande eller Från januari",
+    "resourceDone": "Löst",
+    "resourceDeleteConfirm": "Ta bort behovet och erbjudandena på det?",
+    "resourceReopen": "Öppna igen",
+    "resourceFulfilled": "Lösta ({count})",
+    "resourceOffers": "{count, plural, one {# erbjudande} other {# erbjudanden}}",
+    "resourceNoOffers": "Inga erbjudanden än",
+    "resourceEmptyLead": "Lägg till saker projektet behöver, till exempel en lokal, datorer eller en bil. Besökare kan då erbjuda dem.",
+    "moveUp": "Flytta upp",
+    "moveDown": "Flytta ner"
   }
 }
