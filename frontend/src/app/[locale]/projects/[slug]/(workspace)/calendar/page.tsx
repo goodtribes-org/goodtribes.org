@@ -313,7 +313,9 @@ export default async function CalendarPage({
               <h1 className="text-xl font-bold text-dark-slate">{t("pageHeading")}</h1>
               <HelpButton text={t("helpText")} />
             </div>
-            <div className="absolute left-1/2 -translate-x-1/2 flex items-center gap-2">
+            {/* Centred over the row from md up; on a phone its own row, so the
+                month and arrows aren't hidden behind the buttons (sidgranskningen calendar#1). */}
+            <div className="order-last flex w-full items-center justify-center gap-2 md:order-none md:absolute md:left-1/2 md:w-auto md:-translate-x-1/2">
               <Link
                 href={`?view=calendar&year=${prev.year}&month=${prev.month + 1}`}
                 className="p-1.5 rounded hover:bg-muted-teal/20 transition-colors text-dark-slate/60 hover:text-dark-slate"

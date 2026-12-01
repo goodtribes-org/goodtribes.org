@@ -49,9 +49,11 @@ export default async function AdminProjectsPage({
 
       <div className="border border-muted-teal/30 rounded-xl divide-y divide-muted-teal/15">
         {projects.map((p) => (
-          <div key={p.slug} className="flex items-center gap-3 px-4 py-3">
-            <div className="flex-1 min-w-0">
-              <Link href={`/projects/${p.slug}`} className="text-sm font-medium text-dark-slate hover:text-coral truncate">
+          // On a phone the name takes its own line and the status and buttons
+          // wrap under it, instead of being drawn on top (sidgranskningen site-admin-projects#1).
+          <div key={p.slug} className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3">
+            <div className="min-w-0 basis-full sm:basis-auto sm:flex-1">
+              <Link href={`/projects/${p.slug}`} className="block text-sm font-medium text-dark-slate hover:text-coral sm:truncate">
                 {p.title}
               </Link>
               <p className="text-xs text-dark-slate/40">

@@ -100,9 +100,11 @@ export default async function WikiPageView({ params }: { params: Promise<{ local
     .map((p) => ({ id: p.id, title: p.title }));
 
   return (
-    <div className="flex gap-8">
+    // On a phone the page list sits above the page, so the text gets the full
+    // width instead of a 110 px column (sidgranskningen wiki#1).
+    <div className="flex flex-col gap-6 md:flex-row md:gap-8">
       {/* Sidebar */}
-      <aside className="w-44 shrink-0">
+      <aside className="rounded-xl border border-[#E4E4DF] bg-white p-3 md:w-44 md:shrink-0 md:rounded-none md:border-0 md:bg-transparent md:p-0">
         <div className="mb-3">
           <div className="flex items-center gap-2 mb-2">
             <h1 className="text-xl font-bold text-dark-slate">{t("sidebarHeading")}</h1>

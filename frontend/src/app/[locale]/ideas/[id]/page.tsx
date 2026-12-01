@@ -169,9 +169,11 @@ export default async function IdeaDetailPage({ params }: { params: Promise<{ loc
       )}
 
       {/* Main layout */}
-      <div className="flex gap-8">
+      {/* On a phone the vote/endorse/follow column becomes a row above the
+          content, so the content gets the full width (sidgranskningen idea#1). */}
+      <div className="flex flex-col gap-6 sm:flex-row sm:gap-8">
         {/* Sidebar — vote/endorse/follow */}
-        <div className="flex-shrink-0 w-24">
+        <div className="sm:flex-shrink-0 sm:w-24">
           <IdeaSidebar
             ideaId={idea.id}
             voteCount={idea.votes.length}

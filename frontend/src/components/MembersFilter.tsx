@@ -20,6 +20,9 @@ export default function MembersFilter({
     else router.push(`/members?skill=${encodeURIComponent(slug)}`);
   }
 
+  // No skills to filter on: no lone "Filtrera efter kompetens" label.
+  if (skills.length === 0 && !activeSkill) return null;
+
   return (
     <div className="mb-8">
       <div className="flex flex-wrap gap-2 items-center">

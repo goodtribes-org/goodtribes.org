@@ -148,7 +148,8 @@ export default async function HallOfImpactPage({
                           {m.currentValue.toLocaleString(locale)}
                         </span>
                         <span className="text-xs text-dark-slate/50">
-                          {m.unit} {m.label.toLowerCase()}
+                          {/* "6 familjer familjer som …": the label often starts with the unit already. */}
+                          {m.unit && !m.label.toLowerCase().startsWith(m.unit.toLowerCase()) ? `${m.unit} ` : ""}{m.label.toLowerCase()}
                         </span>
                       </div>
                     ))}
