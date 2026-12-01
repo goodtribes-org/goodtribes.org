@@ -27,6 +27,7 @@ import { ImpactAiHelp, ShareStory, StoryStart, VoiceForm } from "./ImpactSteps";
 import PartnerLinks, { type PartnerLink } from "./PartnerLinks";
 import { confirmationState } from "@/lib/impactConfirmation";
 import PhaseProgressStrip from "../../PhaseProgressStrip";
+import { formatDate } from "@/lib/formatDate";
 
 // Which section of this page each Impact step lives in (#334).
 const STEP_ANCHOR: Record<ImpactStep, string> = {
@@ -345,12 +346,12 @@ export default async function ImpactOverviewPage({
           {canEdit ? (
             <ShareStory
               slug={slug}
-              sharedOn={followup?.storySharedAt ? followup.storySharedAt.toLocaleDateString(locale === "sv" ? "sv-SE" : "en-GB") : null}
+              sharedOn={followup?.storySharedAt ? formatDate(followup.storySharedAt, locale === "sv" ? "sv-SE" : "en-GB") : null}
               hasStory={!!followup?.story?.trim()}
               contributors={contributors.size}
             />
           ) : (
-            followup?.storySharedAt && <p className="text-sm text-seagrass">✓ {t("sharedOn", { date: followup.storySharedAt.toLocaleDateString(locale === "sv" ? "sv-SE" : "en-GB") })}</p>
+            followup?.storySharedAt && <p className="text-sm text-seagrass">✓ {t("sharedOn", { date: formatDate(followup.storySharedAt, locale === "sv" ? "sv-SE" : "en-GB") })}</p>
           )}
           {sub(t("lessonsHeading"))}
           <PlanFields

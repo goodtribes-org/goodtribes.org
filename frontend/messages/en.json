@@ -1100,7 +1100,7 @@
     "timeJustNow": "just now",
     "timeMinutesAgo": "{minutes}m ago",
     "timeHoursAgo": "{hours}h ago",
-    "timeDaysAgo": "{days}d ago",
+    "timeDaysAgo": "{days, plural, one {# day} other {# days}} ago",
     "viewsCount": "{count} views",
     "coAuthorsLabel": "Co-authors:",
     "problemHeading": "Problem",
@@ -1230,7 +1230,7 @@
     "timeJustNow": "just now",
     "timeMinutesAgo": "{minutes}m ago",
     "timeHoursAgo": "{hours}h ago",
-    "timeDaysAgo": "{days}d ago",
+    "timeDaysAgo": "{days, plural, one {# day} other {# days}} ago",
     "proposedEditsHeading": "{count, plural, =0 {Proposed edits} other {Proposed edits ({count} pending)}}",
     "unknownAuthor": "Unknown",
     "acceptButton": "Accept",
@@ -1551,7 +1551,7 @@
     "timeJustNow": "just now",
     "timeMinutesAgo": "{minutes}m ago",
     "timeHoursAgo": "{hours}h ago",
-    "timeDaysAgo": "{days}d ago"
+    "timeDaysAgo": "{days, plural, one {# day} other {# days}} ago"
   },
   "UpdatesNewPage": {
     "heading": "Post an update"
@@ -1696,7 +1696,7 @@
     "timeJustNow": "just now",
     "timeMinutesAgo": "{minutes}m ago",
     "timeHoursAgo": "{hours}h ago",
-    "timeDaysAgo": "{days}d ago"
+    "timeDaysAgo": "{days, plural, one {# day} other {# days}} ago"
   },
   "NewIdeaThreadForm": {
     "problemPlaceholder": "E.g. Many elderly people in my area are socially isolated and lack the digital skills to stay in touch with relatives…",
@@ -1863,7 +1863,7 @@
     "timeSecondsAgo": "{seconds}s ago",
     "timeMinutesAgo": "{minutes} min ago",
     "timeHoursAgo": "{hours} h ago",
-    "timeDaysAgo": "{days}d ago"
+    "timeDaysAgo": "{days, plural, one {# day} other {# days}} ago"
   },
   "GanttView": {
     "columnBacklog": "Wishlist",
@@ -2761,7 +2761,7 @@
     "timeJustNow": "just now",
     "timeMinutesAgo": "{m}m ago",
     "timeHoursAgo": "{h}h ago",
-    "timeDaysAgo": "{d}d ago",
+    "timeDaysAgo": "{d, plural, one {# day} other {# days}} ago",
     "decisionNoteLabel": "Comment: {note}"
   },
   "ImpactPage": {

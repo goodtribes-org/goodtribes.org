@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { approveJoinRequest, rejectJoinRequest } from "../actions";
 import type { Locale } from "next-intl";
+import { formatDate } from "@/lib/formatDate";
 
 
 export default async function AdminPage({
@@ -56,7 +57,7 @@ export default async function AdminPage({
                 <p className="font-medium">{req.user.name ?? t("unnamedUser")}</p>
                 <p className="text-sm text-dark-slate/60">{req.user.email}</p>
                 <p className="text-xs text-dark-slate/40 mt-0.5">
-                  {req.createdAt.toLocaleDateString("sv-SE")}
+                  {formatDate(req.createdAt, "sv-SE")}
                 </p>
               </div>
               <div className="flex gap-2 flex-shrink-0">

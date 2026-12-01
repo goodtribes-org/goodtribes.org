@@ -139,7 +139,7 @@ export function timeAgo(date: Date | string, t: ReturnType<typeof useTranslation
 export function formatDate(date: Date | string | null): string | null {
   if (!date) return null;
   const d = typeof date === "string" ? new Date(date) : date;
-  return d.toLocaleDateString("en-GB", { day: "2-digit", month: "short" });
+  return d.toLocaleDateString("sv-SE", { day: "numeric", month: "short" });
 }
 
 export function toDateInput(val: Date | string | null | undefined): string {

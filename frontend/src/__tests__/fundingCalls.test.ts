@@ -135,8 +135,8 @@ describe("public cards", () => {
     expect(amountLabel(null, null, t)).toBeNull();
   });
   it("fits a card's narrow cell", () => {
-    expect(compactKr(500000).replace(/\s/g, " ")).toBe("500 tkr");
-    expect(compactKr(3500000).replace(/\s/g, " ")).toBe("3,5 mkr");
-    expect(compactKr(800)).toBe("800 kr");
+    expect(compactKr(500000).replace(/\s/g, " ")).toBe("500 000 kr");
+    expect(compactKr(3500000).replace(/\s/g, " ")).toBe("3,5 milj. kr");
+    expect(compactKr(800).replace(/\s/g, " ")).toBe("800 kr");
   });
 });

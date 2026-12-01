@@ -5,6 +5,7 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { isCouncilMember } from "@/lib/authz";
 import { reviewFlag, reviewProjectContentFlag } from "@/app/[locale]/site-admin/ethics/actions";
+import { formatDate } from "@/lib/formatDate";
 
 type PendingFlagRow = {
   id: string;
@@ -112,7 +113,7 @@ export default async function CouncilEthicsPage() {
 
               <div className="text-xs text-dark-slate/50 mb-4">
                 {t("flaggedBy")} <span className="font-medium text-dark-slate/70">{flag.flaggedByLabel}</span> ·{" "}
-                {flag.createdAt.toLocaleDateString("sv-SE")}
+                {formatDate(flag.createdAt, "sv-SE")}
               </div>
 
               <div className="flex flex-wrap gap-2">

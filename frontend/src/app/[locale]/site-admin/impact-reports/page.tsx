@@ -5,6 +5,7 @@ import { ImpactReportCard } from "@/components/ImpactReportCard";
 import { PENDING_REPORT_WHERE } from "@/lib/impactReports";
 import { verifyImpactReport, rejectImpactReport } from "./actions";
 import type { Locale } from "next-intl";
+import { formatDate } from "@/lib/formatDate";
 
 const REVIEWED_TAKE = 20;
 
@@ -64,7 +65,7 @@ export default async function ImpactReportsAdminPage({
                   <span className="text-xs text-dark-slate/40">
                     {t("submittedBy", {
                       name: report.createdBy?.name ?? "—",
-                      date: report.createdAt.toLocaleDateString(locale),
+                      date: formatDate(report.createdAt, locale),
                     })}
                   </span>
                 </div>

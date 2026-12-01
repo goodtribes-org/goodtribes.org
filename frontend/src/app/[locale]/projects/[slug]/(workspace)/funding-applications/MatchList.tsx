@@ -4,6 +4,7 @@ import { useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { startApplication, dismissMatch } from "./actions";
 import type { FundingMatch, FundingSource } from "@prisma/client";
+import { formatDate } from "@/lib/formatDate";
 
 type MatchWithSource = FundingMatch & { fundingSource: FundingSource };
 
@@ -30,7 +31,7 @@ export default function MatchList({
                 {m.fundingSource.organization ?? ""}
                 {(m.fundingSource.minAmountSek || m.fundingSource.maxAmountSek) &&
                   ` · ${m.fundingSource.minAmountSek ?? "?"}–${m.fundingSource.maxAmountSek ?? "?"} kr`}
-                {m.fundingSource.nextDeadline && ` · Deadline ${new Date(m.fundingSource.nextDeadline).toLocaleDateString("sv-SE")}`}
+                {m.fundingSource.nextDeadline && ` · Deadline ${formatDate(m.fundingSource.nextDeadline, "sv-SE")}`}
               </p>
               {m.fundingSource.description && (
                 <p className="text-sm text-dark-slate/60 mt-1">{m.fundingSource.description}</p>

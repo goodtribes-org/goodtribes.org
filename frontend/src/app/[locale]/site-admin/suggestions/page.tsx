@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { getTranslations } from "next-intl/server";
 import { reviewSuggestion } from "./actions";
 import type { Locale } from "next-intl";
+import { formatDate } from "@/lib/formatDate";
 
 export default async function SuggestionsAdminPage({ params }: { params: Promise<{ locale: Locale }> }) {
   const { locale } = await params;
@@ -31,7 +32,7 @@ export default async function SuggestionsAdminPage({ params }: { params: Promise
             <div key={s.id} className="border border-muted-teal/40 rounded-lg p-5 bg-white">
               <div className="flex items-start justify-between gap-4 mb-3">
                 <p className="text-sm text-dark-slate whitespace-pre-wrap">{s.body}</p>
-                <span className="shrink-0 text-xs text-dark-slate/40">{s.createdAt.toLocaleDateString("sv-SE")}</span>
+                <span className="shrink-0 text-xs text-dark-slate/40">{formatDate(s.createdAt, "sv-SE")}</span>
               </div>
               <p className="text-xs text-dark-slate/50 mb-4">
                 {t("fromLabel")} <span className="font-medium text-dark-slate/70">{s.author.name ?? s.author.email}</span>

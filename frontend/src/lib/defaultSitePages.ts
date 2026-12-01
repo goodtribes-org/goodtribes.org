@@ -98,10 +98,10 @@ export const DEFAULT_SITE_PAGES: Record<SitePageSlug, Record<Locale, { title: st
           Org.nr: 802481-8497<br>
           Högbergsgatan 52<br>
           118 26 Stockholm, Sverige<br>
-          <a href="mailto:Info@goodtribes.org">Info@goodtribes.org</a>
+          <a href="mailto:info@goodtribes.org">info@goodtribes.org</a>
         </p>
         <h2>Kontakt</h2>
-        <p>Vill du veta mer eller bli en del av GoodTribes? <a href="mailto:Info@goodtribes.org">Info@goodtribes.org</a></p>
+        <p>Vill du veta mer eller bli en del av GoodTribes? <a href="mailto:info@goodtribes.org">info@goodtribes.org</a></p>
       `.trim(),
     },
     en: {
@@ -132,10 +132,10 @@ export const DEFAULT_SITE_PAGES: Record<SitePageSlug, Record<Locale, { title: st
           Org. no: 802481-8497<br>
           Högbergsgatan 52<br>
           118 26 Stockholm, Sweden<br>
-          <a href="mailto:Info@goodtribes.org">Info@goodtribes.org</a>
+          <a href="mailto:info@goodtribes.org">info@goodtribes.org</a>
         </p>
         <h2>Contact</h2>
-        <p>Want to know more or become part of GoodTribes? <a href="mailto:Info@goodtribes.org">Info@goodtribes.org</a></p>
+        <p>Want to know more or become part of GoodTribes? <a href="mailto:info@goodtribes.org">info@goodtribes.org</a></p>
       `.trim(),
     },
   },
@@ -145,7 +145,7 @@ export const DEFAULT_SITE_PAGES: Record<SitePageSlug, Record<Locale, { title: st
       body: `
         <p><em>Senast uppdaterad: juni 2026</em></p>
         <h2>Vilka vi är</h2>
-        <p>GoodTribes är en ideell stiftelse som driver GoodTribes.org — en plattform som kopplar samman kompetenta volontärer med organisationer som vill göra skillnad. Vår kontaktadress är <a href="mailto:Info@goodtribes.org">Info@goodtribes.org</a>.</p>
+        <p>GoodTribes är en ideell stiftelse som driver GoodTribes.org — en plattform som kopplar samman kompetenta volontärer med organisationer som vill göra skillnad. Vår kontaktadress är <a href="mailto:info@goodtribes.org">info@goodtribes.org</a>.</p>
         <h2>Vilken data vi samlar in</h2>
         <ul>
           <li><strong>Kontodata:</strong> din e-postadress, ditt namn, bio, land, profilbild och sociala länkar — som du själv anger vid registrering.</li>
@@ -163,7 +163,7 @@ export const DEFAULT_SITE_PAGES: Record<SitePageSlug, Record<Locale, { title: st
         <h2>Datalagring och säkerhet</h2>
         <p>Din data lagras i en PostgreSQL-databas på servrar inom EU. Filuppladdningar lagras i objektlagring (S3-kompatibel). Vi använder HTTPS för alla anslutningar. Inloggning sker via kortlivade inloggningslänkar — vi lagrar aldrig lösenord.</p>
         <h2>Dina rättigheter</h2>
-        <p>Enligt GDPR har du rätt att få tillgång till, rätta och radera dina personuppgifter. Du kan radera ditt konto när som helst under Inställningar. För förfrågningar om din data, kontakta oss på <a href="mailto:Info@goodtribes.org">Info@goodtribes.org</a>.</p>
+        <p>Enligt GDPR har du rätt att få tillgång till, rätta och radera dina personuppgifter. Du kan radera ditt konto när som helst under Inställningar. För förfrågningar om din data, kontakta oss på <a href="mailto:info@goodtribes.org">info@goodtribes.org</a>.</p>
         <h2>Tredjepartstjänster</h2>
         <ul>
           <li><strong>Resend</strong> — används för att skicka transaktionsmejl.</li>
@@ -179,7 +179,7 @@ export const DEFAULT_SITE_PAGES: Record<SitePageSlug, Record<Locale, { title: st
       body: `
         <p><em>Last updated: June 2026</em></p>
         <h2>Who we are</h2>
-        <p>GoodTribes is a nonprofit foundation operating GoodTribes.org — a platform connecting skilled volunteers with impact-driven organisations. Our contact address is <a href="mailto:Info@goodtribes.org">Info@goodtribes.org</a>.</p>
+        <p>GoodTribes is a nonprofit foundation operating GoodTribes.org — a platform connecting skilled volunteers with impact-driven organisations. Our contact address is <a href="mailto:info@goodtribes.org">info@goodtribes.org</a>.</p>
         <h2>What data we collect</h2>
         <ul>
           <li><strong>Account data:</strong> your email address, name, bio, country, profile photo, and social links — provided by you when you register.</li>
@@ -197,7 +197,7 @@ export const DEFAULT_SITE_PAGES: Record<SitePageSlug, Record<Locale, { title: st
         <h2>Data storage and security</h2>
         <p>Your data is stored in a PostgreSQL database on servers within the European Union. File uploads are stored in object storage (S3-compatible). We use HTTPS for all connections. Authentication uses short-lived magic links — we never store passwords.</p>
         <h2>Your rights</h2>
-        <p>Under GDPR you have the right to access, correct, and delete your personal data. You can delete your account at any time from Settings. For any data requests, contact us at <a href="mailto:Info@goodtribes.org">Info@goodtribes.org</a>.</p>
+        <p>Under GDPR you have the right to access, correct, and delete your personal data. You can delete your account at any time from Settings. For any data requests, contact us at <a href="mailto:info@goodtribes.org">info@goodtribes.org</a>.</p>
         <h2>Third-party services</h2>
         <ul>
           <li><strong>Resend</strong> — used to send transactional emails.</li>
@@ -241,7 +241,7 @@ export const DEFAULT_SITE_PAGES: Record<SitePageSlug, Record<Locale, { title: st
         <h2>8. Ändringar</h2>
         <p>Vi kan komma att uppdatera dessa villkor. Fortsatt användning av plattformen efter ändringar innebär att du accepterar dem. Vi meddelar användare om väsentliga ändringar via e-post.</p>
         <h2>9. Kontakt</h2>
-        <p>Frågor? Mejla oss på <a href="mailto:Info@goodtribes.org">Info@goodtribes.org</a>.</p>
+        <p>Frågor? Mejla oss på <a href="mailto:info@goodtribes.org">info@goodtribes.org</a>.</p>
       `.trim(),
     },
     en: {
@@ -275,7 +275,7 @@ export const DEFAULT_SITE_PAGES: Record<SitePageSlug, Record<Locale, { title: st
         <h2>8. Changes</h2>
         <p>We may update these terms. Continued use of the platform after changes constitutes acceptance. We will notify users of material changes by email.</p>
         <h2>9. Contact</h2>
-        <p>Questions? Email us at <a href="mailto:Info@goodtribes.org">Info@goodtribes.org</a>.</p>
+        <p>Questions? Email us at <a href="mailto:info@goodtribes.org">info@goodtribes.org</a>.</p>
       `.trim(),
     },
   },
@@ -313,7 +313,7 @@ export const DEFAULT_SITE_PAGES: Record<SitePageSlug, Record<Locale, { title: st
         <p>De flesta överträdelser beror på ett dåligt ögonblick eller okunskap om koden, inte illvilja. Om du ser ett beteende som inte känns rätt är första steget ofta att säga till direkt, respektfullt och privat om det går.</p>
         <p>Räcker inte det, eller om situationen är allvarlig (trakasserier, hot, diskriminering, misstänkt bedrägeri), rapportera det istället för att hantera det själv.</p>
         <h2>Rapportera ett problem</h2>
-        <p>Kontakta <a href="mailto:Info@goodtribes.org">Info@goodtribes.org</a> eller vänd dig direkt till en admin på plattformen. Beskriv vad som hänt och var (vilket initiativ, vilken kommentar), med länkar eller skärmdumpar om möjligt.</p>
+        <p>Kontakta <a href="mailto:info@goodtribes.org">info@goodtribes.org</a> eller vänd dig direkt till en admin på plattformen. Beskriv vad som hänt och var (vilket initiativ, vilken kommentar), med länkar eller skärmdumpar om möjligt.</p>
         <p>Ärenden som rör ett initiativs innehåll eller kvalitet hanteras normalt av Granskningsrådet. AI-granskning kan flagga uppenbara problem automatiskt, men beslut om åtgärd fattas alltid av människor. Ärenden som rör brott mot stiftelsens stadgar eller misstänkt kriminalitet hanteras av admin, som kan dölja eller stänga av ett initiativ direkt i väntan på utredning.</p>
         <h2>Konsekvenser</h2>
         <p>Beroende på allvarlighetsgrad kan åtgärder innefatta:</p>
@@ -362,7 +362,7 @@ export const DEFAULT_SITE_PAGES: Record<SitePageSlug, Record<Locale, { title: st
         <p>Most violations come from a bad moment or not knowing the code, not ill intent. If you notice behavior that doesn't feel right, the first step is often to say so directly, respectfully, and privately if possible.</p>
         <p>If that's not enough, or the situation is serious (harassment, threats, discrimination, suspected fraud), report it instead of handling it yourself.</p>
         <h2>Reporting a problem</h2>
-        <p>Contact <a href="mailto:Info@goodtribes.org">Info@goodtribes.org</a> or reach out directly to an admin on the platform. Describe what happened and where (which initiative, which comment), with links or screenshots if possible.</p>
+        <p>Contact <a href="mailto:info@goodtribes.org">info@goodtribes.org</a> or reach out directly to an admin on the platform. Describe what happened and where (which initiative, which comment), with links or screenshots if possible.</p>
         <p>Cases about an initiative's content or quality are normally handled by the Review Council. AI review can flag obvious issues automatically, but decisions about action are always made by humans. Cases involving violations of the foundation's bylaws or suspected criminal activity are handled by admins, who may hide or suspend an initiative immediately pending investigation.</p>
         <h2>Consequences</h2>
         <p>Depending on severity, actions may include:</p>
@@ -413,7 +413,7 @@ export const DEFAULT_SITE_PAGES: Record<SitePageSlug, Record<Locale, { title: st
         <h2>7. Ansvarsbegränsning</h2>
         <p>Plattformen tillhandahålls "i befintligt skick". Stiftelsen ansvarar inte för resultatet av enskilda initiativ, för innehåll som andra användare lägger upp, eller för tekniska avbrott. Stiftelsen ansvarar inte för indirekta skador som kan uppstå genom användning av plattformen, i den utsträckning det är tillåtet enligt lag.</p>
         <h2>8. Avslutande av deltagande</h2>
-        <p>Du kan när som helst avsluta ditt konto genom att kontakta <a href="mailto:Info@goodtribes.org">Info@goodtribes.org</a>. Stiftelsen kan stänga av eller avsluta ditt konto vid allvarliga eller upprepade brott mot detta Avtal eller uppförandekoden, enligt de principer som beskrivs där.</p>
+        <p>Du kan när som helst avsluta ditt konto genom att kontakta <a href="mailto:info@goodtribes.org">info@goodtribes.org</a>. Stiftelsen kan stänga av eller avsluta ditt konto vid allvarliga eller upprepade brott mot detta Avtal eller uppförandekoden, enligt de principer som beskrivs där.</p>
         <h2>9. Ändringar av avtalet</h2>
         <p>Stiftelsen kan uppdatera detta Avtal. Väsentliga ändringar meddelas i god tid innan de träder i kraft, till exempel via e-post eller ett meddelande på plattformen. Fortsatt användning av plattformen efter en ändring innebär att du godkänner de nya villkoren.</p>
         <h2>10. Tillämplig lag och tvist</h2>
@@ -455,7 +455,7 @@ export const DEFAULT_SITE_PAGES: Record<SitePageSlug, Record<Locale, { title: st
         <h2>7. Limitation of liability</h2>
         <p>The platform is provided "as is." The Foundation is not responsible for the outcome of individual initiatives, for content posted by other users, or for technical disruptions. The Foundation is not liable for indirect damages arising from use of the platform, to the extent permitted by law.</p>
         <h2>8. Ending your participation</h2>
-        <p>You may close your account at any time by contacting <a href="mailto:Info@goodtribes.org">Info@goodtribes.org</a>. The Foundation may suspend or terminate your account for serious or repeated violations of this Agreement or the Code of Conduct, in accordance with the principles described there.</p>
+        <p>You may close your account at any time by contacting <a href="mailto:info@goodtribes.org">info@goodtribes.org</a>. The Foundation may suspend or terminate your account for serious or repeated violations of this Agreement or the Code of Conduct, in accordance with the principles described there.</p>
         <h2>9. Changes to this Agreement</h2>
         <p>The Foundation may update this Agreement. Material changes will be announced with reasonable notice before they take effect, for example by email or a notice on the platform. Continued use of the platform after a change constitutes acceptance of the new terms.</p>
         <h2>10. Governing law and disputes</h2>

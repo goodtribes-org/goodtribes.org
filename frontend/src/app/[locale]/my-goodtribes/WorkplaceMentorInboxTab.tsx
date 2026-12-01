@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { acceptMentorship } from "@/app/[locale]/mentors/actions";
 import { relativeTime, type T } from "./workplaceHelpers";
+import { formatDate } from "@/lib/formatDate";
 
 // A thin server-action wrapper, rather than passing acceptMentorship (or an
 // inline closure around it) straight into <form action>: acceptMentorship
@@ -63,7 +64,7 @@ export default function WorkplaceMentorInboxTab({
                       <>
                         {" "}&middot;{" "}
                         {t("sessionDateLabel")}{" "}
-                        {new Date(req.sessionAt).toLocaleDateString(locale === "en" ? "en-GB" : "sv-SE")}
+                        {formatDate(req.sessionAt, locale === "en" ? "en-GB" : "sv-SE")}
                       </>
                     )}
                   </p>

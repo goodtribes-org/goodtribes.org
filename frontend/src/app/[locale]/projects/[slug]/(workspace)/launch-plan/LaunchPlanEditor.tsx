@@ -12,6 +12,7 @@ import {
 } from "./actions";
 import WorkspacePageHeader from "@/components/WorkspacePageHeader";
 import type { ChannelPlanStatus } from "@prisma/client";
+import { formatDate } from "@/lib/formatDate";
 
 const STATUSES: ChannelPlanStatus[] = ["PLANNED", "ACTIVE", "DONE"];
 
@@ -220,7 +221,7 @@ export default function LaunchPlanEditor({ projectSlug, canEdit, initial, channe
                     <td className="px-3 py-2 text-dark-slate/70">{c.tactic ?? ""}</td>
                     <td className="px-3 py-2 text-dark-slate/70">{c.owner ?? ""}</td>
                     <td className="px-3 py-2 text-dark-slate/70">{c.budget ?? ""}</td>
-                    <td className="px-3 py-2 text-dark-slate/70 whitespace-nowrap">{c.plannedDate ? new Date(c.plannedDate).toLocaleDateString() : ""}</td>
+                    <td className="px-3 py-2 text-dark-slate/70 whitespace-nowrap">{c.plannedDate ? formatDate(c.plannedDate) : ""}</td>
                     <td className="px-3 py-2">
                       <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${STATUS_CLASS[c.status]}`}>{t(`status_${c.status}`)}</span>
                     </td>
@@ -270,7 +271,7 @@ export default function LaunchPlanEditor({ projectSlug, canEdit, initial, channe
                   onChange={(e) => handleToggleMilestone(m.id, e.target.checked)}
                   className="accent-seagrass w-4 h-4 flex-shrink-0"
                 />
-                <span className="text-xs text-dark-slate/50 whitespace-nowrap">{new Date(m.date).toLocaleDateString()}</span>
+                <span className="text-xs text-dark-slate/50 whitespace-nowrap">{formatDate(m.date)}</span>
                 <span className={`text-sm flex-1 ${m.done ? "text-dark-slate/30 line-through" : "text-dark-slate/80"}`}>{m.description}</span>
                 {canEdit && (
                   <button type="button" onClick={() => handleDeleteMilestone(m.id)} disabled={pending} className="text-[10px] font-medium text-dark-slate/40 hover:text-coral transition-colors">

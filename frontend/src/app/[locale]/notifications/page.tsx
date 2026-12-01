@@ -4,6 +4,7 @@ import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma"
 import { redirect, Link } from "@/i18n/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
+import { formatShortDate } from "@/lib/formatDate";
 
 
 const TYPE_ICON: Record<string, string> = {
@@ -21,14 +22,16 @@ const TYPE_ICON: Record<string, string> = {
   room_mention: "📣",
 };
 
-function timeAgo(date: Date, t: Awaited<ReturnType<typeof getTranslations>>): string {
+function timeAgo(date: Date, t: Awaited<ReturnType<typeof getTranslations>>, locale: string): string {
   const s = Math.floor((Date.now() - date.getTime()) / 1000);
   if (s < 60) return t("justNow");
   const m = Math.floor(s / 60);
   if (m < 60) return t("minutesAgo", { minutes: m });
   const h = Math.floor(m / 60);
   if (h < 24) return t("hoursAgo", { hours: h });
-  return t("daysAgo", { days: Math.floor(h / 24) });
+  // After a week, a date says more than "117 dagar sedan".
+  if (h < 24 * 7) return t("daysAgo", { days: Math.floor(h / 24) });
+  return formatShortDate(date, locale);
 }
 
 export default async function NotificationsPage() {
@@ -66,7 +69,7 @@ export default async function NotificationsPage() {
                   <p className="text-sm text-dark-slate">{n.title}</p>
                   {n.body && <p className="text-xs text-dark-slate/50 mt-0.5 truncate">{n.body}</p>}
                 </div>
-                <span className="text-xs text-dark-slate/40 flex-shrink-0 mt-0.5">{timeAgo(n.createdAt, t)}</span>
+                <span className="text-xs text-dark-slate/40 flex-shrink-0 mt-0.5">{timeAgo(n.createdAt, t, locale)}</span>
               </div>
             );
             return n.url ? (

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import type { Locale } from "next-intl";
 import { reviewOrgFlag, reviewOrgContentFlag, setOrganisationVerified } from "./actions";
+import { formatDate } from "@/lib/formatDate";
 
 type PendingOrgFlagRow = {
   id: string;
@@ -127,7 +128,7 @@ export default async function OrganisationsAdminPage({
                   <span className="font-medium text-dark-slate/70">
                     {flag.flaggedByLabel}
                   </span>{" "}
-                  · {flag.createdAt.toLocaleDateString("sv-SE")}
+                  · {formatDate(flag.createdAt, "sv-SE")}
                 </div>
 
                 <div className="flex flex-wrap gap-2">

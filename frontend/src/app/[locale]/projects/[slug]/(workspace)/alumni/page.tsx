@@ -11,6 +11,7 @@ import { getTranslations } from "next-intl/server";
 import { PROJECT_LEAD_ROLES } from "@/lib/authz";
 import { archiveProject } from "./actions";
 import WorkspacePageHeader from "@/components/WorkspacePageHeader";
+import { formatDate } from "@/lib/formatDate";
 
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; slug: string }> }): Promise<Metadata> {
@@ -109,7 +110,7 @@ export default async function AlumniPage({ params }: { params: Promise<{ slug: s
                     {t("tokensEarnedLabel", { amount: a.tokensEarned.toFixed(1) })}
                   </p>
                   <p className="text-xs text-dark-slate/40">
-                    {t("badgeIssuedLabel", { date: new Date(a.badgeIssuedAt).toLocaleDateString("sv-SE") })}
+                    {t("badgeIssuedLabel", { date: formatDate(a.badgeIssuedAt, "sv-SE") })}
                   </p>
                 </div>
                 <span className="text-2xl" title={t("alumniBadgeTitle")}>🎓</span>

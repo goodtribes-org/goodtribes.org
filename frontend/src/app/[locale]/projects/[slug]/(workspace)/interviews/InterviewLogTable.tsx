@@ -4,6 +4,7 @@ import { useRef, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { addInterviewLogEntry, deleteInterviewLogEntry } from "./actions";
 import WorkspacePageHeader from "@/components/WorkspacePageHeader";
+import { formatDate } from "@/lib/formatDate";
 
 interface EntryItem {
   id: string;
@@ -140,7 +141,7 @@ export default function InterviewLogTable({ projectSlug, entries: initialEntries
               {entries.map((entry) => (
                 <tr key={entry.id} className="border-t border-muted-teal/20 align-top">
                   <td className="px-3 py-2 whitespace-nowrap text-dark-slate/80">
-                    {new Date(entry.date).toLocaleDateString()}
+                    {formatDate(entry.date)}
                   </td>
                   <td className="px-3 py-2 font-medium text-dark-slate">{entry.personaName}</td>
                   <td className="px-3 py-2 text-dark-slate/80 whitespace-pre-wrap max-w-xs">{entry.painPoint}</td>

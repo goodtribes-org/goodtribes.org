@@ -56,6 +56,23 @@ export default function PersonalBar() {
     return () => window.removeEventListener(COACH_CORNER_EVENT, on);
   }, []);
 
+  // The bar is fixed over the page's bottom edge: tell the page how tall it
+  // is (--personal-bar-h), so the body leaves that much room and nothing —
+  // the footer, a Save button, the project's help row — ends up under it.
+  useEffect(() => {
+    const el = barRef.current;
+    if (!el) return;
+    const root = document.documentElement;
+    const set = () => root.style.setProperty("--personal-bar-h", `${el.offsetHeight}px`);
+    set();
+    const ro = new ResizeObserver(set);
+    ro.observe(el);
+    return () => {
+      ro.disconnect();
+      root.style.removeProperty("--personal-bar-h");
+    };
+  }, []);
+
   // Close the panel when the page changes.
   useEffect(() => setOpen(null), [pathname]);
 

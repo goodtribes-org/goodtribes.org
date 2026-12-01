@@ -14,6 +14,7 @@ import { createCampaign, pledge, closeCampaign, addExpense } from "./actions";
 import PledgeForm from "./PledgeForm";
 import ConnectStripeButton from "./ConnectStripeButton";
 import WorkspacePageHeader from "@/components/WorkspacePageHeader";
+import { formatDate } from "@/lib/formatDate";
 
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; slug: string }> }): Promise<Metadata> {
@@ -522,7 +523,7 @@ export default async function FundingPage({ params }: { params: Promise<{ slug: 
                           <p className="text-xs text-dark-slate/50 mt-0.5">{exp.description}</p>
                         )}
                         <p className="text-xs text-dark-slate/30 mt-0.5">
-                          {new Date(exp.date).toLocaleDateString("sv-SE")}
+                          {formatDate(exp.date, "sv-SE")}
                           {exp.milestone && (
                             <span className="ml-2 inline-block bg-dry-sage text-dark-slate/60 px-1.5 py-0.5 rounded">
                               {exp.milestone.title}
