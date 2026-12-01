@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { formatDate } from "@/lib/formatDate";
 
 export type ResourceFile = {
   id: string;
@@ -90,7 +91,7 @@ export default function ResourceLibrary({ organisationId, projectId, files, canU
               <div className="min-w-0">
                 <p className="text-sm font-medium text-dark-slate truncate">{f.name}</p>
                 <p className="text-xs text-dark-slate/40">
-                  {formatSize(f.size)} · {new Date(f.createdAt).toLocaleDateString("sv-SE")}
+                  {formatSize(f.size)} · {formatDate(f.createdAt, "sv-SE")}
                 </p>
               </div>
               <span className="text-xs text-coral flex-shrink-0">{t("download")}</span>

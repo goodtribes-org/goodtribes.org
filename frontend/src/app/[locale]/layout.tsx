@@ -129,7 +129,7 @@ export default async function LocaleLayout({
     alternateName: "GoodTribes.org",
     url: APP_URL,
     logo: `${APP_URL}/img/goodtribes-logo.svg`,
-    email: "Info@goodtribes.org",
+    email: "info@goodtribes.org",
     address: {
       "@type": "PostalAddress",
       streetAddress: "Högbergsgatan 52",
@@ -227,13 +227,13 @@ export default async function LocaleLayout({
                       </div>
                       <p className="text-xs font-semibold text-dark-slate uppercase tracking-wider">{t("foundationTitle")}</p>
                     </div>
-                    <p className="text-dark-slate/60 leading-relaxed text-[13px]" style={{ marginTop: 8 }}>{t("foundationBlurb")}</p>
+                    <p className="text-dark-slate/75 leading-relaxed text-[13px]" style={{ marginTop: 8 }}>{t("foundationBlurb")}</p>
                   </div>
 
                   {/* Organisational transparency info (Google for Nonprofits requirement) —
                       locale-invariant facts, hardcoded like the mailto link above rather
                       than run through t(), same as this file's existing convention. */}
-                  <div className="flex flex-col items-center gap-2 text-xs text-dark-slate/60">
+                  <div className="flex flex-col items-center gap-2 text-[13px] text-dark-slate/75">
                     <div className="flex items-center justify-center gap-2 mb-1">
                       <div className="rounded-full flex items-center justify-center flex-shrink-0" style={{ width: 26, height: 26, background: "var(--color-navy)" }}>
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
@@ -247,12 +247,12 @@ export default async function LocaleLayout({
                     <p>Högbergsgatan 52</p>
                     <p>118 26 Stockholm</p>
                     <p>{t("country")}</p>
-                    <a href="mailto:Info@goodtribes.org" className="underline hover:text-dark-slate transition-colors">
-                      Info@goodtribes.org
+                    <a href="mailto:info@goodtribes.org" className="underline hover:text-dark-slate transition-colors">
+                      info@goodtribes.org
                     </a>
                   </div>
 
-                  <nav className="flex flex-col items-center gap-2 text-xs text-dark-slate/60">
+                  <nav className="flex flex-col items-center gap-1 text-[13px] text-dark-slate/75">
                     <div className="flex items-center justify-center gap-2 mb-1">
                       <div className="rounded-full flex items-center justify-center flex-shrink-0" style={{ width: 26, height: 26, background: "var(--color-coral)" }}>
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
@@ -262,12 +262,12 @@ export default async function LocaleLayout({
                       <p className="font-semibold text-dark-slate uppercase tracking-wider">{t("organisationTitle")}</p>
                     </div>
                     {organisationPages.map((p) => (
-                      <Link key={p.slug} href={p.href} className="hover:text-coral transition-colors">{p.title}</Link>
+                      <Link key={p.slug} href={p.href} className="py-2 sm:py-1 hover:text-coral transition-colors">{p.title}</Link>
                     ))}
-                    <a href="mailto:Info@goodtribes.org" className="hover:text-coral transition-colors">{t("contact")}</a>
+                    <a href="mailto:info@goodtribes.org" className="py-2 sm:py-1 hover:text-coral transition-colors">{t("contact")}</a>
                   </nav>
 
-                  <nav className="flex flex-col items-center gap-2 text-xs text-dark-slate/60">
+                  <nav className="flex flex-col items-center gap-1 text-[13px] text-dark-slate/75">
                     <div className="flex items-center justify-center gap-2 mb-1">
                       <div className="rounded-full flex items-center justify-center flex-shrink-0" style={{ width: 26, height: 26, background: "var(--color-seagrass)" }}>
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
@@ -283,13 +283,13 @@ export default async function LocaleLayout({
                         />
                       )}
                     </div>
-                    <Link href="/hall-of-impact" className="hover:text-seagrass transition-colors">{t("hallOfImpact")}</Link>
-                    <Link href="/academy" className="hover:text-seagrass transition-colors">{t("academy")}</Link>
-                    <Link href="/dream-wall" className="hover:text-seagrass transition-colors">{t("dreamWall")}</Link>
+                    <Link href="/hall-of-impact" className="py-2 sm:py-1 hover:text-seagrass transition-colors">{t("hallOfImpact")}</Link>
+                    <Link href="/academy" className="py-2 sm:py-1 hover:text-seagrass transition-colors">{t("academy")}</Link>
+                    <Link href="/dream-wall" className="py-2 sm:py-1 hover:text-seagrass transition-colors">{t("dreamWall")}</Link>
                     {customFooterPages.map((p) => (
-                      <Link key={p.slug} href={p.href} className="hover:text-seagrass transition-colors">{p.title}</Link>
+                      <Link key={p.slug} href={p.href} className="py-2 sm:py-1 hover:text-seagrass transition-colors">{p.title}</Link>
                     ))}
-                    <Link href="/suggestions" className="hover:text-seagrass transition-colors">{t("suggestions")}</Link>
+                    <Link href="/suggestions" className="py-2 sm:py-1 hover:text-seagrass transition-colors">{t("suggestions")}</Link>
                   </nav>
                 </div>
                 <div className="mt-10 flex justify-center">

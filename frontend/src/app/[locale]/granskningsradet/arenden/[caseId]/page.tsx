@@ -10,6 +10,7 @@ import { isCouncilMember } from "@/lib/authz";
 import { buildMetadata } from "@/lib/metadata";
 import { ProposeDecisionForm, CastVoteForm } from "./CaseActions";
 import type { Locale } from "next-intl";
+import { formatDate } from "@/lib/formatDate";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: Locale; caseId: string }> }): Promise<Metadata> {
   const { locale, caseId } = await params;
@@ -87,7 +88,7 @@ export default async function ExclusionCasePage({
         <p className="text-xs font-semibold text-dark-slate/50 uppercase tracking-wide mb-1">{t("reportHeading")}</p>
         <p className="text-sm text-dark-slate/80 whitespace-pre-wrap">{exclusionCase.reason}</p>
         <p className="text-xs text-dark-slate/40 mt-2">
-          {t("reportedByLine", { name: exclusionCase.reportedBy.name ?? t("unknownUser"), date: exclusionCase.createdAt.toLocaleDateString("sv-SE") })}
+          {t("reportedByLine", { name: exclusionCase.reportedBy.name ?? t("unknownUser"), date: formatDate(exclusionCase.createdAt, "sv-SE") })}
         </p>
       </section>
 
@@ -120,7 +121,7 @@ export default async function ExclusionCasePage({
             <p className="text-sm text-dark-slate/60 mt-1 whitespace-pre-wrap">{exclusionCase.decisionReasoning}</p>
           )}
           <p className="text-xs text-dark-slate/40 mt-2">
-            {t("decidedOn", { date: exclusionCase.decidedAt?.toLocaleDateString("sv-SE") ?? "" })}
+            {t("decidedOn", { date: formatDate(exclusionCase.decidedAt, "sv-SE") ?? "" })}
           </p>
         </section>
       ) : isCouncil ? (

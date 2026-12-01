@@ -46,7 +46,7 @@
     "country": "Sverige",
     "hallOfImpact": "Hall of Impact",
     "shop": "Shop",
-    "academy": "Academy",
+    "academy": "Akademin",
     "dreamWall": "Drömväggen",
     "about": "Om GoodTribes",
     "privacy": "Integritet",
@@ -54,9 +54,9 @@
     "participant-agreement": "Deltagaravtal",
     "code-of-conduct": "Uppförandekod",
     "contact": "Kontakt",
-    "suggestions": "Ge förbättringsförslag",
+    "suggestions": "Ge förslag",
     "exploreTitle": "Utforska",
-    "foundationBlurb": "Goodtribes är en ideell stiftelse som verkar för en långsiktigt hållbar miljö- och samhällsutveckling. Stiftelsen driver Goodtribes.org för att hjälpa människor och organisationer som vill göra världen bättre.",
+    "foundationBlurb": "GoodTribes är en ideell stiftelse som verkar för en långsiktigt hållbar miljö- och samhällsutveckling. Stiftelsen driver GoodTribes.org för att hjälpa människor och organisationer som vill göra världen bättre.",
     "copyrightNote": "Alla projekt bidrar till Agenda 2030",
     "servicesTitle": "Tjänster",
     "servicesBlurb": "Utforska plattformens funktioner och sätt att bidra.",
@@ -739,7 +739,7 @@
     "costsHeading": "Kostnader",
     "allExpensesLink": "Alla utgifter →",
     "fundingGoalLabel": "av {goal} {currency}",
-    "fundingPercentLabel": "{pct}% finansierat",
+    "fundingPercentLabel": "{pct} % finansierat",
     "daysLeftLabel": "{days} dagar kvar",
     "supportProjectButton": "Stöd projektet",
     "leaveProjectButton": "Lämna projektet",
@@ -1099,8 +1099,8 @@
     "regionGlobal": "Global",
     "timeJustNow": "just nu",
     "timeMinutesAgo": "{minutes}min sedan",
-    "timeHoursAgo": "{hours}h sedan",
-    "timeDaysAgo": "{days}d sedan",
+    "timeHoursAgo": "{hours} tim sedan",
+    "timeDaysAgo": "{days, plural, one {# dag} other {# dagar}} sedan",
     "viewsCount": "{count} visningar",
     "coAuthorsLabel": "Medförfattare:",
     "problemHeading": "Problem",
@@ -1229,8 +1229,8 @@
   "IdeaRevisions": {
     "timeJustNow": "just nu",
     "timeMinutesAgo": "{minutes}min sedan",
-    "timeHoursAgo": "{hours}h sedan",
-    "timeDaysAgo": "{days}d sedan",
+    "timeHoursAgo": "{hours} tim sedan",
+    "timeDaysAgo": "{days, plural, one {# dag} other {# dagar}} sedan",
     "proposedEditsHeading": "{count, plural, =0 {Föreslagna ändringar} other {Föreslagna ändringar ({count} väntar)}}",
     "unknownAuthor": "Okänd",
     "acceptButton": "Godkänn",
@@ -1270,7 +1270,7 @@
     "tokenExchangeRateLabel": "Växelkurs (endast för token-baserad finansiering)",
     "tokenExchangeRatePlaceholder": "t.ex. 100 (100 kr = 1 Tribe Token)",
     "platformFeeLabel": "Plattformsavgift",
-    "platformFeeNote": "GoodTribes tar 5% — ändra i projektinställningar",
+    "platformFeeNote": "GoodTribes tar 5 % — ändra i projektinställningar",
     "rewardTiersHeading": "Belöningsnivåer",
     "rewardTiersHint": "Fylls i om kampanjtyp är \"Belöningsnivåer\". Lägg till upp till tre nivåer.",
     "tierTitleLabel": "Titel",
@@ -1286,7 +1286,7 @@
     "lastDay": "Sista dag",
     "daysLeft": "{days, plural, one {# dag kvar} other {# dagar kvar}}",
     "approxConversion": "(≈ {value})",
-    "raisedOfGoal": "insamlat av {goal} ({pct}%)",
+    "raisedOfGoal": "insamlat av {goal} ({pct} %)",
     "backersCount": "{count, plural, one {finansiär} other {finansiärer}}",
     "loginPrompt": "Logga in",
     "loginToSupportSuffix": "för att stödja kampanjen.",
@@ -1551,7 +1551,7 @@
     "timeJustNow": "just nu",
     "timeMinutesAgo": "{minutes} min sedan",
     "timeHoursAgo": "{hours} tim sedan",
-    "timeDaysAgo": "{days} d sedan"
+    "timeDaysAgo": "{days, plural, one {# dag} other {# dagar}} sedan"
   },
   "UpdatesNewPage": {
     "heading": "Publicera en uppdatering"
@@ -1863,7 +1863,7 @@
     "timeSecondsAgo": "{seconds}s sedan",
     "timeMinutesAgo": "{minutes} min sedan",
     "timeHoursAgo": "{hours} tim sedan",
-    "timeDaysAgo": "{days} d sedan"
+    "timeDaysAgo": "{days, plural, one {# dag} other {# dagar}} sedan"
   },
   "GanttView": {
     "columnBacklog": "Önskelista",
@@ -2760,8 +2760,8 @@
     "statusDismissed": "Avfärdad",
     "timeJustNow": "just nu",
     "timeMinutesAgo": "{m}m sedan",
-    "timeHoursAgo": "{h}h sedan",
-    "timeDaysAgo": "{d}d sedan",
+    "timeHoursAgo": "{h} tim sedan",
+    "timeDaysAgo": "{d, plural, one {# dag} other {# dagar}} sedan",
     "decisionNoteLabel": "Kommentar: {note}"
   },
   "ImpactPage": {

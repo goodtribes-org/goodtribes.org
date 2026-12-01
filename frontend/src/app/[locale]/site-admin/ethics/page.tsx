@@ -3,6 +3,7 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import type { Locale } from "next-intl";
 import { reviewFlag, reviewProjectContentFlag } from "./actions";
+import { formatDate } from "@/lib/formatDate";
 
 type PendingFlagRow = {
   id: string;
@@ -115,7 +116,7 @@ export default async function EthicsAdminPage({
                 <span className="font-medium text-dark-slate/70">
                   {flag.flaggedByLabel}
                 </span>{" "}
-                · {flag.createdAt.toLocaleDateString(locale)}
+                · {formatDate(flag.createdAt, locale)}
               </div>
 
               <div className="flex flex-wrap gap-2">

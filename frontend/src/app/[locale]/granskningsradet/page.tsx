@@ -10,6 +10,7 @@ import { isCouncilMember } from "@/lib/authz";
 import { getGtBalance } from "@/lib/tokens";
 import CouncilVoteForm from "./CouncilVoteForm";
 import SelfNominateButton from "./SelfNominateButton";
+import { formatDate } from "@/lib/formatDate";
 
 export const metadata: Metadata = {
   title: "Granskningsrådet",
@@ -73,7 +74,7 @@ export default async function CouncilPage({
             {activeMembers.map((m) => (
               <li key={m.id} className="border border-muted-teal/40 rounded-lg px-3 py-2 text-sm bg-white">
                 <p className="font-medium text-dark-slate">{m.user.name ?? t("unknownMember")}</p>
-                <p className="text-xs text-dark-slate/40">{t("termUntil", { date: m.termEnd.toLocaleDateString("sv-SE") })}</p>
+                <p className="text-xs text-dark-slate/40">{t("termUntil", { date: formatDate(m.termEnd, "sv-SE") })}</p>
               </li>
             ))}
           </ul>

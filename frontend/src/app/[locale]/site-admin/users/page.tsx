@@ -6,6 +6,7 @@ import InviteUserForm from "./InviteUserForm";
 import CreateUserForm from "./CreateUserForm";
 import Avatar from "../Avatar";
 import { lastActiveAt, possibleDuplicateIds, ROLE_LABEL } from "./userInfo";
+import { formatDate } from "@/lib/formatDate";
 
 const FILTERS = {
   alla: "Alla",
@@ -70,7 +71,7 @@ export default async function AdminUsersPage({
     const qs = p.toString();
     return `/site-admin/users${qs ? `?${qs}` : ""}`;
   };
-  const date = (d: Date | null) => (d ? d.toLocaleDateString("sv-SE") : "—");
+  const date = (d: Date | null) => (d ? formatDate(d, "sv-SE") : "—");
 
   return (
     <div className="max-w-5xl">

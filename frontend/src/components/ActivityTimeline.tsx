@@ -13,11 +13,12 @@ export type EventMeta = Record<
 
 function timeAgo(date: Date) {
   const diff = Math.floor((Date.now() - date.getTime()) / 1000);
-  if (diff < 60) return `${diff}s ago`;
-  if (diff < 3600) return `${Math.floor(diff / 60)} min ago`;
-  if (diff < 86400) return `${Math.floor(diff / 3600)} h ago`;
-  if (diff < 86400 * 7) return `${Math.floor(diff / 86400)} d ago`;
-  return date.toLocaleDateString("en-GB", { day: "2-digit", month: "short" });
+  const rtf = new Intl.RelativeTimeFormat("sv", { numeric: "auto" });
+  if (diff < 60) return "nyss";
+  if (diff < 3600) return rtf.format(-Math.floor(diff / 60), "minute");
+  if (diff < 86400) return rtf.format(-Math.floor(diff / 3600), "hour");
+  if (diff < 86400 * 7) return rtf.format(-Math.floor(diff / 86400), "day");
+  return date.toLocaleDateString("sv-SE", { day: "numeric", month: "short", year: date.getFullYear() === new Date().getFullYear() ? undefined : "numeric" });
 }
 
 export default function ActivityTimeline({

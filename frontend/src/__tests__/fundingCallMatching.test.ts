@@ -26,7 +26,7 @@ describe("matching a call to a project", () => {
   it("only rules out on amount when both sides have a figure", () => {
     expect(callMatchReasons({ ...call, amountMaxSek: 500000 }, project)).not.toBeNull();
     expect(callMatchReasons({ ...call, amountMaxSek: 500000 }, { ...project, estimatedFundingNeedSek: 2000000 })).toBeNull();
-    expect(callMatchReasons({ ...call, amountMaxSek: 500000 }, { ...project, estimatedFundingNeedSek: 300000 })?.at(-1)?.replace(/\s/g, " ")).toBe("Beloppet passar ert behov på 300 tkr");
+    expect(callMatchReasons({ ...call, amountMaxSek: 500000 }, { ...project, estimatedFundingNeedSek: 300000 })?.at(-1)?.replace(/\s/g, " ")).toBe("Beloppet passar ert behov på 300 000 kr");
   });
 
   it("says how long is left in words", () => {

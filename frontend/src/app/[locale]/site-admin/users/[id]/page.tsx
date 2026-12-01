@@ -9,6 +9,7 @@ import { setSuspended } from "../actions";
 import SiteRoleSelect from "../SiteRoleSelect";
 import Avatar from "../../Avatar";
 import { lastActiveAt, nameKey, ROLE_LABEL } from "../userInfo";
+import { formatDate } from "@/lib/formatDate";
 
 const PROJECT_ROLE: Record<string, string> = { FOUNDER: "Grundare", ADMIN: "Projektledare", MEMBER: "Medlem", FOLLOWER: "Följer" };
 
@@ -51,7 +52,7 @@ export default async function AdminUserPage({ params }: { params: Promise<{ id: 
   const duplicates = sameName.filter((u) => nameKey(u.name) === nameKey(user.name));
   const tokensBySlug = new Map(tribeTokens.map((r) => [r.projectSlug, r._sum.tokens ?? 0]));
   const lastActive = lastActiveAt(user.sessions[0]?.expires);
-  const date = (d: Date | null) => (d ? d.toLocaleDateString("sv-SE") : "—");
+  const date = (d: Date | null) => (d ? formatDate(d, "sv-SE") : "—");
 
   return (
     <div className="max-w-4xl">

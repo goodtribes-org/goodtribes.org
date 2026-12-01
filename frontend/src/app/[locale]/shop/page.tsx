@@ -8,6 +8,7 @@ import { getTranslations } from "next-intl/server";
 import { buildMetadata } from "@/lib/metadata";
 import ShopItemCard from "./ShopItemCard";
 import type { Locale } from "next-intl";
+import { formatDate } from "@/lib/formatDate";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -79,7 +80,7 @@ export default async function ShopPage({ params }: { params: Promise<{ locale: L
               <li key={r.id} className="flex items-center justify-between text-sm border border-dark-slate/10 rounded-lg px-3 py-2">
                 <span className="text-dark-slate/80">{r.item.name}</span>
                 <span className="text-dark-slate/50">
-                  -{r.gtSpent} GT · {new Date(r.createdAt).toLocaleDateString("sv-SE")}
+                  -{r.gtSpent} GT · {formatDate(r.createdAt, "sv-SE")}
                 </span>
               </li>
             ))}

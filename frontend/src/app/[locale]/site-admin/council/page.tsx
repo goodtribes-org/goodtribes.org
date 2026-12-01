@@ -3,6 +3,7 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { createCouncilElection, closeCouncilElection } from "./actions";
 import type { Locale } from "next-intl";
+import { formatDate } from "@/lib/formatDate";
 
 export default async function CouncilAdminPage({ params }: { params: Promise<{ locale: Locale }> }) {
   const { locale } = await params;
@@ -47,7 +48,7 @@ export default async function CouncilAdminPage({ params }: { params: Promise<{ l
           <ul className="flex flex-col gap-1 text-sm">
             {activeMembers.map((m) => (
               <li key={m.id} className="text-dark-slate/80">
-                {t("termUntil", { name: m.user.name ?? m.user.email, date: m.termEnd.toLocaleDateString("sv-SE") })}
+                {t("termUntil", { name: m.user.name ?? m.user.email, date: formatDate(m.termEnd, "sv-SE") })}
               </li>
             ))}
           </ul>

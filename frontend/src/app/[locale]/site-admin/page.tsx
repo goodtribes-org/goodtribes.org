@@ -3,6 +3,7 @@ import { Link } from "@/i18n/navigation";
 import { getAdminQueueCounts } from "@/lib/siteAdminCounts";
 import { SITE_ADMIN_NAV } from "@/lib/siteAdminNav";
 import Avatar from "./Avatar";
+import { formatDate } from "@/lib/formatDate";
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -73,7 +74,7 @@ export default async function AdminOverviewPage() {
                   <span className="block truncate text-sm font-medium text-dark-slate">{u.name ?? "Inget namn än"}</span>
                   <span className="block truncate text-xs text-dark-slate/45">{u.email}</span>
                 </span>
-                <span className="shrink-0 text-xs text-dark-slate/45">{u.createdAt.toLocaleDateString("sv-SE")}</span>
+                <span className="shrink-0 text-xs text-dark-slate/45">{formatDate(u.createdAt, "sv-SE")}</span>
               </Link>
             </li>
           ))}

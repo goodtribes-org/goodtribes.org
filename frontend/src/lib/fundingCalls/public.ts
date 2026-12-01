@@ -62,10 +62,10 @@ export function amountLabel(min: number | null, max: number | null, t: { upTo: s
   return null;
 }
 
-// For a card's narrow cell: "500 tkr", "3 mkr", "3,5 mkr".
+// For a card's narrow cell: "500 000 kr", "3 milj. kr", "3,5 milj. kr"
+// (not "tkr"/"mkr", which readers stumble on — sidgranskningen 2026-12-01).
 export function compactKr(n: number): string {
   const fmt = (v: number) => new Intl.NumberFormat("sv-SE", { maximumFractionDigits: 1 }).format(v);
-  if (n >= 1_000_000) return `${fmt(n / 1_000_000)} mkr`;
-  if (n >= 1_000) return `${fmt(n / 1_000)} tkr`;
-  return `${n} kr`;
+  if (n >= 1_000_000) return `${fmt(n / 1_000_000)}\u00a0milj.\u00a0kr`;
+  return `${fmt(n)}\u00a0kr`;
 }

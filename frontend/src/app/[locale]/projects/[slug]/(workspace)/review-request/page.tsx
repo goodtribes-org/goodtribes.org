@@ -8,6 +8,7 @@ import { getTranslations } from "next-intl/server";
 import { hasProjectRole, PROJECT_LEAD_ROLES } from "@/lib/authz";
 import RequestReviewForm from "./RequestReviewForm";
 import type { Locale } from "next-intl";
+import { formatDate } from "@/lib/formatDate";
 
 export async function generateMetadata({
   params,
@@ -79,7 +80,7 @@ export default async function ReviewRequestPage({
                   {STATUS_LABEL[r.status] ?? r.status}
                 </span>
                 <span className="text-xs text-dark-slate/40">
-                  {new Date(r.createdAt).toLocaleDateString(locale)}
+                  {formatDate(r.createdAt, locale)}
                 </span>
               </div>
               {r.note && <p className="text-sm text-dark-slate/70 mt-2">{r.note}</p>}

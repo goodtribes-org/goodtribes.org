@@ -6,6 +6,7 @@ import {
   type ImpactReportKind,
   type ImpactValueQualifier,
 } from "@/lib/impactReports";
+import { formatDate } from "@/lib/formatDate";
 
 export interface ImpactReportCardData {
   id: string;
@@ -137,7 +138,7 @@ export async function ImpactReportCard({
           <span>
             {t("verifiedBy", {
               name: report.verifiedBy?.name ?? t("theFoundation"),
-              date: report.verifiedAt.toLocaleDateString(locale),
+              date: formatDate(report.verifiedAt, locale),
             })}
           </span>
         )}

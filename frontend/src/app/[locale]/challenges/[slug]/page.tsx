@@ -19,6 +19,7 @@ import { canManageChallenges, challengeStage, daysLeft, isOpenForIdeas } from "@
 import IdeaCard from "@/components/ny-startsida/IdeaCard";
 import ChallengeAdminBar from "./ChallengeAdminBar";
 import FeatureIdeaButton from "./FeatureIdeaButton";
+import { formatDate } from "@/lib/formatDate";
 
 // The challenge and whether this viewer may see it: a draft only for the
 // organisation's leads (and site admins), like a project draft (#226).
@@ -116,7 +117,7 @@ export default async function ChallengePage({ params }: { params: Promise<{ loca
             <h1 className="mt-2 text-2xl font-bold sm:text-3xl">{challenge.title}</h1>
             <div className="mt-4 flex flex-wrap gap-2 text-xs">
               <span className="rounded-full bg-white/15 px-3 py-1">
-                {!challenge.publishedAt ? t("draft") : open ? `⏳ ${t("daysLeftLong", { days: daysLeft(challenge.closesAt) })}` : t("closedOn", { date: challenge.closesAt.toLocaleDateString(locale === "sv" ? "sv-SE" : "en-GB") })}
+                {!challenge.publishedAt ? t("draft") : open ? `⏳ ${t("daysLeftLong", { days: daysLeft(challenge.closesAt) })}` : t("closedOn", { date: formatDate(challenge.closesAt, locale === "sv" ? "sv-SE" : "en-GB") })}
               </span>
               {challenge.supportText && <span className="rounded-full bg-white/15 px-3 py-1">💰 {t("hasSupport")}</span>}
               <span className="rounded-full bg-white/15 px-3 py-1">💡 {t("ideaCount", { count: ideas.length })}</span>

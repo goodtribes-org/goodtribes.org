@@ -6,6 +6,7 @@ import {
   safeExternalUrl,
   verifiedSdgGoals,
 } from "@/lib/impactReports";
+import { formatDate } from "@/lib/formatDate";
 
 type PanelReport = Awaited<ReturnType<typeof getVerifiedImpactReports>>[number];
 
@@ -57,7 +58,7 @@ export async function VerifiedImpactPanel({
           {report.sourceName && <span>{report.sourceName}</span>}
           {report.isCumulative && <span>{t("cumulativeNote")}</span>}
           {report.verifiedAt && (
-            <span>{t("verifiedOn", { date: report.verifiedAt.toLocaleDateString(locale) })}</span>
+            <span>{t("verifiedOn", { date: formatDate(report.verifiedAt, locale) })}</span>
           )}
           {evidence && (
             <a

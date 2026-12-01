@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import type { Locale } from "next-intl";
 import { reviewContentFlag } from "./actions";
 import { getTargetPreview, isContentTargetType } from "@/lib/contentModeration";
+import { formatDate } from "@/lib/formatDate";
 
 export default async function ContentFlagsAdminPage({
   params,
@@ -81,7 +82,7 @@ export default async function ContentFlagsAdminPage({
                     <span className="font-medium text-dark-slate/70">
                       {flag.flaggedBy ? flag.flaggedBy.name ?? flag.flaggedBy.email : t("automaticSystemLabel")}
                     </span>{" "}
-                    · {flag.createdAt.toLocaleDateString(locale)}
+                    · {formatDate(flag.createdAt, locale)}
                   </li>
                 ))}
               </ul>

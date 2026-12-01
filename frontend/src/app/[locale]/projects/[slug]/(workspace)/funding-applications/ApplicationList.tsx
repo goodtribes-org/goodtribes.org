@@ -9,6 +9,7 @@ import {
   recordOutcome,
 } from "./actions";
 import type { FundingApplication, FundingSource } from "@prisma/client";
+import { formatDate } from "@/lib/formatDate";
 
 type ApplicationWithSource = FundingApplication & { fundingSource: FundingSource };
 
@@ -61,7 +62,7 @@ function ApplicationCard({
       </div>
       {application.deadline && (
         <p className="text-xs text-dark-slate/40 mb-2">
-          Deadline: {new Date(application.deadline).toLocaleDateString("sv-SE")}
+          Deadline: {formatDate(application.deadline, "sv-SE")}
         </p>
       )}
 

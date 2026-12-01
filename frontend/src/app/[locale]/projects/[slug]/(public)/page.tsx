@@ -550,7 +550,7 @@ export default async function ProjectDetailPage({
 
       {/* Phone: the way to help always within reach */}
       {!isRealMember && (
-        <div className="sticky bottom-0 z-30 flex items-center gap-3 border-t border-[#E4E4DF] bg-white px-4 py-3 lg:hidden">
+        <div className="sticky z-30 flex items-center gap-3 border-t border-[#E4E4DF] bg-white px-4 py-3 lg:hidden" style={{ bottom: "var(--personal-bar-h, 0px)" }}>
           <p className="min-w-0 flex-1 text-xs text-dark-slate/60">{t("mobileHelpNote")}</p>
           <a href={`/projects/${slug}/stod`} className="rounded-xl bg-coral px-5 py-2.5 font-bold text-white">{t("mobileHelpCta")}</a>
         </div>

@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import { publishProject, unpublishProject } from "../../publish-actions";
+import { formatDate } from "@/lib/formatDate";
 
 // Draft or published (#226), on the project's settings page. Publishing is
 // also on the draft banner every page shows; going back to a draft is only
@@ -35,7 +36,7 @@ export default function PublishSection({
     });
   }
 
-  const date = publishedAt ? new Date(publishedAt).toLocaleDateString("sv-SE") : null;
+  const date = publishedAt ? formatDate(publishedAt, "sv-SE") : null;
   return (
     <div className={`rounded-md border p-4 ${publishedAt ? "border-muted-teal/40 bg-white" : "border-amber-300 bg-amber-50/40"}`}>
       <div className="flex items-center justify-between gap-4">

@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { getImpactFundBalance } from "@/lib/impactFund";
 import { openAllocationRound, closeAllocationRound, executeAllocationRound } from "./actions";
 import type { Locale } from "next-intl";
+import { formatDate } from "@/lib/formatDate";
 
 function formatSek(amount: number) {
   return `${amount.toLocaleString("sv-SE")} kr`;
@@ -138,7 +139,7 @@ export default async function ImpactFundAdminPage({ params }: { params: Promise<
           <ul className="flex flex-col gap-2 text-sm">
             {rounds.map((r) => (
               <li key={r.id} className="flex items-center justify-between border border-muted-teal/30 rounded px-3 py-2">
-                <span>{t("openedBy", { name: r.openedBy.name ?? t("unknownUser"), date: r.createdAt.toLocaleDateString("sv-SE") })}</span>
+                <span>{t("openedBy", { name: r.openedBy.name ?? t("unknownUser"), date: formatDate(r.createdAt, "sv-SE") })}</span>
                 <span className="text-xs text-dark-slate/50">{r.status}</span>
               </li>
             ))}
