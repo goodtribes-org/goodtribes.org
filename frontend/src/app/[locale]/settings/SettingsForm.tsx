@@ -1,6 +1,7 @@
 "use client";
 
 import { useTransition } from "react";
+import { useTranslations } from "next-intl";
 import { updateNotifSettings, deleteAccount } from "./actions";
 
 export default function SettingsForm({
@@ -10,6 +11,7 @@ export default function SettingsForm({
   email: string;
   digestOptIn: boolean;
 }) {
+  const t = useTranslations("SettingsForm");
   const [isPending, startTransition] = useTransition();
 
   function handleDigestChange(e: React.ChangeEvent<HTMLInputElement>) {
@@ -23,7 +25,7 @@ export default function SettingsForm({
   }
 
   function handleDelete() {
-    if (!confirm("Are you sure? This will permanently delete your account and cannot be undone.")) return;
+    if (!confirm(t("deleteConfirm"))) return;
     startTransition(async () => {
       await deleteAccount();
     });
@@ -33,15 +35,15 @@ export default function SettingsForm({
     <>
       {/* Email preferences */}
       <section>
-        <h2 className="text-sm font-semibold text-dark-slate/60 uppercase tracking-wide mb-4">
-          Email preferences
+        <h2 className="text-base font-semibold text-dark-slate mb-4">
+          {t("emailHeading")}
         </h2>
         <div className="border border-muted-teal/40 rounded-lg divide-y divide-muted-teal/20">
           <form className="p-4 flex items-center justify-between gap-4">
             <div>
-              <p className="text-sm font-medium text-dark-slate">Weekly digest</p>
+              <p className="text-sm font-medium text-dark-slate">{t("digestTitle")}</p>
               <p className="text-xs text-dark-slate/50 mt-0.5">
-                A weekly summary of your unread notifications and new matching projects.
+                {t("digestText")}
               </p>
             </div>
             <label className="relative inline-flex items-center cursor-pointer flex-shrink-0">
@@ -57,28 +59,28 @@ export default function SettingsForm({
           </form>
         </div>
         <p className="text-xs text-dark-slate/40 mt-2">
-          Logged in as <span className="font-medium">{email}</span>
-          {isPending && <span className="ml-2 text-seagrass">Saving…</span>}
+          {t.rich("loggedInAs", { email, strong: (c) => <span className="font-medium">{c}</span> })}
+          {isPending && <span className="ml-2 text-seagrass">{t("saving")}</span>}
         </p>
       </section>
 
       {/* Danger zone */}
       <section>
-        <h2 className="text-sm font-semibold text-red-600/70 uppercase tracking-wide mb-4">
-          Danger zone
+        <h2 className="text-base font-semibold text-dark-slate mb-4">
+          {t("deleteHeading")}
         </h2>
         <div className="border border-red-200 rounded-lg p-5">
-          <p className="text-sm font-medium text-dark-slate mb-1">Delete account</p>
+          <p className="text-sm font-medium text-dark-slate mb-1">{t("deleteTitle")}</p>
           <p className="text-xs text-dark-slate/50 mb-4">
-            Permanently removes your profile, memberships, and all your data. This cannot be undone.
+            {t("deleteText")}
           </p>
           <button
             type="button"
             onClick={handleDelete}
             disabled={isPending}
-            className="px-4 py-2 bg-red-600 text-white text-sm font-medium rounded hover:bg-red-700 transition-colors disabled:opacity-60"
+            className="px-4 py-2 border border-red-300 text-red-700 text-sm font-medium rounded-lg hover:bg-red-50 transition-colors disabled:opacity-60"
           >
-            Delete my account
+            {t("deleteButton")}
           </button>
         </div>
       </section>

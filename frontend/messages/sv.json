@@ -44,7 +44,7 @@
     "taglineHighlight": "verkliga",
     "foundationTitle": "Stiftelsen GoodTribes",
     "country": "Sverige",
-    "hallOfImpact": "Hall of Impact",
+    "hallOfImpact": "Våra resultat",
     "shop": "Shop",
     "academy": "Akademin",
     "dreamWall": "Drömväggen",
@@ -1468,14 +1468,14 @@
     "statusRejectedByFoundation": "Avslaget av Stiftelsen",
     "backToProject": "← {title}",
     "heading": "Juridisk form",
-    "subtitle": "Se PRD 4c för vad varje form innebär juridiskt.",
+    "subtitle": "Den juridiska formen avgör vem som bär ansvaret och hur pengar hanteras i projektet.",
     "helpText": "Byte av juridisk form måste godkännas genom en medlemsomröstning innan en site-admin verkställer den. Ett väntande förslag visas här med sin status och en länk till omröstningen tills det är avgjort.",
     "currentTypeLabel": "Nuvarande form",
     "productLineUnder": "Produktlinje under {name}",
     "changeRequestTitle": "Begäran om byte till {type}",
     "viewPoll": "Se omröstningen →",
     "proposeChangeHeading": "Föreslå ändring",
-    "proposeChangeDescription": "Skapar en Tribe Token-viktad omröstning bland projektets medlemmar. Ett godkänt röstresultat är en begäran — Stiftelsen genomför den faktiska övergången (PRD 4c).",
+    "proposeChangeDescription": "Skapar en Tribe Token-viktad omröstning bland projektets medlemmar. Ett godkänt röstresultat är en begäran — Stiftelsen genomför den faktiska övergången.",
     "ownAbHint": "Du kan föreslå eget helägt AB när projektet fakturerar under paraply-AB:et.",
     "startPoll": "Starta omröstning",
     "membersOnlyNotice": "Endast projektmedlemmar kan föreslå en ändring."
@@ -1494,7 +1494,7 @@
     "tokensEarnedLabel": "{amount} Tribe Tokens",
     "badgeIssuedLabel": "Badge: {date}",
     "alumniBadgeTitle": "Alumni",
-    "backToHallOfImpact": "← Hall of Impact",
+    "backToHallOfImpact": "← Våra resultat",
     "archiveProjectButton": "Arkivera projekt",
     "generateReportButton": "Ta fram slutrapport"
   },
@@ -1513,7 +1513,7 @@
   },
   "ProfitDistributionPage": {
     "heading": "Vinstfördelning",
-    "subtitle": "Se PRD 4a för hela flödet: styrelsens förslag, medlemmarnas röstning och Stiftelsens genomförande.",
+    "subtitle": "Så går det till: styrelsen föreslår, medlemmarna röstar och Stiftelsen genomför.",
     "helpText": "Ett förslag anger hur en granskad vinst ska fördelas mellan drift och Impact-fonden — resten går till Tribe Token-innehavarna som en personlig andel. Medlemmarna röstar om förslaget, och en site-admin verkställer det som godkänns.",
     "emptyState": "Inget vinstfördelningsförslag har lagts fram för {title} ännu.",
     "statusPending": "Väntar på röstning",
@@ -1863,7 +1863,8 @@
     "timeSecondsAgo": "{seconds}s sedan",
     "timeMinutesAgo": "{minutes} min sedan",
     "timeHoursAgo": "{hours} tim sedan",
-    "timeDaysAgo": "{days, plural, one {# dag} other {# dagar}} sedan"
+    "timeDaysAgo": "{days, plural, one {# dag} other {# dagar}} sedan",
+    "openSubtasksShort": "{count, plural, one {# öppen deluppgift} other {# öppna deluppgifter}}"
   },
   "GanttView": {
     "columnBacklog": "Önskelista",
@@ -2731,7 +2732,7 @@
   },
   "ReviewCouncilPage": {
     "title": "Granskningsrådet",
-    "subtitle": "Communityns GT-valda organ för att hantera anmälningar om regelbrott och etisk granskning av flaggade projekt (PRD 5.53).",
+    "subtitle": "Granskningsrådet väljs av GoodTribes medlemmar. Rådet tar emot anmälningar om regelbrott och gör en etisk granskning av projekt som har flaggats.",
     "currentMembersHeading": "Nuvarande ledamöter ({count})",
     "noActiveMembers": "Inga aktiva ledamöter just nu.",
     "unknownMember": "Okänd",
@@ -2969,7 +2970,7 @@
   },
   "SiteAdminLegalType": {
     "heading": "Juridisk form",
-    "description": "Genomför medlemsgodkända övergångar (PRD 4c). Ett godkänt röstresultat är en begäran — inte en automatisk ändring.",
+    "description": "Genomför medlemsgodkända övergångar. Ett godkänt röstresultat är en begäran — inte en automatisk ändring.",
     "pendingHeading": "Väntar på Stiftelsens beslut ({count})",
     "noPendingRequests": "Inga väntande begäranden.",
     "requestedChange": "Begär byte till <bold>{type}</bold>",
@@ -2988,7 +2989,7 @@
   },
   "SiteAdminProfitDistribution": {
     "heading": "Vinstfördelning",
-    "description": "Styrelsens förslag om fördelning av kommersiella projekts vinst (PRD 4a). Ett godkänt röstresultat är en begäran — inte en automatisk utbetalning.",
+    "description": "Styrelsens förslag om fördelning av kommersiella projekts vinst. Ett godkänt röstresultat är en begäran — inte en automatisk utbetalning.",
     "pendingHeading": "Väntar på Stiftelsens beslut ({count})",
     "noPending": "Inga väntande förslag.",
     "proposalSummary": "Reviderad vinst: {amount} kr — {operationsPct}% drift, {impactFundPct}% Impact-fond, {contributorsPct}% till bidragsgivare",
@@ -3259,7 +3260,7 @@
     "clearFilter": "Rensa filter →"
   },
   "HallOfImpactPage": {
-    "heading": "Hall of Impact",
+    "heading": "Våra resultat",
     "subtitle": "Projekt som förändrat världen",
     "completedProjects": "Avslutade projekt",
     "totalContributors": "Bidragsgivare totalt",
@@ -3453,7 +3454,7 @@
   },
   "ForkNewPage": {
     "heading": "Gaffla ”{title}”",
-    "intro": "En gaffling skapar ett nytt, fristående projekt utan tillstånd från originalet (PRD 4f). Det nya projektet startar alltid som ideellt (under Stiftelsens paraply) — ingen genväg runt den vanliga processen för att bli kommersiellt.",
+    "intro": "En gaffling skapar ett nytt, fristående projekt utan tillstånd från originalet. Det nya projektet startar alltid som ideellt (under Stiftelsens paraply) — ingen genväg runt den vanliga processen för att bli kommersiellt.",
     "titleLabel": "Titel på det nya projektet",
     "titlePlaceholder": "{title} (fork)",
     "contributorsHeading": "Bidragsgivare i originalet",
@@ -3728,7 +3729,7 @@
   },
   "CouncilAdminPage": {
     "heading": "Granskningsrådet",
-    "intro": "Starta och avsluta val till Granskningsrådet (PRD 5.53). Rådets egna sidor finns på <link>/granskningsradet</link>.",
+    "intro": "Starta och avsluta val till Granskningsrådet. Rådets egna sidor finns på <link>/granskningsradet</link>.",
     "currentMembersHeading": "Nuvarande ledamöter ({count})",
     "noActiveMembers": "Inga aktiva ledamöter.",
     "termUntil": "{name} — mandat till {date}",
@@ -3747,7 +3748,7 @@
   },
   "ImpactFundAdminPage": {
     "heading": "Impact-fonden",
-    "intro": "Fördela fondens saldo som uppstartskapital till nya projekt via en plattformsomfattande GT-röstning (PRD 5.50.4).",
+    "intro": "Fördela fondens saldo som uppstartskapital till nya projekt via en plattformsomfattande GT-röstning.",
     "currentBalance": "Aktuellt saldo: {amount}",
     "activeRoundHeading": "Pågående omgång",
     "openNewRoundHeading": "Öppna ny omgång",
@@ -3911,7 +3912,7 @@
   "ImpactFundPage": {
     "pageDescription": "Öppen redovisning av Impact-fondens in- och utflöden",
     "heading": "Impact-fonden",
-    "intro": "Kapital från kommersiella projekts vinst kanaliserat till uppstartskapital för nya initiativ (PRD 4a, Utvecklingsfas 2.96). Alltid vanliga kronor — aldrig tokens.",
+    "intro": "Kapital från kommersiella projekts vinst kanaliserat till uppstartskapital för nya initiativ. Alltid vanliga kronor — aldrig tokens.",
     "currentBalance": "Aktuellt saldo",
     "votingOpenLoginPrompt": "En omgång om uppstartskapital pågår — logga in för att rösta.",
     "transactionsHeading": "Transaktioner",
@@ -3921,7 +3922,7 @@
   },
   "MinaFordelningarPage": {
     "heading": "Mina fördelningar",
-    "intro": "Din personliga andel av vinstdelande projekts överskott (PRD 4a, Steg 2). Pengarna är redan dina — välj vilket projekt du vill rikta dem till.",
+    "intro": "Din personliga andel av vinstdelande projekts överskott. Pengarna är redan dina — välj vilket projekt du vill rikta dem till.",
     "pendingHeading": "Väntar på ditt val ({count})",
     "noPending": "Inget väntar på ditt val just nu.",
     "amountFromProject": "{amount} kr — från {project}",
@@ -6560,5 +6561,17 @@
     "resourceEmptyLead": "Lägg till saker projektet behöver, till exempel en lokal, datorer eller en bil. Besökare kan då erbjuda dem.",
     "moveUp": "Flytta upp",
     "moveDown": "Flytta ner"
+  },
+  "SettingsForm": {
+    "emailHeading": "E-post",
+    "digestTitle": "Veckobrev",
+    "digestText": "En sammanfattning varje vecka av dina olästa notiser och nya projekt som passar dig.",
+    "loggedInAs": "Inloggad som <strong>{email}</strong>",
+    "saving": "Sparar…",
+    "deleteHeading": "Radera konto",
+    "deleteTitle": "Radera ditt konto",
+    "deleteText": "Din profil, dina medlemskap och alla dina uppgifter tas bort för alltid. Det går inte att ångra.",
+    "deleteButton": "Radera mitt konto",
+    "deleteConfirm": "Vill du verkligen radera ditt konto? Allt tas bort för alltid och det går inte att ångra."
   }
 }

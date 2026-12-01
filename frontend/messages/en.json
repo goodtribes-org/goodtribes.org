@@ -1468,14 +1468,14 @@
     "statusRejectedByFoundation": "Rejected by the Foundation",
     "backToProject": "← {title}",
     "heading": "Legal structure",
-    "subtitle": "See PRD 4c for what each structure means legally.",
+    "subtitle": "The legal structure decides who carries the responsibility and how money is handled in the project.",
     "helpText": "Changing legal structure needs a member vote to approve it before a site admin carries it out. A pending proposal shows here with its status and a link to the poll until it's decided.",
     "currentTypeLabel": "Current structure",
     "productLineUnder": "Product line under {name}",
     "changeRequestTitle": "Request to change to {type}",
     "viewPoll": "View the poll →",
     "proposeChangeHeading": "Propose a change",
-    "proposeChangeDescription": "Creates a Tribe Token-weighted poll among the project's members. An approved vote is a request — the Foundation carries out the actual transition (PRD 4c).",
+    "proposeChangeDescription": "Creates a Tribe Token-weighted poll among the project's members. An approved vote is a request — the Foundation carries out the actual transition.",
     "ownAbHint": "You can propose your own wholly-owned AB once the project is invoicing under the umbrella AB.",
     "startPoll": "Start poll",
     "membersOnlyNotice": "Only project members can propose a change."
@@ -1513,7 +1513,7 @@
   },
   "ProfitDistributionPage": {
     "heading": "Profit distribution",
-    "subtitle": "See PRD 4a for the full flow: the board's proposal, the members' vote, and the Foundation's execution.",
+    "subtitle": "How it works: the board proposes, the members vote and the Foundation carries it out.",
     "helpText": "A proposal sets how an audited profit should be split between operations and the Impact Fund — the rest goes to Tribe Token holders as a personal share. Members vote on the proposal, and a site admin carries out whichever is approved.",
     "emptyState": "No profit distribution proposal has been made for {title} yet.",
     "statusPending": "Awaiting vote",
@@ -1863,7 +1863,8 @@
     "timeSecondsAgo": "{seconds}s ago",
     "timeMinutesAgo": "{minutes} min ago",
     "timeHoursAgo": "{hours} h ago",
-    "timeDaysAgo": "{days, plural, one {# day} other {# days}} ago"
+    "timeDaysAgo": "{days, plural, one {# day} other {# days}} ago",
+    "openSubtasksShort": "{count, plural, one {# open subtask} other {# open subtasks}}"
   },
   "GanttView": {
     "columnBacklog": "Wishlist",
@@ -2731,7 +2732,7 @@
   },
   "ReviewCouncilPage": {
     "title": "Review Council",
-    "subtitle": "The community's GT-elected body for handling reports of rule violations and ethical review of flagged projects (PRD 5.53).",
+    "subtitle": "The Review Council is elected by GoodTribes members. It handles reports of rule violations and the ethical review of flagged projects.",
     "currentMembersHeading": "Current members ({count})",
     "noActiveMembers": "No active members right now.",
     "unknownMember": "Unknown",
@@ -2969,7 +2970,7 @@
   },
   "SiteAdminLegalType": {
     "heading": "Legal structure",
-    "description": "Execute member-approved transitions (PRD 4c). An approved vote result is a request — not an automatic change.",
+    "description": "Execute member-approved transitions. An approved vote result is a request — not an automatic change.",
     "pendingHeading": "Awaiting Foundation decision ({count})",
     "noPendingRequests": "No pending requests.",
     "requestedChange": "Requests change to <bold>{type}</bold>",
@@ -2988,7 +2989,7 @@
   },
   "SiteAdminProfitDistribution": {
     "heading": "Profit distribution",
-    "description": "The board's proposal for distributing a commercial project's profit (PRD 4a). An approved vote result is a request — not an automatic payout.",
+    "description": "The board's proposal for distributing a commercial project's profit. An approved vote result is a request — not an automatic payout.",
     "pendingHeading": "Awaiting the Foundation's decision ({count})",
     "noPending": "No pending proposals.",
     "proposalSummary": "Audited profit: {amount} SEK — {operationsPct}% operations, {impactFundPct}% Impact fund, {contributorsPct}% to contributors",
@@ -3453,7 +3454,7 @@
   },
   "ForkNewPage": {
     "heading": "Fork “{title}”",
-    "intro": "A fork creates a new, independent project without permission from the original (PRD 4f). The new project always starts as non-profit (under the Foundation's umbrella) — there's no shortcut around the normal process for becoming commercial.",
+    "intro": "A fork creates a new, independent project without permission from the original. The new project always starts as non-profit (under the Foundation's umbrella) — there's no shortcut around the normal process for becoming commercial.",
     "titleLabel": "Title of the new project",
     "titlePlaceholder": "{title} (fork)",
     "contributorsHeading": "Contributors to the original",
@@ -3728,7 +3729,7 @@
   },
   "CouncilAdminPage": {
     "heading": "Review Council",
-    "intro": "Start and close elections for the Review Council (PRD 5.53). The council's own pages are at <link>/granskningsradet</link>.",
+    "intro": "Start and close elections for the Review Council. The council's own pages are at <link>/granskningsradet</link>.",
     "currentMembersHeading": "Current members ({count})",
     "noActiveMembers": "No active members.",
     "termUntil": "{name} — term until {date}",
@@ -3747,7 +3748,7 @@
   },
   "ImpactFundAdminPage": {
     "heading": "The Impact Fund",
-    "intro": "Distribute the fund's balance as seed capital to new projects via a platform-wide GT vote (PRD 5.50.4).",
+    "intro": "Distribute the fund's balance as seed capital to new projects via a platform-wide GT vote.",
     "currentBalance": "Current balance: {amount}",
     "activeRoundHeading": "Round in progress",
     "openNewRoundHeading": "Open a new round",
@@ -3911,7 +3912,7 @@
   "ImpactFundPage": {
     "pageDescription": "Open accounting of the Impact Fund's in- and outflows",
     "heading": "The Impact Fund",
-    "intro": "Capital from commercial projects' profit, channeled into seed capital for new initiatives (PRD 4a, Development phase 2.96). Always regular currency — never tokens.",
+    "intro": "Capital from commercial projects' profit, channeled into seed capital for new initiatives. Always regular currency — never tokens.",
     "currentBalance": "Current balance",
     "votingOpenLoginPrompt": "A round for seed capital is in progress — log in to vote.",
     "transactionsHeading": "Transactions",
@@ -3921,7 +3922,7 @@
   },
   "MinaFordelningarPage": {
     "heading": "My allocations",
-    "intro": "Your personal share of profit-sharing projects' surplus (PRD 4a, Step 2). The money is already yours — choose which project you want to direct it to.",
+    "intro": "Your personal share of profit-sharing projects' surplus. The money is already yours — choose which project you want to direct it to.",
     "pendingHeading": "Awaiting your choice ({count})",
     "noPending": "Nothing is awaiting your choice right now.",
     "amountFromProject": "{amount} kr — from {project}",
@@ -6560,5 +6561,17 @@
     "resourceEmptyLead": "Add things the project needs, such as a room, computers or a car. Visitors can then offer them.",
     "moveUp": "Move up",
     "moveDown": "Move down"
+  },
+  "SettingsForm": {
+    "emailHeading": "Email",
+    "digestTitle": "Weekly digest",
+    "digestText": "A weekly summary of your unread notifications and new matching projects.",
+    "loggedInAs": "Logged in as <strong>{email}</strong>",
+    "saving": "Saving…",
+    "deleteHeading": "Delete account",
+    "deleteTitle": "Delete your account",
+    "deleteText": "Permanently removes your profile, memberships, and all your data. This cannot be undone.",
+    "deleteButton": "Delete my account",
+    "deleteConfirm": "Are you sure? This will permanently delete your account and cannot be undone."
   }
 }

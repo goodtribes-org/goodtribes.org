@@ -61,15 +61,18 @@ export default async function NotificationsPage() {
         </div>
       ) : (
         <div className="border border-muted-teal rounded-lg overflow-hidden divide-y divide-muted-teal/40">
-          {notifications.map((n) => {
+          {/* The same event sent twice (same text, same minute) shows once. */}
+          {notifications.filter((n, i, all) => all.findIndex((m) => m.title === n.title && m.body === n.body && Math.abs(m.createdAt.getTime() - n.createdAt.getTime()) < 60_000) === i).map((n) => {
             const content = (
               <div className="flex items-start gap-3 px-4 py-3">
                 <span className="text-lg flex-shrink-0 mt-0.5">{TYPE_ICON[n.type] ?? "🔔"}</span>
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm text-dark-slate">{n.title}</p>
+                  <p className="text-sm text-dark-slate [overflow-wrap:anywhere]">{n.title}</p>
                   {n.body && <p className="text-xs text-dark-slate/50 mt-0.5 truncate">{n.body}</p>}
+                  {/* On a phone the time gets its own line under the text */}
+                  <p className="mt-1 text-xs text-dark-slate/45 sm:hidden">{timeAgo(n.createdAt, t, locale)}</p>
                 </div>
-                <span className="text-xs text-dark-slate/40 flex-shrink-0 mt-0.5">{timeAgo(n.createdAt, t, locale)}</span>
+                <span className="hidden text-xs text-dark-slate/45 flex-shrink-0 mt-0.5 sm:block">{timeAgo(n.createdAt, t, locale)}</span>
               </div>
             );
             return n.url ? (

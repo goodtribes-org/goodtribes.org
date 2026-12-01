@@ -153,8 +153,11 @@ function KanbanColumnImpl({
       >
         <span className="text-sm font-semibold text-gray-700">
           {columnLabel}{" "}
-          <span className="font-normal text-gray-400" title={t("cardCountTitle")}>({cards.length})</span>{" "}
-          <span className="font-normal text-gray-400" title={t("openSubtasksTitle")}>({openSubtaskCount})</span>
+          <span className="font-normal text-gray-400" title={t("cardCountTitle")}>{cards.length}</span>
+          {/* Open subtasks only when there are any, and said in words — "(9) (0)" read like a bug. */}
+          {openSubtaskCount > 0 && (
+            <span className="ml-1.5 text-xs font-normal text-gray-400" title={t("openSubtasksTitle")}>· {t("openSubtasksShort", { count: openSubtaskCount })}</span>
+          )}
         </span>
         <div className="flex items-center gap-1 relative">
           {isLoggedIn && (
