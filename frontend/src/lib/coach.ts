@@ -9,6 +9,8 @@ import { getPhaseWork } from "@/lib/phaseWork";
 import { wrapUntrusted } from "@/lib/untrusted";
 import { logger } from "@/lib/logger";
 import { coachSystemPrompt, COACH_TOOL } from "@/lib/prompts/coach";
+import { COACH_READ_TOOLS, coachViewer, runCoachTool } from "@/lib/coachTools";
+import type AnthropicSdk from "@anthropic-ai/sdk";
 
 // Coachen (#367): a personal coach that coaches a person, not a project.
 // Since #377 it lives in the corner where Hjälp was (components/CoachDock.tsx).
@@ -17,7 +19,8 @@ import { coachSystemPrompt, COACH_TOOL } from "@/lib/prompts/coach";
 // opened and talked to — Av only means it never takes the initiative. Every
 // reply is one forced-tool call through getAiClientFor, charged to the
 // person's own coach budget. It only ever writes its own messages and
-// promises — it never acts in a project or sends anything.
+// promises — it never acts in a project or sends anything. Since #402 it can
+// read what the person may see on the site (lib/coachTools.ts).
 
 const MODEL = "claude-sonnet-4-6";
 const REQUEST_OPTIONS = { timeout: 60_000, maxRetries: 1 };
@@ -27,6 +30,9 @@ const HISTORY_STEP = 10;
 const OPENING_AFTER_MS = 12 * 60 * 60 * 1000;
 const MAX_QUICK_REPLIES = 3;
 const MAX_TEXT = 2000;
+// Read rounds per reply (#402): the coach may look things up this many times
+// before it has to answer with coach_reply.
+const MAX_TOOL_ROUNDS = 4;
 
 export type CoachMessageView = { id: string; role: "COACH" | "USER"; body: string; quickReplies: string[]; draft: string | null; createdAt: string };
 export type CoachState = { available: boolean; level: CoachLevel; messages: CoachMessageView[] };
@@ -195,27 +201,47 @@ export async function coachTurn(userId: string, text: string | null, locale: str
   // first (it opened), keep its words and put a stand-in before them.
   if (messages[0]?.role === "assistant") messages.unshift({ role: "user", content: "(Personen öppnade GoodTribes.)" });
 
+  // Since #402 the coach can read the site itself (lib/coachTools.ts): it
+  // may call the read tools a few rounds, then must answer with coach_reply.
+  // Every round goes through the same metered client, so it's all charged.
+  const viewer = await coachViewer(userId);
+  const tools = [COACH_TOOL, ...COACH_READ_TOOLS.filter((t) => t.name !== "read_platform" || viewer.isAdmin)];
+  const convo: AnthropicSdk.MessageParam[] = withCacheBreakpoint(messages);
   let reply: Reply | null = null;
+  let rounds = 0;
   try {
-    const response = await gate.client.messages.create(
-      {
-        model: MODEL,
-        max_tokens: 800,
-        // Prompt cache: the instructions, and the conversation up to this
-        // turn, are the same as last turn — only the situation at the end is
-        // new. Within a conversation they're read from the cache at a tenth
-        // of the price.
-        system: cachedSystemBlock(coachSystemPrompt(level, locale)),
-        tools: [COACH_TOOL],
-        tool_choice: { type: "tool", name: COACH_TOOL.name },
-        messages: withCacheBreakpoint(messages),
-      },
-      REQUEST_OPTIONS,
-    );
-    const toolUse = response.content.find((b) => b.type === "tool_use");
-    reply = toolUse && toolUse.type === "tool_use" ? parseCoachReply(toolUse.input) : null;
+    for (; rounds <= MAX_TOOL_ROUNDS; rounds++) {
+      const last = rounds === MAX_TOOL_ROUNDS;
+      const response = await gate.client.messages.create(
+        {
+          model: MODEL,
+          max_tokens: 1200,
+          // Prompt cache: the instructions, and the conversation up to this
+          // turn, are the same as last turn — only the situation at the end is
+          // new. Within a conversation they're read from the cache at a tenth
+          // of the price.
+          system: cachedSystemBlock(coachSystemPrompt(level, locale)),
+          tools,
+          tool_choice: last ? { type: "tool", name: COACH_TOOL.name } : { type: "any" },
+          messages: convo,
+        },
+        REQUEST_OPTIONS,
+      );
+      const uses = response.content.filter((b): b is AnthropicSdk.ToolUseBlock => b.type === "tool_use");
+      const answer = uses.find((b) => b.name === COACH_TOOL.name);
+      if (answer) {
+        reply = parseCoachReply(answer.input);
+        break;
+      }
+      if (uses.length === 0) break;
+      convo.push({ role: "assistant", content: response.content });
+      convo.push({
+        role: "user",
+        content: await Promise.all(uses.map(async (b) => ({ type: "tool_result" as const, tool_use_id: b.id, content: await runCoachTool(b.name, b.input, viewer) }))),
+      });
+    }
   } catch (err) {
-    logger.error("coach reply failed", { userId, error: err instanceof Error ? err.message : String(err) });
+    logger.error("coach reply failed", { userId, rounds, error: err instanceof Error ? err.message : String(err) });
   }
   if (!reply) return { ok: false, reason: "failed" };
 
