@@ -43,7 +43,13 @@ export type GuideInput = {
   // "Dela en idé till utlysningen" (#344): a shared idea is for this funding
   // call (slug). Checked again on the server when the idea is created.
   callSlug?: string;
+  // #269: the person's own name, asked on the summary when their account has
+  // none yet (a login through the guide never asks). Saved only if the
+  // account still has no name; never overwrites one.
+  founderName?: string;
 };
+
+export const MAX_FOUNDER_NAME_LENGTH = 60;
 
 // Short or sweeping answers get a follow-up ("alla", "världen" — the same
 // signal Drömsamtalet's prompt follows up on).
@@ -97,6 +103,7 @@ export function parseGuideInput(raw: unknown): GuideInput {
     basedOnIdeaId: str(r.basedOnIdeaId, 40) || undefined,
     challengeSlug: str(r.challengeSlug, 120) || undefined,
     callSlug: str(r.callSlug, 120) || undefined,
+    founderName: str(r.founderName, MAX_FOUNDER_NAME_LENGTH).replace(/\s+/g, " ") || undefined,
   };
 }
 

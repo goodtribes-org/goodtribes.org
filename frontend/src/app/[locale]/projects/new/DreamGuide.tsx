@@ -8,6 +8,7 @@ import {
   AMBITIONS,
   GUIDE_AREAS,
   MAX_ANSWER_LENGTH,
+  MAX_FOUNDER_NAME_LENGTH,
   MAX_NAME_LENGTH,
   TEAM_MODES,
   WEEKLY_HOURS,
@@ -38,6 +39,7 @@ export type ForCall = { slug: string; title: string; funder: string };
 
 export default function DreamGuide({
   isLoggedIn,
+  askName = false,
   aiAvailable,
   withoutAi = false,
   stashed = null,
@@ -48,6 +50,9 @@ export default function DreamGuide({
   forCall = null,
 }: {
   isLoggedIn: boolean;
+  // #269: logged in without a name on the account — ask for one on the
+  // summary, so the project shows who has the dream.
+  askName?: boolean;
   // AI configured and the flag on. Logged out it is unknown (the flag can be
   // per user), so the choice is shown and the server decides on create.
   aiAvailable: boolean;
@@ -75,6 +80,7 @@ export default function DreamGuide({
   const [unknown, setUnknown] = useState<GuideArea[]>([]);
   const [conditions, setConditions] = useState<GuideConditions>({});
   const [name, setName] = useState("");
+  const [founderName, setFounderName] = useState("");
   const [withAi, setWithAi] = useState(!withoutAi && (aiAvailable || !isLoggedIn));
   // "Någon annan får driva det" (#234): share the answers as an idea.
   // Answering a challenge (#228) means sharing, unless you pick otherwise.
@@ -146,7 +152,7 @@ export default function DreamGuide({
 
   const area: GuideArea | undefined = GUIDE_AREAS[step];
   // Driving an existing idea is never "share it as an idea" again.
-  const input = (): GuideInput => ({ answers, followUps, unknown, conditions, name, withAi, share: share && !basedOnIdeaId, basedOnIdeaId, challengeSlug, callSlug });
+  const input = (): GuideInput => ({ answers, followUps, unknown, conditions, name, withAi, share: share && !basedOnIdeaId, basedOnIdeaId, challengeSlug, callSlug, ...(askName && founderName.trim() ? { founderName: founderName.trim() } : {}) });
   const go = (s: number) => {
     setStep(s);
     window.scrollTo({ top: 0 });
@@ -367,6 +373,24 @@ export default function DreamGuide({
         {step === summaryStep && (
           <>
             {backFromLogin && <p className="mb-3 rounded-xl bg-seagrass/5 p-3 text-sm text-dark-slate/75">{t("summary.welcomeBack")}</p>}
+            {askName && (
+              <div className="mb-5 rounded-2xl border border-seagrass/30 bg-seagrass/5 p-4">
+                <label htmlFor="dream-founder-name" className="text-sm font-semibold text-dark-slate">
+                  {t("summary.yourNameHeading")}
+                </label>
+                <p className="mt-0.5 text-xs text-dark-slate/60">{t("summary.yourNameHint")}</p>
+                <input
+                  id="dream-founder-name"
+                  type="text"
+                  autoComplete="given-name"
+                  value={founderName}
+                  maxLength={MAX_FOUNDER_NAME_LENGTH}
+                  onChange={(e) => setFounderName(e.target.value)}
+                  placeholder={t("summary.yourNamePlaceholder")}
+                  className="mt-2 w-full rounded-xl border border-dark-slate/15 bg-white px-3 py-2 text-sm text-dark-slate focus:border-seagrass focus:outline-none"
+                />
+              </div>
+            )}
             <p className="text-xs font-semibold uppercase tracking-wide text-seagrass">{t("summary.area")}</p>
             <h1 className={`${newHomeDisplayFont.className} mt-1 text-2xl font-bold text-dark-slate sm:text-3xl`}>{t("summary.heading")}</h1>
             <ul className="mt-4 flex flex-col gap-3">

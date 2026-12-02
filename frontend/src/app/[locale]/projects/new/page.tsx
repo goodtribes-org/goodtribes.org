@@ -41,7 +41,7 @@ export default async function NewProjectPage({
   // No login until "Skapa mitt projekt". Promoting a thread, and
   // Snabbstart (?manual=1), still use the form below.
   if (!fromThread && !manual) {
-    const [aiAvailable, inProgress, tg, stashed, idea, ownDrafts] = await Promise.all([
+    const [aiAvailable, inProgress, tg, stashed, idea, ownDrafts, me] = await Promise.all([
       userId ? isAiProjectStartAvailable(userId) : Promise.resolve(false),
       userId
         ? resumableDream(userId)
@@ -61,6 +61,8 @@ export default async function NewProjectPage({
         : Promise.resolve(null),
       // The draft limit (#226) shown on the summary.
       userId ? listOwnDrafts(userId) : Promise.resolve(null),
+      // #269: an account without a name is asked for one on the summary.
+      userId ? prisma.user.findUnique({ where: { id: userId }, select: { name: true } }) : Promise.resolve(null),
     ]);
     // "Dela en idé till utmaningen" (#228), also after the login round trip.
     const challenge = await openChallengeBySlug(challengeParam ?? stashed?.challengeSlug);
@@ -81,6 +83,7 @@ export default async function NewProjectPage({
         )}
         <DreamGuide
           isLoggedIn={!!userId}
+          askName={!!userId && !me?.name?.trim()}
           aiAvailable={aiAvailable}
           withoutAi={ai === "off"}
           stashed={stashed}
