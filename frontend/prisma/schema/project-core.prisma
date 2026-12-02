@@ -87,6 +87,9 @@ model Project {
   // A second, wide picture (#278), shown sharp in the band behind the
   // project card. Optional: without it the band blurs imageUrl.
   coverImageUrl String?
+  // The project's own logo (#420), small in front of its name. Never
+  // replaced by imageUrl or a placeholder.
+  logoUrl     String?
   links      String[] @default([])
   sdgGoals    Int[]
   // Optional, self-declared -- used only to filter funding-source matches by

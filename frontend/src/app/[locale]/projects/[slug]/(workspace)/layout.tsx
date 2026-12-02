@@ -20,7 +20,7 @@ export default async function WorkspaceLayout({
   await notFoundUnlessVisible(slug);
   const [session, project] = await Promise.all([
     auth(),
-    prisma.project.findUnique({ where: { slug }, select: { id: true, title: true, legalType: true, phase: true } }),
+    prisma.project.findUnique({ where: { slug }, select: { id: true, title: true, legalType: true, phase: true, logoUrl: true } }),
   ]);
   if (!project) notFound();
 
@@ -39,6 +39,7 @@ export default async function WorkspaceLayout({
       <ProjectTopNav
         slug={slug}
         title={project.title}
+        logoUrl={project.logoUrl}
         isOwner={isOwner}
         isCommercial={isCommercialLegalType(project.legalType)}
         phase={project.phase}

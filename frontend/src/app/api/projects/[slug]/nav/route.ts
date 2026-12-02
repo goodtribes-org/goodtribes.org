@@ -12,7 +12,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ slu
   const { slug } = await params;
   const project = await prisma.project.findUnique({
     where: { slug },
-    select: { id: true, title: true, slogan: true, imageUrl: true, legalType: true, createdAt: true, publishedAt: true },
+    select: { id: true, title: true, slogan: true, imageUrl: true, logoUrl: true, legalType: true, createdAt: true, publishedAt: true },
   });
   if (!project) {
     return NextResponse.json({ error: "Projekt hittades inte" }, { status: 404 });
@@ -32,6 +32,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ slu
     title: project.title,
     slogan: project.slogan,
     imageUrl: project.imageUrl,
+    logoUrl: project.logoUrl,
     isOwner,
     isCommercial: isCommercialLegalType(project.legalType),
     dateLabel,

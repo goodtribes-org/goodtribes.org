@@ -93,6 +93,7 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
       id: true,
       slug: true,
       title: true,
+      logoUrl: true,
       phase: true,
       legalType: true,
       abandonedAt: true,
@@ -257,6 +258,7 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
       <ProjectTopNav
         slug={slug}
         title={project.title}
+        logoUrl={project.logoUrl}
         isOwner={isLead}
         isCommercial={isCommercialLegalType(project.legalType)}
         phase={project.phase}
