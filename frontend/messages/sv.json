@@ -5400,6 +5400,8 @@
     "tabCoach": "Coachen",
     "tabHelp": "Hjälp och guider",
     "panelClose": "Stäng coachen",
+    "askAboutCard": "Ska vi jobba med ”{title}”?",
+    "askAboutCardAria": "Jobba med ”{title}” tillsammans med coachen",
     "action": {
       "take_card": "Ta kortet",
       "mark_done": "Markera klart",

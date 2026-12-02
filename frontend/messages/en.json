@@ -5400,6 +5400,8 @@
     "tabCoach": "Coach",
     "tabHelp": "Help and guides",
     "panelClose": "Close the coach",
+    "askAboutCard": "Shall we work on “{title}”?",
+    "askAboutCardAria": "Work on “{title}” with the coach",
     "action": {
       "take_card": "Take the card",
       "mark_done": "Mark as done",
