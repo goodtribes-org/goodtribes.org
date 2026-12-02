@@ -1,0 +1,23 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npx tsc --noEmit)",
+      "Bash(NODE_OPTIONS=--max-old-space-size=3072 npx tsc --noEmit)",
+      "Bash(npm run lint)",
+      "Bash(npm run lint --workspace=frontend)",
+      "Bash(npm test)",
+      "Bash(npm test --workspace=frontend --if-present)",
+      "Bash(npx eslint src)",
+      "Bash(curl -s https://goodtribes.org/api/health)",
+      "mcp__Claude_Browser__get_page_text",
+      "mcp__Claude_Browser__read_page",
+      "mcp__Claude_Browser__find",
+      "mcp__Claude_Browser__read_console_messages",
+      "mcp__Claude_Browser__read_network_requests",
+      "mcp__Claude_Browser__preview_logs",
+      "mcp__Claude_Browser__preview_list",
+      "mcp__Claude_Browser__tabs_context",
+      "mcp__ccd_pr__get_status"
+    ]
+  }
+}
