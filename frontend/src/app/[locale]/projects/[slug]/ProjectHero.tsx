@@ -125,8 +125,10 @@ export default async function ProjectHero({ slug, locale }: { slug: string; loca
               {/* All the text on the right: the name and what it is, the team, the dream, the way in, the goals */}
               <div className="flex min-w-0 flex-col gap-4">
                 <div>
-                  <Link href={`/projects/${slug}`} className={`${newHomeDisplayFont.className} block text-[26px] font-bold leading-tight tracking-tight text-dark-slate sm:text-[30px]`}>
-                    <h1>{content.title}</h1>
+                  <Link href={`/projects/${slug}`} className={`${newHomeDisplayFont.className} flex items-center gap-3 text-[26px] font-bold leading-tight tracking-tight text-dark-slate sm:text-[30px]`}>
+                    {/* The project's own logo (#420) — only an uploaded one, never a placeholder */}
+                    {project.logoUrl && <img src={toProxyUrl(project.logoUrl)} alt="" className="h-12 w-12 shrink-0 rounded-lg object-contain" />}
+                    <h1 className="min-w-0 break-words hyphens-auto">{content.title}</h1>
                   </Link>
                   {content.summary && <p className="mt-2 text-[15px] leading-snug text-dark-slate/75">{content.summary}</p>}
                   {/* Who started it (#272) — the quote under a picture already says so */}

@@ -10,7 +10,7 @@ import { columnForStatus } from "@/lib/githubColumnMap";
 import { markProjectAbandoned, unmarkProjectAbandoned, transferOwnership } from "@/app/[locale]/projects/[slug]/ownership-actions";
 import { getSdgSuggestions } from "@/app/[locale]/projects/new/actions";
 import TranslationSuggestPanel from "./TranslationSuggestPanel";
-import CoverBackgroundField from "./CoverBackgroundField";
+import OptionalImageField from "./OptionalImageField";
 import type { TranslationDraft } from "./translation-actions";
 import FileUpload from "@/components/FileUpload";
 import RichTextEditor from "@/components/RichTextEditor";
@@ -51,6 +51,7 @@ interface Props {
     sdgGoals: number[];
     imageUrl: string | null;
     coverImageUrl: string | null;
+    logoUrl: string | null;
   };
   completedChecklistKeys: string[];
   ownershipInterests: { id: string; user: { id: string; name: string | null; image: string | null }; message: string | null; createdAt: string }[];
@@ -174,8 +175,11 @@ export default function EditProjectForm({ slug, projectId, showTranslationSugges
         <input type="hidden" name="imageUrl" ref={imageInputRef} defaultValue={initial.imageUrl ?? ""} />
       </div>
 
+      {/* Logo (#420), small in front of the name */}
+      <OptionalImageField kind="logo" initialUrl={initial.logoUrl} hint={t("logoHint")} />
+
       {/* Background picture (#278): a second, wide picture, sharp behind the card */}
-      <CoverBackgroundField initialUrl={initial.coverImageUrl} hasProjectImage={!!initial.imageUrl} />
+      <OptionalImageField kind="background" initialUrl={initial.coverImageUrl} hint={t(initial.imageUrl ? "backgroundHint" : "backgroundHintNoImage")} />
 
 
       <div>

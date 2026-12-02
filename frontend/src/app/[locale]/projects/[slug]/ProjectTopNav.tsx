@@ -6,6 +6,7 @@ import { setProjectMenuContext } from "@/lib/projectMenuStore";
 import { Link, usePathname } from "@/i18n/navigation";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { toProxyUrl } from "@/lib/storageUrl";
 import { useTranslations } from "next-intl";
 import {
   ListChecks,
@@ -201,9 +202,12 @@ export default function ProjectTopNav({
   phaseStrip,
   centerTitle = false,
   titleInHeader = true,
+  logoUrl = null,
 }: {
   slug: string;
   title: string;
+  /** The project's own logo (#420), small in front of the name. Only an uploaded logo, never a placeholder. */
+  logoUrl?: string | null;
   isOwner?: boolean;
   isCommercial?: boolean;
   phase?: ProjectPhaseValue;
@@ -346,6 +350,8 @@ export default function ProjectTopNav({
   }
 
   const openGroup = groups.find((g) => g.key === openKey);
+  const logo = (size: string) =>
+    logoUrl ? <img src={toProxyUrl(logoUrl)} alt="" className={`${size} shrink-0 rounded-md object-contain`} /> : null;
 
   return (
     <>
@@ -354,15 +360,17 @@ export default function ProjectTopNav({
           <Link
             href={base}
             title={title}
-            className={`${newHomeDisplayFont.className} self-center line-clamp-2 break-words px-2 text-[17px] font-bold leading-tight tracking-tight text-dark-slate sm:line-clamp-1 sm:px-3 sm:text-2xl lg:text-[32px]`}
+            className={`${newHomeDisplayFont.className} flex items-center gap-2.5 self-center px-2 text-[17px] font-bold leading-tight tracking-tight text-dark-slate sm:px-3 sm:text-2xl lg:text-[32px]`}
           >
-            {title}
+            {logo("h-8 w-8 sm:h-10 sm:w-10")}
+            <span className="line-clamp-2 break-words sm:line-clamp-1">{title}</span>
           </Link>,
           headerSlot,
         )}
       {!centerTitle && titleSlot &&
         createPortal(
           <span className="flex min-w-0 items-center gap-2">
+            {logo("h-7 w-7")}
             <Link
               href={base}
               title={title}
