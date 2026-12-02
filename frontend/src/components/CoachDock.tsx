@@ -9,10 +9,14 @@
 // may be said (Av: nothing, Lugn: what waits for your answer, Rak: also a
 // daily message, Pushig: also promises and still projects), and a dismissed
 // sentence stays away for the rest of the day.
-// Opened, it's a light, rounded dialog at the right under the top menu on a
-// computer, and the full width under the menu on a phone. The page behind
-// doesn't move. Help and guides are one tab away. On a phone the bottom bar's
-// last tab opens it (openCoachDock).
+// Opened (#385), it's a panel along the right edge, the full height of the
+// window. On a wide screen (lg) it moves the page aside instead of covering
+// it (globals.css, .coach-panel-open), narrower it lies over the page, and on
+// a phone it fills the screen. It stays open across pages, and whether it was
+// open is remembered in this browser — reopened that way it only loads the
+// conversation, it never takes the initiative (no model call). Help and guides
+// are one tab away. On a phone the bottom bar's last tab opens it
+// (openCoachDock).
 
 import { useCallback, useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
@@ -26,6 +30,7 @@ import { openConversations } from "./ConversationsPanel";
 const OPEN_EVENT = "gt:coach:open";
 export const COACH_CORNER_EVENT = "gt:coach:corner";
 const DISMISSED_KEY = "gt:coach:dismissed";
+const PANEL_KEY = "gt:coach:panel";
 const REFRESH_MS = 10 * 60 * 1000;
 
 /** Open the coach (or Hjälp, when there's no coach) from anywhere. */
@@ -41,6 +46,22 @@ function readDismissed(): string[] {
     return v && v.day === today() ? v.ids : [];
   } catch {
     return [];
+  }
+}
+
+function rememberPanel(open: boolean) {
+  try {
+    localStorage.setItem(PANEL_KEY, open ? "open" : "closed");
+  } catch {
+    // Blocked storage: the panel just starts closed next time.
+  }
+}
+
+function panelWasOpen(): boolean {
+  try {
+    return localStorage.getItem(PANEL_KEY) === "open";
+  } catch {
+    return false;
   }
 }
 
@@ -63,7 +84,6 @@ export default function CoachDock() {
   const [coach, setCoach] = useState<CoachState | null>(null);
   const [thinking, setThinking] = useState(false);
   const [dismissed, setDismissed] = useState<string[]>([]);
-  const [top, setTop] = useState<number | null>(null);
   const available = !!corner?.available;
 
   const refresh = useCallback(() => {
@@ -82,8 +102,21 @@ export default function CoachDock() {
     return () => clearInterval(id);
   }, [refresh]);
 
+  // Open last time: open again with the conversation, without the coach
+  // starting on its own (that only happens when someone opens it).
+  const [restored, setRestored] = useState(false);
+  useEffect(() => {
+    if (restored || !corner) return;
+    setRestored(true);
+    if (!corner.available || !panelWasOpen()) return;
+    setOpen(true);
+    setTab("coach");
+    loadCoach().then(setCoach).catch(() => {});
+  }, [corner, restored]);
+
   const show = useCallback(() => {
     setOpen(true);
+    rememberPanel(true);
     if (!corner?.available) {
       setTab("help");
       return;
@@ -110,6 +143,7 @@ export default function CoachDock() {
 
   function close() {
     setOpen(false);
+    rememberPanel(false);
     // What you did in the coach may have changed what it would say.
     refresh();
   }
@@ -122,24 +156,6 @@ export default function CoachDock() {
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
   });
-
-  // Always under the top menu; it scrolls away, so follow it.
-  useEffect(() => {
-    if (!open) return;
-    const place = () => {
-      const header = [...document.querySelectorAll("header")].find((h) => !h.closest("aside"));
-      const bottom = header?.getBoundingClientRect().bottom ?? 0;
-      const wide = window.matchMedia("(min-width: 640px)").matches;
-      setTop(wide ? Math.max(10, bottom + 10) : Math.max(0, bottom));
-    };
-    place();
-    window.addEventListener("scroll", place, { passive: true });
-    window.addEventListener("resize", place);
-    return () => {
-      window.removeEventListener("scroll", place);
-      window.removeEventListener("resize", place);
-    };
-  }, [open]);
 
   const nudge = corner?.nudge && !dismissed.includes(corner.nudge.id) ? corner.nudge : null;
   // A sentence about something on a page (an objection to your decision)
@@ -203,13 +219,13 @@ export default function CoachDock() {
         </div>
       )}
 
-      {/* Open: a light dialog under the top menu (full width on a phone) */}
+      {/* Open: a panel along the right edge (the whole screen on a phone) */}
       <aside
         role="dialog"
         aria-label={available ? t("corner") : t("cornerHelp")}
         aria-hidden={!open}
-        className={`fixed inset-x-0 bottom-0 z-[58] flex flex-col overflow-hidden border-t border-[#E4E4DF] bg-white text-dark-slate transition duration-200 ease-out sm:inset-x-auto sm:bottom-[10px] sm:right-[10px] sm:w-[400px] sm:rounded-[20px] sm:border sm:shadow-[0_16px_40px_-16px_rgba(37,51,49,.18),0_2px_8px_rgba(37,51,49,.04)] ${open ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-3 opacity-0"}`}
-        style={{ top: top ?? 75, paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
+        className={`fixed inset-0 z-[58] flex flex-col overflow-hidden bg-white text-dark-slate transition duration-200 ease-out sm:left-auto sm:w-[400px] sm:border-l sm:border-[#E4E4DF] sm:shadow-[-16px_0_40px_-24px_rgba(37,51,49,.25)] lg:shadow-none ${open ? "coach-panel-open translate-x-0 opacity-100" : "pointer-events-none translate-x-6 opacity-0"}`}
+        style={{ paddingTop: "env(safe-area-inset-top, 0px)", paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
       >
         {available ? (
           <>

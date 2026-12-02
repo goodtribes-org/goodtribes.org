@@ -119,7 +119,7 @@ const IMPACT_LABELS: Record<string, string> = {
   longTermOutcomes: "Effekter på lång sikt",
 };
 const ROLE: Record<string, string> = { FOUNDER: "grundare", ADMIN: "ledare", MEMBER: "medskapare", FOLLOWER: "följare" };
-const COLUMN: Record<string, string> = { BACKLOG: "önskelista", TODO: "att göra", IN_PROGRESS: "pågår", REVIEW: "granskas", DONE: "klar" };
+const COLUMN: Record<string, string> = { BACKLOG: "önskelista", TODO: "att göra", DOING: "pågår", REVIEW: "granskas", DONE: "klar" };
 
 // Whether this person may read the project at all, and as what.
 export async function projectAccess(project: { id: string; publishedAt: Date | null; hiddenAt: Date | null }, viewer: CoachViewer) {
@@ -144,10 +144,12 @@ export async function readProject(slug: string, viewer: CoachViewer): Promise<st
     prisma.marketScanConclusion.findUnique({ where: { projectSlug: slug } }),
     prisma.initiativeChecklistItem.findMany({ where: { projectId: project.id, completedAt: { not: null } }, select: { itemKey: true } }),
     prisma.kanbanCard.findMany({
-      where: { projectSlug: slug, column: { in: ["TODO", "IN_PROGRESS", "REVIEW"] } },
+      // The board's open columns (TODO/DOING/REVIEW — this said IN_PROGRESS
+      // before #385, so cards being worked on never showed).
+      where: { projectSlug: slug, column: { in: ["TODO", "DOING", "REVIEW"] } },
       orderBy: [{ dueDate: "asc" }, { updatedAt: "desc" }],
       take: 25,
-      select: { title: true, column: true, phase: true, stepKey: true, dueDate: true, assigneeId: true, openToPublic: true },
+      select: { id: true, title: true, column: true, phase: true, stepKey: true, dueDate: true, assigneeId: true, openToPublic: true },
     }),
     prisma.kanbanCard.findMany({ where: { projectSlug: slug, column: "DONE" }, orderBy: { updatedAt: "desc" }, take: 10, select: { title: true, updatedAt: true } }),
     prisma.projectDecision.findMany({
@@ -195,7 +197,7 @@ export async function readProject(slug: string, viewer: CoachViewer): Promise<st
       : null,
     lines(
       "Öppna uppgifter",
-      openCards.map((c) => `- ${c.title} (${COLUMN[c.column] ?? c.column}${c.phase ? `, fas ${c.phase}` : ""}${c.stepKey ? `, steg ${c.stepKey}` : ""}${c.dueDate ? `, senast ${day(c.dueDate)}` : ""}${c.assigneeId ? `, ${names.get(c.assigneeId) ?? "tagen"}` : ", ledig"}${c.openToPublic ? ", öppen för alla" : ""})`),
+      openCards.map((c) => `- ${c.title} (${COLUMN[c.column] ?? c.column}${c.phase ? `, fas ${c.phase}` : ""}${c.stepKey ? `, steg ${c.stepKey}` : ""}${c.dueDate ? `, senast ${day(c.dueDate)}` : ""}${c.assigneeId === viewer.userId ? ", personens eget" : c.assigneeId ? `, ${names.get(c.assigneeId) ?? "tagen"}` : ", ledig"}${c.openToPublic ? ", öppen för alla" : ""}) [kort:${c.id}]`),
     ) ?? "Öppna uppgifter: inga",
     lines("Senast klara", doneCards.map((c) => `- ${c.title} (${day(c.updatedAt)})`)),
     lines(

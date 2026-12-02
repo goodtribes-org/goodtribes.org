@@ -8,10 +8,11 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { usePathname } from "@/i18n/navigation";
+import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import type { CoachLevel } from "@prisma/client";
-import { changeCoachLevel, sendToCoach } from "@/app/coach-actions";
-import type { CoachState, CoachTurnResult } from "@/lib/coach";
+import { changeCoachLevel, pressCoachAction, sendToCoach } from "@/app/coach-actions";
+import type { CoachMessageView, CoachState, CoachTurnResult } from "@/lib/coach";
+import type { CoachAction } from "@/lib/coachActions";
 
 const LEVELS: CoachLevel[] = ["OFF", "CALM", "DIRECT", "PUSHY"];
 const ACCENT = "#E8531F";
@@ -21,6 +22,31 @@ export function CoachMark({ size = 36 }: { size?: number }) {
     <span className="flex shrink-0 items-center justify-center rounded-full text-white" style={{ width: size, height: size, background: ACCENT, fontSize: size * 0.45 }} aria-hidden="true">
       ✦
     </span>
+  );
+}
+
+// One button: what it does and which card, or, once pressed, what happened
+// with a link to the card.
+function ActionButton({ action, busy, disabled, onPress }: { action: CoachAction; busy: boolean; disabled: boolean; onPress: () => void }) {
+  const t = useTranslations("Coach.action");
+  const what = action.kind === "mark_done" && action.review ? "review" : action.kind;
+  const href = `/projects/${action.projectSlug}/tasks?card=${action.cardId}`;
+  if (action.doneAt) {
+    return (
+      <Link href={href} className="max-w-full truncate rounded-full bg-[#E7F2EC] px-3 py-1.5 text-xs text-[#1F6B47] hover:underline">
+        {t(`done.${what}`)} · {action.title}
+      </Link>
+    );
+  }
+  return (
+    <button
+      type="button"
+      onClick={onPress}
+      disabled={disabled}
+      className="max-w-full truncate rounded-full border border-[#E8531F] bg-white px-3 py-1.5 text-left text-xs text-dark-slate hover:bg-[#FDEEE7] disabled:opacity-50"
+    >
+      <span className="font-semibold text-[#C2410C]">{busy ? t("busy") : t(what)}</span> · {action.title}
+    </button>
   );
 }
 
@@ -39,6 +65,7 @@ export default function CoachThread({
   const t = useTranslations("Coach");
   const locale = useLocale();
   const pathname = usePathname();
+  const router = useRouter();
   const [text, setText] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
@@ -62,8 +89,27 @@ export default function CoachThread({
     if (!value || pending) return;
     setText("");
     // Show your words right away; the coach's answer follows.
-    onState({ ...state, messages: [...state.messages, { id: `local-${Date.now()}`, role: "USER", body: value, quickReplies: [], draft: null, createdAt: new Date().toISOString() }] });
+    onState({ ...state, messages: [...state.messages, { id: `local-${Date.now()}`, role: "USER", body: value, quickReplies: [], draft: null, actions: [], createdAt: new Date().toISOString() }] });
     startTransition(async () => handle(await sendToCoach(value, locale, pathname)));
+  }
+
+  // A button under the coach's reply (#385): it only does something when
+  // you press it, through the board's own rules, and the page behind shows
+  // the result at once.
+  const [pressing, setPressing] = useState<string | null>(null);
+  function press(m: CoachMessageView, index: number) {
+    if (pressing) return;
+    const key = `${m.id}:${index}`;
+    setPressing(key);
+    startTransition(async () => {
+      const res = await pressCoachAction(m.id, index);
+      setPressing(null);
+      if (res.ok) {
+        onState(res.state);
+        setError(null);
+        router.refresh();
+      } else setError(t(`action.error.${res.reason}`));
+    });
   }
 
   function level(l: CoachLevel) {
@@ -129,6 +175,13 @@ export default function CoachThread({
                     </div>
                   )}
                 </div>
+                {m.actions.length > 0 && (
+                  <div className="mt-2 flex flex-col items-start gap-1.5">
+                    {m.actions.map((a, i) => (
+                      <ActionButton key={`${a.kind}:${a.cardId}`} action={a} busy={pressing === `${m.id}:${i}`} disabled={!!pressing} onPress={() => press(m, i)} />
+                    ))}
+                  </div>
+                )}
                 <p className="mt-1 text-[11px] text-dark-slate/50">{timeFmt.format(new Date(m.createdAt))}</p>
               </div>
             </div>
