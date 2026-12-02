@@ -84,7 +84,10 @@ model Project {
   category    String?
   tags        String[]
   imageUrl    String?
-  links       String[] @default([])
+  // A second, wide picture (#278), shown sharp in the band behind the
+  // project card. Optional: without it the band blurs imageUrl.
+  coverImageUrl String?
+  links      String[] @default([])
   sdgGoals    Int[]
   // Optional, self-declared -- used only to filter funding-source matches by
   // amount range (see fundingMatching.ts). Never required, never used to

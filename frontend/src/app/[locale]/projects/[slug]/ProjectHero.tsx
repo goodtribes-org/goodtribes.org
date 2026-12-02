@@ -21,6 +21,7 @@ import { newHomeDisplayFont } from "@/components/ny-startsida/fonts";
 import ProjectTopNav from "./ProjectTopNav";
 import ProjectQuickActions from "./ProjectQuickActions";
 import { getMemberNextSteps } from "@/lib/memberNextSteps";
+import { toProxyUrl } from "@/lib/storageUrl";
 
 // The project's card (#383, #396): the picture (or the founder's dream) on
 // the left; the name, what it is, the team, the dream, the way in and the
@@ -84,14 +85,20 @@ export default async function ProjectHero({ slug, locale }: { slug: string; loca
       />
 
       <div className="relative -mt-8" style={{ marginLeft: "calc(50% - 50vw)", width: "100vw" }}>
-        {/* The picture, blurred, behind the card */}
+        {/* Behind the card: the project's own background picture, sharp (#278);
+            else the picture, blurred; else the project's colours */}
         <div className="pointer-events-none absolute inset-x-0 top-0 h-[300px] overflow-hidden lg:h-[420px]" aria-hidden>
-          {project.imageUrl ? (
+          {project.coverImageUrl ? (
+            <>
+              <Image src={toProxyUrl(project.coverImageUrl)} alt="" fill unoptimized className="object-cover" sizes="100vw" />
+              <div className="absolute inset-0" style={{ background: "linear-gradient(to bottom, rgba(255,255,255,0) 0%, rgba(255,255,255,0) 45%, rgba(252,252,251,.7) 80%, #FCFCFB 100%)" }} />
+            </>
+          ) : project.imageUrl ? (
             <Image src={project.imageUrl} alt="" fill unoptimized className="scale-110 object-cover blur-[3px] saturate-[1.15]" sizes="100vw" />
           ) : (
             <div className="absolute inset-0" style={{ background: `linear-gradient(120deg, ${sdgColorA}33 0%, #F6EFE4 45%, ${sdgColorB}33 100%)` }} />
           )}
-          <div className="absolute inset-0" style={{ background: "linear-gradient(to bottom, rgba(255,255,255,.35) 0%, rgba(255,255,255,.55) 55%, #FCFCFB 100%)" }} />
+          {!project.coverImageUrl && <div className="absolute inset-0" style={{ background: "linear-gradient(to bottom, rgba(255,255,255,.35) 0%, rgba(255,255,255,.55) 55%, #FCFCFB 100%)" }} />}
         </div>
 
         <div className="relative mx-auto max-w-[1012px] px-4 pt-6 sm:max-w-[1044px] sm:px-8">
