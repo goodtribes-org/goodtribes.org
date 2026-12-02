@@ -211,6 +211,14 @@ export default async function IdeaOverviewPage({
     { key: "target_audience_interviews", anchor: "intervjuer", status: stepStatus("target_audience_interviews", interviewCount > 0, false) },
     { key: "market_scan_partners", anchor: "omvarld", status: stepStatus("market_scan_partners", marketScan.length > 0, false) },
   ] as Omit<PhaseStep, "label">[]).map((st) => ({ ...st, label: tSteps(st.key as Parameters<typeof tSteps>[0]) }));
+  // "Börja här" as step 0 (#270), for a project started from Drömguiden: there
+  // from the first second, while the phase is still being filled in, so a new
+  // founder lands on it and the page never has to jump there. Done once the
+  // guesses are answered; then the page opens on the next open step.
+  const startStep = canEdit && !!project.dreamConversation && (isFillInProgress(fill) || totalFilled > 0);
+  if (startStep) {
+    steps.unshift({ key: "start", anchor: "borja-har", status: isFillInProgress(fill) ? "started" : unanswered.length > 0 ? "review" : "done", label: t("startStep") });
+  }
   if (inIdeaPhase) steps.push({ key: "gate", anchor: "fasgrind", status: lastDecision ? "done" : "empty", label: t("gateHeading") });
 
   const askStartTogether =
@@ -269,30 +277,46 @@ export default async function IdeaOverviewPage({
       </div>
 
 
-      {showStart ? (
-        <>
-          <StartHere
-            locale={locale}
-            slug={slug}
-            said={totalFilled - assumptions.length}
-            guessed={assumptions.length}
-            guesses={unanswered.slice(0, 3)}
-            unansweredCount={unanswered.length}
-            topCritique={topCritique?.text ?? null}
-            fieldLabels={fieldLabels}
-            interviewCount={interviewCount}
-            hasInterviewGuide={!!interviewGuide}
-          />
-          <h2 className="mt-3 text-lg font-semibold text-dark-slate">{t("allHeading")}</h2>
-          {critiqueBox && (
-            <CollapsibleSection id="kritikern" title={t("critiqueHeading")} summary={t("foldedCritique", { count: critique?.content.points.length ?? 0 })}>
-              {critiqueBox}
-            </CollapsibleSection>
+      {startStep && (
+        <div data-step="start" className="flex flex-col gap-5">
+          {/* Step 0's own row: only the › to step 1 (PhaseSteps fills the slots) */}
+          <div className="flex items-center justify-end">
+            <span data-nav="prev" className="hidden" />
+            <span data-nav="next" className="contents" />
+          </div>
+          {showStart ? (
+            <>
+              <StartHere
+                locale={locale}
+                slug={slug}
+                said={totalFilled - assumptions.length}
+                guessed={assumptions.length}
+                guesses={unanswered.slice(0, 3)}
+                unansweredCount={unanswered.length}
+                topCritique={topCritique?.text ?? null}
+                fieldLabels={fieldLabels}
+                interviewCount={interviewCount}
+                hasInterviewGuide={!!interviewGuide}
+              />
+              {critiqueBox && (
+                <CollapsibleSection id="kritikern" title={t("critiqueHeading")} summary={t("foldedCritique", { count: critique?.content.points.length ?? 0 })}>
+                  {critiqueBox}
+                </CollapsibleSection>
+              )}
+            </>
+          ) : (
+            <section className="rounded-2xl border-2 border-seagrass/50 bg-white p-5">
+              <h2 className="text-lg font-semibold text-dark-slate">{t("startStep")}</h2>
+              <p className="mt-1 flex items-center gap-2 text-sm text-dark-slate/60">
+                <span className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-seagrass" aria-hidden />
+                {t("startWriting")}
+              </p>
+            </section>
           )}
-        </>
-      ) : (
-        critiqueBox
+        </div>
       )}
+      {startStep && showStart && <h2 data-overview className="mt-3 text-lg font-semibold text-dark-slate">{t("allHeading")}</h2>}
+      {!showStart && critiqueBox}
 
       <div data-step="dream_defined" className="flex flex-col gap-5">
       <OverviewSection id="om" introKey="about" after={<>{canEdit && aiAvailable && aboutAiMode !== "MANUAL" && <AboutAiDraft slug={slug} />}<StepActions>{stepDone("dream_defined")}</StepActions></>} title={t("aboutHeading")} fill={fill.about} writingLabel={writing} folded={fold(project.title)}>

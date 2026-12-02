@@ -4320,6 +4320,8 @@
     "fold": "Fäll ihop"
   },
   "IdeaOverview": {
+    "startStep": "Börja här",
+    "startWriting": "Vi går igenom din idé just nu. Om en liten stund ser du här vad du sa, vad som är gissat och var du börjar.",
     "sdgAiIntro": "Osäker på vilka mål som passar? Få upp till tre förslag utifrån er beskrivning och canvas.",
     "sdgAiChoose": "Föreslå mål",
     "sdgAiChoosing": "Väljer…",

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -40,11 +40,17 @@ export default function PhaseSteps({
   const searchParams = useSearchParams();
   const [view, setView] = useState(initialView);
   const firstOpen = useMemo(() => Math.max(0, steps.findIndex((s) => s.status !== "done")), [steps]);
+  // Without ?step= the page opens on the first open step and stays there
+  // (#270): while the AI fills the phase in, every refresh changes which step
+  // is "first open", and following it made the page jump on its own.
+  const [openedOn] = useState(() => steps[firstOpen]?.key);
   const fromUrl = steps.findIndex((s) => s.key === searchParams.get("step"));
-  const current = fromUrl >= 0 ? fromUrl : firstOpen;
+  const opened = steps.findIndex((s) => s.key === openedOn);
+  const current = fromUrl >= 0 ? fromUrl : opened >= 0 ? opened : firstOpen;
   const step = steps[current];
 
   // Show only the step in focus.
+  const focusedRef = useRef<string | null>(null);
   useEffect(() => {
     const page = document.querySelector<HTMLElement>("[data-phase-page]");
     if (!page) return;
@@ -56,6 +62,11 @@ export default function PhaseSteps({
       const hide = view === "steps" && (child.hasAttribute("data-overview") || child.getAttribute("data-step") !== step?.key);
       child.style.display = hide ? "none" : "";
     }
+    // Hash and scroll only when the step changes, not on every refresh while
+    // the phase is being filled in (that scrolled the page to the top).
+    const focus = `${view}:${step?.key}`;
+    if (focusedRef.current === focus) return;
+    focusedRef.current = focus;
     if (view === "steps" && step) {
       // Opens a folded section: CollapsibleSection listens for hashchange,
       // which pushState (go) doesn't fire, so announce it ourselves.
@@ -142,8 +153,10 @@ export default function PhaseSteps({
   // ‹ › with the step they lead to written out small beside them (hidden on
   // narrow screens, where the title needs the room). No label at the ends.
   const arrow = (target: PhaseStep | null, dir: "prev" | "next") => {
-    // Numbered, so the step in focus gets its number from its neighbours.
-    const numberedLabel = target ? `${steps.indexOf(target) + 1}. ${target.label}` : "";
+    // Numbered, so the step in focus gets its number from its neighbours —
+    // the same numbers as the header's bar, so "Börja här" (step 0) has none.
+    const numbered = steps.filter((s) => s.key !== "start");
+    const numberedLabel = !target ? "" : target.key === "start" ? target.label : `${numbered.indexOf(target) + 1}. ${target.label}`;
     const label = target ? t(dir === "prev" ? "prevTo" : "nextTo", { step: numberedLabel }) : undefined;
     const name = target && (
       <span className="hidden max-w-[12rem] truncate text-xs font-medium text-dark-slate/50 group-hover:text-dark-slate sm:inline">{numberedLabel}</span>
