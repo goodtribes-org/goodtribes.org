@@ -4320,6 +4320,8 @@
     "fold": "Fold"
   },
   "IdeaOverview": {
+    "startStep": "Start here",
+    "startWriting": "We're going through your idea right now. In a moment you'll see here what you said, what's a guess and where to begin.",
     "sdgAiIntro": "Not sure which goals fit? Get up to three suggestions based on your description and canvas.",
     "sdgAiChoose": "Suggest goals",
     "sdgAiChoosing": "Choosing…",
