@@ -139,6 +139,11 @@ export async function createProjectFromGuide(raw: unknown, stashId?: string): Pr
     const drafts = await listOwnDrafts(userId);
     if (drafts.length >= MAX_DRAFTS) return { draftLimit: drafts };
   }
+  // #269: a name for an account that has none, so the project shows who has
+  // the dream instead of "?" or "Okänd". Never overwrites a name.
+  if (input.founderName) {
+    await prisma.user.updateMany({ where: { id: userId, OR: [{ name: null }, { name: "" }] }, data: { name: input.founderName } });
+  }
   const t = await getTranslations("DreamGuide");
   const openQuestions = input.unknown.map((a) => t(`questions.${a}.title`));
   // The project is being made from these answers: don't offer them again.

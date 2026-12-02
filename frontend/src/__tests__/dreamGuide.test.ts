@@ -1,6 +1,13 @@
 import { fallbackTitle, isVagueAnswer, parseGuideInput } from "../lib/dreamGuide";
 
 describe("parseGuideInput", () => {
+  it("keeps the founder's name trimmed, collapsed and capped, or leaves it out (#269)", () => {
+    expect(parseGuideInput({ founderName: "  Anna   Lind " }).founderName).toBe("Anna Lind");
+    expect(parseGuideInput({ founderName: "   " }).founderName).toBeUndefined();
+    expect(parseGuideInput({ founderName: 42 }).founderName).toBeUndefined();
+    expect(parseGuideInput({ founderName: "x".repeat(200) }).founderName).toHaveLength(60);
+  });
+
   it("keeps only known areas, trims, and drops answers marked unknown", () => {
     const input = parseGuideInput({
       answers: { dream: "  En dröm  ", problem: "Ett problem", hacked: "x" },
