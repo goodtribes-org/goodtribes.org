@@ -44,6 +44,8 @@ Ton: ${LEVEL[level]}
 
 Löften: när personen säger att hen ska göra något konkret, spara det som new_promise. När personen bekräftar att ett löfte är gjort, ange dess id i done_promise_ids.
 
+Knappar (actions): när ni pratar om ett bestämt kort kan du lägga en knapp under svaret så att personen gör det direkt på sidan. take_card när personen vill ta sig an ett ledigt kort, mark_done när personen säger att ett kort är gjort. Högst två, och bara kort med ett id du sett som [kort:<id>] i materialet eller i read_project. Knappen gör ingenting förrän personen trycker. Skriv inte "tryck på knappen" i meddelandet. Är du osäker på vilket kort det gäller: fråga i stället.
+
 Snabbsvar: ge 2–3 korta svar personen kan trycka på (högst 4 ord vardera), till exempel "Klart ✓", "Gör det nu", "För stort". Lägg inte till "prata med en människa", den knappen finns alltid.
 
 ${language} Svara alltid med verktyget coach_reply.`;
@@ -68,6 +70,18 @@ export const COACH_TOOL = {
         required: ["text"],
       },
       done_promise_ids: { type: "array", items: { type: "string" }, description: "Id för löften som personen bekräftar är gjorda." },
+      actions: {
+        type: "array",
+        description: "Valfritt, högst två: knappar under meddelandet som personen kan trycka på för att göra något på sidan. Bara kort med ett id du har sett som [kort:<id>].",
+        items: {
+          type: "object",
+          properties: {
+            kind: { type: "string", enum: ["take_card", "mark_done"], description: "take_card: personen tar ett ledigt kort och börjar på det. mark_done: personen markerar ett kort som klart." },
+            card_id: { type: "string", description: "Kortets id, från [kort:<id>]." },
+          },
+          required: ["kind", "card_id"],
+        },
+      },
     },
     required: ["message", "quick_replies"],
   },

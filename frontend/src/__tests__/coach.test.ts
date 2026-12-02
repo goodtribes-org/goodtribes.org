@@ -5,10 +5,22 @@ jest.mock("../lib/anthropic", () => ({ isAiEnabled: jest.fn() }));
 jest.mock("../lib/aiMode", () => ({ getAiClientFor: jest.fn() }));
 jest.mock("../lib/featureFlags", () => ({ isFeatureEnabled: jest.fn() }));
 jest.mock("../lib/yourTribe", () => ({ getYourTribe: jest.fn() }));
+jest.mock("../lib/coachActions", () => ({
+  ...jest.requireActual("../lib/coachActions"),
+  resolveCoachActions: jest.fn(),
+}));
+jest.mock("../lib/kanbanMove", () => ({ moveKanbanCard: jest.fn() }));
+jest.mock("../lib/redis", () => ({ publishToKanban: jest.fn() }));
 
 import { historyStart, parseCoachReply, safePath } from "../lib/coach";
 
 describe("parseCoachReply", () => {
+  it("passes the proposed buttons through the action parser", () => {
+    const r = parseCoachReply({ message: "Ta det nu?", quick_replies: [], actions: [{ kind: "take_card", card_id: "ck1" }, { kind: "launch", card_id: "ck2" }] });
+    expect(r?.actions).toEqual([{ kind: "take_card", cardId: "ck1" }]);
+    expect(parseCoachReply({ message: "Hej", quick_replies: [] })?.actions).toEqual([]);
+  });
+
   it("rejects a reply without a message", () => {
     expect(parseCoachReply({ quick_replies: ["Klart ✓"] })).toBeNull();
     expect(parseCoachReply({ message: "   " })).toBeNull();

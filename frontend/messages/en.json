@@ -5398,7 +5398,25 @@
     "notNow": "Not now",
     "close": "Close",
     "tabCoach": "Coach",
-    "tabHelp": "Help and guides"
+    "tabHelp": "Help and guides",
+    "panelClose": "Close the coach",
+    "action": {
+      "take_card": "Take the card",
+      "mark_done": "Mark as done",
+      "review": "Done – send for review",
+      "busy": "Doing it …",
+      "done": {
+        "take_card": "You took the card ✓",
+        "mark_done": "Done ✓",
+        "review": "Sent for review ✓"
+      },
+      "error": {
+        "not_found": "That button is gone.",
+        "done": "That's already done.",
+        "not_allowed": "The card has changed since the coach suggested it. Have a look at the board.",
+        "failed": "That didn't work. Try again or do it on the board."
+      }
+    }
   },
   "PersonalBar": {
     "aria": "Your GoodTribes",

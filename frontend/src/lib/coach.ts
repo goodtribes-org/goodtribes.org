@@ -12,6 +12,7 @@ import { coachSystemPrompt, COACH_TOOL } from "@/lib/prompts/coach";
 import { COACH_READ_TOOLS, coachViewer, runCoachTool } from "@/lib/coachTools";
 import type AnthropicSdk from "@anthropic-ai/sdk";
 import { AI_MODEL_SMART } from "@/lib/aiModels";
+import { parseProposedActions, readCoachActions, resolveCoachActions, type CoachAction, type ProposedAction } from "@/lib/coachActions";
 
 // Coachen (#367): a personal coach that coaches a person, not a project.
 // Since #377 it lives in the corner where Hjälp was (components/CoachDock.tsx).
@@ -21,7 +22,9 @@ import { AI_MODEL_SMART } from "@/lib/aiModels";
 // reply is one forced-tool call through getAiClientFor, charged to the
 // person's own coach budget. It only ever writes its own messages and
 // promises — it never acts in a project or sends anything. Since #402 it can
-// read what the person may see on the site (lib/coachTools.ts).
+// read what the person may see on the site (lib/coachTools.ts). Since #385 it
+// can put buttons under a reply ("Ta kortet", "Markera klart") that act on
+// the page when the person presses them (lib/coachActions.ts).
 
 const MODEL = AI_MODEL_SMART;
 const REQUEST_OPTIONS = { timeout: 60_000, maxRetries: 1 };
@@ -35,15 +38,15 @@ const MAX_TEXT = 2000;
 // before it has to answer with coach_reply.
 const MAX_TOOL_ROUNDS = 4;
 
-export type CoachMessageView = { id: string; role: "COACH" | "USER"; body: string; quickReplies: string[]; draft: string | null; createdAt: string };
+export type CoachMessageView = { id: string; role: "COACH" | "USER"; body: string; quickReplies: string[]; draft: string | null; actions: CoachAction[]; createdAt: string };
 export type CoachState = { available: boolean; level: CoachLevel; messages: CoachMessageView[] };
 
 export async function isCoachAvailable(userId: string): Promise<boolean> {
   return isAiEnabled() && (await isFeatureEnabled("coach", userId));
 }
 
-function view(m: { id: string; role: "COACH" | "USER"; body: string; quickReplies: string[]; draft: string | null; createdAt: Date }): CoachMessageView {
-  return { id: m.id, role: m.role, body: m.body, quickReplies: m.quickReplies, draft: m.draft, createdAt: m.createdAt.toISOString() };
+function view(m: { id: string; role: "COACH" | "USER"; body: string; quickReplies: string[]; draft: string | null; actions: unknown; createdAt: Date }): CoachMessageView {
+  return { id: m.id, role: m.role, body: m.body, quickReplies: m.quickReplies, draft: m.draft, actions: readCoachActions(m.actions), createdAt: m.createdAt.toISOString() };
 }
 
 async function recent(userId: string) {
@@ -87,7 +90,7 @@ async function context(userId: string, now: number, locale: string): Promise<str
   const day = (d: Date) => d.toISOString().slice(0, 10);
   const projects = tribe.pulse.slice(0, 8).map((p) => `- ${p.title} (${p.isLead ? "leder" : "medlem"}, fas ${p.phase}, ${p.status === "moving" ? "i rörelse" : p.status === "slowing" ? "saktar in" : "står still"})`);
   const todos = tribe.todos.slice(0, 8).map((t) =>
-    t.kind === "task" ? `- Uppgift: ${t.title} (${t.project}${t.due ? `, senast ${day(t.due)}${t.overdue ? ", försenad" : ""}` : ""})`
+    t.kind === "task" ? `- Uppgift: ${t.title} (${t.project}${t.due ? `, senast ${day(t.due)}${t.overdue ? ", försenad" : ""}` : ""}) [kort:${t.id}]`
     : t.kind === "nextStep" ? `- Nästa steg i ${t.project}: ${tStep.has(t.step) ? tStep(t.step) : t.step}`
     : t.kind === "joinRequest" ? `- ${t.name ?? "Någon"} vill gå med i ${t.project}`
     : t.kind === "draft" ? `- ${t.project} är ett opublicerat utkast sedan ${t.days} dagar`
@@ -122,7 +125,7 @@ async function focusProject(p: PulseProject | undefined, stepName: (key: string)
   if (!project) return null;
   const points = ((critique?.content as { points?: { text?: string; severity?: string }[] } | null)?.points ?? []).filter((x) => x.text);
   const sharpest = points.find((x) => x.severity === "high") ?? points[0];
-  const cards = (work?.openCards ?? []).map((c) => `- ${c.title}${c.stepKey ? ` (steg: ${stepName(c.stepKey)})` : ""}`);
+  const cards = (work?.openCards ?? []).map((c) => `- ${c.title}${c.stepKey ? ` (steg: ${stepName(c.stepKey)})` : ""} [kort:${c.id}]`);
   return [
     `Fokusprojekt (det personen är mest aktiv i): ${p.title}`,
     `Vad det är: ${project.summary ?? "(ingen sammanfattning än)"}`,
@@ -131,7 +134,7 @@ async function focusProject(p: PulseProject | undefined, stepName: (key: string)
   ].join("\n");
 }
 
-type Reply = { message: string; quickReplies: string[]; draft: string | null; promise: { text: string; dueInDays?: number } | null; done: string[] };
+type Reply = { message: string; quickReplies: string[]; draft: string | null; promise: { text: string; dueInDays?: number } | null; done: string[]; actions: ProposedAction[] };
 
 // Exported for its unit test (coach.test.ts).
 export function parseCoachReply(input: unknown): Reply | null {
@@ -146,6 +149,7 @@ export function parseCoachReply(input: unknown): Reply | null {
     draft: str(o.draft).slice(0, MAX_TEXT) || null,
     promise: np && str(np.text) ? { text: str(np.text).slice(0, 300), dueInDays: typeof np.due_in_days === "number" ? np.due_in_days : undefined } : null,
     done: Array.isArray(o.done_promise_ids) ? o.done_promise_ids.map(str).filter(Boolean) : [],
+    actions: parseProposedActions(o.actions),
   };
 }
 
@@ -247,8 +251,13 @@ export async function coachTurn(userId: string, text: string | null, locale: str
   if (!reply) return { ok: false, reason: "failed" };
 
   const { promise, done } = reply;
+  // Only buttons that would work for this person right now are kept; the
+  // label is the card's own title from the database, not the model's words.
+  const actions = await resolveCoachActions(reply.actions, userId).catch(() => []);
   await prisma.$transaction([
-    prisma.coachMessage.create({ data: { userId, role: "COACH", body: reply.message, quickReplies: reply.quickReplies, draft: reply.draft } }),
+    prisma.coachMessage.create({
+      data: { userId, role: "COACH", body: reply.message, quickReplies: reply.quickReplies, draft: reply.draft, ...(actions.length ? { actions } : {}) },
+    }),
     ...(promise
       ? [prisma.coachPromise.create({ data: { userId, text: promise.text, dueAt: promise.dueInDays ? new Date(now + promise.dueInDays * 86_400_000) : null } })]
       : []),

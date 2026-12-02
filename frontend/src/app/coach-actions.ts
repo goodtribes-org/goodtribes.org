@@ -8,6 +8,8 @@ import { coachTurn, getCoachState, isCoachAvailable, setCoachLevel as saveCoachL
 import { pickNudge, type NudgeKind } from "@/lib/coachNudge";
 import { getYourTribe } from "@/lib/yourTribe";
 import { objectionsWaitingFor } from "@/lib/decisions";
+import { runCoachAction, type RunCoachActionResult } from "@/lib/coachActions";
+import { claimCard } from "@/app/[locale]/projects/[slug]/(workspace)/kanban/actions";
 
 // Coachen (#367, in the corner since #377). The person is always taken from
 // the session, never from the client.
@@ -36,6 +38,16 @@ export async function sendToCoach(text: string, locale: string, path?: string | 
   const userId = await me();
   if (!userId || typeof text !== "string") return { ok: false, reason: "unavailable" };
   return coachTurn(userId, text, loc(locale), path ?? null);
+}
+
+/** The person pressed a button under the coach's reply (#385). Runs through
+ *  the board's own paths (lib/coachActions.ts) and returns the fresh state. */
+export async function pressCoachAction(messageId: string, index: number): Promise<{ ok: true; state: CoachState } | Extract<RunCoachActionResult, { ok: false }>> {
+  const userId = await me();
+  if (!userId || typeof messageId !== "string" || typeof index !== "number") return { ok: false, reason: "not_allowed" };
+  const res = await runCoachAction(userId, messageId, index, claimCard);
+  if (!res.ok) return res;
+  return { ok: true, state: await getCoachState(userId) };
 }
 
 export async function changeCoachLevel(level: CoachLevel): Promise<CoachState | null> {

@@ -5398,7 +5398,25 @@
     "notNow": "Inte nu",
     "close": "Stäng",
     "tabCoach": "Coachen",
-    "tabHelp": "Hjälp och guider"
+    "tabHelp": "Hjälp och guider",
+    "panelClose": "Stäng coachen",
+    "action": {
+      "take_card": "Ta kortet",
+      "mark_done": "Markera klart",
+      "review": "Klart – till granskning",
+      "busy": "Gör det …",
+      "done": {
+        "take_card": "Du har tagit kortet ✓",
+        "mark_done": "Klart ✓",
+        "review": "Skickat för granskning ✓"
+      },
+      "error": {
+        "not_found": "Knappen finns inte längre.",
+        "done": "Det är redan gjort.",
+        "not_allowed": "Kortet har ändrats sedan coachen föreslog det. Titta på tavlan.",
+        "failed": "Det gick inte. Försök igen eller gör det på tavlan."
+      }
+    }
   },
   "PersonalBar": {
     "aria": "Ditt GoodTribes",
