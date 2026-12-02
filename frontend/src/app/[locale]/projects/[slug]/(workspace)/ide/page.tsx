@@ -13,7 +13,7 @@ import { prisma } from "@/lib/prisma";
 import { getPhaseWork, gateWork } from "@/lib/phaseWork";
 import { Link } from "@/i18n/navigation";
 import { resolveAiMode } from "@/lib/aiMode";
-import { hasProjectRole, PROJECT_LEAD_ROLES } from "@/lib/authz";
+import { hasProjectRole, isRealMember, PROJECT_LEAD_ROLES } from "@/lib/authz";
 import { getAutoDoneKeys } from "@/lib/projectSignals";
 import PhaseSteps, { type PhaseStep } from "./PhaseSteps";
 import type { StepCard } from "./StepCards";
@@ -44,6 +44,7 @@ import { LEAN_CANVAS_FIELDS } from "../lean-canvas/fields";
 import { VALUE_PROPOSITION_FIELDS } from "../value-proposition/fields";
 import { IMPACT_MODEL_FIELDS } from "../impact-model/fields";
 import InterviewSynthesisPanel from "./InterviewSynthesisPanel";
+import InterviewQuickLog from "./InterviewQuickLog";
 import PhaseGateSection from "./PhaseGateSection";
 import { ideaGateCriteria, type GateBrief } from "@/lib/phaseGate";
 import { currentAssumptions, latestInsight, type CritiqueContent, type SynthesisContent } from "@/lib/ideaInsights";
@@ -127,6 +128,8 @@ export default async function IdeaOverviewPage({
   const interviewCount = interviews.length;
   // Who was interviewed is for the team only (#276); the count and what was learned are open.
   const canSeeNotes = await canSeeInterviewNotes(project.id, session.user.id);
+  // Every real member may log an interview, as on the interviews page.
+  const canLogInterviews = canEdit || (await isRealMember(project.id, session.user.id));
 
   // The steps of the phase, in #201's order, each with where it stands: done
   // (ticked, or detected from the data), an AI draft waiting for review,
@@ -399,11 +402,26 @@ export default async function IdeaOverviewPage({
       >
         <p className="text-sm text-dark-slate/70">{t("interviewsIntro")}</p>
         <div className="mt-3 flex flex-wrap items-center gap-3">
-          <Link href={`/projects/${slug}/interviews`} className="rounded-lg bg-coral px-3 py-1.5 text-sm font-semibold text-white hover:bg-watermelon">
-            {t("logInterviews")}
-          </Link>
           <span className="text-sm text-dark-slate/60">{t("interviewCount", { count: interviewCount })}</span>
+          {canSeeNotes && interviewCount > 0 && (
+            <Link href={`/projects/${slug}/interviews`} className="text-sm font-medium text-seagrass hover:underline">{t("allInterviewsLink")}</Link>
+          )}
         </div>
+        {/* Log an interview right here (#274), with the guide's questions beside it */}
+        {canLogInterviews ? (
+          <InterviewQuickLog slug={slug} guideHtml={interviewGuide ? sanitizeHtml(interviewGuide.content ?? "") : null} canSynthesize={canEdit && aiAvailable} />
+        ) : null}
+        {/* What the interviews say, right under the log — no longer below the whole guide */}
+        <InterviewSynthesisPanel
+          slug={slug}
+          interviewCount={interviewCount}
+          synthesis={synthesis?.content ?? null}
+          stillAssumed={assumptions.map((a) => a.key)}
+          fieldLabels={fieldLabels}
+          personaById={canSeeNotes ? Object.fromEntries(interviews.map((i) => [i.id, i.personaName])) : {}}
+          canEdit={canEdit}
+          aiAvailable={aiAvailable}
+        />
         {/* The project's interview guide, open on the page — the questions to
             take into the interviews. It lives in the wiki, where it's edited. */}
         {interviewGuide && (
@@ -438,16 +456,6 @@ export default async function IdeaOverviewPage({
               .map((a) => ({ label: fieldLabels[a.key] ?? a.key, text: a.text }))}
           />
         )}
-        <InterviewSynthesisPanel
-          slug={slug}
-          interviewCount={interviewCount}
-          synthesis={synthesis?.content ?? null}
-          stillAssumed={assumptions.map((a) => a.key)}
-          fieldLabels={fieldLabels}
-          personaById={canSeeNotes ? Object.fromEntries(interviews.map((i) => [i.id, i.personaName])) : {}}
-          canEdit={canEdit}
-          aiAvailable={aiAvailable}
-        />
       </OverviewSection>
       </div>
 

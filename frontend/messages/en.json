@@ -4459,7 +4459,8 @@
     "interviewAiUse": "Use as our interview guide",
     "interviewAiReplace": "Replace our interview guide",
     "interviewAiReplaceNote": "You already have an interview guide. The suggestion replaces it, and the old one is saved as its own page in the wiki.",
-    "basedOnCount": "Based on {count, plural, one {# interview} other {# interviews}}"
+    "basedOnCount": "Based on {count, plural, one {# interview} other {# interviews}}",
+    "allInterviewsLink": "All interviews →"
   },
   "PhaseGate": {
     "intro": "The Idea phase is done when you know enough to start testing the solution. Here you see what's done, what the evidence says — and you make the call. You can move on even if something is missing; it's just noted.",
@@ -6615,5 +6616,33 @@
     "deleteText": "Permanently removes your profile, memberships, and all your data. This cannot be undone.",
     "deleteButton": "Delete my account",
     "deleteConfirm": "Are you sure? This will permanently delete your account and cannot be undone."
+  },
+  "InterviewQuickLog": {
+    "open": "Log an interview",
+    "heading": "New interview",
+    "cancel": "Cancel",
+    "guideToggle": "The guide's questions",
+    "person": "Who did you talk to?",
+    "personPlaceholder": "First name or a description, e.g. “Retiree, 78, Hässelby”",
+    "date": "Date",
+    "said": "The most important thing they said",
+    "saidPlaceholder": "What is their problem, in their own words? What do they do today? What surprised you?",
+    "quotes": "Quotes",
+    "quotesPlaceholder": "Something they said word for word",
+    "optional": "(optional)",
+    "validated": "Did they confirm the problem you believe in?",
+    "validatedYes": "Yes, it's right",
+    "validatedNo": "No, or not really",
+    "save": "Save the interview",
+    "saving": "Saving …",
+    "missing": "Fill in who, what they said and whether they confirmed the problem.",
+    "saveFailed": "The interview could not be saved. Try again.",
+    "savedHeading": "The interview with {name} is saved",
+    "nextBody": "Summarise the interviews to see which assumptions they confirm or contradict, or log the next one while it's fresh.",
+    "nextBodyNoSummary": "Log the next one while it's fresh. The project's leads make the summary.",
+    "summarizedBody": "The summary is ready, see it below.",
+    "summarize": "Summarise the interviews",
+    "summarizing": "Summarising …",
+    "logNext": "Log the next interview"
   }
 }

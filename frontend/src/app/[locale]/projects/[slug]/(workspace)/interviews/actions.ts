@@ -36,6 +36,8 @@ export async function addInterviewLogEntry(
 
   await logToolWork(project.id, session.user.id, "interviews");
   revalidatePath(`/projects/${projectSlug}/interviews`);
+  // Logged from the Idé step too (#274).
+  revalidatePath(`/projects/${projectSlug}/ide`);
   return { entry };
 }
 
