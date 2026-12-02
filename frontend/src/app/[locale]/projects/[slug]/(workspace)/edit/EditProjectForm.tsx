@@ -10,6 +10,7 @@ import { columnForStatus } from "@/lib/githubColumnMap";
 import { markProjectAbandoned, unmarkProjectAbandoned, transferOwnership } from "@/app/[locale]/projects/[slug]/ownership-actions";
 import { getSdgSuggestions } from "@/app/[locale]/projects/new/actions";
 import TranslationSuggestPanel from "./TranslationSuggestPanel";
+import CoverBackgroundField from "./CoverBackgroundField";
 import type { TranslationDraft } from "./translation-actions";
 import FileUpload from "@/components/FileUpload";
 import RichTextEditor from "@/components/RichTextEditor";
@@ -49,6 +50,7 @@ interface Props {
     tags: string[];
     sdgGoals: number[];
     imageUrl: string | null;
+    coverImageUrl: string | null;
   };
   completedChecklistKeys: string[];
   ownershipInterests: { id: string; user: { id: string; name: string | null; image: string | null }; message: string | null; createdAt: string }[];
@@ -171,6 +173,10 @@ export default function EditProjectForm({ slug, projectId, showTranslationSugges
         />
         <input type="hidden" name="imageUrl" ref={imageInputRef} defaultValue={initial.imageUrl ?? ""} />
       </div>
+
+      {/* Background picture (#278): a second, wide picture, sharp behind the card */}
+      <CoverBackgroundField initialUrl={initial.coverImageUrl} hasProjectImage={!!initial.imageUrl} />
+
 
       <div>
         <label htmlFor="title" className="block text-sm font-medium text-dark-slate mb-1">

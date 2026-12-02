@@ -124,6 +124,7 @@ export default async function EditProjectPage({
           tags: project.tags,
           sdgGoals: project.sdgGoals,
           imageUrl: project.imageUrl,
+          coverImageUrl: project.coverImageUrl,
         }}
         completedChecklistKeys={checklistItems.map((c) => c.itemKey)}
         invoicingRequest={invoicingRequest}

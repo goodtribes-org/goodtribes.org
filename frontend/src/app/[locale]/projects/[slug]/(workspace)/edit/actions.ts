@@ -137,6 +137,10 @@ export async function updateProject(slug: string, formData: FormData) {
   const tags = tagsRaw.split(",").map((t) => t.trim()).filter(Boolean);
   const sdgGoals = formData.getAll("sdgGoals").map(Number).filter((n) => n >= 1 && n <= 17);
   const imageUrl = (formData.get("imageUrl") as string | null)?.trim() || null;
+  // The background picture (#278): sent with every save, empty = removed.
+  // Only our own uploads (a path) or an http(s) URL.
+  const coverRaw = formData.has("coverImageUrl") ? ((formData.get("coverImageUrl") as string | null)?.trim() ?? "") : undefined;
+  const coverImageUrl = coverRaw === undefined ? undefined : /^(\/|https?:\/\/)/.test(coverRaw) ? coverRaw : null;
   const orgId = (formData.get("orgId") as string | null)?.trim() || null;
   const skillIds = formData.getAll("skillIds") as string[];
   // Skills the project typed in itself ("Lägg till kompetens") — created in
@@ -145,7 +149,7 @@ export async function updateProject(slug: string, formData: FormData) {
 
   await prisma.project.update({
     where: { slug },
-    data: { title, slogan, summary, description, category, tags, sdgGoals, ...(imageUrl ? { imageUrl } : {}), orgId },
+    data: { title, slogan, summary, description, category, tags, sdgGoals, ...(imageUrl ? { imageUrl } : {}), ...(coverImageUrl !== undefined ? { coverImageUrl } : {}), orgId },
   });
   await recordHumanEdits(project.id, "project", project, { title, summary, description, category, tags, sdgGoals }, session.user.id);
 
