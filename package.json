@@ -7,11 +7,14 @@
     "build:frontend": "npm run build --workspace=frontend",
     "dev:services": "docker compose up -d postgres meilisearch"
   },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  },
   "overrides": {
     "dompurify": "^3.4.14",
     "brace-expansion": "^5.0.9",
-    "react": "19.3.0",
-    "react-dom": "19.3.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
     "d3-color": "^3.1.0",
     "d3-transition": "^3.0.1",
     "d3-zoom": "^3.0.0",
