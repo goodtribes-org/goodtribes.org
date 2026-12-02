@@ -1,8 +1,8 @@
 import Link from "next/link";
+import type { NextStepItem } from "@/lib/memberNextSteps";
 
-// For members only, at the top of the project page (#275): the 1–3 things
-// waiting for them. Visitors see the same page without this block.
-export type NextStepItem = { key: string; label: string; href: string; cta: string };
+// For members only, at the top of Arbetsyta (#275): the 1–3 things waiting
+// for them (getMemberNextSteps). Visitors never see this block.
 
 export default function MemberNextSteps({ heading, items }: { heading: string; items: NextStepItem[] }) {
   if (items.length === 0) return null;
