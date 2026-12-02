@@ -1,11 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
+import { COACH_CORNER_EVENT, isCoachDockAvailable, openCoachDock } from "@/components/CoachDock";
+import { CoachMark } from "@/components/CoachThread";
 
 // Arbetsytans tidslinje (#384): the project's phases and steps in one list
 // that scrolls up into what's done and down into what's ahead, opening at
 // "Nu". Built server-side from lib/projectTimeline.ts; this only scrolls.
+// For members, an open card in "Nu" can start the work with the coach
+// (#385): "Ska vi jobba med …?" is sent as the person's own message, and the
+// coach answers with its usual buttons (Ta kortet, Markera klart).
 
 export type WsCard = { id: string; title: string; status: string; statusTone: "free" | "doing" | "review" | "done"; who: string | null; worth: number; href: string };
 export type WsEntry =
@@ -22,7 +28,22 @@ const ACCENT = "#E8531F";
 const GREEN = "#2F6B35";
 const TONE: Record<WsCard["statusTone"], string> = { free: GREEN, doing: "#36508A", review: ACCENT, done: SUBTLE };
 
-export default function WorkspaceTimeline({ title, href, toNowLabel, nowLabel, entries }: { title: string; href: string; toNowLabel: string; nowLabel: string; entries: WsEntry[] }) {
+/** Whether the coach (not Hjälp) is there to talk to, kept up to date. */
+function useCoachAvailable(): boolean {
+  const [available, setAvailable] = useState(false);
+  useEffect(() => {
+    setAvailable(isCoachDockAvailable());
+    const on = (e: Event) => setAvailable(!!(e as CustomEvent<{ available?: boolean }>).detail?.available);
+    window.addEventListener(COACH_CORNER_EVENT, on);
+    return () => window.removeEventListener(COACH_CORNER_EVENT, on);
+  }, []);
+  return available;
+}
+
+export default function WorkspaceTimeline({ title, href, toNowLabel, nowLabel, entries, canAskCoach = false }: { title: string; href: string; toNowLabel: string; nowLabel: string; entries: WsEntry[]; canAskCoach?: boolean }) {
+  const tc = useTranslations("Coach");
+  const coachAvailable = useCoachAvailable();
+  const askCoach = canAskCoach && coachAvailable;
   const listRef = useRef<HTMLOListElement>(null);
   const nowRef = useRef<HTMLLIElement>(null);
   const scrollToNow = (smooth: boolean) => {
@@ -65,14 +86,26 @@ export default function WorkspaceTimeline({ title, href, toNowLabel, nowLabel, e
                     {e.cards.length > 0 ? (
                       <ul className="m-0 mt-2 grid list-none gap-1.5 p-0 sm:grid-cols-2">
                         {e.cards.map((c) => (
-                          <li key={c.id}>
-                            <Link href={c.href} className="flex w-full items-center gap-2 rounded-lg border bg-white px-2.5 py-1.5 text-left text-[13px] hover:border-[#CFCBC2]" style={{ borderColor: LINE }}>
+                          <li key={c.id} className="flex items-stretch gap-1">
+                            <Link href={c.href} className="flex min-w-0 flex-1 items-center gap-2 rounded-lg border bg-white px-2.5 py-1.5 text-left text-[13px] hover:border-[#CFCBC2]" style={{ borderColor: LINE }}>
                               <span className="min-w-0 flex-1">
                                 <span className="block truncate font-semibold" style={c.statusTone === "done" ? { color: SUBTLE, textDecoration: "line-through" } : { color: INK }}>{c.title}</span>
                                 <span className="text-[11px]" style={{ color: TONE[c.statusTone] }}>{c.status}{c.who ? ` · ${c.who}` : ""}</span>
                               </span>
                               <span className="shrink-0 text-[11px] font-semibold" style={{ color: ACCENT }}>{c.worth} ✦</span>
                             </Link>
+                            {askCoach && c.statusTone !== "done" && (
+                              <button
+                                type="button"
+                                onClick={() => openCoachDock(tc("askAboutCard", { title: c.title }))}
+                                aria-label={tc("askAboutCardAria", { title: c.title })}
+                                title={tc("askAboutCardAria", { title: c.title })}
+                                className="flex shrink-0 items-center justify-center rounded-lg border bg-white px-1.5 hover:border-[#CFCBC2]"
+                                style={{ borderColor: LINE }}
+                              >
+                                <CoachMark size={20} />
+                              </button>
+                            )}
                           </li>
                         ))}
                       </ul>

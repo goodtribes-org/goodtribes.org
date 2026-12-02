@@ -22,20 +22,39 @@ import { useCallback, useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import type { CoachState } from "@/lib/coach";
-import { loadCoach, loadCoachCorner, openCoach, type CoachCorner } from "@/app/coach-actions";
+import { loadCoach, loadCoachCorner, openCoach, sendToCoach, type CoachCorner } from "@/app/coach-actions";
 import CoachThread, { CoachMark } from "./CoachThread";
 import HelpPanel from "./HelpPanel";
 import { openConversations } from "./ConversationsPanel";
 
 const OPEN_EVENT = "gt:coach:open";
+const DEFAULT_EVENT = "gt:coach:default-open";
 export const COACH_CORNER_EVENT = "gt:coach:corner";
 const DISMISSED_KEY = "gt:coach:dismissed";
 const PANEL_KEY = "gt:coach:panel";
 const REFRESH_MS = 10 * 60 * 1000;
 
-/** Open the coach (or Hjälp, when there's no coach) from anywhere. */
-export function openCoachDock() {
-  window.dispatchEvent(new Event(OPEN_EVENT));
+// A page can ask before the dock has mounted (child effects run first), so
+// the request and the last known availability live at module level too.
+let defaultOpenRequested = false;
+let lastAvailable = false;
+
+/** Open the coach (or Hjälp, when there's no coach) from anywhere. With
+ *  `ask`, that question is sent to the coach as the person's own message. */
+export function openCoachDock(ask?: string) {
+  window.dispatchEvent(new CustomEvent(OPEN_EVENT, { detail: { ask } }));
+}
+
+/** Arbetsytan (#385): open the panel for a member who has never closed it.
+ *  Like a restored panel it only loads the conversation, no model call. */
+export function requestCoachOpenByDefault() {
+  defaultOpenRequested = true;
+  window.dispatchEvent(new Event(DEFAULT_EVENT));
+}
+
+/** Whether the coach (not just Hjälp) was available at the last check. */
+export function isCoachDockAvailable() {
+  return lastAvailable;
 }
 
 const today = () => new Date().toISOString().slice(0, 10);
@@ -57,12 +76,17 @@ function rememberPanel(open: boolean) {
   }
 }
 
-function panelWasOpen(): boolean {
+function panelChoice(): string | null {
   try {
-    return localStorage.getItem(PANEL_KEY) === "open";
+    return localStorage.getItem(PANEL_KEY);
   } catch {
-    return false;
+    // Blocked storage: treat it as chosen, so nothing opens by itself.
+    return "closed";
   }
+}
+
+function panelWasOpen(): boolean {
+  return panelChoice() === "open";
 }
 
 function writeDismissed(ids: string[]) {
@@ -90,6 +114,7 @@ export default function CoachDock() {
     loadCoachCorner(locale)
       .then((c) => {
         setCorner(c);
+        lastAvailable = !!c?.available;
         window.dispatchEvent(new CustomEvent(COACH_CORNER_EVENT, { detail: { available: !!c?.available } }));
       })
       .catch(() => {});
@@ -114,7 +139,27 @@ export default function CoachDock() {
     loadCoach().then(setCoach).catch(() => {});
   }, [corner, restored]);
 
-  const show = useCallback(() => {
+  // Arbetsytan asks for the panel open by default: only for someone who has
+  // never opened or closed it, and only when the coach is available.
+  const [wantDefault, setWantDefault] = useState(false);
+  useEffect(() => {
+    const on = () => setWantDefault(true);
+    if (defaultOpenRequested) on();
+    window.addEventListener(DEFAULT_EVENT, on);
+    return () => window.removeEventListener(DEFAULT_EVENT, on);
+  }, []);
+  useEffect(() => {
+    if (!wantDefault || !corner) return;
+    setWantDefault(false);
+    defaultOpenRequested = false;
+    if (!corner.available || open || panelChoice() !== null) return;
+    setOpen(true);
+    setTab("coach");
+    rememberPanel(true);
+    loadCoach().then(setCoach).catch(() => {});
+  }, [wantDefault, corner, open]);
+
+  const show = useCallback((ask?: string) => {
     setOpen(true);
     rememberPanel(true);
     if (!corner?.available) {
@@ -125,7 +170,19 @@ export default function CoachDock() {
     loadCoach()
       .then((s) => {
         setCoach(s);
-        if (!s?.available || s.level === "OFF") return;
+        if (!s?.available) return;
+        // A question from the page ("Ska vi jobba med …?") is the person's
+        // own message, so it's sent at every level.
+        if (ask) {
+          setCoach({ ...s, messages: [...s.messages, { id: `local-${Date.now()}`, role: "USER", body: ask, quickReplies: [], draft: null, actions: [], createdAt: new Date().toISOString() }] });
+          setThinking(true);
+          sendToCoach(ask, locale, pathname)
+            .then((res) => res.ok && setCoach(res.state))
+            .catch(() => {})
+            .finally(() => setThinking(false));
+          return;
+        }
+        if (s.level === "OFF") return;
         // The coach may open the conversation itself if it's been a while.
         setThinking(true);
         openCoach(locale, pathname)
@@ -137,8 +194,12 @@ export default function CoachDock() {
   }, [corner?.available, locale, pathname]);
 
   useEffect(() => {
-    window.addEventListener(OPEN_EVENT, show);
-    return () => window.removeEventListener(OPEN_EVENT, show);
+    const onOpen = (e: Event) => {
+      const ask = (e as CustomEvent<{ ask?: string } | undefined>).detail?.ask;
+      show(typeof ask === "string" && ask.trim() ? ask.trim().slice(0, 500) : undefined);
+    };
+    window.addEventListener(OPEN_EVENT, onOpen);
+    return () => window.removeEventListener(OPEN_EVENT, onOpen);
   }, [show]);
 
   function close() {
@@ -193,7 +254,7 @@ export default function CoachDock() {
           {available ? (
             <button
               type="button"
-              onClick={show}
+              onClick={() => show()}
               aria-label={t("openAria")}
               className="pointer-events-auto hidden items-center gap-2 rounded-full bg-[#253331] py-1.5 pl-1.5 pr-4 text-sm font-semibold text-white shadow-[0_8px_24px_-8px_rgba(37,51,49,.4)] hover:bg-[#1b2624] md:flex"
             >
@@ -206,7 +267,7 @@ export default function CoachDock() {
           ) : (
             <button
               type="button"
-              onClick={show}
+              onClick={() => show()}
               className="pointer-events-auto hidden items-center gap-1.5 rounded-full border border-[#E2E2E0] bg-white px-3 py-2 text-sm text-dark-slate/70 shadow-sm hover:text-dark-slate md:flex"
             >
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4" aria-hidden="true">

@@ -18,6 +18,7 @@ import ProjectTopNav from "../ProjectTopNav";
 import ProjectMenuRow from "../ProjectMenuRow";
 import PhaseMenuBar from "../PhaseMenuBar";
 import WorkspaceTimeline, { type WsCard, type WsEntry } from "./WorkspaceTimeline";
+import CoachOpenByDefault from "@/components/CoachOpenByDefault";
 import WorkspaceHeadsUp from "./WorkspaceHeadsUp";
 import WorkspaceFeed from "./WorkspaceFeed";
 
@@ -279,6 +280,7 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
               <Link href={`${base}/invite`} className="rounded-lg border bg-white px-3 py-1 text-sm font-semibold text-dark-slate" style={{ borderColor: LINE }}>{t("invite")}</Link>
             )}
           </div>
+          {isRealMember && userId && <CoachOpenByDefault />}
           {isRealMember && userId && (
             <div className="mt-5">
               <WorkspaceHeadsUp
@@ -303,7 +305,7 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
           </div>
 
           <div className="mt-7 grid gap-x-5 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
-            <WorkspaceTimeline title={t("timeline")} href={`${base}/tidslinje`} toNowLabel={t("toNow")} nowLabel={t("now")} entries={entries} />
+            <WorkspaceTimeline title={t("timeline")} href={`${base}/tidslinje`} toNowLabel={t("toNow")} nowLabel={t("now")} entries={entries} canAskCoach={isRealMember} />
 
             {/* Todo: my open cards, or the free ones */}
             <Tile title={isRealMember ? t("todo") : t("todoFree")} href={`${base}/tasks`}>
