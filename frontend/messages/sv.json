@@ -6506,7 +6506,16 @@
     "toolPolls": "Omröstningar",
     "toolRoadmap": "Färdplan",
     "toolTokens": "Tokens",
-    "weekdays": "M,T,O,T,F,L,S"
+    "weekdays": "M,T,O,T,F,L,S",
+    "addToolButton": "+ Lägg till ett verktyg",
+    "removeTool": "Ta bort",
+    "removeToolAria": "Ta bort {tool} från arbetsytan",
+    "toolSaveFailed": "Det gick inte att spara. Försök igen.",
+    "raisedOfGoal": "av {goal} ({pct} %)",
+    "spent": "Utgifter",
+    "fundingEmpty": "Ingen insamling än.",
+    "tokensOut": "Utdelade tokens",
+    "activityEmpty": "Inget har hänt än."
   },
   "ProjectConversation": {
     "commentsTitle": "Kommentarer – {projectTitle}",

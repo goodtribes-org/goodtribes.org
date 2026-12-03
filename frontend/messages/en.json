@@ -6506,7 +6506,16 @@
     "toolPolls": "Polls",
     "toolRoadmap": "Roadmap",
     "toolTokens": "Tokens",
-    "weekdays": "M,T,W,T,F,S,S"
+    "weekdays": "M,T,W,T,F,S,S",
+    "addToolButton": "+ Add a tool",
+    "removeTool": "Remove",
+    "removeToolAria": "Remove {tool} from the workspace",
+    "toolSaveFailed": "Couldn't save. Try again.",
+    "raisedOfGoal": "of {goal} ({pct}%)",
+    "spent": "Expenses",
+    "fundingEmpty": "No fundraiser yet.",
+    "tokensOut": "Tokens handed out",
+    "activityEmpty": "Nothing has happened yet."
   },
   "ProjectConversation": {
     "commentsTitle": "Comments – {projectTitle}",
