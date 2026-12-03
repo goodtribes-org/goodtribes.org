@@ -90,6 +90,9 @@ model Project {
   // The project's own logo (#420), small in front of its name. Never
   // replaced by imageUrl or a placeholder.
   logoUrl     String?
+  // Extra tiles the team picked for its workspace (#390), keys from
+  // WORKSPACE_TOOLS in lib/workspaceTools.ts. The base tiles always show.
+  workspaceTools String[] @default([])
   links      String[] @default([])
   sdgGoals    Int[]
   // Optional, self-declared -- used only to filter funding-source matches by

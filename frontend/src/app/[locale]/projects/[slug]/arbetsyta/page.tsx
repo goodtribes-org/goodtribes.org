@@ -21,6 +21,9 @@ import WorkspaceTimeline, { type WsCard, type WsEntry } from "./WorkspaceTimelin
 import CoachOpenByDefault from "@/components/CoachOpenByDefault";
 import WorkspaceHeadsUp from "./WorkspaceHeadsUp";
 import WorkspaceFeed from "./WorkspaceFeed";
+import { AddToolMenu, RemoveToolButton } from "./WorkspaceToolControls";
+import { activeWorkspaceTools, WORKSPACE_TOOLS, type WorkspaceTool } from "@/lib/workspaceTools";
+import { fetchActivityItems } from "@/lib/activityFeed";
 
 // Arbetsyta (#384): the work at a glance, after Basecamp's project page —
 // the team and the phase bar on top, then equal tiles straight on the site's
@@ -61,11 +64,13 @@ function Face({ name, image, size = 24 }: { name: string | null; image: string |
 
 // A tile: its small orange title above, the content in an equal-height box
 // that is itself the link to the tool.
-function Tile({ title, href, children }: { title: string; href: string; children: React.ReactNode }) {
+// `action` sits beside the title, outside the link (e.g. "Ta bort" on an added tile).
+function Tile({ title, href, action, children }: { title: string; href: string; action?: React.ReactNode; children: React.ReactNode }) {
   return (
     <div>
-      <div className="mb-1.5">
+      <div className="mb-1.5 flex items-baseline justify-between gap-2">
         <Link href={href} className="text-[15px] font-bold hover:underline" style={{ color: ACCENT }}>{title}</Link>
+        {action}
       </div>
       <Link href={href} className="relative flex h-[320px] w-full flex-col overflow-hidden rounded-xl border bg-white p-4 text-left text-dark-slate transition-shadow hover:shadow-[0_8px_24px_-12px_rgba(27,31,29,.3)]" style={{ borderColor: LINE }}>
         {children}
@@ -98,6 +103,7 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
       legalType: true,
       abandonedAt: true,
       publishedAt: true,
+      workspaceTools: true,
       githubBoard: { select: { projectUrl: true, projectTitle: true, ownerLogin: true, projectNumber: true, lastSyncedAt: true, lastSyncError: true } },
       _count: { select: { joinRequests: { where: { status: "pending" } } } },
       members: { select: { role: true, user: { select: { id: true, name: true, image: true } } }, orderBy: { joinedAt: "asc" } },
@@ -109,6 +115,9 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
   const isRealMember = !!role && role !== "FOLLOWER";
   // Site admins get the lead's controls, as on the project page.
   const isLead = isLeadRole(role) || (!!userId && (await isSiteAdmin(userId)));
+
+  const tools = activeWorkspaceTools(project.workspaceTools);
+  const hasTool = (k: WorkspaceTool) => tools.includes(k);
 
   const now = new Date();
   const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
@@ -162,6 +171,22 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
     isRealMember
       ? prisma.file.findMany({ where: { projectId: project.id }, orderBy: { createdAt: "desc" }, take: 6, select: { id: true, name: true, mimeType: true, createdAt: true } })
       : Promise.resolve([]),
+  ]);
+
+  // The added tiles (#390) only fetch their data when the project shows them.
+  const [campaign, tokenSum, events] = await Promise.all([
+    hasTool("ekonomi")
+      ? prisma.fundingCampaign.findUnique({
+          where: { projectId: project.id },
+          select: {
+            title: true, goal: true, currency: true,
+            pledges: { where: { pledgeStatus: "confirmed" }, select: { amount: true } },
+            expenses: { select: { amount: true } },
+          },
+        })
+      : Promise.resolve(null),
+    hasTool("ekonomi") ? prisma.tokenLedger.aggregate({ where: { projectSlug: slug }, _sum: { tokens: true } }) : Promise.resolve(null),
+    hasTool("handelser") ? fetchActivityItems(6, { projectId: project.id, projectSlug: slug }) : Promise.resolve([]),
   ]);
 
   const base = `/projects/${slug}`;
@@ -245,13 +270,24 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
   const team = project.members.filter((m) => m.role !== "FOLLOWER");
   const followers = project.members.length - team.length;
   const weekdays = t("weekdays").split(",");
+  const toolInfo: Record<WorkspaceTool, { href: string; label: string }> = {
+    ekonomi: { href: `${base}/funding`, label: t("toolFunding") },
+    handelser: { href: `${base}/activity`, label: t("toolActivity") },
+  };
+  const notShown = WORKSPACE_TOOLS.filter((k) => !hasTool(k));
   const moreTools = [
-    { href: `${base}/funding`, label: t("toolFunding") },
-    { href: `${base}/activity`, label: t("toolActivity") },
+    ...notShown.map((k) => toolInfo[k]),
     { href: `${base}/polls`, label: t("toolPolls") },
     { href: `${base}/roadmap`, label: t("toolRoadmap") },
     { href: `${base}/tokens`, label: t("toolTokens") },
   ];
+  const removeAction = (k: WorkspaceTool) => (isRealMember || isLead ? <RemoveToolButton slug={slug} toolKey={k} label={toolInfo[k].label} /> : undefined);
+  const money = (amount: number, currency: string) =>
+    new Intl.NumberFormat(locale === "sv" ? "sv-SE" : "en-GB", { style: "currency", currency, maximumFractionDigits: 0 }).format(amount);
+  const raised = campaign?.pledges.reduce((sum, p) => sum + p.amount, 0) ?? 0;
+  const spent = campaign?.expenses.reduce((sum, e) => sum + e.amount, 0) ?? 0;
+  const raisedPct = campaign && campaign.goal > 0 ? Math.min(100, Math.round((raised / campaign.goal) * 100)) : 0;
+  const tokensOut = Math.round(tokenSum?._sum.tokens ?? 0);
 
   return (
     <>
@@ -457,10 +493,56 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
               </Tile>
             )}
 
-            {/* More tools: until the project can pick its own tiles (needs storage — separate issue) */}
+            {/* Ekonomi (#390, added by the team): the campaign, what's spent, tokens handed out */}
+            {hasTool("ekonomi") && (
+              <Tile title={toolInfo.ekonomi.label} href={toolInfo.ekonomi.href} action={removeAction("ekonomi")}>
+                {campaign ? (
+                  <div>
+                    <p className="m-0 truncate text-xs" style={{ color: SUBTLE }}>{campaign.title}</p>
+                    <p className="m-0 mt-1 text-2xl font-bold">{money(raised, campaign.currency)}</p>
+                    <p className="m-0 text-xs" style={{ color: SUBTLE }}>{t("raisedOfGoal", { goal: money(campaign.goal, campaign.currency), pct: raisedPct })}</p>
+                    <div className="mt-2 h-2 overflow-hidden rounded-full" style={{ background: SOFT }}>
+                      <div className="h-full rounded-full" style={{ width: `${raisedPct}%`, background: GREEN }} />
+                    </div>
+                    <p className="m-0 mt-4 text-xs" style={{ color: SUBTLE }}>{t("spent")}</p>
+                    <p className="m-0 text-lg font-bold">{money(spent, campaign.currency)}</p>
+                  </div>
+                ) : (
+                  <Empty text={t("fundingEmpty")} />
+                )}
+                <div className="mt-4 border-t pt-3" style={{ borderColor: SOFT }}>
+                  <p className="m-0 text-xs" style={{ color: SUBTLE }}>{t("tokensOut")}</p>
+                  <p className="m-0 text-lg font-bold">{tokensOut}</p>
+                </div>
+              </Tile>
+            )}
+
+            {/* Senaste händelser (#390, added by the team): the same items as /activity */}
+            {hasTool("handelser") && (
+              <Tile title={toolInfo.handelser.label} href={toolInfo.handelser.href} action={removeAction("handelser")}>
+                {events.length === 0 ? (
+                  <Empty text={t("activityEmpty")} />
+                ) : (
+                  <ul className="m-0 list-none space-y-2.5 p-0 text-[13px]">
+                    {events.slice(0, 6).map((e) => (
+                      <li key={e.id} className="flex items-start gap-2 leading-snug">
+                        <Face name={e.avatarName} image={e.avatarImage} />
+                        <span className="min-w-0 flex-1">
+                          <strong>{firstName(e.avatarName)}</strong> {e.action}
+                          <span className="block text-[11px]" style={{ color: SUBTLE }}>{dateFmt(e.date)}</span>
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </Tile>
+            )}
+
+            {/* More tools: the team adds a tile from here (#390); everyone gets the links */}
             <div>
               <p className="mb-1.5 text-[15px] font-bold" style={{ color: ACCENT }}>{t("addTool")}</p>
-              <div className="flex h-[320px] flex-col justify-center gap-1 rounded-xl border-2 border-dashed p-4" style={{ borderColor: "#DDD9D0" }}>
+              <div className="flex h-[320px] flex-col justify-center gap-1 overflow-y-auto rounded-xl border-2 border-dashed p-4" style={{ borderColor: "#DDD9D0" }}>
+                {(isRealMember || isLead) && <AddToolMenu slug={slug} tools={notShown.map((k) => ({ key: k, label: toolInfo[k].label }))} />}
                 {moreTools.map((m) => (
                   <Link key={m.href} href={m.href} className="rounded-lg px-3 py-2 text-[15px] font-semibold text-dark-slate hover:bg-white">
                     {m.label} <span style={{ color: SUBTLE }}>→</span>
