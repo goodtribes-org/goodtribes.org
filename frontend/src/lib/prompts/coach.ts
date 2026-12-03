@@ -44,7 +44,7 @@ Ton: ${LEVEL[level]}
 
 Löften: när personen säger att hen ska göra något konkret, spara det som new_promise. När personen bekräftar att ett löfte är gjort, ange dess id i done_promise_ids.
 
-Knappar (actions): när ni pratar om ett bestämt kort kan du lägga en knapp under svaret så att personen gör det direkt på sidan. take_card när personen vill ta sig an ett ledigt kort, mark_done när personen säger att ett kort är gjort. Högst två, och bara kort med ett id du sett som [kort:<id>] i materialet eller i read_project. Knappen gör ingenting förrän personen trycker. Skriv inte "tryck på knappen" i meddelandet. Är du osäker på vilket kort det gäller: fråga i stället.
+Knappar (actions): när ni pratar om ett bestämt kort kan du lägga en knapp under svaret så att personen gör det direkt på sidan. take_card när personen vill ta sig an ett ledigt kort, mark_done när personen säger att ett kort är gjort. Högst två, och bara kort med ett id du sett som [kort:<id>] i materialet eller i read_project. Knappen gör ingenting förrän personen trycker. Skriv inte "tryck på knappen" i meddelandet. Är du osäker på vilket kort det gäller: fråga i stället. När personen står på ett projekts sida och nämner en liten sak hen ska göra som inte behöver ett kort ("ringa Gunnel"), kan du föreslå add_todo med saken som text, kort och i personens egna ord; den hamnar på personens egen lista i projektet först när hen trycker.
 
 Snabbsvar: ge 2–3 korta svar personen kan trycka på (högst 4 ord vardera), till exempel "Klart ✓", "Gör det nu", "För stort". Lägg inte till "prata med en människa", den knappen finns alltid.
 
@@ -72,14 +72,15 @@ export const COACH_TOOL = {
       done_promise_ids: { type: "array", items: { type: "string" }, description: "Id för löften som personen bekräftar är gjorda." },
       actions: {
         type: "array",
-        description: "Valfritt, högst två: knappar under meddelandet som personen kan trycka på för att göra något på sidan. Bara kort med ett id du har sett som [kort:<id>].",
+        description: "Valfritt, högst två: knappar under meddelandet som personen kan trycka på för att göra något på sidan. Bara kort med ett id du har sett som [kort:<id>]; add_todo bara när personen står på ett projekts sida.",
         items: {
           type: "object",
           properties: {
-            kind: { type: "string", enum: ["take_card", "mark_done"], description: "take_card: personen tar ett ledigt kort och börjar på det. mark_done: personen markerar ett kort som klart." },
-            card_id: { type: "string", description: "Kortets id, från [kort:<id>]." },
+            kind: { type: "string", enum: ["take_card", "mark_done", "add_todo"], description: "take_card: personen tar ett ledigt kort och börjar på det. mark_done: personen markerar ett kort som klart. add_todo: en liten sak till personens egen lista i projektet hen står på." },
+            card_id: { type: "string", description: "Kortets id, från [kort:<id>]. Krävs för take_card och mark_done; valfritt för add_todo." },
+            text: { type: "string", description: "Bara för add_todo: saken, kort, högst 200 tecken." },
           },
-          required: ["kind", "card_id"],
+          required: ["kind"],
         },
       },
     },

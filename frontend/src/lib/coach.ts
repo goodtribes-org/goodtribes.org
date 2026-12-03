@@ -12,7 +12,7 @@ import { coachSystemPrompt, COACH_TOOL } from "@/lib/prompts/coach";
 import { COACH_READ_TOOLS, coachViewer, runCoachTool } from "@/lib/coachTools";
 import type AnthropicSdk from "@anthropic-ai/sdk";
 import { AI_MODEL_SMART } from "@/lib/aiModels";
-import { parseProposedActions, readCoachActions, resolveCoachActions, type CoachAction, type ProposedAction } from "@/lib/coachActions";
+import { parseProposedActions, projectSlugFromPath, readCoachActions, resolveCoachActions, type CoachAction, type ProposedAction } from "@/lib/coachActions";
 
 // Coachen (#367): a personal coach that coaches a person, not a project.
 // Since #377 it lives in the corner where Hjälp was (components/CoachDock.tsx).
@@ -253,7 +253,7 @@ export async function coachTurn(userId: string, text: string | null, locale: str
   const { promise, done } = reply;
   // Only buttons that would work for this person right now are kept; the
   // label is the card's own title from the database, not the model's words.
-  const actions = await resolveCoachActions(reply.actions, userId).catch(() => []);
+  const actions = await resolveCoachActions(reply.actions, userId, projectSlugFromPath(page)).catch(() => []);
   await prisma.$transaction([
     prisma.coachMessage.create({
       data: { userId, role: "COACH", body: reply.message, quickReplies: reply.quickReplies, draft: reply.draft, ...(actions.length ? { actions } : {}) },

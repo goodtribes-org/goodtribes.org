@@ -5433,14 +5433,16 @@
       "done": {
         "take_card": "You took the card ✓",
         "mark_done": "Done ✓",
-        "review": "Sent for review ✓"
+        "review": "Sent for review ✓",
+        "add_todo": "On your list ✓"
       },
       "error": {
         "not_found": "That button is gone.",
         "done": "That's already done.",
         "not_allowed": "The card has changed since the coach suggested it. Have a look at the board.",
         "failed": "That didn't work. Try again or do it on the board."
-      }
+      },
+      "add_todo": "Add to my list"
     }
   },
   "PersonalBar": {
@@ -6515,7 +6517,19 @@
     "spent": "Expenses",
     "fundingEmpty": "No fundraiser yet.",
     "tokensOut": "Tokens handed out",
-    "activityEmpty": "Nothing has happened yet."
+    "activityEmpty": "Nothing has happened yet.",
+    "myList": "My list",
+    "myListEmpty": "Nothing here yet. Jot down small things that don't need a card.",
+    "myListPrivate": "Only you see your list.",
+    "mySubtasks": "Subtasks on your cards",
+    "myCards": "Your cards",
+    "todoPlaceholder": "Add something small …",
+    "todoAdd": "Add",
+    "todoAddFailed": "Couldn't add it. Try again.",
+    "todoListFull": "Your list is full. Tick something off first.",
+    "todoDoneAria": "Tick off “{text}”",
+    "todoUndoAria": "Undo ticking off “{text}”",
+    "todoDeleteAria": "Remove “{text}”"
   },
   "ProjectConversation": {
     "commentsTitle": "Comments – {projectTitle}",

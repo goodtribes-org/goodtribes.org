@@ -63,7 +63,7 @@ export default async function SupportPage({ params }: { params: Promise<{ slug: 
   const isLead = isLeadRole(role) || admin;
   const isMember = !!role && role !== "FOLLOWER";
   const sum = (f: (c: (typeof columns)[number]) => boolean) => columns.filter(f).reduce((n, c) => n + c._count._all, 0);
-  const work = { done: sum((c) => c.column === "DONE"), doing: sum((c) => c.column === "IN_PROGRESS" || c.column === "REVIEW"), free: sum((c) => c.column === "TODO" && !c.assigneeId) };
+  const work = { done: sum((c) => c.column === "DONE"), doing: sum((c) => c.column === "DOING" || c.column === "REVIEW"), free: sum((c) => c.column === "TODO" && !c.assigneeId) };
 
   const campaign = project.fundingCampaign;
   const raised = campaign?.pledges.reduce((n, p) => n + p.amount, 0) ?? 0;

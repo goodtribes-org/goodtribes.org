@@ -59,6 +59,7 @@ model User {
   revisionsDecided        ProjectRevision[]         @relation("ProjectRevisionsDecided")
   createdMilestones       Milestone[]               @relation("MilestoneCreatedBy")
   activityEvents          ActivityEvent[]           @relation("ActivityEvents")
+  personalTodos           PersonalTodo[]
   createdProjectInvites   ProjectInvite[]           @relation("CreatedProjectInvites")
   createdWikiPages        WikiPage[]                @relation("WikiPageCreatedBy")
   updatedWikiPages        WikiPage[]                @relation("WikiPageUpdatedBy")

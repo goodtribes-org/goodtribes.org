@@ -134,6 +134,7 @@ model Project {
   milestones         Milestone[]
   phaseTargets       PhaseTarget[]
   activityEvents     ActivityEvent[]
+  personalTodos      PersonalTodo[]
   invites            ProjectInvite[]
   wikiPages          WikiPage[]
   neededSkills       ProjectSkill[]

@@ -24,6 +24,8 @@ import WorkspaceFeed from "./WorkspaceFeed";
 import { AddToolMenu, RemoveToolButton } from "./WorkspaceToolControls";
 import { activeWorkspaceTools, WORKSPACE_TOOLS, type WorkspaceTool } from "@/lib/workspaceTools";
 import { fetchActivityItems } from "@/lib/activityFeed";
+import { getWorkspaceTodos } from "@/lib/personalTodos";
+import PersonalTodoList from "./PersonalTodoList";
 
 // Arbetsyta (#384): the work at a glance, after Basecamp's project page —
 // the team and the phase bar on top, then equal tiles straight on the site's
@@ -132,7 +134,7 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
     // Todo: my open cards; a visitor (or a member with none) sees the free ones
     prisma.kanbanCard.findMany({
       where: isRealMember
-        ? { projectSlug: slug, assigneeId: userId, column: { in: ["TODO", "IN_PROGRESS", "REVIEW"] } }
+        ? { projectSlug: slug, assigneeId: userId, column: { in: ["TODO", "DOING", "REVIEW"] } }
         : { projectSlug: slug, assigneeId: null, column: "TODO" },
       orderBy: [{ dueDate: { sort: "asc", nulls: "last" } }, { createdAt: "asc" }],
       take: 8,
@@ -174,7 +176,7 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
   ]);
 
   // The added tiles (#390) only fetch their data when the project shows them.
-  const [campaign, tokenSum, events] = await Promise.all([
+  const [campaign, tokenSum, events, myTodos] = await Promise.all([
     hasTool("ekonomi")
       ? prisma.fundingCampaign.findUnique({
           where: { projectId: project.id },
@@ -187,6 +189,8 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
       : Promise.resolve(null),
     hasTool("ekonomi") ? prisma.tokenLedger.aggregate({ where: { projectSlug: slug }, _sum: { tokens: true } }) : Promise.resolve(null),
     hasTool("handelser") ? fetchActivityItems(6, { projectId: project.id, projectSlug: slug }) : Promise.resolve([]),
+    // Min lista (#421): only the team has one, and only you see yours.
+    isRealMember && userId ? getWorkspaceTodos(userId, project.id, slug) : Promise.resolve(null),
   ]);
 
   const base = `/projects/${slug}`;
@@ -196,7 +200,7 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
   const colLabel = (c: TimelineCard): Pick<WsCard, "status" | "statusTone"> =>
     c.column === "DONE" ? { status: t("colDONE"), statusTone: "done" }
       : c.column === "REVIEW" ? { status: t("colREVIEW"), statusTone: "review" }
-      : c.column === "IN_PROGRESS" ? { status: t("colIN_PROGRESS"), statusTone: "doing" }
+      : c.column === "DOING" ? { status: t("colIN_PROGRESS"), statusTone: "doing" }
       : c.assignee ? { status: t("colTODO"), statusTone: "doing" } : { status: t("free"), statusTone: "free" };
   const stepName = (key: string) => (tStep.has(key) ? tStep(key) : key);
   const entries: WsEntry[] = [];
@@ -250,7 +254,7 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
   const count = (c: string) => columns.find((x) => x.column === c)?._count._all ?? 0;
   const kanban = [
     { key: "TODO", label: t("colTODO"), bg: "#EEEBE4", c: "#B9B5AC" },
-    { key: "IN_PROGRESS", label: t("colIN_PROGRESS"), bg: "#FCEBDC", c: "#E9A23B" },
+    { key: "DOING", label: t("colIN_PROGRESS"), bg: "#FCEBDC", c: "#E9A23B" },
     { key: "REVIEW", label: t("colREVIEW"), bg: "#FDE3D8", c: ACCENT },
     { key: "DONE", label: t("colDONE"), bg: "#E3EFE4", c: GREEN },
   ];
@@ -345,7 +349,31 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
           <div className="mt-7 grid gap-x-5 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
             <WorkspaceTimeline title={t("timeline")} href={`${base}/tidslinje`} toNowLabel={t("toNow")} nowLabel={t("now")} entries={entries} canAskCoach={isRealMember} />
 
-            {/* Todo: my open cards, or the free ones */}
+            {/* Todo: for the team, your own list (#421), your subtasks and your cards; for visitors, the free cards */}
+            {myTodos ? (
+              <div>
+                <div className="mb-1.5">
+                  <Link href={`${base}/tasks`} className="text-[15px] font-bold hover:underline" style={{ color: ACCENT }}>{t("todo")}</Link>
+                </div>
+                <div className="flex h-[320px] w-full flex-col overflow-hidden rounded-xl border bg-white p-4 text-dark-slate" style={{ borderColor: LINE }}>
+                  <PersonalTodoList
+                    // Remount when the server's list changes (e.g. the coach added a thing).
+                    key={myTodos.todos.map((x) => `${x.id}:${x.done ? 1 : 0}`).join(",")}
+                    slug={slug}
+                    initial={myTodos.todos}
+                    subtasks={myTodos.subtasks}
+                    cardsEmpty={t("todoMineEmpty")}
+                    cards={todoCards.map((c) => ({
+                      id: c.id,
+                      title: c.title,
+                      href: `${base}/tasks?card=${c.id}`,
+                      note: c.dueDate ? dateFmt(c.dueDate) : c.column === "TODO" ? "" : t(c.column === "DOING" ? "colIN_PROGRESS" : (`col${c.column}` as "colTODO")),
+                      review: c.column === "REVIEW",
+                    }))}
+                  />
+                </div>
+              </div>
+            ) : (
             <Tile title={isRealMember ? t("todo") : t("todoFree")} href={`${base}/tasks`}>
               {todoCards.length === 0 ? (
                 <Empty text={isRealMember ? t("todoMineEmpty") : t("todoFreeEmpty")} />
@@ -356,13 +384,14 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
                       <span className="mt-0.5 h-3.5 w-3.5 shrink-0 rounded border" style={{ borderColor: "#B9B5AC" }} />
                       <span className="min-w-0 flex-1">{c.title}</span>
                       <span className="shrink-0 text-[11px]" style={{ color: c.column === "REVIEW" ? ACCENT : SUBTLE }}>
-                        {c.dueDate ? dateFmt(c.dueDate) : c.column === "TODO" ? "" : t(`col${c.column}` as "colTODO")}
+                        {c.dueDate ? dateFmt(c.dueDate) : c.column === "TODO" ? "" : t(c.column === "DOING" ? "colIN_PROGRESS" : (`col${c.column}` as "colTODO"))}
                       </span>
                     </li>
                   ))}
                 </ul>
               )}
             </Tile>
+            )}
 
             {/* Forum: the project's channels, newest post on top */}
             <Tile title={t("forum")} href={`/messages?project=${slug}`}>
