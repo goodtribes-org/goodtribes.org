@@ -4,6 +4,8 @@ import { hasProjectRole, isCardClaimant, isRealMember, PROJECT_LEAD_ROLES } from
 import { moveKanbanCard } from "@/lib/kanbanMove";
 import { publishToKanban } from "@/lib/redis";
 import { logActivity } from "@/lib/activity";
+import { addPersonalTodo } from "@/lib/personalTodos";
+import { cleanTodoText } from "@/lib/personalTodoText";
 
 // Knappar som gör saker på sidan (#385). The coach may propose a button under
 // its reply ("Ta kortet", "Markera klart"); a person presses it. Nothing here
@@ -14,8 +16,11 @@ import { logActivity } from "@/lib/activity";
 // as in the card editor (or claimCard for someone outside the team), and
 // "Markera klart" is moveKanbanCard to Done — so a member's card lands in
 // Review for a lead, and tokens are minted by the board, never here.
+// Since #421 the coach may also propose "Lägg på min lista" (add_todo): a
+// small thing for your own list in the project you're looking at. It's added
+// only when you press it, and like the list itself it pays nothing.
 
-export const COACH_ACTION_KINDS = ["take_card", "mark_done"] as const;
+export const COACH_ACTION_KINDS = ["take_card", "mark_done", "add_todo"] as const;
 export type CoachActionKind = (typeof COACH_ACTION_KINDS)[number];
 
 const MAX_ACTIONS = 2;
@@ -24,16 +29,20 @@ const OPEN_FOR_TAKING = ["BACKLOG", "TODO", "DOING"];
 /** What's stored on CoachMessage.actions, and what the panel shows. */
 export type CoachAction = {
   kind: CoachActionKind;
-  cardId: string;
+  /** The card (take_card/mark_done); for add_todo only when the thing belongs to one. */
+  cardId?: string;
   projectSlug: string;
-  /** The card's title, from the database (never the model's words). */
+  /** The card's title, from the database (never the model's words) — for
+   *  add_todo the thing itself, which the person reads before pressing. */
   title: string;
   /** mark_done by someone who isn't a lead: the card goes to Review. */
   review?: boolean;
   doneAt?: string;
 };
 
-export type ProposedAction = { kind: CoachActionKind; cardId: string };
+export type ProposedAction = { kind: CoachActionKind; cardId?: string; text?: string };
+
+const CARD_ID = /^[\w-]{1,64}$/;
 
 /** The model's raw `actions` field → at most two well-formed proposals. */
 export function parseProposedActions(raw: unknown): ProposedAction[] {
@@ -43,9 +52,18 @@ export function parseProposedActions(raw: unknown): ProposedAction[] {
     const o = (a ?? {}) as Record<string, unknown>;
     const kind = o.kind;
     const cardId = typeof o.card_id === "string" ? o.card_id.trim() : "";
-    if (!COACH_ACTION_KINDS.includes(kind as CoachActionKind) || !/^[\w-]{1,64}$/.test(cardId)) continue;
-    if (out.some((p) => p.kind === kind && p.cardId === cardId)) continue;
-    out.push({ kind: kind as CoachActionKind, cardId });
+    if (!COACH_ACTION_KINDS.includes(kind as CoachActionKind)) continue;
+    if (kind === "add_todo") {
+      // A thing for your own list: the text is required, a card is optional.
+      const text = cleanTodoText(o.text);
+      if (!text || (cardId && !CARD_ID.test(cardId))) continue;
+      if (out.some((p) => p.kind === kind && p.text === text)) continue;
+      out.push({ kind, text, ...(cardId ? { cardId } : {}) });
+    } else {
+      if (!CARD_ID.test(cardId)) continue;
+      if (out.some((p) => p.kind === kind && p.cardId === cardId)) continue;
+      out.push({ kind: kind as CoachActionKind, cardId });
+    }
     if (out.length === MAX_ACTIONS) break;
   }
   return out;
@@ -92,14 +110,32 @@ async function check(kind: CoachActionKind, card: CardRow | null, userId: string
   return lead ? base : { ...base, review: true };
 }
 
+// add_todo: only on a project page, only for its real members, and a card
+// (if any) must be one of that project's.
+async function checkTodo(p: ProposedAction, pageProjectSlug: string | null, userId: string, card: CardRow | null): Promise<CoachAction | null> {
+  if (!pageProjectSlug || !p.text) return null;
+  const project = await prisma.project.findUnique({ where: { slug: pageProjectSlug }, select: { id: true } });
+  if (!project || !(await isRealMember(project.id, userId))) return null;
+  if (p.cardId && (!card || card.project.id !== project.id)) return null;
+  return { kind: "add_todo", projectSlug: pageProjectSlug, title: p.text, ...(p.cardId ? { cardId: p.cardId } : {}) };
+}
+
+/** The project slug in a page path like /sv/projects/<slug>/arbetsyta, if any. */
+export function projectSlugFromPath(path: string | null): string | null {
+  const m = path?.match(/^\/(?:[a-z]{2}\/)?projects\/([\w-]+)(?:\/|$)/);
+  return m && m[1] !== "new" ? m[1] : null;
+}
+
 /** The coach's proposals → the buttons that may actually be shown. */
-export async function resolveCoachActions(proposed: ProposedAction[], userId: string): Promise<CoachAction[]> {
+export async function resolveCoachActions(proposed: ProposedAction[], userId: string, pageProjectSlug: string | null = null): Promise<CoachAction[]> {
   if (!proposed.length) return [];
-  const cards = await prisma.kanbanCard.findMany({ where: { id: { in: proposed.map((p) => p.cardId) } }, select: CARD_SELECT });
+  const ids = proposed.flatMap((p) => (p.cardId ? [p.cardId] : []));
+  const cards = ids.length ? await prisma.kanbanCard.findMany({ where: { id: { in: ids } }, select: CARD_SELECT }) : [];
   const byId = new Map(cards.map((c) => [c.id, c as CardRow]));
   const out: CoachAction[] = [];
   for (const p of proposed) {
-    const a = await check(p.kind, byId.get(p.cardId) ?? null, userId);
+    const card = p.cardId ? (byId.get(p.cardId) ?? null) : null;
+    const a = p.kind === "add_todo" ? await checkTodo(p, pageProjectSlug, userId, card) : await check(p.kind, card, userId);
     if (a) out.push(a);
   }
   return out;
@@ -110,10 +146,11 @@ export function readCoachActions(json: unknown): CoachAction[] {
   if (!Array.isArray(json)) return [];
   return json.flatMap((a) => {
     const o = (a ?? {}) as Record<string, unknown>;
-    if (!COACH_ACTION_KINDS.includes(o.kind as CoachActionKind) || typeof o.cardId !== "string" || typeof o.projectSlug !== "string" || typeof o.title !== "string") return [];
+    if (!COACH_ACTION_KINDS.includes(o.kind as CoachActionKind) || typeof o.projectSlug !== "string" || typeof o.title !== "string") return [];
+    if (o.kind !== "add_todo" && typeof o.cardId !== "string") return [];
     return [{
       kind: o.kind as CoachActionKind,
-      cardId: o.cardId,
+      ...(typeof o.cardId === "string" ? { cardId: o.cardId } : {}),
       projectSlug: o.projectSlug,
       title: o.title,
       ...(o.review === true ? { review: true } : {}),
@@ -137,7 +174,19 @@ export async function runCoachAction(userId: string, messageId: string, index: n
   if (!message || !action) return { ok: false, reason: "not_found" };
   if (action.doneAt) return { ok: false, reason: "done" };
 
-  const card = (await prisma.kanbanCard.findUnique({ where: { id: action.cardId }, select: CARD_SELECT })) as CardRow | null;
+  if (action.kind === "add_todo") {
+    // Checked again on press: still a member, the card still in the project.
+    const project = await prisma.project.findUnique({ where: { slug: action.projectSlug }, select: { id: true } });
+    if (!project) return { ok: false, reason: "not_found" };
+    const added = await addPersonalTodo(userId, project.id, action.title, action.cardId ?? null);
+    if (!added.ok) return { ok: false, reason: added.error === "forbidden" || added.error === "card" ? "not_allowed" : "failed" };
+    revalidatePath(`/projects/${action.projectSlug}/arbetsyta`);
+    const next = actions.map((a, i) => (i === index ? { ...a, doneAt: new Date().toISOString() } : a));
+    await prisma.coachMessage.update({ where: { id: message.id }, data: { actions: next } });
+    return { ok: true };
+  }
+
+  const card = (await prisma.kanbanCard.findUnique({ where: { id: action.cardId ?? "" }, select: CARD_SELECT })) as CardRow | null;
   if (!(await check(action.kind, card, userId)) || !card) return { ok: false, reason: "not_allowed" };
 
   if (action.kind === "take_card") {

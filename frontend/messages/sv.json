@@ -5433,14 +5433,16 @@
       "done": {
         "take_card": "Du har tagit kortet ✓",
         "mark_done": "Klart ✓",
-        "review": "Skickat för granskning ✓"
+        "review": "Skickat för granskning ✓",
+        "add_todo": "På din lista ✓"
       },
       "error": {
         "not_found": "Knappen finns inte längre.",
         "done": "Det är redan gjort.",
         "not_allowed": "Kortet har ändrats sedan coachen föreslog det. Titta på tavlan.",
         "failed": "Det gick inte. Försök igen eller gör det på tavlan."
-      }
+      },
+      "add_todo": "Lägg på min lista"
     }
   },
   "PersonalBar": {
@@ -6515,7 +6517,19 @@
     "spent": "Utgifter",
     "fundingEmpty": "Ingen insamling än.",
     "tokensOut": "Utdelade tokens",
-    "activityEmpty": "Inget har hänt än."
+    "activityEmpty": "Inget har hänt än.",
+    "myList": "Min lista",
+    "myListEmpty": "Inget här än. Skriv småsaker som inte behöver ett kort.",
+    "myListPrivate": "Bara du ser din lista.",
+    "mySubtasks": "Delmoment på dina kort",
+    "myCards": "Dina kort",
+    "todoPlaceholder": "Lägg till något litet …",
+    "todoAdd": "Lägg till",
+    "todoAddFailed": "Det gick inte att lägga till. Försök igen.",
+    "todoListFull": "Listan är full. Bocka av något först.",
+    "todoDoneAria": "Bocka av ”{text}”",
+    "todoUndoAria": "Ångra avbockningen av ”{text}”",
+    "todoDeleteAria": "Ta bort ”{text}”"
   },
   "ProjectConversation": {
     "commentsTitle": "Kommentarer – {projectTitle}",

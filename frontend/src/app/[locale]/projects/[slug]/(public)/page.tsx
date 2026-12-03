@@ -278,7 +278,7 @@ export default async function ProjectDetailPage({
   // of the old page is still here, only placed anew.
   const work = {
     done: kanbanCards.filter((c) => c.column === "DONE").length,
-    doing: kanbanCards.filter((c) => c.column === "IN_PROGRESS" || c.column === "REVIEW").length,
+    doing: kanbanCards.filter((c) => c.column === "DOING" || c.column === "REVIEW").length,
     free: kanbanCards.filter((c) => c.column === "TODO" && !c.assigneeId).length,
   };
   const box = "rounded-2xl border border-[#E4E4DF] bg-white p-4";

@@ -108,6 +108,7 @@ model KanbanCard {
   decision        ProjectDecision?           @relation("CardFromDecision", fields: [decisionId], references: [id], onDelete: SetNull)
   aiTaskRuns      AiTaskRun[]                @relation("KanbanAiRuns")
   subtasks        KanbanCardSubtask[]
+  personalTodos   PersonalTodo[]
   comments        KanbanCardComment[]
   priorityChanges KanbanCardPriorityChange[]
   dependencies    KanbanCardDependency[]     @relation("CardDependsOn")
@@ -137,6 +138,25 @@ model KanbanCardDependency {
   @@unique([cardId, dependsOnId])
   @@index([cardId])
   @@index([dependsOnId])
+}
+
+// A personal to-do in a project's workspace (#421): small things that aren't
+// worth a kanban card ("ring Gunnel"). Only its owner sees it, it can't be
+// handed to someone else, and ticking it off pays nothing — the cards pay.
+// Optionally tied to a card the thing belongs to.
+model PersonalTodo {
+  id        String      @id @default(cuid())
+  userId    String
+  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  projectId String
+  project   Project     @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  cardId    String?
+  card      KanbanCard? @relation(fields: [cardId], references: [id], onDelete: SetNull)
+  text      String
+  doneAt    DateTime?
+  createdAt DateTime    @default(now())
+
+  @@index([userId, projectId])
 }
 
 model KanbanCardSubtask {

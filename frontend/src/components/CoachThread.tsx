@@ -30,7 +30,7 @@ export function CoachMark({ size = 36 }: { size?: number }) {
 function ActionButton({ action, busy, disabled, onPress }: { action: CoachAction; busy: boolean; disabled: boolean; onPress: () => void }) {
   const t = useTranslations("Coach.action");
   const what = action.kind === "mark_done" && action.review ? "review" : action.kind;
-  const href = `/projects/${action.projectSlug}/tasks?card=${action.cardId}`;
+  const href = action.kind === "add_todo" ? `/projects/${action.projectSlug}/arbetsyta` : `/projects/${action.projectSlug}/tasks?card=${action.cardId}`;
   if (action.doneAt) {
     return (
       <Link href={href} className="max-w-full truncate rounded-full bg-[#E7F2EC] px-3 py-1.5 text-xs text-[#1F6B47] hover:underline">
@@ -178,7 +178,7 @@ export default function CoachThread({
                 {m.actions.length > 0 && (
                   <div className="mt-2 flex flex-col items-start gap-1.5">
                     {m.actions.map((a, i) => (
-                      <ActionButton key={`${a.kind}:${a.cardId}`} action={a} busy={pressing === `${m.id}:${i}`} disabled={!!pressing} onPress={() => press(m, i)} />
+                      <ActionButton key={`${a.kind}:${a.cardId ?? a.title}`} action={a} busy={pressing === `${m.id}:${i}`} disabled={!!pressing} onPress={() => press(m, i)} />
                     ))}
                   </div>
                 )}

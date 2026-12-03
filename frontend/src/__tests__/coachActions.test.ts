@@ -9,7 +9,7 @@ jest.mock("../lib/activity", () => ({ logActivity: jest.fn() }));
 jest.mock("../lib/authz", () => ({ hasProjectRole: jest.fn(), isCardClaimant: jest.fn(), isRealMember: jest.fn(), PROJECT_LEAD_ROLES: [] }));
 jest.mock("next/cache", () => ({ revalidatePath: jest.fn() }));
 
-import { parseProposedActions, readCoachActions } from "../lib/coachActions";
+import { parseProposedActions, projectSlugFromPath, readCoachActions } from "../lib/coachActions";
 
 describe("parseProposedActions", () => {
   it("keeps well-formed proposals", () => {
@@ -52,5 +52,40 @@ describe("readCoachActions", () => {
       ]),
     ).toEqual([{ kind: "mark_done", cardId: "ck1", projectSlug: "p", title: "Ring skolan", review: true, doneAt: "2026-12-02T10:00:00.000Z" }]);
     expect(readCoachActions(null)).toEqual([]);
+  });
+});
+
+// "Lägg på min lista" (#421): a thing for your own list, proposed by the coach.
+describe("add_todo", () => {
+  it("keeps a proposal with text, optionally tied to a card", () => {
+    expect(parseProposedActions([{ kind: "add_todo", text: "  Ring   Gunnel " }, { kind: "add_todo", text: "Skicka länken", card_id: "ck9" }])).toEqual([
+      { kind: "add_todo", text: "Ring Gunnel" },
+      { kind: "add_todo", text: "Skicka länken", cardId: "ck9" },
+    ]);
+  });
+
+  it("drops one without text, with an odd card id, or repeated", () => {
+    expect(
+      parseProposedActions([
+        { kind: "add_todo" },
+        { kind: "add_todo", text: "   " },
+        { kind: "add_todo", text: "x", card_id: "ck 1; drop" },
+        { kind: "add_todo", text: "Ring" },
+        { kind: "add_todo", text: "Ring" },
+      ]),
+    ).toEqual([{ kind: "add_todo", text: "Ring" }]);
+  });
+
+  it("reads a stored add_todo button without a card", () => {
+    expect(readCoachActions([{ kind: "add_todo", projectSlug: "p", title: "Ring Gunnel" }])).toEqual([{ kind: "add_todo", projectSlug: "p", title: "Ring Gunnel" }]);
+  });
+
+  it("finds the project in the page path", () => {
+    expect(projectSlugFromPath("/sv/projects/infos-datordonation/arbetsyta")).toBe("infos-datordonation");
+    expect(projectSlugFromPath("/projects/test")).toBe("test");
+    expect(projectSlugFromPath("/sv/projects/new")).toBeNull();
+    expect(projectSlugFromPath("/sv/projects")).toBeNull();
+    expect(projectSlugFromPath("/sv/ideas/abc")).toBeNull();
+    expect(projectSlugFromPath(null)).toBeNull();
   });
 });
