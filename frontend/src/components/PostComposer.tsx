@@ -79,7 +79,7 @@ export default function PostComposer({ isLoggedIn, projectId }: { isLoggedIn: bo
       <textarea
         ref={textRef}
         rows={2}
-        placeholder={t("textPlaceholder")}
+        placeholder={projectId ? t("projectPlaceholder") : t("textPlaceholder")}
         className="w-full border border-muted-teal/40 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-coral resize-none"
       />
 

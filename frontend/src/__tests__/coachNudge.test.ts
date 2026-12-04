@@ -1,4 +1,4 @@
-import { allowedKinds, pickNudge, type NudgeInput } from "@/lib/coachNudge";
+import { allowedKinds, lastQuestion, pickNudge, type NudgeInput } from "@/lib/coachNudge";
 
 const now = Date.parse("2026-12-01T09:00:00Z");
 const base: NudgeInput = { level: "DIRECT", todos: [], pulse: [], promises: [], unansweredCoach: null, now };
@@ -59,5 +59,16 @@ describe("objections as coach nudges (#380)", () => {
   });
   it("comes before a join request", () => {
     expect(pickNudge({ ...base, todos: [join], objections: [objection] })).toMatchObject({ key: "objection" });
+  });
+});
+
+describe("lastQuestion", () => {
+  it("picks the last sentence that asks something", () => {
+    expect(lastQuestion("Fem kort ligger i granskas. Vem frågar du, och när? Jag kan skriva mejlet.")).toBe("Vem frågar du, och när?");
+  });
+  it("falls back to the last sentence and caps the length", () => {
+    expect(lastQuestion("Bra jobbat.\nNu testar vi.")).toBe("Nu testar vi.");
+    expect(lastQuestion(`${"a".repeat(300)}?`)).toHaveLength(240);
+    expect(lastQuestion("")).toBe("");
   });
 });
