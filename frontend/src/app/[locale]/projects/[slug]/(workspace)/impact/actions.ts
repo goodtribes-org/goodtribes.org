@@ -1,5 +1,6 @@
 "use server";
 
+import { currentImpactPhase } from "@/lib/impactPhase";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma"
 import { revalidatePath } from "next/cache";
@@ -43,6 +44,7 @@ export async function addImpactMetric(projectSlug: string, formData: FormData) {
   await prisma.impactMetric.create({
     data: {
       projectSlug,
+      phase: await currentImpactPhase(projectSlug),
       label,
       unit,
       targetValue: targetValue ?? undefined,
@@ -69,12 +71,14 @@ export async function updateImpactMetric(
 
   if (isNaN(value)) return;
 
+  const phase = await currentImpactPhase(projectSlug);
   await prisma.$transaction([
     prisma.impactUpdate.create({
       data: {
         impactMetricId: metricId,
         value,
         note,
+        phase,
         updatedById: session.user.id,
       },
     }),

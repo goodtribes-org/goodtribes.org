@@ -12,6 +12,7 @@ import { getProjectRole, isLeadRole, isSiteAdmin } from "@/lib/authz";
 import { isCommercialLegalType } from "@/lib/legalType";
 import { getProjectTimeline, type TimelineCard } from "@/lib/projectTimeline";
 import { PHASE_COLORS, PHASE_OVERVIEW_PATH } from "@/lib/projectPhase";
+import { decisionKey, isoDay } from "@/lib/decisionDates";
 import ProjectTopNav from "../ProjectTopNav";
 import ProjectMenuRow from "../ProjectMenuRow";
 import WorkspacePath, { type PathCard, type PathData, type PathDecision } from "./WorkspacePath";
@@ -83,6 +84,23 @@ function Tile({ title, href, action, children }: { title: string; href: string; 
 
 const Empty = ({ text }: { text: string }) => <p className="m-0 text-sm" style={{ color: SUBTLE }}>{text}</p>;
 
+// What each phase added to the project's impact, for its Impact moment.
+function impactByPhase(
+  metrics: { phase: string | null; _count: { _all: number } }[],
+  updates: { phase: string | null; value: number; impactMetric: { label: string; unit: string } }[],
+): PathData["impact"] {
+  const out: PathData["impact"] = {};
+  for (const m of metrics) if (m.phase) out[m.phase] = { metrics: m._count._all, updates: 0, latest: null };
+  for (const u of updates) {
+    if (!u.phase) continue;
+    const e = (out[u.phase] ??= { metrics: 0, updates: 0, latest: null });
+    e.updates += 1;
+    // Updates come newest first: the first one seen is the latest.
+    e.latest ??= `${u.impactMetric.label}: ${u.value} ${u.impactMetric.unit}`.trim();
+  }
+  return out;
+}
+
 export default async function WorkspacePage({ params }: { params: Promise<{ slug: string; locale: string }> }) {
   const { slug, locale } = await params;
   await notFoundUnlessVisible(slug);
@@ -105,6 +123,9 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
       abandonedAt: true,
       publishedAt: true,
       workspaceTools: true,
+      vision: true,
+      mission: true,
+      goals: true,
       githubBoard: { select: { projectUrl: true, projectTitle: true, ownerLogin: true, projectNumber: true, lastSyncedAt: true, lastSyncError: true } },
       _count: { select: { joinRequests: { where: { status: "pending" } } } },
       members: { select: { role: true, user: { select: { id: true, name: true, image: true } } }, orderBy: { joinedAt: "asc" } },
@@ -176,7 +197,7 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
   ]);
 
   // The added tiles (#390) only fetch their data when the project shows them.
-  const [campaign, tokenSum, events, myTodos, nextSteps] = await Promise.all([
+  const [campaign, tokenSum, events, myTodos, nextSteps, decisionDates, impactMetrics, impactUpdates] = await Promise.all([
     hasTool("ekonomi")
       ? prisma.fundingCampaign.findUnique({
           where: { projectId: project.id },
@@ -196,6 +217,16 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
     isRealMember && userId && !project.abandonedAt
       ? getMemberNextSteps({ project: { id: project.id, slug, phase: project.phase, joinRequestCount: project._count.joinRequests }, userId, isLead })
       : Promise.resolve([]),
+    // Tidsplanen (#435 del 2): dates for the decisions still to take.
+    prisma.decisionDate.findMany({ where: { projectId: project.id }, select: { key: true, dueOn: true, approvedAt: true } }),
+    // Impact per fas: what each phase added (metrics and reported figures).
+    prisma.impactMetric.groupBy({ by: ["phase"], where: { projectSlug: slug, phase: { not: null } }, _count: { _all: true } }),
+    prisma.impactUpdate.findMany({
+      where: { impactMetric: { projectSlug: slug }, phase: { not: null } },
+      orderBy: { createdAt: "desc" },
+      take: 200,
+      select: { phase: true, value: true, impactMetric: { select: { label: true, unit: true } } },
+    }),
   ]);
 
   const base = `/projects/${slug}`;
@@ -224,18 +255,18 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
     : [];
   const nextPhase = currentPhase ? timeline.phases[timeline.phases.indexOf(currentPhase) + 1] : undefined;
   const decisions: PathDecision[] = [
-    ...openPolls.map((p) => ({ id: `poll-${p.id}`, kind: "poll" as const, title: p.title, why: t("pathPollWhy"), href: `${base}/polls/${p.id}` })),
+    ...openPolls.map((p) => ({ id: `poll-${p.id}`, key: decisionKey.poll(p.id), kind: "poll" as const, title: p.title, why: t("pathPollWhy"), href: `${base}/polls/${p.id}` })),
     // Decisions with questions or objections still waiting for an answer.
     ...timeline.phases.flatMap((p) => [...p.steps.flatMap((s) => s.decisions), ...p.looseDecisions])
       .filter((d) => d.open > 0)
-      .map((d) => ({ id: `dec-${d.id}`, kind: "decision" as const, title: d.title, why: t("pathDecisionWhy", { count: d.open }), href: `${base}/tidslinje?beslut=${d.id}` })),
+      .map((d) => ({ id: `dec-${d.id}`, key: decisionKey.decision(d.id), kind: "decision" as const, title: d.title, why: t("pathDecisionWhy", { count: d.open }), href: `${base}/tidslinje?beslut=${d.id}` })),
     // For a lead: cards waiting in Review for approval.
     ...(isLead
       ? allCards.filter(({ c }) => c.column === "REVIEW").slice(0, 4).map(({ c }) => ({ id: `rev-${c.id}`, kind: "review" as const, cardId: c.id, title: t("pathReviewTitle", { title: c.title }), why: t("pathReviewWhy", { name: firstName(c.assignee?.name) }), href: `${base}/tasks?card=${c.id}` }))
       : []),
     // Every step done: the decision point itself is waiting.
     ...(currentPhase && !hereStep && nextPhase && currentPhase.gates.length === 0
-      ? [{ id: "gate", kind: "gate" as const, title: t("pathGateTitle", { phase: tPhase(nextPhase.phase) }), why: t("pathGateWhy"), href: `${base}/${PHASE_OVERVIEW_PATH[currentPhase.phase]}` }]
+      ? [{ id: "gate", key: decisionKey.gate(currentPhase.phase), kind: "gate" as const, title: t("pathGateTitle", { phase: tPhase(nextPhase.phase) }), why: t("pathGateWhy"), href: `${base}/${PHASE_OVERVIEW_PATH[currentPhase.phase]}` }]
       : []),
   ];
   const pathData: PathData = {
@@ -249,6 +280,10 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
     mineElsewhere,
     coach,
     waiting: nextSteps.filter((i) => i.key === "offers" || i.key === "join"),
+    purpose: { vision: project.vision ?? "", mission: project.mission ?? "", goals: project.goals ?? "" },
+    today: isoDay(now),
+    dates: Object.fromEntries(decisionDates.map((d) => [d.key, { day: d.dueOn.toISOString().slice(0, 10), approved: !!d.approvedAt }])),
+    impact: impactByPhase(impactMetrics, impactUpdates),
   };
 
   // ── Calendar: this month, Monday first, with the event days marked ──

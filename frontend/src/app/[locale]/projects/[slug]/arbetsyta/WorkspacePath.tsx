@@ -19,12 +19,15 @@ import { ArrowRight, Check, ChevronDown, ChevronUp, Flag, Lock, MessageCircle, S
 import { openCoachDock } from "@/components/CoachDock";
 import { changeCoachLevel, type CoachCorner } from "@/app/coach-actions";
 import { approveCard, finishCard, takeCard } from "./path-actions";
+import PurposeBox, { type Purpose } from "./PurposeBox";
+import PendingDecisions, { type DecisionDates } from "./PendingDecisions";
 
 export type PathPerson = { id: string; name: string | null; image: string | null };
 export type PathCard = { id: string; title: string; column: string; done: boolean; worth: number; assignee: PathPerson | null; earned: { person: PathPerson; tokens: number }[] };
 export type PathStep = { key: string; label: string; done: boolean; here: boolean; cards: PathCard[]; decision: string | null };
 export type PathPhase = { key: string; label: string; color: string; state: "done" | "current" | "next"; steps: PathStep[]; guide: string };
-export type PathDecision = { id: string; kind: "poll" | "decision" | "review" | "gate"; title: string; why: string; href: string; cardId?: string };
+/** key: the decision's key in Tidsplanen (lib/decisionDates.ts); none for a card to approve. */
+export type PathDecision = { id: string; key?: string; kind: "poll" | "decision" | "review" | "gate"; title: string; why: string; href: string; cardId?: string };
 export type PathData = {
   base: string;
   me: PathPerson | null;
@@ -38,11 +41,19 @@ export type PathData = {
   coach: CoachCorner | null;
   /** What else waits for a member (#275): offers to help, join requests. */
   waiting: { key: string; label: string; href: string; cta: string }[];
+  /** Vision, mission and goals (#435 del 2). */
+  purpose: Purpose;
+  /** Today as YYYY-MM-DD, from the server, so dates read the same on both sides. */
+  today: string;
+  /** Tidsplanen: a date per decision key, proposed or approved. */
+  dates: DecisionDates;
+  /** What each phase added to the impact: metrics, reported figures and the latest one. */
+  impact: Record<string, { metrics: number; updates: number; latest: string | null }>;
 };
 
 type Node =
   | { kind: "step"; id: string; num: number; label: string; state: "done" | "current" | "next"; goals: PathCard[]; who: PathPerson[] }
-  | { kind: "impact"; id: string; state: "done" | "current" | "next"; label: string; question: string }
+  | { kind: "impact"; id: string; state: "done" | "current" | "next"; label: string; question: string; phase: string }
   | { kind: "gate"; id: string; state: "done" | "current" | "next"; label: string };
 
 const INK = "#1B1F1D";
@@ -133,12 +144,12 @@ export default function WorkspacePath({ data, aside, below }: { data: PathData; 
   // Each phase's path: (Impact gathers what earlier phases added), steps, its Impact moment, the decision point.
   const units = data.phases.map((p, pi) => {
     const nodes: Node[] = [];
-    if (p.key === "IMPACT") data.phases.slice(0, pi).forEach((q, qi) => nodes.push({ kind: "impact", id: `IMPACT-from-${q.key}`, state: qi < curIdx ? "done" : "next", label: t("impactFrom", { phase: q.label }), question: t(`impactQ_${q.key}` as never) }));
+    if (p.key === "IMPACT") data.phases.slice(0, pi).forEach((q, qi) => nodes.push({ kind: "impact", id: `IMPACT-from-${q.key}`, state: qi < curIdx ? "done" : "next", label: t("impactFrom", { phase: q.label }), question: t(`impactQ_${q.key}` as never), phase: q.key }));
     p.steps.forEach((s, i) => {
       const who = Array.from(new Map(s.cards.filter((c) => c.assignee).map((c) => [c.assignee!.id, c.assignee!])).values());
       nodes.push({ kind: "step", id: s.key, num: i + 1, label: s.label, state: s.done || p.state === "done" ? "done" : s.here ? "current" : "next", goals: s.cards, who });
     });
-    if (p.key !== "IMPACT") nodes.push({ kind: "impact", id: `${p.key}-impact`, state: pi < curIdx ? "done" : "next", label: t("impactIn", { phase: p.label }), question: t(`impactQ_${p.key}` as never) });
+    if (p.key !== "IMPACT") nodes.push({ kind: "impact", id: `${p.key}-impact`, state: pi < curIdx ? "done" : "next", label: t("impactIn", { phase: p.label }), question: t(`impactQ_${p.key}` as never), phase: p.key });
     const after = data.phases[pi + 1];
     nodes.push({ kind: "gate", id: `${p.key}-gate`, state: pi < curIdx ? "done" : pi === curIdx && !current ? "current" : "next", label: after ? t("gateTo", { phase: after.label }) : t("gateLast") });
     return { phase: p, idx: pi, nodes };
@@ -275,6 +286,17 @@ export default function WorkspacePath({ data, aside, below }: { data: PathData; 
         {n.kind === "impact" ? (
           <>
             <p className="m-0 mt-1 text-[13px] opacity-90">{t("impactText", { question: n.question, solo: String(solo) })}</p>
+            {(() => {
+              // What this phase has added so far: metrics and reported figures, shown as reported (never summed).
+              const added = data.impact[n.phase];
+              if (!added) return <p className="m-0 mt-2 text-[12px] opacity-80">{t("impactNoneYet")}</p>;
+              return (
+                <div className="mt-2 rounded-lg bg-white/15 px-2.5 py-1.5 text-[12px]">
+                  <p className="m-0 font-bold">{t("impactAdded", { metrics: added.metrics, updates: added.updates })}</p>
+                  {added.latest && <p className="m-0 opacity-90">{t("impactLatest", { latest: added.latest })}</p>}
+                </div>
+              );
+            })()}
             <Link href={`${base}/impact`} className={btn} style={{ color }}>{n.state === "done" ? t("impactSee") : t("impactFill")}</Link>
           </>
         ) : n.kind === "gate" ? (
@@ -376,8 +398,8 @@ export default function WorkspacePath({ data, aside, below }: { data: PathData; 
   // ── Längre fram: the steps after next and the decision point, to think about early ──
   const laterSteps = current ? steps.slice(curPos + 2).filter((s) => !s.done) : [];
   const upcoming = [
-    ...laterSteps.map((s) => ({ id: `u-${s.key}`, title: t("laterStep", { step: s.label.toLowerCase() }), when: s.label })),
-    ...(nextPhase ? [{ id: "u-gate", title: t("laterGate", { phase: nextPhase.label }), when: t("theGate") }] : []),
+    ...laterSteps.map((s) => ({ id: `u-${s.key}`, key: `step:${s.key}`, title: t("laterStep", { step: s.label.toLowerCase() }), when: s.label })),
+    ...(nextPhase ? [{ id: "u-gate", key: `gate:${curPhase.key}`, title: t("laterGate", { phase: nextPhase.label }), when: t("theGate") }] : []),
   ];
   const laterPanel = () => (
     <div className="rounded-2xl border bg-white px-4 py-2.5" style={{ borderColor: LINE }}>
@@ -391,7 +413,7 @@ export default function WorkspacePath({ data, aside, below }: { data: PathData; 
                 <MessageCircle size={16} className="mt-0.5 shrink-0" color={SUB} />
                 <div className="min-w-0 flex-1">
                   <p className="m-0">{d.title}</p>
-                  <p className="m-0 text-[11px]" style={{ color: SUB }}>{t("takenAt", { when: d.when })}</p>
+                  <p className="m-0 text-[11px]" style={{ color: SUB }}>{t("takenAt", { when: d.when })}{data.dates[d.key]?.approved ? ` · ${data.dates[d.key].day}` : ""}</p>
                 </div>
               </li>
             ))}
@@ -402,31 +424,17 @@ export default function WorkspacePath({ data, aside, below }: { data: PathData; 
     </div>
   );
 
-  // ── Väntande beslut: everything still to decide, now and later ──
+  // ── Väntande beslut: everything still to decide, now and later, with Tidsplanen's dates ──
   const pendingList = [
-    ...data.decisions.map((d) => ({ id: d.id, title: d.title, note: t("canNow"), href: d.href })),
-    ...upcoming.map((d) => ({ id: d.id, title: d.title, note: t("takenAt", { when: d.when }), href: undefined as string | undefined })),
+    ...data.decisions.map((d) => ({ id: d.id, key: d.key, title: d.title, now: true, note: t("canNow"), href: d.href })),
+    // The decision point shows up once, either as waiting now or as coming later.
+    ...upcoming.filter((u) => !data.decisions.some((d) => d.key === u.key)).map((d) => ({ id: d.id, key: d.key, title: d.title, now: false, note: t("takenAt", { when: d.when }) })),
   ];
   const decisionsBox = () => (
-    <section className="rounded-xl border bg-white p-3" style={{ borderColor: LINE }}>
-      <div className="mb-2 flex items-baseline justify-between gap-2">
-        <h3 className="m-0 text-[14px] font-bold">{t("pendingTitle")} <span className="font-semibold" style={{ color: SUB }}>{pendingList.length}</span></h3>
-        <Link href={`${base}/tidslinje`} className="inline-flex items-center gap-0.5 text-[12px] font-semibold" style={{ color: GREEN }}>{t("timeline")} <ArrowRight size={12} /></Link>
-      </div>
-      {pendingList.length === 0 ? (
-        <p className="m-0 text-[13px]" style={{ color: SUB }}>{t("noPending")}</p>
-      ) : (
-        <ul className="m-0 flex list-none flex-col p-0">
-          {pendingList.map((d) => (
-            <li key={d.id} className="border-t py-2 text-[13px] first:border-t-0" style={{ borderColor: "#F1EFE9" }}>
-              {d.href ? <Link href={d.href} className="leading-snug hover:underline">{d.title}</Link> : <p className="m-0 leading-snug">{d.title}</p>}
-              <p className="m-0 text-[11px]" style={{ color: SUB }}>{d.note}</p>
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
+    <PendingDecisions slug={base.split("/").pop()!} base={base} items={pendingList} dates={data.dates} today={data.today} canAct={data.canAct} isLead={data.isLead} solo={solo} />
   );
+
+  const purposeBox = () => <PurposeBox slug={base.split("/").pop()!} purpose={data.purpose} canEdit={data.canAct} solo={solo} />;
 
   // ── Coachen: lifted to the top; what it says here is built by rules, no model call ──
   // Without the coach (AI off for the site), the box still shows what waits for you.
@@ -487,9 +495,12 @@ export default function WorkspacePath({ data, aside, below }: { data: PathData; 
           <button onClick={() => setError(null)} aria-label={t("close")}><X size={14} /></button>
         </div>
       )}
+      {/* What the path is for: above it on a wide screen; on a narrow one after the coach and the decisions. */}
+      <div className="hidden lg:block">{purposeBox()}</div>
       <div className="grid gap-6 lg:grid-cols-[1fr_330px]">
         <div className="min-w-0">
           <div className="mb-6 flex flex-col gap-3 lg:hidden">{coachBox()}{decisionsBox()}</div>
+          <div className="lg:hidden">{purposeBox()}</div>
           {units.map((u) => {
             const color = u.phase.state === "next" ? GREY : u.phase.color;
             const folded = (i: number) => (i === curIdx) === flipped.has(i);

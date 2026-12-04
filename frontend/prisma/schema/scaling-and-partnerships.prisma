@@ -51,6 +51,9 @@ model ImpactMetric {
   targetValue  Float?
   currentValue Float          @default(0)
   description  String?
+  // The phase the project was in when the metric was added (#435 del 2;
+  // never SPRINT, merged into IDEA). NULL for metrics from before.
+  phase        ProjectPhase?
   updates      ImpactUpdate[]
   createdAt    DateTime       @default(now())
   updatedAt    DateTime       @updatedAt
@@ -64,6 +67,9 @@ model ImpactUpdate {
   impactMetric   ImpactMetric @relation(fields: [impactMetricId], references: [id], onDelete: Cascade)
   value          Float
   note           String?
+  // The phase the project was in when the figure was reported (#435 del 2),
+  // so each phase's Impact moment shows what it added. NULL from before.
+  phase          ProjectPhase?
   updatedById    String
   updatedBy      User         @relation("ImpactUpdates", fields: [updatedById], references: [id])
   pulse          ImpactPulse?

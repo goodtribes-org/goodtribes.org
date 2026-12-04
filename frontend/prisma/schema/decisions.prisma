@@ -55,3 +55,27 @@ model DecisionReaction {
   @@index([decisionId, createdAt])
   @@index([gateDecisionId, createdAt])
 }
+
+// Tidsplanen (#435 del 2): when a decision still to take should be taken.
+// key names the decision, not a row, because most of them aren't rows yet:
+// "gate:<PHASE>" (the decision point that ends a phase), "step:<stepKey>"
+// (the decision a step ends in), "poll:<id>", "dec:<id>" (a decision with
+// open questions or objections). A date someone proposes is a draft until a
+// lead approves it (approvedAt); only approved dates sort and mark what's
+// due soon. Deleting a date never touches the decision itself.
+model DecisionDate {
+  id           String    @id @default(cuid())
+  projectId    String
+  project      Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  key          String
+  dueOn        DateTime  @db.Date
+  setById      String
+  setBy        User      @relation("DecisionDatesSet", fields: [setById], references: [id], onDelete: Cascade)
+  approvedAt   DateTime?
+  approvedById String?
+  approvedBy   User?     @relation("DecisionDatesApproved", fields: [approvedById], references: [id], onDelete: SetNull)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@unique([projectId, key])
+}
