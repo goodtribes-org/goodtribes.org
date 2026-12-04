@@ -141,6 +141,7 @@ model Project {
   activityEvents     ActivityEvent[]
   personalTodos      PersonalTodo[]
   decisionDates      DecisionDate[]
+  coachDeeds         CoachDeed[]
   invites            ProjectInvite[]
   wikiPages          WikiPage[]
   neededSkills       ProjectSkill[]

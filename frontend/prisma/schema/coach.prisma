@@ -51,3 +51,38 @@ model CoachPromise {
 
   @@index([userId, doneAt])
 }
+
+// Coachens erbjudanden på Arbetsytan (#435 del 3). What the coach did in a
+// project when a member pressed one of its offers: a draft, an email the
+// person sends themself, a call for help they publish themself, a brief for
+// a decision ahead, or a proposed schedule. Each row is shown under "Coachen
+// har gjort" and can be undone: a document is removed if nobody has edited
+// it since, a schedule's proposed dates are dropped. The coach never
+// publishes, sends, decides or moves tokens; the AI call is charged to the
+// project's credits.
+enum CoachDeedKind {
+  STEP_DRAFT
+  EMAIL
+  CALL_FOR_HELP
+  DECISION_BRIEF
+  SCHEDULE
+}
+
+model CoachDeed {
+  id         String        @id @default(cuid())
+  projectId  String
+  project    Project       @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  // Who pressed the offer.
+  userId     String
+  user       User          @relation("CoachDeeds", fields: [userId], references: [id], onDelete: Cascade)
+  kind       CoachDeedKind
+  // What it was about, in the project's words (a step's or decision's name).
+  subject    String
+  // The document it wrote, if any.
+  wikiPageId String?
+  wikiPage   WikiPage?     @relation(fields: [wikiPageId], references: [id], onDelete: SetNull)
+  undoneAt   DateTime?
+  createdAt  DateTime      @default(now())
+
+  @@index([projectId, createdAt])
+}

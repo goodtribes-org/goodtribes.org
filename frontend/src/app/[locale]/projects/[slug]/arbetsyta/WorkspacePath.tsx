@@ -21,6 +21,7 @@ import { changeCoachLevel, type CoachCorner } from "@/app/coach-actions";
 import { approveCard, finishCard, takeCard } from "./path-actions";
 import PurposeBox, { type Purpose } from "./PurposeBox";
 import PendingDecisions, { type DecisionDates } from "./PendingDecisions";
+import CoachOffers, { type OffersData } from "./CoachOffers";
 
 export type PathPerson = { id: string; name: string | null; image: string | null };
 export type PathCard = { id: string; title: string; column: string; done: boolean; worth: number; assignee: PathPerson | null; earned: { person: PathPerson; tokens: number }[] };
@@ -49,6 +50,8 @@ export type PathData = {
   dates: DecisionDates;
   /** What each phase added to the impact: metrics, reported figures and the latest one. */
   impact: Record<string, { metrics: number; updates: number; latest: string | null }>;
+  /** The coach's offers and what it has done here (#435 del 3). */
+  offers: OffersData;
 };
 
 type Node =
@@ -475,6 +478,21 @@ export default function WorkspacePath({ data, aside, below }: { data: PathData; 
         <p className="m-0 mt-2 rounded-xl p-2.5 text-[13px]" style={{ background: "#F6F5F1" }}>
           {data.coach!.nudge.href ? <Link href={data.coach!.nudge.href} className="hover:underline">{data.coach!.nudge.text}</Link> : data.coach!.nudge.text}
         </p>
+      )}
+      {hasCoach && (
+        <CoachOffers
+          slug={base.split("/").pop()!}
+          level={level}
+          solo={solo}
+          data={data.offers}
+          currentStep={current ? { key: current.key, label: current.label } : null}
+          nextDecision={upcoming[0]?.title ?? null}
+          plan={{
+            items: pendingList.flatMap((d) => (d.key ? [{ key: d.key, now: d.now }] : [])),
+            undated: pendingList.filter((d) => d.key && !data.dates[d.key]).length,
+            hasDates: pendingList.some((d) => d.key && data.dates[d.key]),
+          }}
+        />
       )}
       {hasCoach && (
         <>
