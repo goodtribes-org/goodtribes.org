@@ -523,7 +523,7 @@ export default function WorkspacePath({ data, aside, below }: { data: PathData; 
         </div>
       )}
       {intro}
-      <div className="grid gap-6 lg:grid-cols-[1fr_330px]">
+      <div className="grid gap-6 lg:grid-cols-[1fr_300px]">
         <div className="min-w-0">
           <div className="mb-6 flex flex-col gap-3 lg:hidden">{coachBox()}{decisionsBox()}</div>
           {/* The path itself, on white in its own frame, like the boxes beside it. */}
