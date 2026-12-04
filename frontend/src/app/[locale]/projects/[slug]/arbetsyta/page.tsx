@@ -11,28 +11,26 @@ import { notFoundUnlessVisible } from "@/lib/projectDraftGate";
 import { getProjectRole, isLeadRole, isSiteAdmin } from "@/lib/authz";
 import { isCommercialLegalType } from "@/lib/legalType";
 import { getProjectTimeline, type TimelineCard } from "@/lib/projectTimeline";
-import { getAutoDoneKeys } from "@/lib/projectSignals";
-import { getPhaseCardCounts } from "@/lib/phaseWork";
-import { PHASE_COLORS } from "@/lib/projectPhase";
+import { PHASE_COLORS, PHASE_OVERVIEW_PATH } from "@/lib/projectPhase";
 import ProjectTopNav from "../ProjectTopNav";
 import ProjectMenuRow from "../ProjectMenuRow";
-import PhaseMenuBar from "../PhaseMenuBar";
-import WorkspaceTimeline, { type WsCard, type WsEntry } from "./WorkspaceTimeline";
-import CoachOpenByDefault from "@/components/CoachOpenByDefault";
+import WorkspacePath, { type PathCard, type PathData, type PathDecision } from "./WorkspacePath";
+import { loadCoachCorner } from "@/app/coach-actions";
 import WorkspaceHeadsUp from "./WorkspaceHeadsUp";
 import WorkspaceFeed from "./WorkspaceFeed";
 import { AddToolMenu, RemoveToolButton } from "./WorkspaceToolControls";
 import { activeWorkspaceTools, WORKSPACE_TOOLS, type WorkspaceTool } from "@/lib/workspaceTools";
 import { fetchActivityItems } from "@/lib/activityFeed";
 import { getWorkspaceTodos } from "@/lib/personalTodos";
+import { getMemberNextSteps } from "@/lib/memberNextSteps";
 import PersonalTodoList from "./PersonalTodoList";
 
-// Arbetsyta (#384): the work at a glance, after Basecamp's project page —
-// the team and the phase bar on top, then equal tiles straight on the site's
-// background, each a glimpse of a tool that opens the real page. Nothing is
-// rebuilt here: every tile reads the same data as its tool and links to it.
-// Everyone can read; acting happens on the tools' own pages, which keep
-// their own rules (files stay members-only, as on /files).
+// Arbetsyta (#384, the path since #435): the journey as a path down the page
+// (WorkspacePath — phases, steps, Impact moments, decision points, what to do
+// and decide now), with the coach and pending decisions first in the right
+// column and the tools' tiles under them. Nothing is rebuilt: every tile
+// reads the same data as its tool and links to it, and a tick on the path
+// goes through the board's own move. Everyone can read; only members act.
 
 const LINE = "#E4E4DF";
 const SUBTLE = "#6B726E";
@@ -68,13 +66,14 @@ function Face({ name, image, size = 24 }: { name: string | null; image: string |
 // that is itself the link to the tool.
 // `action` sits beside the title, outside the link (e.g. "Ta bort" on an added tile).
 function Tile({ title, href, action, children }: { title: string; href: string; action?: React.ReactNode; children: React.ReactNode }) {
+  // In the right column beside the path, so a little lower than the old wall of tiles.
   return (
     <div>
       <div className="mb-1.5 flex items-baseline justify-between gap-2">
         <Link href={href} className="text-[15px] font-bold hover:underline" style={{ color: ACCENT }}>{title}</Link>
         {action}
       </div>
-      <Link href={href} className="relative flex h-[320px] w-full flex-col overflow-hidden rounded-xl border bg-white p-4 text-left text-dark-slate transition-shadow hover:shadow-[0_8px_24px_-12px_rgba(27,31,29,.3)]" style={{ borderColor: LINE }}>
+      <Link href={href} className="relative flex h-[250px] w-full flex-col overflow-hidden rounded-xl border bg-white p-4 text-left text-dark-slate transition-shadow hover:shadow-[0_8px_24px_-12px_rgba(27,31,29,.3)]" style={{ borderColor: LINE }}>
         {children}
         <span className="pointer-events-none absolute inset-x-0 bottom-0 h-10" style={{ background: "linear-gradient(rgba(255,255,255,0), white)" }} aria-hidden="true" />
       </Link>
@@ -126,11 +125,12 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
   const monthEnd = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59);
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
 
-  const [timeline, ticked, autoDoneKeys, cardCounts, todoCards, rooms, messages, monthEvents, upcomingEvents, upcomingMilestones, columns, wikiPages, githubOpen, files] = await Promise.all([
+  const [timeline, ticked, openPolls, coach, todoCards, rooms, messages, monthEvents, upcomingEvents, upcomingMilestones, columns, wikiPages, githubOpen, files] = await Promise.all([
     getProjectTimeline(project, userId),
     prisma.initiativeChecklistItem.findMany({ where: { projectId: project.id, completedAt: { not: null } }, select: { itemKey: true } }),
-    getAutoDoneKeys(project.id, slug),
-    getPhaseCardCounts(slug),
+    prisma.poll.findMany({ where: { projectSlug: slug, status: "open" }, orderBy: { createdAt: "desc" }, take: 4, select: { id: true, title: true } }),
+    // The coach's one sentence for the box at the top: rules over your own data, no model call.
+    isRealMember ? loadCoachCorner(locale) : Promise.resolve(null),
     // Todo: my open cards; a visitor (or a member with none) sees the free ones
     prisma.kanbanCard.findMany({
       where: isRealMember
@@ -176,7 +176,7 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
   ]);
 
   // The added tiles (#390) only fetch their data when the project shows them.
-  const [campaign, tokenSum, events, myTodos] = await Promise.all([
+  const [campaign, tokenSum, events, myTodos, nextSteps] = await Promise.all([
     hasTool("ekonomi")
       ? prisma.fundingCampaign.findUnique({
           where: { projectId: project.id },
@@ -191,55 +191,65 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
     hasTool("handelser") ? fetchActivityItems(6, { projectId: project.id, projectSlug: slug }) : Promise.resolve([]),
     // Min lista (#421): only the team has one, and only you see yours.
     isRealMember && userId ? getWorkspaceTodos(userId, project.id, slug) : Promise.resolve(null),
+    // What waits for a member (#275), shown in the coach box. The next step, cards
+    // to approve and your own cards are on the path already.
+    isRealMember && userId && !project.abandonedAt
+      ? getMemberNextSteps({ project: { id: project.id, slug, phase: project.phase, joinRequestCount: project._count.joinRequests }, userId, isLead })
+      : Promise.resolve([]),
   ]);
 
   const base = `/projects/${slug}`;
   const dateFmt = (d: Date | string) => new Date(d).toLocaleDateString(locale === "sv" ? "sv-SE" : "en-GB", { day: "numeric", month: "short" });
 
-  // ── The timeline, flattened: phases, their steps and gates, with "Nu" ──
-  const colLabel = (c: TimelineCard): Pick<WsCard, "status" | "statusTone"> =>
-    c.column === "DONE" ? { status: t("colDONE"), statusTone: "done" }
-      : c.column === "REVIEW" ? { status: t("colREVIEW"), statusTone: "review" }
-      : c.column === "DOING" ? { status: t("colIN_PROGRESS"), statusTone: "doing" }
-      : c.assignee ? { status: t("colTODO"), statusTone: "doing" } : { status: t("free"), statusTone: "free" };
+  // ── The path: the timeline's phases, steps and cards, and what waits to be decided ──
   const stepName = (key: string) => (tStep.has(key) ? tStep(key) : key);
-  const entries: WsEntry[] = [];
-  let hasNow = false;
-  timeline.phases.forEach((p, i) => {
-    const doneSteps = p.steps.filter((s) => s.done || p.status === "done").length;
-    entries.push({ kind: "phase", key: `p-${p.phase}`, num: i + 1, title: tPhase(p.phase), detail: `${doneSteps}/${p.steps.length}`, color: PHASE_COLORS[p.phase] });
-    for (const s of p.steps) {
-      const cardsDone = s.cards.filter((c) => c.done).length;
-      const detail = s.cards.length ? t("cardsDone", { done: cardsDone, total: s.cards.length }) : undefined;
-      if (s.here) {
-        hasNow = true;
-        const dues = s.cards.filter((c) => !c.done && c.due).map((c) => c.due as string).sort();
-        const decision = s.decisions.at(-1);
-        entries.push({
-          kind: "now",
-          key: `s-${s.key}`,
-          title: stepName(s.key),
-          detail: [detail, dues[0] ? t("dueBy", { date: dateFmt(dues[0]) }) : null].filter(Boolean).join(" · ") || undefined,
-          why: decision ? `${t("why")} ${decision.why ?? decision.title}` : undefined,
-          cards: s.cards.map((c) => ({ id: c.id, title: c.title, ...colLabel(c), who: c.assignee ? firstName(c.assignee.name) : null, worth: c.worth, href: `${base}/tasks?card=${c.id}` })),
-          empty: t("noCardsInStep"),
-        });
-      } else {
-        entries.push({ kind: s.done || p.status === "done" ? "done" : "step", key: `s-${s.key}`, title: stepName(s.key), detail });
-      }
-    }
-    for (const g of p.gates) {
-      entries.push({ kind: "gate", key: `g-${g.id}`, title: `${t("gate")}: ${tDetail(`gateOutcome_${g.outcome}`)}`, detail: [dateFmt(g.date), g.by].filter(Boolean).join(" · "), past: true });
-    }
-    if (p.status !== "done" && p.gates.length === 0) {
-      if (p.status === "current" && !hasNow) {
-        hasNow = true;
-        entries.push({ kind: "now", key: `g-${p.phase}`, title: t("gate"), detail: t("gateNow"), cards: [], empty: t("gateAhead") });
-      } else {
-        entries.push({ kind: "gate", key: `g-${p.phase}`, title: t("gate"), detail: t("gateAhead"), past: false });
-      }
-    }
-  });
+  const person = (p: { id: string; name: string | null; image: string | null } | null) => (p ? { id: p.id, name: p.name, image: p.image } : null);
+  const toPathCard = (c: TimelineCard): PathCard => ({ id: c.id, title: c.title, column: c.column, done: c.done, worth: c.worth, assignee: person(c.assignee), earned: c.earned });
+  const phases: PathData["phases"] = timeline.phases.map((p) => ({
+    key: p.phase,
+    label: tPhase(p.phase),
+    color: PHASE_COLORS[p.phase],
+    state: p.status === "coming" ? "next" : p.status,
+    guide: PHASE_OVERVIEW_PATH[p.phase],
+    steps: p.steps.map((s) => ({ key: s.key, label: stepName(s.key), done: s.done || p.status === "done", here: s.here, cards: s.cards.map(toPathCard), decision: s.decisions.at(-1)?.title ?? null })),
+  }));
+  const currentPhase = timeline.phases.find((p) => p.status === "current");
+  const hereStep = currentPhase?.steps.find((s) => s.here);
+  const allCards = [
+    ...timeline.phases.flatMap((p) => [...p.steps.flatMap((s) => s.cards.map((c) => ({ c, step: stepName(s.key), key: s.key }))), ...p.loose.map((c) => ({ c, step: null as string | null, key: null as string | null }))]),
+    ...timeline.untagged.map((c) => ({ c, step: null as string | null, key: null as string | null })),
+  ];
+  const mineElsewhere = userId
+    ? allCards.filter(({ c, key }) => c.assignee?.id === userId && !c.done && key !== hereStep?.key).slice(0, 5).map(({ c, step }) => ({ ...toPathCard(c), step }))
+    : [];
+  const nextPhase = currentPhase ? timeline.phases[timeline.phases.indexOf(currentPhase) + 1] : undefined;
+  const decisions: PathDecision[] = [
+    ...openPolls.map((p) => ({ id: `poll-${p.id}`, kind: "poll" as const, title: p.title, why: t("pathPollWhy"), href: `${base}/polls/${p.id}` })),
+    // Decisions with questions or objections still waiting for an answer.
+    ...timeline.phases.flatMap((p) => [...p.steps.flatMap((s) => s.decisions), ...p.looseDecisions])
+      .filter((d) => d.open > 0)
+      .map((d) => ({ id: `dec-${d.id}`, kind: "decision" as const, title: d.title, why: t("pathDecisionWhy", { count: d.open }), href: `${base}/tidslinje?beslut=${d.id}` })),
+    // For a lead: cards waiting in Review for approval.
+    ...(isLead
+      ? allCards.filter(({ c }) => c.column === "REVIEW").slice(0, 4).map(({ c }) => ({ id: `rev-${c.id}`, kind: "review" as const, cardId: c.id, title: t("pathReviewTitle", { title: c.title }), why: t("pathReviewWhy", { name: firstName(c.assignee?.name) }), href: `${base}/tasks?card=${c.id}` }))
+      : []),
+    // Every step done: the decision point itself is waiting.
+    ...(currentPhase && !hereStep && nextPhase && currentPhase.gates.length === 0
+      ? [{ id: "gate", kind: "gate" as const, title: t("pathGateTitle", { phase: tPhase(nextPhase.phase) }), why: t("pathGateWhy"), href: `${base}/${PHASE_OVERVIEW_PATH[currentPhase.phase]}` }]
+      : []),
+  ];
+  const pathData: PathData = {
+    base,
+    me: userId ? { id: userId, name: session?.user?.name ?? null, image: session?.user?.image ?? null } : null,
+    canAct: isRealMember,
+    isLead,
+    solo: project.members.filter((m) => m.role !== "FOLLOWER").length <= 1,
+    phases,
+    decisions,
+    mineElsewhere,
+    coach,
+    waiting: nextSteps.filter((i) => i.key === "offers" || i.key === "join"),
+  };
 
   // ── Calendar: this month, Monday first, with the event days marked ──
   const eventDays = new Set(monthEvents.map((e) => e.startsAt.getDate()));
@@ -322,40 +332,29 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
               <Link href={`${base}/invite`} className="rounded-lg border bg-white px-3 py-1 text-sm font-semibold text-dark-slate" style={{ borderColor: LINE }}>{t("invite")}</Link>
             )}
           </div>
-          {isRealMember && userId && <CoachOpenByDefault />}
           {isRealMember && userId && (
             <div className="mt-5">
-              <WorkspaceHeadsUp
-                project={{ id: project.id, slug, phase: project.phase, abandonedAt: project.abandonedAt, publishedAt: project.publishedAt, joinRequestCount: project._count.joinRequests }}
-                userId={userId}
-                userName={session?.user?.name ?? null}
-                isLead={isLead}
-              />
+              <WorkspaceHeadsUp project={{ id: project.id, slug, abandonedAt: project.abandonedAt, publishedAt: project.publishedAt }} userId={userId} isLead={isLead} />
             </div>
           )}
-          <div className="mt-5 overflow-x-auto" style={{ scrollbarWidth: "none" }}>
-            <PhaseMenuBar
-              slug={slug}
-              phase={project.phase}
-              completedKeys={ticked.map((c) => c.itemKey)}
-              autoDoneKeys={autoDoneKeys}
-              cardCounts={cardCounts}
-              canEdit={false}
-              showOverviews
-              variant="header"
-            />
-          </div>
-
-          <div className="mt-7 grid gap-x-5 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
-            <WorkspaceTimeline title={t("timeline")} href={`${base}/tidslinje`} toNowLabel={t("toNow")} nowLabel={t("now")} entries={entries} canAskCoach={isRealMember} />
-
+          <div className="mt-7">
+            <WorkspacePath
+              data={pathData}
+              below={
+                // The feed and its post box, where the team talks (moved from the project page)
+                <div className="mt-10 max-w-[680px]">
+                  <WorkspaceFeed projectId={project.id} slug={slug} userId={userId} />
+                </div>
+              }
+              aside={
+                <>
             {/* Todo: for the team, your own list (#421), your subtasks and your cards; for visitors, the free cards */}
             {myTodos ? (
               <div>
                 <div className="mb-1.5">
                   <Link href={`${base}/tasks`} className="text-[15px] font-bold hover:underline" style={{ color: ACCENT }}>{t("todo")}</Link>
                 </div>
-                <div className="flex h-[320px] w-full flex-col overflow-hidden rounded-xl border bg-white p-4 text-dark-slate" style={{ borderColor: LINE }}>
+                <div className="flex h-[250px] w-full flex-col overflow-hidden rounded-xl border bg-white p-4 text-dark-slate" style={{ borderColor: LINE }}>
                   <PersonalTodoList
                     // Remount when the server's list changes (e.g. the coach added a thing).
                     key={myTodos.todos.map((x) => `${x.id}:${x.done ? 1 : 0}`).join(",")}
@@ -570,7 +569,7 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
             {/* More tools: the team adds a tile from here (#390); everyone gets the links */}
             <div>
               <p className="mb-1.5 text-[15px] font-bold" style={{ color: ACCENT }}>{t("addTool")}</p>
-              <div className="flex h-[320px] flex-col justify-center gap-1 overflow-y-auto rounded-xl border-2 border-dashed p-4" style={{ borderColor: "#DDD9D0" }}>
+              <div className="flex flex-col justify-center gap-1 rounded-xl border-2 border-dashed p-4" style={{ borderColor: "#DDD9D0" }}>
                 {(isRealMember || isLead) && <AddToolMenu slug={slug} tools={notShown.map((k) => ({ key: k, label: toolInfo[k].label }))} />}
                 {moreTools.map((m) => (
                   <Link key={m.href} href={m.href} className="rounded-lg px-3 py-2 text-[15px] font-semibold text-dark-slate hover:bg-white">
@@ -579,11 +578,9 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
                 ))}
               </div>
             </div>
-          </div>
-
-          {/* The feed and its post box, where the team talks (moved from the project page) */}
-          <div className="mt-10 max-w-[680px]">
-            <WorkspaceFeed projectId={project.id} slug={slug} userId={userId} />
+                </>
+              }
+            />
           </div>
         </div>
       </div>
