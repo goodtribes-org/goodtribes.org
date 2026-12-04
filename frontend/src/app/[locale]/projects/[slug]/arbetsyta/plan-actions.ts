@@ -6,17 +6,13 @@ import { prisma } from "@/lib/prisma";
 import { hasProjectRole, isRealMember, isSiteAdmin, PROJECT_LEAD_ROLES } from "@/lib/authz";
 import { DECISION_KEY_RE, MAX_DECISION_DATES, parseDay, proposeSchedule, type PlannedDecision } from "@/lib/decisionDates";
 
-// Arbetsytan del 2 (#435): what the path is for (vision, mission, mål) and
-// Tidsplanen, dates for the decisions still to take. The team writes both.
+// Arbetsytan del 2 (#435): Tidsplanen, dates for the decisions still to
+// take. The team writes them.
 // A date anyone sets is a proposal until a lead approves it; a lead changing
 // an approved date keeps it approved. Nothing here takes a decision, moves a
 // card or touches tokens — dates only say when a decision should be taken.
 
 export type PlanResult = { ok: true } | { ok: false; error: string };
-
-const PURPOSE_FIELDS = ["vision", "mission", "goals"] as const;
-export type PurposeField = (typeof PURPOSE_FIELDS)[number];
-const PURPOSE_MAX = 2000;
 
 async function memberCtx(slug: string) {
   const userId = (await auth())?.user?.id;
@@ -31,16 +27,6 @@ const done = (slug: string): PlanResult => {
   revalidatePath(`/projects/${slug}/arbetsyta`);
   return { ok: true };
 };
-
-/** Save one of vision, mission or goals; an empty text clears it. */
-export async function savePurpose(slug: string, field: PurposeField, value: string): Promise<PlanResult> {
-  if (!PURPOSE_FIELDS.includes(field)) return { ok: false, error: "bad_field" };
-  const ctx = await memberCtx(slug);
-  if (!ctx) return { ok: false, error: "not_allowed" };
-  const text = value.replace(/\r\n/g, "\n").trim().slice(0, PURPOSE_MAX);
-  await prisma.project.update({ where: { id: ctx.projectId }, data: { [field]: text || null } });
-  return done(slug);
-}
 
 /** Set (or with null, remove) the date for one decision. */
 export async function setDecisionDate(slug: string, key: string, day: string | null): Promise<PlanResult> {
