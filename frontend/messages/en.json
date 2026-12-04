@@ -6712,8 +6712,6 @@
     "guideOpenCurrent": "{done} of {total} steps · guide",
     "guideStart": "Start the guide",
     "fold": "Fold",
-    "here": "You are here",
-    "next": "Next",
     "doneWorth": "done · {worth} ✦",
     "doneOnly": "done",
     "progress": "{got} of {total} ✦",
