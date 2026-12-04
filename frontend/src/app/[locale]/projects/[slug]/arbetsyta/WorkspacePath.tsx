@@ -1,0 +1,605 @@
+"use client";
+
+// Arbetsytan as a path (#435, sketch v6, docs/utkast/arbetsyta-brief.md §9).
+// The journey runs down the page: each phase starts with a flag, its steps
+// are numbered circles, an Impact moment sits before every decision point,
+// and only the step you're on (and the next) step out of the line. Between
+// them: the latest win, what to do and decide now, and what's coming. The
+// coach and the pending decisions sit first in the right column (on a phone,
+// above the path). Everything here is the project's real data; a tick or a
+// "Ta" goes through the board's own paths (path-actions.ts).
+
+import { useEffect, useLayoutEffect, useRef, useState, useTransition } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
+import type { CoachLevel } from "@prisma/client";
+import { ArrowRight, Check, ChevronDown, ChevronUp, Flag, Lock, MessageCircle, Sparkles, Sprout, Trophy, Vote, X } from "lucide-react";
+import { openCoachDock } from "@/components/CoachDock";
+import { changeCoachLevel, type CoachCorner } from "@/app/coach-actions";
+import { approveCard, finishCard, takeCard } from "./path-actions";
+
+export type PathPerson = { id: string; name: string | null; image: string | null };
+export type PathCard = { id: string; title: string; column: string; done: boolean; worth: number; assignee: PathPerson | null; earned: { person: PathPerson; tokens: number }[] };
+export type PathStep = { key: string; label: string; done: boolean; here: boolean; cards: PathCard[]; decision: string | null };
+export type PathPhase = { key: string; label: string; color: string; state: "done" | "current" | "next"; steps: PathStep[]; guide: string };
+export type PathDecision = { id: string; kind: "poll" | "decision" | "review" | "gate"; title: string; why: string; href: string; cardId?: string };
+export type PathData = {
+  base: string;
+  me: PathPerson | null;
+  canAct: boolean;
+  isLead: boolean;
+  solo: boolean;
+  phases: PathPhase[];
+  decisions: PathDecision[];
+  /** My open cards outside the step I'm on, with the step they belong to. */
+  mineElsewhere: (PathCard & { step: string | null })[];
+  coach: CoachCorner | null;
+  /** What else waits for a member (#275): offers to help, join requests. */
+  waiting: { key: string; label: string; href: string; cta: string }[];
+};
+
+type Node =
+  | { kind: "step"; id: string; num: number; label: string; state: "done" | "current" | "next"; goals: PathCard[]; who: PathPerson[] }
+  | { kind: "impact"; id: string; state: "done" | "current" | "next"; label: string; question: string }
+  | { kind: "gate"; id: string; state: "done" | "current" | "next"; label: string };
+
+const INK = "#1B1F1D";
+const SUB = "#6B726E";
+const LINE = "#E4E4DF";
+const ACCENT = "#E8531F";
+const GREEN = "#2F6B35";
+const GREY = "#B5B0A5";
+// The path between the numbers is drawn as dots, not a solid line.
+const DOT = "#C9C5BC";
+const dotsV = (c: string = DOT) => ({ backgroundImage: `radial-gradient(circle, ${c} 1.6px, transparent 1.9px)`, backgroundSize: "4px 9px", backgroundRepeat: "repeat-y" }) as const;
+const DOTS_H = { backgroundImage: `radial-gradient(circle, ${DOT} 1.6px, transparent 1.9px)`, backgroundSize: "9px 4px", backgroundRepeat: "repeat-x" } as const;
+const DOT_STROKE = { stroke: DOT, strokeWidth: 3.2, strokeLinecap: "round", strokeDasharray: "0 9", vectorEffect: "non-scaling-stroke" } as const;
+const LEVELS: CoachLevel[] = ["CALM", "DIRECT", "PUSHY", "OFF"];
+const first = (n: string | null | undefined, fallback: string) => n?.split(" ")[0] ?? fallback;
+
+function Face({ p, size = 20 }: { p: PathPerson; size?: number }) {
+  return (
+    <span title={p.name ?? ""} className="relative flex shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-white bg-[#DCE6DD] font-bold text-dark-slate" style={{ width: size, height: size, fontSize: size * 0.42 }}>
+      {p.image ? <Image src={p.image} alt={p.name ?? ""} fill className="object-cover" unoptimized /> : (p.name ?? "?").charAt(0).toUpperCase()}
+    </span>
+  );
+}
+
+export default function WorkspacePath({ data, aside, below }: { data: PathData; aside: React.ReactNode; below?: React.ReactNode }) {
+  const t = useTranslations("WorkspacePath");
+  const router = useRouter();
+  const [pending, startTransition] = useTransition();
+  const { base, me, solo } = data;
+  const [open, setOpen] = useState<string | null>(null);
+  const [pop, setPop] = useState<{ id: number; text: string } | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [shown, setShown] = useState<Record<string, boolean>>({});
+  const toggle = (k: string) => setShown((x) => ({ ...x, [k]: !x[k] }));
+  // Phases you're not in start folded; a tap flips one.
+  const [flipped, setFlipped] = useState<Set<number>>(new Set());
+  const flip = (i: number) => setFlipped((f) => { const n = new Set(f); if (n.has(i)) n.delete(i); else n.add(i); return n; });
+  const [level, setLevel] = useState<CoachLevel>(data.coach?.level ?? "CALM");
+  const nowRef = useRef<HTMLDivElement>(null);
+  const pathRef = useRef<HTMLDivElement>(null);
+  const [geo, setGeo] = useState<{ x2: number; y2: number; x3: number; y3: number; x4: number; y4: number } | null>(null);
+  // On a phone the path is a plain list, 1, 2, 3, with no steps stepping out.
+  const [narrow, setNarrow] = useState(false);
+  useEffect(() => {
+    const m = window.matchMedia("(max-width: 639px)");
+    const f = () => setNarrow(m.matches);
+    f();
+    m.addEventListener("change", f);
+    return () => m.removeEventListener("change", f);
+  }, []);
+
+  const curIdx = Math.max(0, data.phases.findIndex((p) => p.state === "current"));
+  const curPhase = data.phases[curIdx];
+  const steps = curPhase.steps;
+  const current = steps.find((s) => s.here);
+  const curPos = current ? steps.indexOf(current) : -1;
+  const upNextId = current ? steps[curPos + 1]?.key : undefined;
+  const prevId = current ? steps[curPos - 1]?.key : undefined;
+  const doneCount = steps.filter((s) => s.done).length;
+  const left = steps.length - doneCount;
+  const nextPhase = data.phases[curIdx + 1];
+
+  // Your step, the next and the one after sit on one straight line: measure where the circles are.
+  useLayoutEffect(() => {
+    const box = pathRef.current;
+    if (narrow || !box || !current || !upNextId) { setGeo(null); return; }
+    const measure = () => {
+      const b = box.getBoundingClientRect();
+      const at = (id: string) => {
+        const el = box.querySelector(`[data-node="${CSS.escape(id)}"] [data-circle]`);
+        if (!el) return null;
+        const r = el.getBoundingClientRect();
+        return { x: r.left + r.width / 2 - b.left, y: r.top + r.height / 2 - b.top };
+      };
+      const ids = [...box.querySelectorAll("[data-node]")].map((e) => e.getAttribute("data-node")!);
+      const after = ids[ids.indexOf(upNextId) + 1];
+      const a = at(current.key), c = at(upNextId), d = after ? at(after) : null;
+      if (!a || !c || !d) return setGeo(null);
+      const x3 = a.x + ((d.x - a.x) * (c.y - a.y)) / (d.y - a.y);
+      setGeo((g) => (g && Math.abs(g.x3 - x3) < 0.5 && g.y2 === a.y && g.y3 === c.y && g.y4 === d.y ? g : { x2: a.x, y2: a.y, x3, y3: c.y, x4: d.x, y4: d.y }));
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(box);
+    return () => ro.disconnect();
+  }, [current, upNextId, narrow]);
+
+  // Each phase's path: (Impact gathers what earlier phases added), steps, its Impact moment, the decision point.
+  const units = data.phases.map((p, pi) => {
+    const nodes: Node[] = [];
+    if (p.key === "IMPACT") data.phases.slice(0, pi).forEach((q, qi) => nodes.push({ kind: "impact", id: `IMPACT-from-${q.key}`, state: qi < curIdx ? "done" : "next", label: t("impactFrom", { phase: q.label }), question: t(`impactQ_${q.key}` as never) }));
+    p.steps.forEach((s, i) => {
+      const who = Array.from(new Map(s.cards.filter((c) => c.assignee).map((c) => [c.assignee!.id, c.assignee!])).values());
+      nodes.push({ kind: "step", id: s.key, num: i + 1, label: s.label, state: s.done || p.state === "done" ? "done" : s.here ? "current" : "next", goals: s.cards, who });
+    });
+    if (p.key !== "IMPACT") nodes.push({ kind: "impact", id: `${p.key}-impact`, state: pi < curIdx ? "done" : "next", label: t("impactIn", { phase: p.label }), question: t(`impactQ_${p.key}` as never) });
+    const after = data.phases[pi + 1];
+    nodes.push({ kind: "gate", id: `${p.key}-gate`, state: pi < curIdx ? "done" : pi === curIdx && !current ? "current" : "next", label: after ? t("gateTo", { phase: after.label }) : t("gateLast") });
+    return { phase: p, idx: pi, nodes };
+  });
+
+  const run = (fn: () => Promise<{ ok: boolean; error?: string; column?: string }>, worth?: number) => {
+    setError(null);
+    startTransition(async () => {
+      const res = await fn();
+      if (!res.ok) { setError(res.error ?? "error"); return; }
+      if (worth && res.column === "DONE") { setPop({ id: Date.now(), text: `+${worth} ✦` }); setTimeout(() => setPop(null), 1300); }
+      if (res.column === "REVIEW") { setPop({ id: Date.now(), text: t("sentForApproval") }); setTimeout(() => setPop(null), 1600); }
+      router.refresh();
+    });
+  };
+  const finish = (c: PathCard) => run(() => finishCard(c.id), c.worth);
+  const take = (c: PathCard) => run(() => takeCard(c.id));
+
+  // One row for a card: tick, title, worth, who (or "Ta").
+  const GoalRow = ({ g, size = 14, note }: { g: PathCard; size?: number; note?: string }) => {
+    const mine = !!me && g.assignee?.id === me.id;
+    const review = g.column === "REVIEW";
+    const canTick = data.canAct && !g.done && !review && (!g.assignee || mine);
+    return (
+      <li className="flex items-center gap-2.5 py-1.5" style={{ fontSize: size }}>
+        <button
+          disabled={!canTick || pending}
+          onClick={() => finish(g)}
+          title={g.done ? undefined : review ? t("waitingApproval") : g.assignee && !mine ? t("someoneDoing", { name: first(g.assignee.name, t("someone")) }) : t("markDone")}
+          className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2"
+          style={{ borderColor: g.done ? GREEN : review ? ACCENT : "#C9C5BC", background: g.done ? GREEN : "white" }}
+        >
+          {g.done && <Check size={12} color="white" strokeWidth={3} />}
+          {review && <span className="h-2 w-2 rounded-full" style={{ background: ACCENT }} />}
+        </button>
+        <span className={`min-w-0 flex-1 ${g.done ? "line-through" : ""}`} style={g.done ? { color: SUB } : undefined}>
+          <Link href={`${base}/tasks?card=${g.id}`} className="hover:underline">{g.title}</Link>
+          {note && <span className="text-[12px]" style={{ color: SUB }}> · {note}</span>}
+          {review && <span className="block text-[11px]" style={{ color: ACCENT }}>{t("waitingApproval")}</span>}
+        </span>
+        {g.worth > 0 && <span className="text-[12px] font-bold" style={{ color: g.done ? GREEN : "#9A5B10" }}>{g.worth} ✦</span>}
+        {g.assignee ? <Face p={g.assignee} /> : data.canAct && !g.done ? <button disabled={pending} onClick={() => take(g)} className="text-[12px] font-bold" style={{ color: ACCENT }}>{t("take")}</button> : null}
+      </li>
+    );
+  };
+
+  // A circle with its name beside it; the step you're on (and the next) step out, bigger, name under.
+  const NodeButton = ({ n, color }: { n: Node; color: string }) => {
+    const wrap = (inner: React.ReactNode, label: React.ReactNode, sub?: React.ReactNode, side?: React.ReactNode, out = 0, noStub = false, shift = 0) => out ? (
+      <div className="relative flex items-start pl-[40px]" style={{ marginLeft: shift }}>
+        {!noStub && <span className="absolute left-[30px] h-[4px]" style={{ top: out / 2 - 2, width: 100 - out / 2, ...DOTS_H }} />}
+        <div className="relative z-[1] flex w-[180px] flex-col items-center text-center">
+          {inner}
+          <p className="m-0 mt-2 text-[14px] font-bold leading-tight" style={{ color: INK }}>{label}</p>
+          {sub && <p className="m-0 text-[11px]" style={{ color: SUB }}>{sub}</p>}
+        </div>
+        {side && <span className="-ml-[40px] flex items-center gap-1.5" style={{ marginTop: out / 2 - 11 }}>{side}</span>}
+      </div>
+    ) : (
+      <div className="flex items-center gap-3">
+        <div className="relative z-[1] flex w-[56px] shrink-0 justify-center">{inner}</div>
+        <div className="min-w-0 text-left">
+          <p className="m-0 text-[13px] font-bold leading-tight" style={{ color: INK }}>{label}</p>
+          {sub && <p className="m-0 text-[11px]" style={{ color: SUB }}>{sub}</p>}
+        </div>
+        {side && <span className="flex items-center gap-1.5">{side}</span>}
+      </div>
+    );
+    const state = n.state;
+    const isNow = state === "current";
+    const isOpen = open === n.id;
+    if (n.kind === "impact") {
+      const filled = state === "done";
+      return wrap(
+        <button data-circle onClick={() => setOpen(isOpen ? null : n.id)} aria-label={n.label} className="flex h-[46px] w-[46px] items-center justify-center rounded-full bg-white transition" style={{ border: `5px solid ${filled ? color : color === GREY ? "#E6E3DC" : color + "55"}` }}>
+          <Sprout size={20} color={filled ? color : "#8F8A80"} />
+        </button>,
+        n.label,
+        n.question,
+      );
+    }
+    if (n.kind === "gate") {
+      const reached = state !== "next";
+      return wrap(
+        <button data-circle onClick={() => setOpen(isOpen ? null : n.id)} aria-label={n.label} className="my-1 flex h-[46px] w-[46px] rotate-45 items-center justify-center rounded-xl transition" style={{ background: reached ? "#FFC83D" : "#DDD9D0" }}>
+          <span className="-rotate-45">{reached ? <Trophy size={20} color="#7A4B00" /> : <Lock size={18} color="white" />}</span>
+        </button>,
+        n.label,
+        n.id === `${curPhase.key}-gate` && left > 0 ? t("stepsLeft", { count: left, solo: String(solo) }) : undefined,
+      );
+    }
+    const total = n.goals.reduce((s, g) => s + g.worth, 0);
+    const got = n.goals.filter((g) => g.done).reduce((s, g) => s + g.worth, 0);
+    const sub = state === "done" ? (total ? t("doneWorth", { worth: total }) : t("doneOnly")) : total ? t("progress", { got, total }) : undefined;
+    const isUpNext = n.id === upNextId;
+    const size = narrow ? (isNow ? 56 : 46) : isNow ? 68 : isUpNext ? 56 : 46;
+    const fs = narrow ? (isNow ? 19 : 16) : isNow ? 22 : isUpNext ? 19 : 16;
+    const ring = narrow ? (isNow ? 6 : 5) : isNow ? 7 : isUpNext ? 6 : 5;
+    const pct = state === "done" ? 100 : n.goals.length ? (100 * n.goals.filter((g) => g.done).length) / n.goals.length : 0;
+    return wrap(
+      // The ring fills with the phase colour as the step's cards get done; full circle, the number takes the colour too.
+      <button
+        data-circle
+        onClick={() => setOpen(isOpen ? null : n.id)}
+        title={t("pctDone", { pct: Math.round(pct) })}
+        className="flex items-center justify-center rounded-full font-extrabold transition active:translate-y-[2px]"
+        style={{ width: size, height: size, padding: ring, background: `conic-gradient(${color} ${pct}%, #E6E3DC 0)`, boxShadow: isNow ? `0 0 0 8px ${color}1F` : undefined }}
+      >
+        <span className="flex h-full w-full items-center justify-center rounded-full bg-white" style={{ color: pct >= 100 ? color : isNow || isUpNext ? "#8F8A80" : GREY, fontSize: fs }}>{n.num}</span>
+      </button>,
+      n.label,
+      sub,
+      (isNow || isUpNext || n.who.length > 0) && (
+        <>
+          {isNow && <span className="whitespace-nowrap rounded-md px-2 py-0.5 text-[11px] font-bold text-white" style={{ background: INK }}>{t("here")}</span>}
+          {isUpNext && <span className="whitespace-nowrap rounded-md px-2 py-0.5 text-[11px] font-bold" style={{ background: "#ECE9E2", color: SUB }}>{t("next")}</span>}
+          <span className="inline-flex">{n.who.slice(0, 3).map((p) => <span key={p.id} className="-ml-1.5 first:ml-0"><Face p={p} /></span>)}</span>
+        </>
+      ),
+      !narrow && (isNow || isUpNext) ? size : 0,
+      (isNow && !!prevId) || isUpNext,
+      isUpNext ? (geo ? geo.x3 - 130 : -51) : 0,
+    );
+  };
+
+  const Popover = ({ n, color, phaseIdx }: { n: Node; color: string; phaseIdx: number }) => {
+    const goals = n.kind === "step" ? n.goals : [];
+    const guide = data.phases[phaseIdx].guide;
+    const btn = "mt-2 block rounded-lg bg-white py-1.5 text-center text-[12px] font-extrabold uppercase no-underline";
+    return (
+      <div className="relative w-full max-w-[380px] rounded-xl p-3 text-white" style={{ background: n.state === "next" && !(n.kind === "impact" && phaseIdx === curIdx) ? "#8F8A80" : color }}>
+        <button onClick={() => setOpen(null)} className="absolute right-2 top-2 opacity-70" aria-label={t("close")}><X size={16} /></button>
+        <p className="m-0 pr-5 text-[14px] font-extrabold">{n.label}</p>
+        {n.kind === "impact" ? (
+          <>
+            <p className="m-0 mt-1 text-[13px] opacity-90">{t("impactText", { question: n.question, solo: String(solo) })}</p>
+            <Link href={`${base}/impact`} className={btn} style={{ color }}>{n.state === "done" ? t("impactSee") : t("impactFill")}</Link>
+          </>
+        ) : n.kind === "gate" ? (
+          <>
+            <p className="m-0 mt-1 text-[13px] opacity-90">{t("gateText", { solo: String(solo) })}</p>
+            <Link href={`${base}/${guide}`} className={btn} style={{ color }}>{t("openDecision")}</Link>
+          </>
+        ) : goals.length === 0 ? (
+          <>
+            <p className="m-0 mt-1 text-[13px] opacity-90">{n.state === "done" ? t("noGoalsDone") : phaseIdx > curIdx ? t("laterPhase") : t("noGoals")}</p>
+            <Link href={`${base}/${guide}`} className={btn} style={{ color }}>{t("openStep")}</Link>
+          </>
+        ) : (
+          <>
+            <p className="m-0 mt-1 text-[13px] opacity-90">{t("goalsSummary", { done: goals.filter((g) => g.done).length, total: goals.length, worth: goals.reduce((s, g) => s + g.worth, 0) })}</p>
+            <ul className="m-0 mt-3 flex list-none flex-col rounded-xl bg-white px-2 py-1" style={{ color: INK }}>
+              {goals.map((g) => <GoalRow key={g.id} g={g} size={13} />)}
+            </ul>
+            <Link href={`${base}/${guide}`} className={btn} style={{ color }}>{t("openStep")}</Link>
+          </>
+        )}
+      </div>
+    );
+  };
+
+  const Fold = ({ k, title, summary }: { k: string; title: string; summary: string }) => (
+    <button onClick={() => toggle(k)} className="flex w-full items-center gap-2 text-left">
+      <span className="text-[11px] font-bold uppercase tracking-wider" style={{ color: SUB }}>{title}</span>
+      {!shown[k] && <span className="min-w-0 flex-1 truncate text-[12px]" style={{ color: SUB }}>· {summary}</span>}
+      <span className="ml-auto shrink-0" style={{ color: SUB }}>{shown[k] ? <ChevronUp size={16} /> : <ChevronDown size={16} />}</span>
+    </button>
+  );
+
+  // ── Klart: the latest win, the done step closest before where you are ──
+  const lastDone = (curPos > 0 ? steps.slice(0, curPos).reverse() : current ? [] : steps.slice().reverse()).find((s) => s.done);
+  const winGoals = lastDone ? lastDone.cards.filter((g) => g.done) : [];
+  const winPanel = () => lastDone && (
+    <div className="rounded-2xl border bg-white px-4 py-2.5" style={{ borderColor: LINE }}>
+      <Fold k="win" title={t("winTitle", { step: lastDone.label })} summary={winGoals.length ? t("winSummary", { count: winGoals.length, worth: winGoals.reduce((s, g) => s + g.worth, 0) }) : t("winNoCards")} />
+      {shown.win && (
+        <ul className="m-0 mt-1.5 flex list-none flex-col p-0">
+          {winGoals.map((g) => (
+            <li key={g.id} className="flex items-center gap-2.5 py-1 text-[14px]">
+              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full" style={{ background: GREEN }}><Check size={12} color="white" strokeWidth={3} /></span>
+              <span className="min-w-0 flex-1">{g.title}</span>
+              {g.worth > 0 && <span className="text-[12px] font-bold" style={{ color: GREEN }}>+{g.worth} ✦</span>}
+              {(g.earned[0]?.person ?? g.assignee) && <Face p={(g.earned[0]?.person ?? g.assignee)!} />}
+            </li>
+          ))}
+          {winGoals.length === 0 && <li className="py-1 text-[13px]" style={{ color: SUB }}>{t("winNoCards")}</li>}
+          {lastDone.decision && <li className="py-1 text-[13px]" style={{ color: SUB }}>{t("decisionOnWay", { title: lastDone.decision })}</li>}
+        </ul>
+      )}
+    </div>
+  );
+
+  // ── Nu: what to do in your step, your cards elsewhere, and the decisions to take ──
+  const decisionAction = (d: PathDecision) => d.kind === "poll" ? t("vote") : d.kind === "review" ? t("approve") : d.kind === "gate" ? t("takeGate") : t("answer");
+  const nowPanel = () => (
+    <div className="rounded-2xl border bg-white px-4 py-3" style={{ borderColor: LINE }}>
+      <p className="m-0 mb-1 text-[11px] font-bold uppercase tracking-wider" style={{ color: SUB }}>{current ? t("goalsIn", { step: current.label }) : t("allDone")}</p>
+      <ul className="m-0 flex list-none flex-col p-0">
+        {(current?.cards ?? []).map((g) => <GoalRow key={g.id} g={g} />)}
+        {data.mineElsewhere.map((c) => <GoalRow key={c.id} g={c} note={c.step ?? t("yourTask")} />)}
+      </ul>
+      {current && current.cards.length === 0 && (
+        <p className="m-0 py-1 text-[13px]" style={{ color: SUB }}>
+          {t("noGoals")} {data.canAct && <Link href={`${base}/tasks`} className="font-bold" style={{ color: ACCENT }}>{t("addOnBoard")}</Link>}
+        </p>
+      )}
+      {data.decisions.length > 0 && (
+        <>
+          <p className="m-0 mb-1 mt-3 border-t pt-3 text-[11px] font-bold uppercase tracking-wider" style={{ borderColor: LINE, color: SUB }}>{t("decisionsToTake")}</p>
+          <ul className="m-0 flex list-none flex-col p-0">
+            {data.decisions.map((d) => (
+              <li key={d.id} className="py-1.5">
+                <div className="flex items-start gap-2.5 text-[14px]">
+                  <Vote size={16} className="mt-0.5 shrink-0" color={SUB} />
+                  <span className="min-w-0 flex-1">{d.title}<span className="block text-[12px]" style={{ color: SUB }}>{d.why}</span></span>
+                </div>
+                <div className="mt-1 flex flex-wrap gap-3 pl-[26px] text-[12px] font-semibold">
+                  {d.kind === "review" && d.cardId && data.isLead ? (
+                    <>
+                      <button disabled={pending} onClick={() => run(() => approveCard(d.cardId!))} style={{ color: ACCENT }}>{t("approve")}</button>
+                      <Link href={d.href} style={{ color: SUB }}>{t("open")}</Link>
+                    </>
+                  ) : (
+                    <Link href={d.href} style={{ color: ACCENT }}>{decisionAction(d)}</Link>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </div>
+  );
+
+  // ── Längre fram: the steps after next and the decision point, to think about early ──
+  const laterSteps = current ? steps.slice(curPos + 2).filter((s) => !s.done) : [];
+  const upcoming = [
+    ...laterSteps.map((s) => ({ id: `u-${s.key}`, title: t("laterStep", { step: s.label.toLowerCase() }), when: s.label })),
+    ...(nextPhase ? [{ id: "u-gate", title: t("laterGate", { phase: nextPhase.label }), when: t("theGate") }] : []),
+  ];
+  const laterPanel = () => (
+    <div className="rounded-2xl border bg-white px-4 py-2.5" style={{ borderColor: LINE }}>
+      <Fold k="later" title={t("laterTitle")} summary={t("laterSummary", { count: upcoming.length })} />
+      {shown.later && (
+        <>
+          <p className="m-0 mb-1 mt-1 text-[12px]" style={{ color: SUB }}>{t("laterIntro", { solo: String(solo) })}</p>
+          <ul className="m-0 flex list-none flex-col p-0">
+            {upcoming.map((d) => (
+              <li key={d.id} className="flex items-start gap-2.5 border-t py-2 text-[14px] first:border-t-0" style={{ borderColor: "#F1EFE9" }}>
+                <MessageCircle size={16} className="mt-0.5 shrink-0" color={SUB} />
+                <div className="min-w-0 flex-1">
+                  <p className="m-0">{d.title}</p>
+                  <p className="m-0 text-[11px]" style={{ color: SUB }}>{t("takenAt", { when: d.when })}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+          {data.canAct && <Link href={`/messages?project=${base.split("/").pop()}`} className="mt-1 inline-flex items-center gap-1 text-[12px] font-bold" style={{ color: ACCENT }}>{t("talk")} <ArrowRight size={12} /></Link>}
+        </>
+      )}
+    </div>
+  );
+
+  // ── Väntande beslut: everything still to decide, now and later ──
+  const pendingList = [
+    ...data.decisions.map((d) => ({ id: d.id, title: d.title, note: t("canNow"), href: d.href })),
+    ...upcoming.map((d) => ({ id: d.id, title: d.title, note: t("takenAt", { when: d.when }), href: undefined as string | undefined })),
+  ];
+  const decisionsBox = () => (
+    <section className="rounded-xl border bg-white p-3" style={{ borderColor: LINE }}>
+      <div className="mb-2 flex items-baseline justify-between gap-2">
+        <h3 className="m-0 text-[14px] font-bold">{t("pendingTitle")} <span className="font-semibold" style={{ color: SUB }}>{pendingList.length}</span></h3>
+        <Link href={`${base}/tidslinje`} className="inline-flex items-center gap-0.5 text-[12px] font-semibold" style={{ color: GREEN }}>{t("timeline")} <ArrowRight size={12} /></Link>
+      </div>
+      {pendingList.length === 0 ? (
+        <p className="m-0 text-[13px]" style={{ color: SUB }}>{t("noPending")}</p>
+      ) : (
+        <ul className="m-0 flex list-none flex-col p-0">
+          {pendingList.map((d) => (
+            <li key={d.id} className="border-t py-2 text-[13px] first:border-t-0" style={{ borderColor: "#F1EFE9" }}>
+              {d.href ? <Link href={d.href} className="leading-snug hover:underline">{d.title}</Link> : <p className="m-0 leading-snug">{d.title}</p>}
+              <p className="m-0 text-[11px]" style={{ color: SUB }}>{d.note}</p>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+
+  // ── Coachen: lifted to the top; what it says here is built by rules, no model call ──
+  // Without the coach (AI off for the site), the box still shows what waits for you.
+  const waiting = data.decisions.length;
+  const hasCoach = !!data.coach?.available;
+  const coachBox = () => me && data.canAct ? (
+    <section className="rounded-2xl border-2 bg-white p-3.5 shadow-[0_4px_0_#E8E6E0]" style={{ borderColor: INK }}>
+      <div className="mb-2 flex items-center gap-2">
+        <span className="flex h-7 w-7 items-center justify-center rounded-full text-white" style={{ background: INK }}><Sparkles size={14} /></span>
+        <h3 className="m-0 text-[15px] font-bold">{hasCoach ? t("coachTitle") : t("waitingTitle")}</h3>
+        {hasCoach && (
+          <button
+            onClick={() => { const next = LEVELS[(LEVELS.indexOf(level) + 1) % LEVELS.length]; setLevel(next); startTransition(async () => { await changeCoachLevel(next); router.refresh(); }); }}
+            title={t("levelTitle")}
+            className="ml-auto rounded-full px-2 py-0.5 text-[11px] font-semibold"
+            style={{ background: "#F1EFE9", color: SUB }}
+          >
+            {t(`level_${level}` as never)} ▾
+          </button>
+        )}
+      </div>
+      <p className="m-0 text-[13px]">
+        {t("hello", { name: first(me.name, "") })}{" "}
+        {waiting > 0 ? (
+          <><button onClick={() => nowRef.current?.scrollIntoView({ behavior: "smooth", block: "center" })} className="font-bold underline" style={{ color: ACCENT }}>{t("decisionsCount", { count: waiting })}</button> {t("waitingFor", { solo: String(solo) })}</>
+        ) : data.waiting.length === 0 ? t("nothingWaiting") : null}
+      </p>
+      {data.waiting.length > 0 && (
+        <ul className="m-0 mt-2 flex list-none flex-col gap-2 p-0">
+          {data.waiting.map((w) => (
+            <li key={w.key} className="rounded-xl p-2.5 text-[13px]" style={{ background: "#FFF6DC" }}>
+              {w.label} <Link href={w.href} className="whitespace-nowrap font-bold" style={{ color: ACCENT }}>{w.cta} →</Link>
+            </li>
+          ))}
+        </ul>
+      )}
+      {hasCoach && level !== "OFF" && data.coach!.nudge && (
+        <p className="m-0 mt-2 rounded-xl p-2.5 text-[13px]" style={{ background: "#F6F5F1" }}>
+          {data.coach!.nudge.href ? <Link href={data.coach!.nudge.href} className="hover:underline">{data.coach!.nudge.text}</Link> : data.coach!.nudge.text}
+        </p>
+      )}
+      {hasCoach && (
+        <>
+          <button onClick={() => openCoachDock()} className="mt-3 text-[12px] font-bold" style={{ color: ACCENT }}>{t("talkCoach")}</button>
+          <p className="m-0 mt-2 text-[11px]" style={{ color: SUB }}>{t("notHuman", { solo: String(solo) })}</p>
+        </>
+      )}
+    </section>
+  ) : null;
+
+  return (
+    <>
+      <style>{`@keyframes gtfloat{0%{opacity:0;transform:translate(-50%,10px) scale(.8)}20%{opacity:1;transform:translate(-50%,0) scale(1.1)}100%{opacity:0;transform:translate(-50%,-40px)}}`}</style>
+      {pop && <div key={pop.id} className="pointer-events-none fixed left-1/2 top-24 z-50 animate-[gtfloat_1.4s_ease-out_forwards] whitespace-nowrap text-[28px] font-extrabold" style={{ color: "#E09A1A" }}>{pop.text}</div>}
+      {error && (
+        <div role="alert" className="mb-4 flex items-start gap-2 rounded-xl border px-3 py-2 text-[13px]" style={{ borderColor: "#F3C6B5", background: "#FDF1EC", color: INK }}>
+          <span className="flex-1">{t("error", { error })}</span>
+          <button onClick={() => setError(null)} aria-label={t("close")}><X size={14} /></button>
+        </div>
+      )}
+      <div className="grid gap-6 lg:grid-cols-[1fr_330px]">
+        <div className="min-w-0">
+          <div className="mb-6 flex flex-col gap-3 lg:hidden">{coachBox()}{decisionsBox()}</div>
+          {units.map((u) => {
+            const color = u.phase.state === "next" ? GREY : u.phase.color;
+            const folded = (i: number) => (i === curIdx) === flipped.has(i);
+            const isFolded = folded(u.idx);
+            // Lines in and out of the phase's flag, in pixels. On a phone the flag sits in the line.
+            const fx = narrow ? 28 : 94;
+            const from = u.idx > 0 && (folded(u.idx - 1) ? { x: fx, y: -64 } : { x: 28, y: -59 });
+            const reached = u.idx <= curIdx;
+            const isImpact = u.phase.key === "IMPACT";
+            return (
+              <section key={u.phase.key} className="relative mb-8">
+                {narrow && isFolded && u.idx < units.length - 1 && <span className="absolute left-[26px] w-[4px]" style={{ top: 32, bottom: -64, ...dotsV(u.idx + 1 <= curIdx ? u.phase.color : undefined) }} />}
+                <div className={`relative flex gap-3 ${narrow ? "min-h-[64px] items-start pt-[2px]" : "h-[64px] items-center"}`}>
+                  <svg className="pointer-events-none absolute left-0 top-0 h-px w-px overflow-visible" aria-hidden>
+                    {from && !(narrow && folded(u.idx - 1)) && <line x1={from.x} y1={from.y} x2={fx} y2={32} {...DOT_STROKE} {...(reached ? { stroke: units[u.idx - 1].phase.color, strokeWidth: 3.6 } : {})} />}
+                    {!isFolded && <line x1={fx} y1={32} x2={28} y2={103} {...DOT_STROKE} {...(reached ? { stroke: u.phase.color, strokeWidth: 3.6 } : {})} />}
+                  </svg>
+                  <Link href={`${base}/${u.phase.guide}`} title={t("openGuide", { phase: u.phase.label })} className={`relative z-[1] flex w-[60px] shrink-0 justify-center ${narrow ? "-ml-[2px]" : "ml-[64px]"}`}>
+                    <span className="flex h-[60px] w-[60px] items-center justify-center rounded-[18px] bg-white transition hover:scale-105" style={{ border: `5px solid ${u.phase.color}` }}>
+                      <Flag size={26} color={u.phase.color} strokeWidth={2.5} />
+                    </span>
+                  </Link>
+                  <div className={`min-w-0 flex-1 ${narrow ? "pt-1.5" : ""}`}>
+                    <h2 className={`m-0 text-[14px] font-bold leading-tight ${narrow ? "" : "truncate"}`} style={{ color: u.phase.state === "next" ? SUB : INK }}>
+                      {t("phaseHeading", { num: u.idx + 1, phase: u.phase.label })}{isImpact ? t("impactGoal") : ""}:{" "}
+                      <span className="font-semibold" style={{ color: SUB }}>{t(`q_${u.phase.key}` as never)}{isImpact ? ` ${t("impactFilled", { done: curIdx, total: data.phases.length - 1 })}` : ""}</span>
+                    </h2>
+                    {isFolded ? (
+                      // A folded phase shows its steps as a row of numbered bubbles; a tap opens the phase.
+                      <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
+                        <button onClick={() => flip(u.idx)} title={t("showSteps", { phase: u.phase.label })} className="flex flex-wrap items-center gap-y-1">
+                          {u.nodes.map((m, mi) => {
+                            const isDone = m.state === "done" || (m.kind === "gate" && u.idx < curIdx);
+                            const c = u.phase.state === "next" ? DOT : u.phase.color;
+                            return (
+                              <span key={m.id} className="flex items-center">
+                                {mi > 0 && <span className="h-[3px] w-[10px]" style={{ ...DOTS_H, backgroundSize: "5px 3px", backgroundImage: `radial-gradient(circle, ${isDone ? c : DOT} 1.2px, transparent 1.5px)` }} />}
+                                {m.kind === "impact"
+                                  ? <span className="flex h-[26px] w-[26px] items-center justify-center rounded-full bg-white" title={m.label} style={{ border: `3px solid ${isDone ? c : u.phase.color + "55"}` }}><Sprout size={12} color={isDone ? c : "#8F8A80"} /></span>
+                                  : m.kind === "gate"
+                                  ? <span className="mx-[3px] flex h-[18px] w-[18px] rotate-45 items-center justify-center rounded-[4px]" title={m.label} style={{ background: isDone ? "#FFC83D" : "#DDD9D0" }}><span className="-rotate-45">{isDone ? <Trophy size={9} color="#7A4B00" /> : <Lock size={8} color="white" />}</span></span>
+                                  : <span className="flex h-[26px] w-[26px] items-center justify-center rounded-full bg-white text-[12px] font-extrabold" title={m.label} style={{ border: `3px solid ${isDone || m.state === "current" ? c : u.phase.color + "55"}`, color: isDone ? c : "#8F8A80" }}>{m.kind === "step" ? m.num : ""}</span>}
+                              </span>
+                            );
+                          })}
+                        </button>
+                        <Link href={`${base}/${u.phase.guide}`} className="text-[11px] font-semibold" style={{ color: u.phase.state === "next" ? SUB : GREEN }}>
+                          {u.phase.state === "done" ? t("guideDone") : u.phase.state === "current" ? t("guideCurrent", { done: doneCount, total: steps.length }) : t("guide")} →
+                        </Link>
+                      </div>
+                    ) : (
+                      <p className="m-0 flex flex-wrap gap-x-3 text-[11px] font-semibold">
+                        <Link href={`${base}/${u.phase.guide}`} style={{ color: u.phase.state === "next" ? SUB : GREEN }}>
+                          {u.phase.state === "done" ? t("guideOpenDone") : u.phase.state === "current" ? t("guideOpenCurrent", { done: doneCount, total: steps.length }) : t("guideStart")} →
+                        </Link>
+                        <button onClick={() => flip(u.idx)} className="inline-flex items-center gap-0.5" style={{ color: SUB }}>{t("fold")} <ChevronUp size={12} /></button>
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                {!isFolded && (
+                  <div className="relative mt-4 flex flex-col gap-3" ref={u.phase.state === "current" ? pathRef : undefined}>
+                    {/* Your step, the next and the one after on one straight line; it runs under the boxes between them. */}
+                    {u.phase.state === "current" && geo && !narrow && (
+                      <svg className="pointer-events-none absolute inset-0 h-full w-full overflow-visible" aria-hidden>
+                        <line x1={geo.x2} y1={geo.y2} x2={geo.x3} y2={geo.y3} {...DOT_STROKE} />
+                        <line x1={geo.x3} y1={geo.y3} x2={geo.x4} y2={geo.y4} {...DOT_STROKE} {...(u.nodes.find((m) => m.id === upNextId)?.state === "done" ? { stroke: color, strokeWidth: 3.6 } : {})} />
+                      </svg>
+                    )}
+                    {u.nodes.map((n, ni) => {
+                      // The path is drawn one stretch per symbol, from its centre to the next one's, so each
+                      // stretch takes the colour of the step it leaves. Steps stepping out draw their own.
+                      const centre = (m: Node) => (m.state === "current" && u.phase.state === "current" ? 34 : m.id === upNextId ? 28 : m.kind === "gate" ? 27 : 23);
+                      const after = u.nodes[ni + 1];
+                      const outOfLine = !narrow && u.phase.state === "current" && (n.id === prevId || n.id === upNextId || (n.state === "current" && !!upNextId));
+                      const doneHere = n.state === "done" || (n.kind === "gate" && u.idx < curIdx);
+                      const inCurrent = u.phase.state === "current";
+                      return (
+                        <div key={n.id} data-node={n.id} className="relative" ref={n.state === "current" && inCurrent ? nowRef : undefined}>
+                          {!outOfLine && after && <span className="absolute left-[26px] w-[4px]" style={{ top: centre(n), bottom: -(12 + centre(after)), ...dotsV(doneHere ? color : undefined) }} />}
+                          <NodeButton n={n} color={color} />
+                          {inCurrent && n.kind === "step" && n.id === lastDone?.key && (
+                            <>
+                              {n.id === prevId && !narrow && (
+                                <svg className="absolute left-[28px] top-[23px] h-[calc(100%+23px)] w-[102px] overflow-visible" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
+                                  <line x1="0" y1="0" x2="100" y2="100" {...DOT_STROKE} stroke={color} strokeWidth={3.6} />
+                                </svg>
+                              )}
+                              <div className={`relative mb-4 mt-3 ${narrow ? "pl-[68px]" : "max-w-[544px] pl-[92px]"}`}>{winPanel()}</div>
+                            </>
+                          )}
+                          {inCurrent && n.state === "current" && <div className={`relative mb-4 mt-3 ${narrow ? "pl-[68px]" : "max-w-[572px] pl-[116px]"}`}>{nowPanel()}</div>}
+                          {inCurrent && n.id === upNextId && upcoming.length > 0 && <div className={`relative mb-4 mt-3 ${narrow ? "pl-[68px]" : "max-w-[508px] pl-[56px]"}`}>{laterPanel()}</div>}
+                          {open === n.id && !(n.state === "current" && inCurrent) && <div className="relative mt-5 max-w-[520px] pl-[68px]"><Popover n={n} color={color} phaseIdx={u.idx} /></div>}
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </section>
+            );
+          })}
+          {below}
+        </div>
+        <aside className="flex min-w-0 flex-col gap-4">
+          <div className="hidden flex-col gap-3 lg:flex">{coachBox()}{decisionsBox()}</div>
+          {aside}
+        </aside>
+      </div>
+    </>
+  );
+}
