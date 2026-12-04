@@ -35,7 +35,9 @@ export type AiFeature =
   // Utlysningar (#343): a site admin's "Föreslå med AI" on an imported call.
   | "funding-calls"
   // Coachen (#367): the personal coach, charged to the person's coach budget.
-  | "coach";
+  | "coach"
+  // Coachens erbjudanden på Arbetsytan (#435 del 3): charged to the project's credits.
+  | "coach-offers";
 
 // What kind of help the call gives, which decides which modes allow it:
 //   "agent"  — AI performs the work and writes a result (a card run, a

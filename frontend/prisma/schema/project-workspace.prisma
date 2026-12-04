@@ -277,6 +277,7 @@ model WikiPage {
   // rather than cascade-deleting a whole subtree by accident.
   parent    WikiPage?  @relation("WikiPageHierarchy", fields: [parentId], references: [id], onDelete: SetNull)
   children  WikiPage[] @relation("WikiPageHierarchy")
+  coachDeeds CoachDeed[]
 
   @@unique([projectSlug, slug])
 }

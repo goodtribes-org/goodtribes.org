@@ -196,6 +196,7 @@ model User {
   coachLevel                    CoachLevel                     @default(CALM)
   coachMessages                 CoachMessage[]                 @relation("CoachMessages")
   coachPromises                 CoachPromise[]                 @relation("CoachPromises")
+  coachDeeds                    CoachDeed[]                    @relation("CoachDeeds")
 }
 
 model Skill {

@@ -13,6 +13,7 @@ import { isCommercialLegalType } from "@/lib/legalType";
 import { getProjectTimeline, type TimelineCard } from "@/lib/projectTimeline";
 import { PHASE_COLORS, PHASE_OVERVIEW_PATH } from "@/lib/projectPhase";
 import { decisionKey, isoDay } from "@/lib/decisionDates";
+import { isAiCallAllowed, resolveAiMode } from "@/lib/aiMode";
 import ProjectTopNav from "../ProjectTopNav";
 import ProjectMenuRow from "../ProjectMenuRow";
 import WorkspacePath, { type PathCard, type PathData, type PathDecision } from "./WorkspacePath";
@@ -197,7 +198,7 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
   ]);
 
   // The added tiles (#390) only fetch their data when the project shows them.
-  const [campaign, tokenSum, events, myTodos, nextSteps, decisionDates, impactMetrics, impactUpdates] = await Promise.all([
+  const [campaign, tokenSum, events, myTodos, nextSteps, decisionDates, impactMetrics, impactUpdates, coachDeeds] = await Promise.all([
     hasTool("ekonomi")
       ? prisma.fundingCampaign.findUnique({
           where: { projectId: project.id },
@@ -227,6 +228,15 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
       take: 200,
       select: { phase: true, value: true, impactMetric: { select: { label: true, unit: true } } },
     }),
+    // Coachen har gjort (#435 del 3): what the coach did here when someone pressed an offer.
+    isRealMember
+      ? prisma.coachDeed.findMany({
+          where: { projectId: project.id },
+          orderBy: { createdAt: "desc" },
+          take: 12,
+          select: { id: true, kind: true, subject: true, userId: true, undoneAt: true, createdAt: true, user: { select: { name: true } }, wikiPage: { select: { slug: true } } },
+        })
+      : Promise.resolve([]),
   ]);
 
   const base = `/projects/${slug}`;
@@ -269,6 +279,11 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
       ? [{ id: "gate", key: decisionKey.gate(currentPhase.phase), kind: "gate" as const, title: t("pathGateTitle", { phase: tPhase(nextPhase.phase) }), why: t("pathGateWhy"), href: `${base}/${PHASE_OVERVIEW_PATH[currentPhase.phase]}` }]
       : []),
   ];
+  // The coach's writing offers need the coach and AI allowed for this project (and the step you're on).
+  const canWrite = !!coach?.available && !project.abandonedAt && isAiCallAllowed(
+    (await resolveAiMode({ projectId: project.id, feature: "coach-offers", stepKey: hereStep?.key })).mode,
+    "assist",
+  );
   const pathData: PathData = {
     base,
     me: userId ? { id: userId, name: session?.user?.name ?? null, image: session?.user?.image ?? null } : null,
@@ -284,6 +299,19 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
     today: isoDay(now),
     dates: Object.fromEntries(decisionDates.map((d) => [d.key, { day: d.dueOn.toISOString().slice(0, 10), approved: !!d.approvedAt }])),
     impact: impactByPhase(impactMetrics, impactUpdates),
+    offers: {
+      canWrite,
+      // An offer that's been done (and not undone) isn't offered again.
+      done: coachDeeds.filter((d) => !d.undoneAt).map((d) => `${d.kind}:${d.kind === "SCHEDULE" ? "" : d.subject}`),
+      deeds: coachDeeds.filter((d) => !d.undoneAt).slice(0, 5).map((d) => ({
+        id: d.id,
+        kind: d.kind,
+        subject: d.subject,
+        by: d.userId === userId ? null : (d.user.name ?? ""),
+        canUndo: d.userId === userId || isLead,
+        href: d.wikiPage ? `${base}/wiki/${d.wikiPage.slug}` : null,
+      })),
+    },
   };
 
   // ── Calendar: this month, Monday first, with the event days marked ──
