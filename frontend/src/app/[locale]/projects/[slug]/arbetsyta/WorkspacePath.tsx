@@ -425,7 +425,7 @@ export default function WorkspacePath({ data, aside, below }: { data: PathData; 
     <PendingDecisions slug={base.split("/").pop()!} base={base} items={pendingList} dates={data.dates} today={data.today} canAct={data.canAct} isLead={data.isLead} solo={solo} />
   );
 
-  const purposeBox = () => <PurposeBox slug={base.split("/").pop()!} purpose={data.purpose} canEdit={data.canAct} solo={solo} />;
+  const purposeBox = () => <PurposeBox slug={base.split("/").pop()!} purpose={data.purpose} canEdit={data.canAct} canSuggest={data.canAct && !!data.coach?.available} solo={solo} />;
 
   // ── Coachen: lifted to the top; what it says here is built by rules, no model call ──
   // Without the coach (AI off for the site), the box still shows what waits for you.
