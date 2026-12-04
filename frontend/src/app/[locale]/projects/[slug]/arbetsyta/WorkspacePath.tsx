@@ -19,7 +19,6 @@ import { Check, ChevronDown, ChevronUp, Flag, Lock, Sparkles, Sprout, Trophy, Vo
 import { openCoachDock, setCoachNudgeOnPage } from "@/components/CoachDock";
 import type { CoachCorner } from "@/app/coach-actions";
 import { approveCard, finishCard, takeCard } from "./path-actions";
-import PurposeBox, { type Purpose } from "./PurposeBox";
 import PendingDecisions, { type DecisionDates } from "./PendingDecisions";
 import CoachOffers, { type OffersData } from "./CoachOffers";
 
@@ -42,8 +41,8 @@ export type PathData = {
   coach: CoachCorner | null;
   /** What else waits for a member (#275): offers to help, join requests. */
   waiting: { key: string; label: string; href: string; cta: string }[];
-  /** Vision, mission and goals (#435 del 2). */
-  purpose: Purpose;
+  /** The project's name and a sentence or two about it, at the top (#445). */
+  intro: { title: string; text: string | null };
   /** Today as YYYY-MM-DD, from the server, so dates read the same on both sides. */
   today: string;
   /** Tidsplanen: a date per decision key, proposed or approved. */
@@ -425,7 +424,18 @@ export default function WorkspacePath({ data, aside, below }: { data: PathData; 
     <PendingDecisions slug={base.split("/").pop()!} base={base} items={pendingList} dates={data.dates} today={data.today} canAct={data.canAct} isLead={data.isLead} solo={solo} />
   );
 
-  const purposeBox = () => <PurposeBox slug={base.split("/").pop()!} purpose={data.purpose} canEdit={data.canAct} canSuggest={data.canAct && !!data.coach?.available} solo={solo} />;
+  // What the project is, above everything: its name and its short description.
+  // Without one, members get a way to write it; visitors just see the name.
+  const intro = (
+    <header className="mb-7 max-w-[760px]" style={{ color: INK }}>
+      <h1 className="m-0 text-[26px] font-extrabold leading-tight">{data.intro.title}</h1>
+      {data.intro.text ? (
+        <p className="m-0 mt-1.5 text-[15px] leading-snug" style={{ color: SUB }}>{data.intro.text}</p>
+      ) : data.canAct ? (
+        <Link href={`${base}/edit`} className="mt-1.5 inline-block text-[14px] font-semibold" style={{ color: ACCENT }}>{t("introAdd")}</Link>
+      ) : null}
+    </header>
+  );
 
   // ── Coachen: lifted to the top; what it says here is built by rules, no model call ──
   // Without the coach (AI off for the site), the box still shows what waits for you.
@@ -512,12 +522,10 @@ export default function WorkspacePath({ data, aside, below }: { data: PathData; 
           <button onClick={() => setError(null)} aria-label={t("close")}><X size={14} /></button>
         </div>
       )}
-      {/* What the path is for: above it on a wide screen; on a narrow one after the coach and the decisions. */}
-      <div className="hidden lg:block">{purposeBox()}</div>
+      {intro}
       <div className="grid gap-6 lg:grid-cols-[1fr_330px]">
         <div className="min-w-0">
           <div className="mb-6 flex flex-col gap-3 lg:hidden">{coachBox()}{decisionsBox()}</div>
-          <div className="lg:hidden">{purposeBox()}</div>
           {units.map((u) => {
             const color = u.phase.state === "next" ? GREY : u.phase.color;
             const folded = (i: number) => (i === curIdx) === flipped.has(i);

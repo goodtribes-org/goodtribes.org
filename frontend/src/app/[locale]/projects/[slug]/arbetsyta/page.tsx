@@ -26,6 +26,7 @@ import { fetchActivityItems } from "@/lib/activityFeed";
 import { getWorkspaceTodos } from "@/lib/personalTodos";
 import { getMemberNextSteps } from "@/lib/memberNextSteps";
 import PersonalTodoList from "./PersonalTodoList";
+import { shareDescription } from "@/lib/shareCard";
 
 // Arbetsyta (#384, the path since #435): the journey as a path down the page
 // (WorkspacePath — phases, steps, Impact moments, decision points, what to do
@@ -124,9 +125,8 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
       abandonedAt: true,
       publishedAt: true,
       workspaceTools: true,
-      vision: true,
-      mission: true,
-      goals: true,
+      summary: true,
+      description: true,
       githubBoard: { select: { projectUrl: true, projectTitle: true, ownerLogin: true, projectNumber: true, lastSyncedAt: true, lastSyncError: true } },
       _count: { select: { joinRequests: { where: { status: "pending" } } } },
       members: { select: { role: true, user: { select: { id: true, name: true, image: true } } }, orderBy: { joinedAt: "asc" } },
@@ -295,7 +295,7 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
     mineElsewhere,
     coach,
     waiting: nextSteps.filter((i) => i.key === "offers" || i.key === "join"),
-    purpose: { vision: project.vision ?? "", mission: project.mission ?? "", goals: project.goals ?? "" },
+    intro: { title: project.title, text: shareDescription({ summary: project.summary, description: project.description }) },
     today: isoDay(now),
     dates: Object.fromEntries(decisionDates.map((d) => [d.key, { day: d.dueOn.toISOString().slice(0, 10), approved: !!d.approvedAt }])),
     impact: impactByPhase(impactMetrics, impactUpdates),
