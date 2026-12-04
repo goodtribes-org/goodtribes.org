@@ -97,7 +97,7 @@ export default function WorkspacePath({ data, aside, below }: { data: PathData; 
   const [level, setLevel] = useState<CoachLevel>(data.coach?.level ?? "CALM");
   const nowRef = useRef<HTMLDivElement>(null);
   const pathRef = useRef<HTMLDivElement>(null);
-  const [geo, setGeo] = useState<{ x2: number; y2: number; x3: number; y3: number; x4: number; y4: number } | null>(null);
+  const [geo, setGeo] = useState<{ x2: number; y2: number; x3: number; y3: number } | null>(null);
   // On a phone the path is a plain list, 1, 2, 3, with no steps stepping out.
   const [narrow, setNarrow] = useState(false);
   useEffect(() => {
@@ -119,7 +119,7 @@ export default function WorkspacePath({ data, aside, below }: { data: PathData; 
   const left = steps.length - doneCount;
   const nextPhase = data.phases[curIdx + 1];
 
-  // Your step, the next and the one after sit on one straight line: measure where the circles are.
+  // Your step steps out of the line; the path runs from it straight back to the next step: measure where the circles are.
   useLayoutEffect(() => {
     const box = pathRef.current;
     if (narrow || !box || !current || !upNextId) { setGeo(null); return; }
@@ -131,12 +131,9 @@ export default function WorkspacePath({ data, aside, below }: { data: PathData; 
         const r = el.getBoundingClientRect();
         return { x: r.left + r.width / 2 - b.left, y: r.top + r.height / 2 - b.top };
       };
-      const ids = [...box.querySelectorAll("[data-node]")].map((e) => e.getAttribute("data-node")!);
-      const after = ids[ids.indexOf(upNextId) + 1];
-      const a = at(current.key), c = at(upNextId), d = after ? at(after) : null;
-      if (!a || !c || !d) return setGeo(null);
-      const x3 = a.x + ((d.x - a.x) * (c.y - a.y)) / (d.y - a.y);
-      setGeo((g) => (g && Math.abs(g.x3 - x3) < 0.5 && g.y2 === a.y && g.y3 === c.y && g.y4 === d.y ? g : { x2: a.x, y2: a.y, x3, y3: c.y, x4: d.x, y4: d.y }));
+      const a = at(current.key), c = at(upNextId);
+      if (!a || !c) return setGeo(null);
+      setGeo((g) => (g && g.x2 === a.x && g.y2 === a.y && g.x3 === c.x && g.y3 === c.y ? g : { x2: a.x, y2: a.y, x3: c.x, y3: c.y }));
     };
     measure();
     const ro = new ResizeObserver(measure);
@@ -199,28 +196,37 @@ export default function WorkspacePath({ data, aside, below }: { data: PathData; 
     );
   };
 
-  // A circle with its name beside it; the step you're on (and the next) step out, bigger, name under.
-  const NodeButton = ({ n, color }: { n: Node; color: string }) => {
-    const wrap = (inner: React.ReactNode, label: React.ReactNode, sub?: React.ReactNode, side?: React.ReactNode, out = 0, noStub = false, shift = 0) => out ? (
-      <div className="relative flex items-start pl-[40px]" style={{ marginLeft: shift }}>
+  // A circle with its name beside it. The step you're on (and the next) step out of the line, bigger.
+  // On a wide screen a step's box (what's done, what to do now, what's ahead) sits beside it, after its name.
+  // The name is a link to that step's page in the guide; the circle opens the summary.
+  const NodeButton = ({ n, color, panel, href }: { n: Node; color: string; panel?: React.ReactNode; href: string }) => {
+    const box = panel ? <div className="min-w-0 flex-1">{panel}</div> : null;
+    const wrap = (inner: React.ReactNode, name: React.ReactNode, sub?: React.ReactNode, side?: React.ReactNode, out = 0, noStub = false, shift = 0) => {
+      const label = <Link href={href} className="hover:underline" style={{ color: INK }}>{name}</Link>;
+      return out ? (
+      // The circle's centre stays where it was (130px in), so the lines between the steps still meet it.
+      <div className={`relative flex items-start gap-3 ${box ? "mb-2" : ""}`} style={{ marginLeft: shift, paddingLeft: 130 - out / 2 }}>
         {!noStub && <span className="absolute left-[30px] h-[4px]" style={{ top: out / 2 - 2, width: 100 - out / 2, ...DOTS_H }} />}
-        <div className="relative z-[1] flex w-[180px] flex-col items-center text-center">
-          {inner}
-          <p className="m-0 mt-2 text-[14px] font-bold leading-tight" style={{ color: INK }}>{label}</p>
+        <div className="relative z-[1] flex shrink-0 justify-center" style={{ width: out }}>{inner}</div>
+        <div className={`${box ? "w-[130px] shrink-0" : "min-w-0"} text-left`} style={{ marginTop: out / 2 - 14 }}>
+          <p className="m-0 text-[14px] font-bold leading-tight" style={{ color: INK }}>{label}</p>
           {sub && <p className="m-0 text-[11px]" style={{ color: SUB }}>{sub}</p>}
+          {side && <span className="mt-1 flex items-center gap-1.5">{side}</span>}
         </div>
-        {side && <span className="-ml-[40px] flex items-center gap-1.5" style={{ marginTop: out / 2 - 11 }}>{side}</span>}
+        {box}
       </div>
     ) : (
-      <div className="flex items-center gap-3">
+      <div className={`flex gap-3 ${box ? "mb-2 items-start" : "items-center"}`}>
         <div className="relative z-[1] flex w-[56px] shrink-0 justify-center">{inner}</div>
-        <div className="min-w-0 text-left">
+        <div className={`${box ? "mt-[12px] w-[130px] shrink-0" : "min-w-0"} text-left`}>
           <p className="m-0 text-[13px] font-bold leading-tight" style={{ color: INK }}>{label}</p>
           {sub && <p className="m-0 text-[11px]" style={{ color: SUB }}>{sub}</p>}
         </div>
-        {side && <span className="flex items-center gap-1.5">{side}</span>}
+        {side && <span className={`flex items-center gap-1.5 ${box ? "mt-[12px]" : ""}`}>{side}</span>}
+        {box}
       </div>
     );
+    };
     const state = n.state;
     const isNow = state === "current";
     const isOpen = open === n.id;
@@ -247,10 +253,9 @@ export default function WorkspacePath({ data, aside, below }: { data: PathData; 
     const total = n.goals.reduce((s, g) => s + g.worth, 0);
     const got = n.goals.filter((g) => g.done).reduce((s, g) => s + g.worth, 0);
     const sub = state === "done" ? (total ? t("doneWorth", { worth: total }) : t("doneOnly")) : total ? t("progress", { got, total }) : undefined;
-    const isUpNext = n.id === upNextId;
-    const size = narrow ? (isNow ? 56 : 46) : isNow ? 68 : isUpNext ? 56 : 46;
-    const fs = narrow ? (isNow ? 19 : 16) : isNow ? 22 : isUpNext ? 19 : 16;
-    const ring = narrow ? (isNow ? 6 : 5) : isNow ? 7 : isUpNext ? 6 : 5;
+    const size = narrow ? (isNow ? 56 : 46) : isNow ? 68 : 46;
+    const fs = narrow ? (isNow ? 19 : 16) : isNow ? 22 : 16;
+    const ring = narrow ? (isNow ? 6 : 5) : isNow ? 7 : 5;
     const pct = state === "done" ? 100 : n.goals.length ? (100 * n.goals.filter((g) => g.done).length) / n.goals.length : 0;
     return wrap(
       // The ring fills with the phase colour as the step's cards get done; full circle, the number takes the colour too.
@@ -261,20 +266,15 @@ export default function WorkspacePath({ data, aside, below }: { data: PathData; 
         className="flex items-center justify-center rounded-full font-extrabold transition active:translate-y-[2px]"
         style={{ width: size, height: size, padding: ring, background: `conic-gradient(${color} ${pct}%, #E6E3DC 0)`, boxShadow: isNow ? `0 0 0 8px ${color}1F` : undefined }}
       >
-        <span className="flex h-full w-full items-center justify-center rounded-full bg-white" style={{ color: pct >= 100 ? color : isNow || isUpNext ? "#8F8A80" : GREY, fontSize: fs }}>{n.num}</span>
+        <span className="flex h-full w-full items-center justify-center rounded-full bg-white" style={{ color: pct >= 100 ? color : isNow ? "#8F8A80" : GREY, fontSize: fs }}>{n.num}</span>
       </button>,
       n.label,
       sub,
-      (isNow || isUpNext || n.who.length > 0) && (
-        <>
-          {isNow && <span className="whitespace-nowrap rounded-md px-2 py-0.5 text-[11px] font-bold text-white" style={{ background: INK }}>{t("here")}</span>}
-          {isUpNext && <span className="whitespace-nowrap rounded-md px-2 py-0.5 text-[11px] font-bold" style={{ background: "#ECE9E2", color: SUB }}>{t("next")}</span>}
-          <span className="inline-flex">{n.who.slice(0, 3).map((p) => <span key={p.id} className="-ml-1.5 first:ml-0"><Face p={p} /></span>)}</span>
-        </>
-      ),
-      !narrow && (isNow || isUpNext) ? size : 0,
-      (isNow && !!prevId) || isUpNext,
-      isUpNext ? (geo ? geo.x3 - 130 : -51) : 0,
+      // Where you are shows in the circle itself (bigger, with a halo); no label needed.
+      n.who.length > 0 && <span className="inline-flex">{n.who.slice(0, 3).map((p) => <span key={p.id} className="-ml-1.5 first:ml-0"><Face p={p} /></span>)}</span>,
+      !narrow && isNow ? size : 0,
+      isNow && !!prevId,
+      0,
     );
   };
 
@@ -305,12 +305,12 @@ export default function WorkspacePath({ data, aside, below }: { data: PathData; 
         ) : n.kind === "gate" ? (
           <>
             <p className="m-0 mt-1 text-[13px] opacity-90">{t("gateText", { solo: String(solo) })}</p>
-            <Link href={`${base}/${guide}`} className={btn} style={{ color }}>{t("openDecision")}</Link>
+            <Link href={`${base}/${guide}?step=gate`} className={btn} style={{ color }}>{t("openDecision")}</Link>
           </>
         ) : goals.length === 0 ? (
           <>
             <p className="m-0 mt-1 text-[13px] opacity-90">{n.state === "done" ? t("noGoalsDone") : phaseIdx > curIdx ? t("laterPhase") : t("noGoals")}</p>
-            <Link href={`${base}/${guide}`} className={btn} style={{ color }}>{t("openStep")}</Link>
+            <Link href={`${base}/${guide}?step=${encodeURIComponent(n.id)}`} className={btn} style={{ color }}>{t("openStep")}</Link>
           </>
         ) : (
           <>
@@ -318,7 +318,7 @@ export default function WorkspacePath({ data, aside, below }: { data: PathData; 
             <ul className="m-0 mt-3 flex list-none flex-col rounded-xl bg-white px-2 py-1" style={{ color: INK }}>
               {goals.map((g) => <GoalRow key={g.id} g={g} size={13} />)}
             </ul>
-            <Link href={`${base}/${guide}`} className={btn} style={{ color }}>{t("openStep")}</Link>
+            <Link href={`${base}/${guide}?step=${encodeURIComponent(n.id)}`} className={btn} style={{ color }}>{t("openStep")}</Link>
           </>
         )}
       </div>
@@ -582,37 +582,43 @@ export default function WorkspacePath({ data, aside, below }: { data: PathData; 
 
                 {!isFolded && (
                   <div className="relative mt-4 flex flex-col gap-3" ref={u.phase.state === "current" ? pathRef : undefined}>
-                    {/* Your step, the next and the one after on one straight line; it runs under the boxes between them. */}
+                    {/* From your step, stepped out, straight back to the next step on the line. */}
                     {u.phase.state === "current" && geo && !narrow && (
                       <svg className="pointer-events-none absolute inset-0 h-full w-full overflow-visible" aria-hidden>
                         <line x1={geo.x2} y1={geo.y2} x2={geo.x3} y2={geo.y3} {...DOT_STROKE} />
-                        <line x1={geo.x3} y1={geo.y3} x2={geo.x4} y2={geo.y4} {...DOT_STROKE} {...(u.nodes.find((m) => m.id === upNextId)?.state === "done" ? { stroke: color, strokeWidth: 3.6 } : {})} />
                       </svg>
                     )}
                     {u.nodes.map((n, ni) => {
                       // The path is drawn one stretch per symbol, from its centre to the next one's, so each
                       // stretch takes the colour of the step it leaves. Steps stepping out draw their own.
-                      const centre = (m: Node) => (m.state === "current" && u.phase.state === "current" ? 34 : m.id === upNextId ? 28 : m.kind === "gate" ? 27 : 23);
+                      const centre = (m: Node) => (m.state === "current" && u.phase.state === "current" ? 34 : m.kind === "gate" ? 27 : 23);
                       const after = u.nodes[ni + 1];
-                      const outOfLine = !narrow && u.phase.state === "current" && (n.id === prevId || n.id === upNextId || (n.state === "current" && !!upNextId));
+                      const outOfLine = !narrow && u.phase.state === "current" && (n.id === prevId || (n.state === "current" && !!upNextId));
                       const doneHere = n.state === "done" || (n.kind === "gate" && u.idx < curIdx);
                       const inCurrent = u.phase.state === "current";
                       return (
                         <div key={n.id} data-node={n.id} className="relative" ref={n.state === "current" && inCurrent ? nowRef : undefined}>
                           {!outOfLine && after && <span className="absolute left-[26px] w-[4px]" style={{ top: centre(n), bottom: -(12 + centre(after)), ...dotsV(doneHere ? color : undefined) }} />}
-                          <NodeButton n={n} color={color} />
-                          {inCurrent && n.kind === "step" && n.id === lastDone?.key && (
-                            <>
-                              {n.id === prevId && !narrow && (
-                                <svg className="absolute left-[28px] top-[23px] h-[calc(100%+23px)] w-[102px] overflow-visible" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
-                                  <line x1="0" y1="0" x2="100" y2="100" {...DOT_STROKE} stroke={color} strokeWidth={3.6} />
-                                </svg>
-                              )}
-                              <div className={`relative mb-4 mt-3 ${narrow ? "pl-[68px]" : "max-w-[544px] pl-[92px]"}`}>{winPanel()}</div>
-                            </>
-                          )}
-                          {inCurrent && n.state === "current" && <div className={`relative mb-4 mt-3 ${narrow ? "pl-[68px]" : "max-w-[572px] pl-[116px]"}`}>{nowPanel()}</div>}
-                          {inCurrent && n.id === upNextId && upcoming.length > 0 && <div className={`relative mb-4 mt-3 ${narrow ? "pl-[68px]" : "max-w-[508px] pl-[56px]"}`}>{laterPanel()}</div>}
+                          {(() => {
+                            // The box that belongs to this step: the latest win after the step before yours,
+                            // what to do and decide by yours, what's ahead by the next.
+                            const panel = !inCurrent ? null
+                              : n.kind === "step" && n.id === lastDone?.key ? winPanel()
+                              : n.state === "current" ? nowPanel()
+                              : n.id === upNextId && upcoming.length > 0 ? laterPanel()
+                              : null;
+                            return (
+                              <>
+                                {inCurrent && n.kind === "step" && n.id === lastDone?.key && n.id === prevId && !narrow && (
+                                  <svg className="absolute left-[28px] top-[23px] h-[calc(100%+23px)] w-[102px] overflow-visible" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
+                                    <line x1="0" y1="0" x2="100" y2="100" {...DOT_STROKE} stroke={color} strokeWidth={3.6} />
+                                  </svg>
+                                )}
+                                <NodeButton n={n} color={color} panel={narrow ? undefined : panel} href={n.kind === "impact" ? `${base}/impact` : `${base}/${u.phase.guide}?step=${n.kind === "gate" ? "gate" : encodeURIComponent(n.id)}`} />
+                                {narrow && panel && <div className="relative mb-4 mt-3 pl-[68px]">{panel}</div>}
+                              </>
+                            );
+                          })()}
                           {open === n.id && !(n.state === "current" && inCurrent) && <div className="relative mt-5 max-w-[520px] pl-[68px]"><Popover n={n} color={color} phaseIdx={u.idx} /></div>}
                         </div>
                       );

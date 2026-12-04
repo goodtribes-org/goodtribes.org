@@ -6712,8 +6712,6 @@
     "guideOpenCurrent": "{done} av {total} steg · guiden",
     "guideStart": "Starta guiden",
     "fold": "Fäll ihop",
-    "here": "Du är här",
-    "next": "Nästa",
     "doneWorth": "klart · {worth} ✦",
     "doneOnly": "klart",
     "progress": "{got} av {total} ✦",
