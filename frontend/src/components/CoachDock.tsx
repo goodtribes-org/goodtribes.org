@@ -37,6 +37,8 @@ const REFRESH_MS = 10 * 60 * 1000;
 // A page can ask before the dock has mounted (child effects run first), so
 // the request and the last known availability live at module level too.
 let defaultOpenRequested = false;
+let nudgeOnPage = false;
+const NUDGE_ON_PAGE_EVENT = "gt:coach:nudge-on-page";
 let lastAvailable = false;
 
 /** Open the coach (or Hjälp, when there's no coach) from anywhere. With
@@ -50,6 +52,13 @@ export function openCoachDock(ask?: string) {
 export function requestCoachOpenByDefault() {
   defaultOpenRequested = true;
   window.dispatchEvent(new Event(DEFAULT_EVENT));
+}
+
+/** A page that shows the coach's sentence itself (Arbetsytan's coach box)
+ *  turns the corner bubble off while it's open, so it isn't said twice. */
+export function setCoachNudgeOnPage(on: boolean) {
+  nudgeOnPage = on;
+  window.dispatchEvent(new Event(NUDGE_ON_PAGE_EVENT));
 }
 
 /** Whether the coach (not just Hjälp) was available at the last check. */
@@ -108,6 +117,13 @@ export default function CoachDock() {
   const [coach, setCoach] = useState<CoachState | null>(null);
   const [thinking, setThinking] = useState(false);
   const [dismissed, setDismissed] = useState<string[]>([]);
+  const [onPage, setOnPage] = useState(nudgeOnPage);
+  useEffect(() => {
+    const f = () => setOnPage(nudgeOnPage);
+    f();
+    window.addEventListener(NUDGE_ON_PAGE_EVENT, f);
+    return () => window.removeEventListener(NUDGE_ON_PAGE_EVENT, f);
+  }, []);
   const available = !!corner?.available;
 
   const refresh = useCallback(() => {
@@ -218,7 +234,7 @@ export default function CoachDock() {
     return () => document.removeEventListener("keydown", onKey);
   });
 
-  const nudge = corner?.nudge && !dismissed.includes(corner.nudge.id) ? corner.nudge : null;
+  const nudge = corner?.nudge && !dismissed.includes(corner.nudge.id) && !onPage ? corner.nudge : null;
   // A sentence about something on a page (an objection to your decision)
   // leads there; otherwise it opens the coach.
   const answer = () => (nudge?.href ? router.push(nudge.href) : show());

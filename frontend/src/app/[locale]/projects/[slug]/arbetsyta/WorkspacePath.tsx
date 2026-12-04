@@ -15,9 +15,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import type { CoachLevel } from "@prisma/client";
-import { ArrowRight, Check, ChevronDown, ChevronUp, Flag, Lock, MessageCircle, Sparkles, Sprout, Trophy, Vote, X } from "lucide-react";
-import { openCoachDock } from "@/components/CoachDock";
-import { changeCoachLevel, type CoachCorner } from "@/app/coach-actions";
+import { Check, ChevronDown, ChevronUp, Flag, Lock, Sparkles, Sprout, Trophy, Vote, X } from "lucide-react";
+import { openCoachDock, setCoachNudgeOnPage } from "@/components/CoachDock";
+import type { CoachCorner } from "@/app/coach-actions";
 import { approveCard, finishCard, takeCard } from "./path-actions";
 import PurposeBox, { type Purpose } from "./PurposeBox";
 import PendingDecisions, { type DecisionDates } from "./PendingDecisions";
@@ -70,7 +70,6 @@ const DOT = "#C9C5BC";
 const dotsV = (c: string = DOT) => ({ backgroundImage: `radial-gradient(circle, ${c} 1.6px, transparent 1.9px)`, backgroundSize: "4px 9px", backgroundRepeat: "repeat-y" }) as const;
 const DOTS_H = { backgroundImage: `radial-gradient(circle, ${DOT} 1.6px, transparent 1.9px)`, backgroundSize: "9px 4px", backgroundRepeat: "repeat-x" } as const;
 const DOT_STROKE = { stroke: DOT, strokeWidth: 3.2, strokeLinecap: "round", strokeDasharray: "0 9", vectorEffect: "non-scaling-stroke" } as const;
-const LEVELS: CoachLevel[] = ["CALM", "DIRECT", "PUSHY", "OFF"];
 const first = (n: string | null | undefined, fallback: string) => n?.split(" ")[0] ?? fallback;
 
 function Face({ p, size = 20 }: { p: PathPerson; size?: number }) {
@@ -94,7 +93,8 @@ export default function WorkspacePath({ data, aside, below }: { data: PathData; 
   // Phases you're not in start folded; a tap flips one.
   const [flipped, setFlipped] = useState<Set<number>>(new Set());
   const flip = (i: number) => setFlipped((f) => { const n = new Set(f); if (n.has(i)) n.delete(i); else n.add(i); return n; });
-  const [level, setLevel] = useState<CoachLevel>(data.coach?.level ?? "CALM");
+  // The level is set in the coach's own panel; here it only decides what the box offers.
+  const level: CoachLevel = data.coach?.level ?? "CALM";
   const nowRef = useRef<HTMLDivElement>(null);
   const pathRef = useRef<HTMLDivElement>(null);
   const [geo, setGeo] = useState<{ x2: number; y2: number; x3: number; y3: number } | null>(null);
@@ -208,7 +208,7 @@ export default function WorkspacePath({ data, aside, below }: { data: PathData; 
       <div className={`relative flex items-start gap-3 ${box ? "mb-2" : ""}`} style={{ marginLeft: shift, paddingLeft: 130 - out / 2 }}>
         {!noStub && <span className="absolute left-[30px] h-[4px]" style={{ top: out / 2 - 2, width: 100 - out / 2, ...DOTS_H }} />}
         <div className="relative z-[1] flex shrink-0 justify-center" style={{ width: out }}>{inner}</div>
-        <div className={`${box ? "w-[130px] shrink-0" : "min-w-0"} text-left`} style={{ marginTop: out / 2 - 14 }}>
+        <div className={`${box ? "w-[130px] shrink-0 hyphens-auto break-words" : "min-w-0"} text-left`} style={{ marginTop: out / 2 - 14 }}>
           <p className="m-0 text-[14px] font-bold leading-tight" style={{ color: INK }}>{label}</p>
           {sub && <p className="m-0 text-[11px]" style={{ color: SUB }}>{sub}</p>}
           {side && <span className="mt-1 flex items-center gap-1.5">{side}</span>}
@@ -218,7 +218,7 @@ export default function WorkspacePath({ data, aside, below }: { data: PathData; 
     ) : (
       <div className={`flex gap-3 ${box ? "mb-2 items-start" : "items-center"}`}>
         <div className="relative z-[1] flex w-[56px] shrink-0 justify-center">{inner}</div>
-        <div className={`${box ? "mt-[12px] w-[130px] shrink-0" : "min-w-0"} text-left`}>
+        <div className={`${box ? "mt-[12px] w-[130px] shrink-0 hyphens-auto break-words" : "min-w-0"} text-left`}>
           <p className="m-0 text-[13px] font-bold leading-tight" style={{ color: INK }}>{label}</p>
           {sub && <p className="m-0 text-[11px]" style={{ color: SUB }}>{sub}</p>}
         </div>
@@ -361,14 +361,24 @@ export default function WorkspacePath({ data, aside, below }: { data: PathData; 
   const nowPanel = () => (
     <div className="rounded-2xl border bg-white px-4 py-3" style={{ borderColor: LINE }}>
       <p className="m-0 mb-1 text-[11px] font-bold uppercase tracking-wider" style={{ color: SUB }}>{current ? t("goalsIn", { step: current.label }) : t("allDone")}</p>
-      <ul className="m-0 flex list-none flex-col p-0">
-        {(current?.cards ?? []).map((g) => <GoalRow key={g.id} g={g} />)}
-        {data.mineElsewhere.map((c) => <GoalRow key={c.id} g={c} note={c.step ?? t("yourTask")} />)}
-      </ul>
+      {(current?.cards.length ?? 0) > 0 && (
+        <ul className="m-0 flex list-none flex-col p-0">
+          {current!.cards.map((g) => <GoalRow key={g.id} g={g} />)}
+        </ul>
+      )}
       {current && current.cards.length === 0 && (
         <p className="m-0 py-1 text-[13px]" style={{ color: SUB }}>
           {t("noGoals")} {data.canAct && <Link href={`${base}/tasks`} className="font-bold" style={{ color: ACCENT }}>{t("addOnBoard")}</Link>}
         </p>
+      )}
+      {/* Your own cards that aren't tagged with this step: under their own heading, so the step's list stays the step's. */}
+      {data.mineElsewhere.length > 0 && (
+        <>
+          <p className="m-0 mb-1 mt-3 border-t pt-3 text-[11px] font-bold uppercase tracking-wider" style={{ borderColor: LINE, color: SUB }}>{t("yourCardsElsewhere")}</p>
+          <ul className="m-0 flex list-none flex-col p-0">
+            {data.mineElsewhere.map((c) => <GoalRow key={c.id} g={c} note={c.step ?? undefined} />)}
+          </ul>
+        </>
       )}
       {data.decisions.length > 0 && (
         <>
@@ -398,35 +408,13 @@ export default function WorkspacePath({ data, aside, below }: { data: PathData; 
     </div>
   );
 
-  // ── Längre fram: the steps after next and the decision point, to think about early ──
+  // ── Längre fram: the steps after next and the decision point. Listed once, under Väntande beslut
+  // (with Tidsplanen's dates), not again in the path. ──
   const laterSteps = current ? steps.slice(curPos + 2).filter((s) => !s.done) : [];
   const upcoming = [
     ...laterSteps.map((s) => ({ id: `u-${s.key}`, key: `step:${s.key}`, title: t("laterStep", { step: s.label.toLowerCase() }), when: s.label })),
     ...(nextPhase ? [{ id: "u-gate", key: `gate:${curPhase.key}`, title: t("laterGate", { phase: nextPhase.label }), when: t("theGate") }] : []),
   ];
-  const laterPanel = () => (
-    <div className="rounded-2xl border bg-white px-4 py-2.5" style={{ borderColor: LINE }}>
-      <Fold k="later" title={t("laterTitle")} summary={t("laterSummary", { count: upcoming.length })} />
-      {shown.later && (
-        <>
-          <p className="m-0 mb-1 mt-1 text-[12px]" style={{ color: SUB }}>{t("laterIntro", { solo: String(solo) })}</p>
-          <ul className="m-0 flex list-none flex-col p-0">
-            {upcoming.map((d) => (
-              <li key={d.id} className="flex items-start gap-2.5 border-t py-2 text-[14px] first:border-t-0" style={{ borderColor: "#F1EFE9" }}>
-                <MessageCircle size={16} className="mt-0.5 shrink-0" color={SUB} />
-                <div className="min-w-0 flex-1">
-                  <p className="m-0">{d.title}</p>
-                  <p className="m-0 text-[11px]" style={{ color: SUB }}>{t("takenAt", { when: d.when })}{data.dates[d.key]?.approved ? ` · ${data.dates[d.key].day}` : ""}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
-          {data.canAct && <Link href={`/messages?project=${base.split("/").pop()}`} className="mt-1 inline-flex items-center gap-1 text-[12px] font-bold" style={{ color: ACCENT }}>{t("talk")} <ArrowRight size={12} /></Link>}
-        </>
-      )}
-    </div>
-  );
-
   // ── Väntande beslut: everything still to decide, now and later, with Tidsplanen's dates ──
   const pendingList = [
     ...data.decisions.map((d) => ({ id: d.id, key: d.key, title: d.title, now: true, note: t("canNow"), href: d.href })),
@@ -443,27 +431,26 @@ export default function WorkspacePath({ data, aside, below }: { data: PathData; 
   // Without the coach (AI off for the site), the box still shows what waits for you.
   const waiting = data.decisions.length;
   const hasCoach = !!data.coach?.available;
+  const nudge = hasCoach && level !== "OFF" ? data.coach!.nudge : null;
+  const nudgeWaits = nudge?.kind === "waiting";
+  const showsCoach = !!(me && data.canAct);
+  // The box says the coach's sentence, so the corner bubble doesn't say it again.
+  useEffect(() => {
+    if (!showsCoach) return;
+    setCoachNudgeOnPage(true);
+    return () => setCoachNudgeOnPage(false);
+  }, [showsCoach]);
   const coachBox = () => me && data.canAct ? (
     <section className="rounded-2xl border-2 bg-white p-3.5 shadow-[0_4px_0_#E8E6E0]" style={{ borderColor: INK }}>
       <div className="mb-2 flex items-center gap-2">
         <span className="flex h-7 w-7 items-center justify-center rounded-full text-white" style={{ background: INK }}><Sparkles size={14} /></span>
         <h3 className="m-0 text-[15px] font-bold">{hasCoach ? t("coachTitle") : t("waitingTitle")}</h3>
-        {hasCoach && (
-          <button
-            onClick={() => { const next = LEVELS[(LEVELS.indexOf(level) + 1) % LEVELS.length]; setLevel(next); startTransition(async () => { await changeCoachLevel(next); router.refresh(); }); }}
-            title={t("levelTitle")}
-            className="ml-auto rounded-full px-2 py-0.5 text-[11px] font-semibold"
-            style={{ background: "#F1EFE9", color: SUB }}
-          >
-            {t(`level_${level}` as never)} ▾
-          </button>
-        )}
       </div>
       <p className="m-0 text-[13px]">
         {t("hello", { name: first(me.name, "") })}{" "}
         {waiting > 0 ? (
           <><button onClick={() => nowRef.current?.scrollIntoView({ behavior: "smooth", block: "center" })} className="font-bold underline" style={{ color: ACCENT }}>{t("decisionsCount", { count: waiting })}</button> {t("waitingFor", { solo: String(solo) })}</>
-        ) : data.waiting.length === 0 ? t("nothingWaiting") : null}
+        ) : data.waiting.length === 0 && !nudgeWaits ? t("nothingWaiting") : null}
       </p>
       {data.waiting.length > 0 && (
         <ul className="m-0 mt-2 flex list-none flex-col gap-2 p-0">
@@ -474,11 +461,23 @@ export default function WorkspacePath({ data, aside, below }: { data: PathData; 
           ))}
         </ul>
       )}
-      {hasCoach && level !== "OFF" && data.coach!.nudge && (
+      {nudge && (nudge.question ? (
+        // The coach asked something: the question itself, and its quick replies, answered right here.
+        <div className="mt-2 rounded-xl p-2.5 text-[13px]" style={{ background: "#FFF6DC" }}>
+          <p className="m-0 text-[11px] font-bold uppercase tracking-wider" style={{ color: SUB }}>{t("coachAsked")}</p>
+          <p className="m-0 mt-0.5">{nudge.question}</p>
+          <div className="mt-2 flex flex-wrap gap-1.5 text-[12px]">
+            {(nudge.replies ?? []).map((q, i) => (
+              <button key={q} onClick={() => openCoachDock(q)} className={`rounded-full px-2.5 py-1 ${i === 0 ? "font-semibold text-white" : "border bg-white"}`} style={i === 0 ? { background: ACCENT } : { borderColor: LINE }}>{q}</button>
+            ))}
+            <button onClick={() => openCoachDock()} className="px-1 py-1 font-bold" style={{ color: ACCENT }}>{t("answerYourself")}</button>
+          </div>
+        </div>
+      ) : (
         <p className="m-0 mt-2 rounded-xl p-2.5 text-[13px]" style={{ background: "#F6F5F1" }}>
-          {data.coach!.nudge.href ? <Link href={data.coach!.nudge.href} className="hover:underline">{data.coach!.nudge.text}</Link> : data.coach!.nudge.text}
+          {nudge.href ? <Link href={nudge.href} className="hover:underline">{nudge.text}</Link> : nudge.text}
         </p>
-      )}
+      ))}
       {hasCoach && (
         <CoachOffers
           slug={base.split("/").pop()!}
@@ -601,11 +600,10 @@ export default function WorkspacePath({ data, aside, below }: { data: PathData; 
                           {!outOfLine && after && <span className="absolute left-[26px] w-[4px]" style={{ top: centre(n), bottom: -(12 + centre(after)), ...dotsV(doneHere ? color : undefined) }} />}
                           {(() => {
                             // The box that belongs to this step: the latest win after the step before yours,
-                            // what to do and decide by yours, what's ahead by the next.
+                            // what to do and decide by yours.
                             const panel = !inCurrent ? null
                               : n.kind === "step" && n.id === lastDone?.key ? winPanel()
                               : n.state === "current" ? nowPanel()
-                              : n.id === upNextId && upcoming.length > 0 ? laterPanel()
                               : null;
                             return (
                               <>

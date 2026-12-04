@@ -26,6 +26,17 @@ export type NudgeInput = {
 
 const DAY = 86_400_000;
 
+/**
+ * The question in the coach's message, to show where the person is (the
+ * workspace's coach box): its last sentence ending in "?", or the last
+ * sentence if it asks nothing. Never more than 240 characters.
+ */
+export function lastQuestion(body: string): string {
+  const sentences = body.replace(/\s+/g, " ").trim().match(/[^.!?]+[.!?]*/g)?.map((s) => s.trim()).filter(Boolean) ?? [];
+  const q = [...sentences].reverse().find((s) => s.endsWith("?")) ?? sentences[sentences.length - 1] ?? "";
+  return q.length > 240 ? `${q.slice(0, 239).trimEnd()}…` : q;
+}
+
 export function allowedKinds(level: CoachLevel): NudgeKind[] {
   if (level === "OFF") return [];
   if (level === "CALM") return ["waiting"];

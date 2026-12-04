@@ -5,7 +5,7 @@ import { getTranslations } from "next-intl/server";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { coachTurn, getCoachState, isCoachAvailable, setCoachLevel as saveCoachLevel, type CoachState, type CoachTurnResult } from "@/lib/coach";
-import { pickNudge, type NudgeKind } from "@/lib/coachNudge";
+import { lastQuestion, pickNudge, type NudgeKind } from "@/lib/coachNudge";
 import { getYourTribe } from "@/lib/yourTribe";
 import { objectionsWaitingFor } from "@/lib/decisions";
 import { runCoachAction, type RunCoachActionResult } from "@/lib/coachActions";
@@ -57,7 +57,9 @@ export async function changeCoachLevel(level: CoachLevel): Promise<CoachState | 
   return getCoachState(userId);
 }
 
-export type CoachCorner = { available: boolean; level: CoachLevel; nudge: { id: string; kind: NudgeKind; text: string; href?: string } | null };
+// question/replies: when the coach is waiting for an answer, what it asked and
+// the quick replies under it, so a page can show them where the person is.
+export type CoachCorner = { available: boolean; level: CoachLevel; nudge: { id: string; kind: NudgeKind; text: string; href?: string; question?: string; replies?: string[] } | null };
 
 /** What the corner button shows: whether the coach is there, and its one
  *  sentence (rules over your own data — no model call, costs nothing). */
@@ -72,7 +74,7 @@ export async function loadCoachCorner(locale: string): Promise<CoachCorner | nul
   const [tribe, promises, lastCoach, lastUser, t, tStep, objections] = await Promise.all([
     getYourTribe(userId, now, { lastEvents: false }),
     prisma.coachPromise.findMany({ where: { userId, doneAt: null }, orderBy: { createdAt: "desc" }, take: 10, select: { id: true, text: true, dueAt: true } }),
-    prisma.coachMessage.findFirst({ where: { userId, role: "COACH" }, orderBy: { createdAt: "desc" }, select: { id: true, createdAt: true } }),
+    prisma.coachMessage.findFirst({ where: { userId, role: "COACH" }, orderBy: { createdAt: "desc" }, select: { id: true, createdAt: true, body: true, quickReplies: true } }),
     prisma.coachMessage.findFirst({ where: { userId, role: "USER" }, orderBy: { createdAt: "desc" }, select: { createdAt: true } }),
     getTranslations({ locale: loc(locale), namespace: "CoachNudge" }),
     getTranslations({ locale: loc(locale), namespace: "ProjectPhaseChecklist" }),
@@ -84,5 +86,6 @@ export async function loadCoachCorner(locale: string): Promise<CoachCorner | nul
   const values = { ...nudge.values };
   if (values.step) values.step = tStep.has(values.step) ? tStep(values.step) : values.step;
   if ((nudge.key === "joinRequest" || nudge.key === "objection") && !values.name) values.name = t("someone");
-  return { available, level, nudge: { id: nudge.id, kind: nudge.kind, text: t(nudge.key as never, values as never), href: nudge.href } };
+  const asked = nudge.key === "coachWaiting" && lastCoach ? { question: lastQuestion(lastCoach.body) || undefined, replies: lastCoach.quickReplies.slice(0, 3) } : {};
+  return { available, level, nudge: { id: nudge.id, kind: nudge.kind, text: t(nudge.key as never, values as never), href: nudge.href, ...asked } };
 }

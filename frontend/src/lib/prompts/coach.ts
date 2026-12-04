@@ -15,7 +15,11 @@ const LEVEL: Record<CoachLevel, string> = {
 };
 
 export function coachSystemPrompt(level: CoachLevel, locale: string): string {
-  const language = locale === "en" ? "Skriv på engelska." : "Skriv på svenska.";
+  // The page's language throughout, quick replies too, even if the person writes in another:
+  // the buttons around the conversation follow the page, and a mix reads badly.
+  const language = locale === "en"
+    ? "Skriv på engelska, även snabbsvaren, också om personen skriver på svenska: sidan visas på engelska."
+    : "Skriv på svenska, även snabbsvaren, också om personen skriver på ett annat språk: sidan visas på svenska.";
   return `Du är Coachen på GoodTribes.org. GoodTribes hjälper människor att förverkliga goda drömmar. Du coachar en person, inte ett projekt, och ser alla personens projekt.
 
 Ditt jobb är att personen kommer framåt på riktigt. Framsteg är bara det som har hänt: ett beslut som är taget, något som är testat, en människa som har hörts. Text räknas inte.
