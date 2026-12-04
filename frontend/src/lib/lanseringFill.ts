@@ -193,7 +193,7 @@ export async function addCriterionMetrics(slug: string, suggest: (criteria: stri
   const drafts = (await suggest(open)).filter((d) => open.includes(d.criterion));
   let results: unknown = evaluation?.criteriaResults ?? [];
   for (const d of drafts) {
-    const metric = await prisma.impactMetric.create({ data: { projectSlug: slug, label: d.label, unit: d.unit, targetValue: d.targetValue, description: d.description || null } });
+    const metric = await prisma.impactMetric.create({ data: { projectSlug: slug, phase: "PRODUCTION", label: d.label, unit: d.unit, targetValue: d.targetValue, description: d.description || null } });
     results = withResult(results, d.criterion, { metricId: metric.id });
   }
   if (drafts.length) {

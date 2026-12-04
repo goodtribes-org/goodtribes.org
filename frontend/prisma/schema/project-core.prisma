@@ -93,6 +93,11 @@ model Project {
   // Extra tiles the team picked for its workspace (#390), keys from
   // WORKSPACE_TOOLS in lib/workspaceTools.ts. The base tiles always show.
   workspaceTools String[] @default([])
+  // What the whole path is for (#435 del 2), shown above Arbetsytan's path
+  // and written by the team. goals holds one goal per line.
+  vision      String?  @db.Text
+  mission     String?  @db.Text
+  goals       String?  @db.Text
   links      String[] @default([])
   sdgGoals    Int[]
   // Optional, self-declared -- used only to filter funding-source matches by
@@ -135,6 +140,7 @@ model Project {
   phaseTargets       PhaseTarget[]
   activityEvents     ActivityEvent[]
   personalTodos      PersonalTodo[]
+  decisionDates      DecisionDate[]
   invites            ProjectInvite[]
   wikiPages          WikiPage[]
   neededSkills       ProjectSkill[]

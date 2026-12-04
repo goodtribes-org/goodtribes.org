@@ -8,6 +8,7 @@ import { isRealMember } from "@/lib/authz";
 import { logActivity } from "@/lib/activity";
 import { toProxyUrl } from "@/lib/storageUrl";
 import { parsePulseValue, PULSE_PHASES, snoozeUntil } from "@/lib/impactPulse";
+import { toDisplayPhase } from "@/lib/projectPhase";
 
 // Impactpuls (#335): the month's answer, or "Påminn mig om en vecka". Every
 // real member may answer — the whole team does the work (followers may not).
@@ -47,7 +48,7 @@ export async function savePulse(
   await prisma.$transaction(async (tx) => {
     // The figure goes where every other figure goes: the metric's history.
     const update = metric
-      ? await tx.impactUpdate.create({ data: { impactMetricId: metric.id, value: value!, note, updatedById: ctx.userId } })
+      ? await tx.impactUpdate.create({ data: { impactMetricId: metric.id, value: value!, note, phase: toDisplayPhase(ctx.project.phase), updatedById: ctx.userId } })
       : null;
     if (metric) await tx.impactMetric.update({ where: { id: metric.id }, data: { currentValue: value! } });
     await tx.impactPulse.create({ data: { projectId: ctx.project.id, userId: ctx.userId, note, imageUrl, impactUpdateId: update?.id ?? null } });

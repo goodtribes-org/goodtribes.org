@@ -1,5 +1,6 @@
 "use server";
 
+import { currentImpactPhase } from "@/lib/impactPhase";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { cardPhaseAfterGate, countOpenPhaseTasks } from "@/lib/phaseWork";
@@ -128,8 +129,9 @@ export async function reportMetricValue(projectSlug: string, metricId: string, v
   if (!value.trim() || !Number.isFinite(v)) return { error: "Skriv ett tal" };
   const metric = await prisma.impactMetric.findFirst({ where: { id: metricId, projectSlug }, select: { id: true } });
   if (!metric) return { error: "Mätetalet hittades inte" };
+  const phase = await currentImpactPhase(projectSlug);
   await prisma.$transaction([
-    prisma.impactUpdate.create({ data: { impactMetricId: metricId, value: v, note: note.trim().slice(0, 500) || null, updatedById: ctx.userId } }),
+    prisma.impactUpdate.create({ data: { impactMetricId: metricId, value: v, note: note.trim().slice(0, 500) || null, phase, updatedById: ctx.userId } }),
     prisma.impactMetric.update({ where: { id: metricId }, data: { currentValue: v } }),
   ]);
   revalidatePath(`/projects/${projectSlug}/impact`);
