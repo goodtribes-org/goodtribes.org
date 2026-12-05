@@ -50,6 +50,7 @@ model User {
   recommendationsGiven    Recommendation[]          @relation("RecommendationAuthor")
   recommendationsReceived Recommendation[]          @relation("RecommendationRecipient")
   personalMentorships     PersonalMentorship[]      @relation("PersonalMentee")
+  profileShareLinks       ProfileShareLink[]
   projectJoinRequests     ProjectJoinRequest[]      @relation("ProjectJoinRequests")
   authoredIdeas           Idea[]                    @relation("AuthoredIdeas")
   ideaVotes               IdeaVote[]                @relation("IdeaVotes")
@@ -265,4 +266,28 @@ model VerificationToken {
   expires    DateTime
 
   @@unique([identifier, token])
+}
+
+// PRD 4i: "Dela med en arbetsgivare" — a link to the person's profile that
+// only those who get it can open, whatever showProfile says. The owner picks
+// what shows, sees how often it was opened (never by whom) and can remove it.
+model ProfileShareLink {
+  id                  String    @id @default(cuid())
+  userId              String
+  user                User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  token               String    @unique
+  // Who it's for, in the owner's words ("Ica Maxi, sommarjobb"). Only the
+  // owner sees it.
+  label               String
+  showContributions   Boolean   @default(true)
+  showRecommendations Boolean   @default(true)
+  showSkills          Boolean   @default(true)
+  showThanks          Boolean   @default(false)
+  expiresAt           DateTime
+  revokedAt           DateTime?
+  viewCount           Int       @default(0)
+  lastViewedAt        DateTime?
+  createdAt           DateTime  @default(now())
+
+  @@index([userId])
 }

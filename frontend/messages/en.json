@@ -3363,7 +3363,7 @@
     "verifiedImpact": "✓ Verified impact",
     "thanksHeading": "Thanks from others",
     "shareMerit": "Share as a merit",
-    "meritTitle": "{name} on GoodTribes.org"
+    "shareWithEmployer": "Share with an employer →"
   },
   "WorkplacePage": {
     "greetingWithName": "Hello, {name}",
@@ -6954,5 +6954,50 @@
       "self": "You can't be your own mentor.",
       "exists": "You have already asked this mentor."
     }
+  },
+  "ProfileShare": {
+    "heading": "Share with an employer",
+    "intro": "A link of your own to your profile that only people who get it can open – even if your profile isn't visible to others. You choose what shows and can remove the link whenever you like.",
+    "copy": "Copy link",
+    "copyPrompt": "Copy the link:",
+    "copied": "Link copied.",
+    "remove": "Remove link",
+    "removeConfirm": "Remove the link? It stops working straight away.",
+    "created": "Created {date}",
+    "validUntil": "valid until {date}",
+    "expired": "has expired",
+    "opened": "{count, plural, =0 {not opened yet} one {opened # time} other {opened # times}}",
+    "section": {
+      "showContributions": "Project contributions",
+      "showRecommendations": "Recommendations",
+      "showSkills": "Skills",
+      "showThanks": "Thanks from others"
+    },
+    "labelLabel": "Who is it for?",
+    "labelPlaceholder": "E.g. Ica Maxi, summer job",
+    "sectionsLabel": "What shows",
+    "daysLabel": "Valid for",
+    "days": "{count} days",
+    "privacyNote": "You see how many times the link was opened, but not by whom. Anyone who wants to get in touch does so through GoodTribes, so your contact details aren't shared.",
+    "create": "Create link",
+    "cancel": "Cancel",
+    "add": "+ New link",
+    "error": {
+      "login": "Log in first.",
+      "label": "Write who the link is for.",
+      "days": "Choose how long the link is valid.",
+      "nothing": "Choose at least one part to show.",
+      "max": "You can have at most 10 active links. Remove one first.",
+      "notFound": "The link wasn't found."
+    },
+    "pageTitle": "{name} – shared profile",
+    "notFoundTitle": "The link doesn't work",
+    "someone": "Someone",
+    "ownerNote": "This is how people with the link see your profile. Your own view isn't counted.",
+    "bannerTitle": "{name} has shared their profile with you",
+    "bannerBody": "The link is valid until {date}. What's listed under the projects is confirmed by the projects themselves; anything marked \"What I learned\" {name} wrote in their own words.",
+    "lookingFor": "Looking for: {text}",
+    "contactLogin": "Want to get in touch with {name}? <link>Log in</link> and send a message through GoodTribes.",
+    "footer": "Shared via GoodTribes.org. Tokens and votes in the projects aren't shown here."
   }
 }
