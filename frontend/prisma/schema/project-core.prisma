@@ -300,11 +300,16 @@ model ProjectMember {
   userId    String
   role      ProjectRole @default(MEMBER)
   joinedAt  DateTime    @default(now())
+  // PRD 4h: the member works in this project on their employer's time. Set
+  // by the member only, and only for an organisation they belong to.
+  onBehalfOfOrgId String?
 
-  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  user    User    @relation("ProjectMemberships", fields: [userId], references: [id], onDelete: Cascade)
+  project       Project       @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  user          User          @relation("ProjectMemberships", fields: [userId], references: [id], onDelete: Cascade)
+  onBehalfOfOrg Organisation? @relation("ProjectMemberOnBehalfOf", fields: [onBehalfOfOrgId], references: [id], onDelete: SetNull)
 
   @@unique([projectId, userId])
+  @@index([onBehalfOfOrgId])
 }
 
 model PhaseTransition {

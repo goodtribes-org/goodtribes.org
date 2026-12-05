@@ -6870,5 +6870,20 @@
       "slowing": "Saktar in",
       "still": "Står still"
     }
+  },
+  "OrgPeople": {
+    "heading": "Våra medarbetare",
+    "intro": "Människor i {name} som själva valt att visa vad de gör i projekt på GoodTribes.",
+    "empty": "Ingen har valt att synas här än.",
+    "anonymous": "Anonym",
+    "noProjects": "Inga publika projekt än.",
+    "onWorkTime": "på arbetstid",
+    "latestDone": "Senast klart: {title}",
+    "myHeading": "Du och den här sidan",
+    "showMe": "Visa mig och mina projekt under Våra medarbetare hos {name}",
+    "showMeHint": "Bara du kan välja det, och du kan ändra dig när som helst.",
+    "workTimeHeading": "Projekt jag arbetar i på arbetstid för {name}",
+    "otherOrg": "(markerad för en annan organisation)",
+    "workTimeCount": "{count, plural, one {# markerat} other {# markerade}}"
   }
 }
