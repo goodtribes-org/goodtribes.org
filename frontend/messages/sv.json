@@ -3443,7 +3443,8 @@
     "activityTaskCreated": "Skapade en uppgift i {project}",
     "activityTaskMoved": "Flyttade en uppgift i {project}",
     "activityToolEdited": "Arbetade i verktygen i {project}",
-    "activityOther": "Uppdaterade {project}"
+    "activityOther": "Uppdaterade {project}",
+    "tabMyWay": "Min väg"
   },
   "MentorsPage": {
     "pageDescription": "Hitta en mentor inom GoodTribes-nätverket",
@@ -6915,6 +6916,43 @@
     "error": {
       "empty": "Skriv något först.",
       "notShared": "Du kan bara rekommendera någon du arbetat med i ett publikt projekt."
+    }
+  },
+  "PersonalMentor": {
+    "heading": "Personlig mentor",
+    "intro": "För dig som vill ha ett bollplank för din egen väg – till exempel in i arbetslivet – och inte för ett visst projekt. Fråga {name} om hen vill vara din mentor.",
+    "messagePlaceholder": "Berätta kort om dig och vad du vill ha hjälp med.",
+    "confirmAdult": "Jag är 18 år eller äldre",
+    "confirmAdultHint": "Personliga mentorer är än så länge bara för dig som fyllt 18.",
+    "send": "Fråga {name}",
+    "statusPending": "Du har frågat {name}. Du får en notis när hen svarar.",
+    "statusActive": "{name} är din mentor. Ni hittar varandra under Min väg i Mitt GoodTribes.",
+    "mustLogIn": "<link>Logga in</link> för att fråga om en personlig mentor.",
+    "someone": "Någon",
+    "notifyRequestTitle": "{name} vill ha dig som personlig mentor",
+    "notifyAcceptedTitle": "{name} vill vara din mentor",
+    "notifyDeclinedTitle": "{name} har inte möjlighet att vara din mentor just nu",
+    "inboxHeading": "Personliga mentorskap",
+    "myMentorsHeading": "Mina mentorer",
+    "noMentor": "Du har ingen mentor än. En mentor är ett bollplank för din egen väg.",
+    "findMentor": "Hitta en mentor →",
+    "myProfileHeading": "Min profil",
+    "myProfileIntro": "Din profil visar vad du gjort i projekt. Den kan du visa för en framtida arbetsgivare.",
+    "viewProfile": "Visa min profil →",
+    "active": "Pågår",
+    "waitingForYou": "Väntar på ditt svar",
+    "waitingForMentor": "Väntar på svar",
+    "accept": "Ja, gärna",
+    "decline": "Inte nu",
+    "end": "Avsluta",
+    "withdraw": "Dra tillbaka",
+    "endConfirm": "Avsluta mentorskapet?",
+    "error": {
+      "login": "Logga in först.",
+      "adult": "Bekräfta att du är 18 år eller äldre.",
+      "notFound": "Mentorn hittades inte.",
+      "self": "Du kan inte vara din egen mentor.",
+      "exists": "Du har redan frågat den här mentorn."
     }
   }
 }

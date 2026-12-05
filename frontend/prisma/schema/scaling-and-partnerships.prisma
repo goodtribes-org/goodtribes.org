@@ -206,6 +206,7 @@ model Mentor {
   bio        String?
   verified   Boolean             @default(false)
   requests   MentorshipRequest[]
+  personal   PersonalMentorship[]
   createdAt  DateTime            @default(now())
 }
 
@@ -235,6 +236,32 @@ model MentorshipRequest {
 
   @@index([projectId])
   @@index([mentorId])
+}
+
+enum PersonalMentorshipStatus {
+  PENDING
+  ACTIVE
+  DECLINED
+  ENDED
+}
+
+// PRD 4i: a personal mentor — a sounding board for someone's own way into
+// working life, not for a project. Only for those who confirmed being 18+;
+// either side can end it.
+model PersonalMentorship {
+  id          String                   @id @default(cuid())
+  mentorId    String
+  mentor      Mentor                   @relation(fields: [mentorId], references: [id], onDelete: Cascade)
+  menteeId    String
+  mentee      User                     @relation("PersonalMentee", fields: [menteeId], references: [id], onDelete: Cascade)
+  message     String?
+  status      PersonalMentorshipStatus @default(PENDING)
+  createdAt   DateTime                 @default(now())
+  respondedAt DateTime?
+  endedAt     DateTime?
+
+  @@index([mentorId])
+  @@index([menteeId])
 }
 
 model MentorshipFeedback {

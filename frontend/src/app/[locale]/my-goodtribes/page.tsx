@@ -12,6 +12,7 @@ import WorkplaceTokensTab from "./WorkplaceTokensTab";
 import WorkplaceKudosTab from "./WorkplaceKudosTab";
 import WorkplaceMentorInboxTab from "./WorkplaceMentorInboxTab";
 import WorkplaceActivityTab from "./WorkplaceActivityTab";
+import PersonalMentorList, { type PersonalRow } from "./PersonalMentorList";
 import OverviewTab from "./OverviewTab";
 import TasksTab from "./TasksTab";
 import CalendarTab from "./CalendarTab";
@@ -38,6 +39,7 @@ const TABS = [
   { key: "activity", labelKey: "tabActivity" },
   { key: "kudos", labelKey: "tabKudos" },
   { key: "tokens", labelKey: "tabTokens" },
+  { key: "my-way", labelKey: "tabMyWay" },
   { key: "find", labelKey: "tabFind" },
 ] as const;
 const MENTOR_TAB = { key: "mentor-inbox", labelKey: "tabMentorInbox" } as const;
@@ -118,6 +120,7 @@ export default async function MyGoodTribesPage({
       {activeTab === "find" && (
         <FindTab userId={userId} locale={locale as Locale} skillSlug={skill} onboardingDone={!!session.user.onboardingDone} hasName={!!session.user.name} />
       )}
+      {activeTab === "my-way" && <MyWayTab userId={userId} locale={locale} />}
       {activeTab === "mentor-inbox" && mentorProfile?.verified && <MentorTab mentorId={mentorProfile.id} t={t} locale={locale} />}
     </div>
   );
@@ -197,5 +200,55 @@ async function MentorTab({ mentorId, t, locale }: { mentorId: string; t: T; loca
     include: { project: { select: { title: true, slug: true } }, feedback: { select: { rating: true } } },
     orderBy: { createdAt: "desc" },
   });
-  return <WorkplaceMentorInboxTab t={t} locale={locale} mentorRequests={mentorRequests} />;
+  // Personal mentorships (PRD 4i) next to the project ones.
+  const personal = await prisma.personalMentorship.findMany({
+    where: { mentorId, status: { in: ["PENDING", "ACTIVE"] } },
+    orderBy: { createdAt: "desc" },
+    select: { id: true, status: true, message: true, mentee: { select: { id: true, name: true, showProfile: true } } },
+  });
+  const tp = await getTranslations({ locale, namespace: "PersonalMentor" });
+  const rows: PersonalRow[] = personal.map((p) => ({
+    id: p.id, status: p.status as PersonalRow["status"], message: p.message,
+    other: { id: p.mentee.id, name: p.mentee.name, href: p.mentee.showProfile ? `/members/${p.mentee.id}` : null },
+  }));
+  return (
+    <div className="space-y-8">
+      {rows.length > 0 && (
+        <section className="space-y-3">
+          <h2 className="text-xl font-semibold">{tp("inboxHeading")}</h2>
+          <PersonalMentorList rows={rows} asMentor />
+        </section>
+      )}
+      <WorkplaceMentorInboxTab t={t} locale={locale} mentorRequests={mentorRequests} />
+    </div>
+  );
+}
+
+// Min väg (PRD 4i): your own way forward — your mentors, and your profile as
+// others see it.
+async function MyWayTab({ userId, locale }: { userId: string; locale: string }) {
+  const tp = await getTranslations({ locale, namespace: "PersonalMentor" });
+  const mine = await prisma.personalMentorship.findMany({
+    where: { menteeId: userId, status: { in: ["PENDING", "ACTIVE"] } },
+    orderBy: { createdAt: "desc" },
+    select: { id: true, status: true, message: true, mentor: { select: { user: { select: { id: true, name: true } } } } },
+  });
+  const rows: PersonalRow[] = mine.map((p) => ({
+    id: p.id, status: p.status as PersonalRow["status"], message: p.message,
+    other: { id: p.mentor.user.id, name: p.mentor.user.name, href: `/mentors/${p.mentor.user.id}` },
+  }));
+  return (
+    <div className="grid gap-5 lg:grid-cols-2">
+      <section className="space-y-3 rounded-xl border border-[#E4E4DF] bg-white p-5">
+        <h2 className="text-lg font-semibold">{tp("myMentorsHeading")}</h2>
+        {rows.length ? <PersonalMentorList rows={rows} asMentor={false} /> : <p className="text-sm text-dark-slate/60">{tp("noMentor")}</p>}
+        <Link href="/mentors" className="inline-block text-sm font-medium text-coral hover:underline">{tp("findMentor")}</Link>
+      </section>
+      <section className="space-y-3 rounded-xl border border-[#E4E4DF] bg-white p-5">
+        <h2 className="text-lg font-semibold">{tp("myProfileHeading")}</h2>
+        <p className="text-sm text-dark-slate/60">{tp("myProfileIntro")}</p>
+        <Link href={`/members/${userId}`} className="inline-block text-sm font-medium text-coral hover:underline">{tp("viewProfile")}</Link>
+      </section>
+    </div>
+  );
 }
