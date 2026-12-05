@@ -9,6 +9,7 @@ enum SiteRole {
 
 model User {
   id            String    @id @default(cuid())
+  organisationGoalsLed OrganisationGoal[] @relation("OrganisationGoalLead")
   name          String?
   email         String    @unique
   emailVerified DateTime?

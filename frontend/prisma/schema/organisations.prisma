@@ -37,6 +37,7 @@ model Organisation {
   activityEvents ActivityEvent[]
   partnerships   Partnership[]             @relation("OrganisationPartnerships")
   challenges     Challenge[]               @relation("OrganisationChallenges")
+  goals          OrganisationGoal[]
 }
 
 // Lowercase (not the SCREAMING_SNAKE_CASE used elsewhere in this schema,
@@ -161,4 +162,38 @@ model OrgInvite {
 
   org       Organisation @relation(fields: [orgId], references: [id], onDelete: Cascade)
   createdBy User         @relation("CreatedOrgInvites", fields: [createdById], references: [id])
+}
+
+// An organisation's goals (PRD 4g, Linear's "initiatives"): a few goals for
+// some years ahead, each gathering projects the organisation started (orgId)
+// or supports (an active Partnership). The organisation owns none of them —
+// every project belongs to the foundation and is run by its co-creators.
+model OrganisationGoal {
+  id             String   @id @default(cuid())
+  organisationId String
+  title          String
+  why            String?
+  targetYear     Int?
+  leadUserId     String?
+  order          Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organisation Organisation              @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  lead         User?                     @relation("OrganisationGoalLead", fields: [leadUserId], references: [id], onDelete: SetNull)
+  projects     OrganisationGoalProject[]
+
+  @@index([organisationId])
+}
+
+model OrganisationGoalProject {
+  goalId    String
+  projectId String
+  addedAt   DateTime @default(now())
+
+  goal    OrganisationGoal @relation(fields: [goalId], references: [id], onDelete: Cascade)
+  project Project          @relation("OrganisationGoalProjects", fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@id([goalId, projectId])
+  @@index([projectId])
 }

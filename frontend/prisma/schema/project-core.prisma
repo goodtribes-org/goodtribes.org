@@ -43,6 +43,7 @@ enum ProjectAmbition {
 
 model Project {
   id          String   @id @default(cuid())
+  organisationGoals OrganisationGoalProject[] @relation("OrganisationGoalProjects")
   slug        String   @unique
   title       String
   // Short quoted tagline shown next to the title on the Startsidan/mini-hero

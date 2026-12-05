@@ -6837,5 +6837,38 @@
     "docFooter_EMAIL": "Mejl som coachen skrev på begäran av {name}. Inget är skickat: kopiera texten och skicka den själv.",
     "docFooter_CALL_FOR_HELP": "Efterlysning som coachen skrev på begäran av {name}. Den är inte publicerad.",
     "docFooter_DECISION_BRIEF": "Underlag som coachen skrev på begäran av {name}. Beslutet tar teamet."
+  },
+  "OrgGoals": {
+    "heading": "Våra mål",
+    "intro": "Det {name} arbetar mot, och projekten som tar oss dit – både de vi startat och de vi stöttar.",
+    "newGoal": "+ Nytt mål",
+    "empty": "Inga mål än. Lägg till ett fåtal mål för några år framåt och koppla projekten till dem.",
+    "byYear": "till {year}",
+    "lead": "ansvarig {name}",
+    "projectCount": "{count, plural, one {# projekt} other {# projekt}}",
+    "why": "Varför:",
+    "noProjects": "Inga projekt kopplade än.",
+    "startedByUs": "startat av oss",
+    "supportedByUs": "vi stöttar",
+    "latestUpdate": "Senaste inlägg: {title} ({date})",
+    "remove": "Ta bort",
+    "addProject": "Koppla ett projekt…",
+    "noLinkable": "Alla projekt ni startat eller stöttar är redan kopplade.",
+    "noneToLink": "Koppla projekt här när ni har startat eller stöttar ett.",
+    "edit": "Redigera",
+    "delete": "Ta bort målet",
+    "deleteConfirm": "Ta bort målet? Projekten påverkas inte.",
+    "titlePlaceholder": "Målet, t.ex. Ingen äldre ska stå utanför det digitala",
+    "whyPlaceholder": "Varför är det viktigt? (valfritt)",
+    "yearPlaceholder": "Till år",
+    "noLead": "Ingen ansvarig",
+    "save": "Spara",
+    "create": "Lägg till målet",
+    "cancel": "Avbryt",
+    "pulse": {
+      "moving": "I rörelse",
+      "slowing": "Saktar in",
+      "still": "Står still"
+    }
   }
 }

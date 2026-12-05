@@ -22,6 +22,8 @@ import { buildMetadata, APP_URL } from "@/lib/metadata";
 import ShareButton from "@/components/ShareButton";
 import LikeCommentBlock from "@/components/LikeCommentBlock";
 import { getLikeCommentData } from "@/lib/socialInteractions";
+import { canManageOrgGoals, linkableProjects, loadOrgGoals } from "@/lib/orgGoals";
+import OrgGoals from "./OrgGoals";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; slug: string }> }): Promise<Metadata> {
   const { locale, slug } = await params;
@@ -185,6 +187,18 @@ export default async function OrgDetailPage({
   });
 
   const { likeCount, liked, comments } = await getLikeCommentData("organisation", org.id, userId ?? null);
+
+  // Goals (PRD 4g): what the organisation works toward, and the projects it
+  // started or supports under each.
+  const canManageGoals = await canManageOrgGoals(org, userId);
+  const [goals, goalLinkable] = await Promise.all([
+    loadOrgGoals(org.id),
+    canManageGoals ? linkableProjects(org.id) : Promise.resolve([]),
+  ]);
+  const goalPeople = [
+    { id: org.owner.id, name: org.owner.name ?? t("anonymousAuthor") },
+    ...org.members.filter((m) => m.userId !== org.ownerId).map((m) => ({ id: m.userId, name: m.user.name ?? t("anonymousAuthor") })),
+  ];
 
   const ownerName = org.owner.name ?? t("anonymousAuthor");
   const ownerInitials = ownerName
@@ -413,6 +427,18 @@ export default async function OrgDetailPage({
           initialComments={comments}
         />
       </div>
+
+      <OrgGoals
+        slug={slug}
+        orgName={org.name}
+        canManage={canManageGoals}
+        linkable={goalLinkable.map((p) => ({ id: p.id, title: p.title }))}
+        people={goalPeople}
+        goals={goals.map((g) => ({
+          ...g,
+          projects: g.projects.map((p) => ({ ...p, latestUpdate: p.latestUpdate ? { title: p.latestUpdate.title, at: p.latestUpdate.at.toISOString() } : null })),
+        }))}
+      />
 
       {(orgChallenges.length > 0 || canStartChallenge) && (
         <section className="mb-10">
