@@ -1,9 +1,12 @@
 # Product Requirements Document
 ## GoodTribes — Collaborative Impact Platform
 
-**Version:** 4.26 (Draft)
+**Version:** 4.27 (Draft)
 **Datum:** 2026-12-05
 **Status:** Under utveckling
+
+**Ändringar i v4.27:**
+- **Förslag (ej beslutat):** Nytt avsnitt 4h, Företag som stöttar. Tre sätt att stödja (GoodTribes, projekt, medarbetarnas arbetstid), spelregler, vad företaget får och vad som behöver byggas innan vi går ut. Öppen fråga om sponsring vs gåva tillagd i punkt 10.
 
 **Ändringar i v4.26:**
 - **Riktning (ej styrelsebeslut):** Nytt avsnitt 4g, Organisationer och externa aktörer. Alla projekt tillhör Stiftelsen och styrs av medskaparna; företag kan starta, stötta eller föreslå projekt men aldrig äga dem; ideella organisationer kan starta projekt och ha vetorätt. Öppna frågor om vetots omfattning, röstviktstak och stiftelseförordnandet tillagda i punkt 10.
@@ -908,6 +911,48 @@ Därmed kan ingen extern aktör försvinna med arbetet eller pengarna: det är a
 | Fork, partnerskap (`Partnership`), utmaningar (`Challenge`) | Organisationsmål och status på uppdateringar (organisationsskissen) |
 
 Allt i högerkolumnen kräver nya fält och migrationer, och går därför den fulla vägen (issue → plan → Mattias).
+
+---
+
+## 4h. Företag som stöttar — insatser i stället för prat
+
+**Status: Förslag (Niklas, 2026-12-05) — ej beslutat.** Ett erbjudande till företag som vill stötta GoodTribes och projekten med pengar, tjänster och medarbetarnas arbetstid. Bygger på modellen i 4g: företag kan starta, stötta och föreslå projekt men aldrig äga dem. Tanken är att gå ut till företag längre fram, och att börja med ett eller två företag som pilot.
+
+**Varför det passar GoodTribes.** Många företag vill visa att de bidrar till ett bättre samhälle, men har svårt att visa vad engagemanget faktiskt blev. På GoodTribes registreras insatserna där de görs: uppgifter blir klara på tavlan, projekten bekräftar stödet och tidslinjen visar vad som hände. Företagets sida kan därför visa **insatser, inte löften** — och ingen kan köpa sig en plats där.
+
+**Tre sätt att stödja — hålls isär**
+
+| Sätt | Vad | Till vem | Hur det syns |
+|---|---|---|---|
+| **Stöd till GoodTribes** | Pengar eller tjänster (drift, juridik, design, utveckling) | Stiftelsen och plattformen | Som stödjare av GoodTribes på företagets sida och på GoodTribes egen sida |
+| **Stöd till projekt** | Pengar, saker eller lokaler | Enskilda projekt (via Stiftelsen som huvudman, se 4g) | I skyltfönstret "Projekt vi stöttar", bekräftat av projektet (`Partnership`) |
+| **Medarbetarnas arbetstid** | Medarbetare arbetar i projekt de själva väljer, på arbetstid | Projekten, genom människorna | Som medarbetarens egna insatser, markerade "på arbetstid", och under "Våra medarbetare" på företagets sida |
+
+**Spelregler (gäller alla tre)**
+
+- **Inget ägande, inget veto, inga köpta röster.** Projekten tillhör Stiftelsen och styrs av medskaparna (4g).
+- **Tokens är personliga.** De går till medarbetaren för arbetet, aldrig till företaget. Röstvikten för medarbetare från samma företag har ett tak (förslag i 4g: högst en tredjedel).
+- **Medarbetaren väljer själv** projekt, och väljer själv om hen vill synas som medarbetare på företagets sida. Företaget bekräftar att personen hör till dem, men kan inte visa någons insatser utan personens val.
+- **Stöd bekräftas av projektet** innan det syns. Ett företag kan inte visa upp ett projekt det inte har hjälpt.
+- **Inga summor.** Stöd visas som det getts ("tolv datorer", "två medarbetare som handleder"), aldrig som en totalsumma, och impact summeras aldrig (4d). Ett eventuellt underlag till företagets hållbarhetsredovisning är en lista med exempel, inte en siffra.
+- **Pengar köper ingen synlighet.** Att stötta GoodTribes ger aldrig bättre placering för företaget eller dess projekt i sökning, flöden eller matchning.
+
+**Vad företaget får**
+
+- En företagssida som visar bekräftade insatser: projekt de stöttar och medarbetare som bidrar.
+- Medarbetare som själva väljer något de brinner för, i stället för en gemensam aktivitet som bestämts uppifrån.
+- Underlag till hållbarhetsredovisningen: exempel och berättelser, aldrig sammanräknad impact.
+- Synlighet som stödjare av GoodTribes, om de stöttar plattformen.
+
+**Det som behöver byggas eller beslutas innan vi går ut**
+
+1. **Företagssidan** — skyltfönster för stöttade projekt med beskrivning av stödet, och "Våra medarbetare" med opt-in. Kräver ett textfält för stödet på `Partnership` och ett synlighetsval på `OrganisationMember` (migration → full väg). Skiss: `/foretag-forslag`.
+2. **Markering "på arbetstid"** på en insats (kort eller medlemskap), så att både medarbetaren och företaget kan visa den (migration → full väg).
+3. **Ingång för medarbetare** — matchning mot projekt efter kompetens, byggd på "Hitta ett projekt" och projektens "Söker hjälp", men välkomnande för den som kommer från ett företag.
+4. **Ett erbjudande på en sida** — vad företaget ger, vad det får och vad det inte får.
+5. **Juridik och skatt** — skillnaden mellan sponsring (motprestation, t.ex. logga) och gåva till Stiftelsen; stäms av med revisor innan erbjudandet formuleras. Att Stiftelsen tar emot stöd från företag får inte riskera allmännyttan (se 4c, skattemässig grund).
+
+**Pilot.** Börja med ett eller två företag som redan känner GoodTribes: några medarbetare arbetar i riktiga projekt under en period, och erbjudandet formas efter vad som fungerade. Eventet i slutet av januari 2027 kan visa de första resultaten.
 
 ---
 
@@ -2425,6 +2470,7 @@ För att komma till marknad snabbast möjligt begränsas MVP till:
 | Organisationer (se 4g) — vad omfattar en ideell organisations vetorätt? | **Föreslaget (v4.26): syftesbyte, namn/varumärke, organisationens egna pengar, nedläggning/överlämning. Aldrig hinder för fork.** |
 | Organisationer (se 4g) — ska röstvikten för personer från samma organisation ha ett tak? | **Föreslaget (v4.26): högst en tredjedel av projektets röstvikt.** Öppen |
 | Organisationer (se 4g) — ska pengar som samlas in via plattformen betalas ut mot milstolpar? | Öppen — kräver jurist och Stripe (ops#9) |
+| Företag som stöttar (se 4h) — hur tar Stiftelsen emot stöd från företag: sponsring med motprestation eller gåva, och hur påverkar det allmännyttan? | Öppen — kräver revisor |
 
 ---
 
