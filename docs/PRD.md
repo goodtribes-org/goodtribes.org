@@ -1,9 +1,12 @@
 # Product Requirements Document
 ## GoodTribes — Collaborative Impact Platform
 
-**Version:** 4.27 (Draft)
+**Version:** 4.28 (Draft)
 **Datum:** 2026-12-05
 **Status:** Under utveckling
+
+**Ändringar i v4.28:**
+- **Förslag (ej beslutat):** Nytt avsnitt 4i, Unga, mentorer och erfarenhet som syns. Personligt mentorskap (även från företag), profilen som visar bekräftad erfarenhet för arbetsgivare, och skydd för unga under 18. Två öppna frågor tillagda i punkt 10.
 
 **Ändringar i v4.27:**
 - **Förslag (ej beslutat):** Nytt avsnitt 4h, Företag som stöttar. Tre sätt att stödja (GoodTribes, projekt, medarbetarnas arbetstid), spelregler, vad företaget får och vad som behöver byggas innan vi går ut. Öppen fråga om sponsring vs gåva tillagd i punkt 10.
@@ -953,6 +956,56 @@ Allt i högerkolumnen kräver nya fält och migrationer, och går därför den f
 5. **Juridik och skatt** — skillnaden mellan sponsring (motprestation, t.ex. logga) och gåva till Stiftelsen; stäms av med revisor innan erbjudandet formuleras. Att Stiftelsen tar emot stöd från företag får inte riskera allmännyttan (se 4c, skattemässig grund).
 
 **Pilot.** Börja med ett eller två företag som redan känner GoodTribes: några medarbetare arbetar i riktiga projekt under en period, och erbjudandet formas efter vad som fungerade. Eventet i slutet av januari 2027 kan visa de första resultaten.
+
+---
+
+## 4i. Unga, mentorer och erfarenhet som syns
+
+**Status: Förslag (Niklas, 2026-12-05) — ej beslutat.** Många unga har svårt att komma in i arbetslivet eftersom de saknar erfarenhet och referenser. GoodTribes kan vara ett ställe att börja: man gör något på riktigt i ett projekt, får en mentor som bollplank, och kan visa upp vad man har gjort för framtida arbetsgivare. Bygger på 4g (projekten tillhör Stiftelsen) och 4h (företag som stöttar, bl.a. med mentorer).
+
+**Vad som finns i dag.** Mentorskap (5.72, `Mentor`/`MentorshipRequest`/`MentorshipFeedback`) är kopplat till **projekt**: ett projekt ber om en mentor och lämnar omdöme efteråt. Profilsidan (`/members/[id]`) finns, men visar inte vad personen faktiskt har gjort i projekten på ett sätt en arbetsgivare förstår.
+
+**1. Personligt mentorskap**
+
+- En person kan få en egen mentor som följer **henne**, genom flera projekt — utöver dagens mentorskap för projekt.
+- **Den unga väljer** mentor, och kan avsluta när hon vill.
+- Mentorn är en vuxen med yrkeserfarenhet. Mentorer kan komma från ett företag som en del av företagets insats (4h); företagets sida visar då hur många medarbetare som är mentorer, aldrig vilka unga de möter.
+- Mentorn kan, efter en tid tillsammans, skriva en **rekommendation** som den unga själv väljer att visa.
+- Coachen kan påminna om nästa samtal eller om att uppdatera profilen, byggt på regler som dagens påminnelser.
+
+**2. Profilen som visar erfarenhet**
+
+Per projekt kan profilen visa:
+
+- **Roll och vad personen gjorde**, med uppgifter som blev klara på tavlan.
+- **Vem som bekräftar det**: projektledaren (och mentorn), med en kort rekommendation om den skrivits.
+- **Vad projektet åstadkom**, som projektet själv rapporterat — aldrig sammanräknat (4d).
+- **Vad personen lärt sig**, med egna ord eller som kompetenser andra i projektet bekräftat.
+
+Regler:
+
+- **Personen väljer** vad som visas och för vem, t.ex. en länk som bara den som får den kan öppna ("Dela med en arbetsgivare").
+- **Bekräftat, inte påstått.** Det som står under ett projekt är bekräftat av projektet; det personen skriver själv är märkt som eget.
+- **Tokens och röster visas inte** på profilen. De hör till projektet och säger inget till en arbetsgivare.
+
+**3. Skydd — måste beslutas innan unga under 18 får mentorer**
+
+- **Ålder.** För användare under 18: bara verifierade mentorer, samtal som börjar på plattformen, och sannolikt utdrag ur belastningsregistret för mentorer (vanligt i föreningar som arbetar med barn och unga). Om det kräver vårdnadshavares samtycke behöver utredas.
+- **Integritet.** En ung persons profil är skyddad från början: inte sökbar, inga kontaktuppgifter, och syns bara när hon själv väljer det.
+- **Inget obetalt arbete i förklädnad.** Spelreglerna i 4g och 4h gäller: projekten tillhör Stiftelsen, och ett företag kan inte använda unga som gratis arbetskraft i egna projekt.
+
+**Längre fram.** Kommuner, Arbetsförmedlingen och ungdomsverksamheter har just den här målgruppen och letar efter vägar in i arbetslivet — möjliga partner, och en del av berättelsen när vi går ut till företag (4h).
+
+**Vad som behöver byggas**
+
+| Finns | Saknas |
+|---|---|
+| `Mentor` med verifiering och kategorier; mentorskap för projekt med omdöme | Mentorskap för en person (inte ett projekt), med start och avslut |
+| Profilsida, kompetenser (`lib/skills.ts`), klara kort på tavlan, `TokenLedger` för arbetet | En erfarenhetsdel per projekt: roll, klara uppgifter, bekräftelse |
+| Kudos ("♥ Tacka") | Rekommendationer från projektledare och mentor, synliga när personen väljer |
+| — | Delningslänk till en arbetsgivare; skyddade profiler för unga; ålder |
+
+Nya modeller och fält kräver migration → full väg. Skiss: `/profil-forslag` (lokal).
 
 ---
 
@@ -2471,6 +2524,8 @@ För att komma till marknad snabbast möjligt begränsas MVP till:
 | Organisationer (se 4g) — ska röstvikten för personer från samma organisation ha ett tak? | **Föreslaget (v4.26): högst en tredjedel av projektets röstvikt.** Öppen |
 | Organisationer (se 4g) — ska pengar som samlas in via plattformen betalas ut mot milstolpar? | Öppen — kräver jurist och Stripe (ops#9) |
 | Företag som stöttar (se 4h) — hur tar Stiftelsen emot stöd från företag: sponsring med motprestation eller gåva, och hur påverkar det allmännyttan? | Öppen — kräver revisor |
+| Unga och mentorer (se 4i) — vilka skydd krävs för användare under 18 (verifiering, belastningsregister, vårdnadshavares samtycke)? | Öppen — kräver utredning innan unga under 18 får mentorer |
+| Unga och mentorer (se 4i) — ska mentorer få Tribe Tokens för personligt mentorskap, som för mentorskap av projekt (5.72), och i vilket projekt? | Öppen |
 
 ---
 
