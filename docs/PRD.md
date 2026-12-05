@@ -1,9 +1,12 @@
 # Product Requirements Document
 ## GoodTribes — Collaborative Impact Platform
 
-**Version:** 4.25 (Draft)
-**Datum:** 2026-08-03
+**Version:** 4.26 (Draft)
+**Datum:** 2026-12-05
 **Status:** Under utveckling
+
+**Ändringar i v4.26:**
+- **Riktning (ej styrelsebeslut):** Nytt avsnitt 4g, Organisationer och externa aktörer. Alla projekt tillhör Stiftelsen och styrs av medskaparna; företag kan starta, stötta eller föreslå projekt men aldrig äga dem; ideella organisationer kan starta projekt och ha vetorätt. Öppna frågor om vetots omfattning, röstviktstak och stiftelseförordnandet tillagda i punkt 10.
 
 **Ändringar i v4.25:**
 - **Byggt & Beslutat:** Strapi (den separata CMS-backend som ägde About/Privacy/Terms) är helt borttagen — `backend/`-katalogen, dess Helm-mallar (`backend-deployment.yaml`/`backend-service.yaml`), `/admin`-ingress-vägen, `build-backend`-CI-jobbet och alla `STRAPI_*`-miljövariabler. Innehållet flyttas till en ny `SitePage`-modell (Prisma, `slug`/`title`/`body`/`order`/`updatedById`, migrationer `20260803170000_add_site_page` + `20260803180000_add_site_page_order`) och redigeras numera inline direkt på sidan via en pennikon för site-admins (`EditableSitePage.tsx`, samma `isSiteAdmin()`-mönster och TipTap-editor som redan används för hero-sektionen/wikin), istället för ett separat CMS-adminUI. Fram tills en site-admin sparar en första ändring visas hårdkodad startcopy (`frontend/src/lib/defaultSitePages.ts`) — sidorna kan alltså aldrig stå tomma. Detta stänger permanent risken i "Never run `prisma migrate dev`"-varningen (Strapis tabeller i `public`-schemat var grundorsaken till incidenten 2026-07-15). Kvarstående städning: produktionens gamla Strapi-tabeller (`up_*`/`strapi_*`/`admin_*` m.fl.) är fortfarande fysiskt kvar i `public`-schemat och bör `DROP`:as efter att eventuellt redigerat produktionsinnehåll först är återskapat via den nya pennan (se "Known Issues" i CLAUDE.md).
@@ -843,6 +846,68 @@ fork_token_grants
 ```
 
 `fork_profit_shares` kopplas till den befintliga vinstdelningslogiken i 4a (Steg 2) — när det forkade projektet delar ut vinst, allokeras en andel enligt denna tabell innan/parallellt med den vanliga `personal_profit_allocations`-flödet.
+
+---
+
+## 4g. Organisationer och externa aktörer — mötesplats utan ägande
+
+**Status: Riktning (Niklas, 2026-12-05) — ej styrelsebeslut.** Avsnittet sammanfattar ett resonemang om varför organisationsnivån (`/org`) inte har landat, och vilken modell som löser det. Innan något byggs behöver styrelsen besluta om modellen, och en jurist kontrollera att den ryms i stiftelseförordnandet (se öppna frågor nedan och i punkt 10).
+
+**Problemet.** Två mål drar åt olika håll:
+
+- GoodTribes vinner på att vara en **öppen mötesplats** för alla som vill göra världen bättre — även för organisationer och företag som inte är GoodTribes egna.
+- Men människor kommer till GoodTribes för att **hjälpa till**. Om en extern aktör äger ett projekt kan den få gratis arbetskraft och insamlade pengar, och sedan försvinna med båda. En Tribe Token är bara ett löfte; den är värd något först när någon står för löftet.
+
+Om Stiftelsen äger allt vill andra kanske inte lägga upp sina projekt. Om andra äger sina projekt är medskaparna oskyddade.
+
+**Tre saker som inte ska blandas ihop**
+
+| Roll | Vem |
+|---|---|
+| **Plattformen** — sajten där projekten syns och människor möts | Stiftelsen GoodTribes |
+| **Huvudmannen** — den som juridiskt står för projektet: avtal, pengar, ansvar, eventuell vinst | Alltid Stiftelsen (ideella projekt) eller ett av Stiftelsens AB (kommersiella projekt), se 4c |
+| **Styrningen** — vem som fattar besluten i projektet | Projektets medskapare, genom projektets egna Tribe Tokens (se Utvecklingsfas 2.95) |
+
+**Modellen**
+
+- **Alla projekt tillhör Stiftelsen** (eller paraply-AB:t om projektet är kommersiellt) och **styrs av medskaparna**. Det är redan så alla nya projekt skapas (bara paraplyformerna går att välja, se 4c).
+- **Företag och andra kommersiella aktörer** kan *starta*, *stötta* (partnerskap, sponsring, pengar) eller *föreslå* projekt (t.ex. genom utmaningar). De blir aldrig ägare och får inga särskilda rättigheter i projektet. Organisationen visas som "startad av" eller "stöttad av", aldrig som ägare.
+- **Ideella organisationer** (föreningar, stiftelser, studieförbund, kommuner) kan starta projekt och **ha vetorätt** i dem. Projektet tillhör ändå Stiftelsen.
+- **Tokens är alltid personliga.** De ges till människor för deras arbete, aldrig till en organisation. Eftersom varje projekt har sina egna tokens uppstår inga konflikter mellan projekt.
+
+Därmed kan ingen extern aktör försvinna med arbetet eller pengarna: det är alltid Stiftelsen som står för dem, och medskaparna som styr.
+
+**Förslag till avgränsningar (ej beslutade)**
+
+- **Vetots omfattning.** Ett veto över alla beslut gör den ideella organisationen till ägare i praktiken. Förslag: vetot gäller bara
+  - att projektet byter syfte bort från det organisationen startade det för,
+  - användning av organisationens namn och varumärke,
+  - hur pengar som organisationen själv har skjutit till används,
+  - att projektet läggs ner eller lämnas över.
+  Allt annat avgör medskaparna. Vetot får aldrig hindra en fork (se 4f).
+- **Om den ideella organisationen går ur** stannar projektet hos Stiftelsen och teamet. Organisationen tar med sig sitt namn och sitt veto, inte projektet.
+- **Makt genom anställdas tokens.** Om ett företag låter många anställda arbeta i ett projekt på arbetstid kan företaget få majoritet i omröstningarna — ägande genom bakdörren. Förslag: ett tak på den sammanlagda röstvikten för personer från samma organisation, t.ex. högst en tredjedel (samma gräns som när invändningar mot ett beslut leder till omröstning, se `objectionStatus`).
+- **Vinst i kommersiella projekt** går som i 4a genom paraply-AB:t till tokeninnehavarna. Ett företag som startade projektet får del av den bara genom de personer som faktiskt har arbetat i projektet.
+- **Pengar mot milstolpar.** Pengar som samlas in via plattformen kan betalas ut i takt med att något händer (fas klar, milstolpe nådd, impactrapport verifierad), så att resten ligger kvar om ett projekt stannar.
+- **Synlighet.** Den som går in i ett projekt ska direkt se att Stiftelsen är huvudman, vem som startat eller stöttar projektet, om projektet är ideellt eller kommersiellt, och vad det egna arbetet ger ("Din andel" på tidslinjen visar redan det sistnämnda).
+
+**Organisationssidan med modellen.** `/org/[slug]` blir organisationens hem på mötesplatsen: deras mål, projekt de startat (där de som ideell organisation kan ha veto) och projekt de stöttar. En klickbar skiss finns lokalt (`/organisation-forslag`): mål som samlar startade och stöttade projekt, fas och puls per projekt, uppdateringar med status (I fas / Risk / Står still) och coachens påminnelse. Impact visas per projekt som rapporterat och summeras aldrig över ett mål (se 4d).
+
+**Konsekvenser för andra avsnitt**
+
+- 4f säger att en fork kan hamna "under gafflarens egen organisation". Med denna modell tillhör även forken Stiftelsen; organisationen kan stå som "startad av".
+- 4c:s rättsformer "eget AB" och "egen förening" (avknoppning) berörs inte — de ägs fortfarande av Stiftelsen eller är projektets egen avknoppning, inte en extern aktörs.
+
+**Vad som finns och vad som saknas i koden (2026-12-05)**
+
+| Finns | Saknas |
+|---|---|
+| Bara paraplyformer vid skapande (`LEGAL_TYPES[].creatable`) | Vetorätt för en ideell organisation (nytt fält + spärr i besluten) |
+| `Project.organisationId` | Visning som "startad av"/"stöttad av" i stället för ägande |
+| Beslut med reaktioner och omröstning vid invändningar (#380) | Tak på röstvikt per organisation |
+| Fork, partnerskap (`Partnership`), utmaningar (`Challenge`) | Organisationsmål och status på uppdateringar (organisationsskissen) |
+
+Allt i högerkolumnen kräver nya fält och migrationer, och går därför den fulla vägen (issue → plan → Mattias).
 
 ---
 
@@ -2356,6 +2421,10 @@ För att komma till marknad snabbast möjligt begränsas MVP till:
 | Sandbox (se Utvecklingsfas 1.2) — gäller Granskningsrådets reaktiva princip (5.54) fullt ut, eller behövs en lättare/snabbare moderering givet högre volym och mer experimentellt innehåll? | Öppen |
 | `sprint` → `pilot`-gatingens ordalydelse (4d, "Team tilldelat + budget/resurser definierade") beskriver fortfarande de gamla `sprint`-checklistpunkterna (`team_formed`, `resources_secured`) som v4.18 flyttade till `pilot`-checklistan istället — ska gatingkravet skrivas om till att spegla de nya `sprint`-delstegen (designprocessen), eller ska det tolkas fristående från checklistan (checklistan är redan uttryckligen valfri/inte en spärr, se "UI-princip")? | **Löst (v4.19): `sprint`-checklistan bytte innehåll igen och fick tillbaka egna team-/budgetpunkter (`core_team_formed`, `rough_budget_estimated`) — gatingtextens ordalydelse stämmer nu överens med `sprint`-fasens checklista.** |
 | `idea`-checklistan (4d) fick medvetet inget nytt innehåll i v4.19 trots att övriga sex faser fick det, eftersom den driver den skräddarsydda "Snabbstart"-guiden (`IdeaGuide.tsx`). Ska guiden byggas om för att matcha ett nytt föreslaget `idea`-innehåll (kort pitch, SDG-koppling, målgrupp/behov, community-feedback, unikhetskoll — utan Lean Canvas-steget), och i så fall när? | Öppen — tillagd i v4.19, avsiktligt avgränsad till en separat framtida ändring |
+| Organisationer (se 4g) — ryms det i stiftelseförordnandet att Stiftelsen är huvudman för projekt som externa organisationer och företag startar? | Öppen — kräver jurist |
+| Organisationer (se 4g) — vad omfattar en ideell organisations vetorätt? | **Föreslaget (v4.26): syftesbyte, namn/varumärke, organisationens egna pengar, nedläggning/överlämning. Aldrig hinder för fork.** |
+| Organisationer (se 4g) — ska röstvikten för personer från samma organisation ha ett tak? | **Föreslaget (v4.26): högst en tredjedel av projektets röstvikt.** Öppen |
+| Organisationer (se 4g) — ska pengar som samlas in via plattformen betalas ut mot milstolpar? | Öppen — kräver jurist och Stripe (ops#9) |
 
 ---
 
