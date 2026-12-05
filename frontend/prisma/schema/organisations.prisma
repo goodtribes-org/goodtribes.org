@@ -24,6 +24,7 @@ model Organisation {
 
   owner          User                      @relation("OwnedOrganisations", fields: [ownerId], references: [id], onDelete: Cascade)
   members        OrganisationMember[]
+  workTimeMembers ProjectMember[]         @relation("ProjectMemberOnBehalfOf")
   joinRequests   OrganisationJoinRequest[]
   rooms          Room[]                    @relation("OrgRooms")
   workspaceTasks WorkspaceTask[]           @relation("OrgTasks")
@@ -118,6 +119,9 @@ model OrganisationMember {
   userId         String
   role           OrganisationRole @default(MEMBER)
   joinedAt       DateTime @default(now())
+  // PRD 4h: the member chooses to be shown, with their contributions, under
+  // "Våra medarbetare" on the organisation's page. Off until they say so.
+  showOnPage     Boolean  @default(false)
 
   organisation Organisation @relation(fields: [organisationId], references: [id], onDelete: Cascade)
   user         User         @relation("OrganisationMemberships", fields: [userId], references: [id], onDelete: Cascade)

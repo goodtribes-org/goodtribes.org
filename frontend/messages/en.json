@@ -6870,5 +6870,20 @@
       "slowing": "Slowing",
       "still": "Standing still"
     }
+  },
+  "OrgPeople": {
+    "heading": "Our people",
+    "intro": "People in {name} who have chosen to show what they do in projects on GoodTribes.",
+    "empty": "Nobody has chosen to be shown here yet.",
+    "anonymous": "Anonymous",
+    "noProjects": "No public projects yet.",
+    "onWorkTime": "on work time",
+    "latestDone": "Latest done: {title}",
+    "myHeading": "You and this page",
+    "showMe": "Show me and my projects under Our people at {name}",
+    "showMeHint": "Only you can choose this, and you can change your mind at any time.",
+    "workTimeHeading": "Projects I work in on {name}'s time",
+    "otherOrg": "(marked for another organisation)",
+    "workTimeCount": "{count} marked"
   }
 }

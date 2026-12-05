@@ -24,6 +24,8 @@ import LikeCommentBlock from "@/components/LikeCommentBlock";
 import { getLikeCommentData } from "@/lib/socialInteractions";
 import { canManageOrgGoals, linkableProjects, loadOrgGoals } from "@/lib/orgGoals";
 import OrgGoals from "./OrgGoals";
+import OrgPeople from "./OrgPeople";
+import { loadMyOrgChoices, loadOrgContributors } from "@/lib/orgPeople";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; slug: string }> }): Promise<Metadata> {
   const { locale, slug } = await params;
@@ -191,9 +193,12 @@ export default async function OrgDetailPage({
   // Goals (PRD 4g): what the organisation works toward, and the projects it
   // started or supports under each.
   const canManageGoals = await canManageOrgGoals(org, userId);
-  const [goals, goalLinkable] = await Promise.all([
+  const [goals, goalLinkable, contributors, myChoices] = await Promise.all([
     loadOrgGoals(org.id),
     canManageGoals ? linkableProjects(org.id) : Promise.resolve([]),
+    // Våra medarbetare (PRD 4h): only those who chose to be shown.
+    loadOrgContributors(org.id),
+    userId && isMember ? loadMyOrgChoices(org.id, userId) : Promise.resolve(null),
   ]);
   const goalPeople = [
     { id: org.owner.id, name: org.owner.name ?? t("anonymousAuthor") },
@@ -439,6 +444,8 @@ export default async function OrgDetailPage({
           projects: g.projects.map((p) => ({ ...p, latestUpdate: p.latestUpdate ? { title: p.latestUpdate.title, at: p.latestUpdate.at.toISOString() } : null })),
         }))}
       />
+
+      <OrgPeople slug={slug} orgName={org.name} people={contributors} mine={myChoices} />
 
       {(orgChallenges.length > 0 || canStartChallenge) && (
         <section className="mb-10">
