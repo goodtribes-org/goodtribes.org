@@ -6885,5 +6885,36 @@
     "workTimeHeading": "Projects I work in on {name}'s time",
     "otherOrg": "(marked for another organisation)",
     "workTimeCount": "{count} marked"
+  },
+  "Recommendations": {
+    "heading": "Recommendations",
+    "write": "+ Write a recommendation",
+    "writeIntro": "Tell what {name} did and what it was like to work together. It shows on the profile, and {name} can hide it.",
+    "writePlaceholder": "For example: Elin ran the computer collection for three months and kept the schedule together for all volunteers.",
+    "send": "Send",
+    "cancel": "Cancel",
+    "save": "Save",
+    "edit": "Edit",
+    "empty": "No recommendations yet.",
+    "emptySelf": "No recommendations yet. People you work with in projects can write one here.",
+    "inProject": "in",
+    "hiddenBadge": "hidden",
+    "show": "Show on profile",
+    "hide": "Hide",
+    "delete": "Delete",
+    "deleteConfirm": "Delete your recommendation?",
+    "someone": "Someone",
+    "notificationTitle": "{name} wrote you a recommendation",
+    "notificationBody": "It shows on your profile. You can hide it if you like.",
+    "lookingFor": "Looking for: {text}",
+    "lookingForPlaceholder": "What are you looking for? E.g. an IT internship, a first job, a mentor",
+    "addLookingFor": "+ Say what you're looking for",
+    "lessonLabel": "What I learned:",
+    "lessonPlaceholder": "What did you learn in the project?",
+    "addLesson": "+ What did you learn here?",
+    "error": {
+      "empty": "Write something first.",
+      "notShared": "You can only recommend someone you have worked with in a public project."
+    }
   }
 }

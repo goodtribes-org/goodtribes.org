@@ -20,6 +20,9 @@ model User {
   createdAt     DateTime  @default(now())
   country       String?
   bio           String?
+  // PRD 4i: what the person is looking for, in their own words (e.g. a
+  // first job, an internship, a mentor). Shown on the profile.
+  lookingFor    String?
   socialLinks   Json?     @default("{}")
   interests     Int[]     @default([])
   availability  String?
@@ -41,6 +44,8 @@ model User {
   createdTodoItems        TodoItem[]                @relation("CreatedTodoItems")
   ownedProjects           Project[]                 @relation("OwnedProjects")
   projectMemberships      ProjectMember[]           @relation("ProjectMemberships")
+  recommendationsGiven    Recommendation[]          @relation("RecommendationAuthor")
+  recommendationsReceived Recommendation[]          @relation("RecommendationRecipient")
   projectJoinRequests     ProjectJoinRequest[]      @relation("ProjectJoinRequests")
   authoredIdeas           Idea[]                    @relation("AuthoredIdeas")
   ideaVotes               IdeaVote[]                @relation("IdeaVotes")

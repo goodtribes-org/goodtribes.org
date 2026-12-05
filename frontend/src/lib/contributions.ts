@@ -23,6 +23,8 @@ export type ProjectContribution = {
   recentTasks: string[];
   verifiedImpact: number;
   lastAt: Date;
+  // PRD 4i: what the person learned there, in their own words.
+  lesson: string | null;
 };
 
 export type Contributions = {
@@ -32,7 +34,7 @@ export type Contributions = {
 };
 
 type Card = { title: string; projectSlug: string; updatedAt: Date };
-type Membership = { role: ProjectRole; joinedAt: Date; project: { slug: string; title: string; phase: ProjectPhase } };
+type Membership = { role: ProjectRole; joinedAt: Date; lesson?: string | null; project: { slug: string; title: string; phase: ProjectPhase } };
 
 // Pure: the per-project list from the raw rows. A follower who did nothing
 // isn't a contribution; anyone who finished something is, member or not.
@@ -46,7 +48,7 @@ export function groupContributions(
   const entry = (slug: string, title: string, phase: ProjectPhase, since: Date) => {
     let e = bySlug.get(slug);
     if (!e) {
-      e = { slug, title, phase, role: null, since, tasksDone: 0, subtasksDone: 0, recentTasks: [], verifiedImpact: impactBySlug.get(slug) ?? 0, lastAt: since };
+      e = { slug, title, phase, role: null, since, tasksDone: 0, subtasksDone: 0, recentTasks: [], verifiedImpact: impactBySlug.get(slug) ?? 0, lastAt: since, lesson: null };
       bySlug.set(slug, e);
     }
     return e;
@@ -55,6 +57,7 @@ export function groupContributions(
     const e = entry(m.project.slug, m.project.title, m.project.phase, m.joinedAt);
     e.role = m.role;
     e.since = m.joinedAt;
+    e.lesson = m.lesson ?? null;
   }
   for (const c of [...cards].sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime())) {
     const e = entry(c.projectSlug, c.project.title, c.project.phase, c.updatedAt);
@@ -79,7 +82,7 @@ export async function getContributions(userId: string): Promise<Contributions> {
   const [memberships, cards, subtasks, thanksCount, thanks] = await Promise.all([
     prisma.projectMember.findMany({
       where: { userId, ...publicProject },
-      select: { role: true, joinedAt: true, project: { select: { slug: true, title: true, phase: true } } },
+      select: { role: true, joinedAt: true, lesson: true, project: { select: { slug: true, title: true, phase: true } } },
     }),
     prisma.kanbanCard.findMany({
       where: { assigneeId: userId, column: "DONE", ...publicProject },

@@ -129,6 +129,7 @@ model Project {
   owner              User                 @relation("OwnedProjects", fields: [ownerId], references: [id], onDelete: Cascade)
   org                Organisation?        @relation(fields: [orgId], references: [id])
   members            ProjectMember[]
+  recommendations    Recommendation[]     @relation("ProjectRecommendations")
   joinRequests       ProjectJoinRequest[]
   kanbanCards        KanbanCard[]
   eventActions       EventAction[]        @relation("EventActions")
@@ -303,6 +304,8 @@ model ProjectMember {
   // PRD 4h: the member works in this project on their employer's time. Set
   // by the member only, and only for an organisation they belong to.
   onBehalfOfOrgId String?
+  // PRD 4i: what the member learned in this project, in their own words.
+  lesson    String?
 
   project       Project       @relation(fields: [projectId], references: [id], onDelete: Cascade)
   user          User          @relation("ProjectMemberships", fields: [userId], references: [id], onDelete: Cascade)
@@ -310,6 +313,27 @@ model ProjectMember {
 
   @@unique([projectId, userId])
   @@index([onBehalfOfOrgId])
+}
+
+// PRD 4i: a recommendation from someone who has worked with the person in a
+// project. Written by the author; the recipient decides whether it shows on
+// their profile (hiddenAt). One per author, recipient and project.
+model Recommendation {
+  id          String    @id @default(cuid())
+  authorId    String
+  recipientId String
+  projectId   String
+  text        String
+  hiddenAt    DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  author    User    @relation("RecommendationAuthor", fields: [authorId], references: [id], onDelete: Cascade)
+  recipient User    @relation("RecommendationRecipient", fields: [recipientId], references: [id], onDelete: Cascade)
+  project   Project @relation("ProjectRecommendations", fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@unique([authorId, recipientId, projectId])
+  @@index([recipientId])
 }
 
 model PhaseTransition {
