@@ -6837,5 +6837,38 @@
     "docFooter_EMAIL": "Email the coach wrote at {name}'s request. Nothing has been sent: copy the text and send it yourself.",
     "docFooter_CALL_FOR_HELP": "Call for help the coach wrote at {name}'s request. It isn't published.",
     "docFooter_DECISION_BRIEF": "Groundwork the coach wrote at {name}'s request. The team makes the decision."
+  },
+  "OrgGoals": {
+    "heading": "Our goals",
+    "intro": "What {name} works toward, and the projects that get us there – both those we started and those we support.",
+    "newGoal": "+ New goal",
+    "empty": "No goals yet. Add a few goals for the coming years and link the projects to them.",
+    "byYear": "by {year}",
+    "lead": "lead {name}",
+    "projectCount": "{count, plural, one {# project} other {# projects}}",
+    "why": "Why:",
+    "noProjects": "No projects linked yet.",
+    "startedByUs": "started by us",
+    "supportedByUs": "we support",
+    "latestUpdate": "Latest post: {title} ({date})",
+    "remove": "Remove",
+    "addProject": "Link a project…",
+    "noLinkable": "Every project you started or support is already linked.",
+    "noneToLink": "You can link projects here once you've started or support one.",
+    "edit": "Edit",
+    "delete": "Delete goal",
+    "deleteConfirm": "Delete the goal? The projects are not affected.",
+    "titlePlaceholder": "The goal, e.g. No older person left outside the digital world",
+    "whyPlaceholder": "Why does it matter? (optional)",
+    "yearPlaceholder": "By year",
+    "noLead": "No lead",
+    "save": "Save",
+    "create": "Add goal",
+    "cancel": "Cancel",
+    "pulse": {
+      "moving": "Moving",
+      "slowing": "Slowing",
+      "still": "Standing still"
+    }
   }
 }
