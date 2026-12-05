@@ -4,6 +4,7 @@ import Link from "next/link";
 import { auth } from "@/auth";
 import { getTranslations } from "next-intl/server";
 import BookingForm from "./BookingForm";
+import PersonalMentorForm from "./PersonalMentorForm";
 import MessageButton from "@/components/MessageButton";
 import type { Locale } from "next-intl";
 
@@ -20,6 +21,7 @@ export default async function MentorProfilePage({
     auth(),
     getTranslations({ locale, namespace: "MentorProfilePage" }),
   ]);
+  const tPersonal = await getTranslations({ locale, namespace: "PersonalMentor" });
 
   const [mentor, ownedProjects] = await Promise.all([
     prisma.mentor.findUnique({
@@ -44,6 +46,17 @@ export default async function MentorProfilePage({
   ]);
 
   if (!mentor) notFound();
+  // Personal mentor (PRD 4i): the viewer's own open request, if any.
+  const viewerId = session?.user?.id ?? null;
+  const [viewer, openPersonal] = viewerId && viewerId !== userId
+    ? await Promise.all([
+        prisma.user.findUnique({ where: { id: viewerId }, select: { adultConfirmedAt: true } }),
+        prisma.personalMentorship.findFirst({
+          where: { mentorId: mentor.id, menteeId: viewerId, status: { in: ["PENDING", "ACTIVE"] } },
+          select: { status: true },
+        }),
+      ])
+    : [null, null];
 
   const user = mentor.user;
   const initials = (user.name ?? "?")
@@ -150,6 +163,21 @@ export default async function MentorProfilePage({
               </div>
             ))}
           </div>
+        </section>
+      )}
+
+      {/* Personal mentor (PRD 4i) */}
+      {viewerId !== userId && (
+        <section className="mb-8 rounded-xl border border-muted-teal/40 bg-dry-sage/20 p-5">
+          <h2 className="text-lg font-semibold mb-1">{tPersonal("heading")}</h2>
+          <p className="text-sm text-dark-slate/60 mb-4">{tPersonal("intro", { name: user.name ?? t("defaultRecipientName") })}</p>
+          <PersonalMentorForm
+            mentorId={mentor.id}
+            mentorName={user.name ?? t("defaultRecipientName")}
+            loggedIn={!!viewerId}
+            adultConfirmed={!!viewer?.adultConfirmedAt}
+            status={openPersonal?.status === "ACTIVE" || openPersonal?.status === "PENDING" ? openPersonal.status : null}
+          />
         </section>
       )}
 

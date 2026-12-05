@@ -3443,7 +3443,8 @@
     "activityTaskCreated": "Created a task in {project}",
     "activityTaskMoved": "Moved a task in {project}",
     "activityToolEdited": "Worked on the tools in {project}",
-    "activityOther": "Updated {project}"
+    "activityOther": "Updated {project}",
+    "tabMyWay": "My way"
   },
   "MentorsPage": {
     "pageDescription": "Find a mentor in the GoodTribes network",
@@ -6915,6 +6916,43 @@
     "error": {
       "empty": "Write something first.",
       "notShared": "You can only recommend someone you have worked with in a public project."
+    }
+  },
+  "PersonalMentor": {
+    "heading": "Personal mentor",
+    "intro": "For you who want a sounding board for your own way – into working life, for example – rather than for a particular project. Ask {name} to be your mentor.",
+    "messagePlaceholder": "Say a little about yourself and what you'd like help with.",
+    "confirmAdult": "I am 18 or older",
+    "confirmAdultHint": "Personal mentors are, for now, only for people who are 18 or older.",
+    "send": "Ask {name}",
+    "statusPending": "You have asked {name}. You'll get a notification when they answer.",
+    "statusActive": "{name} is your mentor. You'll find each other under My way in My GoodTribes.",
+    "mustLogIn": "<link>Log in</link> to ask for a personal mentor.",
+    "someone": "Someone",
+    "notifyRequestTitle": "{name} would like you as a personal mentor",
+    "notifyAcceptedTitle": "{name} would like to be your mentor",
+    "notifyDeclinedTitle": "{name} can't be your mentor right now",
+    "inboxHeading": "Personal mentorships",
+    "myMentorsHeading": "My mentors",
+    "noMentor": "You don't have a mentor yet. A mentor is a sounding board for your own way.",
+    "findMentor": "Find a mentor →",
+    "myProfileHeading": "My profile",
+    "myProfileIntro": "Your profile shows what you've done in projects. You can show it to a future employer.",
+    "viewProfile": "View my profile →",
+    "active": "Ongoing",
+    "waitingForYou": "Waiting for your answer",
+    "waitingForMentor": "Waiting for an answer",
+    "accept": "Yes, gladly",
+    "decline": "Not now",
+    "end": "End",
+    "withdraw": "Withdraw",
+    "endConfirm": "End the mentorship?",
+    "error": {
+      "login": "Log in first.",
+      "adult": "Confirm that you are 18 or older.",
+      "notFound": "The mentor was not found.",
+      "self": "You can't be your own mentor.",
+      "exists": "You have already asked this mentor."
     }
   }
 }
