@@ -13,6 +13,7 @@ import WorkplaceKudosTab from "./WorkplaceKudosTab";
 import WorkplaceMentorInboxTab from "./WorkplaceMentorInboxTab";
 import WorkplaceActivityTab from "./WorkplaceActivityTab";
 import PersonalMentorList, { type PersonalRow } from "./PersonalMentorList";
+import ShareLinksPanel, { type ShareLinkRow } from "./ShareLinksPanel";
 import OverviewTab from "./OverviewTab";
 import TasksTab from "./TasksTab";
 import CalendarTab from "./CalendarTab";
@@ -237,6 +238,19 @@ async function MyWayTab({ userId, locale }: { userId: string; locale: string }) 
     id: p.id, status: p.status as PersonalRow["status"], message: p.message,
     other: { id: p.mentor.user.id, name: p.mentor.user.name, href: `/mentors/${p.mentor.user.id}` },
   }));
+  // Links shared with employers: active ones, and expired ones until removed.
+  const now = new Date();
+  const links = await prisma.profileShareLink.findMany({
+    where: { userId, revokedAt: null },
+    orderBy: { createdAt: "desc" },
+    take: 20,
+  });
+  const shareRows: ShareLinkRow[] = links.map((l) => ({
+    id: l.id, token: l.token, label: l.label,
+    createdAt: l.createdAt.toISOString(), expiresAt: l.expiresAt.toISOString(),
+    expired: l.expiresAt <= now, viewCount: l.viewCount,
+    sections: (["showContributions", "showRecommendations", "showSkills", "showThanks"] as const).filter((k) => l[k]),
+  }));
   return (
     <div className="grid gap-5 lg:grid-cols-2">
       <section className="space-y-3 rounded-xl border border-[#E4E4DF] bg-white p-5">
@@ -249,6 +263,9 @@ async function MyWayTab({ userId, locale }: { userId: string; locale: string }) 
         <p className="text-sm text-dark-slate/60">{tp("myProfileIntro")}</p>
         <Link href={`/members/${userId}`} className="inline-block text-sm font-medium text-coral hover:underline">{tp("viewProfile")}</Link>
       </section>
+      <div id="dela" className="scroll-mt-24 lg:col-span-2">
+        <ShareLinksPanel links={shareRows} />
+      </div>
     </div>
   );
 }

@@ -3363,7 +3363,7 @@
     "verifiedImpact": "✓ Verifierad impact",
     "thanksHeading": "Tack från andra",
     "shareMerit": "Dela som merit",
-    "meritTitle": "{name} på GoodTribes.org"
+    "shareWithEmployer": "Dela med en arbetsgivare →"
   },
   "WorkplacePage": {
     "greetingWithName": "Hej, {name}",
@@ -6954,5 +6954,50 @@
       "self": "Du kan inte vara din egen mentor.",
       "exists": "Du har redan frågat den här mentorn."
     }
+  },
+  "ProfileShare": {
+    "heading": "Dela med en arbetsgivare",
+    "intro": "En egen länk till din profil, som bara den som får den kan öppna – även om din profil inte är synlig för andra. Du väljer vad som syns och kan ta bort länken när du vill.",
+    "copy": "Kopiera länken",
+    "copyPrompt": "Kopiera länken:",
+    "copied": "Länken är kopierad.",
+    "remove": "Ta bort länken",
+    "removeConfirm": "Ta bort länken? Den slutar fungera direkt.",
+    "created": "Skapad {date}",
+    "validUntil": "gäller till {date}",
+    "expired": "har gått ut",
+    "opened": "{count, plural, =0 {inte öppnad än} one {öppnad # gång} other {öppnad # gånger}}",
+    "section": {
+      "showContributions": "Bidrag från projekt",
+      "showRecommendations": "Rekommendationer",
+      "showSkills": "Kompetenser",
+      "showThanks": "Tack från andra"
+    },
+    "labelLabel": "Till vem?",
+    "labelPlaceholder": "T.ex. Ica Maxi, sommarjobb",
+    "sectionsLabel": "Det här syns",
+    "daysLabel": "Gäller i",
+    "days": "{count} dagar",
+    "privacyNote": "Du ser hur många gånger länken öppnats, men inte av vem. Den som vill höra av sig gör det via GoodTribes, så dina kontaktuppgifter lämnas inte ut.",
+    "create": "Skapa länk",
+    "cancel": "Avbryt",
+    "add": "+ Ny länk",
+    "error": {
+      "login": "Logga in först.",
+      "label": "Skriv vem länken är till.",
+      "days": "Välj hur länge länken ska gälla.",
+      "nothing": "Välj minst en del som ska synas.",
+      "max": "Du kan ha högst 10 aktiva länkar. Ta bort en först.",
+      "notFound": "Länken hittades inte."
+    },
+    "pageTitle": "{name} – delad profil",
+    "notFoundTitle": "Länken fungerar inte",
+    "someone": "Någon",
+    "ownerNote": "Så här ser den som får länken din profil. Din egen visning räknas inte.",
+    "bannerTitle": "{name} har delat sin profil med dig",
+    "bannerBody": "Länken gäller till {date}. Det som står under projekten är bekräftat av projekten själva; det som är märkt \"Det här lärde jag mig\" har {name} skrivit med egna ord.",
+    "lookingFor": "Söker: {text}",
+    "contactLogin": "Vill du höra av dig till {name}? <link>Logga in</link> och skicka ett meddelande via GoodTribes.",
+    "footer": "Delad via GoodTribes.org. Tokens och röster i projekten visas inte här."
   }
 }
