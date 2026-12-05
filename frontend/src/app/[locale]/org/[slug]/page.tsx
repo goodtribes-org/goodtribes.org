@@ -171,9 +171,22 @@ export default async function OrgDetailPage({
       : Promise.resolve([]),
   ]);
 
+  // Projects the organisation supports (PRD 4g/4h): only partnerships the
+  // project has accepted, and only public projects. The description is the
+  // organisation's own words for what it gives — shown as given, never summed.
+  const supported = await prisma.partnership.findMany({
+    where: { organisationId: org.id, status: "active", project: PUBLIC_PROJECT_WHERE },
+    orderBy: { respondedAt: "desc" },
+    take: 12,
+    select: {
+      id: true, description: true, respondedAt: true,
+      project: { select: { slug: true, title: true, phase: true, summary: true, org: { select: { name: true } } } },
+    },
+  });
+
   const { likeCount, liked, comments } = await getLikeCommentData("organisation", org.id, userId ?? null);
 
-  const ownerName = org.owner.name ?? org.owner.email;
+  const ownerName = org.owner.name ?? t("anonymousAuthor");
   const ownerInitials = ownerName
     .split(" ")
     .map((w: string) => w[0])
@@ -232,12 +245,12 @@ export default async function OrgDetailPage({
             </div>
             <div className="min-w-0">
               <p className="text-sm font-semibold text-dark-slate">{ownerName}</p>
-              <p className="text-xs text-dark-slate/50">{t("ownerLabel")}</p>
+              <p className="text-xs text-dark-slate/50">{t("contactLabel")}</p>
             </div>
           </div>
 
           {/* Stats */}
-          <div className="grid grid-cols-2 gap-3">
+          <div className={`grid gap-3 ${supported.length > 0 ? "grid-cols-3" : "grid-cols-2"}`}>
             <div className="border border-muted-teal/30 rounded p-3 text-center">
               <p className="text-xl font-bold text-dark-slate">{org.members.length}</p>
               <p className="text-xs text-dark-slate/50 mt-0.5">{t("membersLabel")}</p>
@@ -246,6 +259,12 @@ export default async function OrgDetailPage({
               <p className="text-xl font-bold text-dark-slate">{org._count.projects}</p>
               <p className="text-xs text-dark-slate/50 mt-0.5">{t("projectsLabel")}</p>
             </div>
+            {supported.length > 0 && (
+              <div className="border border-muted-teal/30 rounded p-3 text-center">
+                <p className="text-xl font-bold text-dark-slate">{supported.length}</p>
+                <p className="text-xs text-dark-slate/50 mt-0.5">{t("supportedLabel")}</p>
+              </div>
+            )}
           </div>
 
           {org.neededSkills.length > 0 && (
@@ -329,6 +348,39 @@ export default async function OrgDetailPage({
           )}
         </div>
       </div>
+
+      <p className="mb-8 rounded-lg bg-dry-sage/20 px-4 py-2.5 text-sm text-dark-slate/80">
+        {t("ownershipLine", { name: org.name })}
+      </p>
+
+      {supported.length > 0 && (
+        <section className="mb-10">
+          <h2 className="text-sm font-semibold text-dark-slate">{t("supportedHeading")}</h2>
+          <p className="mb-3 text-sm text-dark-slate/60">{t("supportedIntro")}</p>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {supported.map((s) => (
+              <Link
+                key={s.id}
+                href={`/projects/${s.project.slug}`}
+                className="flex flex-col rounded-lg border border-muted-teal/40 bg-white p-4 transition-all hover:border-muted-teal hover:shadow-md"
+              >
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="font-medium text-dark-slate">{s.project.title}</p>
+                  <span className="rounded bg-dry-sage px-2 py-0.5 text-xs text-dark-slate/60">{tPhase(s.project.phase)}</span>
+                </div>
+                {s.project.org && s.project.org.name !== org.name && (
+                  <p className="mt-0.5 text-xs text-dark-slate/50">{t("supportedStartedBy", { name: s.project.org.name })}</p>
+                )}
+                {s.project.summary && <p className="mt-1.5 flex-1 text-sm text-dark-slate/70 line-clamp-3">{s.project.summary}</p>}
+                {s.description && (
+                  <p className="mt-2.5 rounded bg-[#EEF4FA] px-2.5 py-1.5 text-[13px] font-medium text-[#12486C]">♥ {s.description}</p>
+                )}
+                <p className="mt-1.5 text-[11px] text-dark-slate/40">{t("supportedConfirmed")}</p>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
       {pendingJoinRequests.length > 0 && (
         <OrgJoinRequestsPanel requests={pendingJoinRequests} slug={slug} />

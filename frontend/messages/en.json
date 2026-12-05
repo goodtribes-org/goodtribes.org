@@ -1027,7 +1027,14 @@
     "noPublicProjectsYet": "No public projects yet.",
     "memberCount": "{count, plural, one {# member} other {# members}}",
     "theTeamHeading": "The Team",
-    "noMembersYet": "No members yet."
+    "noMembersYet": "No members yet.",
+    "contactLabel": "Contact",
+    "supportedLabel": "Supporting",
+    "supportedHeading": "Projects we support",
+    "supportedIntro": "Projects others run that we help, with what we contribute.",
+    "supportedStartedBy": "Started by {name}",
+    "supportedConfirmed": "Confirmed by the project",
+    "ownershipLine": "{name} starts and supports projects but doesn't own them. Every project on GoodTribes belongs to the GoodTribes Foundation and is run by its co-creators."
   },
   "OrgPartnerships": {
     "breadcrumbOrganisations": "Organisations",
@@ -1053,7 +1060,7 @@
     "typeSponsor": "Sponsor",
     "typePartner": "Partner",
     "typeSupporter": "Supporter",
-    "descriptionLabel": "Description (optional)",
+    "descriptionLabel": "What you contribute (optional), e.g. twelve computers or the 2026 rent",
     "submitButton": "Propose partnership",
     "submittingButton": "Sending..."
   },
@@ -2577,7 +2584,7 @@
     "typeSponsor": "Sponsor",
     "typePartner": "Partner",
     "typeSupporter": "Supporter",
-    "descriptionLabel": "Description (optional)",
+    "descriptionLabel": "What you contribute (optional), e.g. twelve computers or the 2026 rent",
     "submitting": "Sending...",
     "submitButton": "Propose partnership"
   },
