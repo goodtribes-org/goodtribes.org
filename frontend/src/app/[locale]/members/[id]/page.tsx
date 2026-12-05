@@ -11,6 +11,8 @@ import FlagContentButton from "@/components/FlagContentButton";
 import { getTranslations } from "next-intl/server";
 import { getContributions } from "@/lib/contributions";
 import { buildMetadata, APP_URL } from "@/lib/metadata";
+import { loadRecommendations, sharedProjects } from "@/lib/recommendations";
+import { LookingFor, Lesson, Recommendations } from "./ProfileExperience";
 
 export const dynamic = "force-dynamic";
 
@@ -61,6 +63,7 @@ export default async function MemberProfilePage({
     select: {
       name: true,
       bio: true,
+      lookingFor: true,
       image: true,
       socialLinks: true,
       skills: {
@@ -87,7 +90,18 @@ export default async function MemberProfilePage({
     .toUpperCase();
   const skills = member.skills.map((us) => us.skill);
   const { projects, tasksDone, thanks } = contributions;
-  const isSelf = session?.user?.id === id;
+  const viewerId = session?.user?.id ?? null;
+  const isSelf = viewerId === id;
+  // Recommendations (PRD 4i): a viewer who worked with the person in a public
+  // project may write one per shared project.
+  const [recommendations, shared] = await Promise.all([
+    loadRecommendations(id, isSelf),
+    viewerId && !isSelf ? sharedProjects(viewerId, id) : Promise.resolve([]),
+  ]);
+  const alreadyWritten = viewerId && shared.length
+    ? new Set((await prisma.recommendation.findMany({ where: { authorId: viewerId, recipientId: id }, select: { projectId: true } })).map((r) => r.projectId))
+    : new Set<string>();
+  const writable = shared.filter((p) => !alreadyWritten.has(p.id));
   const monthYear = (d: Date) => d.toLocaleDateString(locale === "sv" ? "sv-SE" : "en-GB", { month: "long", year: "numeric" });
   const summary = [
     t("contributionsSummary", { tasks: tasksDone, projects: projects.length }),
@@ -129,6 +143,7 @@ export default async function MemberProfilePage({
               )}
             </div>
           </div>
+          <LookingFor value={member.lookingFor} isSelf={isSelf} />
           {session?.user?.id && session.user.id !== id && (
             <div className="mt-2 flex gap-2">
               <MessageButton
@@ -202,13 +217,12 @@ export default async function MemberProfilePage({
           <p className="mb-3 text-sm font-semibold text-dark-slate">{summary}</p>
           <div className="flex flex-col gap-3">
             {projects.map((project) => (
-              <Link
+              <div
                 key={project.slug}
-                href={`/projects/${project.slug}`}
-                className="block border border-muted-teal/40 rounded-lg p-4 hover:shadow-md hover:border-muted-teal transition-all bg-white"
+                className="border border-muted-teal/40 rounded-lg p-4 hover:border-muted-teal transition-all bg-white"
               >
                 <div className="flex flex-wrap items-center gap-2">
-                  <p className="font-medium text-dark-slate">{project.title}</p>
+                  <Link href={`/projects/${project.slug}`} className="font-medium text-dark-slate hover:underline">{project.title}</Link>
                   <span className="text-xs bg-dry-sage text-dark-slate/60 px-2 py-0.5 rounded">
                     {tPhase(project.phase)}
                   </span>
@@ -229,11 +243,21 @@ export default async function MemberProfilePage({
                     ))}
                   </ul>
                 )}
-              </Link>
+                <Lesson projectSlug={project.slug} value={project.lesson} isSelf={isSelf} />
+              </div>
             ))}
           </div>
         </section>
       )}
+
+      <Recommendations
+        recipientId={id}
+        recipientName={member.name ?? t("thisPerson")}
+        items={recommendations.map((r) => ({ ...r, at: r.at.toISOString() }))}
+        isSelf={isSelf}
+        viewerId={viewerId}
+        writable={writable}
+      />
 
       {thanks.recent.length > 0 && (
         <section className="mb-8">

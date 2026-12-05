@@ -6885,5 +6885,36 @@
     "workTimeHeading": "Projekt jag arbetar i på arbetstid för {name}",
     "otherOrg": "(markerad för en annan organisation)",
     "workTimeCount": "{count, plural, one {# markerat} other {# markerade}}"
+  },
+  "Recommendations": {
+    "heading": "Rekommendationer",
+    "write": "+ Skriv en rekommendation",
+    "writeIntro": "Berätta vad {name} gjorde och hur det var att arbeta tillsammans. Det syns på profilen, och {name} kan dölja den.",
+    "writePlaceholder": "Till exempel: Elin tog hand om datorinsamlingen i tre månader och höll ihop schemat för alla volontärer.",
+    "send": "Skicka",
+    "cancel": "Avbryt",
+    "save": "Spara",
+    "edit": "Ändra",
+    "empty": "Inga rekommendationer än.",
+    "emptySelf": "Inga rekommendationer än. De du arbetar med i projekt kan skriva en här.",
+    "inProject": "i",
+    "hiddenBadge": "dold",
+    "show": "Visa på profilen",
+    "hide": "Dölj",
+    "delete": "Ta bort",
+    "deleteConfirm": "Ta bort din rekommendation?",
+    "someone": "Någon",
+    "notificationTitle": "{name} skrev en rekommendation till dig",
+    "notificationBody": "Den syns på din profil. Du kan dölja den om du vill.",
+    "lookingFor": "Söker: {text}",
+    "lookingForPlaceholder": "Vad söker du? T.ex. praktik inom IT, ett första jobb, en mentor",
+    "addLookingFor": "+ Berätta vad du söker",
+    "lessonLabel": "Det här lärde jag mig:",
+    "lessonPlaceholder": "Vad lärde du dig i projektet?",
+    "addLesson": "+ Vad lärde du dig här?",
+    "error": {
+      "empty": "Skriv något först.",
+      "notShared": "Du kan bara rekommendera någon du arbetat med i ett publikt projekt."
+    }
   }
 }
