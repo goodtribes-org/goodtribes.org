@@ -1027,7 +1027,14 @@
     "noPublicProjectsYet": "Inga publika projekt ännu.",
     "memberCount": "{count, plural, one {# medlem} other {# medlemmar}}",
     "theTeamHeading": "Teamet",
-    "noMembersYet": "Inga medlemmar ännu."
+    "noMembersYet": "Inga medlemmar ännu.",
+    "contactLabel": "Kontaktperson",
+    "supportedLabel": "Stöttar",
+    "supportedHeading": "Projekt vi stöttar",
+    "supportedIntro": "Projekt som andra driver och som vi hjälper, med det vi bidrar med.",
+    "supportedStartedBy": "Startat av {name}",
+    "supportedConfirmed": "Bekräftat av projektet",
+    "ownershipLine": "{name} startar och stöttar projekt men äger dem inte. Alla projekt på GoodTribes tillhör Stiftelsen GoodTribes och styrs av sina medskapare."
   },
   "OrgPartnerships": {
     "breadcrumbOrganisations": "Organisationer",
@@ -1053,7 +1060,7 @@
     "typeSponsor": "Sponsor",
     "typePartner": "Partner",
     "typeSupporter": "Supporter",
-    "descriptionLabel": "Beskrivning (valfritt)",
+    "descriptionLabel": "Vad ni bidrar med (valfritt), t.ex. tolv datorer eller lokalhyran 2026",
     "submitButton": "Föreslå partnerskap",
     "submittingButton": "Skickar..."
   },
@@ -2577,7 +2584,7 @@
     "typeSponsor": "Sponsor",
     "typePartner": "Partner",
     "typeSupporter": "Supporter",
-    "descriptionLabel": "Beskrivning (valfritt)",
+    "descriptionLabel": "Vad ni bidrar med (valfritt), t.ex. tolv datorer eller lokalhyran 2026",
     "submitting": "Skickar...",
     "submitButton": "Föreslå partnerskap"
   },
