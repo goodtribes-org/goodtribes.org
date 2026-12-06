@@ -5381,7 +5381,12 @@
     "pulseDueMeta": "Impactpuls · 30 sekunder",
     "updateDue": "Skriv en uppdatering för {project}",
     "updateDueMeta": "Senaste för {days, plural, one {# dag} other {# dagar}} sedan",
-    "updateDueNever": "Ingen uppdatering än"
+    "updateDueNever": "Ingen uppdatering än",
+    "reviewDue": "Stämmer {doc} i {project} fortfarande?",
+    "reviewDueMeta": "Du är ansvarig · ett halvår sedan senaste granskningen",
+    "reviewDocWiki": "”{title}”",
+    "reviewDocCanvas": "canvasen",
+    "reviewDocImpact": "impactmodellen"
   },
   "MyGoodTribes": {
     "projectsTitle": "Dina projekt – var de är och vad som är nästa steg",
@@ -7331,5 +7336,20 @@
     "week": "Om en vecka",
     "cancel": "Avbryt",
     "failed": "Det gick inte. Försök igen."
+  },
+  "PageReview": {
+    "notConfirmed": "Ingen har bekräftat att det här stämmer än.",
+    "confirmed": "Granskad av {name} {date}",
+    "stale": "Granskad av {name} i {month} – stämmer den fortfarande?",
+    "changedSince": "ändrad sedan dess",
+    "confirm": "Stämmer",
+    "confirmAgain": "Stämmer fortfarande",
+    "owner": "Ansvarig: {name}",
+    "ownerYou": "Du är ansvarig",
+    "noOwner": "Ingen ansvarig",
+    "take": "Ta ansvar",
+    "release": "Släpp ansvaret",
+    "someone": "någon",
+    "failed": "Det gick inte. Ladda om sidan och försök igen."
   }
 }

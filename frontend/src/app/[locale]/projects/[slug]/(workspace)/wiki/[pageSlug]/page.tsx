@@ -16,6 +16,8 @@ import HelpButton from "@/components/HelpButton";
 import { getLikeCommentData } from "@/lib/socialInteractions";
 import { sanitizeHtml } from "@/lib/sanitizeHtml";
 import { escapeHtml } from "@/lib/renderBody";
+import PageReviewRow from "@/components/PageReviewRow";
+import { loadPageReview } from "@/lib/pageReviews";
 
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; slug: string; pageSlug: string }> }): Promise<Metadata> {
@@ -92,6 +94,10 @@ export default async function WikiPageView({ params }: { params: Promise<{ local
   if (page.hiddenAt && !isOwnerOrAdmin) notFound();
 
   const { comments } = await getLikeCommentData("wikiPage", page.id, session?.user?.id ?? null);
+  // Sidor som hålls aktuella (#487): real members see who answers for the page.
+  const review = session?.user?.id && member && member.role !== "FOLLOWER" && !page.hiddenAt
+    ? await loadPageReview(project.id, { kind: "wiki", pageId: page.id }, page.updatedAt)
+    : null;
 
   // A page can't be re-parented under itself or one of its own descendants.
   const excludedIds = new Set([page.id, ...(await getDescendantIds(page.id, slug))]);
@@ -141,6 +147,9 @@ export default async function WikiPageView({ params }: { params: Promise<{ local
           deleteAction={deleteWikiPage}
           parentOptions={parentOptions}
         />
+        {review && session?.user?.id && (
+          <PageReviewRow slug={slug} review={review} userId={session.user.id} isLead={!!isOwnerOrAdmin} className="mt-6" />
+        )}
         {page.updatedBy && (
           <p className="text-xs text-dark-slate/30 mt-6">
             {t("lastEditedBy", { name: page.updatedBy.name ?? t("unknownUser") })}

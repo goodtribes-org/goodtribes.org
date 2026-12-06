@@ -19,6 +19,8 @@ import { getCanvasAiContext } from "@/lib/canvasAi";
 import CanvasAiBar from "@/components/ai/CanvasAiBar";
 import { CanvasIterateProvider } from "@/components/ai/BlockIterateMenu";
 import SectionIntro from "@/components/help/SectionIntro";
+import PageReviewRow from "@/components/PageReviewRow";
+import { loadPageReview } from "@/lib/pageReviews";
 
 export async function generateMetadata({
   params,
@@ -63,6 +65,8 @@ export default async function LeanCanvasPage({
   // Everyone else logged in proposes a change instead (#290), on a published project.
   const canPropose = !!session?.user?.id && !canEdit && !!project.publishedAt && !project.hiddenAt;
   const canvas = project.leanCanvas;
+  // Sidor som hålls aktuella (#487).
+  const review = canComment ? await loadPageReview(project.id, { kind: "leanCanvas" }, canvas?.updatedAt ?? null) : null;
   // vet/antar marking ships dark behind the ai-project-start flag.
   const ai = (await isFeatureEnabled("ai-project-start", session?.user?.id))
     ? await getCanvasAiContext(project.id, "leanCanvas")
@@ -95,6 +99,7 @@ export default async function LeanCanvasPage({
         action={<LeanCanvasHistory projectSlug={slug} />}
       />
       <SectionIntro introKey="leanCanvasPage" />
+      {review && session?.user?.id && <PageReviewRow slug={slug} review={review} userId={session.user.id} isLead={canEdit} className="mb-4" />}
 
       {ai?.aiAvailable && <CanvasAiBar projectSlug={slug} entity="leanCanvas" stepKey={ai.stepKey} mode={ai.mode} canEdit={canEdit} />}
       <CanvasIterateProvider enabled={!!ai?.aiAvailable && ai.mode !== "MANUAL" && canEdit}>
