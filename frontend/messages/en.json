@@ -5821,7 +5821,7 @@
     "questions": {
       "dream": {
         "area": "The dream",
-        "title": "What do you want to change?",
+        "title": "What is your dream?",
         "help": "Describe what it looks like if you succeed. It can be big.",
         "example": "That no elderly person in our neighbourhood feels left out because they can't use a computer.",
         "followUp": "How does it show in everyday life when you've succeeded? What has changed for someone?"

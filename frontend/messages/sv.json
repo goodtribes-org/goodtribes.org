@@ -5821,7 +5821,7 @@
     "questions": {
       "dream": {
         "area": "Drömmen",
-        "title": "Vad vill du förändra?",
+        "title": "Vad är din dröm?",
         "help": "Beskriv hur det ser ut om du lyckas. Det får gärna vara stort.",
         "example": "Att inga äldre i Gottsunda ska känna sig utanför för att de inte kan använda datorn.",
         "followUp": "Hur märks det i vardagen när du har lyckats? Vad har ändrats för någon?"
