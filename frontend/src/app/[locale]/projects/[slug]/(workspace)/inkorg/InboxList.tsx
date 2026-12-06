@@ -6,6 +6,7 @@ import { Link, useRouter } from "@/i18n/navigation";
 import type { InboxItem } from "@/lib/projectInbox";
 import { respondToJoinRequest } from "../../join-actions";
 import { chooseOffer, declineOffer } from "../../first-task-actions";
+import { setResponseHandled } from "../formular/actions";
 
 // Per kind (a plain Omit over the union would merge the kinds into one).
 type Serialized<T> = T extends InboxItem ? Omit<T, "at"> & { at: string } : never;
@@ -68,6 +69,7 @@ export default function InboxList({ slug, rows }: { slug: string; rows: InboxRow
                   {r.kind === "offer" && t.rich("offer", { task: r.task.title, b: (c) => <strong>{c}</strong> })}
                   {r.kind === "revision" && t.rich("revision", { field: r.fieldLabel ?? r.field, b: (c) => <strong>{c}</strong> })}
                   {r.kind === "reaction" && t.rich(r.reaction === "OBJECTION" ? "objection" : "question", { decision: r.decision, b: (c) => <strong>{c}</strong> })}
+                  {r.kind === "form" && t.rich("form", { form: r.form.title, b: (c) => <strong>{c}</strong> })}
                 </p>
                 <p className="m-0 mt-0.5 text-xs text-dark-slate/50">
                   {t("daysAgo", { days })}
@@ -94,9 +96,17 @@ export default function InboxList({ slug, rows }: { slug: string; rows: InboxRow
                   )}
                   {r.kind === "revision" && <Link href={r.href} className={primary}>{t("review")}</Link>}
                   {r.kind === "reaction" && <Link href={r.href} className={primary}>{t("answer")}</Link>}
+                  {r.kind === "form" && (
+                    <>
+                      <a href={`mailto:${r.email}`} className={primary}>{t("writeTo", { email: r.email })}</a>
+                      <Link href={r.href} className={secondary}>{t("viewAnswer")}</Link>
+                      <button type="button" disabled={disabled} className={secondary} onClick={() => act(r, () => setResponseHandled(r.id, true))}>{t("markHandled")}</button>
+                    </>
+                  )}
                 </div>
                 {r.kind === "join" && <p className="m-0 mt-2 text-xs text-dark-slate/45">{t("declineNoteJoin")}</p>}
                 {r.kind === "offer" && <p className="m-0 mt-2 text-xs text-dark-slate/45">{t("declineNoteOffer")}</p>}
+                {r.kind === "form" && <p className="m-0 mt-2 text-xs text-dark-slate/45">{t("formNote")}</p>}
                 {errors[r.id] && <p className="m-0 mt-2 text-sm text-[#92400E]">{errors[r.id]}</p>}
               </div>
             </div>

@@ -207,6 +207,7 @@ model Project {
   aiInsights         AiInsight[]
   phaseGateDecisions PhaseGateDecision[]
   decisions          ProjectDecision[]
+  forms              ProjectForm[]
   phaseFills         PhaseFill[]
   roleNeeds          ProjectRoleNeed[]
   dreamConversation  DreamConversation?
