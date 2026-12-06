@@ -10,6 +10,7 @@ import { Link } from "@/i18n/navigation";
 import { openConversations } from "@/components/ConversationsPanel";
 import { NOTIFICATIONS_SEEN_EVENT } from "@/components/HeaderMine";
 import type { ConversationItem } from "@/lib/conversations";
+import RemindLaterButton from "@/components/RemindLaterButton";
 
 const SHOW = 8;
 
@@ -70,12 +71,13 @@ export function SinceLastVisit() {
               </>
             );
             return (
-              <li key={n.id}>
+              <li key={n.id} className="flex items-start">
                 {n.url ? (
-                  <Link href={n.url} className="flex items-start gap-2.5 rounded-xl px-2 py-1.5 hover:bg-[#F6F6F3]">{inner}</Link>
+                  <Link href={n.url} className="flex min-w-0 flex-1 items-start gap-2.5 rounded-xl px-2 py-1.5 hover:bg-[#F6F6F3]">{inner}</Link>
                 ) : (
-                  <div className="flex items-start gap-2.5 px-2 py-1.5">{inner}</div>
+                  <div className="flex min-w-0 flex-1 items-start gap-2.5 px-2 py-1.5">{inner}</div>
                 )}
+                <RemindLaterButton target={{ notificationId: n.id }} onDone={() => setItems((prev) => prev?.filter((x) => x.id !== n.id) ?? prev)} />
               </li>
             );
           })}

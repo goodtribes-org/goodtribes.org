@@ -5,6 +5,7 @@ import { auth } from "@/auth";
 import { routing } from "@/i18n/routing";
 import { getMyCalendar } from "@/lib/myGoodTribes";
 import { getYourTribe, type LastEvent, type PulseStatus } from "@/lib/yourTribe";
+import { todoKey } from "@/lib/remindLaterRules";
 import { PHASE_COLORS, PROJECT_PHASE_LABEL } from "@/lib/projectPhase";
 import { toProxyUrl } from "@/lib/storageUrl";
 
@@ -15,7 +16,8 @@ import { toProxyUrl } from "@/lib/storageUrl";
 // data as Mitt GoodTribes, shortened and already worded in the viewer's language.
 
 export type PanelPulse = { image: string | null; color: string; status: PulseStatus; statusLabel: string; weeks: number[] };
-export type PanelItem = { id: string; title: string; meta?: string; href: string; icon?: string; urgent?: boolean; pulse?: PanelPulse };
+// remindKey: a row in Att göra that can be pushed for later (#485).
+export type PanelItem = { id: string; title: string; meta?: string; href: string; icon?: string; urgent?: boolean; pulse?: PanelPulse; remindKey?: string };
 const TAKE = 8;
 const KNOWN_ACTIVITY = ["task_completed", "task_created", "task_moved", "member_joined", "todo_completed", "milestone_added", "milestone_completed"];
 
@@ -67,6 +69,8 @@ export async function GET(request: Request) {
         meta: i.projectStill ? tTribe("nextStepStill") : tTribe("nextStep"), href: i.href,
       };
     });
+    // Påminn senare (#485): every row can be pushed by its key.
+    items = items.map((it, k) => ({ ...it, remindKey: todoKey(todos[k]) }));
   } else if (panel === "projects") {
     const relFmt = new Intl.RelativeTimeFormat(locale === "sv" ? "sv" : "en", { numeric: "auto" });
     const ago = (d: Date) => {

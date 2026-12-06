@@ -3895,7 +3895,8 @@
     "justNow": "just now",
     "minutesAgo": "{minutes}m ago",
     "hoursAgo": "{hours}h ago",
-    "daysAgo": "{days}d ago"
+    "daysAgo": "{days}d ago",
+    "reminder": "Reminder"
   },
   "SettingsPage": {
     "pageTitle": "Settings",
@@ -7323,5 +7324,12 @@
     "error_mode": "Suggestions are turned off in the project's settings.",
     "error_rate_limited": "You've asked for many suggestions in a short time. Wait a moment.",
     "error_budget_exceeded": "The project's credits have run out. A lead can apply for more under Settings."
+  },
+  "RemindLater": {
+    "button": "Remind me later",
+    "tomorrow": "Tomorrow",
+    "week": "In a week",
+    "cancel": "Cancel",
+    "failed": "That didn't work. Try again."
   }
 }

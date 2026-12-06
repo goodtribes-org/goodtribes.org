@@ -11,6 +11,7 @@ import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
 import { useUserEvents } from "@/components/UserEventsProvider";
 import { openConversations, CONVERSATIONS_CHANGED_EVENT } from "@/components/ConversationsPanel";
+import { REMINDED_EVENT } from "@/components/RemindLaterButton";
 
 export const NOTIFICATIONS_SEEN_EVENT = "gt:notifications:seen";
 const POLL_MS = 30_000;
@@ -58,10 +59,12 @@ export default function HeaderMine() {
     const id = setInterval(refreshRooms, POLL_MS);
     window.addEventListener(CONVERSATIONS_CHANGED_EVENT, refreshRooms);
     window.addEventListener(NOTIFICATIONS_SEEN_EVENT, refreshNew);
+    window.addEventListener(REMINDED_EVENT, refreshNew);
     return () => {
       clearInterval(id);
       window.removeEventListener(CONVERSATIONS_CHANGED_EVENT, refreshRooms);
       window.removeEventListener(NOTIFICATIONS_SEEN_EVENT, refreshNew);
+      window.removeEventListener(REMINDED_EVENT, refreshNew);
     };
   }, [refreshRooms, refreshNew]);
 

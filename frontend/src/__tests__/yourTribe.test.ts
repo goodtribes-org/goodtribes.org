@@ -12,6 +12,7 @@ const blogFindFirst = jest.fn();
 const blogGroupBy = jest.fn();
 const checklistFindMany = jest.fn();
 const getAutoDoneKeys = jest.fn();
+const snoozeFindMany = jest.fn();
 
 jest.mock("../lib/prisma", () => ({
   prisma: {
@@ -24,6 +25,7 @@ jest.mock("../lib/prisma", () => ({
     message: { findMany: (a: unknown) => messageFindMany(a), findFirst: (a: unknown) => messageFindFirst(a) },
     blogPost: { findMany: (a: unknown) => blogFindMany(a), findFirst: (a: unknown) => blogFindFirst(a), groupBy: (a: unknown) => blogGroupBy(a) },
     initiativeChecklistItem: { findMany: (a: unknown) => checklistFindMany(a) },
+    todoSnooze: { findMany: (a: unknown) => snoozeFindMany(a) },
   },
 }));
 jest.mock("../lib/projectSignals", () => ({ getAutoDoneKeys: (...a: unknown[]) => getAutoDoneKeys(...a) }));
@@ -66,6 +68,7 @@ beforeEach(() => {
   blogGroupBy.mockResolvedValue([]);
   checklistFindMany.mockResolvedValue([]);
   getAutoDoneKeys.mockResolvedValue([]);
+  snoozeFindMany.mockResolvedValue([]);
 });
 
 describe("pulse helpers", () => {
@@ -88,6 +91,20 @@ describe("getYourTribe", () => {
     expect(data.pulse[0]).toMatchObject({ status: "moving", total: 3, weeks: [0, 0, 1, 2] });
     expect(data.pulse[0].last).toMatchObject({ type: "activity", who: "Anna", activityType: "task_completed" });
     expect(data.pulse[1]).toMatchObject({ status: "still", total: 0, last: null });
+  });
+
+  it("hides rows the person pushed for later, and doesn't count them", async () => {
+    cardFindMany.mockResolvedValue([
+      { id: "a", title: "A", dueDate: null, project: { slug: "busy", title: "busy" } },
+      { id: "b", title: "B", dueDate: null, project: { slug: "busy", title: "busy" } },
+    ]);
+    const before = await getYourTribe("me", NOW);
+    snoozeFindMany.mockResolvedValue([{ key: "task:a" }]);
+    const data = await getYourTribe("me", NOW);
+    expect(data.todos.some((t) => t.kind === "task" && t.id === "a")).toBe(false);
+    expect(data.todos.some((t) => t.kind === "task" && t.id === "b")).toBe(true);
+    expect(data.todoTotal).toBe(before.todoTotal - 1);
+    expect(snoozeFindMany).toHaveBeenCalledWith(expect.objectContaining({ where: { userId: "me", until: { gt: new Date(NOW) } } }));
   });
 
   it("leaves followers out", async () => {

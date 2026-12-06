@@ -5,6 +5,8 @@ import { prisma } from "@/lib/prisma"
 import { redirect, Link } from "@/i18n/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { formatShortDate } from "@/lib/formatDate";
+import { visibleNotificationWhere } from "@/lib/remindLater";
+import RemindLaterButton from "@/components/RemindLaterButton";
 
 
 const TYPE_ICON: Record<string, string> = {
@@ -41,13 +43,13 @@ export default async function NotificationsPage() {
   const t = await getTranslations({ locale, namespace: "NotificationsPage" });
 
   const notifications = await prisma.notification.findMany({
-    where: { userId: session.user.id },
-    orderBy: { createdAt: "desc" },
+    where: visibleNotificationWhere(session.user.id),
+    orderBy: { shownAt: "desc" },
     take: 50,
   });
 
   await prisma.notification.updateMany({
-    where: { userId: session.user.id, read: false },
+    where: { ...visibleNotificationWhere(session.user.id), read: false },
     data: { read: true },
   });
 
@@ -67,6 +69,9 @@ export default async function NotificationsPage() {
               <div className="flex items-start gap-3 px-4 py-3">
                 <span className="text-lg flex-shrink-0 mt-0.5">{TYPE_ICON[n.type] ?? "🔔"}</span>
                 <div className="flex-1 min-w-0">
+                  {n.shownAt.getTime() - n.createdAt.getTime() > 60_000 && (
+                    <p className="m-0 mb-0.5 text-[11px] font-semibold uppercase tracking-wide text-[#C2410C]">{t("reminder")}</p>
+                  )}
                   <p className="text-sm text-dark-slate [overflow-wrap:anywhere]">{n.title}</p>
                   {n.body && <p className="text-xs text-dark-slate/50 mt-0.5 truncate">{n.body}</p>}
                   {/* On a phone the time gets its own line under the text */}
@@ -75,12 +80,17 @@ export default async function NotificationsPage() {
                 <span className="hidden text-xs text-dark-slate/45 flex-shrink-0 mt-0.5 sm:block">{timeAgo(n.createdAt, t, locale)}</span>
               </div>
             );
-            return n.url ? (
-              <Link key={n.id} href={n.url} className="block hover:bg-dry-sage/20 transition-colors">
-                {content}
-              </Link>
-            ) : (
-              <div key={n.id}>{content}</div>
+            return (
+              <div key={n.id} className="flex items-start transition-colors hover:bg-dry-sage/20">
+                {n.url ? (
+                  <Link href={n.url} className="block min-w-0 flex-1">
+                    {content}
+                  </Link>
+                ) : (
+                  <div className="min-w-0 flex-1">{content}</div>
+                )}
+                <RemindLaterButton target={{ notificationId: n.id }} className="mr-2 mt-2.5" />
+              </div>
             );
           })}
         </div>

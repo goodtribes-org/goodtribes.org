@@ -261,10 +261,28 @@ model Notification {
   url       String?
   read      Boolean  @default(false)
   createdAt DateTime @default(now())
+  // When it's shown (#485, Påminn senare): createdAt, or the time someone
+  // pushed it to. Hidden until then; it comes back unread, on top.
+  shownAt   DateTime @default(now())
 
   user User @relation("UserNotifications", fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, read])
+  @@index([userId, shownAt])
+}
+
+// Påminn senare (#485) for rows in Att göra. That list is worked out on the
+// fly (lib/yourTribe.ts), so there's no row to mark: key is "<kind>:<id>" of
+// the TodoItem, hidden for this person until `until`.
+model TodoSnooze {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation("TodoSnoozes", fields: [userId], references: [id], onDelete: Cascade)
+  key       String
+  until     DateTime
+  createdAt DateTime @default(now())
+
+  @@unique([userId, key])
 }
 
 model WikiPage {

@@ -3895,7 +3895,8 @@
     "justNow": "just nu",
     "minutesAgo": "{minutes} min sedan",
     "hoursAgo": "{hours} tim sedan",
-    "daysAgo": "{days} dagar sedan"
+    "daysAgo": "{days} dagar sedan",
+    "reminder": "Påminnelse"
   },
   "SettingsPage": {
     "pageTitle": "Inställningar",
@@ -7323,5 +7324,12 @@
     "error_mode": "Förslagen är avstängda i projektets inställningar.",
     "error_rate_limited": "Du har bett om många förslag på kort tid. Vänta en stund.",
     "error_budget_exceeded": "Projektets krediter är slut. En ledare kan söka fler under Inställningar."
+  },
+  "RemindLater": {
+    "button": "Påminn mig senare",
+    "tomorrow": "I morgon",
+    "week": "Om en vecka",
+    "cancel": "Avbryt",
+    "failed": "Det gick inte. Försök igen."
   }
 }
