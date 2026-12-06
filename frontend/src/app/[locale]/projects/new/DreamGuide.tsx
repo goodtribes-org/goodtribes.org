@@ -21,6 +21,8 @@ import {
 import { createProjectFromGuide, similarIdeasForGuide, stashGuide, suggestGuideFollowUp } from "./guide-actions";
 import { MAX_DRAFTS, type OwnDraft } from "@/lib/draftLimit";
 
+export type ProjectModelOption = { slug: string; title: string };
+
 // The whole guide, kept across the login round trip: the questions need no
 // account, the login comes at "Skapa mitt projekt". Never in the URL. The
 // start page's dream box (DreamHero, #358) asks the questions itself and
@@ -48,6 +50,8 @@ export default function DreamGuide({
   ownDrafts = null,
   challenge = null,
   forCall = null,
+  models = [],
+  model = null,
 }: {
   isLoggedIn: boolean;
   // #269: logged in without a name on the account — ask for one on the
@@ -67,6 +71,10 @@ export default function DreamGuide({
   ownDrafts?: OwnDraft[] | null;
   challenge?: ForChallenge | null;
   forCall?: ForCall | null;
+  // Förebild (#481): published projects a new one may start from, and the
+  // one picked on its own page ("Starta ett eget med det här som förebild").
+  models?: ProjectModelOption[];
+  model?: ProjectModelOption | null;
 }) {
   const t = useTranslations("DreamGuide");
   const router = useRouter();
@@ -87,6 +95,7 @@ export default function DreamGuide({
   const [share, setShare] = useState(!!challenge || !!forCall);
   const [challengeSlug, setChallengeSlug] = useState<string | undefined>(challenge?.slug);
   const [callSlug, setCallSlug] = useState<string | undefined>(forCall?.slug);
+  const [modelSlug, setModelSlug] = useState<string | undefined>(model?.slug);
   const [basedOnIdeaId, setBasedOnIdeaId] = useState<string | undefined>(fromIdea?.id);
   const [draftLimit, setDraftLimit] = useState<OwnDraft[] | null>(ownDrafts && ownDrafts.length >= MAX_DRAFTS ? ownDrafts : null);
   const atDraftLimit = !!draftLimit && !share && !basedOnIdeaId;
@@ -109,6 +118,7 @@ export default function DreamGuide({
       setBasedOnIdeaId(g.basedOnIdeaId);
       setChallengeSlug(g.challengeSlug ?? challenge?.slug);
       setCallSlug(g.callSlug ?? forCall?.slug);
+      setModelSlug(g.modelSlug ?? model?.slug);
       // Straight from the start page's questions is not back from logging in.
       setBackFromLogin(isLoggedIn && g.fromHome !== true);
       setStep(summaryStep);
@@ -152,7 +162,7 @@ export default function DreamGuide({
 
   const area: GuideArea | undefined = GUIDE_AREAS[step];
   // Driving an existing idea is never "share it as an idea" again.
-  const input = (): GuideInput => ({ answers, followUps, unknown, conditions, name, withAi, share: share && !basedOnIdeaId, basedOnIdeaId, challengeSlug, callSlug, ...(askName && founderName.trim() ? { founderName: founderName.trim() } : {}) });
+  const input = (): GuideInput => ({ answers, followUps, unknown, conditions, name, withAi, share: share && !basedOnIdeaId, basedOnIdeaId, challengeSlug, callSlug, modelSlug: share || basedOnIdeaId ? undefined : modelSlug, ...(askName && founderName.trim() ? { founderName: founderName.trim() } : {}) });
   const go = (s: number) => {
     setStep(s);
     window.scrollTo({ top: 0 });
@@ -225,6 +235,11 @@ export default function DreamGuide({
             {step === 0 && forCall && (
               <p className="mb-4 rounded-xl border border-seagrass/30 bg-seagrass/5 p-3 text-sm text-dark-slate/75">
                 {t("forCall", { funder: forCall.funder, title: forCall.title })}
+              </p>
+            )}
+            {step === 0 && model && (
+              <p className="mb-4 rounded-xl border border-seagrass/30 bg-seagrass/5 p-3 text-sm text-dark-slate/75">
+                {t("fromModel", { title: model.title })}
               </p>
             )}
             {step === 0 && challenge && (
@@ -470,6 +485,26 @@ export default function DreamGuide({
                   <ChoiceCard active={share} onClick={() => setShare(true)} title={t("summary.shareTitle")} body={t("summary.shareBody")} />
                 </div>
               </>
+            )}
+
+            {/* Förebild (#481): only for a project of your own. */}
+            {!share && !basedOnIdeaId && (models.length > 0 || model) && (
+              <label className="mt-6 block">
+                <span className="text-sm font-semibold text-dark-slate">{t("summary.modelHeading")}</span>
+                <span className="mt-0.5 block text-xs text-dark-slate/60">{t("summary.modelHint")}</span>
+                <select
+                  value={modelSlug ?? ""}
+                  onChange={(e) => setModelSlug(e.target.value || undefined)}
+                  className="mt-2 w-full rounded-xl border border-dark-slate/15 bg-white px-3 py-2 text-sm text-dark-slate"
+                >
+                  <option value="">{t("summary.modelNone")}</option>
+                  {[...(model && !models.some((m) => m.slug === model.slug) ? [model] : []), ...models].map((m) => (
+                    <option key={m.slug} value={m.slug}>
+                      {m.title}
+                    </option>
+                  ))}
+                </select>
+              </label>
             )}
 
             {atDraftLimit && (

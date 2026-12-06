@@ -13,6 +13,7 @@ import { createProjectRecord } from "@/lib/createProject";
 import { MAX_DRAFTS, listOwnDrafts, type OwnDraft } from "@/lib/projectVisibility";
 import { openChallengeBySlug } from "@/lib/challenges";
 import { openCallBySlug } from "@/lib/fundingCalls/public";
+import { applyProjectModel } from "@/lib/projectModels";
 import { revalidatePath } from "next/cache";
 import { escapeHtml } from "@/lib/renderBody";
 import { markChecklistDone } from "@/app/[locale]/projects/[slug]/guide/actions";
@@ -196,7 +197,13 @@ async function createWithAi(input: GuideInput, userId: string, openQuestions: st
       roomId: room.id,
       userId,
       aiMode: "AGENT",
-      state: { covered, notes: {}, ...(input.basedOnIdeaId ? { basedOnIdeaId: input.basedOnIdeaId } : {}) },
+      state: {
+        covered,
+        notes: {},
+        ...(input.basedOnIdeaId ? { basedOnIdeaId: input.basedOnIdeaId } : {}),
+        // Förebild (#481): createProjectFromDream copies its shape.
+        ...(input.modelSlug ? { modelSlug: input.modelSlug } : {}),
+      },
       openQuestions,
     },
   });
@@ -282,6 +289,8 @@ async function createWithoutAi(input: GuideInput, userId: string, t: T) {
     });
   }
   if (input.basedOnIdeaId) await linkProjectToIdea(input.basedOnIdeaId, project.id, userId);
+  // Förebild (#481): the cards' and wiki's shape from the chosen project.
+  if (input.modelSlug) await applyProjectModel({ projectId: project.id, projectSlug: project.slug, ownerId: userId, modelSlug: input.modelSlug });
   await markChecklistDone(project.id, "dream_defined", userId);
   // ?skapad=1: the Idé page greets the new dream with the first-task question (#284).
   redirect(await localized(`/projects/${project.slug}/ide?skapad=1`));

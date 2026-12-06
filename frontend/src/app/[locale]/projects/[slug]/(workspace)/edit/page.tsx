@@ -16,6 +16,7 @@ import { isAiProjectStartAvailable } from "@/lib/aiProjectStart";
 import { getProjectAiSettings } from "@/lib/aiMode";
 import { getAiCreditStatus } from "@/lib/aiCredits";
 import AiModeSettings from "./AiModeSettings";
+import ModelSection from "./ModelSection";
 
 
 export default async function EditProjectPage({
@@ -138,6 +139,14 @@ export default async function EditProjectPage({
           createdAt: i.createdAt.toISOString(),
         }))}
       />
+      {/* Förebild (#481): only a published project can be one. */}
+      {project.publishedAt && !project.hiddenAt && (
+        <ModelSection
+          slug={slug}
+          allowed={!!project.modelAllowedAt}
+          startedCount={await prisma.project.count({ where: { startedFromProjectId: project.id } })}
+        />
+      )}
       {aiSettings && aiBudget && (
         <AiModeSettings
           slug={slug}
