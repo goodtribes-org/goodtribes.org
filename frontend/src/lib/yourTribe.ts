@@ -4,6 +4,7 @@ import { getProjectJourney } from "@/lib/projectJourney";
 import { toDisplayPhase, type ProjectPhaseValue } from "@/lib/projectPhase";
 import { PULSE_PHASES, pulseDue, pulseLookback } from "@/lib/impactPulse";
 import { daysSince, updateDue } from "@/lib/projectUpdates";
+import { todoKey } from "@/lib/remindLaterRules";
 
 // A logged-in member's own view, answering two questions — what should I do
 // ("Att göra"), and are my projects moving or standing still (the pulse). Used
@@ -104,7 +105,7 @@ export async function getYourTribe(userId: string, now = Date.now(), { lastEvent
           orderBy: { createdAt: "asc" },
         })
       : Promise.resolve([]),
-    prisma.notification.count({ where: { userId, read: false } }),
+    prisma.notification.count({ where: { userId, read: false, shownAt: { lte: new Date(now) } } }),
     prisma.kudos.count({ where: { toUserId: userId, createdAt: { gte: new Date(now - 7 * DAY) } } }),
     // Pulse sources over the last PULSE_WEEKS: project events, project chat, blog posts.
     ids.length
@@ -183,6 +184,11 @@ export async function getYourTribe(userId: string, now = Date.now(), { lastEvent
     }),
   );
 
+  // Påminn senare (#485): rows this person pushed are hidden until then.
+  const snoozed = new Set(
+    (await prisma.todoSnooze.findMany({ where: { userId, until: { gt: new Date(now) } }, select: { key: true } })).map((r) => r.key),
+  );
+
   const todos: TodoItem[] = [
     ...tasks.map((t): TodoItem => ({
       kind: "task", id: t.id, title: t.title, project: t.project.title, href: `/projects/${t.project.slug}/tasks?card=${t.id}`,
@@ -207,7 +213,9 @@ export async function getYourTribe(userId: string, now = Date.now(), { lastEvent
         // null = never written an update (days since publishing would read as "the last one").
         days: lastPostAt ? daysSince(lastPostAt, now) : null,
       })),
-  ].sort((a, b) => todoRank(a, now) - todoRank(b, now));
+  ]
+    .filter((t) => !snoozed.has(todoKey(t)))
+    .sort((a, b) => todoRank(a, now) - todoRank(b, now));
 
   return {
     unreadNotifications,

@@ -17,6 +17,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
 import type { PanelItem, PanelPulse } from "@/app/api/me/panel/route";
 import { COACH_CORNER_EVENT, openCoachDock } from "./CoachDock";
+import RemindLaterButton, { REMINDED_EVENT } from "./RemindLaterButton";
 
 const ITEMS = [
   { key: "todo", tab: "tasks", icon: <path d="M9 11l3 3L22 4M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11" /> },
@@ -41,13 +42,21 @@ export default function PersonalBar() {
   const [counts, setCounts] = useState({ todo: 0, moving: 0 });
   const barRef = useRef<HTMLDivElement>(null);
 
-  // The badges, refreshed on navigation (a task done elsewhere drops off).
-  useEffect(() => {
+  // The badges, refreshed on navigation (a task done elsewhere drops off)
+  // and when a row is pushed for later (#485).
+  const refreshCounts = useCallback(() => {
     fetch("/api/me/panel?panel=counts")
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => d && setCounts({ todo: d.todo ?? 0, moving: d.moving ?? 0 }))
       .catch(() => {});
-  }, [pathname]);
+  }, []);
+  useEffect(() => {
+    refreshCounts();
+  }, [pathname, refreshCounts]);
+  useEffect(() => {
+    window.addEventListener(REMINDED_EVENT, refreshCounts);
+    return () => window.removeEventListener(REMINDED_EVENT, refreshCounts);
+  }, [refreshCounts]);
 
   // The last tab says Coachen when the coach is there, otherwise Hjälp.
   useEffect(() => {
@@ -133,8 +142,8 @@ export default function PersonalBar() {
               ) : (
                 <ul className="m-0 flex list-none flex-col p-0">
                   {list.map((i) => (
-                    <li key={i.id}>
-                      <Link href={i.href} onClick={() => setOpen(null)} className="group flex items-center gap-3 rounded-xl px-2 py-2 hover:bg-[#F6F6F3]">
+                    <li key={i.id} className="flex items-center">
+                      <Link href={i.href} onClick={() => setOpen(null)} className="group flex min-w-0 flex-1 items-center gap-3 rounded-xl px-2 py-2 hover:bg-[#F6F6F3]">
                         {i.pulse ? <PulseThumb pulse={i.pulse} /> : i.icon && <span className="w-5 shrink-0 self-start text-center" aria-hidden="true">{i.icon}</span>}
                         <span className="min-w-0 flex-1">
                           <span className="flex items-center gap-2">
@@ -145,6 +154,12 @@ export default function PersonalBar() {
                         </span>
                         {i.pulse && <WeekBars pulse={i.pulse} max={maxWeek} label={t("weeklyAria", { counts: i.pulse.weeks.join(", ") })} />}
                       </Link>
+                      {i.remindKey && open && (
+                        <RemindLaterButton
+                          target={{ todoKey: i.remindKey }}
+                          onDone={() => setItems((prev) => ({ ...prev, [open]: (prev[open] ?? []).filter((x) => x.id !== i.id) }))}
+                        />
+                      )}
                     </li>
                   ))}
                 </ul>

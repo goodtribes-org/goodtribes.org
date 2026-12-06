@@ -6,6 +6,8 @@ import { getYourTribe } from "@/lib/yourTribe";
 import { getProjectJourney } from "@/lib/projectJourney";
 import { PHASE_COLORS, PROJECT_PHASE_LABEL } from "@/lib/projectPhase";
 import { Panel, Empty, Row } from "./parts";
+import RemindLaterButton from "@/components/RemindLaterButton";
+import { todoKey } from "@/lib/remindLaterRules";
 
 // Översikt: each of your projects with where it is on its journey (the six
 // phase bars) and its next step — the idea borrowed from IdeaBuddy — next to
@@ -85,6 +87,7 @@ export default async function OverviewTab({ userId, locale }: { userId: string; 
                 <Row
                   key={`${item.kind}-${item.id}`}
                   href={item.href}
+                  action={<RemindLaterButton target={{ todoKey: todoKey(item) }} className="mt-0.5" />}
                   dot={item.kind === "joinRequest" ? "#E8531F" : item.kind === "nextStep" ? "#12486C" : item.kind === "draft" ? "#B45309" : item.kind === "impactPulse" ? "#2A9D8F" : item.kind === "projectUpdate" ? "#7A4B00" : "#2F7D3A"}
                   title={
                     item.kind === "task" ? item.title

@@ -20,16 +20,18 @@ export function Empty({ children }: { children: React.ReactNode }) {
   return <p className="m-0 text-sm text-dark-slate/60">{children}</p>;
 }
 
-export function Row({ href, title, meta, dot = "#2F7D3A" }: { href: string; title: string; meta?: React.ReactNode; dot?: string }) {
+// action: something beside the row, outside the link (Påminn senare, #485).
+export function Row({ href, title, meta, dot = "#2F7D3A", action }: { href: string; title: string; meta?: React.ReactNode; dot?: string; action?: React.ReactNode }) {
   return (
-    <li>
-      <Link href={href} className="group flex items-start gap-2.5 rounded-xl px-2 py-1.5 hover:bg-[#F6F6F3]">
+    <li className="flex items-start">
+      <Link href={href} className="group flex min-w-0 flex-1 items-start gap-2.5 rounded-xl px-2 py-1.5 hover:bg-[#F6F6F3]">
         <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full" style={{ background: dot }} aria-hidden="true" />
         <span className="min-w-0">
           <span className="block text-sm font-semibold text-dark-slate group-hover:underline">{title}</span>
           {meta && <span className="block text-xs text-dark-slate/60">{meta}</span>}
         </span>
       </Link>
+      {action}
     </li>
   );
 }
