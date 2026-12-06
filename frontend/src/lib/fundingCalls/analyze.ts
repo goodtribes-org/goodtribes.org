@@ -95,7 +95,7 @@ export async function suggestCallFields(callId: string, userId: string): Promise
   if (!call) return { ok: false, reason: "not_found" };
   const source = [call.title, call.sourceDescription, call.eligibilityText, call.amountText].filter(Boolean).join("\n\n");
   if (!source.trim()) return { ok: false, reason: "empty" };
-  const gate = await getAiClientFor({ feature: "funding-calls", kind: "assist", userId, projectId: null });
+  const gate = await getAiClientFor({ task: "funding-call.suggest-fields", initiator: "USER", kind: "assist", userId, projectId: null });
   if (!gate.ok) return { ok: false, reason: gate.reason };
   const response = await gate.client.messages.create(
     {

@@ -85,7 +85,7 @@ export type DraftResult = { ok: true; text: string } | { ok: false; reason: AiGa
 export async function draftProjectUpdate(args: { projectId: string; userId: string; status: ProjectUpdateStatus | null }): Promise<DraftResult> {
   const material = await loadUpdateMaterial(args.projectId, args.status);
   if (!material || !hasMaterial(material)) return { ok: false, reason: "nothing" };
-  const gate = await getAiClientFor({ feature: "project-update", kind: "assist", userId: args.userId, projectId: args.projectId, language: "project" });
+  const gate = await getAiClientFor({ task: "project-update.draft", initiator: "USER", kind: "assist", userId: args.userId, projectId: args.projectId, language: "project" });
   if (!gate.ok) return { ok: false, reason: gate.reason };
   try {
     const res = await gate.client.messages.create(

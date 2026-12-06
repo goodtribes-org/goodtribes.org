@@ -47,7 +47,7 @@ export async function draftLansering(projectId: string, slug: string, userId: st
     const evaluation = await prisma.pilotEvaluation.findUnique({ where: { projectSlug: slug }, select: { successCriteria: true, criteriaResults: true } });
     const open = resultsFor(parseCriteria(evaluation?.successCriteria), evaluation?.criteriaResults).filter((r) => !r.metricId).map((r) => r.criterion);
     if (!open.length) return { ok: false, reason: "no_criteria" };
-    const gate = await getAiClientFor({ feature: "project-plan", kind: "assist", userId, projectId, stepKey: STEP_OF.metrics, phase: "PRODUCTION", language: "project" });
+    const gate = await getAiClientFor({ task: "lansering.draft", initiator: "USER", kind: "assist", userId, projectId, stepKey: STEP_OF.metrics, phase: "PRODUCTION", language: "project" });
     if (!gate.ok) return { ok: false, reason: gate.reason };
     // Number only the criteria still without a metric, so the AI's numbers
     // map straight onto them.
@@ -55,7 +55,7 @@ export async function draftLansering(projectId: string, slug: string, userId: st
     const draft = coerceCriterionMetrics(await callFillTool(gate.client, CRITERIA_METRICS_SYSTEM_PROMPT, CRITERIA_METRICS_TOOL, context), open);
     return draft.length ? { ok: true, value: { kind, draft } } : { ok: false, reason: "empty" };
   }
-  const gate = await getAiClientFor({ feature: "project-plan", kind: "assist", userId, projectId, stepKey: STEP_OF.plan, phase: "PRODUCTION", language: "project" });
+  const gate = await getAiClientFor({ task: "lansering.draft", initiator: "USER", kind: "assist", userId, projectId, stepKey: STEP_OF.plan, phase: "PRODUCTION", language: "project" });
   if (!gate.ok) return { ok: false, reason: gate.reason };
   const draft = coercePlanForward(await callFillTool(gate.client, PLAN_FORWARD_SYSTEM_PROMPT, PLAN_FORWARD_TOOL, await buildContext(projectId, slug)));
   return Object.values(draft).some(Boolean) ? { ok: true, value: { kind, draft } } : { ok: false, reason: "empty" };

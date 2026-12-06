@@ -12,7 +12,7 @@ export async function suggestSdgGoals(
 ): Promise<{ goals: number[]; reasoning: string } | null> {
   if (text.trim().length < 20) return null;
 
-  const gate = await getAiClientFor({ feature: "sdg-suggestion", kind: "assist", userId, projectId });
+  const gate = await getAiClientFor({ task: "idea.sdg-suggestion", initiator: "USER", kind: "assist", userId, projectId });
   if (!gate.ok) return null;
 
   try {

@@ -198,7 +198,7 @@ export async function startImpactFill(p: { projectId: string; projectSlug: strin
 // ─── Nästa steg (on request) ────────────────────────────────────────────────
 
 export async function runNextStepBrief(projectId: string, slug: string, userId: string): Promise<NextStepBrief> {
-  const gate = await getAiClientFor({ feature: "critique", kind: "assist", userId, projectId, language: "project" });
+  const gate = await getAiClientFor({ task: "impact.next-step-brief", initiator: "USER", kind: "assist", userId, projectId, language: "project" });
   if (!gate.ok) throw new InsightError(gate.reason);
   const [context, followup] = await Promise.all([
     buildContext(projectId, slug),

@@ -47,7 +47,7 @@ export async function triggerDreamReply(room: Room, triggeredByUserId: string): 
 
     // No project exists yet — only AI configuration and the rate limit apply.
     const gate = await getAiClientFor({
-      feature: "dream-conversation",
+      task: "dream.reply", initiator: "USER",
       kind: "assist",
       userId: triggeredByUserId,
       projectId: null,

@@ -16,7 +16,7 @@ const CALL: Record<ImpactDraftKind, { system: string; tool: string; step: string
 
 export async function draftImpact(projectId: string, slug: string, userId: string, kind: ImpactDraftKind): Promise<{ ok: true; text: string } | { ok: false; reason: AiGateBlockReason | "empty" }> {
   const c = CALL[kind];
-  const gate = await getAiClientFor({ feature: "project-plan", kind: "assist", userId, projectId, stepKey: c.step, phase: "IMPACT", language: "project" });
+  const gate = await getAiClientFor({ task: "impact.draft", initiator: "USER", kind: "assist", userId, projectId, stepKey: c.step, phase: "IMPACT", language: "project" });
   if (!gate.ok) return { ok: false, reason: gate.reason };
   const raw = (await callFillTool(gate.client, c.system, TEXT_TOOL(c.tool, c.tool), await buildContext(projectId, slug))) as { text?: unknown } | null;
   const text = fillStr(raw?.text);

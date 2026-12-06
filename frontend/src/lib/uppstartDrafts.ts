@@ -98,7 +98,7 @@ export const DRAFT_STEPS = Object.keys(STEP_CALLS) as DraftStep[];
 type Gated<T> = { ok: true; value: T } | { ok: false; reason: AiGateBlockReason | "empty" };
 
 async function gate(projectId: string, userId: string, stepKey: string) {
-  return getAiClientFor({ feature: "project-plan", kind: "assist", userId, projectId, stepKey, phase: "PILOT", language: "project" });
+  return getAiClientFor({ task: "uppstart.draft", initiator: "USER", kind: "assist", userId, projectId, stepKey, phase: "PILOT", language: "project" });
 }
 
 export async function draftUppstartStep(projectId: string, slug: string, userId: string, step: DraftStep): Promise<Gated<UppstartDraft>> {

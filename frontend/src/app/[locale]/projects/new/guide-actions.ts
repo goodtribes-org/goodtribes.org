@@ -71,7 +71,7 @@ export async function suggestGuideFollowUp(
   const userId = session?.user?.id;
   if (!userId || !(await isAiProjectStartAvailable(userId))) return null;
 
-  const gate = await getAiClientFor({ feature: "dream-conversation", kind: "assist", userId, projectId: null });
+  const gate = await getAiClientFor({ task: "dream.guide-follow-up", initiator: "USER", kind: "assist", userId, projectId: null });
   if (!gate.ok) return null;
   const t = await getTranslations("DreamGuide");
   // The dream itself, so the follow-up can be about it (place, who) and not generic.

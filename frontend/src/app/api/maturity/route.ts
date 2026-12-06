@@ -31,7 +31,7 @@ export async function POST(req: NextRequest) {
       ? await prisma.project.findUnique({ where: { slug: projectSlug }, select: { id: true } })
       : null;
   const gate = project
-    ? await getAiClientFor({ feature: "maturity-report", kind: "agent", userId: session.user.id, projectId: project.id })
+    ? await getAiClientFor({ task: "maturity.scaling-plan", initiator: "USER", kind: "agent", userId: session.user.id, projectId: project.id })
     : null;
   if (gate?.ok) {
     const { client } = gate;

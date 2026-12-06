@@ -90,7 +90,7 @@ export async function iterateCanvasBlock(
   const current = text(e, field);
   if (modeNeedsContent(m) && !current) return { error: "Fältet är tomt — välj \"Fråga mig\" för att komma igång." };
 
-  const gate = await getAiClientFor({ feature: "canvas-review", kind: "assist", userId, projectId: project.id, stepKey: STEP_FOR[e], language: "project" });
+  const gate = await getAiClientFor({ task: "canvas.iterate-block", initiator: "USER", kind: "assist", userId, projectId: project.id, stepKey: STEP_FOR[e], language: "project" });
   if (!gate.ok) return { error: aiGateMessage(gate.reason) };
 
   const labels = await getCanvasFieldLabels(project.contentLocale);

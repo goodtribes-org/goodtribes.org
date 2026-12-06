@@ -107,7 +107,7 @@ describe("getAiClientFor", () => {
   it("MANUAL never creates a client and never spends rate-limit quota", async () => {
     projectFindUnique.mockResolvedValue({ aiMode: "MANUAL", phase: "IDEA" });
     for (const kind of ["agent", "assist"] as const) {
-      const r = await getAiClientFor({ feature: "mindmap", kind, userId: "u1", projectId: "p1" });
+      const r = await getAiClientFor({ task: "mindmap.generate", initiator: "USER", kind, userId: "u1", projectId: "p1" });
       expect(r).toEqual({ ok: false, reason: "mode", mode: "MANUAL" });
     }
     expect(createAnthropicClient).not.toHaveBeenCalled();
@@ -117,21 +117,21 @@ describe("getAiClientFor", () => {
   it("a MANUAL step overrides an AGENT project", async () => {
     projectFindUnique.mockResolvedValue({ aiMode: "AGENT", phase: "IDEA" });
     stepFindUnique.mockResolvedValue({ aiMode: "MANUAL" });
-    const r = await getAiClientFor({ feature: "sdg-suggestion", kind: "assist", userId: "u1", projectId: "p1", stepKey: "ai_reviewed" });
+    const r = await getAiClientFor({ task: "idea.sdg-suggestion", initiator: "USER", kind: "assist", userId: "u1", projectId: "p1", stepKey: "ai_reviewed" });
     expect(r.ok).toBe(false);
     expect(createAnthropicClient).not.toHaveBeenCalled();
   });
 
   it("ASSIST blocks agent work but allows assist calls", async () => {
     projectFindUnique.mockResolvedValue({ aiMode: "ASSIST", phase: "IDEA" });
-    await expect(getAiClientFor({ feature: "kanban-agent", kind: "agent", userId: "u1", projectId: "p1" })).resolves.toMatchObject({ ok: false, reason: "mode" });
-    await expect(getAiClientFor({ feature: "mindmap", kind: "assist", userId: "u1", projectId: "p1" })).resolves.toMatchObject({ ok: true, mode: "ASSIST" });
+    await expect(getAiClientFor({ task: "kanban.agent-run", initiator: "USER", kind: "agent", userId: "u1", projectId: "p1" })).resolves.toMatchObject({ ok: false, reason: "mode" });
+    await expect(getAiClientFor({ task: "mindmap.generate", initiator: "USER", kind: "assist", userId: "u1", projectId: "p1" })).resolves.toMatchObject({ ok: true, mode: "ASSIST" });
     expect(createAnthropicClient).toHaveBeenCalledTimes(1);
   });
 
   it("looks up the phase setting by display phase (SPRINT counts as IDEA)", async () => {
     projectFindUnique.mockResolvedValue({ aiMode: "AGENT", phase: "SPRINT" });
-    await getAiClientFor({ feature: "mindmap", kind: "assist", userId: "u1", projectId: "p1" });
+    await getAiClientFor({ task: "mindmap.generate", initiator: "USER", kind: "assist", userId: "u1", projectId: "p1" });
     expect(phaseFindUnique).toHaveBeenCalledWith(
       expect.objectContaining({ where: { projectId_phase: { projectId: "p1", phase: "IDEA" } } }),
     );
@@ -140,14 +140,14 @@ describe("getAiClientFor", () => {
   it("reports rate limiting without creating a client", async () => {
     projectFindUnique.mockResolvedValue({ aiMode: "AGENT", phase: "IDEA" });
     checkAiRateLimit.mockResolvedValue(false);
-    await expect(getAiClientFor({ feature: "mindmap", kind: "assist", userId: "u1", projectId: "p1" })).resolves.toMatchObject({ ok: false, reason: "rate_limited" });
+    await expect(getAiClientFor({ task: "mindmap.generate", initiator: "USER", kind: "assist", userId: "u1", projectId: "p1" })).resolves.toMatchObject({ ok: false, reason: "rate_limited" });
     expect(createAnthropicClient).not.toHaveBeenCalled();
   });
 
   it("stops a project that has used up its AI credits, without creating a client", async () => {
     projectFindUnique.mockResolvedValue({ aiMode: "AGENT", phase: "IDEA" });
     hasAiCredits.mockResolvedValue(false);
-    await expect(getAiClientFor({ feature: "mindmap", kind: "assist", userId: "u1", projectId: "p1" })).resolves.toMatchObject({ ok: false, reason: "budget_exceeded" });
+    await expect(getAiClientFor({ task: "mindmap.generate", initiator: "USER", kind: "assist", userId: "u1", projectId: "p1" })).resolves.toMatchObject({ ok: false, reason: "budget_exceeded" });
     expect(hasAiCredits).toHaveBeenCalledWith("p1");
     expect(createAnthropicClient).not.toHaveBeenCalled();
   });
@@ -155,14 +155,14 @@ describe("getAiClientFor", () => {
   it("the runaway-loop call limit also stops the project", async () => {
     projectFindUnique.mockResolvedValue({ aiMode: "AGENT", phase: "IDEA" });
     checkAiProjectCallLimit.mockResolvedValue(false);
-    await expect(getAiClientFor({ feature: "mindmap", kind: "assist", userId: "u1", projectId: "p1" })).resolves.toMatchObject({ ok: false, reason: "budget_exceeded" });
+    await expect(getAiClientFor({ task: "mindmap.generate", initiator: "USER", kind: "assist", userId: "u1", projectId: "p1" })).resolves.toMatchObject({ ok: false, reason: "budget_exceeded" });
     expect(createAnthropicClient).not.toHaveBeenCalled();
   });
 
   it("charges each call's real cost to the project, per call, not per gate", async () => {
     projectFindUnique.mockResolvedValue({ aiMode: "AGENT", phase: "IDEA" });
     fakeClient.messages.create.mockResolvedValue({ usage: { input_tokens: 1000, output_tokens: 200 } });
-    const gate = await getAiClientFor({ feature: "mindmap", kind: "assist", userId: "u1", projectId: "p1" });
+    const gate = await getAiClientFor({ task: "mindmap.generate", initiator: "USER", kind: "assist", userId: "u1", projectId: "p1" });
     if (!gate.ok) throw new Error("expected ok");
     await gate.client.messages.create({ model: "claude-haiku-4-5", max_tokens: 100, messages: [] });
     await gate.client.messages.create({ model: "claude-sonnet-4-6", max_tokens: 100, messages: [] });
@@ -177,7 +177,7 @@ describe("getAiClientFor", () => {
     projectFindUnique.mockResolvedValue({ aiMode: "AGENT", phase: "IDEA" });
     const response = { usage: { input_tokens: 10, output_tokens: 10 }, content: [] };
     fakeClient.messages.create.mockResolvedValueOnce(response).mockRejectedValueOnce(new Error("boom"));
-    const gate = await getAiClientFor({ feature: "mindmap", kind: "assist", userId: "u1", projectId: "p1" });
+    const gate = await getAiClientFor({ task: "mindmap.generate", initiator: "USER", kind: "assist", userId: "u1", projectId: "p1" });
     if (!gate.ok) throw new Error("expected ok");
     await expect(gate.client.messages.create({ model: "claude-haiku-4-5", max_tokens: 1, messages: [] })).resolves.toBe(response);
     await expect(gate.client.messages.create({ model: "claude-haiku-4-5", max_tokens: 1, messages: [] })).rejects.toThrow("boom");
@@ -187,7 +187,7 @@ describe("getAiClientFor", () => {
 
   it("calls without a project count against the site's cap but no project's credits", async () => {
     fakeClient.messages.create.mockResolvedValue({ usage: { input_tokens: 10, output_tokens: 10 } });
-    const gate = await getAiClientFor({ feature: "translation", kind: "agent", userId: null, projectId: null });
+    const gate = await getAiClientFor({ task: "project.translation", initiator: "USER", kind: "agent", userId: null, projectId: null });
     if (!gate.ok) throw new Error("expected ok");
     await gate.client.messages.create({ model: "claude-haiku-4-5", max_tokens: 1, messages: [] });
     await new Promise((r) => setImmediate(r));
@@ -197,18 +197,18 @@ describe("getAiClientFor", () => {
 
   it("MANUAL doesn't spend the project's budget either", async () => {
     projectFindUnique.mockResolvedValue({ aiMode: "MANUAL", phase: "IDEA" });
-    await getAiClientFor({ feature: "mindmap", kind: "assist", userId: "u1", projectId: "p1" });
+    await getAiClientFor({ task: "mindmap.generate", initiator: "USER", kind: "assist", userId: "u1", projectId: "p1" });
     expect(hasAiCredits).not.toHaveBeenCalled();
   });
 
   it("returns not_configured before touching the database when AI is off", async () => {
     aiEnabled = false;
-    await expect(getAiClientFor({ feature: "mindmap", kind: "assist", userId: "u1", projectId: "p1" })).resolves.toEqual({ ok: false, reason: "not_configured" });
+    await expect(getAiClientFor({ task: "mindmap.generate", initiator: "USER", kind: "assist", userId: "u1", projectId: "p1" })).resolves.toEqual({ ok: false, reason: "not_configured" });
     expect(projectFindUnique).not.toHaveBeenCalled();
   });
 
   it("calls without a project only need configuration; system jobs skip the rate limit", async () => {
-    await expect(getAiClientFor({ feature: "translation", kind: "agent", userId: null, projectId: null })).resolves.toMatchObject({ ok: true });
+    await expect(getAiClientFor({ task: "project.translation", initiator: "USER", kind: "agent", userId: null, projectId: null })).resolves.toMatchObject({ ok: true });
     expect(projectFindUnique).not.toHaveBeenCalled();
     expect(checkAiRateLimit).not.toHaveBeenCalled();
   });

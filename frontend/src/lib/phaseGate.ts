@@ -134,7 +134,7 @@ export function coerceGateBrief(raw: unknown): GateBrief {
 }
 
 export async function runGateBrief(projectId: string, slug: string, userId: string): Promise<GateBrief> {
-  const gate = await getAiClientFor({ feature: "critique", kind: "assist", userId, projectId, language: "project" });
+  const gate = await getAiClientFor({ task: "idea.gate-brief", initiator: "USER", kind: "assist", userId, projectId, language: "project" });
   if (!gate.ok) throw new InsightError(gate.reason);
 
   const [project, lcProv, vpProv, imProv, synthesis, critique, { interviewCount }] = await Promise.all([
@@ -250,7 +250,7 @@ export async function uppstartGateCriteria(projectId: string, slug: string): Pro
 }
 
 export async function runUppstartGateBrief(projectId: string, slug: string, userId: string): Promise<GateBrief> {
-  const gate = await getAiClientFor({ feature: "critique", kind: "assist", userId, projectId, language: "project" });
+  const gate = await getAiClientFor({ task: "uppstart.gate-brief", initiator: "USER", kind: "assist", userId, projectId, language: "project" });
   if (!gate.ok) throw new InsightError(gate.reason);
 
   const [project, lcProv, vpProv, plan, tests, evaluation] = await Promise.all([
@@ -368,7 +368,7 @@ export async function lanseringGateCriteria(
 }
 
 export async function runLanseringGateBrief(projectId: string, slug: string, userId: string): Promise<GateBrief> {
-  const gate = await getAiClientFor({ feature: "critique", kind: "assist", userId, projectId, language: "project" });
+  const gate = await getAiClientFor({ task: "lansering.gate-brief", initiator: "USER", kind: "assist", userId, projectId, language: "project" });
   if (!gate.ok) throw new InsightError(gate.reason);
 
   const [project, evaluation, metrics, launch, previous] = await Promise.all([
@@ -510,7 +510,7 @@ export async function etableraGateCriteria(projectId: string, slug: string): Pro
 }
 
 export async function runEtableraGateBrief(projectId: string, slug: string, userId: string): Promise<GateBrief> {
-  const gate = await getAiClientFor({ feature: "critique", kind: "assist", userId, projectId, language: "project" });
+  const gate = await getAiClientFor({ task: "etablera.gate-brief", initiator: "USER", kind: "assist", userId, projectId, language: "project" });
   if (!gate.ok) throw new InsightError(gate.reason);
 
   const [project, plan, wikis, campaign, applications, partnerships, review, metrics, launch, previous] = await Promise.all([
@@ -609,7 +609,7 @@ const GROWTH_PATH_TEXT: Record<string, string> = {
 };
 
 export async function runSkalaGateBrief(projectId: string, slug: string, userId: string): Promise<GateBrief> {
-  const gate = await getAiClientFor({ feature: "critique", kind: "assist", userId, projectId, language: "project" });
+  const gate = await getAiClientFor({ task: "skala.gate-brief", initiator: "USER", kind: "assist", userId, projectId, language: "project" });
   if (!gate.ok) throw new InsightError(gate.reason);
 
   const [project, plan, choice, instances, forks, applications, metrics, previous] = await Promise.all([

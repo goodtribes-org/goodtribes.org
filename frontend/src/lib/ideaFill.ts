@@ -461,7 +461,7 @@ export type IdeaFillParams = {
 // (the conversation itself was rate-limited).
 export async function runIdeaFill(p: IdeaFillParams): Promise<void> {
   // The project's monthly AI budget applies (projectId); no per-user limit.
-  const gate = await getAiClientFor({ feature: "dream-conversation", kind: "assist", userId: null, projectId: p.projectId, language: "project" });
+  const gate = await getAiClientFor({ task: "idea.fill", initiator: "BACKGROUND", kind: "assist", userId: null, projectId: p.projectId, language: "project" });
   // The value proposition and the impact model are Uppstart's since #326
   // (lib/uppstartFill.ts); a retry can still ask for them by name.
   const sections: FillSection[] = p.only ?? ["leanCanvas", "marketScan", "interviewGuide", "critique"];

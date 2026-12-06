@@ -99,7 +99,7 @@ export async function reviewCanvas(projectSlug: string, entity: string): Promise
   const userId = await requireLeadFor(project.id);
 
   const gate = await getAiClientFor({
-    feature: "canvas-review",
+    task: "canvas.review", initiator: "USER",
     kind: "assist",
     userId,
     projectId: project.id,

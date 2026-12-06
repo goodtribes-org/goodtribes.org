@@ -63,7 +63,7 @@ export async function runWriteOffer(args: {
 }): Promise<OfferRunResult> {
   const { projectId, slug, userId, kind, stepKey, locale } = args;
   const subject = args.subject.trim().slice(0, 200);
-  const gate = await getAiClientFor({ feature: "coach-offers", kind: "assist", userId, projectId, stepKey, language: "project" });
+  const gate = await getAiClientFor({ task: "coach.write-offer", initiator: "USER", kind: "assist", userId, projectId, stepKey, language: "project" });
   if (!gate.ok) return { ok: false, reason: gate.reason === "not_configured" ? "unavailable" : gate.reason };
 
   const content = [

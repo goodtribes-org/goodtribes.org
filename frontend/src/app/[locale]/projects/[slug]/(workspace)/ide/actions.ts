@@ -345,7 +345,7 @@ export async function draftAboutText(
 
   const { getAiClientFor } = await import("@/lib/aiMode");
   const gate = await getAiClientFor({
-    feature: "dream-conversation",
+    task: "idea.about-text", initiator: "USER",
     kind: "assist",
     userId: session.user.id,
     projectId: project.id,
@@ -421,7 +421,7 @@ export async function draftInterviewGuideAction(projectSlug: string): Promise<{ 
   if (!(await hasProjectRole(project.id, session.user.id, PROJECT_LEAD_ROLES))) return { error: "Forbidden" };
   const { getAiClientFor } = await import("@/lib/aiMode");
   const gate = await getAiClientFor({
-    feature: "dream-conversation",
+    task: "idea.interview-guide", initiator: "USER",
     kind: "assist",
     userId: session.user.id,
     projectId: project.id,

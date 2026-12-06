@@ -41,7 +41,7 @@ export async function POST(req: Request) {
   }
 
   // A report the lead asked for — "assist".
-  const gate = await getAiClientFor({ feature: "maturity-report", kind: "assist", userId: session.user.id, projectId: project.id });
+  const gate = await getAiClientFor({ task: "maturity.report", initiator: "USER", kind: "assist", userId: session.user.id, projectId: project.id });
   if (!gate.ok) {
     const error =
       gate.reason === "rate_limited"

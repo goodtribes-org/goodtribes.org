@@ -134,7 +134,7 @@ export async function POST(req: NextRequest) {
     // A revision re-runs the agent on the card — same "agent" kind as the
     // original run.
     const gate = await getAiClientFor({
-      feature: "kanban-agent",
+      task: "kanban.agent-revision", initiator: "USER",
       kind: "agent",
       userId: session.user.id,
       projectId: aiTaskRun.kanbanCard.project.id,
