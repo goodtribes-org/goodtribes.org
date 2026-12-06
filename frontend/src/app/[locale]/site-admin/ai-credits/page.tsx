@@ -3,11 +3,13 @@ import { Link } from "@/i18n/navigation";
 import { getAiSiteStatus } from "@/lib/anthropic";
 import { getAiCreditStatus, monthlyGrantCapCredits } from "@/lib/aiCredits";
 import { decideAiCredits } from "./actions";
+import UsageSection from "./UsageSection";
 
 // AI-krediter (#370): the site's monthly AI cap, and projects' applications
 // for more credits. Admin-only tooling, hardcoded Swedish like the rest of
 // site-admin. Credits only, never dollars (100 credits = $1).
-export default async function AiCreditsAdminPage() {
+export default async function AiCreditsAdminPage({ searchParams }: { searchParams: Promise<{ month?: string }> }) {
+  const { month } = await searchParams;
   const [site, requests] = await Promise.all([
     getAiSiteStatus(),
     prisma.aiCreditRequest.findMany({
@@ -79,6 +81,8 @@ export default async function AiCreditsAdminPage() {
           </div>
         )}
       </section>
+
+      <UsageSection month={month} />
     </div>
   );
 }
