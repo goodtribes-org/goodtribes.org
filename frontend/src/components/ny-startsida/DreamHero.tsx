@@ -3,7 +3,6 @@
 import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
-import { heroTaglineFont } from "@/lib/fonts";
 import { newHomeDisplayFont } from "./fonts";
 import {
   AMBITIONS, GUIDE_AREAS, MAX_ANSWER_LENGTH, TEAM_MODES, WEEKLY_HOURS, isVagueAnswer,
@@ -20,24 +19,6 @@ import { suggestGuideFollowUp } from "@/app/[locale]/projects/new/guide-actions"
 const GUIDE_KEY = "gt:dream-guide";
 const CONDITIONS_STEP = GUIDE_AREAS.length;
 type FollowUp = { question: string; answer: string };
-
-// Small per-word tilt (deg) and baseline shift (em) so the tagline reads as
-// written by hand on paper rather than typeset in a straight line. Fixed
-// values, not random, so server and client render the same thing.
-const TAGLINE_WOBBLE: [number, number][] = [
-  [-3, 0.02],
-  [1.5, -0.04],
-  [-1, 0.03],
-  [2.5, -0.02],
-  [-2, 0.05],
-  [1, -0.03],
-];
-// One colour per word of the tagline, taken from the tree pictures' speech
-// bubbles (green leaf, red heart, blue thumb) plus GoodTribes' orange and
-// black: Vi green · gör orange · goda red · drömmar blue · verkliga green
-// (Niklas, 2026-10-07). Extra words (the English "come true.") keep the
-// last colour.
-const TAGLINE_COLORS = ["#005600", "var(--color-coral)", "#ab0000", "#0000ab", "#005600"];
 
 function Arrow({ size }: { size: number }) {
   return (
@@ -203,55 +184,16 @@ export default function DreamHero() {
           88%  { opacity: 0.4; }
           100% { transform: translate(12px, -470px) rotate(4deg) scale(1.6); opacity: 0; }
         }
-        @keyframes nh-write { 0% { clip-path: inset(-30% 100% -30% -5%); } 100% { clip-path: inset(-30% -5% -30% -5%); } }
         .nh-grow { transform-origin: 47% 100%; }
         @media (prefers-reduced-motion: no-preference) {
           .nh-grow { animation: nh-grow 1.4s cubic-bezier(0.34, 1.4, 0.64, 1) both; }
-          .nh-write { animation: nh-write 1.6s cubic-bezier(0.45, 0.05, 0.35, 1) 0.2s both; }
           .nh-fly-up-a { animation: nh-fly-up-a 14s ease-in-out infinite; }
           .nh-fly-up-b { animation: nh-fly-up-b 16s ease-in-out infinite; }
         }
       `}</style>
 
-      {/* The name, handwritten above the tagline (Niklas, 2026-10-16). */}
-      <p
-        className={`${heroTaglineFont.className} nh-write relative m-0 -mb-1 text-[44px] leading-none sm:text-[60px]`}
-        style={{ color: "#1B1F1D", fontWeight: 400, transform: "rotate(-3deg)" }}
-      >
-        GoodTribes
-      </p>
-      <p
-        className={`${heroTaglineFont.className} nh-write relative text-[24px] leading-none sm:text-[30px]`}
-        style={{ color: "var(--color-navy)", fontWeight: 400, transform: "rotate(-2deg)" }}
-      >
-        {/* A colour per word (TAGLINE_COLORS) and no underline, so the
-            heading's "förändra?" stays the one underlined accent. Each word gets its
-            own small tilt and baseline shift, the whole line leans slightly
-            uphill and is "written" in left to right, so it feels handwritten.
-            The message's <u> marker is stripped here — an underline is easy
-            to bring back. */}
-        {t
-          .raw("overline")
-          .replace(/<\/?u>/g, "")
-          .split(" ")
-          .map((word: string, i: number, words: string[]) => {
-            const [deg, dy] = TAGLINE_WOBBLE[i % TAGLINE_WOBBLE.length];
-            return (
-              <span key={i}>
-                <span
-                  className="inline-block"
-                  style={{
-                    transform: `translateY(${dy}em) rotate(${deg}deg)`,
-                    color: TAGLINE_COLORS[Math.min(i, TAGLINE_COLORS.length - 1)],
-                  }}
-                >
-                  {word}
-                </span>
-                {i < words.length - 1 && " "}
-              </span>
-            );
-          })}
-      </p>
+      {/* The handwritten name and tagline above the heading were removed
+          (Niklas, 2026-12-06, #471): the heading says it on its own. */}
       <h1
         className={`${newHomeDisplayFont.className} relative m-0 max-w-[900px] font-extrabold`}
         style={{ fontSize: "clamp(2.6rem, 6.4vw, 84px)", lineHeight: 1.02, letterSpacing: "-0.035em" }}
