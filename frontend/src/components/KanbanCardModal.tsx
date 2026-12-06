@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useTransition } from "react";
+import { CARD_TEMPLATES, findCardTemplate } from "@/lib/cardTemplates";
 import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
 import {
@@ -73,6 +74,9 @@ function CardDetailModalImpl({
   const tShared = useTranslations("KanbanShared");
   const tPhase = useTranslations("ProjectPhase");
   const tStep = useTranslations("ProjectPhaseChecklist");
+  const tTpl = useTranslations("CardTemplates");
+  // Mallar för kort (#479): which template filled in this new card, if any.
+  const [templateKey, setTemplateKey] = useState<string | null>(null);
   const [title, setTitle] = useState(card.title);
   const initialStep = stepValue(card.phase, card.stepKey);
   const [step, setStep] = useState(initialStep);
@@ -169,6 +173,25 @@ function CardDetailModalImpl({
     return () => document.removeEventListener("keydown", handler);
   }, [onClose]);
 
+  // Fills the new card from a template; everything stays editable. Choosing
+  // "Blank" empties what the last template filled in.
+  function applyTemplate(key: string | null) {
+    const tpl = findCardTemplate(key);
+    setTemplateKey(tpl?.key ?? null);
+    if (!tpl) {
+      setTitle("");
+      setDescription("");
+      setCategory("");
+      setLocalSubtasks([]);
+      return;
+    }
+    const subtaskTitles = tTpl.raw(`${tpl.key}.subtasks`) as string[];
+    setTitle(tTpl(`${tpl.key}.title` as Parameters<typeof tTpl>[0]));
+    setDescription(tTpl.raw(`${tpl.key}.description`) as string);
+    setCategory(tpl.category);
+    setLocalSubtasks(subtaskTitles.map((title, i) => ({ id: `temp-${tpl.key}-${i}`, title, done: false, order: i })));
+  }
+
   function save() {
     if (!title.trim()) return;
     if (isNew && !category) return;
@@ -193,6 +216,8 @@ function CardDetailModalImpl({
         startDate || undefined,
         subtaskTitles.length ? subtaskTitles : undefined,
         category || undefined,
+        undefined,
+        templateKey ?? undefined,
       ).catch(() => alert(tCard("createCardError")));
     } else {
       startTransition(async () => {
@@ -237,6 +262,28 @@ function CardDetailModalImpl({
             <div className="rounded-lg bg-dark-slate/5 px-3 py-2 mb-2 text-xs text-dark-slate/70">
               {tCard("githubMirroredNotice")}
               <GithubCardMeta card={card} />
+            </div>
+          )}
+
+          {isNew && canEdit && (
+            <div className="mb-2 flex flex-wrap items-center gap-1.5">
+              <span className="mr-1 text-xs text-gray-400">{tTpl("heading")}</span>
+              {CARD_TEMPLATES.map((tpl) => (
+                <button
+                  key={tpl.key}
+                  type="button"
+                  onClick={() => applyTemplate(tpl.key)}
+                  aria-pressed={templateKey === tpl.key}
+                  className={`rounded-full border px-2.5 py-1 text-xs transition-colors ${templateKey === tpl.key ? "border-coral bg-coral/10 font-semibold text-dark-slate" : "border-gray-200 text-gray-600 hover:border-gray-300 hover:bg-gray-50"}`}
+                >
+                  {tTpl(`${tpl.key}.name` as Parameters<typeof tTpl>[0])}
+                </button>
+              ))}
+              {templateKey && (
+                <button type="button" onClick={() => applyTemplate(null)} className="rounded-full px-2 py-1 text-xs text-gray-400 hover:text-gray-700">
+                  {tTpl("clear")}
+                </button>
+              )}
             </div>
           )}
 
