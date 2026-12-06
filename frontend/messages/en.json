@@ -1597,7 +1597,9 @@
     "timeDaysAgo": "{days, plural, one {# day} other {# days}} ago"
   },
   "UpdatesNewPage": {
-    "heading": "Post an update"
+    "heading": "Write an update",
+    "lastUpdate": "Last update {days, plural, =0 {less than a day} one {# day} other {# days}} ago.",
+    "noUpdateYet": "The project has no update yet."
   },
   "NewBlogPostForm": {
     "titleLabel": "Title",
@@ -1605,7 +1607,23 @@
     "contentLabel": "Content",
     "contentPlaceholder": "Write your update here…",
     "publishing": "Publishing…",
-    "publishButton": "Publish update"
+    "publishButton": "Publish update",
+    "statusLabel": "How is {project} going?",
+    "status_ON_TRACK": "On track",
+    "status_NEEDS_HELP": "Needs help",
+    "status_STILL": "Standing still",
+    "statusNone": "Just news",
+    "needsHelpSkills": "The project is looking for: {skills}. Say what you need help with.",
+    "needsHelpNoSkills": "The project hasn't picked the skills it's looking for. <link>Pick them</link> so the right people find you.",
+    "optional": "(optional)",
+    "contentPlaceholderUpdate": "What has happened since last time, and what's next?",
+    "draftButton": "Make a draft",
+    "drafting": "Writing…",
+    "draftHint": "The draft is based on cards done, decisions and new co-creators since the last update. It uses the project's credits.",
+    "draftNothing": "Nothing new on the board or in the timeline since the last update. Write it in your own words.",
+    "draftFailed": "Couldn't make a draft right now. Try again.",
+    "snooze": "Remind me in a week",
+    "snoozed": "We'll remind you in a week."
   },
   "RoomShell": {
     "roomTitleIdeaSession": "Idea session",
@@ -5356,7 +5374,10 @@
     "draftWaiting": "Publish {project}?",
     "draftWaitingMeta": "Draft for {days} days",
     "pulseDue": "How did {project} do this month?",
-    "pulseDueMeta": "Impact pulse · 30 seconds"
+    "pulseDueMeta": "Impact pulse · 30 seconds",
+    "updateDue": "Write an update for {project}",
+    "updateDueMeta": "Last one {days, plural, one {# day} other {# days}} ago",
+    "updateDueNever": "No update yet"
   },
   "MyGoodTribes": {
     "projectsTitle": "Your projects – where they are and what's next",
@@ -7046,5 +7067,15 @@
       "APPROXIMATE": "approx."
     },
     "open": "Show as presentation"
+  },
+  "ProjectUpdates": {
+    "status_ON_TRACK": "On track",
+    "status_NEEDS_HELP": "Needs help",
+    "status_STILL": "Standing still",
+    "latestHeading": "Latest update",
+    "noUpdate": "No update yet",
+    "daysAgo": "{days, plural, =0 {today} one {# day ago} other {# days ago}}",
+    "readAll": "All updates",
+    "write": "Write an update"
   }
 }

@@ -1597,7 +1597,9 @@
     "timeDaysAgo": "{days, plural, one {# dag} other {# dagar}} sedan"
   },
   "UpdatesNewPage": {
-    "heading": "Publicera en uppdatering"
+    "heading": "Skriv en uppdatering",
+    "lastUpdate": "Senaste uppdateringen för {days, plural, =0 {mindre än en dag} one {# dag} other {# dagar}} sedan.",
+    "noUpdateYet": "Projektet har ingen uppdatering än."
   },
   "NewBlogPostForm": {
     "titleLabel": "Titel",
@@ -1605,7 +1607,23 @@
     "contentLabel": "Innehåll",
     "contentPlaceholder": "Skriv din uppdatering här…",
     "publishing": "Publicerar…",
-    "publishButton": "Publicera uppdatering"
+    "publishButton": "Publicera uppdatering",
+    "statusLabel": "Hur går det för {project}?",
+    "status_ON_TRACK": "På spår",
+    "status_NEEDS_HELP": "Behöver hjälp",
+    "status_STILL": "Står still",
+    "statusNone": "Bara en nyhet",
+    "needsHelpSkills": "Projektet söker: {skills}. Skriv gärna vad ni behöver hjälp med.",
+    "needsHelpNoSkills": "Projektet har inte valt vilka kompetenser det söker. <link>Välj dem</link> så hittar rätt personer er.",
+    "optional": "(valfri)",
+    "contentPlaceholderUpdate": "Vad har hänt sedan sist, och vad händer nu?",
+    "draftButton": "Gör ett utkast",
+    "drafting": "Skriver…",
+    "draftHint": "Utkastet bygger på klara kort, beslut och nya medskapare sedan förra uppdateringen. Det dras från projektets krediter.",
+    "draftNothing": "Inget nytt på tavlan eller i tidslinjen sedan förra uppdateringen. Skriv med egna ord.",
+    "draftFailed": "Det gick inte att göra ett utkast just nu. Försök igen.",
+    "snooze": "Påminn mig om en vecka",
+    "snoozed": "Vi påminner dig om en vecka."
   },
   "RoomShell": {
     "roomTitleIdeaSession": "Idésession",
@@ -5356,7 +5374,10 @@
     "draftWaiting": "Publicera {project}?",
     "draftWaitingMeta": "Utkast i {days} dagar",
     "pulseDue": "Hur gick det för {project} den här månaden?",
-    "pulseDueMeta": "Impactpuls · 30 sekunder"
+    "pulseDueMeta": "Impactpuls · 30 sekunder",
+    "updateDue": "Skriv en uppdatering för {project}",
+    "updateDueMeta": "Senaste för {days, plural, one {# dag} other {# dagar}} sedan",
+    "updateDueNever": "Ingen uppdatering än"
   },
   "MyGoodTribes": {
     "projectsTitle": "Dina projekt – var de är och vad som är nästa steg",
@@ -7046,5 +7067,15 @@
       "APPROXIMATE": "ca"
     },
     "open": "Visa som presentation"
+  },
+  "ProjectUpdates": {
+    "status_ON_TRACK": "På spår",
+    "status_NEEDS_HELP": "Behöver hjälp",
+    "status_STILL": "Står still",
+    "latestHeading": "Senaste uppdateringen",
+    "noUpdate": "Ingen uppdatering än",
+    "daysAgo": "{days, plural, =0 {i dag} one {för # dag sedan} other {för # dagar sedan}}",
+    "readAll": "Alla uppdateringar",
+    "write": "Skriv en uppdatering"
   }
 }

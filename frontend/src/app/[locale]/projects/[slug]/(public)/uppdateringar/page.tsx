@@ -10,9 +10,13 @@ import { prisma } from "@/lib/prisma";
 import { notFoundUnlessVisible } from "@/lib/projectDraftGate";
 import { getProjectRole, isLeadRole, isSiteAdmin } from "@/lib/authz";
 import { newHomeDisplayFont } from "@/components/ny-startsida/fonts";
+import ProjectUpdateStatusBadge from "@/components/ProjectUpdateStatusBadge";
+import ThankButton from "@/components/ThankButton";
 
 // Uppdateringar: the project's own news (BlogPost), newest first, under the
-// card. Leads write them on /updates/new, as before.
+// card. Leads write them on /updates/new. A post with a status is a project
+// update (#469): the status shows as a badge, the title may be empty, and
+// anyone can say ♥ Tacka to whoever wrote it.
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string; locale: string }> }): Promise<Metadata> {
   const { slug, locale } = await params;
@@ -25,18 +29,25 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function UpdatesPage({ params }: { params: Promise<{ slug: string; locale: string }> }) {
   const { slug, locale } = await params;
   await notFoundUnlessVisible(slug);
-  const [session, t] = await Promise.all([auth(), getTranslations({ locale, namespace: "ProjectPublic" })]);
+  const [session, t, tU] = await Promise.all([auth(), getTranslations({ locale, namespace: "ProjectPublic" }), getTranslations({ locale, namespace: "ProjectUpdates" })]);
   const project = await prisma.project.findUnique({
     where: { slug },
     select: {
       id: true,
-      blogPosts: { orderBy: { createdAt: "desc" }, select: { id: true, title: true, body: true, createdAt: true, author: { select: { name: true, image: true } } } },
+      blogPosts: { orderBy: { createdAt: "desc" }, select: { id: true, title: true, body: true, status: true, createdAt: true, authorId: true, author: { select: { name: true, image: true } } } },
     },
   });
   if (!project) notFound();
   const userId = session?.user?.id ?? null;
   const [role, admin] = await Promise.all([userId ? getProjectRole(project.id, userId) : null, userId ? isSiteAdmin(userId) : false]);
   const canPost = isLeadRole(role) || admin;
+  const postIds = project.blogPosts.map((p) => p.id);
+  const [thanks, mine] = await Promise.all([
+    postIds.length ? prisma.kudos.groupBy({ by: ["targetId"], where: { targetType: "blogPost", targetId: { in: postIds } }, _count: { _all: true } }) : [],
+    userId && postIds.length ? prisma.kudos.findMany({ where: { targetType: "blogPost", targetId: { in: postIds }, fromUserId: userId }, select: { targetId: true } }) : [],
+  ]);
+  const thankCount = new Map(thanks.map((k) => [k.targetId, k._count._all]));
+  const thankedByMe = new Set(mine.map((k) => k.targetId));
   const date = (d: Date) => d.toLocaleDateString(locale === "sv" ? "sv-SE" : "en-GB", { day: "numeric", month: "long", year: "numeric" });
 
   return (
@@ -54,14 +65,27 @@ export default async function UpdatesPage({ params }: { params: Promise<{ slug: 
         <ol className="mt-6 list-none space-y-6 p-0">
           {project.blogPosts.map((post) => (
             <li key={post.id} id={`post-${post.id}`} className="scroll-mt-28 rounded-2xl border border-[#E4E4DF] bg-white p-6">
-              <p className="text-xs font-semibold uppercase tracking-[0.06em] text-coral">{date(post.createdAt)}</p>
-              <h2 className="mt-1 text-xl font-bold leading-snug text-dark-slate">{post.title}</h2>
+              <div className="flex flex-wrap items-center gap-2">
+                <p className="text-xs font-semibold uppercase tracking-[0.06em] text-coral">{date(post.createdAt)}</p>
+                {post.status && <ProjectUpdateStatusBadge status={post.status} label={tU(`status_${post.status}`)} />}
+              </div>
+              {post.title && <h2 className="mt-1 text-xl font-bold leading-snug text-dark-slate">{post.title}</h2>}
               <p className="mt-3 whitespace-pre-wrap text-[15px] leading-relaxed text-dark-slate/80">{post.body}</p>
               <div className="mt-4 flex items-center gap-2 text-sm text-dark-slate/55">
                 <span className="relative flex h-6 w-6 items-center justify-center overflow-hidden rounded-full bg-dry-sage text-[10px] font-bold text-dark-slate">
                   {post.author.image ? <Image src={post.author.image} alt="" fill className="object-cover" unoptimized /> : (post.author.name ?? "?").charAt(0)}
                 </span>
                 {post.author.name ?? t("someone")}
+                <span className="ml-auto">
+                  <ThankButton
+                    targetType="blogPost"
+                    targetId={post.id}
+                    initialCount={thankCount.get(post.id) ?? 0}
+                    initialThanked={thankedByMe.has(post.id)}
+                    isLoggedIn={!!userId}
+                    isOwn={post.authorId === userId}
+                  />
+                </span>
               </div>
             </li>
           ))}

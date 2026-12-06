@@ -49,12 +49,13 @@ export async function resolveThanksTarget(targetType: ThankableType, targetId: s
     case "blogPost": {
       const b = await prisma.blogPost.findUnique({
         where: { id: targetId },
-        select: { authorId: true, title: true, projectSlug: true, project: { select: { id: true, title: true, hiddenAt: true } } },
+        select: { authorId: true, title: true, body: true, projectSlug: true, project: { select: { id: true, title: true, hiddenAt: true } } },
       });
       if (!b || b.project?.hiddenAt) return null;
+      // A project update (#469) may have no title; its opening words stand in.
       return {
         recipientId: b.authorId, href: `/projects/${b.projectSlug}/updates#post-${targetId}`,
-        projectId: b.project?.id ?? null, kind: "wroteBlogPost", project: b.project?.title, title: b.title,
+        projectId: b.project?.id ?? null, kind: "wroteBlogPost", project: b.project?.title, title: b.title || (b.body.length > 60 ? `${b.body.slice(0, 59)}…` : b.body),
       };
     }
     case "activityEvent": {

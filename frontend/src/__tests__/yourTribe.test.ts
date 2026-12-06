@@ -9,6 +9,7 @@ const messageFindMany = jest.fn();
 const messageFindFirst = jest.fn();
 const blogFindMany = jest.fn();
 const blogFindFirst = jest.fn();
+const blogGroupBy = jest.fn();
 const checklistFindMany = jest.fn();
 const getAutoDoneKeys = jest.fn();
 
@@ -21,7 +22,7 @@ jest.mock("../lib/prisma", () => ({
     kudos: { count: (a: unknown) => kudosCount(a) },
     activityEvent: { findMany: (a: unknown) => activityFindMany(a), findFirst: (a: unknown) => activityFindFirst(a) },
     message: { findMany: (a: unknown) => messageFindMany(a), findFirst: (a: unknown) => messageFindFirst(a) },
-    blogPost: { findMany: (a: unknown) => blogFindMany(a), findFirst: (a: unknown) => blogFindFirst(a) },
+    blogPost: { findMany: (a: unknown) => blogFindMany(a), findFirst: (a: unknown) => blogFindFirst(a), groupBy: (a: unknown) => blogGroupBy(a) },
     initiativeChecklistItem: { findMany: (a: unknown) => checklistFindMany(a) },
   },
 }));
@@ -62,6 +63,7 @@ beforeEach(() => {
   );
   messageFindFirst.mockResolvedValue(null);
   blogFindFirst.mockResolvedValue(null);
+  blogGroupBy.mockResolvedValue([]);
   checklistFindMany.mockResolvedValue([]);
   getAutoDoneKeys.mockResolvedValue([]);
 });
@@ -101,9 +103,10 @@ describe("getYourTribe", () => {
     ]);
     joinFindMany.mockResolvedValue([{ id: "jr", user: { name: "Bo" }, project: { slug: "quiet", title: "quiet" } }]);
     const data = await getYourTribe("me", NOW);
-    expect(data.todos.map((t) => `${t.kind}:${t.id}`)).toEqual(["task:late", "task:soon", "joinRequest:jr", "nextStep:step-quiet", "task:later"]);
+    expect(data.todos.map((t) => `${t.kind}:${t.id}`)).toEqual(["task:late", "task:soon", "joinRequest:jr", "projectUpdate:update-quiet", "nextStep:step-quiet", "task:later"]);
     expect(data.todos[0]).toMatchObject({ overdue: true });
-    expect(data.todos[3]).toMatchObject({ project: "quiet", projectStill: true });
+    expect(data.todos[3]).toMatchObject({ project: "quiet", days: null });
+    expect(data.todos[4]).toMatchObject({ project: "quiet", projectStill: true });
   });
 
   it("nudges a lead to publish a draft that has waited a week, not a fresh one or someone else's (#226)", async () => {
@@ -149,5 +152,24 @@ describe("getYourTribe", () => {
     expect(activityFindMany).not.toHaveBeenCalled();
     expect(joinFindMany).not.toHaveBeenCalled();
     expect(data.pulse).toEqual([]);
+  });
+});
+
+describe("project update reminder (#469)", () => {
+  it("is gone once the lead has written within the interval, and for snoozed projects", async () => {
+    blogGroupBy.mockResolvedValue([{ projectSlug: "quiet", _max: { createdAt: daysAgo(3) } }]);
+    let data = await getYourTribe("me", NOW);
+    expect(data.todos.some((t) => t.kind === "projectUpdate")).toBe(false);
+
+    blogGroupBy.mockResolvedValue([]);
+    memberFindMany.mockResolvedValue([{ role: "FOUNDER", project: { ...project("quiet"), updateSnoozedUntil: daysAgo(-2) } }]);
+    data = await getYourTribe("me", NOW);
+    expect(data.todos.some((t) => t.kind === "projectUpdate")).toBe(false);
+  });
+
+  it("is never shown to plain members", async () => {
+    memberFindMany.mockResolvedValue([{ role: "MEMBER", project: project("busy") }]);
+    const data = await getYourTribe("me", NOW);
+    expect(data.todos.some((t) => t.kind === "projectUpdate")).toBe(false);
   });
 });

@@ -226,17 +226,29 @@ model TodoItem {
   @@index([projectSlug])
 }
 
+// A project's own news. With a status it is a project update (#469): the
+// lead's own word on how it's going, next to the automatic pulse. Title may
+// be empty then; older posts have no status and show as before.
 model BlogPost {
-  id          String   @id @default(cuid())
+  id          String               @id @default(cuid())
   projectSlug String
   authorId    String
   title       String
   body        String
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  status      ProjectUpdateStatus?
+  createdAt   DateTime             @default(now())
+  updatedAt   DateTime             @updatedAt
 
   project Project @relation(fields: [projectSlug], references: [slug], onDelete: Cascade)
   author  User    @relation("AuthoredBlogPosts", fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@index([projectSlug, createdAt])
+}
+
+enum ProjectUpdateStatus {
+  ON_TRACK
+  NEEDS_HELP
+  STILL
 }
 
 model Notification {
