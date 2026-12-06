@@ -14,6 +14,7 @@ import { openChallengeBySlug } from "@/lib/challenges";
 import { openCallBySlug } from "@/lib/fundingCalls/public";
 import type { Metadata } from "next";
 import type { Locale } from "next-intl";
+import { listProjectModels, usableModelBySlug } from "@/lib/projectModels";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -26,14 +27,14 @@ export default async function NewProjectPage({
   searchParams,
 }: {
   params: Promise<{ locale: Locale }>;
-  searchParams: Promise<{ from?: string; fromThread?: string; title?: string; manual?: string; ai?: string; guide?: string; challenge?: string; utlysning?: string }>;
+  searchParams: Promise<{ from?: string; fromThread?: string; title?: string; manual?: string; ai?: string; guide?: string; challenge?: string; utlysning?: string; forebild?: string }>;
 }) {
   const { locale } = await params;
   const [session, t] = await Promise.all([
     auth(),
     getTranslations({ locale, namespace: "NewProjectPage" }),
   ]);
-  const { from: ideaId, fromThread, title: titleParam, manual, ai, guide, challenge: challengeParam, utlysning: callParam } = await searchParams;
+  const { from: ideaId, fromThread, title: titleParam, manual, ai, guide, challenge: challengeParam, utlysning: callParam, forebild: modelParam } = await searchParams;
   const userId = session?.user?.id;
 
   // Din dröm (#214, #234): a plain "Nytt projekt", the start page's dream
@@ -68,6 +69,11 @@ export default async function NewProjectPage({
     const challenge = await openChallengeBySlug(challengeParam ?? stashed?.challengeSlug);
     // "Dela en idé till utlysningen" (#344), the same way.
     const forCall = await openCallBySlug(callParam ?? stashed?.callSlug);
+    // Förebild (#481): "Starta ett eget med det här som förebild", and the
+    // list to pick from on the summary. Not for an idea, challenge or call.
+    const [model, models] = idea || challenge || forCall
+      ? [null, []]
+      : await Promise.all([usableModelBySlug(modelParam ?? stashed?.modelSlug), listProjectModels()]);
     return (
       <div>
         {inProgress && (
@@ -105,6 +111,8 @@ export default async function NewProjectPage({
           ownDrafts={ownDrafts}
           challenge={challenge ? { slug: challenge.slug, title: challenge.title, organisation: challenge.organisation.name } : null}
           forCall={forCall ? { slug: forCall.slug!, title: forCall.title, funder: forCall.fundingSource.name } : null}
+          model={model ? { slug: model.slug, title: model.title } : null}
+          models={models.map((m) => ({ slug: m.slug, title: m.title }))}
         />
       </div>
     );

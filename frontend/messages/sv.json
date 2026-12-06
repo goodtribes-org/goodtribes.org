@@ -5948,14 +5948,18 @@
       "draftLimitHeading": "Du har redan {max} utkast",
       "draftLimitBody": "Publicera eller ta bort ett av dem innan du startar ett nytt projekt.",
       "draftLimitOpen": "Öppna",
-      "draftLimitShareHint": "Du kan också dela drömmen som en idé i stället, så kan någon annan driva den."
+      "draftLimitShareHint": "Du kan också dela drömmen som en idé i stället, så kan någon annan driva den.",
+      "modelHeading": "Utgå från ett projekt som fungerat (valfritt)",
+      "modelHint": "Du får förebildens kort och wikisidor att börja från. Texterna, medlemmarna och tokens följer inte med.",
+      "modelNone": "Ingen förebild, börja från början"
     },
     "resume": "Du har ett påbörjat Drömsamtal: <link>fortsätt det</link>",
     "formInstead": "Hellre ett formulär? <link>Snabbstart</link>",
     "forChallenge": "Du svarar på utmaningen ”{title}” från {organisation}. Din idé hamnar i utmaningen när du delar den.",
     "forCall": "Du delar en idé till utlysningen ”{title}” från {funder}. Beskriv vad en ansökan skulle kunna innehålla. Din idé hamnar på utlysningens sida när du delar den, och vem som helst kan sedan driva den.",
     "fromCallIdea": "Idén hör till utlysningen ”{title}” från {funder}. Du blir projektledare och ansvarar för ansökan och teamet. Projektet blir ett privat utkast som bara teamet ser, eftersom flera kan söka samma pengar. Ansökan lämnas in i en GoodTribes-enhets namn och granskas av GoodTribes först. Det ni skapar tillhör Stiftelsen GoodTribes.",
-    "agreementLink": "Läs Deltagaravtalet"
+    "agreementLink": "Läs Deltagaravtalet",
+    "fromModel": "Du startar med {title} som förebild. Ditt projekt får deras kort och wikisidor, men texterna skriver du själv."
   },
   "IdeaHelp": {
     "heading": "Jag vill hjälpa till",
@@ -7242,5 +7246,22 @@
         "Välkomna nya i chatten"
       ]
     }
+  },
+  "ProjectModel": {
+    "toggle": "Får användas som förebild",
+    "toggleHelp": "Andra kan starta ett eget projekt med ert upplägg som utgångspunkt: kortens rubriker och deluppgifter per steg och wikins sidor, utan texter. Era medlemmar, texter och tokens följer inte med. Projektet nämns med namn.",
+    "startedCount": "{count, plural, one {# projekt har startat från ert} other {# projekt har startat från ert}}",
+    "error_forbidden": "Bara projektets ledare kan ändra det här.",
+    "error_notPublished": "Bara ett publicerat projekt kan vara förebild.",
+    "startedFrom": "Startade från <model>{title}</model>",
+    "fromModelHeading": "Från förebilden",
+    "fromModelBody": "Ni startade från {title}. Korten och wikins sidor kom därifrån, och här är vad de lärde sig.",
+    "lessonsHeading": "Deras lärdomar",
+    "seeImpactModel": "Se deras impactmodell",
+    "seeModel": "Till projektet",
+    "useHeading": "Starta ett eget",
+    "useBody": "Det här projektet får användas som förebild. Starta ett eget med deras kort och wikisidor som utgångspunkt. Texterna skriver ni själva.",
+    "useButton": "Starta med det här som förebild",
+    "fromModelBodyNoLessons": "Ni startade från {title}. Korten och wikins sidor kom därifrån."
   }
 }

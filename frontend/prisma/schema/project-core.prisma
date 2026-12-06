@@ -124,6 +124,14 @@ model Project {
   forkedFromProjectId       String?
   forkedFromProject         Project?  @relation("ProjectForks", fields: [forkedFromProjectId], references: [id], onDelete: SetNull)
   forks                     Project[] @relation("ProjectForks")
+  // Förebild (#481, förslag 10): a published project its leads let others
+  // start from. The new project copies the cards' titles/subtasks per step
+  // and the wiki's page structure — no texts, members or tokens — and shows
+  // "Startade från …". Credited by name only (Niklas, 2026-12-06).
+  modelAllowedAt            DateTime?
+  startedFromProjectId      String?
+  startedFromProject        Project?  @relation("ProjectStartedFrom", fields: [startedFromProjectId], references: [id], onDelete: SetNull)
+  startedFrom               Project[] @relation("ProjectStartedFrom")
   ownerId     String
   orgId       String?
   createdAt   DateTime @default(now())
@@ -251,6 +259,7 @@ model Project {
   aiCreditRequests AiCreditRequest[]
   faqs             ProjectFaq[]
   resourceNeeds    ProjectResourceNeed[]
+  @@index([startedFromProjectId])
 }
 
 // Per-locale override of title/summary/description for a Project. The base

@@ -43,6 +43,9 @@ export type GuideInput = {
   // "Dela en idé till utlysningen" (#344): a shared idea is for this funding
   // call (slug). Checked again on the server when the idea is created.
   callSlug?: string;
+  // Förebild (#481): start from this published project's shape (slug).
+  // Checked again on the server when the project is made.
+  modelSlug?: string;
   // #269: the person's own name, asked on the summary when their account has
   // none yet (a login through the guide never asks). Saved only if the
   // account still has no name; never overwrites one.
@@ -103,6 +106,7 @@ export function parseGuideInput(raw: unknown): GuideInput {
     basedOnIdeaId: str(r.basedOnIdeaId, 40) || undefined,
     challengeSlug: str(r.challengeSlug, 120) || undefined,
     callSlug: str(r.callSlug, 120) || undefined,
+    modelSlug: str(r.modelSlug, 120) || undefined,
     founderName: str(r.founderName, MAX_FOUNDER_NAME_LENGTH).replace(/\s+/g, " ") || undefined,
   };
 }

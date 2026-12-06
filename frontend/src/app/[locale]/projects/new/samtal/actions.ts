@@ -12,6 +12,7 @@ import { DREAM_OPENER } from "@/lib/prompts/dreamConversation";
 import { escapeHtml } from "@/lib/renderBody";
 import { getAiClientFor, aiGateMessage, resolveAiMode } from "@/lib/aiMode";
 import { createProjectRecord } from "@/lib/createProject";
+import { applyProjectModel } from "@/lib/projectModels";
 import { DraftLimitError, MAX_DRAFTS, countOwnDrafts } from "@/lib/projectVisibility";
 import { ideaFundingCallId, linkProjectToIdea } from "@/lib/promoteIdea";
 import { getFieldProvenance, recordAiWrite } from "@/lib/fieldProvenance";
@@ -208,6 +209,9 @@ export async function createProjectFromDream(roomId: string) {
       });
       // Din dröm on a shared idea (#233): link back and tell its author.
       if (fromIdea) await linkProjectToIdea(basedOnIdeaId, project.id, userId);
+      // Förebild (#481): the project chosen as a starting point, if any.
+      const modelSlug = (dream.state as { modelSlug?: unknown } | null)?.modelSlug;
+      if (typeof modelSlug === "string") await applyProjectModel({ projectId: project.id, projectSlug: project.slug, ownerId: userId, modelSlug });
     }
 
     const aiUser = await getAiParticipantUser();

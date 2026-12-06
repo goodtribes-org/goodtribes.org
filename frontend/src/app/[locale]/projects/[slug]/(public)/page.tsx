@@ -37,6 +37,7 @@ import { ImpactStoryCard } from "@/components/ImpactStoryCard";
 import { InterestSection } from "@/components/InterestSection";
 import PhaseChecklistWidget from "../PhaseChecklistWidget";
 import MostActiveMembersWidget from "../MostActiveMembersWidget";
+import { isUsableModel, loadStartedFrom } from "@/lib/projectModels";
 
 // Activity events about the board, folded into one line in the "Nyheter" tab.
 const TASK_EVENT_TYPES = new Set(["task_created", "task_moved", "task_completed", "todo_completed"]);
@@ -118,6 +119,8 @@ export default async function ProjectDetailPage({
       },
       resourceNeeds: { where: { fulfilledAt: null }, orderBy: [{ order: "asc" }, { createdAt: "asc" }], select: { id: true, title: true } },
       forkedFromProject: { select: { title: true, slug: true } },
+      // Förebild (#481): credited by name only.
+      startedFromProject: { select: { title: true, slug: true, publishedAt: true, hiddenAt: true } },
       basedOnIdea: { select: { id: true, title: true, hiddenAt: true, author: { select: { name: true } } } },
       forks: { select: { title: true, slug: true } },
       translations: locale !== routing.defaultLocale ? { where: { locale } } : false,
@@ -126,6 +129,9 @@ export default async function ProjectDetailPage({
   if (!project) notFound();
 
   const content = resolveProjectContent(project, project.translations, locale as Locale);
+  // Förebild (#481): the model this one started from, while it's still public,
+  // and — for the team — its lessons, read live from the model.
+  const startedFrom = project.startedFromProject?.publishedAt && !project.startedFromProject.hiddenAt ? project.startedFromProject : null;
   const sdgGoalsList = (project as typeof project & { sdgGoals: number[] }).sdgGoals;
   const sdgColorA = SDG_COLORS[sdgGoalsList[0]] ?? "#254441";
   const founderWords = await getFounderWords(project.id, project.description);
@@ -151,6 +157,8 @@ export default async function ProjectDetailPage({
   // relationship) see the project's own feed above the project text;
   // everyone else sees it below, after the description/update sections.
   const isRealMember = isMember && userMembership?.role !== "FOLLOWER";
+  const tModel = await getTranslations("ProjectModel");
+  const startedFromLessons = startedFrom && isRealMember ? await loadStartedFrom(project.id) : null;
 
   const shareUrl = `${APP_URL}/${locale}/projects/${slug}`;
   const shareText = shareDescription({ summary: content.summary, dream: founderWords.dream, description: content.description }) ?? undefined;
@@ -381,7 +389,7 @@ export default async function ProjectDetailPage({
 
             <InterestSection projectId={project.id} slug={slug} locale={locale} />
 
-            {(project.basedOnIdea && !project.basedOnIdea.hiddenAt) || project.forkedFromProject || project.forks.length > 0 || projectLinks.length > 0 ? (
+            {(project.basedOnIdea && !project.basedOnIdea.hiddenAt) || project.forkedFromProject || startedFrom || project.forks.length > 0 || projectLinks.length > 0 ? (
               <section className="space-y-2 rounded-2xl bg-[#F6F6F3] p-5 text-sm text-dark-slate/70">
                 {project.basedOnIdea && !project.basedOnIdea.hiddenAt && (
                   <p>
@@ -396,6 +404,14 @@ export default async function ProjectDetailPage({
                   <p>
                     {t("forkedFromLabel")}{" "}
                     <Link href={`/projects/${project.forkedFromProject.slug}`} className="text-seagrass hover:underline">{project.forkedFromProject.title}</Link>
+                  </p>
+                )}
+                {startedFrom && (
+                  <p>
+                    {tModel.rich("startedFrom", {
+                      model: (chunks) => <Link href={`/projects/${startedFrom.slug}`} className="text-seagrass hover:underline">{chunks}</Link>,
+                      title: startedFrom.title,
+                    })}
                   </p>
                 )}
                 {project.forks.length > 0 && (
@@ -436,6 +452,38 @@ export default async function ProjectDetailPage({
 
           {/* The right column: short boxes, each worth a visitor's glance */}
           <aside className="flex flex-col gap-4">
+            {startedFromLessons && (
+              <section className={box}>
+                <h2 className={`${newHomeDisplayFont.className} text-xl font-bold text-dark-slate`}>{tModel("fromModelHeading")}</h2>
+                <p className="mt-1 text-sm text-dark-slate/70">{tModel(startedFromLessons.lessons.length > 0 ? "fromModelBody" : "fromModelBodyNoLessons", { title: startedFromLessons.title })}</p>
+                {startedFromLessons.lessons.length > 0 && (
+                  <>
+                    <p className={`${boxHead} mt-3`}>{tModel("lessonsHeading")}</p>
+                    <ul className="mt-2 space-y-2 text-sm text-dark-slate/80">
+                      {startedFromLessons.lessons.map((l, i) => (
+                        <li key={i} className="border-l-2 border-seagrass/40 pl-3">
+                          <span className="whitespace-pre-line">{l.text.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim().slice(0, 400)}</span>
+                          {l.who && <span className="block text-xs text-dark-slate/50">– {l.who}</span>}
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                )}
+                <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs font-semibold">
+                  <Link href={`/projects/${startedFromLessons.slug}/impact-model`} className="text-seagrass hover:underline">{tModel("seeImpactModel")}</Link>
+                  <Link href={`/projects/${startedFromLessons.slug}`} className="text-seagrass hover:underline">{tModel("seeModel")}</Link>
+                </div>
+              </section>
+            )}
+            {isUsableModel(project) && !isRealMember && (
+              <section className={box}>
+                <h2 className={`${newHomeDisplayFont.className} text-xl font-bold text-dark-slate`}>{tModel("useHeading")}</h2>
+                <p className="mt-1 text-sm text-dark-slate/70">{tModel("useBody")}</p>
+                <Link href={`/projects/new?forebild=${slug}`} className="mt-3 inline-block rounded-full bg-seagrass px-4 py-2 text-sm font-semibold text-white hover:bg-seagrass/90">
+                  {tModel("useButton")}
+                </Link>
+              </section>
+            )}
             <LatestUpdateBox
               slug={slug}
               post={project.blogPosts[0] ?? null}
