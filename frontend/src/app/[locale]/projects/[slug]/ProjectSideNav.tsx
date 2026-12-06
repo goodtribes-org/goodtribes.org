@@ -17,11 +17,13 @@ import type { ProjectPhaseValue } from "@/lib/projectPhase";
 export default function ProjectSideNav({
   slug,
   isOwner,
+  inboxCount,
   phase,
   topOffset = 490,
 }: {
   slug: string;
   isOwner?: boolean;
+  inboxCount?: number;
   isCommercial?: boolean;
   phase?: ProjectPhaseValue;
   completedChecklistKeys?: string[];
@@ -41,10 +43,10 @@ export default function ProjectSideNav({
     t as unknown as (k: string, v?: Record<string, string>) => string,
     tMenu as unknown as (k: string, v?: Record<string, string>) => string,
     (ph) => tPhase(ph as Parameters<typeof tPhase>[0]),
-    { slug, phase, isOwner },
+    { slug, phase, isOwner, inboxCount },
   );
 
-  const row = (key: string, label: string, href: string, Icon: LucideIcon, active: boolean) => (
+  const row = (key: string, label: string, href: string, Icon: LucideIcon, active: boolean, badge?: number) => (
     <Link
       key={key}
       href={href}
@@ -55,8 +57,12 @@ export default function ProjectSideNav({
         active ? "border-coral bg-coral/10 text-dark-slate font-bold" : "border-transparent text-dark-slate/60 hover:bg-dark-slate/[0.05] hover:text-dark-slate"
       }`}
     >
-      <Icon className="w-4 h-4 shrink-0" strokeWidth={2} />
+      <span className="relative shrink-0">
+        <Icon className="w-4 h-4" strokeWidth={2} />
+        {iconOnly && !!badge && <span className="absolute -right-1.5 -top-1.5 h-2 w-2 rounded-full bg-coral" aria-hidden />}
+      </span>
       {!iconOnly && <span className="truncate">{label}</span>}
+      {!iconOnly && !!badge && <span className="ml-auto rounded-full bg-coral/15 px-1.5 text-[11px] font-bold text-coral">{badge}</span>}
     </Link>
   );
 
@@ -85,7 +91,7 @@ export default function ProjectSideNav({
             {!iconOnly && "Lossa"}
           </button>
         </div>
-        <div className="space-y-0.5">{entries.map((e) => row(e.key, e.label, e.href, e.icon, e.matches(pathname)))}</div>
+        <div className="space-y-0.5">{entries.map((e) => row(e.key, e.label, e.href, e.icon, e.matches(pathname), e.badge))}</div>
       </div>
     </nav>
   );

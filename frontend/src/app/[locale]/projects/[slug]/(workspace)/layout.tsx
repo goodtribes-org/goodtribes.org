@@ -8,6 +8,7 @@ import HubTabs from "../HubTabs";
 import PhaseProgressStrip from "../PhaseProgressStrip";
 import { hasProjectRole, PROJECT_LEAD_ROLES } from "@/lib/authz";
 import { isCommercialLegalType } from "@/lib/legalType";
+import { countProjectInbox } from "@/lib/projectInbox";
 
 export default async function WorkspaceLayout({
   children,
@@ -34,6 +35,8 @@ export default async function WorkspaceLayout({
     }),
   ]);
 
+  const inboxCount = isOwner && session?.user?.id ? await countProjectInbox({ id: project.id, slug }, session.user.id) : 0;
+
   return (
     <>
       <ProjectTopNav
@@ -55,6 +58,7 @@ export default async function WorkspaceLayout({
         <ProjectSideNav
           slug={slug}
           isOwner={isOwner}
+          inboxCount={inboxCount}
           isCommercial={isCommercialLegalType(project.legalType)}
           phase={project.phase}
           completedChecklistKeys={checklistItems.map((c) => c.itemKey)}

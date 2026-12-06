@@ -817,6 +817,7 @@
     "navCalendar": "Kalender",
     "navRoadmap": "Färdplan",
     "navChat": "Chatt",
+    "navInbox": "Inkorg",
     "navBlog": "Blogg",
     "navFiles": "Filer",
     "navWiki": "Wiki",
@@ -7077,5 +7078,26 @@
     "daysAgo": "{days, plural, =0 {i dag} one {för # dag sedan} other {för # dagar sedan}}",
     "readAll": "Alla uppdateringar",
     "write": "Skriv en uppdatering"
+  },
+  "ProjectInbox": {
+    "heading": "Inkorg",
+    "description": "Det som kommit in och väntar på ditt svar, äldst först. Varje svar går genom samma steg som på projektets egna sidor.",
+    "empty": "Inget väntar på svar just nu.",
+    "allDone": "Klart! Inget mer väntar på svar.",
+    "someone": "Någon",
+    "join": "vill gå med i projektet",
+    "offer": "vill ta första uppgiften <b>{task}</b>",
+    "revision": "föreslår en ändring av <b>{field}</b>",
+    "question": "har en fråga om beslutet <b>{decision}</b>",
+    "objection": "invänder mot beslutet <b>{decision}</b>",
+    "daysAgo": "{days, plural, =0 {I dag} one {För # dag sedan} other {För # dagar sedan}}",
+    "waitingLong": "Har väntat en vecka",
+    "accept": "Ta emot",
+    "giveTask": "Ge uppgiften",
+    "decline": "Tacka nej",
+    "review": "Granska förslaget",
+    "answer": "Svara i tidslinjen",
+    "declineNoteJoin": "Tacka nej skickar ett vänligt besked med tips om andra projekt.",
+    "declineNoteOffer": "Tacka nej skickar ett tack för erbjudandet."
   }
 }

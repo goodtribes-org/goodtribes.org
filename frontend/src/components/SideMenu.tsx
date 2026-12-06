@@ -326,6 +326,7 @@ function ProjectTools({ ctx, pinned, onPin }: { ctx: ProjectMenuContext; pinned:
           >
             <Icon className="w-4 h-4 shrink-0" strokeWidth={2} />
             <span className="truncate">{e.label}</span>
+            {!!e.badge && <span className="ml-auto rounded-full bg-coral/15 px-1.5 text-[11px] font-bold text-coral">{e.badge}</span>}
           </Link>
         );
       })}

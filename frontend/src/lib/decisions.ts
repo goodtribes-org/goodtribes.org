@@ -5,7 +5,7 @@ import { createNotification } from "@/lib/notify";
 import { PROJECT_PHASE_LABEL } from "@/lib/projectPhase";
 
 const OUTCOME_LABEL: Record<string, string> = { CONTINUE: "Gå vidare", ADJUST: "Justera", PIVOT: "Pivotera", PAUSE: "Pausa" };
-const gateTitle = (fromPhase: string, outcome: string) => `Fasgrind ${PROJECT_PHASE_LABEL[fromPhase] ?? fromPhase}: ${OUTCOME_LABEL[outcome] ?? outcome}`;
+export const gateTitle = (fromPhase: string, outcome: string) => `Fasgrind ${PROJECT_PHASE_LABEL[fromPhase] ?? fromPhase}: ${OUTCOME_LABEL[outcome] ?? outcome}`;
 
 // Beslut i tidslinjen (#380). A decision holds from the moment it's taken;
 // the others react afterwards (support, question, objection) and the one who
