@@ -7188,5 +7188,59 @@
     "error_closed": "The form is closed and takes no more answers.",
     "error_notFound": "The form no longer exists.",
     "error_generic": "Something went wrong. Try again."
+  },
+  "CardTemplates": {
+    "heading": "Start from a template",
+    "clear": "Blank",
+    "interview": {
+      "name": "Target group interview",
+      "title": "Interview someone in the target group",
+      "description": "<p>Talk to a person who has the problem you want to solve. Ask how things are today, not about your idea. Write down what they actually say.</p>",
+      "subtasks": [
+        "Find someone to talk to and book a time",
+        "Write 5–7 questions about how things are today",
+        "Do the interview",
+        "Write down what you heard, quotes are good",
+        "Share the key points with the team"
+      ]
+    },
+    "grant": {
+      "name": "Apply for a grant",
+      "title": "Apply for a grant",
+      "description": "<p>See open funding calls under Funding calls on GoodTribes. Start by reading who may apply and what the money may be used for.</p>",
+      "subtasks": [
+        "Read the call and its requirements",
+        "Check that we may apply",
+        "Write a draft application",
+        "Make a budget",
+        "Ask someone to read it through",
+        "Submit before the deadline"
+      ]
+    },
+    "event": {
+      "name": "Plan an event",
+      "title": "Plan an event",
+      "description": "<p>Decide what the event should lead to, and the rest gets easier to choose.</p>",
+      "subtasks": [
+        "Set date and place",
+        "Make a simple programme",
+        "Send invitations",
+        "Sort out the practical things: snacks, materials, keys",
+        "Send a reminder the day before",
+        "Say thanks and share photos afterwards"
+      ]
+    },
+    "recruit": {
+      "name": "Recruit co-creators",
+      "title": "Find more co-creators",
+      "description": "<p>Write concretely what you need help with. A first task people can start on right away makes it easy to say yes.</p>",
+      "subtasks": [
+        "Write what we need help with",
+        "Post a first task",
+        "Share it in our channels",
+        "Reply to everyone who gets in touch",
+        "Welcome newcomers in the chat"
+      ]
+    }
   }
 }

@@ -18,6 +18,7 @@ import {
 } from "@/lib/githubSync";
 import { getPriorityTokenValue } from "@/lib/priorityTokens";
 import { cardPhaseFor, validCardStep, type CardStep } from "@/lib/phaseWork";
+import { findCardTemplate, templateStepFor } from "@/lib/cardTemplates";
 
 async function isProjectLead(projectSlug: string, userId: string): Promise<boolean> {
   const project = await prisma.project.findUnique({ where: { slug: projectSlug }, select: { id: true } });
@@ -38,13 +39,21 @@ export async function createCard(
   category?: string,
   // Omitted = the project's current phase; null = not tied to a phase.
   step?: CardStep | null,
+  // Mallar för kort (#479): a card from a template is tied to the template's
+  // step in the project's current phase, when it has one there.
+  templateKey?: string,
 ) {
   const session = await auth();
   if (!session?.user?.id) return { error: "Not logged in" };
   if (!category || !isValidCategory(category)) return { error: "Kategori krävs" };
 
   const project = await prisma.project.findUnique({ where: { slug: projectSlug }, select: { id: true, phase: true } });
-  const cardStep = step === undefined ? { phase: project ? cardPhaseFor(project.phase) : null, stepKey: null } : validCardStep(step);
+  const template = findCardTemplate(templateKey);
+  const currentPhase = project ? cardPhaseFor(project.phase) : null;
+  const cardStep =
+    step === undefined
+      ? { phase: currentPhase, stepKey: template && currentPhase ? templateStepFor(template, currentPhase) : null }
+      : validCardStep(step);
   const canSetPriority = project ? await hasProjectRole(project.id, session.user.id, PROJECT_LEAD_ROLES) : false;
 
   const cleanedSubtasks = subtasks?.map((t) => t.trim()).filter(Boolean) ?? [];

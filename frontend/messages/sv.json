@@ -7188,5 +7188,59 @@
     "error_closed": "Formuläret är stängt och tar inte emot fler svar.",
     "error_notFound": "Formuläret finns inte längre.",
     "error_generic": "Något gick fel. Försök igen."
+  },
+  "CardTemplates": {
+    "heading": "Börja från en mall",
+    "clear": "Tom",
+    "interview": {
+      "name": "Intervju med målgruppen",
+      "title": "Intervju med någon i målgruppen",
+      "description": "<p>Prata med en person som har problemet ni vill lösa. Fråga om hur det är i dag, inte om er idé. Skriv ned vad hen faktiskt säger.</p>",
+      "subtasks": [
+        "Hitta någon att prata med och boka en tid",
+        "Skriv 5–7 frågor om hur det är i dag",
+        "Genomför intervjun",
+        "Skriv ned vad du hörde, gärna med citat",
+        "Dela det viktigaste med teamet"
+      ]
+    },
+    "grant": {
+      "name": "Ansök om bidrag",
+      "title": "Ansök om bidrag",
+      "description": "<p>Se öppna utlysningar under Utlysningar på GoodTribes. Börja med att läsa vem som får söka och vad pengarna får användas till.</p>",
+      "subtasks": [
+        "Läs utlysningen och kraven",
+        "Kolla att vi får söka",
+        "Skriv ett utkast till ansökan",
+        "Gör en budget",
+        "Be någon läsa igenom",
+        "Skicka in före sista dagen"
+      ]
+    },
+    "event": {
+      "name": "Planera ett event",
+      "title": "Planera ett event",
+      "description": "<p>Bestäm vad eventet ska leda till, så blir resten lättare att välja.</p>",
+      "subtasks": [
+        "Bestäm datum och plats",
+        "Gör ett enkelt program",
+        "Bjud in",
+        "Fixa det praktiska: fika, material, nycklar",
+        "Påminn dagen före",
+        "Tacka och dela bilder efteråt"
+      ]
+    },
+    "recruit": {
+      "name": "Rekrytera medskapare",
+      "title": "Hitta fler medskapare",
+      "description": "<p>Skriv konkret vad ni behöver hjälp med. En första uppgift som går att börja på direkt gör det lätt att säga ja.</p>",
+      "subtasks": [
+        "Skriv vad vi behöver hjälp med",
+        "Lägg upp en första uppgift",
+        "Dela i våra kanaler",
+        "Svara alla som hör av sig",
+        "Välkomna nya i chatten"
+      ]
+    }
   }
 }
