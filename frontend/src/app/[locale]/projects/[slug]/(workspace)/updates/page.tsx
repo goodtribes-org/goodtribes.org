@@ -7,7 +7,8 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import ScrollToHash from "@/components/ScrollToHash";
-import { isLeadRole, isSiteAdmin } from "@/lib/authz";
+import { isSiteAdmin } from "@/lib/authz";
+import { canWriteUpdateRole } from "@/lib/projectUpdates";
 import WorkspacePageHeader from "@/components/WorkspacePageHeader";
 import ProjectUpdateStatusBadge from "@/components/ProjectUpdateStatusBadge";
 import ThankButton from "@/components/ThankButton";
@@ -48,7 +49,7 @@ export default async function UpdatesPage({
 
   const userRole = project.members.find((m) => m.userId === session?.user?.id)?.role;
   const userId = session?.user?.id ?? null;
-  const canPost = isLeadRole(userRole) || (!!userId && (await isSiteAdmin(userId)));
+  const canPost = canWriteUpdateRole(userRole) || (!!userId && (await isSiteAdmin(userId)));
   // ♥ Tacka on each post (#469), counted like every other kudos.
   const postIds = project.blogPosts.map((p) => p.id);
   const [thanks, mine] = await Promise.all([

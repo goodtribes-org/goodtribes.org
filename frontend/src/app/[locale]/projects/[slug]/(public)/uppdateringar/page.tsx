@@ -8,7 +8,8 @@ import { getTranslations } from "next-intl/server";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { notFoundUnlessVisible } from "@/lib/projectDraftGate";
-import { getProjectRole, isLeadRole, isSiteAdmin } from "@/lib/authz";
+import { getProjectRole, isSiteAdmin } from "@/lib/authz";
+import { canWriteUpdateRole } from "@/lib/projectUpdates";
 import { newHomeDisplayFont } from "@/components/ny-startsida/fonts";
 import ProjectUpdateStatusBadge from "@/components/ProjectUpdateStatusBadge";
 import ThankButton from "@/components/ThankButton";
@@ -40,7 +41,7 @@ export default async function UpdatesPage({ params }: { params: Promise<{ slug: 
   if (!project) notFound();
   const userId = session?.user?.id ?? null;
   const [role, admin] = await Promise.all([userId ? getProjectRole(project.id, userId) : null, userId ? isSiteAdmin(userId) : false]);
-  const canPost = isLeadRole(role) || admin;
+  const canPost = canWriteUpdateRole(role) || admin;
   const postIds = project.blogPosts.map((p) => p.id);
   const [thanks, mine] = await Promise.all([
     postIds.length ? prisma.kudos.groupBy({ by: ["targetId"], where: { targetType: "blogPost", targetId: { in: postIds } }, _count: { _all: true } }) : [],

@@ -7,17 +7,17 @@ import { redirect } from "next/navigation";
 import { createNotification } from "@/lib/notify";
 import { logActivity } from "@/lib/activity";
 import { sendEmail } from "@/lib/email";
-import { hasProjectRole, isSiteAdmin, PROJECT_LEAD_ROLES } from "@/lib/authz";
-import { isProjectUpdateStatus, updateSnoozeUntil } from "@/lib/projectUpdates";
+import { getProjectRole, isSiteAdmin } from "@/lib/authz";
+import { canWriteUpdateRole, isProjectUpdateStatus, updateSnoozeUntil } from "@/lib/projectUpdates";
 import { draftProjectUpdate } from "@/lib/projectUpdateDraft";
 import { aiGateMessage } from "@/lib/aiMode";
 import type { ProjectUpdateStatus } from "@prisma/client";
 
 const STATUS_TITLE: Record<ProjectUpdateStatus, string> = { ON_TRACK: "På spår", NEEDS_HELP: "Behöver hjälp", STILL: "Står still" };
 
-// Leads write project updates (#469: "bara ledaren"), site admins too.
+// Everyone in the team writes project updates (Niklas, 2026-12-06), site admins too.
 async function canWrite(projectId: string, userId: string) {
-  return (await hasProjectRole(projectId, userId, PROJECT_LEAD_ROLES)) || (await isSiteAdmin(userId));
+  return canWriteUpdateRole(await getProjectRole(projectId, userId)) || (await isSiteAdmin(userId));
 }
 
 

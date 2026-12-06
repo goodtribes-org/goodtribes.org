@@ -1589,7 +1589,7 @@
   "UpdatesPage": {
     "backToProject": "← {title}",
     "heading": "Updates",
-    "helpText": "Project leads and admins post updates about the project's progress here — a simple project blog that any visitor to the project page can read.",
+    "helpText": "The team posts updates about the project's progress here — a simple project blog that any visitor to the project page can read.",
     "postUpdateButton": "+ Post update",
     "emptyState": "No updates yet.",
     "postFirstUpdate": "Post the first update →",
