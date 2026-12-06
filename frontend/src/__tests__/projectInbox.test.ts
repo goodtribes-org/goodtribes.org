@@ -2,7 +2,8 @@ const joinFindMany = jest.fn();
 const offerFindMany = jest.fn();
 const revisionFindMany = jest.fn();
 const reactionFindMany = jest.fn();
-const counts = { join: jest.fn(), offer: jest.fn(), revision: jest.fn(), reaction: jest.fn() };
+const formFindMany = jest.fn();
+const counts = { join: jest.fn(), offer: jest.fn(), revision: jest.fn(), reaction: jest.fn(), form: jest.fn() };
 
 jest.mock("../lib/prisma", () => ({
   prisma: {
@@ -10,6 +11,7 @@ jest.mock("../lib/prisma", () => ({
     taskOffer: { findMany: (a: unknown) => offerFindMany(a), count: (a: unknown) => counts.offer(a) },
     projectRevision: { findMany: (a: unknown) => revisionFindMany(a), count: (a: unknown) => counts.revision(a) },
     decisionReaction: { findMany: (a: unknown) => reactionFindMany(a), count: (a: unknown) => counts.reaction(a) },
+    projectFormResponse: { findMany: (a: unknown) => formFindMany(a), count: (a: unknown) => counts.form(a) },
   },
 }));
 // lib/decisions pulls in notifications and auth; only the two pure helpers are needed.
@@ -36,6 +38,7 @@ beforeEach(() => {
     { id: "x1", kind: "OBJECTION", text: "Nej", createdAt: daysAgo(4), decisionId: "d1", gateDecisionId: null, user: who("dan"), decision: { title: "Fem föräldrar" }, gateDecision: null },
     { id: "x2", kind: "QUESTION", text: "Varför?", createdAt: daysAgo(3), decisionId: null, gateDecisionId: "g1", user: who("eva"), decision: null, gateDecision: { fromPhase: "IDEA", outcome: "CONTINUE" } },
   ]);
+  formFindMany.mockResolvedValue([{ id: "f1", name: null, email: "a@b.se", createdAt: daysAgo(5), form: { id: "form1", title: "Enkät" } }]);
 });
 
 describe("inbox helpers", () => {
@@ -51,9 +54,10 @@ describe("inbox helpers", () => {
 });
 
 describe("loadProjectInbox", () => {
-  it("gathers all four kinds, oldest first, with links to where they're answered", async () => {
+  it("gathers every kind, oldest first, with links to where they're answered", async () => {
     const items = await loadProjectInbox(project, "lead");
-    expect(items.map((i) => `${i.kind}:${i.id}`)).toEqual(["offer:o1", "reaction:x1", "reaction:x2", "join:j1", "revision:r1"]);
+    expect(items.map((i) => `${i.kind}:${i.id}`)).toEqual(["offer:o1", "form:f1", "reaction:x1", "reaction:x2", "join:j1", "revision:r1"]);
+    expect(items.find((i) => i.id === "f1")).toMatchObject({ email: "a@b.se", href: "/projects/slogan/formular/form1?tab=answers" });
     expect(items.find((i) => i.id === "x1")).toMatchObject({ reaction: "OBJECTION", decision: "Fem föräldrar", href: "/projects/slogan/tidslinje?beslut=d1" });
     expect(items.find((i) => i.id === "x2")).toMatchObject({ reaction: "QUESTION", decision: "Fasgrind IDEA: CONTINUE", href: "/projects/slogan/tidslinje?grind=g1" });
     expect(items.find((i) => i.id === "r1")).toMatchObject({ href: "/projects/slogan/changes" });
@@ -65,13 +69,15 @@ describe("loadProjectInbox", () => {
     expect(offerFindMany.mock.calls[0][0].where).toEqual({ status: "PENDING", card: { projectSlug: "slogan", assigneeId: null } });
     expect(revisionFindMany.mock.calls[0][0].where).toEqual({ projectId: "p1", status: "PENDING" });
     expect(reactionFindMany.mock.calls[0][0].where).toMatchObject({ answeredAt: null, userId: { not: "lead" }, kind: { in: ["QUESTION", "OBJECTION"] } });
+    expect(formFindMany.mock.calls[0][0].where).toEqual({ form: { projectId: "p1" }, email: { not: null }, handledAt: null });
   });
 
-  it("counts the same four sources for the menu", async () => {
+  it("counts the same sources for the menu", async () => {
     counts.join.mockResolvedValue(1);
     counts.offer.mockResolvedValue(2);
     counts.revision.mockResolvedValue(0);
     counts.reaction.mockResolvedValue(3);
-    expect(await countProjectInbox(project, "lead")).toBe(6);
+    counts.form.mockResolvedValue(4);
+    expect(await countProjectInbox(project, "lead")).toBe(10);
   });
 });

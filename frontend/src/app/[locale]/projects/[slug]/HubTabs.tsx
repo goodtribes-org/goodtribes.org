@@ -7,7 +7,7 @@ import { hubForPath, visibleTabs } from "@/lib/projectSimpleNav";
 // PROTOTYPE: tabs at the top of every page that belongs to one of the
 // merged menu entries (Att göra · Kalender · Färdplan, Wiki · Filer ·
 // Uppdateringar, …), so seven menu rows still reach all the old tools.
-export default function HubTabs({ slug, isCommercial }: { slug: string; isCommercial?: boolean }) {
+export default function HubTabs({ slug, isCommercial, isLead }: { slug: string; isCommercial?: boolean; isLead?: boolean }) {
   const pathname = usePathname();
   const t = useTranslations("ProjectSideNav");
   const base = `/projects/${slug}`;
@@ -16,7 +16,7 @@ export default function HubTabs({ slug, isCommercial }: { slug: string; isCommer
   return (
     <div className="mx-auto mt-4 flex max-w-6xl flex-wrap items-center gap-1 border-b border-muted-teal/30" role="tablist" aria-label={hub.label}>
       <span className="mr-2 text-xs font-semibold uppercase tracking-widest text-dark-slate/40">{hub.label}</span>
-      {visibleTabs(hub, isCommercial).map((tab) => {
+      {visibleTabs(hub, isCommercial, isLead).map((tab) => {
         const href = `${base}${tab.href}`;
         const active = pathname === href || pathname.startsWith(`${href}/`);
         return (

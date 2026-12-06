@@ -1,0 +1,51 @@
+// Formulär (#477, förslag 9): a project makes a simple form and shares a link
+// (/f/<slug>); anyone can answer without an account. Answers belong to the
+// project and only its leads (and site admins) read them. There is no status
+// column: a form is open until closedAt is set.
+//
+// Personal data (Niklas, 2026-12-06): name and e-mail are optional fields a
+// form may ask for (askContact), with a short text on how they're used. After
+// 12 months they are erased (personalDataErasedAt) and the answer stays,
+// anonymous. No cron: the erase runs when an answer comes in and when leads
+// open the answers (lib/projectForms.ts, eraseOldContactData).
+
+model ProjectForm {
+  id          String                @id @default(cuid())
+  projectId   String
+  project     Project               @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  // Random, unguessable, used in the public link.
+  slug        String                @unique
+  title       String
+  intro       String?               @db.Text
+  // [{ id, label, type: "text" | "longtext" | "choice" | "multi", options?, required }]
+  questions   Json
+  askContact  Boolean               @default(false)
+  closedAt    DateTime?
+  // Null once the creator deleted their account; the form stays with the project.
+  createdById String?
+  createdBy   User?                 @relation("FormsCreated", fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt   DateTime              @default(now())
+  updatedAt   DateTime              @updatedAt
+  responses   ProjectFormResponse[]
+
+  @@index([projectId, createdAt])
+}
+
+model ProjectFormResponse {
+  id                   String      @id @default(cuid())
+  formId               String
+  form                 ProjectForm @relation(fields: [formId], references: [id], onDelete: Cascade)
+  // { [questionId]: string | string[] }
+  answers              Json
+  name                 String?
+  email                String?
+  // When the person ticked that we may contact them (only with contact data).
+  consentAt            DateTime?
+  // A lead marked it handled; it leaves the inbox.
+  handledAt            DateTime?
+  personalDataErasedAt DateTime?
+  createdAt            DateTime    @default(now())
+
+  @@index([formId, createdAt])
+  @@index([createdAt])
+}

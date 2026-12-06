@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { decisionHref, gateTitle } from "@/lib/decisions";
+import { openContactResponsesWhere } from "@/lib/projectFormRules";
 
 // Inkorgen (#475, from Linear's Triage): what has come in from outside and
 // waits for a lead's answer, gathered on one page instead of four. No data of
@@ -18,7 +19,9 @@ export type InboxItem =
   | { kind: "join"; id: string; at: Date; who: Person; message: string | null }
   | { kind: "offer"; id: string; at: Date; who: Person; task: { id: string; title: string }; answer: string | null; message: string | null }
   | { kind: "revision"; id: string; at: Date; who: Person; field: string; href: string }
-  | { kind: "reaction"; id: string; at: Date; who: Person; reaction: "QUESTION" | "OBJECTION"; text: string | null; decision: string; href: string };
+  | { kind: "reaction"; id: string; at: Date; who: Person; reaction: "QUESTION" | "OBJECTION"; text: string | null; decision: string; href: string }
+  // Formulär (#477): an answer that left an e-mail address, until a lead marks it handled.
+  | { kind: "form"; id: string; at: Date; who: Person; email: string; form: { id: string; title: string }; href: string };
 
 export function isWaitingLong(at: Date, now: number): boolean {
   return now - at.getTime() >= WAITING_LONG_DAYS * DAY;
@@ -49,7 +52,7 @@ function openOffersWhere(projectSlug: string) {
 }
 
 export async function loadProjectInbox(project: { id: string; slug: string }, viewerId: string): Promise<InboxItem[]> {
-  const [joins, offers, revisions, reactions] = await Promise.all([
+  const [joins, offers, revisions, reactions, formResponses] = await Promise.all([
     prisma.projectJoinRequest.findMany({
       where: { projectId: project.id, status: "pending" },
       select: { id: true, message: true, createdAt: true, user: person },
@@ -70,6 +73,10 @@ export async function loadProjectInbox(project: { id: string; slug: string }, vi
         gateDecision: { select: { fromPhase: true, outcome: true } },
       },
     }),
+    prisma.projectFormResponse.findMany({
+      where: openContactResponsesWhere(project.id),
+      select: { id: true, name: true, email: true, createdAt: true, form: { select: { id: true, title: true } } },
+    }),
   ]);
 
   return sortInbox([
@@ -86,16 +93,26 @@ export async function loadProjectInbox(project: { id: string; slug: string }, vi
       decision: r.decision?.title ?? (r.gateDecision ? gateTitle(r.gateDecision.fromPhase, r.gateDecision.outcome) : ""),
       href: decisionHref(project.slug, r.decisionId ? { decisionId: r.decisionId } : { gateDecisionId: r.gateDecisionId! }),
     })),
+    ...formResponses.map((f): InboxItem => ({
+      kind: "form",
+      id: f.id,
+      at: f.createdAt,
+      who: { id: "", name: f.name, image: null },
+      email: f.email!,
+      form: f.form,
+      href: `/projects/${project.slug}/formular/${f.form.id}?tab=answers`,
+    })),
   ]);
 }
 
-// The number on the menu entry: the same four sources, counted only.
+// The number on the menu entry: the same sources, counted only.
 export async function countProjectInbox(project: { id: string; slug: string }, viewerId: string): Promise<number> {
   const counts = await Promise.all([
     prisma.projectJoinRequest.count({ where: { projectId: project.id, status: "pending" } }),
     prisma.taskOffer.count({ where: openOffersWhere(project.slug) }),
     prisma.projectRevision.count({ where: { projectId: project.id, status: "PENDING" } }),
     prisma.decisionReaction.count({ where: openReactionsWhere(project.id, viewerId) }),
+    prisma.projectFormResponse.count({ where: openContactResponsesWhere(project.id) }),
   ]);
   return counts.reduce((a, b) => a + b, 0);
 }

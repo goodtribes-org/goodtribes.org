@@ -65,7 +65,7 @@ export default async function WorkspaceLayout({
           topOffset={0}
         />
         <div className="flex-1 min-w-0 px-6 lg:pt-8 lg:pb-12">
-          <HubTabs slug={slug} isCommercial={isCommercialLegalType(project.legalType)} />
+          <HubTabs slug={slug} isCommercial={isCommercialLegalType(project.legalType)} isLead={isOwner} />
           {children}
         </div>
       </div>

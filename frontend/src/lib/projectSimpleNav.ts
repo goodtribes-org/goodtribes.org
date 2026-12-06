@@ -9,7 +9,7 @@ import { overviewPathFor, type ProjectPhaseValue } from "@/lib/projectPhase";
 
 type Tt = (key: string, values?: Record<string, string>) => string;
 
-export type HubTab = { key: string; href: string; labelKey: string; commercialOnly?: boolean };
+export type HubTab = { key: string; href: string; labelKey: string; commercialOnly?: boolean; leadsOnly?: boolean };
 export type Hub = { key: string; label: string; icon: LucideIcon; tabs: HubTab[]; leadsOnly?: boolean };
 
 // hrefs relative to /projects/[slug] (like the old nav items); labels are
@@ -34,6 +34,8 @@ export const PROJECT_HUBS: Hub[] = [
       { key: "wiki", href: "/wiki", labelKey: "navWiki" },
       { key: "files", href: "/files", labelKey: "navFiles" },
       { key: "updates", href: "/updates", labelKey: "navBlog" },
+      // Formulär (#477): leads make them, anyone answers at /f/<slug>.
+      { key: "forms", href: "/formular", labelKey: "navForms", leadsOnly: true },
     ],
   },
   {
@@ -67,8 +69,8 @@ export const PROJECT_HUBS: Hub[] = [
 // badge: a count shown next to the label (the inbox's unanswered rows).
 export type SimpleNavEntry = { key: string; label: string; href: string; icon: LucideIcon; matches: (path: string) => boolean; badge?: number };
 
-export function visibleTabs(hub: Hub, isCommercial?: boolean): HubTab[] {
-  return hub.tabs.filter((tab) => !tab.commercialOnly || isCommercial);
+export function visibleTabs(hub: Hub, isCommercial?: boolean, isLead?: boolean): HubTab[] {
+  return hub.tabs.filter((tab) => (!tab.commercialOnly || isCommercial) && (!tab.leadsOnly || isLead));
 }
 
 // The hub (if any) the current path belongs to — drives both the menu's
