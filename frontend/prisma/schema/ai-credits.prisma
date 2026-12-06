@@ -26,9 +26,13 @@ model AiCreditEntry {
   grantKey       String?      @unique
   createdById    String?
   createdBy      User?        @relation("AiCreditEntriesCreated", fields: [createdById], references: [id], onDelete: SetNull)
+  // The AiCall a SPEND row paid for (#497). Null for grants and older rows.
+  aiCallId       String?
+  aiCall         AiCall?      @relation(fields: [aiCallId], references: [id], onDelete: SetNull)
   createdAt      DateTime     @default(now())
 
   @@index([projectId, createdAt])
+  @@index([aiCallId])
 }
 
 enum AiCreditRequestStatus {
@@ -56,4 +60,59 @@ model AiCreditRequest {
 
   @@index([status, createdAt])
   @@index([projectId, createdAt])
+}
+
+// ─── AiCall (AI-motorns plan steg 2, #497) ──────────────────────────────────
+// One row per AI call: every messages.create the gate's client makes, and
+// every request the gate refuses. What it cost, what it was for and who set it
+// off, so spending can be measured per project, person, task and model.
+// Never the prompt or the answer. projectId/userId are plain columns, not
+// foreign keys: the log is history and outlives what it points at.
+
+enum AiCallInitiator {
+  USER
+  BACKGROUND
+  AGENT
+}
+
+enum AiCallOutcome {
+  OK
+  // The provider answered with an error; nothing was charged.
+  FAILED
+  // The gate refused before any call was made (blockReason says why).
+  BLOCKED
+}
+
+model AiCall {
+  id               String          @id @default(cuid())
+  createdAt        DateTime        @default(now())
+  projectId        String?
+  userId           String?
+  // An AI_TASKS key (lib/aiTasks.ts) and the feature it maps to.
+  task             String
+  feature          String
+  initiator        AiCallInitiator
+  jobId            String?
+  agentRole        String?
+  // anthropic | vertex | relay
+  provider         String
+  model            String?
+  inputTokens      Int             @default(0)
+  outputTokens     Int             @default(0)
+  cacheReadTokens  Int             @default(0)
+  cacheWriteTokens Int             @default(0)
+  webSearches      Int             @default(0)
+  costMicroUsd     Int             @default(0)
+  latencyMs        Int?
+  outcome          AiCallOutcome
+  // not_configured | mode | rate_limited | budget_exceeded, for BLOCKED.
+  blockReason      String?
+  // Which account was charged: project | coach | site (the site cap only).
+  chargedTo        String?
+  creditEntries    AiCreditEntry[]
+
+  @@index([createdAt])
+  @@index([projectId, createdAt])
+  @@index([userId, createdAt])
+  @@index([task, createdAt])
 }

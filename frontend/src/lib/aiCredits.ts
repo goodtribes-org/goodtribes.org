@@ -67,10 +67,10 @@ export async function hasAiCredits(projectId: string): Promise<boolean> {
 }
 
 /** Charges one AI call to the project. Called fire-and-forget from withSpendMetering. */
-export async function recordAiCreditSpend(projectId: string, microUsd: number, feature: string): Promise<void> {
+export async function recordAiCreditSpend(projectId: string, microUsd: number, feature: string, aiCallId?: string | null): Promise<void> {
   if (microUsd <= 0) return;
   try {
-    await prisma.aiCreditEntry.create({ data: { projectId, kind: "SPEND", amountMicroUsd: -Math.ceil(microUsd), feature } });
+    await prisma.aiCreditEntry.create({ data: { projectId, kind: "SPEND", amountMicroUsd: -Math.ceil(microUsd), feature, aiCallId: aiCallId ?? null } });
   } catch (err) {
     logger.error("ai credits: could not record spend", { projectId, microUsd, err: String(err) });
   }

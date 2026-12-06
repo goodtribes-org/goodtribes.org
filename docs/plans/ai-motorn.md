@@ -10,6 +10,7 @@ Det här är en kopia av fliken Implementeringsplan i dokumentet https://claude.
 
 **Byggt hittills:**
 - Steg 1, uppgiftsregistret: #495.
+- Steg 2, loggen `AiCall`: #497.
 
 ## Stegen
 

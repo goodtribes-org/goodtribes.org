@@ -18,6 +18,7 @@ import { normalizeContentLocale, withLanguageClient } from "@/lib/aiLanguage";
 import { isKnownAiToolKey, type AiToolKey } from "@/lib/aiToolKeys";
 import { toDisplayPhase } from "@/lib/projectPhase";
 import { getAiTask, isInitiatorAllowed, type AiInitiator, type AiTaskKey } from "@/lib/aiTasks";
+import { chargedToFor, recordAiCall } from "@/lib/aiCallLog";
 
 // ─── What a call site is ────────────────────────────────────────────────────
 
@@ -188,6 +189,19 @@ export type AiGateResult =
 // rate limits so a call blocked by MANUAL doesn't burn the user's quota or
 // the project's monthly budget.
 export async function getAiClientFor(req: AiGateRequest): Promise<AiGateResult> {
+  const result = await gate(req);
+  // A refused request is logged too (#497), so the log shows demand that the
+  // modes, limits and budgets turned away. Fire-and-forget.
+  if (!result.ok) {
+    void recordAiCall(
+      { task: req.task, initiator: req.initiator, jobId: req.jobId, projectId: req.projectId, userId: req.userId },
+      { outcome: "BLOCKED", blockReason: result.reason },
+    );
+  }
+  return result;
+}
+
+async function gate(req: AiGateRequest): Promise<AiGateResult> {
   if (!isAiEnabled() || (await isAiTemporarilyUnavailable())) return { ok: false, reason: "not_configured" };
   const { feature } = getAiTask(req.task);
   // A wrong initiator is a bug at the call site, not a reason to refuse help.
@@ -257,21 +271,33 @@ export function withSpendMetering(client: AnthropicSdk, ctx: AiCallContext, coac
   const messages = Object.create(client.messages, {
     create: {
       value: (params: AnthropicSdk.MessageCreateParams, options?: AnthropicSdk.RequestOptions) => {
+        const started = Date.now();
+        const target = { task: ctx.task, initiator: ctx.initiator, jobId: ctx.jobId, projectId, userId: ctx.userId };
+        const chargedTo = chargedToFor(projectId, coachUserId);
         const result = create(params, options);
         result.then(
           (res) => {
             const usage = (res as { usage?: AnthropicSdk.Usage } | null)?.usage;
-            if (!usage) return;
+            const latencyMs = Date.now() - started;
+            if (!usage) {
+              void recordAiCall(target, { outcome: "OK", model: params.model, latencyMs, chargedTo: null });
+              return;
+            }
             const cost = costMicroUsd(params.model, usage);
             logger.info("ai call", {
               task: ctx.task, initiator: ctx.initiator, jobId: ctx.jobId, feature, projectId, userId: ctx.userId, model: params.model,
               inputTokens: usage.input_tokens, outputTokens: usage.output_tokens, costMicroUsd: cost,
             });
             void recordAiSiteSpend(cost);
-            if (projectId) void recordAiCreditSpend(projectId, cost, feature);
             if (coachUserId) void recordAiCoachSpend(coachUserId, cost);
+            // The log row first, so the project's SPEND row can point at it.
+            // A failed log write still charges the project (the budget holds).
+            void recordAiCall(target, { outcome: "OK", model: params.model, usage, costMicroUsd: cost, latencyMs, chargedTo }).then((aiCallId) => {
+              if (projectId) return recordAiCreditSpend(projectId, cost, feature, aiCallId);
+            });
           },
-          () => {}, // the caller handles the error; a failed call isn't charged
+          // The caller handles the error; a failed call isn't charged, only logged.
+          () => void recordAiCall(target, { outcome: "FAILED", model: params.model, latencyMs: Date.now() - started }),
         );
         return result;
       },
