@@ -4,10 +4,10 @@ import { prisma } from "@/lib/prisma";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import NewBlogPostForm from "./NewBlogPostForm";
-import { isLeadRole, isSiteAdmin } from "@/lib/authz";
+import { isSiteAdmin } from "@/lib/authz";
 import { isAiEnabled, isAiTemporarilyUnavailable } from "@/lib/anthropic";
 import { resolveAiMode } from "@/lib/aiMode";
-import { daysSince, updateDue } from "@/lib/projectUpdates";
+import { canWriteUpdateRole, daysSince, updateDue } from "@/lib/projectUpdates";
 
 // Write a project update (#469): a status, a few lines, optionally a draft
 // from the coach. Leads and site admins only.
@@ -32,7 +32,7 @@ export default async function NewUpdatePage({
   });
   if (!project) redirect("/projects");
 
-  if (!isLeadRole(project.members[0]?.role) && !(await isSiteAdmin(session.user.id))) redirect(`/projects/${slug}/updates`);
+  if (!canWriteUpdateRole(project.members[0]?.role) && !(await isSiteAdmin(session.user.id))) redirect(`/projects/${slug}/updates`);
 
   const now = Date.now();
   const lastPostAt = project.blogPosts[0]?.createdAt ?? null;

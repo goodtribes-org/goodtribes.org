@@ -1589,7 +1589,7 @@
   "UpdatesPage": {
     "backToProject": "← {title}",
     "heading": "Uppdateringar",
-    "helpText": "Här publicerar projektledare och admin uppdateringar om projektets framsteg — en enkel projektblogg som alla besökare på projektsidan kan läsa.",
+    "helpText": "Här publicerar teamet uppdateringar om projektets framsteg — en enkel projektblogg som alla besökare på projektsidan kan läsa.",
     "postUpdateButton": "+ Publicera uppdatering",
     "emptyState": "Inga uppdateringar än.",
     "postFirstUpdate": "Publicera den första uppdateringen →",

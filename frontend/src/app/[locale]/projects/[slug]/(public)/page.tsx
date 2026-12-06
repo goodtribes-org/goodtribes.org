@@ -25,6 +25,7 @@ import { newHomeDisplayFont } from "@/components/ny-startsida/fonts";
 import { getAutoDoneKeys } from "@/lib/projectSignals";
 import OwnershipBanner from "@/components/OwnershipBanner";
 import { isLeadRole, isSiteAdmin } from "@/lib/authz";
+import { canWriteUpdateRole } from "@/lib/projectUpdates";
 import { buildMetadata, APP_URL } from "@/lib/metadata";
 import { shareDescription } from "@/lib/shareCard";
 import { fetchActivityItems } from "@/lib/activityFeed";
@@ -487,7 +488,7 @@ export default async function ProjectDetailPage({
             <LatestUpdateBox
               slug={slug}
               post={project.blogPosts[0] ?? null}
-              canWrite={!!isOwnerOrAdmin}
+              canWrite={canWriteUpdateRole(userMembership?.role) || !!isOwnerOrAdmin}
               box={box}
               boxHead={boxHead}
               labels={{

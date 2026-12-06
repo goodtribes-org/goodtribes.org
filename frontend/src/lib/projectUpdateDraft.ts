@@ -10,7 +10,7 @@ import { hasMaterial } from "@/lib/projectUpdates";
 // "Gör ett utkast" for a project update (#469). The coach writes a few lines
 // from what actually happened since the last update — cards done, decisions
 // in the timeline, new medskapare — charged to the project's AI credits. It
-// only fills the text field; the lead edits and publishes (#291: the AI never
+// only fills the text field; the writer edits and publishes (#291: the AI never
 // publishes on its own).
 
 const MAX_ITEMS = 12;
@@ -53,7 +53,7 @@ export async function loadUpdateMaterial(projectId: string, status: ProjectUpdat
   };
 }
 
-const SYSTEM = `Du skriver ett utkast till en kort projektuppdatering åt projektets ledare, till dem som följer projektet.
+const SYSTEM = `Du skriver ett utkast till en kort projektuppdatering åt någon i projektets team, till dem som följer projektet.
 Regler:
 - 2–4 meningar, vardagligt och konkret, i vi-form ("Vi har …").
 - Använd bara det som står i underlaget. Hitta inte på siffror, namn, datum eller händelser.
@@ -72,7 +72,7 @@ export function updateDraftPrompt(m: UpdateMaterial): string {
   const list = (xs: string[]) => (xs.length ? xs.map((x) => `- ${x}`).join("\n") : "(inget)");
   return [
     `Projekt: ${m.project}`,
-    `Läge som ledaren valt: ${m.status ? STATUS_TEXT[m.status] : "inte valt"}`,
+    `Läge som teamet valt: ${m.status ? STATUS_TEXT[m.status] : "inte valt"}`,
     wrapUntrusted("Kort som blivit klara", list(m.doneCards)),
     wrapUntrusted("Beslut i tidslinjen", list(m.decisions)),
     wrapUntrusted("Nya medskapare", list(m.newPeople)),

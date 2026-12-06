@@ -1,10 +1,16 @@
-import type { ProjectUpdateStatus } from "@prisma/client";
+import type { ProjectRole, ProjectUpdateStatus } from "@prisma/client";
 
-// Projektuppdateringar (#469, from Linear's project updates): the lead's own
+// Projektuppdateringar (#469, from Linear's project updates): the team's own
 // word on how it's going — a few lines and a status — next to the automatic
 // pulse. Stored as a BlogPost with a status. The reminder in "Att göra" is
 // computed when the list is shown, no cron. Pure rules here, so Att göra,
 // the write page and the tests read the same ones.
+
+// Who may write an update: everyone in the team, not only the leads (Niklas,
+// 2026-12-06). Followers aren't the team. Site admins are checked by the caller.
+export function canWriteUpdateRole(role: ProjectRole | string | null | undefined): boolean {
+  return !!role && role !== "FOLLOWER";
+}
 
 export const PROJECT_UPDATE_STATUSES = ["ON_TRACK", "NEEDS_HELP", "STILL"] as const satisfies readonly ProjectUpdateStatus[];
 
