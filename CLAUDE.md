@@ -35,6 +35,7 @@ Several people and Claude accounts work in this repo (Niklas has two Claude Team
 6. **Before anything destructive on `main`** (reset, force-push), tag a backup on GitHub and confirm 0 unbacked commits, and only do it on an explicit request. Tags `backup/main-2026-10-03` and `backup/production-4b072ae` are from the 2026-10-03 reset.
 7. **Stage files by name** (`git add <file>`), never `-A`/`-u`. Niklas keeps uncommitted local files in the tree: `.claude/launch.json`, `frontend/next.config.ts`'s `allowedDevOrigins` line, `.env`, `frontend/prisma/seeds/`.
 8. **Run `tsc` with a memory cap,** one at a time: `NODE_OPTIONS=--max-old-space-size=3072 npx tsc --noEmit`. An uncapped `tsc` in an extra worktree ran Niklas's 15 GB machine out of memory on 2026-10-02 and crashed the session.
+9. **Switching accounts.** When one Claude account hits its limit, the next one takes over from the repo alone. Read this file, then the newest file in `docs/handoff/`. That file says how to switch, what is live, what waits on whom, which local files never get committed, and how Niklas works. Before an account stops mid-task: push the branch even if it isn't finished, write the state in its PR or issue, and update the newest handoff (or add `docs/handoff/<date>.md`). A chat history or one account's memory isn't something the next account can rely on.
 
 ## Quick commands
 
