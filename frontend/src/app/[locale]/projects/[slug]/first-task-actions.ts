@@ -12,7 +12,7 @@ import { logEventAction } from "@/lib/events";
 import { suggestFirstTasks, type SuggestResult } from "@/lib/firstTaskSuggest";
 import { toDisplayPhase, type ProjectPhaseValue } from "@/lib/projectPhase";
 import { PROJECTS_LIST_TAG, invalidateListCache } from "@/lib/listCache";
-import { atNewAccountCap, getHelpersToInvite, getTrackRecords, isOpenFirstTask, MAX_OFFER_TEXT, offersFull, parseFirstTaskFields } from "@/lib/firstTasks";
+import { atNewAccountCap, getHelpersToInvite, getTrackRecords, isBlockedCard, isOpenFirstTask, MAX_OFFER_TEXT, offersFull, parseFirstTaskFields } from "@/lib/firstTasks";
 
 // Första uppgifter (#277): open a card for someone from outside, take it or
 // sign up for it, and — when the leads choose — pick one. Taking a card is
@@ -91,6 +91,7 @@ export async function saveFirstTask(cardId: string, open: boolean, raw: unknown)
 async function checkHelper(card: NonNullable<Awaited<ReturnType<typeof cardWithProject>>>, userId: string): Promise<string | null> {
   if (!card.project.publishedAt) return "Not found";
   if (!isOpenFirstTask(card)) return "This task isn't open any more";
+  if (await isBlockedCard(card.id)) return "This task is waiting on another task";
   if (await isRealMember(card.project.id, userId)) return "Members take tasks on the board";
   if (await isExcludedFromProject(userId, card.project.id)) return "Forbidden";
   return null;

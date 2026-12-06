@@ -1,6 +1,7 @@
 import { notFoundUnlessVisible } from "@/lib/projectDraftGate";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Presentation } from "lucide-react";
 import { notFound } from "next/navigation";
 import ReactMarkdown from "react-markdown";
 import { getTranslations } from "next-intl/server";
@@ -136,6 +137,7 @@ export default async function ProjectDetailPage({
   const canPropose = !!userId && !isOwnerOrAdmin && !!project.publishedAt && !project.hiddenAt;
   const pendingRevisions = isOwnerOrAdmin ? await prisma.projectRevision.count({ where: { projectId: project.id, status: "PENDING" } }) : 0;
   const tRev = await getTranslations("ProjectRevisions");
+  const tPres = await getTranslations("ProjectPresentation");
   // A site-admin-hidden project (suspected criminal activity, see
   // contentModeration.ts) stays visible to its own members and site-admins,
   // 404s for everyone else — same pattern as idea/[id]'s hiddenAt gate.
@@ -304,8 +306,10 @@ export default async function ProjectDetailPage({
         <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-12">
           <div className="min-w-0 space-y-8">
             <section>
-              {(canPropose || pendingRevisions > 0) && (
               <div className="mb-4 flex items-center justify-end gap-3">
+                <Link href={`/projects/${slug}/presentation`} className="inline-flex items-center gap-1.5 rounded-full border border-[#E4E4DF] bg-white px-3 py-1 text-sm font-semibold text-dark-slate hover:bg-dry-sage/40">
+                  <Presentation className="h-4 w-4" aria-hidden /> {tPres("open")}
+                </Link>
                 {canPropose && (
                   <ProposeChange
                     slug={slug}
@@ -322,7 +326,6 @@ export default async function ProjectDetailPage({
                   </Link>
                 )}
               </div>
-              )}
               <>
                 {content.description ? (
                   content.description.trimStart().startsWith("<") ? (

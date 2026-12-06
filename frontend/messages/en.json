@@ -80,7 +80,21 @@
     "typeProject": "Project",
     "typeIdea": "Idea",
     "typeOrg": "Org",
-    "typeMember": "Member"
+    "typeMember": "Member",
+    "cmdPlaceholder": "Search projects, ideas and people, or pick what to do",
+    "cmdActionsHeading": "Go to or do",
+    "cmdMyGoodTribes": "My GoodTribes",
+    "cmdNewProject": "Start a project",
+    "cmdFirstTasks": "First tasks",
+    "cmdIdeas": "Ideas",
+    "cmdChallenges": "Challenges",
+    "cmdFundingCalls": "Funding calls",
+    "cmdCoach": "Open the coach",
+    "cmdHelp": "Help and guides",
+    "cmdAllResults": "Show all results for “{query}”",
+    "cmdHintMove": "↑↓ select",
+    "cmdHintPick": "Enter open",
+    "cmdHintOpen": "{key} opens it anywhere"
   },
   "Notifications": {
     "ariaLabel": "Notifications",
@@ -114,6 +128,8 @@
     "noResults": "No matches"
   },
   "Kanban": {
+    "waitingOnBadge": "Waiting",
+    "waitingOnTooltip": "Waiting on: {titles}",
     "openTaskBadge": "Open task",
     "openTaskBadgeClaimed": "Open · claimed",
     "openTaskTooltipUnclaimed": "Open task — anyone can claim it",
@@ -6999,5 +7015,36 @@
     "lookingFor": "Looking for: {text}",
     "contactLogin": "Want to get in touch with {name}? <link>Log in</link> and send a message through GoodTribes.",
     "footer": "Shared via GoodTribes.org. Tokens and votes in the projects aren't shown here."
+  },
+  "ProjectPresentation": {
+    "label": "Presentation",
+    "fullscreen": "Full screen",
+    "close": "Close",
+    "previous": "Previous",
+    "next": "Next",
+    "phase": "Phase: {phase}",
+    "why": "Why",
+    "whoFor": "For",
+    "solution": "What we do",
+    "impactModel": "Impact model",
+    "chain": {
+      "issue": "The problem",
+      "activities": "We do",
+      "shortTerm": "Soon",
+      "longTerm": "Over time",
+      "impact": "Impact"
+    },
+    "verified": "Verified impact",
+    "verifiedTitle": "What we have achieved",
+    "cumulative": "total since start",
+    "join": "Join us",
+    "joinTitle": "We are looking for you",
+    "skills": "Skills",
+    "firstTasks": "First task",
+    "qualifier": {
+      "AT_LEAST": "at least",
+      "APPROXIMATE": "approx."
+    },
+    "open": "Show as presentation"
   }
 }

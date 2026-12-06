@@ -1,5 +1,6 @@
 "use server";
 
+import { isBlockedCard } from "@/lib/firstTasks";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma"
 import { revalidatePath } from "next/cache";
@@ -470,6 +471,7 @@ export async function claimCard(cardId: string) {
   if (locked) return { error: locked };
   if (!card.openToPublic) return { error: "This task is not open for public claiming" };
   if (card.column === "DONE") return { error: "This task is already done" };
+  if (await isBlockedCard(cardId)) return { error: "This task is waiting on another task" };
   if (await isRealMember(card.project.id, userId)) return { error: "Members should assign themselves via the card editor" };
 
   const result = await prisma.kanbanCard.updateMany({

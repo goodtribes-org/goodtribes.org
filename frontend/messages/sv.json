@@ -80,7 +80,21 @@
     "typeProject": "Projekt",
     "typeIdea": "Idé",
     "typeOrg": "Org",
-    "typeMember": "Medlem"
+    "typeMember": "Medlem",
+    "cmdPlaceholder": "Sök projekt, idéer och personer, eller välj vad du vill göra",
+    "cmdActionsHeading": "Gå till eller gör",
+    "cmdMyGoodTribes": "Mitt GoodTribes",
+    "cmdNewProject": "Starta ett projekt",
+    "cmdFirstTasks": "Första uppgifter",
+    "cmdIdeas": "Idéer",
+    "cmdChallenges": "Utmaningar",
+    "cmdFundingCalls": "Utlysningar",
+    "cmdCoach": "Öppna coachen",
+    "cmdHelp": "Hjälp och guider",
+    "cmdAllResults": "Visa alla resultat för ”{query}”",
+    "cmdHintMove": "↑↓ välj",
+    "cmdHintPick": "Enter öppna",
+    "cmdHintOpen": "{key} öppnar var som helst"
   },
   "Notifications": {
     "ariaLabel": "Notiser",
@@ -114,6 +128,8 @@
     "noResults": "Inga träffar"
   },
   "Kanban": {
+    "waitingOnBadge": "Väntar",
+    "waitingOnTooltip": "Väntar på: {titles}",
     "openTaskBadge": "Öppen uppgift",
     "openTaskBadgeClaimed": "Öppen · tagen",
     "openTaskTooltipUnclaimed": "Öppen uppgift — vem som helst kan ta sig an den",
@@ -6999,5 +7015,36 @@
     "lookingFor": "Söker: {text}",
     "contactLogin": "Vill du höra av dig till {name}? <link>Logga in</link> och skicka ett meddelande via GoodTribes.",
     "footer": "Delad via GoodTribes.org. Tokens och röster i projekten visas inte här."
+  },
+  "ProjectPresentation": {
+    "label": "Presentation",
+    "fullscreen": "Helskärm",
+    "close": "Stäng",
+    "previous": "Föregående",
+    "next": "Nästa",
+    "phase": "Fas: {phase}",
+    "why": "Varför",
+    "whoFor": "För",
+    "solution": "Det vi gör",
+    "impactModel": "Impactmodell",
+    "chain": {
+      "issue": "Problemet",
+      "activities": "Vi gör",
+      "shortTerm": "Snart",
+      "longTerm": "På sikt",
+      "impact": "Impact"
+    },
+    "verified": "Verifierad impact",
+    "verifiedTitle": "Det vi har åstadkommit",
+    "cumulative": "totalt sedan start",
+    "join": "Var med",
+    "joinTitle": "Vi söker dig",
+    "skills": "Kompetenser",
+    "firstTasks": "Första uppgift",
+    "qualifier": {
+      "AT_LEAST": "minst",
+      "APPROXIMATE": "ca"
+    },
+    "open": "Visa som presentation"
   }
 }
