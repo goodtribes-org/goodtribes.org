@@ -64,6 +64,9 @@ model Project {
   // (lib/projectVisibility.ts). Set when a founder publishes it; existing
   // projects were backfilled with createdAt.
   publishedAt DateTime?
+  // "Påminn mig om en vecka" on the reminder to write a project update
+  // (#469). One value for the whole project: the leads share the reminder.
+  updateSnoozedUntil DateTime?
   // Project-wide AI mode, chosen at the start of the AI-guided project flow
   // and changeable in project settings. NULL = a project created before
   // AI modes existed: every AI call behaves exactly as it did before (see

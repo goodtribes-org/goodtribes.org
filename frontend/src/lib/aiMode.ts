@@ -37,7 +37,9 @@ export type AiFeature =
   // Coachen (#367): the personal coach, charged to the person's coach budget.
   | "coach"
   // Coachens erbjudanden på Arbetsytan (#435 del 3): charged to the project's credits.
-  | "coach-offers";
+  | "coach-offers"
+  // "Gör ett utkast" of a project update (#469): charged to the project's credits.
+  | "project-update";
 
 // What kind of help the call gives, which decides which modes allow it:
 //   "agent"  — AI performs the work and writes a result (a card run, a

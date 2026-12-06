@@ -85,12 +85,13 @@ export default async function OverviewTab({ userId, locale }: { userId: string; 
                 <Row
                   key={`${item.kind}-${item.id}`}
                   href={item.href}
-                  dot={item.kind === "joinRequest" ? "#E8531F" : item.kind === "nextStep" ? "#12486C" : item.kind === "draft" ? "#B45309" : item.kind === "impactPulse" ? "#2A9D8F" : "#2F7D3A"}
+                  dot={item.kind === "joinRequest" ? "#E8531F" : item.kind === "nextStep" ? "#12486C" : item.kind === "draft" ? "#B45309" : item.kind === "impactPulse" ? "#2A9D8F" : item.kind === "projectUpdate" ? "#7A4B00" : "#2F7D3A"}
                   title={
                     item.kind === "task" ? item.title
                     : item.kind === "joinRequest" ? t("joinRequest", { name: item.name ?? tTribe("someone") })
                     : item.kind === "draft" ? tTribe("draftWaiting", { project: item.project })
                     : item.kind === "impactPulse" ? tTribe("pulseDue", { project: item.project })
+                    : item.kind === "projectUpdate" ? tTribe("updateDue", { project: item.project })
                     : `${item.project}: ${tStep.has(item.step) ? tStep(item.step) : item.step}`
                   }
                   meta={
@@ -98,6 +99,7 @@ export default async function OverviewTab({ userId, locale }: { userId: string; 
                     : item.kind === "joinRequest" ? item.project
                     : item.kind === "draft" ? tTribe("draftWaitingMeta", { days: item.days })
                     : item.kind === "impactPulse" ? tTribe("pulseDueMeta")
+                    : item.kind === "projectUpdate" ? (item.days === null ? tTribe("updateDueNever") : tTribe("updateDueMeta", { days: item.days }))
                     : tTribe("nextStep")
                   }
                 />

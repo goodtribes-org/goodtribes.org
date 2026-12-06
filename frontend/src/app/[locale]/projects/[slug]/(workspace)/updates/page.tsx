@@ -7,8 +7,10 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import ScrollToHash from "@/components/ScrollToHash";
-import { isLeadRole } from "@/lib/authz";
+import { isLeadRole, isSiteAdmin } from "@/lib/authz";
 import WorkspacePageHeader from "@/components/WorkspacePageHeader";
+import ProjectUpdateStatusBadge from "@/components/ProjectUpdateStatusBadge";
+import ThankButton from "@/components/ThankButton";
 
 
 function timeAgo(date: Date, t: Awaited<ReturnType<typeof getTranslations>>): string {
@@ -30,7 +32,7 @@ export default async function UpdatesPage({
 }) {
   const { slug, locale } = await params;
   await notFoundUnlessVisible(slug);
-  const [session, t] = await Promise.all([auth(), getTranslations({ locale, namespace: "UpdatesPage" })]);
+  const [session, t, tU] = await Promise.all([auth(), getTranslations({ locale, namespace: "UpdatesPage" }), getTranslations({ locale, namespace: "ProjectUpdates" })]);
 
   const project = await prisma.project.findUnique({
     where: { slug },
@@ -45,7 +47,16 @@ export default async function UpdatesPage({
   if (!project) notFound();
 
   const userRole = project.members.find((m) => m.userId === session?.user?.id)?.role;
-  const canPost = isLeadRole(userRole);
+  const userId = session?.user?.id ?? null;
+  const canPost = isLeadRole(userRole) || (!!userId && (await isSiteAdmin(userId)));
+  // ♥ Tacka on each post (#469), counted like every other kudos.
+  const postIds = project.blogPosts.map((p) => p.id);
+  const [thanks, mine] = await Promise.all([
+    postIds.length ? prisma.kudos.groupBy({ by: ["targetId"], where: { targetType: "blogPost", targetId: { in: postIds } }, _count: { _all: true } }) : [],
+    userId && postIds.length ? prisma.kudos.findMany({ where: { targetType: "blogPost", targetId: { in: postIds }, fromUserId: userId }, select: { targetId: true } }) : [],
+  ]);
+  const thankCount = new Map(thanks.map((k) => [k.targetId, k._count._all]));
+  const thankedByMe = new Set(mine.map((k) => k.targetId));
 
   return (
     <div className="max-w-2xl mx-auto">
@@ -85,11 +96,22 @@ export default async function UpdatesPage({
                 <span>{post.author.name ?? t("unknownAuthor")}</span>
                 <span>·</span>
                 <span>{timeAgo(post.createdAt, t)}</span>
+                {post.status && <span className="ml-1"><ProjectUpdateStatusBadge status={post.status} label={tU(`status_${post.status}`)} /></span>}
               </div>
-              <h2 className="text-lg font-semibold mb-3">{post.title}</h2>
+              {post.title && <h2 className="text-lg font-semibold mb-3">{post.title}</h2>}
               <p className="text-dark-slate/70 text-sm whitespace-pre-wrap leading-relaxed">
                 {post.body}
               </p>
+              <div className="mt-4 flex justify-end">
+                <ThankButton
+                  targetType="blogPost"
+                  targetId={post.id}
+                  initialCount={thankCount.get(post.id) ?? 0}
+                  initialThanked={thankedByMe.has(post.id)}
+                  isLoggedIn={!!userId}
+                  isOwn={post.authorId === userId}
+                />
+              </div>
             </article>
           ))}
         </div>

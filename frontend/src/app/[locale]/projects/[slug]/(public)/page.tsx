@@ -2,6 +2,7 @@ import { notFoundUnlessVisible } from "@/lib/projectDraftGate";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Presentation } from "lucide-react";
+import LatestUpdateBox from "./LatestUpdateBox";
 import { notFound } from "next/navigation";
 import ReactMarkdown from "react-markdown";
 import { getTranslations } from "next-intl/server";
@@ -98,6 +99,8 @@ export default async function ProjectDetailPage({
     include: {
       owner: { select: { name: true } },
       org: { select: { name: true, slug: true } },
+      // The latest project update (#469), for the box in the right column.
+      blogPosts: { orderBy: { createdAt: "desc" }, take: 1, select: { id: true, title: true, body: true, status: true, createdAt: true } },
       githubBoard: true,
       members: {
         include: {
@@ -138,6 +141,7 @@ export default async function ProjectDetailPage({
   const pendingRevisions = isOwnerOrAdmin ? await prisma.projectRevision.count({ where: { projectId: project.id, status: "PENDING" } }) : 0;
   const tRev = await getTranslations("ProjectRevisions");
   const tPres = await getTranslations("ProjectPresentation");
+  const tUpd = await getTranslations("ProjectUpdates");
   // A site-admin-hidden project (suspected criminal activity, see
   // contentModeration.ts) stays visible to its own members and site-admins,
   // 404s for everyone else — same pattern as idea/[id]'s hiddenAt gate.
@@ -432,6 +436,17 @@ export default async function ProjectDetailPage({
 
           {/* The right column: short boxes, each worth a visitor's glance */}
           <aside className="flex flex-col gap-4">
+            <LatestUpdateBox
+              slug={slug}
+              post={project.blogPosts[0] ?? null}
+              canWrite={!!isOwnerOrAdmin}
+              box={box}
+              boxHead={boxHead}
+              labels={{
+                heading: tUpd("latestHeading"), none: tUpd("noUpdate"), readAll: tUpd("readAll"), write: tUpd("write"),
+                status: (st) => tUpd(`status_${st}`), ago: (days) => tUpd("daysAgo", { days }),
+              }}
+            />
             <section id="stod" className={`${box} scroll-mt-24`}>
               <div className="flex items-baseline justify-between gap-2"><h2 className={`${newHomeDisplayFont.className} text-xl font-bold text-dark-slate`}>{t("needsHeading")}</h2><Link href={`/projects/${slug}/stod`} className="shrink-0 text-xs font-semibold text-seagrass hover:underline">{tPub("seeAllSupport")}</Link></div>
               {!isRealMember && (

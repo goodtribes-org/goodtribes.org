@@ -3,6 +3,7 @@ import { PROJECT_LEAD_ROLES } from "@/lib/authz";
 import { getProjectJourney } from "@/lib/projectJourney";
 import { toDisplayPhase, type ProjectPhaseValue } from "@/lib/projectPhase";
 import { PULSE_PHASES, pulseDue, pulseLookback } from "@/lib/impactPulse";
+import { daysSince, updateDue } from "@/lib/projectUpdates";
 
 // A logged-in member's own view, answering two questions — what should I do
 // ("Att göra"), and are my projects moving or standing still (the pulse). Used
@@ -28,7 +29,9 @@ export type TodoItem =
   // A draft you lead that has waited a while (#226): a nudge to publish it.
   | { kind: "draft"; id: string; project: string; href: string; days: number }
   // Impactpuls (#335): once a month from Lansering on, "Hur gick det?".
-  | { kind: "impactPulse"; id: string; project: string; href: string };
+  | { kind: "impactPulse"; id: string; project: string; href: string }
+  // Projektuppdatering (#469): leads, when nobody has written for 14 days.
+  | { kind: "projectUpdate"; id: string; project: string; href: string; days: number | null };
 
 // How long a draft waits before "Att göra" nudges its leads to publish it.
 export const DRAFT_NUDGE_DAYS = 7;
@@ -62,7 +65,7 @@ function todoRank(t: TodoItem, now: number): number {
     if (t.due && t.due.getTime() - now <= 3 * DAY) return 1;
     return 5;
   }
-  if (t.kind === "joinRequest" || t.kind === "draft" || t.kind === "impactPulse") return 2;
+  if (t.kind === "joinRequest" || t.kind === "draft" || t.kind === "impactPulse" || t.kind === "projectUpdate") return 2;
   return t.projectStill ? 3 : 4;
 }
 
@@ -77,7 +80,7 @@ export async function getYourTribe(userId: string, now = Date.now(), { lastEvent
 
   const memberships = await prisma.projectMember.findMany({
     where: { userId, role: { not: "FOLLOWER" }, project: liveProject },
-    select: { role: true, project: { select: { id: true, slug: true, title: true, phase: true, imageUrl: true, publishedAt: true, createdAt: true } } },
+    select: { role: true, project: { select: { id: true, slug: true, title: true, phase: true, imageUrl: true, publishedAt: true, createdAt: true, updateSnoozedUntil: true } } },
   });
   const projects = memberships.map((m) => ({ ...m.project, isLead: (PROJECT_LEAD_ROLES as string[]).includes(m.role) }));
   const ids = projects.map((p) => p.id);
@@ -85,7 +88,9 @@ export async function getYourTribe(userId: string, now = Date.now(), { lastEvent
   const leadIds = projects.filter((p) => p.isLead).map((p) => p.id);
   const pulseIds = projects.filter((p) => PULSE_PHASES.includes(p.phase)).map((p) => p.id);
 
-  const [tasks, joinRequests, unreadNotifications, newKudos, events, messages, posts, impactPulses, lastEvents] = await Promise.all([
+  const leadSlugs = projects.filter((p) => p.isLead && p.publishedAt).map((p) => p.slug);
+
+  const [tasks, joinRequests, unreadNotifications, newKudos, events, messages, posts, impactPulses, lastPosts, lastEvents] = await Promise.all([
     prisma.kanbanCard.findMany({
       where: { assigneeId: userId, column: { not: "DONE" }, project: liveProject },
       select: { id: true, title: true, dueDate: true, project: { select: { slug: true, title: true } } },
@@ -117,13 +122,17 @@ export async function getYourTribe(userId: string, now = Date.now(), { lastEvent
           select: { projectId: true, note: true, imageUrl: true, impactUpdateId: true, snoozedUntil: true, createdAt: true },
         })
       : Promise.resolve([]),
+    // The latest post of each published project you lead, of any age (#469).
+    leadSlugs.length
+      ? prisma.blogPost.groupBy({ by: ["projectSlug"], where: { projectSlug: { in: leadSlugs } }, _max: { createdAt: true } })
+      : Promise.resolve([]),
     // The latest thing that happened in each project, of any age.
     Promise.all(
       (withLastEvents ? projects : []).map(async (p) => {
         const [a, m, b] = await Promise.all([
           prisma.activityEvent.findFirst({ where: { projectId: p.id }, orderBy: { createdAt: "desc" }, select: { type: true, payload: true, createdAt: true, user: { select: { name: true } } } }),
           prisma.message.findFirst({ where: { room: { projectId: p.id } }, orderBy: { createdAt: "desc" }, select: { createdAt: true, author: { select: { name: true } } } }),
-          prisma.blogPost.findFirst({ where: { projectSlug: p.slug }, orderBy: { createdAt: "desc" }, select: { title: true, createdAt: true, author: { select: { name: true } } } }),
+          prisma.blogPost.findFirst({ where: { projectSlug: p.slug }, orderBy: { createdAt: "desc" }, select: { title: true, body: true, createdAt: true, author: { select: { name: true } } } }),
         ]);
         const candidates: LastEvent[] = [];
         if (a) {
@@ -131,7 +140,7 @@ export async function getYourTribe(userId: string, now = Date.now(), { lastEvent
           candidates.push({ type: "activity", who: a.user.name, activityType: a.type, title: payload?.title, tool: payload?.tool, at: a.createdAt });
         }
         if (m) candidates.push({ type: "message", who: m.author.name, at: m.createdAt });
-        if (b) candidates.push({ type: "blogPost", who: b.author.name, title: b.title, at: b.createdAt });
+        if (b) candidates.push({ type: "blogPost", who: b.author.name, title: b.title || (b.body.length > 60 ? `${b.body.slice(0, 59)}…` : b.body), at: b.createdAt });
         candidates.sort((x, y) => y.at.getTime() - x.at.getTime());
         return [p.id, candidates[0] ?? null] as const;
       }),
@@ -188,6 +197,16 @@ export async function getYourTribe(userId: string, now = Date.now(), { lastEvent
     ...projects
       .filter((p) => pulseDue(p.phase, impactPulses.filter((r) => r.projectId === p.id), now))
       .map((p): TodoItem => ({ kind: "impactPulse", id: `pulse-${p.id}`, project: p.title, href: `/projects/${p.slug}/puls` })),
+    // Every lead sees it; one update (or snooze) clears it for all of them.
+    ...projects
+      .filter((p) => p.isLead)
+      .map((p) => ({ p, lastPostAt: lastPosts.find((r) => r.projectSlug === p.slug)?._max.createdAt ?? null }))
+      .filter(({ p, lastPostAt }) => updateDue({ publishedAt: p.publishedAt, updateSnoozedUntil: p.updateSnoozedUntil, lastPostAt }, now))
+      .map(({ p, lastPostAt }): TodoItem => ({
+        kind: "projectUpdate", id: `update-${p.id}`, project: p.title, href: `/projects/${p.slug}/updates/new`,
+        // null = never written an update (days since publishing would read as "the last one").
+        days: lastPostAt ? daysSince(lastPostAt, now) : null,
+      })),
   ].sort((a, b) => todoRank(a, now) - todoRank(b, now));
 
   return {
