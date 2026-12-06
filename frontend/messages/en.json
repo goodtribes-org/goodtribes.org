@@ -5381,7 +5381,12 @@
     "pulseDueMeta": "Impact pulse · 30 seconds",
     "updateDue": "Write an update for {project}",
     "updateDueMeta": "Last one {days, plural, one {# day} other {# days}} ago",
-    "updateDueNever": "No update yet"
+    "updateDueNever": "No update yet",
+    "reviewDue": "Does {doc} in {project} still hold?",
+    "reviewDueMeta": "You're responsible · six months since the last review",
+    "reviewDocWiki": "“{title}”",
+    "reviewDocCanvas": "the canvas",
+    "reviewDocImpact": "the impact model"
   },
   "MyGoodTribes": {
     "projectsTitle": "Your projects – where they are and what's next",
@@ -7331,5 +7336,20 @@
     "week": "In a week",
     "cancel": "Cancel",
     "failed": "That didn't work. Try again."
+  },
+  "PageReview": {
+    "notConfirmed": "Nobody has confirmed this holds yet.",
+    "confirmed": "Reviewed by {name} on {date}",
+    "stale": "Reviewed by {name} in {month} – does it still hold?",
+    "changedSince": "changed since",
+    "confirm": "Holds",
+    "confirmAgain": "Still holds",
+    "owner": "Responsible: {name}",
+    "ownerYou": "You're responsible",
+    "noOwner": "Nobody responsible",
+    "take": "Take it on",
+    "release": "Let go",
+    "someone": "someone",
+    "failed": "That didn't work. Reload the page and try again."
   }
 }

@@ -5,6 +5,7 @@ import { toDisplayPhase, type ProjectPhaseValue } from "@/lib/projectPhase";
 import { PULSE_PHASES, pulseDue, pulseLookback } from "@/lib/impactPulse";
 import { daysSince, updateDue } from "@/lib/projectUpdates";
 import { todoKey } from "@/lib/remindLaterRules";
+import { parseReviewTarget, reviewDue } from "@/lib/pageReviewRules";
 
 // A logged-in member's own view, answering two questions — what should I do
 // ("Att göra"), and are my projects moving or standing still (the pulse). Used
@@ -32,7 +33,10 @@ export type TodoItem =
   // Impactpuls (#335): once a month from Lansering on, "Hur gick det?".
   | { kind: "impactPulse"; id: string; project: string; href: string }
   // Projektuppdatering (#469): leads, when nobody has written for 14 days.
-  | { kind: "projectUpdate"; id: string; project: string; href: string; days: number | null };
+  | { kind: "projectUpdate"; id: string; project: string; href: string; days: number | null }
+  // Sidor som hålls aktuella (#487): a document you answer for, six months on.
+  // doc: "wiki" (title = the page's title), "leanCanvas" or "impactModel".
+  | { kind: "pageReview"; id: string; project: string; href: string; doc: "wiki" | "leanCanvas" | "impactModel"; title: string | null };
 
 // How long a draft waits before "Att göra" nudges its leads to publish it.
 export const DRAFT_NUDGE_DAYS = 7;
@@ -67,6 +71,7 @@ function todoRank(t: TodoItem, now: number): number {
     return 5;
   }
   if (t.kind === "joinRequest" || t.kind === "draft" || t.kind === "impactPulse" || t.kind === "projectUpdate") return 2;
+  if (t.kind === "pageReview") return 4;
   return t.projectStill ? 3 : 4;
 }
 
@@ -184,6 +189,26 @@ export async function getYourTribe(userId: string, now = Date.now(), { lastEvent
     }),
   );
 
+  // Sidor som hålls aktuella (#487): documents you answer for that are due a look.
+  const reviews = ids.length
+    ? (await prisma.pageReview.findMany({ where: { ownerId: userId, projectId: { in: ids } }, select: { id: true, projectId: true, target: true, ownerId: true, ownerSince: true, reviewedAt: true } }))
+        .filter((r) => reviewDue(r, new Date(now)))
+    : [];
+  const wikiIds = reviews.map((r) => parseReviewTarget(r.target)).flatMap((t) => (t?.kind === "wiki" ? [t.pageId] : []));
+  const wikiPages = wikiIds.length
+    ? await prisma.wikiPage.findMany({ where: { id: { in: wikiIds }, hiddenAt: null }, select: { id: true, slug: true, title: true } })
+    : [];
+  const reviewTodos = reviews.flatMap((r): TodoItem[] => {
+    const p = projects.find((x) => x.id === r.projectId);
+    const t = parseReviewTarget(r.target);
+    if (!p || !t) return [];
+    if (t.kind === "wiki") {
+      const page = wikiPages.find((w) => w.id === t.pageId);
+      return page ? [{ kind: "pageReview", id: r.id, project: p.title, href: `/projects/${p.slug}/wiki/${page.slug}`, doc: "wiki", title: page.title }] : [];
+    }
+    return [{ kind: "pageReview", id: r.id, project: p.title, href: `/projects/${p.slug}/${t.kind === "leanCanvas" ? "lean-canvas" : "impact-model"}`, doc: t.kind, title: null }];
+  });
+
   // Påminn senare (#485): rows this person pushed are hidden until then.
   const snoozed = new Set(
     (await prisma.todoSnooze.findMany({ where: { userId, until: { gt: new Date(now) } }, select: { key: true } })).map((r) => r.key),
@@ -213,6 +238,7 @@ export async function getYourTribe(userId: string, now = Date.now(), { lastEvent
         // null = never written an update (days since publishing would read as "the last one").
         days: lastPostAt ? daysSince(lastPostAt, now) : null,
       })),
+    ...reviewTodos,
   ]
     .filter((t) => !snoozed.has(todoKey(t)))
     .sort((a, b) => todoRank(a, now) - todoRank(b, now));

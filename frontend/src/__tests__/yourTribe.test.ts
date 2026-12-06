@@ -13,6 +13,8 @@ const blogGroupBy = jest.fn();
 const checklistFindMany = jest.fn();
 const getAutoDoneKeys = jest.fn();
 const snoozeFindMany = jest.fn();
+const reviewFindMany = jest.fn();
+const wikiFindMany = jest.fn();
 
 jest.mock("../lib/prisma", () => ({
   prisma: {
@@ -26,6 +28,8 @@ jest.mock("../lib/prisma", () => ({
     blogPost: { findMany: (a: unknown) => blogFindMany(a), findFirst: (a: unknown) => blogFindFirst(a), groupBy: (a: unknown) => blogGroupBy(a) },
     initiativeChecklistItem: { findMany: (a: unknown) => checklistFindMany(a) },
     todoSnooze: { findMany: (a: unknown) => snoozeFindMany(a) },
+    pageReview: { findMany: (a: unknown) => reviewFindMany(a) },
+    wikiPage: { findMany: (a: unknown) => wikiFindMany(a) },
   },
 }));
 jest.mock("../lib/projectSignals", () => ({ getAutoDoneKeys: (...a: unknown[]) => getAutoDoneKeys(...a) }));
@@ -69,6 +73,8 @@ beforeEach(() => {
   checklistFindMany.mockResolvedValue([]);
   getAutoDoneKeys.mockResolvedValue([]);
   snoozeFindMany.mockResolvedValue([]);
+  reviewFindMany.mockResolvedValue([]);
+  wikiFindMany.mockResolvedValue([]);
 });
 
 describe("pulse helpers", () => {
@@ -105,6 +111,23 @@ describe("getYourTribe", () => {
     expect(data.todos.some((t) => t.kind === "task" && t.id === "b")).toBe(true);
     expect(data.todoTotal).toBe(before.todoTotal - 1);
     expect(snoozeFindMany).toHaveBeenCalledWith(expect.objectContaining({ where: { userId: "me", until: { gt: new Date(NOW) } } }));
+  });
+
+  it("reminds the one responsible about documents not confirmed for six months", async () => {
+    const old = daysAgo(200), recent = daysAgo(20);
+    reviewFindMany.mockResolvedValue([
+      { id: "r1", projectId: "busy", target: "leanCanvas", ownerId: "me", ownerSince: old, reviewedAt: old },
+      { id: "r2", projectId: "busy", target: "wiki:w1", ownerId: "me", ownerSince: old, reviewedAt: null },
+      { id: "r3", projectId: "busy", target: "impactModel", ownerId: "me", ownerSince: old, reviewedAt: recent },
+      { id: "r4", projectId: "busy", target: "wiki:gone", ownerId: "me", ownerSince: old, reviewedAt: null },
+    ]);
+    wikiFindMany.mockResolvedValue([{ id: "w1", slug: "budget", title: "Budget" }]);
+    const data = await getYourTribe("me", NOW);
+    const reviews = data.todos.filter((t) => t.kind === "pageReview");
+    expect(reviews).toEqual([
+      expect.objectContaining({ id: "r1", doc: "leanCanvas", href: "/projects/busy/lean-canvas" }),
+      expect.objectContaining({ id: "r2", doc: "wiki", title: "Budget", href: "/projects/busy/wiki/budget" }),
+    ]);
   });
 
   it("leaves followers out", async () => {

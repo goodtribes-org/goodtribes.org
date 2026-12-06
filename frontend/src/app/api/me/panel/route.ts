@@ -61,6 +61,10 @@ export async function GET(request: Request) {
       if (i.kind === "projectUpdate") {
         return { id: i.id, icon: "✍️", title: tTribe("updateDue", { project: i.project }), meta: i.days === null ? tTribe("updateDueNever") : tTribe("updateDueMeta", { days: i.days }), href: i.href };
       }
+      if (i.kind === "pageReview") {
+        const doc = i.doc === "wiki" ? tTribe("reviewDocWiki", { title: i.title ?? "" }) : tTribe(i.doc === "leanCanvas" ? "reviewDocCanvas" : "reviewDocImpact");
+        return { id: i.id, icon: "🔎", title: tTribe("reviewDue", { doc, project: i.project }), meta: tTribe("reviewDueMeta"), href: i.href };
+      }
       if (i.kind === "joinRequest") {
         return { id: `join-${i.id}`, icon: "👋", title: t("joinRequest", { name: i.name ?? tTribe("someone"), project: i.project }), meta: tTribe("waitingForAnswer"), href: i.href };
       }

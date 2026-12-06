@@ -1,0 +1,28 @@
+// Sidor som hålls aktuella (#487, förslag 11): a document in a project — a
+// wiki page, the Social Lean Canvas, the impact model — can have someone
+// responsible for it, and a record of who last confirmed it's still true.
+// After six months the confirmation fades ("stämmer den fortfarande?") and
+// the one responsible gets a row in Att göra. A draft nobody has confirmed
+// (the coach's, say) simply has no review. One table instead of columns on
+// each model, so more documents can join with a new target.
+//
+// target: "wiki:<WikiPage.id>" | "leanCanvas" | "impactModel"
+
+model PageReview {
+  id           String    @id @default(cuid())
+  projectId    String
+  project      Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  target       String
+  ownerId      String?
+  owner        User?     @relation("PageReviewsOwned", fields: [ownerId], references: [id], onDelete: SetNull)
+  // When the owner took it on: the clock for the first reminder.
+  ownerSince   DateTime?
+  reviewedAt   DateTime?
+  reviewedById String?
+  reviewedBy   User?     @relation("PageReviewsDone", fields: [reviewedById], references: [id], onDelete: SetNull)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@unique([projectId, target])
+  @@index([ownerId])
+}

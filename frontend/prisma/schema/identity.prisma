@@ -90,6 +90,8 @@ model User {
   meetingsCreated         ProjectMeeting[]          @relation("MeetingsCreated")
   meetingItemsHandled     MeetingItem[]             @relation("MeetingItemsHandled")
   todoSnoozes             TodoSnooze[]              @relation("TodoSnoozes")
+  pageReviewsOwned        PageReview[]              @relation("PageReviewsOwned")
+  pageReviewsDone         PageReview[]              @relation("PageReviewsDone")
   decisionReactions       DecisionReaction[]        @relation("DecisionReactions")
   sprintsCreated          Sprint[]                  @relation("SprintsCreated")
   sprintContributions     SprintContribution[]

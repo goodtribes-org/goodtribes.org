@@ -8,7 +8,7 @@ import { auth } from "@/auth";
 import { getTranslations } from "next-intl/server";
 import type { Locale } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { hasProjectRole, PROJECT_LEAD_ROLES } from "@/lib/authz";
+import { hasProjectRole, isRealMember, PROJECT_LEAD_ROLES } from "@/lib/authz";
 import { isFeatureEnabled } from "@/lib/featureFlags";
 import { getCanvasAiContext } from "@/lib/canvasAi";
 import WorkspacePageHeader from "@/components/WorkspacePageHeader";
@@ -17,6 +17,8 @@ import ImpactModelAiBar from "./ImpactModelAiBar";
 import ImpactModelHistory from "./ImpactModelHistory";
 import { CanvasIterateProvider } from "@/components/ai/BlockIterateMenu";
 import SectionIntro from "@/components/help/SectionIntro";
+import PageReviewRow from "@/components/PageReviewRow";
+import { loadPageReview } from "@/lib/pageReviews";
 
 export async function generateMetadata({
   params,
@@ -56,6 +58,10 @@ export default async function ImpactModelPage({
   const canEdit = session?.user?.id
     ? await hasProjectRole(project.id, session.user.id, PROJECT_LEAD_ROLES)
     : false;
+  // Sidor som hålls aktuella (#487): real members only.
+  const review = session?.user?.id && (await isRealMember(project.id, session.user.id))
+    ? await loadPageReview(project.id, { kind: "impactModel" }, project.impactModel?.updatedAt ?? null)
+    : null;
   // vet/antar, suggestions and the AI button ship behind ai-project-start.
   const aiOn = await isFeatureEnabled("ai-project-start", session?.user?.id);
   const [ai, canvasAi] = aiOn
@@ -66,6 +72,7 @@ export default async function ImpactModelPage({
     <div>
       <WorkspacePageHeader title={t("pageHeading")} help={t("helpText")} action={<ImpactModelHistory projectSlug={slug} />} />
       <SectionIntro introKey="impactModelPage" />
+      {review && session?.user?.id && <PageReviewRow slug={slug} review={review} userId={session.user.id} isLead={canEdit} className="mb-4" />}
 
       {ai?.aiAvailable && <ImpactModelAiBar projectSlug={slug} stepKey={ai.stepKey} mode={ai.mode} canEdit={canEdit} />}
       <CanvasIterateProvider enabled={!!ai?.aiAvailable && ai.mode !== "MANUAL" && canEdit}>
