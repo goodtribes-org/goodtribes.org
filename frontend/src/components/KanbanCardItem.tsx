@@ -201,6 +201,13 @@ function KanbanCardItemImpl({
                   )}
                 </span>
               </Tooltip>
+              {card.waitingOn && card.waitingOn.length > 0 && (
+                <Tooltip lines={[tKanban("waitingOnTooltip", { titles: card.waitingOn.join(", ") })]}>
+                  <span className="text-[9px] font-medium px-1 py-px rounded shrink-0 whitespace-nowrap bg-amber-100 text-amber-800">
+                    {tKanban("waitingOnBadge")}
+                  </span>
+                </Tooltip>
+              )}
               {card.openToPublic && (
                 <Tooltip lines={[card.assigneeId ? tKanban("openTaskTooltipClaimed") : tKanban("openTaskTooltipUnclaimed")]}>
                   <span className={`text-[9px] font-medium px-1 py-px rounded shrink-0 whitespace-nowrap ${card.assigneeId ? "bg-gray-100 text-gray-500" : "bg-emerald-100 text-emerald-700"}`}>

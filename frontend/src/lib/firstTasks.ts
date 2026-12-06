@@ -48,6 +48,16 @@ export function isOpenFirstTask(card: { openToPublic: boolean; assigneeId: strin
   return card.openToPublic && !card.assigneeId && card.column !== "DONE" && card.source !== "github";
 }
 
+// A card that waits on another card that isn't done can't be started yet, so
+// it's left out of every first-task list and can't be taken (Linear's
+// "blocked", #467). Dependencies are the board's own (KanbanCardDependency).
+export const NOT_BLOCKED = { dependencies: { none: { dependsOn: { column: { not: "DONE" } } } } } satisfies Prisma.KanbanCardWhereInput;
+
+export async function isBlockedCard(cardId: string): Promise<boolean> {
+  const n = await prisma.kanbanCardDependency.count({ where: { cardId, dependsOn: { column: { not: "DONE" } } } });
+  return n > 0;
+}
+
 export function offersFull(card: { firstTaskChoose: boolean; firstTaskMaxOffers: number | null }, pendingOffers: number): boolean {
   return card.firstTaskChoose && card.firstTaskMaxOffers !== null && pendingOffers >= card.firstTaskMaxOffers;
 }
@@ -69,7 +79,7 @@ export type OpenFirstTask = {
 // card pays today (its priority's value), the same number the board shows.
 export async function getOpenFirstTasks(projectSlug: string, userId: string | null): Promise<OpenFirstTask[]> {
   const cards = await prisma.kanbanCard.findMany({
-    where: { projectSlug, openToPublic: true, assigneeId: null, column: { not: "DONE" }, source: { not: "github" } },
+    where: { projectSlug, openToPublic: true, assigneeId: null, column: { not: "DONE" }, source: { not: "github" }, ...NOT_BLOCKED },
     orderBy: [{ updatedAt: "desc" }],
     take: 6,
     select: {
@@ -191,6 +201,7 @@ function firstTaskWhere(f: FirstTaskFilters, scope: FirstTaskScope = {}): Prisma
     assigneeId: null,
     column: { not: "DONE" },
     source: { not: "github" },
+    ...NOT_BLOCKED,
     project,
     ...(f.time === "short" ? { firstTaskTime: { in: ["MIN15", "HOUR1"] } } : f.time === "recurring" ? { firstTaskTime: "RECURRING" } : {}),
     ...(f.place === "remote" ? { firstTaskPlace: null } : f.place === "onsite" ? { firstTaskPlace: { not: null } } : {}),
@@ -245,7 +256,7 @@ export async function searchFirstTasks(f: FirstTaskFilters, page: { take: number
 // The global goals that open first tasks are about, for the filter row.
 export async function firstTaskSdgs(): Promise<number[]> {
   const rows = await prisma.project.findMany({
-    where: { ...PUBLIC_PROJECT_WHERE, kanbanCards: { some: { openToPublic: true, assigneeId: null, column: { not: "DONE" } } } },
+    where: { ...PUBLIC_PROJECT_WHERE, kanbanCards: { some: { openToPublic: true, assigneeId: null, column: { not: "DONE" }, ...NOT_BLOCKED } } },
     select: { sdgGoals: true },
   });
   return [...new Set(rows.flatMap((r) => r.sdgGoals))].sort((a, b) => a - b);

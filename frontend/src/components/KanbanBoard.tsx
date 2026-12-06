@@ -226,7 +226,15 @@ export default function KanbanBoard({
 
   const filteredColumns = useMemo(() => {
     const q = filterQuery.toLowerCase();
+    // Which open cards each card still waits on (its dependencies not in Done).
+    const all = Object.values(columns).flat() as Card[];
+    const openTitle = new Map(all.filter((c) => c.column !== "DONE").map((c) => [c.id, c.title]));
+    const withWaiting = (c: Card): Card => {
+      const waitingOn = (c.dependencies ?? []).map((d) => openTitle.get(d.dependsOnId)).filter((x): x is string => !!x);
+      return waitingOn.length > 0 && c.column !== "DONE" ? { ...c, waitingOn } : c;
+    };
     const apply = (cards: Card[]) => cards
+      .map(withWaiting)
       .filter((c) => {
         if (q && !c.title.toLowerCase().includes(q)) return false;
         if (filterCategory && c.category !== filterCategory) return false;

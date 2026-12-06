@@ -56,6 +56,10 @@ export type Card = {
   // Which phase/step of the journey the card is work for (lib/phaseWork.ts).
   phase?: string | null;
   stepKey?: string | null;
+  dependencies?: Array<{ dependsOnId: string }>;
+  // Titles of the cards this one waits on that aren't done yet, worked out
+  // on the board from the cards it already has (#467).
+  waitingOn?: string[];
   createdAt: Date | string;
   updatedAt: Date | string;
   createdBy: CardCreator | null;
