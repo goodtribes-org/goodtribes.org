@@ -88,7 +88,7 @@ export async function generateAiProjectPlan(roomId: string) {
 
   // No project exists yet, so only configuration and the rate limit apply.
   // The plan is a draft the user reviews before anything is created.
-  const gate = await getAiClientFor({ feature: "project-plan", kind: "assist", userId, projectId: null });
+  const gate = await getAiClientFor({ task: "ideaverkstad.project-plan", initiator: "USER", kind: "assist", userId, projectId: null });
   if (!gate.ok) throw new Error(aiGateMessage(gate.reason));
   const { client } = gate;
 

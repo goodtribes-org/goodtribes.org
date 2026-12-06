@@ -103,7 +103,7 @@ export async function runMarketScanAction(projectSlug: string): Promise<{ found:
   if (!(await hasProjectRole(project.id, session.user.id, PROJECT_LEAD_ROLES))) return { error: "Forbidden" };
   const { getAiClientFor, aiGateMessage } = await import("@/lib/aiMode");
   const gate = await getAiClientFor({
-    feature: "dream-conversation",
+    task: "idea.market-scan", initiator: "USER",
     kind: "assist",
     userId: session.user.id,
     projectId: project.id,

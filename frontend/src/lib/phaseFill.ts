@@ -161,7 +161,7 @@ export async function runPhaseFill<S extends string>(p: {
   buildContext: () => Promise<string>;
   work: Record<S, PhaseFillWork>;
 }): Promise<void> {
-  const gate = await getAiClientFor({ feature: "project-plan", kind: "assist", userId: null, projectId: p.projectId, phase: p.phase, language: "project" });
+  const gate = await getAiClientFor({ task: "phase.fill", initiator: "BACKGROUND", kind: "assist", userId: null, projectId: p.projectId, phase: p.phase, language: "project" });
   if (!gate.ok) {
     await Promise.all(p.sections.map((s) => setPhaseFillState(p.projectId, p.phase, s, "failed")));
     return;

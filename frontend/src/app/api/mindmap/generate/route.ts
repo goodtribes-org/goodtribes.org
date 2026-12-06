@@ -73,7 +73,7 @@ export async function POST(req: Request) {
   }
 
   // Generated on request as a structuring aid — "assist".
-  const gate = await getAiClientFor({ feature: "mindmap", kind: "assist", userId: session.user.id, projectId });
+  const gate = await getAiClientFor({ task: "mindmap.generate", initiator: "USER", kind: "assist", userId: session.user.id, projectId });
   if (!gate.ok) {
     const error =
       gate.reason === "rate_limited"

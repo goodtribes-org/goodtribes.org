@@ -16,7 +16,7 @@ export async function estimateTask(
   userId: string,
   projectId: string | null,
 ): Promise<{ hours: number; confidence: "low" | "medium" | "high"; reasoning: string } | null> {
-  const gate = await getAiClientFor({ feature: "task-estimate", kind: "assist", userId, projectId });
+  const gate = await getAiClientFor({ task: "kanban.task-estimate", initiator: "USER", kind: "assist", userId, projectId });
   if (!gate.ok) return null;
   const { client } = gate;
   try {

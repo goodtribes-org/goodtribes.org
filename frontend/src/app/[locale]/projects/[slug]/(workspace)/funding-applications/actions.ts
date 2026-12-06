@@ -76,7 +76,7 @@ export async function requestAiDraft(applicationId: string, projectSlug: string)
   const project = await requireLead(projectSlug, userId);
 
   // AI writes the whole draft — "agent" (only in AGENT mode).
-  const gate = await getAiClientFor({ feature: "funding-applications", kind: "agent", userId, projectId: project.id });
+  const gate = await getAiClientFor({ task: "funding.application-draft", initiator: "USER", kind: "agent", userId, projectId: project.id });
   if (!gate.ok) {
     if (gate.reason === "mode") throw new Error("AI-läge är avstängt för bidragsansökningar i det här projektet");
     throw new Error(aiGateMessage(gate.reason));

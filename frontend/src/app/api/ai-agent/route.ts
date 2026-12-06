@@ -65,7 +65,7 @@ export async function POST(req: NextRequest) {
 
   // The agent performs the task itself — "agent" kind, AGENT mode only.
   const gate = await getAiClientFor({
-    feature: "kanban-agent",
+    task: "kanban.agent-run", initiator: "USER",
     kind: "agent",
     userId: session.user.id,
     projectId: card.project.id,

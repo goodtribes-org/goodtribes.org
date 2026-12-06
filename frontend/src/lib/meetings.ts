@@ -82,7 +82,7 @@ export async function suggestFromMeeting(meetingId: string, userId: string): Pro
   const notes = meeting.notes.trim();
   if (notes.length < 20) return { ok: false, reason: "empty" };
 
-  const gate = await getAiClientFor({ feature: "meeting-notes", kind: "assist", userId, projectId: meeting.project.id, language: "project" });
+  const gate = await getAiClientFor({ task: "meeting.suggest", initiator: "USER", kind: "assist", userId, projectId: meeting.project.id, language: "project" });
   if (!gate.ok) return { ok: false, reason: gate.reason };
 
   const [project, decisions, cards, handled] = await Promise.all([

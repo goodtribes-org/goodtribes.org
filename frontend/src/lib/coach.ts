@@ -177,7 +177,7 @@ export async function coachTurn(userId: string, text: string | null, locale: str
     await prisma.coachMessage.create({ data: { userId, role: "USER", body } });
   }
 
-  const gate = await getAiClientFor({ feature: "coach", kind: "assist", userId, projectId: null, coachBudgetUserId: userId });
+  const gate = await getAiClientFor({ task: "coach.turn", initiator: "USER", kind: "assist", userId, projectId: null, coachBudgetUserId: userId });
   if (!gate.ok) {
     return { ok: false, reason: gate.reason === "rate_limited" ? "rate_limited" : gate.reason === "budget_exceeded" ? "budget_exceeded" : "unavailable" };
   }

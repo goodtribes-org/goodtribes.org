@@ -110,7 +110,7 @@ export async function triggerAiThreadReply(room: Room, triggeredByUserId: string
     // otherwise generate one call per @AI mention with no cap. A
     // project-scoped idea thread also follows the project's AI mode.
     const gate = await getAiClientFor({
-      feature: "ai-thread-reply",
+      task: "ideaverkstad.thread-reply", initiator: "USER",
       kind: "assist",
       userId: triggeredByUserId,
       projectId: room.projectId,

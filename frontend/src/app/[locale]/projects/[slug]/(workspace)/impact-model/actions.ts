@@ -65,7 +65,7 @@ export async function draftImpactModelWithAi(
   if (!(await hasProjectRole(project.id, session.user.id, PROJECT_LEAD_ROLES))) return { error: "Bara projektledare kan göra det här." };
 
   const gate = await getAiClientFor({
-    feature: "impact-model",
+    task: "uppstart.impact-model", initiator: "USER",
     kind: "assist",
     userId: session.user.id,
     projectId: project.id,

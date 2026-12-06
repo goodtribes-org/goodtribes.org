@@ -37,7 +37,7 @@ export async function suggestProjectTranslation(
   }
 
   // A translation draft the lead reviews before saving — "assist".
-  const gate = await getAiClientFor({ feature: "translation", kind: "assist", userId: session.user.id, projectId: project.id });
+  const gate = await getAiClientFor({ task: "project.translation", initiator: "USER", kind: "assist", userId: session.user.id, projectId: project.id });
   if (!gate.ok) {
     if (gate.reason === "rate_limited") return { error: "Du har nått gränsen för AI-anrop denna timme — försök igen senare." };
     if (gate.reason === "mode") return { error: "AI är avstängt i projektets AI-inställningar." };

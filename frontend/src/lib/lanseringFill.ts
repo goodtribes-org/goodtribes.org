@@ -259,7 +259,7 @@ export async function summarizePilotResults(projectId: string, slug: string, use
     }),
   ]);
   if (!evaluation?.executionNotes?.trim()) throw new InsightError("no_log");
-  const gate = await getAiClientFor({ feature: "project-plan", kind: "assist", userId, projectId, stepKey: "pilot_results_collected", language: "project" });
+  const gate = await getAiClientFor({ task: "lansering.pilot-summary", initiator: "USER", kind: "assist", userId, projectId, stepKey: "pilot_results_collected", language: "project" });
   if (!gate.ok) throw new InsightError(gate.reason);
 
   const content = [

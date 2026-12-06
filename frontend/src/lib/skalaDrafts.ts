@@ -29,7 +29,7 @@ const PLAN_FIELDS: Partial<Record<SkalaDraftKind, string[]>> = {
 type Gated<T> = { ok: true; value: T } | { ok: false; reason: AiGateBlockReason | "empty" };
 
 export async function draftSkala(projectId: string, slug: string, userId: string, kind: SkalaDraftKind): Promise<Gated<SkalaDraft>> {
-  const gate = await getAiClientFor({ feature: "project-plan", kind: "assist", userId, projectId, stepKey: STEP_OF[kind], phase: "SCALE", language: "project" });
+  const gate = await getAiClientFor({ task: "skala.draft", initiator: "USER", kind: "assist", userId, projectId, stepKey: STEP_OF[kind], phase: "SCALE", language: "project" });
   if (!gate.ok) return { ok: false, reason: gate.reason };
   const context = await buildContext(projectId, slug);
   if (kind === "choice") {

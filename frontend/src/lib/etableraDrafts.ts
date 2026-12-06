@@ -23,7 +23,7 @@ const STEP_OF: Record<EtableraDraftKind, string> = {
 type Gated<T> = { ok: true; value: T } | { ok: false; reason: AiGateBlockReason | "empty" };
 
 export async function draftEtablera(projectId: string, slug: string, userId: string, kind: EtableraDraftKind): Promise<Gated<EtableraDraft>> {
-  const gate = await getAiClientFor({ feature: "project-plan", kind: "assist", userId, projectId, stepKey: STEP_OF[kind], phase: "ESTABLISH", language: "project" });
+  const gate = await getAiClientFor({ task: "etablera.draft", initiator: "USER", kind: "assist", userId, projectId, stepKey: STEP_OF[kind], phase: "ESTABLISH", language: "project" });
   if (!gate.ok) return { ok: false, reason: gate.reason };
   const context = await buildContext(projectId, slug);
   if (kind === "supporters") {

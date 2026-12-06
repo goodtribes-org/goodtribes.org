@@ -100,7 +100,7 @@ export async function suggestFirstTasks(projectId: string, userId: string): Prom
   });
   if (!project) return { ok: false, reason: "failed" };
 
-  const gate = await getAiClientFor({ feature: "first-tasks", kind: "assist", userId, projectId, language: "project" });
+  const gate = await getAiClientFor({ task: "kanban.first-tasks", initiator: "USER", kind: "assist", userId, projectId, language: "project" });
   if (!gate.ok) return { ok: false, reason: gate.reason };
 
   const [journey, critique, openCards] = await Promise.all([

@@ -17,6 +17,7 @@ import { logger } from "@/lib/logger";
 import { normalizeContentLocale, withLanguageClient } from "@/lib/aiLanguage";
 import { isKnownAiToolKey, type AiToolKey } from "@/lib/aiToolKeys";
 import { toDisplayPhase } from "@/lib/projectPhase";
+import { getAiTask, isInitiatorAllowed, type AiInitiator, type AiTaskKey } from "@/lib/aiTasks";
 
 // ─── What a call site is ────────────────────────────────────────────────────
 
@@ -148,7 +149,14 @@ export async function resolveAiMode(ctx: AiModeContext): Promise<ResolvedAiMode>
 // ─── The gate ───────────────────────────────────────────────────────────────
 
 export type AiGateRequest = {
-  feature: AiFeature;
+  // What the call is for (lib/aiTasks.ts). The task's feature decides the
+  // mode and tool settings, exactly as `feature` did before steg 1 (#495).
+  task: AiTaskKey;
+  // Who set the call off: a person, a job a person started, or an agent.
+  initiator: AiInitiator;
+  // The background job or agent run the call belongs to, if any. Optional for
+  // now; steg 9 makes it required for BACKGROUND and AGENT.
+  jobId?: string;
   kind: AiCallKind;
   // Rate-limited per user. null only for system jobs (crons) that have no
   // user and are bounded by their own schedule.
@@ -181,12 +189,15 @@ export type AiGateResult =
 // the project's monthly budget.
 export async function getAiClientFor(req: AiGateRequest): Promise<AiGateResult> {
   if (!isAiEnabled() || (await isAiTemporarilyUnavailable())) return { ok: false, reason: "not_configured" };
+  const { feature } = getAiTask(req.task);
+  // A wrong initiator is a bug at the call site, not a reason to refuse help.
+  if (!isInitiatorAllowed(req.task, req.initiator)) logger.warn("ai task called by unexpected initiator", { task: req.task, initiator: req.initiator });
 
   let mode: AiMode = "AGENT";
   if (req.projectId) {
     ({ mode } = await resolveAiMode({
       projectId: req.projectId,
-      feature: req.feature,
+      feature,
       stepKey: req.stepKey,
       phase: req.phase,
     }));
@@ -207,7 +218,7 @@ export async function getAiClientFor(req: AiGateRequest): Promise<AiGateResult> 
 
   const rawClient = await createAnthropicClient();
   if (!rawClient) return { ok: false, reason: "not_configured" };
-  const client = withSpendMetering(rawClient, req.projectId, req.feature, req.coachBudgetUserId);
+  const client = withSpendMetering(rawClient, { projectId: req.projectId, feature, task: req.task, initiator: req.initiator, jobId: req.jobId, userId: req.userId }, req.coachBudgetUserId);
   if (!req.language) return { ok: true, client, mode };
   const locale =
     req.language === "project"
@@ -228,7 +239,17 @@ export async function getAiClientFor(req: AiGateRequest): Promise<AiGateResult> 
 // .then), so nothing about the call changes for the caller. Only
 // non-streaming messages.create is used in this app; a streamed response
 // has no usage block and is simply not charged.
-export function withSpendMetering(client: AnthropicSdk, projectId: string | null, feature: AiFeature, coachUserId?: string): AnthropicSdk {
+export type AiCallContext = {
+  projectId: string | null;
+  feature: AiFeature;
+  task: AiTaskKey;
+  initiator: AiInitiator;
+  jobId?: string;
+  userId: string | null;
+};
+
+export function withSpendMetering(client: AnthropicSdk, ctx: AiCallContext, coachUserId?: string): AnthropicSdk {
+  const { projectId, feature } = ctx;
   const create = client.messages.create.bind(client.messages) as (
     params: AnthropicSdk.MessageCreateParams,
     options?: AnthropicSdk.RequestOptions,
@@ -242,7 +263,10 @@ export function withSpendMetering(client: AnthropicSdk, projectId: string | null
             const usage = (res as { usage?: AnthropicSdk.Usage } | null)?.usage;
             if (!usage) return;
             const cost = costMicroUsd(params.model, usage);
-            logger.info("ai call", { feature, projectId, model: params.model, costMicroUsd: cost });
+            logger.info("ai call", {
+              task: ctx.task, initiator: ctx.initiator, jobId: ctx.jobId, feature, projectId, userId: ctx.userId, model: params.model,
+              inputTokens: usage.input_tokens, outputTokens: usage.output_tokens, costMicroUsd: cost,
+            });
             void recordAiSiteSpend(cost);
             if (projectId) void recordAiCreditSpend(projectId, cost, feature);
             if (coachUserId) void recordAiCoachSpend(coachUserId, cost);
