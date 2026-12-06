@@ -1,0 +1,63 @@
+// Möten (#483, förslag 12): a project writes down (or pastes) the notes from
+// a meeting. The coach can suggest decisions for the timeline and cards for
+// the board from them, charged to the project's AI credits; a person approves,
+// edits or dismisses each suggestion on its own (#291: the AI never decides).
+// People can also add decisions and cards from the meeting by hand. No
+// recording or transcription: that needs everyone's consent and costs more.
+// Members only — a meeting's notes are never public.
+
+enum MeetingItemKind {
+  DECISION
+  CARD
+}
+
+enum MeetingItemStatus {
+  OPEN      // a suggestion nobody has handled yet
+  ACCEPTED  // became a ProjectDecision or a KanbanCard
+  DISMISSED // someone said no; kept so a new run doesn't bring it back silently
+}
+
+model ProjectMeeting {
+  id          String        @id @default(cuid())
+  projectId   String
+  project     Project       @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  title       String
+  heldOn      DateTime      @db.Date
+  notes       String        @default("") @db.Text
+  // Null once the creator deleted their account; the meeting stays.
+  createdById String?
+  createdBy   User?         @relation("MeetingsCreated", fields: [createdById], references: [id], onDelete: SetNull)
+  // When the coach last suggested from these notes.
+  suggestedAt DateTime?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  items       MeetingItem[]
+
+  @@index([projectId, heldOn])
+}
+
+model MeetingItem {
+  id         String            @id @default(cuid())
+  meetingId  String
+  meeting    ProjectMeeting    @relation(fields: [meetingId], references: [id], onDelete: Cascade)
+  kind       MeetingItemKind
+  status     MeetingItemStatus @default(OPEN)
+  title      String
+  detail     String?           @db.Text
+  // Cards only: the board category (kanbanCategories), editable before approval.
+  category   String?
+  // Suggestions only: the words in the notes it rests on (checked to be there).
+  quote      String?           @db.Text
+  fromCoach  Boolean           @default(false)
+  // What it became. Deleting the decision or card keeps the row.
+  decisionId String?
+  decision   ProjectDecision?  @relation(fields: [decisionId], references: [id], onDelete: SetNull)
+  cardId     String?
+  card       KanbanCard?       @relation(fields: [cardId], references: [id], onDelete: SetNull)
+  handledById String?
+  handledBy  User?             @relation("MeetingItemsHandled", fields: [handledById], references: [id], onDelete: SetNull)
+  handledAt  DateTime?
+  createdAt  DateTime          @default(now())
+
+  @@index([meetingId, createdAt])
+}

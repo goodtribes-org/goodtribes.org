@@ -87,6 +87,8 @@ model User {
   pollVotes               PollVote[]                @relation("UserPollVotes")
   decisionsDecided        ProjectDecision[]         @relation("DecisionsDecided")
   formsCreated            ProjectForm[]             @relation("FormsCreated")
+  meetingsCreated         ProjectMeeting[]          @relation("MeetingsCreated")
+  meetingItemsHandled     MeetingItem[]             @relation("MeetingItemsHandled")
   decisionReactions       DecisionReaction[]        @relation("DecisionReactions")
   sprintsCreated          Sprint[]                  @relation("SprintsCreated")
   sprintContributions     SprintContribution[]

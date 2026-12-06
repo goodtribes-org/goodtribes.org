@@ -22,6 +22,8 @@ export const PROJECT_HUBS: Hub[] = [
     tabs: [
       { key: "tasks", href: "/tasks", labelKey: "navTasks" },
       { key: "timeline", href: "/tidslinje", labelKey: "navTimeline" },
+      // Möten (#483): notes that become decisions and cards.
+      { key: "meetings", href: "/moten", labelKey: "navMeetings" },
       { key: "calendar", href: "/calendar", labelKey: "navCalendar" },
       { key: "roadmap", href: "/roadmap", labelKey: "navRoadmap" },
     ],
