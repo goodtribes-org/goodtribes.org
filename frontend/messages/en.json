@@ -817,6 +817,7 @@
     "navCalendar": "Calendar",
     "navRoadmap": "Roadmap",
     "navChat": "Chat",
+    "navInbox": "Inbox",
     "navBlog": "Blog",
     "navFiles": "Files",
     "navWiki": "Wiki",
@@ -7077,5 +7078,26 @@
     "daysAgo": "{days, plural, =0 {today} one {# day ago} other {# days ago}}",
     "readAll": "All updates",
     "write": "Write an update"
+  },
+  "ProjectInbox": {
+    "heading": "Inbox",
+    "description": "What has come in and is waiting for your answer, oldest first. Each answer goes through the same steps as on the project's own pages.",
+    "empty": "Nothing is waiting for an answer right now.",
+    "allDone": "Done! Nothing else is waiting for an answer.",
+    "someone": "Someone",
+    "join": "wants to join the project",
+    "offer": "wants to take the first task <b>{task}</b>",
+    "revision": "suggests a change to <b>{field}</b>",
+    "question": "has a question about the decision <b>{decision}</b>",
+    "objection": "objects to the decision <b>{decision}</b>",
+    "daysAgo": "{days, plural, =0 {Today} one {# day ago} other {# days ago}}",
+    "waitingLong": "Waiting for a week",
+    "accept": "Accept",
+    "giveTask": "Give them the task",
+    "decline": "Decline",
+    "review": "Review the suggestion",
+    "answer": "Answer in the timeline",
+    "declineNoteJoin": "Declining sends a kind message with tips on other projects.",
+    "declineNoteOffer": "Declining sends a thank-you for the offer."
   }
 }

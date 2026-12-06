@@ -1,4 +1,4 @@
-import { FileText, Flag, HandCoins, Home, ListChecks, MessageCircle, Settings, type LucideIcon } from "lucide-react";
+import { FileText, Flag, HandCoins, Home, Inbox, ListChecks, MessageCircle, Settings, type LucideIcon } from "lucide-react";
 import { overviewPathFor, type ProjectPhaseValue } from "@/lib/projectPhase";
 
 // PROTOTYPE (proto/phases-top-tools-left): the project menu cut from 37
@@ -64,7 +64,8 @@ export const PROJECT_HUBS: Hub[] = [
   },
 ];
 
-export type SimpleNavEntry = { key: string; label: string; href: string; icon: LucideIcon; matches: (path: string) => boolean };
+// badge: a count shown next to the label (the inbox's unanswered rows).
+export type SimpleNavEntry = { key: string; label: string; href: string; icon: LucideIcon; matches: (path: string) => boolean; badge?: number };
 
 export function visibleTabs(hub: Hub, isCommercial?: boolean): HubTab[] {
   return hub.tabs.filter((tab) => !tab.commercialOnly || isCommercial);
@@ -80,7 +81,7 @@ export function buildSimpleProjectNav(
   t: Tt,
   tMenu: Tt,
   tPhase: (phase: string) => string,
-  ctx: { slug: string; phase?: ProjectPhaseValue; isOwner?: boolean },
+  ctx: { slug: string; phase?: ProjectPhaseValue; isOwner?: boolean; inboxCount?: number },
 ): SimpleNavEntry[] {
   const base = `/projects/${ctx.slug}`;
   const hub = (key: string): SimpleNavEntry => {
@@ -90,6 +91,10 @@ export function buildSimpleProjectNav(
   const phaseOverview = ctx.phase ? `${base}/${overviewPathFor(ctx.phase)}` : null;
   return [
     { key: "home", label: "Översikt", href: base, icon: Home, matches: (p) => p === base },
+    // Inkorgen (#475): leads only, what waits for their answer.
+    ...(ctx.isOwner
+      ? [{ key: "inbox", label: t("navInbox"), href: `${base}/inkorg`, icon: Inbox, matches: (p: string) => p === `${base}/inkorg`, badge: ctx.inboxCount }]
+      : []),
     hub("work"),
     { key: "chat", label: t("navChat"), href: `/messages?project=${ctx.slug}`, icon: MessageCircle, matches: (p) => p.startsWith("/messages") },
     hub("docs"),
