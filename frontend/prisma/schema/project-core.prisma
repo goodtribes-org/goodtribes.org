@@ -216,6 +216,7 @@ model Project {
   phaseGateDecisions PhaseGateDecision[]
   decisions          ProjectDecision[]
   forms              ProjectForm[]
+  meetings           ProjectMeeting[]
   phaseFills         PhaseFill[]
   roleNeeds          ProjectRoleNeed[]
   dreamConversation  DreamConversation?

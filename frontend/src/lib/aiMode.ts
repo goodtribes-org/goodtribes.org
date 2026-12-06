@@ -39,7 +39,9 @@ export type AiFeature =
   // Coachens erbjudanden på Arbetsytan (#435 del 3): charged to the project's credits.
   | "coach-offers"
   // "Gör ett utkast" of a project update (#469): charged to the project's credits.
-  | "project-update";
+  | "project-update"
+  // Möten (#483): decisions and cards suggested from a meeting's notes, charged to the project's credits.
+  | "meeting-notes";
 
 // What kind of help the call gives, which decides which modes allow it:
 //   "agent"  — AI performs the work and writes a result (a card run, a

@@ -106,6 +106,7 @@ model KanbanCard {
   // The decision this card came out of (#380), if any.
   decisionId      String?
   decision        ProjectDecision?           @relation("CardFromDecision", fields: [decisionId], references: [id], onDelete: SetNull)
+  meetingItems    MeetingItem[]
   aiTaskRuns      AiTaskRun[]                @relation("KanbanAiRuns")
   subtasks        KanbanCardSubtask[]
   personalTodos   PersonalTodo[]
