@@ -2,6 +2,13 @@
 const store = new Map<string, number>();
 const ttls = new Map<string, number>();
 let redisDown = false;
+let logSum: number | null = 0; // what the AiCall log says the month cost; null = Postgres down
+const aggregate = jest.fn(async () => {
+  if (logSum === null) throw new Error("db down");
+  return { _sum: { costMicroUsd: logSum } };
+});
+
+jest.mock("../lib/prisma", () => ({ prisma: { aiCall: { aggregate: (...a: unknown[]) => aggregate(...(a as [])) } } }));
 
 jest.mock("../lib/redis", () => ({
   redisPub: {
@@ -13,6 +20,12 @@ jest.mock("../lib/redis", () => ({
       if (redisDown) throw new Error("down");
       store.set(k, (store.get(k) ?? 0) + n);
       return store.get(k);
+    },
+    set: async (k: string, v: string, _ex: string, s: number) => {
+      if (redisDown) throw new Error("down");
+      store.set(k, Number(v));
+      ttls.set(k, s);
+      return "OK";
     },
     expire: async (k: string, s: number) => {
       ttls.set(k, s);
@@ -30,6 +43,8 @@ describe("the site's AI cap", () => {
     store.clear();
     ttls.clear();
     redisDown = false;
+    logSum = 0;
+    aggregate.mockClear();
     process.env.AI_SITE_MONTHLY_BUDGET_USD = "10";
   });
   afterAll(() => {
@@ -59,8 +74,46 @@ describe("the site's AI cap", () => {
     await expect(getAiSiteStatus()).resolves.toEqual({ usedPct: 38, paused: false, pauseAtPct: 95 });
   });
 
-  it("fails open when Redis is down", async () => {
+  it("pauses at 95 % from the AiCall log even when Redis has no key (#501)", async () => {
+    logSum = 9_500_000;
+    await expect(isAiSitePaused()).resolves.toBe(true);
+    await expect(isAiTemporarilyUnavailable()).resolves.toBe(true);
+  });
+
+  it("uses the AiCall log when Redis is down", async () => {
     redisDown = true;
+    logSum = 9_600_000;
+    await expect(isAiSitePaused()).resolves.toBe(true);
+  });
+
+  it("counts the higher of the log and the Redis counter", async () => {
+    logSum = 1_000_000;
+    await recordAiSiteSpend(9_500_000); // e.g. spend before the log began
+    await expect(isAiSitePaused()).resolves.toBe(true);
+  });
+
+  it("caches the log's sum for a minute", async () => {
+    logSum = 2_000_000;
+    await getAiSiteStatus();
+    await getAiSiteStatus();
+    expect(aggregate).toHaveBeenCalledTimes(1);
+    const key = `ai:spend:site-log:${new Date().toISOString().slice(0, 7)}`;
+    expect(store.get(key)).toBe(2_000_000);
+    expect(ttls.get(key)).toBe(60);
+    // Only from the start of this month (UTC).
+    const now = new Date();
+    expect(aggregate.mock.calls[0]).toEqual([{ where: { createdAt: { gte: new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)) } }, _sum: { costMicroUsd: true } }]);
+  });
+
+  it("falls back to the Redis counter when Postgres is down", async () => {
+    logSum = null;
+    await recordAiSiteSpend(9_500_000);
+    await expect(isAiSitePaused()).resolves.toBe(true);
+  });
+
+  it("fails open only when both Redis and Postgres are down", async () => {
+    redisDown = true;
+    logSum = null;
     await expect(recordAiSiteSpend(50_000_000)).resolves.toBeUndefined();
     await expect(isAiSitePaused()).resolves.toBe(false);
   });

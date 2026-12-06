@@ -1,6 +1,7 @@
 import type AnthropicSdk from "@anthropic-ai/sdk";
 import { withUntrustedContentRule } from "@/lib/untrusted";
 import { redisPub } from "@/lib/redis";
+import { prisma } from "@/lib/prisma";
 import { checkRateLimit, RATE_LIMIT_TIMEOUT_MS, withTimeout } from "@/lib/rateLimit";
 import { permanentAiFailure } from "@/lib/aiFailure";
 import { logger } from "@/lib/logger";
@@ -105,8 +106,10 @@ const AI_PROJECT_CALL_WINDOW_SECONDS = 30 * 24 * 60 * 60;
 // AI entry points then behave exactly as during an outage
 // (isAiTemporarilyUnavailable), so features hide calmly instead of failing
 // mid-call when Anthropic's own limit is hit. A run started below the line
-// may finish, which is what the 5 % is for. Fails open on a Redis outage,
-// like everything here — Anthropic Console's monthly limit is the last guard.
+// may finish, which is what the 5 % is for. The month's sum is read from the
+// AiCall log (steg 4, #501) with the Redis counter as a floor; only when both
+// Postgres and Redis are down does it fail open — Anthropic Console's monthly
+// limit is the last guard.
 const DEFAULT_SITE_BUDGET_USD = 140;
 const SITE_PAUSE_AT = 0.95;
 const SITE_SPEND_TTL_SECONDS = 40 * 24 * 60 * 60;
@@ -117,13 +120,51 @@ export function aiSiteMonthlyBudgetMicroUsd(): number {
 }
 
 const siteSpendKey = (now = new Date()) => `ai:spend:site:${now.toISOString().slice(0, 7)}`;
+const siteLogCacheKey = (now = new Date()) => `ai:spend:site-log:${now.toISOString().slice(0, 7)}`;
+// How long the month's sum from the AiCall log is cached in Redis.
+const SITE_LOG_CACHE_SECONDS = 60;
 
-export async function getAiSiteSpend(): Promise<number> {
+function monthStartUtc(now = new Date()): Date {
+  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
+}
+
+// The month's spend in the AiCall log (AI-motorns plan steg 4, #501): the
+// record of what was really charged, cached for a minute so the gate doesn't
+// sum the month on every call. Null when neither the cache nor Postgres answers.
+async function getAiSiteSpendFromLog(): Promise<number | null> {
+  try {
+    const cached = await withTimeout(redisPub.get(siteLogCacheKey()), RATE_LIMIT_TIMEOUT_MS);
+    if (cached !== null && cached !== undefined) return Number(cached) || 0;
+  } catch {
+    // no cache — ask Postgres
+  }
+  try {
+    const sum = await prisma.aiCall.aggregate({ where: { createdAt: { gte: monthStartUtc() } }, _sum: { costMicroUsd: true } });
+    const total = sum._sum.costMicroUsd ?? 0;
+    void withTimeout(redisPub.set(siteLogCacheKey(), String(total), "EX", SITE_LOG_CACHE_SECONDS), RATE_LIMIT_TIMEOUT_MS).catch(() => {});
+    return total;
+  } catch (err) {
+    logger.warn("ai site cap: could not sum the AiCall log", { err: String(err) });
+    return null;
+  }
+}
+
+async function getAiSiteSpendCounter(): Promise<number> {
   try {
     return Number(await withTimeout(redisPub.get(siteSpendKey()), RATE_LIMIT_TIMEOUT_MS)) || 0;
   } catch {
     return 0;
   }
+}
+
+// The month's spend: the AiCall log is the truth, the Redis counter covers
+// what the log can't yet show (a call whose row is still being written, the
+// minute the log's sum is cached, and spend before the log began on
+// 2026-12-06). The higher of the two counts, so a missing or emptied Redis
+// key no longer reads as nothing spent.
+export async function getAiSiteSpend(): Promise<number> {
+  const [fromLog, counter] = await Promise.all([getAiSiteSpendFromLog(), getAiSiteSpendCounter()]);
+  return Math.max(fromLog ?? 0, counter);
 }
 
 export async function recordAiSiteSpend(microUsd: number): Promise<void> {
