@@ -1,0 +1,60 @@
+{{- /*
+  The app's scheduled jobs (ops#12): one CronJob per entry in
+  .Values.appCronJobs.jobs that has enabled: true. Each POSTs to its
+  /api/cron/<name> route on the in-cluster frontend Service with CRON_SECRET
+  from goodtribes-secret, exactly like github-sync-cronjob.yaml. Replaces the
+  paused GitHub Actions crons, which never had CRON_SECRET (ops#4).
+*/ -}}
+{{- $root := . }}
+{{- range $name, $job := .Values.appCronJobs.jobs }}
+{{- if $job.enabled }}
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: goodtribes-cron-{{ $name }}
+  namespace: {{ $root.Values.namespace }}
+  labels:
+    {{- include "goodtribes.labels" $root | nindent 4 }}
+spec:
+  schedule: {{ $job.schedule | quote }}
+  {{- with $root.Values.appCronJobs.timeZone }}
+  timeZone: {{ . | quote }}
+  {{- end }}
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 3
+  startingDeadlineSeconds: 300
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      activeDeadlineSeconds: {{ add ($job.maxTimeSeconds | default 120) 60 }}
+      template:
+        metadata:
+          labels:
+            {{- include "goodtribes.labels" $root | nindent 12 }}
+        spec:
+          restartPolicy: OnFailure
+          automountServiceAccountToken: false
+          containers:
+            - name: cron
+              image: "{{ $root.Values.appCronJobs.image.repository }}:{{ $root.Values.appCronJobs.image.tag }}"
+              securityContext:
+                allowPrivilegeEscalation: false
+              command:
+                - /bin/sh
+                - -c
+                - |
+                  curl -sfS --max-time {{ $job.maxTimeSeconds | default 120 }} -X POST \
+                    -H "Authorization: Bearer $CRON_SECRET" \
+                    -H "Content-Type: application/json" \
+                    http://goodtribes-frontend:{{ $root.Values.frontend.service.port }}/api/cron/{{ $name }}
+              envFrom:
+                - secretRef:
+                    name: goodtribes-secret
+              {{- with $root.Values.appCronJobs.resources }}
+              resources:
+                {{- toYaml . | nindent 16 }}
+              {{- end }}
+{{- end }}
+{{- end }}

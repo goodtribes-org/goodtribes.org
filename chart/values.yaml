@@ -137,6 +137,55 @@ postgres:
 # already in goodtribes-secret for the deployments above — no new secret
 # values needed. This is the only backup mechanism for Postgres; there was
 # none before (see CLAUDE.md's 2026-07-15 incident note).
+# The app's own scheduled jobs (ops#12), one CronJob each, calling
+# /api/cron/<name> on the in-cluster frontend Service with CRON_SECRET from
+# goodtribes-secret (see templates/app-cronjobs.yaml). None of these ever ran
+# in production (the GitHub Actions crons had no CRON_SECRET, ops#4), so only
+# the outbox sweep starts on. The rest are switched on one at a time, when
+# Niklas decides — e.g. the weekly digest mails every member.
+# Schedules are UTC unless timeZone is set.
+appCronJobs:
+  timeZone: ""
+  image:
+    repository: curlimages/curl
+    tag: "8.11.1"
+  resources:
+    requests:
+      cpu: 10m
+      memory: 16Mi
+    limits:
+      cpu: 100m
+      memory: 64Mi
+  jobs:
+    process-outbox:
+      enabled: true
+      schedule: "*/5 * * * *"
+      maxTimeSeconds: 120
+    sprint-phase-advance:
+      enabled: false
+      schedule: "*/15 * * * *"
+      maxTimeSeconds: 120
+    impact-fund-sweep:
+      enabled: false
+      schedule: "0 6 * * *"
+      maxTimeSeconds: 240
+    funding-deadline-check:
+      enabled: false
+      schedule: "0 7 * * *"
+      maxTimeSeconds: 120
+    first-task-reminders:
+      enabled: false
+      schedule: "30 7 * * *"
+      maxTimeSeconds: 120
+    funding-calls-import:
+      enabled: false
+      schedule: "0 5 * * *"
+      maxTimeSeconds: 300
+    digest:
+      enabled: false
+      schedule: "0 8 * * 1"
+      maxTimeSeconds: 300
+
 postgresBackup:
   enabled: true
   schedule: "0 3 * * *"
