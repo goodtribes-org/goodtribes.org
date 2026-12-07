@@ -2,12 +2,17 @@ import { readdirSync, readFileSync, statSync } from "fs";
 import path from "path";
 import type AnthropicSdk from "@anthropic-ai/sdk";
 import { AI_TASKS, ADVANCED_TASKS, modelTierForTask, type AiTaskKey } from "../lib/aiTasks";
+jest.mock("../lib/prisma", () => ({ prisma: {} }));
+jest.mock("../lib/redis", () => ({}));
+import { generateBasics } from "../lib/ideaFill";
 import { modelForTier, resolveTier, TASK_MODEL, withTierModel, type AiModelTier } from "../lib/aiModels";
 
 // The model tiers (AI-motorns plan steg 10, #520).
 
-// Every task's model, locked to what it ran on when steg 10 shipped, so that
-// moving a task to another tier is a deliberate change here (steg 11).
+// Every task's model, locked so that moving a task to another tier is a
+// deliberate change here. Steg 11 (#522, Niklas 2026-12-07: "Ja, flytta de
+// fyra") moved idea.critique and uppstart.impact-model to fast; the basics,
+// value proposition and impact model sub-calls ask for fast inside idea.fill.
 const LOCKED: Record<AiTaskKey, string> = {
   "dream.guide-follow-up": "claude-haiku-5-5",
   "dream.reply": "claude-sonnet-5-5",
@@ -17,7 +22,7 @@ const LOCKED: Record<AiTaskKey, string> = {
   "idea.interview-guide": "claude-sonnet-5-5",
   "idea.market-scan": "claude-sonnet-5-5",
   "idea.sdg-suggestion": "claude-haiku-5-5",
-  "idea.critique": "claude-sonnet-5-5",
+  "idea.critique": "claude-haiku-5-5",
   "idea.interview-synthesis": "claude-sonnet-5-5",
   "canvas.review": "claude-haiku-5-5",
   "canvas.sharpen-block": "claude-haiku-5-5",
@@ -27,7 +32,7 @@ const LOCKED: Record<AiTaskKey, string> = {
   "ideaverkstad.project-plan": "claude-sonnet-5-5",
   "phase.fill": "claude-sonnet-5-5",
   "uppstart.draft": "claude-sonnet-5-5",
-  "uppstart.impact-model": "claude-sonnet-5-5",
+  "uppstart.impact-model": "claude-haiku-5-5",
   "lansering.draft": "claude-sonnet-5-5",
   "lansering.pilot-summary": "claude-sonnet-5-5",
   "etablera.draft": "claude-sonnet-5-5",
@@ -117,5 +122,12 @@ describe("model tiers (steg 10)", () => {
     await client.messages.create({ model: TASK_MODEL, max_tokens: 1, messages: [] });
     await client.messages.create({ model: "fast", max_tokens: 1, messages: [] });
     expect(create.mock.calls.map((c) => c[0].model)).toEqual(["claude-sonnet-5-5", "claude-haiku-5-5"]);
+  });
+
+  it("the basics step asks for the fast tier, and gets Haiku inside the standard idea.fill", async () => {
+    const create = jest.fn().mockResolvedValue({ content: [] });
+    const client = withTierModel({ messages: { create } } as unknown as AnthropicSdk, modelTierForTask("idea.fill"));
+    await generateBasics(client, "Initiativtagare: en dröm");
+    expect(create.mock.calls[0][0].model).toBe("claude-haiku-5-5");
   });
 });

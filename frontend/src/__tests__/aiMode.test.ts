@@ -180,7 +180,7 @@ describe("getAiClientFor", () => {
   it("charges each call's real cost to the project, per call, not per gate", async () => {
     projectFindUnique.mockResolvedValue({ aiMode: "AGENT", phase: "IDEA" });
     fakeClient.messages.create.mockResolvedValue({ usage: { input_tokens: 1000, output_tokens: 200 } });
-    const gate = await getAiClientFor({ task: "idea.critique", initiator: "USER", kind: "assist", userId: "u1", projectId: "p1" });
+    const gate = await getAiClientFor({ task: "idea.gate-brief", initiator: "USER", kind: "assist", userId: "u1", projectId: "p1" });
     if (!gate.ok) throw new Error("expected ok");
     // The task's own tier (standard), then a cheaper one asked for by the call site (steg 10).
     await gate.client.messages.create({ model: TASK_MODEL, max_tokens: 100, messages: [] });
@@ -191,8 +191,8 @@ describe("getAiClientFor", () => {
     const p1 = { account: "PROJECT", projectId: "p1" };
     expect(recordAiCreditSpend.mock.calls).toEqual([[p1, 4000, "critique", "call-1"], [p1, 200, "critique", "call-2"]]);
     expect(recordAiCall.mock.calls.map((c) => [(c as unknown[])[0], (c as unknown[])[1]])).toEqual([
-      [{ task: "idea.critique", initiator: "USER", jobId: undefined, projectId: "p1", userId: "u1" }, expect.objectContaining({ outcome: "OK", model: "claude-sonnet-5-5", costMicroUsd: 4000, chargedTo: "project" })],
-      [expect.objectContaining({ task: "idea.critique" }), expect.objectContaining({ outcome: "OK", model: "claude-haiku-5-5", costMicroUsd: 200 })],
+      [{ task: "idea.gate-brief", initiator: "USER", jobId: undefined, projectId: "p1", userId: "u1" }, expect.objectContaining({ outcome: "OK", model: "claude-sonnet-5-5", costMicroUsd: 4000, chargedTo: "project" })],
+      [expect.objectContaining({ task: "idea.gate-brief" }), expect.objectContaining({ outcome: "OK", model: "claude-haiku-5-5", costMicroUsd: 200 })],
     ]);
     // …and every call counts against the site's monthly cap too (#370).
     expect(recordAiSiteSpend.mock.calls).toEqual([[4000], [200]]);
