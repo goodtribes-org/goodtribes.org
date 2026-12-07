@@ -31,9 +31,9 @@ import {
   VALUE_PROPOSITION_SYSTEM_PROMPT,
   VALUE_PROPOSITION_TOOL,
 } from "@/lib/prompts/ideaFill";
-import { AI_MODEL_SMART } from "@/lib/aiModels";
+import { TASK_MODEL } from "@/lib/aiModels";
 
-const MODEL = AI_MODEL_SMART;
+const MODEL = TASK_MODEL;
 // Each fill call gets a hard ceiling (the SDK default is 10 minutes with
 // retries) so a stuck request fails the section instead of leaving the
 // overview page "writing" forever.

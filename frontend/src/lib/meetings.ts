@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { getProjectRole } from "@/lib/authz";
 import { commonGateReason, getAiClientFor, type AiGateCommonReason } from "@/lib/aiMode";
-import { AI_MODEL_FAST } from "@/lib/aiModels";
+import { TASK_MODEL } from "@/lib/aiModels";
 import { wrapUntrusted } from "@/lib/untrusted";
 import { logger } from "@/lib/logger";
 import { CATEGORY_ORDER } from "@/lib/kanbanCategories";
@@ -108,7 +108,7 @@ export async function suggestFromMeeting(meetingId: string, userId: string): Pro
   let suggestions;
   try {
     const res = await gate.client.messages.create(
-      { model: AI_MODEL_FAST, max_tokens: 2500, system: SYSTEM, tools: [TOOL], tool_choice: { type: "tool", name: TOOL.name }, messages: [{ role: "user", content: prompt }] },
+      { model: TASK_MODEL, max_tokens: 2500, system: SYSTEM, tools: [TOOL], tool_choice: { type: "tool", name: TOOL.name }, messages: [{ role: "user", content: prompt }] },
       { timeout: 90_000, maxRetries: 1 },
     );
     const block = res.content.find((b) => b.type === "tool_use");

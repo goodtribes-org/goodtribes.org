@@ -11,7 +11,7 @@ import { getAiClientFor, aiGateMessage } from "@/lib/aiMode";
 import { getAiParticipantUser } from "@/lib/aiParticipant";
 import { createProjectRecord } from "@/lib/createProject";
 import { logger } from "@/lib/logger";
-import { AI_MODEL_SMART, responseText } from "@/lib/aiModels";
+import { TASK_MODEL, responseText } from "@/lib/aiModels";
 
 const MAX_REVISIONS = 3; // same cap as ai-agent/review's revision branch
 
@@ -111,7 +111,7 @@ export async function generateAiProjectPlan(roomId: string) {
   let plan: PlanJson;
   try {
     const response = await client.messages.create({
-      model: AI_MODEL_SMART,
+      model: TASK_MODEL,
       max_tokens: 2000,
       system: PLAN_SYSTEM_PROMPT,
       messages: threadMessages,

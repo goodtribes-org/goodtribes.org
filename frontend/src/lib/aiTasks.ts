@@ -1,4 +1,5 @@
 import type { AiFeature } from "@/lib/aiMode";
+import type { AiModelTier } from "@/lib/aiModels";
 
 // Uppgiftsregistret (AI-motorns plan, steg 1, #495). Every AI call names one
 // of these tasks, so cost can be measured per task (the AiCall log, steg 2),
@@ -29,9 +30,9 @@ export type AiTaskCategory =
   | "conversation" // open conversations: the coach and @AI
   | "platform"; // GoodTribes' own work, e.g. funding calls
 
-// Which model tier the task runs on today: fast = AI_MODEL_FAST,
-// standard = AI_MODEL_SMART. "advanced" is kept for steg 10.
-export type AiModelTier = "fast" | "standard" | "advanced";
+// Which model tier the task runs on (steg 10): the gate sends its calls to
+// that tier's model (lib/aiModels.ts). "advanced" only for ADVANCED_TASKS.
+export type { AiModelTier };
 
 // Which account should pay (wired in steg 5; until then every call is charged
 // as before: the project's credits when there is a project, the site cap always):
@@ -74,6 +75,9 @@ export const AI_TASKS = {
   "idea.critique": { feature: "critique", category: "analysis", tier: "standard", payer: "project", initiators: USER_OR_BACKGROUND, agentRole: "analyst" },
   "idea.interview-synthesis": { feature: "critique", category: "analysis", tier: "standard", payer: "project", initiators: USER, agentRole: "analyst" },
   "canvas.review": { feature: "canvas-review", category: "analysis", tier: "fast", payer: "project", initiators: USER, agentRole: "analyst" },
+  // A block's quick variants (sharpen, simplify, challenge, ask) on the fast
+  // tier; the rewrite from the team's answers on standard (steg 10).
+  "canvas.sharpen-block": { feature: "canvas-review", category: "idea", tier: "fast", payer: "project", initiators: USER, agentRole: "idea-developer" },
   "canvas.iterate-block": { feature: "canvas-review", category: "idea", tier: "standard", payer: "project", initiators: USER, agentRole: "idea-developer" },
   "mindmap.generate": { feature: "mindmap", category: "idea", tier: "fast", payer: "project", initiators: USER, agentRole: "idea-developer" },
   "ideaverkstad.thread-reply": { feature: "ai-thread-reply", category: "conversation", tier: "standard", payer: "project", initiators: USER, agentRole: "idea-developer", openConversation: true },
@@ -132,4 +136,15 @@ export function getAiTask(key: AiTaskKey): AiTask {
 
 export function isInitiatorAllowed(key: AiTaskKey, initiator: AiInitiator): boolean {
   return (AI_TASKS[key].initiators as readonly AiInitiator[]).includes(initiator);
+}
+
+// The tasks that may run on the advanced tier (steg 10). Empty until steg 11
+// has tested Opus on them; a task marked "advanced" that isn't listed here
+// runs on standard (and __tests__/aiModelTiers.test.ts fails).
+export const ADVANCED_TASKS: readonly AiTaskKey[] = [];
+
+/** The tier a task's calls go to. */
+export function modelTierForTask(task: AiTaskKey): AiModelTier {
+  const { tier } = getAiTask(task);
+  return tier === "advanced" && !ADVANCED_TASKS.includes(task) ? "standard" : tier;
 }

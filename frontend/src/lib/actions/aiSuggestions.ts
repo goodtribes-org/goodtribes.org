@@ -13,7 +13,7 @@ import { CUSTOMER_MODEL_EXTRA_BLOCKS, LEAN_CANVAS_BLOCKS, LEAN_CANVAS_FIELDS, LE
 import { VALUE_PROPOSITION_FIELDS } from "@/app/[locale]/projects/[slug]/(workspace)/value-proposition/fields";
 import { IMPACT_MODEL_FIELDS } from "@/app/[locale]/projects/[slug]/(workspace)/impact-model/fields";
 import { CANVAS_REVIEW_SYSTEM_PROMPT, CANVAS_REVIEW_TOOL } from "@/lib/prompts/canvasReview";
-import { AI_MODEL_FAST } from "@/lib/aiModels";
+import { TASK_MODEL } from "@/lib/aiModels";
 
 type CanvasEntity = "leanCanvas" | "valueProposition" | "impactModel";
 
@@ -135,7 +135,7 @@ export async function reviewCanvas(projectSlug: string, entity: string): Promise
       // Downgraded from claude-sonnet-4-6 2026-09-29: forced tool_choice
       // caps this at max 3 short feedback points, a tightly constrained
       // output — Haiku is sufficient.
-      model: AI_MODEL_FAST,
+      model: TASK_MODEL,
       max_tokens: 800,
       system: CANVAS_REVIEW_SYSTEM_PROMPT,
       tools: [CANVAS_REVIEW_TOOL],

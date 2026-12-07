@@ -8,6 +8,7 @@ import { revalidatePath } from "next/cache";
 import { hasProjectRole, PROJECT_LEAD_ROLES } from "@/lib/authz";
 import { aiGateMessage, getAiClientFor } from "@/lib/aiMode";
 import { cachedSystemBlock } from "@/lib/anthropic";
+import { TASK_MODEL } from "@/lib/aiModels";
 import { createAiSuggestion } from "@/lib/aiSuggestions";
 import { STEP_FOR, type CanvasAiEntity } from "@/lib/canvasAi";
 import { getCanvasFieldLabels } from "@/lib/canvasFieldLabels";
@@ -15,7 +16,6 @@ import { logger } from "@/lib/logger";
 import {
   buildIterationContent,
   cleanAnswers,
-  ITERATION_MODEL,
   modeNeedsContent,
   parseQuestions,
   parseSuggestion,
@@ -90,7 +90,11 @@ export async function iterateCanvasBlock(
   const current = text(e, field);
   if (modeNeedsContent(m) && !current) return { error: "Fältet är tomt — välj \"Fråga mig\" för att komma igång." };
 
-  const gate = await getAiClientFor({ task: "canvas.iterate-block", initiator: "USER", kind: "assist", userId, projectId: project.id, stepKey: STEP_FOR[e], language: "project" });
+  // Rewriting from the team's answers is standard; the quick variants are the fast tier (steg 10).
+  const gate =
+    m === "fromAnswers"
+      ? await getAiClientFor({ task: "canvas.iterate-block", initiator: "USER", kind: "assist", userId, projectId: project.id, stepKey: STEP_FOR[e], language: "project" })
+      : await getAiClientFor({ task: "canvas.sharpen-block", initiator: "USER", kind: "assist", userId, projectId: project.id, stepKey: STEP_FOR[e], language: "project" });
   if (!gate.ok) return { error: aiGateMessage(gate.reason) };
 
   const labels = await getCanvasFieldLabels(project.contentLocale);
@@ -113,7 +117,7 @@ export async function iterateCanvasBlock(
   const tool = wantsSuggestion ? SUGGESTION_TOOL : QUESTIONS_TOOL;
   try {
     const response = await gate.client.messages.create({
-      model: ITERATION_MODEL[m],
+      model: TASK_MODEL,
       max_tokens: wantsSuggestion ? 1200 : 600,
       // Shared rules first and cached; the per-mode instruction after it.
       system: [...cachedSystemBlock(BLOCK_ITERATION_SYSTEM_PROMPT), { type: "text", text: MODE_INSTRUCTIONS[m] }],

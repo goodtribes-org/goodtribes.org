@@ -49,6 +49,7 @@ jest.mock("../lib/aiCallLog", () => ({
 jest.mock("../lib/aiLimits", () => ({ checkAiLimits: (...a: unknown[]) => checkAiLimits(...a) }));
 
 import { commonGateReason, getAiClientFor, isAiCallAllowed, resolveAiModeFrom } from "../lib/aiMode";
+import { TASK_MODEL } from "../lib/aiModels";
 
 describe("isAiCallAllowed", () => {
   it("AGENT allows everything, ASSIST only assist calls, MANUAL nothing", () => {
@@ -179,21 +180,22 @@ describe("getAiClientFor", () => {
   it("charges each call's real cost to the project, per call, not per gate", async () => {
     projectFindUnique.mockResolvedValue({ aiMode: "AGENT", phase: "IDEA" });
     fakeClient.messages.create.mockResolvedValue({ usage: { input_tokens: 1000, output_tokens: 200 } });
-    const gate = await getAiClientFor({ task: "mindmap.generate", initiator: "USER", kind: "assist", userId: "u1", projectId: "p1" });
+    const gate = await getAiClientFor({ task: "idea.critique", initiator: "USER", kind: "assist", userId: "u1", projectId: "p1" });
     if (!gate.ok) throw new Error("expected ok");
-    await gate.client.messages.create({ model: "claude-haiku-4-5", max_tokens: 100, messages: [] });
-    await gate.client.messages.create({ model: "claude-sonnet-4-6", max_tokens: 100, messages: [] });
+    // The task's own tier (standard), then a cheaper one asked for by the call site (steg 10).
+    await gate.client.messages.create({ model: TASK_MODEL, max_tokens: 100, messages: [] });
+    await gate.client.messages.create({ model: "fast", max_tokens: 100, messages: [] });
     await new Promise((r) => setImmediate(r));
-    // Haiku 1000×1 + 200×5 = 2000; Sonnet 4.6 1000×3 + 200×15 = 6000 (micro-dollars)
+    // Sonnet 5.5 1000×2 + 200×10 = 4000; Haiku 5.5 1000×0.1 + 200×0.5 = 200 (micro-dollars)
     // Each SPEND row points at its AiCall row (#497).
     const p1 = { account: "PROJECT", projectId: "p1" };
-    expect(recordAiCreditSpend.mock.calls).toEqual([[p1, 2000, "mindmap", "call-1"], [p1, 6000, "mindmap", "call-2"]]);
+    expect(recordAiCreditSpend.mock.calls).toEqual([[p1, 4000, "critique", "call-1"], [p1, 200, "critique", "call-2"]]);
     expect(recordAiCall.mock.calls.map((c) => [(c as unknown[])[0], (c as unknown[])[1]])).toEqual([
-      [{ task: "mindmap.generate", initiator: "USER", jobId: undefined, projectId: "p1", userId: "u1" }, expect.objectContaining({ outcome: "OK", model: "claude-haiku-4-5", costMicroUsd: 2000, chargedTo: "project" })],
-      [expect.objectContaining({ task: "mindmap.generate" }), expect.objectContaining({ outcome: "OK", model: "claude-sonnet-4-6", costMicroUsd: 6000 })],
+      [{ task: "idea.critique", initiator: "USER", jobId: undefined, projectId: "p1", userId: "u1" }, expect.objectContaining({ outcome: "OK", model: "claude-sonnet-5-5", costMicroUsd: 4000, chargedTo: "project" })],
+      [expect.objectContaining({ task: "idea.critique" }), expect.objectContaining({ outcome: "OK", model: "claude-haiku-5-5", costMicroUsd: 200 })],
     ]);
     // …and every call counts against the site's monthly cap too (#370).
-    expect(recordAiSiteSpend.mock.calls).toEqual([[2000], [6000]]);
+    expect(recordAiSiteSpend.mock.calls).toEqual([[4000], [200]]);
   });
 
   it("returns the SDK's result unchanged and doesn't charge a failed call", async () => {
@@ -202,12 +204,12 @@ describe("getAiClientFor", () => {
     fakeClient.messages.create.mockResolvedValueOnce(response).mockRejectedValueOnce(new Error("boom"));
     const gate = await getAiClientFor({ task: "mindmap.generate", initiator: "USER", kind: "assist", userId: "u1", projectId: "p1" });
     if (!gate.ok) throw new Error("expected ok");
-    await expect(gate.client.messages.create({ model: "claude-haiku-4-5", max_tokens: 1, messages: [] })).resolves.toBe(response);
-    await expect(gate.client.messages.create({ model: "claude-haiku-4-5", max_tokens: 1, messages: [] })).rejects.toThrow("boom");
+    await expect(gate.client.messages.create({ model: TASK_MODEL, max_tokens: 1, messages: [] })).resolves.toBe(response);
+    await expect(gate.client.messages.create({ model: TASK_MODEL, max_tokens: 1, messages: [] })).rejects.toThrow("boom");
     await new Promise((r) => setImmediate(r));
     expect(recordAiCreditSpend).toHaveBeenCalledTimes(1);
     // …but the failure is logged, with no cost.
-    expect(recordAiCall).toHaveBeenLastCalledWith(expect.anything(), expect.objectContaining({ outcome: "FAILED", model: "claude-haiku-4-5" }));
+    expect(recordAiCall).toHaveBeenLastCalledWith(expect.anything(), expect.objectContaining({ outcome: "FAILED", model: "claude-haiku-5-5" }));
     expect((recordAiCall.mock.calls.at(-1) as unknown[])[1]).not.toHaveProperty("costMicroUsd");
   });
 
@@ -215,10 +217,10 @@ describe("getAiClientFor", () => {
     fakeClient.messages.create.mockResolvedValue({ usage: { input_tokens: 10, output_tokens: 10 } });
     const gate = await getAiClientFor({ task: "project.translation", initiator: "USER", kind: "agent", userId: null, projectId: null });
     if (!gate.ok) throw new Error("expected ok");
-    await gate.client.messages.create({ model: "claude-haiku-4-5", max_tokens: 1, messages: [] });
+    await gate.client.messages.create({ model: TASK_MODEL, max_tokens: 1, messages: [] });
     await new Promise((r) => setImmediate(r));
     expect(hasAiCredits).toHaveBeenCalledWith({ account: "INTRO_POOL" });
-    expect(recordAiCreditSpend).toHaveBeenCalledWith({ account: "INTRO_POOL" }, 60, "translation", "call-1");
+    expect(recordAiCreditSpend).toHaveBeenCalledWith({ account: "INTRO_POOL" }, 120, "translation", "call-1");
     expect(recordAiCall).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ chargedTo: "intro-pool" }));
     expect(recordAiSiteSpend).toHaveBeenCalledTimes(1);
   });
@@ -241,10 +243,10 @@ describe("getAiClientFor", () => {
     fakeClient.messages.create.mockResolvedValue({ usage: { input_tokens: 10, output_tokens: 10 } });
     const gate = await getAiClientFor({ task: "coach.turn", initiator: "USER", kind: "assist", userId: "u1", projectId: "p1", chargeTo: { account: "PROJECT", projectId: "p1" } });
     if (!gate.ok) throw new Error("expected ok");
-    await gate.client.messages.create({ model: "claude-haiku-4-5", max_tokens: 1, messages: [] });
+    await gate.client.messages.create({ model: TASK_MODEL, max_tokens: 1, messages: [] });
     await new Promise((r) => setImmediate(r));
     expect(hasAiCredits).toHaveBeenCalledWith({ account: "PROJECT", projectId: "p1" });
-    expect(recordAiCreditSpend).toHaveBeenCalledWith({ account: "PROJECT", projectId: "p1" }, 60, "coach", "call-1");
+    expect(recordAiCreditSpend).toHaveBeenCalledWith({ account: "PROJECT", projectId: "p1" }, 120, "coach", "call-1");
     expect(recordAiCall).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ chargedTo: "project" }));
     expect(spentSinceMicro).not.toHaveBeenCalled();
   });
@@ -254,10 +256,10 @@ describe("getAiClientFor", () => {
     fakeClient.messages.create.mockResolvedValue({ usage: { input_tokens: 10, output_tokens: 10 } });
     const gate = await getAiClientFor({ task: "coach.turn", initiator: "USER", kind: "assist", userId: "u1", projectId: null, chargeTo: { account: "INTRO_POOL" }, dailyLimit: true });
     if (!gate.ok) throw new Error("expected ok");
-    await gate.client.messages.create({ model: "claude-haiku-4-5", max_tokens: 1, messages: [] });
+    await gate.client.messages.create({ model: TASK_MODEL, max_tokens: 1, messages: [] });
     await new Promise((r) => setImmediate(r));
     expect(spentSinceMicro).toHaveBeenCalledWith("u1", "coach.turn", "intro-pool", expect.any(Date));
-    expect(recordAiCreditSpend).toHaveBeenCalledWith({ account: "INTRO_POOL" }, 60, "coach", "call-1");
+    expect(recordAiCreditSpend).toHaveBeenCalledWith({ account: "INTRO_POOL" }, 120, "coach", "call-1");
   });
 
   it("a reached daily limit refuses with daily_limit before any call is made", async () => {

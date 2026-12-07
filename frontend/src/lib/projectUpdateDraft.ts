@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { getAiClientFor, type AiGateBlockReason } from "@/lib/aiMode";
-import { AI_MODEL_FAST } from "@/lib/aiModels";
+import { TASK_MODEL } from "@/lib/aiModels";
 import { wrapUntrusted } from "@/lib/untrusted";
 import { logger } from "@/lib/logger";
 import type { ProjectUpdateStatus } from "@prisma/client";
@@ -89,7 +89,7 @@ export async function draftProjectUpdate(args: { projectId: string; userId: stri
   if (!gate.ok) return { ok: false, reason: gate.reason };
   try {
     const res = await gate.client.messages.create(
-      { model: AI_MODEL_FAST, max_tokens: 400, system: SYSTEM, messages: [{ role: "user", content: updateDraftPrompt(material) }] },
+      { model: TASK_MODEL, max_tokens: 400, system: SYSTEM, messages: [{ role: "user", content: updateDraftPrompt(material) }] },
       { timeout: 45_000, maxRetries: 1 },
     );
     const text = res.content.filter((b) => b.type === "text").map((b) => (b.type === "text" ? b.text : "")).join("").trim();

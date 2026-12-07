@@ -1,25 +1,11 @@
 import { namesAreGrounded } from "@/lib/grounding";
 import type { BlockIterationMode } from "@/lib/prompts/blockIteration";
-import { AI_MODEL_FAST, AI_MODEL_SMART } from "@/lib/aiModels";
 
 // Pure helpers for "Förbättra" on one canvas block (see
 // lib/actions/blockIteration.ts for the server action). Kept free of
 // Prisma/auth so the parsing and grounding rules are unit-testable.
 
 export type IterationAnswer = { question: string; answer: string };
-
-// Which model each mode uses. Rewording and asking are short, tightly
-// constrained outputs — Haiku is enough, and these are the calls a team
-// repeats most. Writing from the user's own answers is the one open-ended
-// step, so it gets Sonnet. Costs are charged per call by the weighted AI
-// budget (lib/aiCost.ts), which is what makes offering this per block safe.
-export const ITERATION_MODEL: Record<BlockIterationMode, string> = {
-  sharpen: AI_MODEL_FAST,
-  simplify: AI_MODEL_FAST,
-  challenge: AI_MODEL_FAST,
-  ask: AI_MODEL_FAST,
-  fromAnswers: AI_MODEL_SMART,
-};
 
 export const MAX_ANSWER_LENGTH = 1000;
 const MAX_QUESTIONS = 3;

@@ -11,7 +11,7 @@ import { logger } from "@/lib/logger";
 import { coachSystemPrompt, COACH_TOOL } from "@/lib/prompts/coach";
 import { COACH_READ_TOOLS, coachViewer, runCoachTool } from "@/lib/coachTools";
 import type AnthropicSdk from "@anthropic-ai/sdk";
-import { AI_MODEL_SMART } from "@/lib/aiModels";
+import { TASK_MODEL } from "@/lib/aiModels";
 import { hasCreditsFor } from "@/lib/aiCredits";
 import { isRealMember } from "@/lib/authz";
 import { coachChargeTarget, type CoachCharge } from "@/lib/coachCharge";
@@ -30,7 +30,7 @@ import { parseProposedActions, projectSlugFromPath, readCoachActions, resolveCoa
 // can put buttons under a reply ("Ta kortet", "Markera klart") that act on
 // the page when the person presses them (lib/coachActions.ts).
 
-const MODEL = AI_MODEL_SMART;
+const MODEL = TASK_MODEL;
 const REQUEST_OPTIONS = { timeout: 60_000, maxRetries: 1 };
 const HISTORY = 20;
 const HISTORY_STEP = 10;

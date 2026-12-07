@@ -16,7 +16,8 @@ import { logger } from "@/lib/logger";
 import { normalizeContentLocale, withLanguageClient } from "@/lib/aiLanguage";
 import { isKnownAiToolKey, type AiToolKey } from "@/lib/aiToolKeys";
 import { toDisplayPhase } from "@/lib/projectPhase";
-import { getAiTask, isInitiatorAllowed, type AiInitiator, type AiTaskKey } from "@/lib/aiTasks";
+import { getAiTask, isInitiatorAllowed, modelTierForTask, type AiInitiator, type AiTaskKey } from "@/lib/aiTasks";
+import { modelForTier, withTierModel } from "@/lib/aiModels";
 import { chargedToFor, recordAiCall, spentSinceMicro } from "@/lib/aiCallLog";
 import { coachDailyLimitMicroUsd, stockholmDayStart } from "@/lib/coachCharge";
 import { checkAiLimits, type AiLimitReason } from "@/lib/aiLimits";
@@ -199,7 +200,9 @@ export function commonGateReason(reason: AiGateBlockReason): AiGateCommonReason 
 }
 
 export type AiGateResult =
-  | { ok: true; client: AnthropicSdk; mode: AiMode }
+  // model: the model the task's calls go to (steg 10), for logs and tests;
+  // call sites pass TASK_MODEL (or a cheaper tier) and the client resolves it.
+  | { ok: true; client: AnthropicSdk; mode: AiMode; model: string }
   // pool: set when an empty pool (not a project's credits) refused the call.
   | { ok: false; reason: AiGateBlockReason; mode?: AiMode; pool?: AiPoolAccount };
 
@@ -261,14 +264,18 @@ async function gate(req: AiGateRequest): Promise<AiGateResult> {
   if (!rawClient) return { ok: false, reason: "not_configured" };
   // The purpose rule for open conversations (steg 7) wraps outside the metering.
   const client = withScopeClient(withSpendMetering(rawClient, { projectId: req.projectId, feature, task: req.task, initiator: req.initiator, jobId: req.jobId, userId: req.userId, chargeTarget: target }), req.task);
-  if (!req.language) return { ok: true, client, mode };
+  // The model tier wraps outermost (steg 10), so everything further in sees
+  // the real model ID.
+  const tier = modelTierForTask(req.task);
+  const model = modelForTier(tier);
+  if (!req.language) return { ok: true, client: withTierModel(client, tier), mode, model };
   const locale =
     req.language === "project"
       ? req.projectId
         ? (await prisma.project.findUnique({ where: { id: req.projectId }, select: { contentLocale: true } }))?.contentLocale
         : undefined
       : req.language;
-  return { ok: true, client: withLanguageClient(client, normalizeContentLocale(locale)), mode };
+  return { ok: true, client: withTierModel(withLanguageClient(client, normalizeContentLocale(locale)), tier), mode, model };
 }
 
 // Charges every messages.create's real cost to the project's AI credits

@@ -9,7 +9,7 @@ import { requireProjectRole, PROJECT_LEAD_ROLES } from "@/lib/authz";
 import { routing } from "@/i18n/routing";
 import { getAiClientFor, aiGateMessage } from "@/lib/aiMode";
 import { sanitizeHtml } from "@/lib/sanitizeHtml";
-import { AI_MODEL_SMART, responseText } from "@/lib/aiModels";
+import { TASK_MODEL, responseText } from "@/lib/aiModels";
 
 export type TranslationDraft = { title: string; summary: string | null; description: string | null };
 
@@ -48,7 +48,7 @@ export async function suggestProjectTranslation(
 
   try {
     const response = await client.messages.create({
-      model: AI_MODEL_SMART,
+      model: TASK_MODEL,
       max_tokens: 2000,
       system:
         "Du översätter innehåll för en ideell plattform (GoodTribes) från svenska till naturlig, idiomatisk engelska. " +

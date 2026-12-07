@@ -8,7 +8,7 @@ import { getNotificationRecipients } from "@/lib/rooms";
 import { plainTextToHtml } from "@/lib/renderBody";
 import type { Room } from "@prisma/client";
 import { htmlToText } from "@/lib/htmlToText";
-import { AI_MODEL_SMART, responseText } from "@/lib/aiModels";
+import { TASK_MODEL, responseText } from "@/lib/aiModels";
 
 // What @AI is for (#507): the latest question to it, short, plain text.
 // The no to anything outside the dreams and projects is the gate's purpose
@@ -154,7 +154,7 @@ export async function triggerAiThreadReply(room: Room, triggeredByUserId: string
 
     const system = await buildSystemPrompt(room);
     const response = await client.messages.create({
-      model: AI_MODEL_SMART,
+      model: TASK_MODEL,
       max_tokens: 1024,
       // Cached: the system prompt is fixed per room, and the growing thread
       // history reuses its previous-turn prefix — every @AI reply after the
