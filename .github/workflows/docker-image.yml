@@ -37,6 +37,18 @@ jobs:
           --health-interval 10s
           --health-timeout 5s
           --health-retries 5
+      # The e2e dev server's Redis, as in production: without one, awaited Redis
+      # calls (rate limits, the AI site cap) wait out ioredis' retries and pages
+      # and card creation hang (#524).
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
 
     steps:
       - name: Checkout repository
@@ -130,6 +142,7 @@ jobs:
           # AI counts as switched on (development only, no calls are made), so
           # e2e/no-credits.spec.ts meets "credits used up", not "not configured" (#524).
           AI_PROVIDER: relay
+          REDIS_URL: redis://localhost:6379
         run: |
           npm run dev > /tmp/e2e-dev-server.log 2>&1 &
           echo $! > /tmp/e2e-dev-server.pid

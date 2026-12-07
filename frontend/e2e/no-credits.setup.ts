@@ -31,6 +31,9 @@ export default async function globalSetup() {
   const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: url }) });
   const f = NO_CREDITS;
   try {
+    // The AI-guided project journey, as in production: AI-inställningar (and
+    // its credits line) only shows with it. CI's database starts with no flags.
+    await prisma.featureFlag.upsert({ where: { key: "ai-project-start" }, create: { key: "ai-project-start", state: "ON" }, update: {} });
     await prisma.user.upsert({
       where: { id: f.userId },
       create: { id: f.userId, email: f.email, name: "E2e Ledare", coachLevel: "OFF", ...accepted() },
