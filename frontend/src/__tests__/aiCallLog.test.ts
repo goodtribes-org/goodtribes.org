@@ -12,8 +12,11 @@ describe("AiCall columns (#497)", () => {
   });
 
   it("names the account a call is charged to today", () => {
-    expect(chargedToFor("p1")).toBe("project");
-    expect(chargedToFor("p1", "u1")).toBe("project");
+    const project = { account: "PROJECT" as const, projectId: "p1" };
+    expect(chargedToFor(project)).toBe("project");
+    expect(chargedToFor(project, "u1")).toBe("project");
+    expect(chargedToFor({ account: "INTRO_POOL" })).toBe("intro-pool");
+    expect(chargedToFor({ account: "PLATFORM_POOL" })).toBe("platform-pool");
     expect(chargedToFor(null, "u1")).toBe("coach");
     expect(chargedToFor(null)).toBe("site");
   });

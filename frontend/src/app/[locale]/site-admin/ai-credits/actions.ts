@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { requireAdminSession } from "@/lib/authz";
-import { decideAiCreditRequest } from "@/lib/aiCredits";
+import { AI_POOLS, decideAiCreditRequest, topUpAiPool, type AiPoolAccount } from "@/lib/aiCredits";
 import { createNotification } from "@/lib/notify";
 
 // A site admin's decision on a project's application for more AI credits
@@ -27,4 +27,12 @@ export async function decideAiCredits(requestId: string, approve: boolean, formD
   }
   revalidatePath("/site-admin/ai-credits");
   revalidatePath(`/projects/${request.project.slug}/edit`);
+}
+
+// A site admin tops up one of the pools for the rest of the month (steg 5, #511).
+export async function topUpPool(account: AiPoolAccount, formData: FormData) {
+  const adminId = await requireAdminSession();
+  if (!AI_POOLS.includes(account)) return;
+  await topUpAiPool(account, Number(formData.get("credits")), adminId);
+  revalidatePath("/site-admin/ai-credits");
 }

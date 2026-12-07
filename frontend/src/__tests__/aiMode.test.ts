@@ -29,17 +29,20 @@ jest.mock("../lib/anthropic", () => ({
   checkAiRateLimit: (...a: unknown[]) => checkAiRateLimit(...a),
   checkAiProjectCallLimit: (...a: unknown[]) => checkAiProjectCallLimit(...a),
   recordAiSiteSpend: (...a: unknown[]) => recordAiSiteSpend(...a),
+  checkAiCoachBudget: async () => true,
+  recordAiCoachSpend: async () => {},
   createAnthropicClient: (...a: unknown[]) => createAnthropicClient(...a),
 }));
 
 jest.mock("../lib/aiCredits", () => ({
-  hasAiCredits: (...a: unknown[]) => hasAiCredits(...a),
-  recordAiCreditSpend: (...a: unknown[]) => recordAiCreditSpend(...a),
+  hasCreditsFor: (...a: unknown[]) => hasAiCredits(...a),
+  recordCreditSpend: (...a: unknown[]) => recordAiCreditSpend(...a),
 }));
 
 jest.mock("../lib/aiCallLog", () => ({
   recordAiCall: (...a: unknown[]) => (recordAiCall as (...x: unknown[]) => Promise<string>)(...a),
-  chargedToFor: (projectId: string | null, coach?: string) => (projectId ? "project" : coach ? "coach" : "site"),
+  chargedToFor: (target: { account: string } | null, coach?: string) =>
+    target ? ({ PROJECT: "project", INTRO_POOL: "intro-pool", PLATFORM_POOL: "platform-pool" } as Record<string, string>)[target.account] : coach ? "coach" : "site",
 }));
 
 import { getAiClientFor, isAiCallAllowed, resolveAiModeFrom } from "../lib/aiMode";
@@ -157,7 +160,7 @@ describe("getAiClientFor", () => {
     projectFindUnique.mockResolvedValue({ aiMode: "AGENT", phase: "IDEA" });
     hasAiCredits.mockResolvedValue(false);
     await expect(getAiClientFor({ task: "mindmap.generate", initiator: "USER", kind: "assist", userId: "u1", projectId: "p1" })).resolves.toMatchObject({ ok: false, reason: "budget_exceeded" });
-    expect(hasAiCredits).toHaveBeenCalledWith("p1");
+    expect(hasAiCredits).toHaveBeenCalledWith({ account: "PROJECT", projectId: "p1" });
     expect(createAnthropicClient).not.toHaveBeenCalled();
   });
 
@@ -178,7 +181,8 @@ describe("getAiClientFor", () => {
     await new Promise((r) => setImmediate(r));
     // Haiku 1000×1 + 200×5 = 2000; Sonnet 4.6 1000×3 + 200×15 = 6000 (micro-dollars)
     // Each SPEND row points at its AiCall row (#497).
-    expect(recordAiCreditSpend.mock.calls).toEqual([["p1", 2000, "mindmap", "call-1"], ["p1", 6000, "mindmap", "call-2"]]);
+    const p1 = { account: "PROJECT", projectId: "p1" };
+    expect(recordAiCreditSpend.mock.calls).toEqual([[p1, 2000, "mindmap", "call-1"], [p1, 6000, "mindmap", "call-2"]]);
     expect(recordAiCall.mock.calls.map((c) => [(c as unknown[])[0], (c as unknown[])[1]])).toEqual([
       [{ task: "mindmap.generate", initiator: "USER", jobId: undefined, projectId: "p1", userId: "u1" }, expect.objectContaining({ outcome: "OK", model: "claude-haiku-4-5", costMicroUsd: 2000, chargedTo: "project" })],
       [expect.objectContaining({ task: "mindmap.generate" }), expect.objectContaining({ outcome: "OK", model: "claude-sonnet-4-6", costMicroUsd: 6000 })],
@@ -202,14 +206,40 @@ describe("getAiClientFor", () => {
     expect((recordAiCall.mock.calls.at(-1) as unknown[])[1]).not.toHaveProperty("costMicroUsd");
   });
 
-  it("calls without a project count against the site's cap but no project's credits", async () => {
+  it("a call without a project is charged to the introduction pool (steg 5)", async () => {
     fakeClient.messages.create.mockResolvedValue({ usage: { input_tokens: 10, output_tokens: 10 } });
     const gate = await getAiClientFor({ task: "project.translation", initiator: "USER", kind: "agent", userId: null, projectId: null });
     if (!gate.ok) throw new Error("expected ok");
     await gate.client.messages.create({ model: "claude-haiku-4-5", max_tokens: 1, messages: [] });
     await new Promise((r) => setImmediate(r));
-    expect(recordAiCreditSpend).not.toHaveBeenCalled();
+    expect(hasAiCredits).toHaveBeenCalledWith({ account: "INTRO_POOL" });
+    expect(recordAiCreditSpend).toHaveBeenCalledWith({ account: "INTRO_POOL" }, 60, "translation", "call-1");
+    expect(recordAiCall).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ chargedTo: "intro-pool" }));
     expect(recordAiSiteSpend).toHaveBeenCalledTimes(1);
+  });
+
+  it("charges the task's payer: the platform pool for funding calls, the intro pool for the dream even with a project", async () => {
+    projectFindUnique.mockResolvedValue({ aiMode: "AGENT", phase: "IDEA" });
+    await getAiClientFor({ task: "funding-call.suggest-fields", initiator: "USER", kind: "assist", userId: "u1", projectId: null });
+    await getAiClientFor({ task: "dream.reply", initiator: "USER", kind: "assist", userId: "u1", projectId: "p1" });
+    expect(hasAiCredits.mock.calls).toEqual([[{ account: "PLATFORM_POOL" }], [{ account: "INTRO_POOL" }]]);
+  });
+
+  it("an empty pool refuses the call and says which pool", async () => {
+    hasAiCredits.mockResolvedValue(false);
+    await expect(getAiClientFor({ task: "dream.reply", initiator: "USER", kind: "assist", userId: "u1", projectId: null })).resolves.toEqual({ ok: false, reason: "budget_exceeded", mode: "AGENT", pool: "INTRO_POOL" });
+    expect(createAnthropicClient).not.toHaveBeenCalled();
+  });
+
+  it("the coach keeps its own budget until steg 6: no credit account is checked or charged", async () => {
+    fakeClient.messages.create.mockResolvedValue({ usage: { input_tokens: 10, output_tokens: 10 } });
+    const gate = await getAiClientFor({ task: "coach.turn", initiator: "USER", kind: "assist", userId: "u1", projectId: null, coachBudgetUserId: "u1" });
+    if (!gate.ok) throw new Error("expected ok");
+    await gate.client.messages.create({ model: "claude-haiku-4-5", max_tokens: 1, messages: [] });
+    await new Promise((r) => setImmediate(r));
+    expect(hasAiCredits).not.toHaveBeenCalled();
+    expect(recordAiCreditSpend).not.toHaveBeenCalled();
+    expect(recordAiCall).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ chargedTo: "coach" }));
   });
 
   it("MANUAL doesn't spend the project's budget either", async () => {
