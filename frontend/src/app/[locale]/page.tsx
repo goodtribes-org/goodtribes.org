@@ -9,6 +9,7 @@ import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
 import ProjectCard from "@/components/ProjectCard";
 import Community from "@/components/ny-startsida/Community";
+import MonthProgress from "@/components/ny-startsida/MonthProgress";
 import FoundingCard from "@/components/ny-startsida/FoundingCard";
 import DreamHero from "@/components/ny-startsida/DreamHero";
 import FirstTasksSection from "@/components/ny-startsida/FirstTasksSection";
@@ -143,6 +144,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       <FirstTasksSection locale={locale} tasks={firstTasks.items} />
 
       <PhaseJourney locale={locale} phases={phases} />
+
+      <MonthProgress locale={locale} viewerId={userId ?? null} />
 
       <Community
         locale={locale}

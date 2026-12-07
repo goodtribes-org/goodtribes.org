@@ -1,4 +1,5 @@
 import { PUBLIC_PROJECT_WHERE } from "@/lib/projectVisibility";
+import { PROJECT_PHASE_LABEL, toDisplayPhase } from "@/lib/projectPhase";
 import { prisma } from "@/lib/prisma";
 
 // "♥ Tacka": a one-click thank-you for something in the feed. It is stored as
@@ -7,7 +8,7 @@ import { prisma } from "@/lib/prisma";
 // Everything here works from the item and resolves the person and context
 // server-side, so a client can never choose who gets thanked.
 
-export const THANKABLE_TYPES = ["project", "idea", "milestone", "blogPost", "activityEvent"] as const;
+export const THANKABLE_TYPES = ["project", "idea", "milestone", "blogPost", "activityEvent", "phaseGate"] as const;
 export type ThankableType = (typeof THANKABLE_TYPES)[number];
 
 export function isThankableType(t: string): t is ThankableType {
@@ -20,7 +21,7 @@ export type ThanksTarget = {
   recipientId: string;
   href: string;
   projectId: string | null;
-  kind: "startedProject" | "sharedIdea" | "reachedMilestone" | "wroteBlogPost" | "completedTask" | "joinedProject" | "contributed";
+  kind: "startedProject" | "sharedIdea" | "reachedMilestone" | "wroteBlogPost" | "completedTask" | "joinedProject" | "contributed" | "passedPhase";
   project?: string;
   title?: string;
 };
@@ -67,6 +68,16 @@ export async function resolveThanksTarget(targetType: ThankableType, targetId: s
       const title = (a.payload as { title?: string } | null)?.title;
       const kind = a.type === "task_completed" && title ? "completedTask" : a.type === "member_joined" ? "joinedProject" : "contributed";
       return { recipientId: a.userId, href: `/projects/${a.project.slug}`, projectId: a.project.id, kind, project: a.project.title, title };
+    }
+    case "phaseGate": {
+      // Månadens framsteg (#537): a published project went on from a phase.
+      // The thanks reach whoever took the decision for the team.
+      const g = await prisma.phaseGateDecision.findFirst({
+        where: { id: targetId, outcome: "CONTINUE", project: PUBLIC_PROJECT_WHERE },
+        select: { decidedById: true, fromPhase: true, project: { select: { id: true, slug: true, title: true } } },
+      });
+      if (!g) return null;
+      return { recipientId: g.decidedById, href: `/projects/${g.project.slug}`, projectId: g.project.id, kind: "passedPhase", project: g.project.title, title: PROJECT_PHASE_LABEL[toDisplayPhase(g.fromPhase)] ?? g.fromPhase };
     }
   }
 }

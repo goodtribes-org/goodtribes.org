@@ -5183,6 +5183,12 @@
     "canvasLink": "Visa Social Lean Canvas →"
   },
   "NewHomePage": {
+    "monthProgress": {
+      "eyebrow": "Månadens framsteg",
+      "heading": "Det här klarade projekten i {month}",
+      "intro": "Faser som team har tagit sig igenom. Säg tack!",
+      "passed": "klarade {phase}-fasen"
+    },
     "metaTitle": "GoodTribes – Jag har en dröm",
     "hero": {
       "overline": "Vi förverkligar goda drömmar",
@@ -5338,7 +5344,8 @@
       "wroteBlogPost": "för inlägget ”{title}” i {project}.",
       "completedTask": "för att du slutförde ”{title}” i {project}.",
       "joinedProject": "för att du gick med i {project}.",
-      "contributed": "för ditt bidrag i {project}."
+      "contributed": "för ditt bidrag i {project}.",
+      "passedPhase": "för att ni klarade {title}-fasen i {project}."
     },
     "thank": "Tacka",
     "thanked": "Tackat",
@@ -5353,7 +5360,8 @@
       "wroteBlogPost": "Tack för inlägget ”{title}” i {project}!",
       "completedTask": "Tack för att du slutförde ”{title}” i {project}!",
       "joinedProject": "Tack för att du gick med i {project}!",
-      "contributed": "Tack för ditt bidrag i {project}!"
+      "contributed": "Tack för ditt bidrag i {project}!",
+      "passedPhase": "Tack för att ni klarade {title}-fasen i {project}!"
     },
     "kudosNotificationTitle": "{name} gav dig kudos"
   },
