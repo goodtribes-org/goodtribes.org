@@ -34,6 +34,8 @@ model AgentSuggestion {
   cardId      String?
   // NEXT_CARD: the step of the current phase the card is for.
   stepKey     String?
+  // NEXT_CARD: the board category the agent picked (CATEGORY_ORDER), #533.
+  category    String?
   status      AgentSuggestionStatus @default(OPEN)
   handledById String?
   handledAt   DateTime?

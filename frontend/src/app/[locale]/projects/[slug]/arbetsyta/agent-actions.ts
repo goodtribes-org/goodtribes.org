@@ -8,6 +8,7 @@ import { markCardNeedsHelp } from "@/lib/cardHelp";
 import { getAgentUser } from "@/lib/aiAgents";
 import { persistAiMessage } from "@/lib/aiThreadReply";
 import { cardPhaseFor } from "@/lib/phaseWork";
+import { FALLBACK_CARD_CATEGORY } from "@/lib/projectAgentRules";
 import { createCard } from "../(workspace)/kanban/actions";
 
 // The first line of a posted summary: what it is and who chose to post it,
@@ -29,7 +30,7 @@ type Result = { ok: true } | { ok: false; error: string };
 async function load(id: string, userId: string) {
   const s = await prisma.agentSuggestion.findUnique({
     where: { id },
-    select: { id: true, kind: true, title: true, body: true, cardId: true, stepKey: true, status: true, project: { select: { id: true, slug: true, phase: true, contentLocale: true } } },
+    select: { id: true, kind: true, title: true, body: true, cardId: true, stepKey: true, category: true, status: true, project: { select: { id: true, slug: true, phase: true, contentLocale: true } } },
   });
   if (!s || !(await isRealMember(s.project.id, userId))) return null;
   return s;
@@ -64,7 +65,7 @@ export async function acceptAgentSuggestion(id: string): Promise<Result> {
       await persistAiMessage(channel.id, `${intro}\n${s.body}`, writer.id);
     }
   } else if (s.kind === "NEXT_CARD") {
-    const res = await createCard(s.project.slug, s.title, "TODO", s.body ?? undefined, undefined, undefined, undefined, undefined, undefined, "strategi", {
+    const res = await createCard(s.project.slug, s.title, "TODO", s.body ?? undefined, undefined, undefined, undefined, undefined, undefined, s.category ?? FALLBACK_CARD_CATEGORY, {
       phase: cardPhaseFor(s.project.phase),
       stepKey: s.stepKey,
     });

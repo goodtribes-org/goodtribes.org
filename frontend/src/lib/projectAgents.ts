@@ -5,6 +5,7 @@ import { wrapUntrusted } from "@/lib/untrusted";
 import { logger } from "@/lib/logger";
 import { getChecklistForPhase } from "@/lib/projectPhase";
 import { cardPhaseFor } from "@/lib/phaseWork";
+import { CATEGORY_META, CATEGORY_ORDER } from "@/lib/kanbanCategories";
 import {
   AGENT_RUN_EVERY_HOURS,
   coerceNextCards,
@@ -173,6 +174,7 @@ Regler:
 - title: en uppmaning, högst ca 70 tecken ("Boka tre intervjuer med lärare").
 - detail: en eller två meningar om vad uppgiften går ut på, byggt på det som står om projektet.
 - stepKey: nyckeln för ett av de öppna stegen i listan, inget annat.
+- category: den kategori på tavlan som passar arbetet bäst: ${CATEGORY_ORDER.map((c) => `${c} (${CATEGORY_META[c].label})`).join(", ")}. Intervjuer och kontakter med målgruppen är community, kartläggningar och planer är strategi.
 - Hitta aldrig på namn, organisationer, datum eller siffror som inte står i underlaget.
 - Föreslå inte det som redan finns bland projektets uppgifter.
 
@@ -186,7 +188,11 @@ const CARDS_TOOL = {
     properties: {
       cards: {
         type: "array",
-        items: { type: "object", properties: { title: { type: "string" }, detail: { type: "string" }, stepKey: { type: "string" } }, required: ["title", "stepKey"] },
+        items: {
+          type: "object",
+          properties: { title: { type: "string" }, detail: { type: "string" }, stepKey: { type: "string" }, category: { type: "string", enum: CATEGORY_ORDER } },
+          required: ["title", "stepKey", "category"],
+        },
       },
     },
     required: ["cards"],
@@ -229,7 +235,7 @@ export async function runNextCardsJob(p: AgentProject, now = new Date()): Promis
     const next = coerceNextCards(block && block.type === "tool_use" ? block.input : null, steps.map((s) => s.key), cards.map((c) => c.title));
     if (next.length === 0) return 0;
     await prisma.agentSuggestion.createMany({
-      data: next.map((c) => ({ projectId: p.id, role: "project-lead", kind: "NEXT_CARD" as const, title: c.title, body: c.detail, stepKey: c.stepKey })),
+      data: next.map((c) => ({ projectId: p.id, role: "project-lead", kind: "NEXT_CARD" as const, title: c.title, body: c.detail, stepKey: c.stepKey, category: c.category })),
     });
     return next.length;
   } catch (err) {
