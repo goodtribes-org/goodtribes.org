@@ -30,6 +30,14 @@ export function escapeHtml(text: string): string {
     .replace(/'/g, "&#39;");
 }
 
+// Plain text (an AI answer) → escaped HTML that keeps its paragraphs: one
+// <p> per blank-line-separated block, <br> for a single line break (#507).
+export function plainTextToHtml(text: string): string {
+  const paragraphs = text.trim().split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+  if (paragraphs.length === 0) return "<p></p>";
+  return paragraphs.map((p) => `<p>${escapeHtml(p).replace(/\n/g, "<br>")}</p>`).join("");
+}
+
 export function htmlToPreviewText(body: string): string {
   if (!body.trimStart().startsWith("<")) return body;
   return body
