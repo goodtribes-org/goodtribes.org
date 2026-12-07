@@ -77,11 +77,11 @@ describe("background agents' rules", () => {
     const cards = coerceNextCards(
       {
         cards: [
-          { title: "Boka tre intervjuer", stepKey: "target_audience_interviews", detail: "Med lärare." },
+          { title: "Boka tre intervjuer", stepKey: "target_audience_interviews", detail: "Med lärare.", category: "community" },
           { title: "Skriv om projektet", stepKey: "dream_defined" },
           { title: "Gör en omvärldsbevakning", stepKey: "market_scan_partners" },
           { title: "boka tre intervjuer", stepKey: "target_audience_interviews" },
-          { title: "Kontakta partner", stepKey: "market_scan_partners" },
+          { title: "Kontakta partner", stepKey: "market_scan_partners", category: "påhittad" },
           { title: "Ännu en", stepKey: "market_scan_partners" },
         ],
       },
@@ -89,9 +89,10 @@ describe("background agents' rules", () => {
       ["Gör en omvärldsbevakning"],
     );
     expect(cards).toEqual([
-      { title: "Boka tre intervjuer", stepKey: "target_audience_interviews", detail: "Med lärare." },
-      { title: "Kontakta partner", stepKey: "market_scan_partners", detail: null },
-      { title: "Ännu en", stepKey: "market_scan_partners", detail: null },
+      // The agent's category is kept; an unknown or missing one becomes "strategi" (#533).
+      { title: "Boka tre intervjuer", stepKey: "target_audience_interviews", detail: "Med lärare.", category: "community" },
+      { title: "Kontakta partner", stepKey: "market_scan_partners", detail: null, category: "strategi" },
+      { title: "Ännu en", stepKey: "market_scan_partners", detail: null, category: "strategi" },
     ]);
   });
 });

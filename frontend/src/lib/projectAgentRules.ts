@@ -1,4 +1,5 @@
 import { quoteIsInNotes } from "@/lib/meetingRules";
+import { CATEGORY_ORDER } from "@/lib/kanbanCategories";
 
 // Bakgrundsagenterna (steg 14b, #526): when they speak up, as pure rules
 // (no database, no model), so they can be unit-tested. lib/projectAgents.ts
@@ -79,7 +80,10 @@ export function coerceSummary(input: unknown, posts: string): SummaryPoint[] {
   return out;
 }
 
-export type NextCard = { title: string; detail: string | null; stepKey: string };
+export type NextCard = { title: string; detail: string | null; stepKey: string; category: string };
+
+/** The agent picks the board category (#533); anything unknown falls back to "strategi". */
+export const FALLBACK_CARD_CATEGORY = "strategi";
 
 /** The model's card suggestions: only open steps of the phase, nothing already on the board. */
 export function coerceNextCards(input: unknown, openSteps: string[], existingTitles: string[]): NextCard[] {
@@ -93,7 +97,8 @@ export function coerceNextCards(input: unknown, openSteps: string[], existingTit
     if (!title || !openSteps.includes(stepKey) || seen.has(title.toLowerCase())) continue;
     seen.add(title.toLowerCase());
     const detail = typeof c?.detail === "string" && c.detail.trim() ? c.detail.trim().slice(0, 600) : null;
-    out.push({ title, detail, stepKey });
+    const category = typeof c?.category === "string" && CATEGORY_ORDER.includes(c.category) ? c.category : FALLBACK_CARD_CATEGORY;
+    out.push({ title, detail, stepKey, category });
     if (out.length >= MAX_NEXT_CARD_SUGGESTIONS) break;
   }
   return out;
