@@ -3113,6 +3113,12 @@
     "cancelButton": "Cancel",
     "confirmButton": "Confirm and move to Done"
   },
+  "ProfileBadges": {
+    "heading": "Been part of",
+    "phase": "Helped get through the {phase} phase in {count, plural, one {# project} other {# projects}}",
+    "othersTasks": "{count, plural, one {# task done} other {# tasks done}} in others' projects",
+    "thanks": "Thanked {count, plural, one {once} other {# times}}"
+  },
   "ProjectPhase": {
     "IDEA": "Idea",
     "SPRINT": "Idea",

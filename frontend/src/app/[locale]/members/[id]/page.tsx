@@ -14,6 +14,8 @@ import { buildMetadata, APP_URL } from "@/lib/metadata";
 import { loadRecommendations, sharedProjects } from "@/lib/recommendations";
 import { LookingFor, Recommendations } from "./ProfileExperience";
 import ContributionCards from "./ContributionCards";
+import ProfileBadges from "@/components/ProfileBadges";
+import { buildBadges, getPhasesPassed } from "@/lib/badges";
 
 export const dynamic = "force-dynamic";
 
@@ -75,10 +77,11 @@ export default async function MemberProfilePage({
   if (!member) notFound();
 
   // #237: shared ideas and how many of them someone drives. No ranking.
-  const [ideasShared, ideasDriven, contributions] = await Promise.all([
+  const [ideasShared, ideasDriven, contributions, phasesPassed] = await Promise.all([
     prisma.idea.count({ where: { authorId: id, hiddenAt: null, status: "open" } }),
     prisma.idea.count({ where: { authorId: id, hiddenAt: null, status: "open", basedProjects: { some: PUBLIC_PROJECT_WHERE } } }),
     getContributions(id),
+    getPhasesPassed(id),
   ]);
 
   const social = (member.socialLinks ?? {}) as Record<string, string>;
@@ -169,6 +172,8 @@ export default async function MemberProfilePage({
           {t("ideaGiver", { shared: ideasShared, driven: ideasDriven })}
         </p>
       )}
+
+      <ProfileBadges badges={buildBadges({ phasesPassed, projects: contributions.projects, thanks: contributions.thanks.count })} />
 
       {member.bio && (
         <section className="mb-8">

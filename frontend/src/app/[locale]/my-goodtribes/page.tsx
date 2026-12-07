@@ -1,5 +1,8 @@
 export const dynamic = "force-dynamic";
 
+import ProfileBadges from "@/components/ProfileBadges";
+import { buildBadges, getPhasesPassed } from "@/lib/badges";
+import { getContributions } from "@/lib/contributions";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -104,6 +107,7 @@ export default async function MyGoodTribesPage({
       {activeTab === "overview" && (
         <>
           <OverviewTab userId={userId} locale={locale} />
+          <MyBadges userId={userId} />
           {/* What used to sit behind the bell and the speech bubble (#366) */}
           <div className="grid gap-5 lg:grid-cols-3">
             <SinceLastVisit />
@@ -128,6 +132,12 @@ export default async function MyGoodTribesPage({
 }
 
 type T = Awaited<ReturnType<typeof getTranslations<"WorkplacePage">>>;
+
+// Märken (#536): the same badges the public member page shows.
+async function MyBadges({ userId }: { userId: string }) {
+  const [contributions, phasesPassed] = await Promise.all([getContributions(userId), getPhasesPassed(userId)]);
+  return <ProfileBadges badges={buildBadges({ phasesPassed, projects: contributions.projects, thanks: contributions.thanks.count })} />;
+}
 
 // The four tabs below are Arbetsrum's, unchanged — only their data loading
 // moved into a component each, so a tab only queries what it shows.
