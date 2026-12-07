@@ -29,6 +29,7 @@ import { getMemberNextSteps } from "@/lib/memberNextSteps";
 import PersonalTodoList from "./PersonalTodoList";
 import { shareDescription } from "@/lib/shareCard";
 import { runProjectAgents } from "@/lib/projectAgents";
+import { settlePhaseBonuses } from "@/lib/phaseBonus";
 import { AGENT_ROLES, type AgentRole } from "@/lib/aiAgents";
 import AgentSuggestions, { type AgentSuggestionItem } from "./AgentSuggestions";
 
@@ -146,6 +147,8 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
   // Bakgrundsagenterna (steg 14b): a member's visit lets them look the
   // project over after the response, each job at most once a day.
   if (isRealMember && !project.abandonedAt) after(() => runProjectAgents(project.id));
+  // A phase bonus whose week is over is paid when a member drops by (#535).
+  if (isRealMember) after(() => settlePhaseBonuses(project.id));
 
   const tools = activeWorkspaceTools(project.workspaceTools);
   const hasTool = (k: WorkspaceTool) => tools.includes(k);

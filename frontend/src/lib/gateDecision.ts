@@ -6,6 +6,7 @@ import { getAgentUser } from "@/lib/aiAgents";
 import { aiGateMessage, type AiGateBlockReason } from "@/lib/aiMode";
 import { InsightError } from "@/lib/ideaInsights";
 import { logger } from "@/lib/logger";
+import { startPhaseBonus } from "@/lib/phaseBonus";
 import { missingCriteria, type GateCriteria } from "@/lib/phaseGate";
 
 // Shared plumbing for the phase gates from Etablera on (the earlier gates
@@ -41,12 +42,13 @@ export async function recordGateDecision(p: {
   criteria: GateCriteria;
   cards: { title: string; description: string }[];
   userId: string;
+  recommendation?: PhaseGateOutcome | null;
   extra?: (tx: Prisma.TransactionClient) => Promise<void>;
 }) {
   const aiUser = p.cards.length ? await getAgentUser("strategist") : null;
   await prisma.$transaction(async (tx) => {
     const openTaskCount = await countOpenPhaseTasks(tx, p.project.slug, p.fromPhase);
-    await tx.phaseGateDecision.create({
+    const gate = await tx.phaseGateDecision.create({
       data: {
         projectId: p.project.id,
         fromPhase: p.fromPhase,
@@ -55,8 +57,10 @@ export async function recordGateDecision(p: {
         missing: missingCriteria(p.criteria),
         openTaskCount,
         decidedById: p.userId,
+        recommendation: p.recommendation ?? null,
       },
     });
+    if (p.decision === "CONTINUE") await startPhaseBonus(tx, { projectId: p.project.id, gateDecisionId: gate.id, phase: p.fromPhase, decidedAt: gate.createdAt });
     if (aiUser) {
       const max = await tx.kanbanCard.aggregate({ where: { projectSlug: p.project.slug, column: "TODO" }, _max: { order: true } });
       await tx.kanbanCard.createMany({

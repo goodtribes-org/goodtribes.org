@@ -308,8 +308,15 @@ model PhaseGateDecision {
   // ahead with open work is allowed, it's just on record (like `missing`).
   openTaskCount Int?
   decidedById String
+  // What Strategen recommended when the team decided (#535). A decision
+  // against it needs a note. Null when there was no brief.
+  recommendation PhaseGateOutcome?
+  // The vote objections started while the phase bonus waited (#535).
+  pollId      String?          @unique
+  poll        Poll?            @relation("GateDecisionPoll", fields: [pollId], references: [id], onDelete: SetNull)
   createdAt   DateTime         @default(now())
   reactions   DecisionReaction[]
+  phaseBonus  PhaseBonus?
 
   @@index([projectId, createdAt])
 }

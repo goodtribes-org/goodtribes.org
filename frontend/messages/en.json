@@ -4544,6 +4544,8 @@
     "outcomeDesc_PAUSE": "Put the project on hold. It can be picked up again later.",
     "missingWarning": "You're moving on without: {items}. That's fine — it's noted with the decision.",
     "noteLabel": "Note (optional) — why you're deciding this",
+    "noteRequiredLabel": "Reason (required). Strategen recommended {outcome}. Say briefly why you're deciding differently; it shows in the timeline.",
+    "bonusNotice": "When you go ahead, everyone who worked in the phase gets a phase bonus in a week: 10% of what they earned in the phase, 20% if impact has been confirmed. During the week the team can object to the decision.",
     "deciding": "Saving the decision …",
     "confirm_CONTINUE": "Confirm: move on to Start-up",
     "confirm_ADJUST": "Confirm: adjust",
@@ -6440,6 +6442,9 @@
     "objection": "{name} has an objection to “{decision}” in {project}. Will you answer?"
   },
   "ProjectTimeline": {
+    "bonusPending": "phase bonus on {date}",
+    "bonusPaid": "phase bonus {total} paid",
+    "bonusCancelled": "no phase bonus",
     "pageTitle": "Timeline – {projectTitle}",
     "heading": "Timeline",
     "helpText": "The board's cards sorted by phase and step. An open card shows how many tokens it pays when done, and a done card who got them. Click a card to open it on the board.",
@@ -6485,6 +6490,17 @@
     "objectionsAnswered": "{count, plural, one {# objection answered} other {# objections answered}}"
   },
   "Decisions": {
+    "bonus": {
+      "title": "Phase bonus",
+      "pending": "Paid on {date}: {rate}% of what each earned for work in the phase. This is how it looks if nothing changes.",
+      "voting": "Waiting for the vote. If it says yes, {rate}% is paid.",
+      "paid": "Paid: {rate}% of what each earned for work in the phase.",
+      "cancelled": "No bonus: the vote said the phase wasn't done.",
+      "toSteward": "to the GoodTribes foundation",
+      "earned": "{tokens} in the phase",
+      "noWork": "No approved cards tagged with the phase, so nobody gets a bonus.",
+      "voteHint": "The decision holds. If objections reach a third of the project's Tribe Tokens before the bonus is paid, there's a vote on whether the phase was done."
+    },
     "label": "Decision",
     "loading": "Loading…",
     "notFound": "The decision doesn't exist.",

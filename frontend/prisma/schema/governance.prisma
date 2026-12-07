@@ -29,6 +29,7 @@ model Poll {
   options       PollOption[]
   votes         PollVote[]
   decision      ProjectDecision?
+  gateDecision  PhaseGateDecision? @relation("GateDecisionPoll")
 
   @@index([projectSlug])
 }

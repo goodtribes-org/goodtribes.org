@@ -1,5 +1,7 @@
 "use server";
 
+import { needsMotivation, recommendationOutcome, MOTIVATION_ERROR } from "@/lib/phaseBonusRules";
+import { startPhaseBonus } from "@/lib/phaseBonus";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { cardPhaseAfterGate, countOpenPhaseTasks } from "@/lib/phaseWork";
@@ -238,6 +240,8 @@ export async function decideUppstartGate(projectSlug: string, outcome: string, n
     getAgentUser("strategist"),
     prisma.pilotEvaluation.findUnique({ where: { projectSlug: project.slug }, select: { successCriteria: true } }),
   ]);
+  const recommendation = recommendationOutcome(brief?.content.recommendation);
+  if (needsMotivation(recommendation, decision, note)) return { error: MOTIVATION_ERROR };
   const labelFor = (key: string) => fieldLabels[key] ?? key;
   const t = draftText(project.contentLocale);
   const cards = cardsForUppstartDecision(decision, brief?.content ?? null, labelFor, t);
@@ -245,9 +249,10 @@ export async function decideUppstartGate(projectSlug: string, outcome: string, n
 
   await prisma.$transaction(async (tx) => {
     const openTaskCount = await countOpenPhaseTasks(tx, project.slug, "PILOT");
-    await tx.phaseGateDecision.create({
-      data: { projectId: project.id, fromPhase: "PILOT", outcome: decision, note: note.trim() || null, missing: missingCriteria(criteria), openTaskCount, decidedById: userId },
+    const gate = await tx.phaseGateDecision.create({
+      data: { projectId: project.id, fromPhase: "PILOT", outcome: decision, note: note.trim() || null, missing: missingCriteria(criteria), openTaskCount, decidedById: userId, recommendation },
     });
+    if (decision === "CONTINUE") await startPhaseBonus(tx, { projectId: project.id, gateDecisionId: gate.id, phase: "PILOT", decidedAt: gate.createdAt });
     if (cards.length) {
       const max = await tx.kanbanCard.aggregate({ where: { projectSlug: project.slug, column: "TODO" }, _max: { order: true } });
       await tx.kanbanCard.createMany({

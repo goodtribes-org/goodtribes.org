@@ -214,6 +214,7 @@ model Project {
   aiFieldSuggestions AiFieldSuggestion[]
   aiInsights         AiInsight[]
   phaseGateDecisions PhaseGateDecision[]
+  phaseBonuses       PhaseBonus[]
   decisions          ProjectDecision[]
   forms              ProjectForm[]
   meetings           ProjectMeeting[]

@@ -4,6 +4,7 @@ import { votingHolders } from "@/lib/tokens";
 import { getProjectRole, isLeadRole } from "@/lib/authz";
 import { createNotification } from "@/lib/notify";
 import { PROJECT_PHASE_LABEL } from "@/lib/projectPhase";
+import { bonusWaitsOn, getPhaseBonusView, type PhaseBonusView } from "@/lib/phaseBonus";
 
 const OUTCOME_LABEL: Record<string, string> = { CONTINUE: "Gå vidare", ADJUST: "Justera", PIVOT: "Pivotera", PAUSE: "Pausa" };
 export const gateTitle = (fromPhase: string, outcome: string) => `Fasgrind ${PROJECT_PHASE_LABEL[fromPhase] ?? fromPhase}: ${OUTCOME_LABEL[outcome] ?? outcome}`;
@@ -65,6 +66,8 @@ export type DecisionView = {
   status: ObjectionStatus;
   cards: { id: string; title: string; column: string }[];
   poll: { id: string; status: string } | null;
+  /** Gate decisions only: the phase bonus it started (#535). */
+  bonus: PhaseBonusView | null;
   canReact: boolean;
   canAnswer: boolean;
 };
@@ -80,7 +83,7 @@ export async function getDecisionView(target: DecisionTarget, userId: string | n
           where: { id: target.decisionId },
           select: { title: true, why: true, createdAt: true, decidedBy: person, cards: { select: { id: true, title: true, column: true }, orderBy: { createdAt: "asc" } }, poll: { select: { id: true, status: true } } },
         })
-      : prisma.phaseGateDecision.findUnique({ where: { id: target.gateDecisionId }, select: { outcome: true, note: true, createdAt: true, decidedById: true } }),
+      : prisma.phaseGateDecision.findUnique({ where: { id: target.gateDecisionId }, select: { outcome: true, note: true, createdAt: true, decidedById: true, poll: { select: { id: true, status: true } } } }),
     prisma.decisionReaction.findMany({ where: where(target), orderBy: { createdAt: "asc" }, select: { id: true, kind: true, text: true, answeredAt: true, createdAt: true, user: person } }),
     tokenHoldings(owner.projectSlug),
     userId ? getProjectRole(owner.projectId, userId) : null,
@@ -107,6 +110,7 @@ export async function getDecisionView(target: DecisionTarget, userId: string | n
     status: objectionStatus(objectors, holdings),
     cards: "cards" in base ? base.cards : [],
     poll: "poll" in base && base.poll ? { id: base.poll.id, status: base.poll.status } : null,
+    bonus: "gateDecisionId" in target ? await getPhaseBonusView(target.gateDecisionId) : null,
     canReact: member,
     canAnswer: !!userId && (userId === owner.decidedById || isLeadRole(role)),
   };
@@ -165,7 +169,10 @@ export async function addReaction(userId: string, target: DecisionTarget, kind: 
       url: href,
     });
   }
-  if (kind === "OBJECTION" && "decisionId" in target) await startVoteIfReached(target.decisionId, userId);
+  if (kind === "OBJECTION") {
+    if ("decisionId" in target) await startVoteIfReached(target.decisionId, userId);
+    else await startGateVoteIfReached(target.gateDecisionId, userId);
+  }
   return { ok: true };
 }
 
@@ -199,6 +206,41 @@ async function startVoteIfReached(decisionId: string, triggeredBy: string) {
   const notify = new Set([d.decidedById, ...objections.map((o) => o.userId)]);
   for (const uid of notify) {
     await createNotification({ userId: uid, type: "decision_vote", title: `”${d.title}” går till röstning`, url: `/projects/${d.project.slug}/polls/${poll.id}` });
+  }
+}
+
+// A gate decision goes to a vote only while its phase bonus waits (#535):
+// the question is whether the phase was really done, and a "no" means no
+// bonus. The decision itself stands either way, as at every gate.
+async function startGateVoteIfReached(gateDecisionId: string, triggeredBy: string) {
+  if (!(await bonusWaitsOn(gateDecisionId))) return;
+  const g = await prisma.phaseGateDecision.findUnique({ where: { id: gateDecisionId }, select: { fromPhase: true, outcome: true, note: true, pollId: true, decidedById: true, project: { select: { slug: true } } } });
+  if (!g || g.pollId) return;
+  const [objections, holdings] = await Promise.all([
+    prisma.decisionReaction.findMany({ where: { gateDecisionId, kind: "OBJECTION" }, select: { userId: true } }),
+    tokenHoldings(g.project.slug),
+  ]);
+  const status = objectionStatus(objections.map((o) => o.userId), holdings);
+  if (!status.reached) return;
+  const phase = PROJECT_PHASE_LABEL[g.fromPhase === "SPRINT" ? "IDEA" : g.fromPhase] ?? g.fromPhase;
+  const poll = await prisma.poll.create({
+    data: {
+      projectSlug: g.project.slug,
+      createdById: triggeredBy,
+      title: `Var ${phase}-fasen klar?`.slice(0, 200),
+      description: `Invändningar från ${status.objectionTokens} av ${status.total} tokens startade en röstning om grindbeslutet. Säger röstningen nej betalas ingen fasbonus.${g.note ? `\n\nMotivering: ${g.note}` : ""}`,
+      type: "yes_no",
+      isBinding: true,
+      options: { create: [{ label: "Ja, fasen var klar", sortOrder: 0 }, { label: "Nej, den var inte klar", sortOrder: 1 }] },
+    },
+  });
+  const linked = await prisma.phaseGateDecision.updateMany({ where: { id: gateDecisionId, pollId: null }, data: { pollId: poll.id } });
+  if (!linked.count) {
+    await prisma.poll.delete({ where: { id: poll.id } });
+    return;
+  }
+  for (const uid of new Set([g.decidedById, ...objections.map((o) => o.userId)])) {
+    await createNotification({ userId: uid, type: "decision_vote", title: `Var ${phase}-fasen klar? Grindbeslutet går till röstning`, url: `/projects/${g.project.slug}/polls/${poll.id}` });
   }
 }
 
