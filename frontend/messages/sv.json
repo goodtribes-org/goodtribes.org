@@ -5463,6 +5463,8 @@
       "paused": "Coachen har pausat en stund. Försök igen senare.",
       "daily_limit": "Du har pratat mycket med coachen i dag. Fortsätt i morgon, eller öppna coachen från ett av dina projekt.",
       "mode": "Projektet har stängt av coachen i sina inställningar. Öppna coachen från en annan sida.",
+      "person_share": "Du har använt din del av projektets krediter den här månaden. Andra i teamet kan fortsätta, och den som leder projektet kan söka om fler.",
+      "intro_person_month": "Du har pratat mycket med coachen den här månaden. Öppna coachen från ett av dina projekt, eller fortsätt nästa månad.",
       "failed": "Coachen kunde inte svara. Försök igen."
     },
     "notHuman": "Coachen är inte en människa. Vill du prata med någon i teamet hittar du dem i dina samtal.",
@@ -6397,6 +6399,7 @@
     "atMost": "Högst"
   },
   "AiCredits": {
+    "myShare": "Du har använt {used} % av din del den här månaden. Var och en i teamet får använda högst {share} % av projektets krediter per månad.",
     "left": "Krediter: {left} kvar av {total}",
     "about": "Krediterna används till utkast, förslag och sökningar. Idéfasen har 200.",
     "low": "Krediterna börjar ta slut. Sök om fler i god tid, så att utkasten inte stannar mitt i ett steg.",

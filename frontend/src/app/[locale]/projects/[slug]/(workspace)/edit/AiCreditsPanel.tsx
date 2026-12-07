@@ -10,7 +10,8 @@ import { useRouter } from "@/i18n/navigation";
 import { applyForAiCredits } from "@/lib/actions/aiModeSettings";
 import type { AiCreditStatus } from "@/lib/aiCredits";
 
-export default function AiCreditsPanel({ slug, credits }: { slug: string; credits: AiCreditStatus }) {
+// myShare (steg 8): how much of your own monthly share you've used; null when you're alone in the project.
+export default function AiCreditsPanel({ slug, credits, myShare = null }: { slug: string; credits: AiCreditStatus; myShare?: { usedPct: number; sharePct: number } | null }) {
   const t = useTranslations("AiCredits");
   const format = useFormatter();
   const router = useRouter();
@@ -45,6 +46,7 @@ export default function AiCreditsPanel({ slug, credits }: { slug: string; credit
         <div className={`h-full rounded-full ${low ? "bg-red-500" : "bg-seagrass"}`} style={{ width: `${credits.usedPct}%` }} />
       </div>
       <p className="mt-1 text-xs text-dark-slate/60">{credits.left === 0 ? t("empty") : low ? t("low") : t("about")}</p>
+      {myShare && <p className="mt-1 text-xs text-dark-slate/60">{t("myShare", { used: myShare.usedPct, share: myShare.sharePct })}</p>}
 
       {credits.pending && <p className="mt-2 text-xs text-dark-slate/70">{t("pending", { credits: credits.pending.credits, date: date(credits.pending.createdAt) })}</p>}
       {!credits.pending && credits.lastDecision && (

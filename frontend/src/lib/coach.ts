@@ -160,9 +160,10 @@ export function parseCoachReply(input: unknown): Reply | null {
 // budget_exceeded: the page's project has no credits left. paused: the
 // introduction pool is empty this month. daily_limit: the person's daily limit
 // on the pool. mode: the page's project has switched this help off.
+// person_share / intro_person_month: the monthly limits of steg 8.
 export type CoachTurnResult =
   | { ok: true; state: CoachState }
-  | { ok: false; reason: "unavailable" | "off" | "rate_limited" | "budget_exceeded" | "paused" | "daily_limit" | "mode" | "failed" };
+  | { ok: false; reason: "unavailable" | "off" | "rate_limited" | "budget_exceeded" | "paused" | "daily_limit" | "mode" | "person_share" | "intro_person_month" | "failed" };
 
 // Who pays for this turn (steg 6, #514): the project on the page the person
 // is on, if they're a real member, or the introduction pool.
@@ -203,7 +204,7 @@ export async function coachTurn(userId: string, text: string | null, locale: str
   if (!gate.ok) {
     const reason =
       gate.reason === "budget_exceeded" ? (gate.pool ? "paused" : "budget_exceeded")
-      : gate.reason === "rate_limited" || gate.reason === "daily_limit" || gate.reason === "mode" ? gate.reason
+      : gate.reason === "rate_limited" || gate.reason === "daily_limit" || gate.reason === "mode" || gate.reason === "person_share" || gate.reason === "intro_person_month" ? gate.reason
       : "unavailable";
     return { ok: false, reason };
   }

@@ -15,6 +15,7 @@ import type { Locale } from "next-intl";
 import { isAiProjectStartAvailable } from "@/lib/aiProjectStart";
 import { getProjectAiSettings } from "@/lib/aiMode";
 import { getAiCreditStatus } from "@/lib/aiCredits";
+import { getPersonShareStatus } from "@/lib/aiLimits";
 import AiModeSettings from "./AiModeSettings";
 import ModelSection from "./ModelSection";
 
@@ -82,9 +83,9 @@ export default async function EditProjectPage({
   // AI mode settings ship dark behind the ai-project-start flag, and only
   // appear once an Anthropic key is configured (they'd control nothing
   // otherwise).
-  const [aiSettings, aiBudget] = (await isAiProjectStartAvailable(session.user.id))
-    ? await Promise.all([getProjectAiSettings(project.id), getAiCreditStatus(project.id)])
-    : [null, null];
+  const [aiSettings, aiBudget, myShare] = (await isAiProjectStartAvailable(session.user.id))
+    ? await Promise.all([getProjectAiSettings(project.id), getAiCreditStatus(project.id), getPersonShareStatus(project.id, session.user.id)])
+    : [null, null, null];
 
   return (
     <div className="max-w-2xl mx-auto">
@@ -152,6 +153,7 @@ export default async function EditProjectPage({
           slug={slug}
           initial={aiSettings}
           credits={aiBudget}
+          myShare={myShare}
         />
       )}
       {isOwner && (

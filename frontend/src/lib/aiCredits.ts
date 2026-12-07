@@ -66,7 +66,8 @@ export function poolMonthlyCredits(account: AiPoolAccount): number {
 
 const POOL_KEY: Record<AiPoolAccount, string> = { INTRO_POOL: "intro-pool", PLATFORM_POOL: "platform-pool" };
 
-function monthStart(now = new Date()): Date {
+/** The first moment of this UTC month: pools and the limits in lib/aiLimits.ts count from it. */
+export function creditMonthStart(now = new Date()): Date {
   return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
 }
 
@@ -101,7 +102,7 @@ function ensureAccount(target: AiCreditTarget, now: Date): Promise<void> {
 function accountWhere(target: AiCreditTarget, now: Date): Prisma.AiCreditEntryWhereInput {
   return target.account === "PROJECT"
     ? { account: "PROJECT", projectId: target.projectId }
-    : { account: target.account, createdAt: { gte: monthStart(now) } };
+    : { account: target.account, createdAt: { gte: creditMonthStart(now) } };
 }
 
 async function balanceMicro(target: AiCreditTarget, now = new Date()): Promise<number> {
@@ -252,7 +253,7 @@ export async function topUpAiPool(account: AiPoolAccount, credits: number, admin
 
 async function grantedThisMonthCredits(projectId: string, now = new Date()): Promise<number> {
   const agg = await prisma.aiCreditEntry.aggregate({
-    where: { projectId, kind: "GRANTED", createdAt: { gte: monthStart(now) } },
+    where: { projectId, kind: "GRANTED", createdAt: { gte: creditMonthStart(now) } },
     _sum: { amountMicroUsd: true },
   });
   return creditsFromMicro(agg._sum.amountMicroUsd ?? 0);

@@ -13,6 +13,9 @@ const BLOCK_REASON: Record<string, string> = {
   rate_limited: "Personens gräns per timme",
   budget_exceeded: "Krediterna eller potten slut",
   daily_limit: "Dagsgränsen för coachen",
+  person_share: "Personens andel av projektet",
+  background_share: "Bakgrundens andel av projektet",
+  intro_person_month: "Personens del av introduktionen",
 };
 const MONTHS = ["januari", "februari", "mars", "april", "maj", "juni", "juli", "augusti", "september", "oktober", "november", "december"];
 

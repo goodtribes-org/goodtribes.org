@@ -12,6 +12,7 @@ const checkAiProjectCallLimit = jest.fn();
 const recordAiCreditSpend = jest.fn();
 const recordAiSiteSpend = jest.fn();
 const spentSinceMicro = jest.fn();
+const checkAiLimits = jest.fn();
 let callSeq = 0;
 const recordAiCall = jest.fn(async () => `call-${++callSeq}`);
 let aiEnabled = true;
@@ -45,7 +46,9 @@ jest.mock("../lib/aiCallLog", () => ({
   spentSinceMicro: (...a: unknown[]) => spentSinceMicro(...a),
 }));
 
-import { getAiClientFor, isAiCallAllowed, resolveAiModeFrom } from "../lib/aiMode";
+jest.mock("../lib/aiLimits", () => ({ checkAiLimits: (...a: unknown[]) => checkAiLimits(...a) }));
+
+import { commonGateReason, getAiClientFor, isAiCallAllowed, resolveAiModeFrom } from "../lib/aiMode";
 
 describe("isAiCallAllowed", () => {
   it("AGENT allows everything, ASSIST only assist calls, MANUAL nothing", () => {
@@ -103,7 +106,7 @@ describe("getAiClientFor", () => {
 
   beforeEach(() => {
     aiEnabled = true;
-    [projectFindUnique, phaseFindUnique, stepFindUnique, toolFindUnique, createAnthropicClient, checkAiRateLimit, hasAiCredits, checkAiProjectCallLimit, recordAiCreditSpend, recordAiSiteSpend, spentSinceMicro].forEach((m) => m.mockReset());
+    [projectFindUnique, phaseFindUnique, stepFindUnique, toolFindUnique, createAnthropicClient, checkAiRateLimit, hasAiCredits, checkAiProjectCallLimit, recordAiCreditSpend, recordAiSiteSpend, spentSinceMicro, checkAiLimits].forEach((m) => m.mockReset());
     recordAiCall.mockClear();
     callSeq = 0;
     fakeClient.messages.create.mockReset();
@@ -114,6 +117,7 @@ describe("getAiClientFor", () => {
     toolFindUnique.mockResolvedValue(null);
     checkAiRateLimit.mockResolvedValue(true);
     spentSinceMicro.mockResolvedValue(0);
+    checkAiLimits.mockResolvedValue(null);
     createAnthropicClient.mockResolvedValue(fakeClient);
   });
 
@@ -261,6 +265,33 @@ describe("getAiClientFor", () => {
     await expect(getAiClientFor({ task: "coach.turn", initiator: "USER", kind: "assist", userId: "u1", projectId: null, chargeTo: { account: "INTRO_POOL" }, dailyLimit: true })).resolves.toEqual({ ok: false, reason: "daily_limit", mode: "AGENT" });
     expect(createAnthropicClient).not.toHaveBeenCalled();
     expect(recordAiCall).toHaveBeenCalledWith(expect.anything(), { outcome: "BLOCKED", blockReason: "daily_limit" });
+  });
+
+  it("a limit within the account (steg 8) refuses with its own reason, after the balance check, and makes no call", async () => {
+    projectFindUnique.mockResolvedValue({ aiMode: "AGENT", phase: "IDEA" });
+    checkAiLimits.mockResolvedValue("person_share");
+    await expect(getAiClientFor({ task: "mindmap.generate", initiator: "USER", kind: "assist", userId: "u1", projectId: "p1" })).resolves.toEqual({ ok: false, reason: "person_share", mode: "AGENT" });
+    expect(checkAiLimits).toHaveBeenCalledWith({ account: "PROJECT", projectId: "p1" }, "USER", "u1");
+    expect(hasAiCredits).toHaveBeenCalled();
+    expect(createAnthropicClient).not.toHaveBeenCalled();
+    expect(recordAiCall).toHaveBeenCalledWith(expect.anything(), { outcome: "BLOCKED", blockReason: "person_share" });
+  });
+
+  it("no limit is read when the mode or an empty balance already refuses", async () => {
+    projectFindUnique.mockResolvedValue({ aiMode: "MANUAL", phase: "IDEA" });
+    await getAiClientFor({ task: "mindmap.generate", initiator: "USER", kind: "assist", userId: "u1", projectId: "p1" });
+    projectFindUnique.mockResolvedValue({ aiMode: "AGENT", phase: "IDEA" });
+    hasAiCredits.mockResolvedValue(false);
+    await getAiClientFor({ task: "mindmap.generate", initiator: "USER", kind: "assist", userId: "u1", projectId: "p1" });
+    expect(checkAiLimits).not.toHaveBeenCalled();
+  });
+
+  it("commonGateReason shows the new reasons as the old ones", () => {
+    expect(commonGateReason("person_share")).toBe("budget_exceeded");
+    expect(commonGateReason("background_share")).toBe("budget_exceeded");
+    expect(commonGateReason("intro_person_month")).toBe("budget_exceeded");
+    expect(commonGateReason("daily_limit")).toBe("rate_limited");
+    expect(commonGateReason("mode")).toBe("mode");
   });
 
   it("a project on MANUAL stops the coach on its page", async () => {
