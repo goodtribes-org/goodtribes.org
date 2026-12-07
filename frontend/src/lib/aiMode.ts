@@ -2,13 +2,11 @@ import type AnthropicSdk from "@anthropic-ai/sdk";
 import type { AiMode, ProjectPhase } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import {
-  checkAiCoachBudget,
   checkAiProjectCallLimit,
   checkAiRateLimit,
   createAnthropicClient,
   isAiEnabled,
   isAiTemporarilyUnavailable,
-  recordAiCoachSpend,
   recordAiSiteSpend,
 } from "@/lib/anthropic";
 import { hasCreditsFor, recordCreditSpend, type AiCreditTarget, type AiPoolAccount } from "@/lib/aiCredits";
@@ -19,7 +17,8 @@ import { normalizeContentLocale, withLanguageClient } from "@/lib/aiLanguage";
 import { isKnownAiToolKey, type AiToolKey } from "@/lib/aiToolKeys";
 import { toDisplayPhase } from "@/lib/projectPhase";
 import { getAiTask, isInitiatorAllowed, type AiInitiator, type AiTaskKey } from "@/lib/aiTasks";
-import { chargedToFor, recordAiCall } from "@/lib/aiCallLog";
+import { chargedToFor, recordAiCall, spentSinceMicro } from "@/lib/aiCallLog";
+import { coachDailyLimitMicroUsd, stockholmDayStart } from "@/lib/coachCharge";
 import { withScopeClient } from "@/lib/aiScope";
 
 // ─── What a call site is ────────────────────────────────────────────────────
@@ -38,7 +37,8 @@ export type AiFeature =
   | "first-tasks"
   // Utlysningar (#343): a site admin's "Föreslå med AI" on an imported call.
   | "funding-calls"
-  // Coachen (#367): the personal coach, charged to the person's coach budget.
+  // Coachen (#367): the personal coach. Since steg 6 (#514) charged to the
+  // page's project or the introduction pool (lib/coachCharge.ts).
   | "coach"
   // Coachens erbjudanden på Arbetsytan (#435 del 3): charged to the project's credits.
   | "coach-offers"
@@ -170,16 +170,20 @@ export type AiGateRequest = {
   projectId: string | null;
   stepKey?: string;
   phase?: ProjectPhase;
-  // Charge the person's own coach budget instead of a project's (#367).
-  // Requires userId; projectId should then be null.
-  coachBudgetUserId?: string;
+  // Overrides the account the task's payer gives (lib/aiCharge.ts). Only the
+  // coach uses it (steg 6, #514): lib/coachCharge.ts picks the account.
+  chargeTo?: AiCreditTarget;
+  // The person's own daily limit on this account applies (the coach outside a
+  // project of theirs). Requires userId.
+  dailyLimit?: boolean;
   // Write in this language: "project" = the project's content language
   // (Project.contentLocale), or an explicit locale. Omitted = no language
   // rule (e.g. translation, where the prompt names the target language).
   language?: "project" | string;
 };
 
-export type AiGateBlockReason = "not_configured" | "mode" | "rate_limited" | "budget_exceeded";
+// daily_limit: one person's daily limit on the introduction pool (the coach, steg 6).
+export type AiGateBlockReason = "not_configured" | "mode" | "rate_limited" | "budget_exceeded" | "daily_limit";
 
 export type AiGateResult =
   | { ok: true; client: AnthropicSdk; mode: AiMode }
@@ -222,23 +226,24 @@ async function gate(req: AiGateRequest): Promise<AiGateResult> {
   }
 
   if (req.userId && !(await checkAiRateLimit(req.userId))) return { ok: false, reason: "rate_limited", mode };
-  // Which account pays (steg 5): the project, or a pool. The coach keeps its
-  // own budget until steg 6, so a coach call charges no credit account.
-  const target: AiCreditTarget | null = req.coachBudgetUserId ? null : chargeTarget(req.task, req.projectId);
+  // Which account pays (steg 5): the project, or a pool. The coach names its
+  // own (steg 6).
+  const target: AiCreditTarget = req.chargeTo ?? chargeTarget(req.task, req.projectId);
+  if (req.dailyLimit && req.userId) {
+    const spent = await spentSinceMicro(req.userId, req.task, chargedToFor(target), stockholmDayStart(new Date()));
+    if (spent >= coachDailyLimitMicroUsd()) return { ok: false, reason: "daily_limit", mode };
+  }
   const [withinBudget, withinCallLimit] = await Promise.all([
-    target ? hasCreditsFor(target) : true,
+    hasCreditsFor(target),
     req.projectId ? checkAiProjectCallLimit(req.projectId) : true,
   ]);
   if (!withinCallLimit) return { ok: false, reason: "budget_exceeded", mode };
-  if (!withinBudget) return { ok: false, reason: "budget_exceeded", mode, ...(target && target.account !== "PROJECT" ? { pool: target.account } : {}) };
-  if (req.coachBudgetUserId && !(await checkAiCoachBudget(req.coachBudgetUserId))) {
-    return { ok: false, reason: "budget_exceeded", mode };
-  }
+  if (!withinBudget) return { ok: false, reason: "budget_exceeded", mode, ...(target.account !== "PROJECT" ? { pool: target.account } : {}) };
 
   const rawClient = await createAnthropicClient();
   if (!rawClient) return { ok: false, reason: "not_configured" };
   // The purpose rule for open conversations (steg 7) wraps outside the metering.
-  const client = withScopeClient(withSpendMetering(rawClient, { projectId: req.projectId, feature, task: req.task, initiator: req.initiator, jobId: req.jobId, userId: req.userId, chargeTarget: target }, req.coachBudgetUserId), req.task);
+  const client = withScopeClient(withSpendMetering(rawClient, { projectId: req.projectId, feature, task: req.task, initiator: req.initiator, jobId: req.jobId, userId: req.userId, chargeTarget: target }), req.task);
   if (!req.language) return { ok: true, client, mode };
   const locale =
     req.language === "project"
@@ -271,7 +276,7 @@ export type AiCallContext = {
   chargeTarget?: AiCreditTarget | null;
 };
 
-export function withSpendMetering(client: AnthropicSdk, ctx: AiCallContext, coachUserId?: string): AnthropicSdk {
+export function withSpendMetering(client: AnthropicSdk, ctx: AiCallContext): AnthropicSdk {
   const { projectId, feature } = ctx;
   const target: AiCreditTarget | null = ctx.chargeTarget !== undefined ? ctx.chargeTarget : projectId ? { account: "PROJECT", projectId } : null;
   const create = client.messages.create.bind(client.messages) as (
@@ -283,7 +288,7 @@ export function withSpendMetering(client: AnthropicSdk, ctx: AiCallContext, coac
       value: (params: AnthropicSdk.MessageCreateParams, options?: AnthropicSdk.RequestOptions) => {
         const started = Date.now();
         const logTarget = { task: ctx.task, initiator: ctx.initiator, jobId: ctx.jobId, projectId, userId: ctx.userId };
-        const chargedTo = chargedToFor(target, coachUserId);
+        const chargedTo = chargedToFor(target);
         const result = create(params, options);
         result.then(
           (res) => {
@@ -299,7 +304,6 @@ export function withSpendMetering(client: AnthropicSdk, ctx: AiCallContext, coac
               inputTokens: usage.input_tokens, outputTokens: usage.output_tokens, costMicroUsd: cost,
             });
             void recordAiSiteSpend(cost);
-            if (coachUserId) void recordAiCoachSpend(coachUserId, cost);
             // The log row first, so the account's SPEND row can point at it.
             // A failed log write still charges the account (the budget holds).
             void recordAiCall(logTarget, { outcome: "OK", model: params.model, usage, costMicroUsd: cost, latencyMs, chargedTo }).then((aiCallId) => {
@@ -330,6 +334,8 @@ export function aiGateMessage(reason: AiGateBlockReason, pool?: AiPoolAccount): 
       return "Många förfrågningar just nu — försök igen om en stund.";
     case "budget_exceeded":
       return "Projektets krediter är slut. Projektets ledare kan söka om fler i inställningarna.";
+    case "daily_limit":
+      return "Du har använt mycket i dag. Fortsätt i morgon.";
   }
 }
 
@@ -341,6 +347,7 @@ export function aiGateStatus(reason: AiGateBlockReason): number {
     case "mode":
       return 403;
     case "rate_limited":
+    case "daily_limit":
     case "budget_exceeded":
       return 429;
   }

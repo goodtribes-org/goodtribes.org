@@ -11,6 +11,7 @@ const hasAiCredits = jest.fn();
 const checkAiProjectCallLimit = jest.fn();
 const recordAiCreditSpend = jest.fn();
 const recordAiSiteSpend = jest.fn();
+const spentSinceMicro = jest.fn();
 let callSeq = 0;
 const recordAiCall = jest.fn(async () => `call-${++callSeq}`);
 let aiEnabled = true;
@@ -29,8 +30,6 @@ jest.mock("../lib/anthropic", () => ({
   checkAiRateLimit: (...a: unknown[]) => checkAiRateLimit(...a),
   checkAiProjectCallLimit: (...a: unknown[]) => checkAiProjectCallLimit(...a),
   recordAiSiteSpend: (...a: unknown[]) => recordAiSiteSpend(...a),
-  checkAiCoachBudget: async () => true,
-  recordAiCoachSpend: async () => {},
   createAnthropicClient: (...a: unknown[]) => createAnthropicClient(...a),
 }));
 
@@ -41,8 +40,9 @@ jest.mock("../lib/aiCredits", () => ({
 
 jest.mock("../lib/aiCallLog", () => ({
   recordAiCall: (...a: unknown[]) => (recordAiCall as (...x: unknown[]) => Promise<string>)(...a),
-  chargedToFor: (target: { account: string } | null, coach?: string) =>
-    target ? ({ PROJECT: "project", INTRO_POOL: "intro-pool", PLATFORM_POOL: "platform-pool" } as Record<string, string>)[target.account] : coach ? "coach" : "site",
+  chargedToFor: (target: { account: string } | null) =>
+    target ? ({ PROJECT: "project", INTRO_POOL: "intro-pool", PLATFORM_POOL: "platform-pool" } as Record<string, string>)[target.account] : "site",
+  spentSinceMicro: (...a: unknown[]) => spentSinceMicro(...a),
 }));
 
 import { getAiClientFor, isAiCallAllowed, resolveAiModeFrom } from "../lib/aiMode";
@@ -103,7 +103,7 @@ describe("getAiClientFor", () => {
 
   beforeEach(() => {
     aiEnabled = true;
-    [projectFindUnique, phaseFindUnique, stepFindUnique, toolFindUnique, createAnthropicClient, checkAiRateLimit, hasAiCredits, checkAiProjectCallLimit, recordAiCreditSpend, recordAiSiteSpend].forEach((m) => m.mockReset());
+    [projectFindUnique, phaseFindUnique, stepFindUnique, toolFindUnique, createAnthropicClient, checkAiRateLimit, hasAiCredits, checkAiProjectCallLimit, recordAiCreditSpend, recordAiSiteSpend, spentSinceMicro].forEach((m) => m.mockReset());
     recordAiCall.mockClear();
     callSeq = 0;
     fakeClient.messages.create.mockReset();
@@ -113,6 +113,7 @@ describe("getAiClientFor", () => {
     stepFindUnique.mockResolvedValue(null);
     toolFindUnique.mockResolvedValue(null);
     checkAiRateLimit.mockResolvedValue(true);
+    spentSinceMicro.mockResolvedValue(0);
     createAnthropicClient.mockResolvedValue(fakeClient);
   });
 
@@ -231,15 +232,41 @@ describe("getAiClientFor", () => {
     expect(createAnthropicClient).not.toHaveBeenCalled();
   });
 
-  it("the coach keeps its own budget until steg 6: no credit account is checked or charged", async () => {
+  it("the coach charges the account it names (steg 6): the page's project after the Idé phase", async () => {
+    projectFindUnique.mockResolvedValue({ aiMode: "AGENT", phase: "PILOT" });
     fakeClient.messages.create.mockResolvedValue({ usage: { input_tokens: 10, output_tokens: 10 } });
-    const gate = await getAiClientFor({ task: "coach.turn", initiator: "USER", kind: "assist", userId: "u1", projectId: null, coachBudgetUserId: "u1" });
+    const gate = await getAiClientFor({ task: "coach.turn", initiator: "USER", kind: "assist", userId: "u1", projectId: "p1", chargeTo: { account: "PROJECT", projectId: "p1" } });
     if (!gate.ok) throw new Error("expected ok");
     await gate.client.messages.create({ model: "claude-haiku-4-5", max_tokens: 1, messages: [] });
     await new Promise((r) => setImmediate(r));
+    expect(hasAiCredits).toHaveBeenCalledWith({ account: "PROJECT", projectId: "p1" });
+    expect(recordAiCreditSpend).toHaveBeenCalledWith({ account: "PROJECT", projectId: "p1" }, 60, "coach", "call-1");
+    expect(recordAiCall).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ chargedTo: "project" }));
+    expect(spentSinceMicro).not.toHaveBeenCalled();
+  });
+
+  it("the coach without a project charges the introduction pool, within the person's daily limit", async () => {
+    spentSinceMicro.mockResolvedValue(150_000); // 15 of 20 credits today
+    fakeClient.messages.create.mockResolvedValue({ usage: { input_tokens: 10, output_tokens: 10 } });
+    const gate = await getAiClientFor({ task: "coach.turn", initiator: "USER", kind: "assist", userId: "u1", projectId: null, chargeTo: { account: "INTRO_POOL" }, dailyLimit: true });
+    if (!gate.ok) throw new Error("expected ok");
+    await gate.client.messages.create({ model: "claude-haiku-4-5", max_tokens: 1, messages: [] });
+    await new Promise((r) => setImmediate(r));
+    expect(spentSinceMicro).toHaveBeenCalledWith("u1", "coach.turn", "intro-pool", expect.any(Date));
+    expect(recordAiCreditSpend).toHaveBeenCalledWith({ account: "INTRO_POOL" }, 60, "coach", "call-1");
+  });
+
+  it("a reached daily limit refuses with daily_limit before any call is made", async () => {
+    spentSinceMicro.mockResolvedValue(200_000); // 20 credits
+    await expect(getAiClientFor({ task: "coach.turn", initiator: "USER", kind: "assist", userId: "u1", projectId: null, chargeTo: { account: "INTRO_POOL" }, dailyLimit: true })).resolves.toEqual({ ok: false, reason: "daily_limit", mode: "AGENT" });
+    expect(createAnthropicClient).not.toHaveBeenCalled();
+    expect(recordAiCall).toHaveBeenCalledWith(expect.anything(), { outcome: "BLOCKED", blockReason: "daily_limit" });
+  });
+
+  it("a project on MANUAL stops the coach on its page", async () => {
+    projectFindUnique.mockResolvedValue({ aiMode: "MANUAL", phase: "PILOT" });
+    await expect(getAiClientFor({ task: "coach.turn", initiator: "USER", kind: "assist", userId: "u1", projectId: "p1", chargeTo: { account: "PROJECT", projectId: "p1" } })).resolves.toMatchObject({ ok: false, reason: "mode" });
     expect(hasAiCredits).not.toHaveBeenCalled();
-    expect(recordAiCreditSpend).not.toHaveBeenCalled();
-    expect(recordAiCall).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ chargedTo: "coach" }));
   });
 
   it("MANUAL doesn't spend the project's budget either", async () => {

@@ -5459,7 +5459,10 @@
       "unavailable": "The coach isn't available right now.",
       "off": "The coach is turned off.",
       "rate_limited": "You've talked a lot with the coach in the last hour. Try again in a while.",
-      "budget_exceeded": "The coach's budget for this month is used up.",
+      "budget_exceeded": "The project's credits have run out. Whoever leads the project can apply for more in the project's settings.",
+      "paused": "The coach is paused for a while. Please try again later.",
+      "daily_limit": "You've talked a lot with the coach today. Carry on tomorrow, or open the coach from one of your projects.",
+      "mode": "This project has switched the coach off in its settings. Open the coach from another page.",
       "failed": "The coach couldn't answer. Try again."
     },
     "notHuman": "The coach isn't a person. To talk to someone on the team, find them in your conversations.",

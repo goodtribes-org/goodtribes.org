@@ -19,16 +19,26 @@ export type AiCallTarget = {
   userId: string | null;
 };
 
-// Which account a call was charged to (steg 5 added the pools).
+// Which account a call was charged to (steg 5 added the pools). "coach" is
+// only on rows from before steg 6 (#514), when the coach had a budget per person.
 export type AiChargedTo = "project" | "intro-pool" | "platform-pool" | "coach" | "site";
 
 const POOL_CHARGED_TO = { INTRO_POOL: "intro-pool", PLATFORM_POOL: "platform-pool" } as const;
 
-export function chargedToFor(target: AiCreditTarget | null, coachUserId?: string): AiChargedTo {
+export function chargedToFor(target: AiCreditTarget | null): AiChargedTo {
   if (target?.account === "PROJECT") return "project";
   if (target) return POOL_CHARGED_TO[target.account];
-  if (coachUserId) return "coach";
   return "site";
+}
+
+// What one person's calls of one task charged to one account since a moment,
+// in micro-dollars: the coach's daily limit on the introduction pool (steg 6).
+export async function spentSinceMicro(userId: string, task: AiTaskKey, chargedTo: AiChargedTo, since: Date): Promise<number> {
+  const agg = await prisma.aiCall.aggregate({
+    where: { userId, task, chargedTo, outcome: "OK", createdAt: { gte: since } },
+    _sum: { costMicroUsd: true },
+  });
+  return agg._sum.costMicroUsd ?? 0;
 }
 
 // The token counts of a response, flattened for the row.
