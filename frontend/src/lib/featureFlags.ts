@@ -24,7 +24,7 @@ export const FEATURE_FLAGS = {
   coach: {
     label: "Coachen",
     description:
-      "En personlig coach först i samtalspanelen (💬). Den ser alla ens projekt, tar initiativ, minns löften och gör steget mindre. Var och en ställer in hur hårt den pushar eller stänger av den. Debiteras en egen AI-budget per person (AI_COACH_MONTHLY_BUDGET_USD, standard $1/månad).",
+      "En personlig coach först i samtalspanelen (💬). Den ser alla ens projekt, tar initiativ, minns löften och gör steget mindre. Var och en ställer in hur hårt den pushar eller stänger av den. Betalas av projektet på sidan man står på (är man medlem), i idéfasen av introduktionspotten. Annars betalar introduktionspotten, med en gräns per person och dag (AI_COACH_DAILY_CREDITS, standard 20 krediter).",
     requiresAi: true,
   },
 } as const satisfies Record<string, { label: string; description: string; requiresAi?: boolean }>;

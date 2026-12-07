@@ -126,7 +126,7 @@ model AiCall {
   costMicroUsd     Int             @default(0)
   latencyMs        Int?
   outcome          AiCallOutcome
-  // not_configured | mode | rate_limited | budget_exceeded, for BLOCKED.
+  // not_configured | mode | rate_limited | budget_exceeded | daily_limit, for BLOCKED.
   blockReason      String?
   // Which account was charged: project | intro-pool | platform-pool | coach | site (the site cap only).
   chargedTo        String?

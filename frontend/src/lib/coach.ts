@@ -12,6 +12,10 @@ import { coachSystemPrompt, COACH_TOOL } from "@/lib/prompts/coach";
 import { COACH_READ_TOOLS, coachViewer, runCoachTool } from "@/lib/coachTools";
 import type AnthropicSdk from "@anthropic-ai/sdk";
 import { AI_MODEL_SMART } from "@/lib/aiModels";
+import { hasCreditsFor } from "@/lib/aiCredits";
+import { isRealMember } from "@/lib/authz";
+import { coachChargeTarget, type CoachCharge } from "@/lib/coachCharge";
+import { toDisplayPhase } from "@/lib/projectPhase";
 import { parseProposedActions, projectSlugFromPath, readCoachActions, resolveCoachActions, type CoachAction, type ProposedAction } from "@/lib/coachActions";
 
 // Coachen (#367): a personal coach that coaches a person, not a project.
@@ -20,7 +24,7 @@ import { parseProposedActions, projectSlugFromPath, readCoachActions, resolveCoa
 // how much it brings up on its own (User.coachLevel). Every level can be
 // opened and talked to — Av only means it never takes the initiative. Every
 // reply is one forced-tool call through getAiClientFor, charged to the
-// person's own coach budget. It only ever writes its own messages and
+// page's project or the introduction pool (lib/coachCharge.ts, steg 6). It only ever writes its own messages and
 // promises — it never acts in a project or sends anything. Since #402 it can
 // read what the person may see on the site (lib/coachTools.ts). Since #385 it
 // can put buttons under a reply ("Ta kortet", "Markera klart") that act on
@@ -153,7 +157,23 @@ export function parseCoachReply(input: unknown): Reply | null {
   };
 }
 
-export type CoachTurnResult = { ok: true; state: CoachState } | { ok: false; reason: "unavailable" | "off" | "rate_limited" | "budget_exceeded" | "failed" };
+// budget_exceeded: the page's project has no credits left. paused: the
+// introduction pool is empty this month. daily_limit: the person's daily limit
+// on the pool. mode: the page's project has switched this help off.
+export type CoachTurnResult =
+  | { ok: true; state: CoachState }
+  | { ok: false; reason: "unavailable" | "off" | "rate_limited" | "budget_exceeded" | "paused" | "daily_limit" | "mode" | "failed" };
+
+// Who pays for this turn (steg 6, #514): the project on the page the person
+// is on, if they're a real member, or the introduction pool.
+async function coachChargeFor(userId: string, page: string | null): Promise<CoachCharge> {
+  const slug = projectSlugFromPath(page);
+  const project = slug ? await prisma.project.findUnique({ where: { slug }, select: { id: true, phase: true } }) : null;
+  const isMember = project ? await isRealMember(project.id, userId) : false;
+  const inIdea = !!project && isMember && toDisplayPhase(project.phase) === "IDEA";
+  const introPoolHasCredits = inIdea ? await hasCreditsFor({ account: "INTRO_POOL" }) : false;
+  return coachChargeTarget({ pageProject: project, isMember, introPoolHasCredits });
+}
 
 // One turn: the person said something (text), or opened the panel and the
 // coach takes the initiative (text = null, only if it's been a while).
@@ -177,9 +197,15 @@ export async function coachTurn(userId: string, text: string | null, locale: str
     await prisma.coachMessage.create({ data: { userId, role: "USER", body } });
   }
 
-  const gate = await getAiClientFor({ task: "coach.turn", initiator: "USER", kind: "assist", userId, projectId: null, coachBudgetUserId: userId });
+  const page = safePath(path);
+  const charge = await coachChargeFor(userId, page);
+  const gate = await getAiClientFor({ task: "coach.turn", initiator: "USER", kind: "assist", userId, projectId: charge.projectId, chargeTo: charge.target, dailyLimit: charge.dailyLimit });
   if (!gate.ok) {
-    return { ok: false, reason: gate.reason === "rate_limited" ? "rate_limited" : gate.reason === "budget_exceeded" ? "budget_exceeded" : "unavailable" };
+    const reason =
+      gate.reason === "budget_exceeded" ? (gate.pool ? "paused" : "budget_exceeded")
+      : gate.reason === "rate_limited" || gate.reason === "daily_limit" || gate.reason === "mode" ? gate.reason
+      : "unavailable";
+    return { ok: false, reason };
   }
 
   const history = await promptHistory(userId);
@@ -194,7 +220,6 @@ export async function coachTurn(userId: string, text: string | null, locale: str
     if (prev && prev.role === role) prev.content = `${prev.content}\n\n${m.body}`;
     else messages.push({ role, content: m.body });
   }
-  const page = safePath(path);
   const situation = `${await context(userId, now, locale)}${page ? `\n\nPersonen står på sidan ${page}.` : ""}\n\n${text === null ? "Personen har just öppnat GoodTribes. Ta initiativet." : "Svara på personens senaste meddelande."}`;
   // Merge into one user message at the end (the API wants alternating roles).
   if (messages.length && messages[messages.length - 1].role === "user") {

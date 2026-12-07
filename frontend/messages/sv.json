@@ -5459,7 +5459,10 @@
       "unavailable": "Coachen är inte tillgänglig just nu.",
       "off": "Coachen är avstängd.",
       "rate_limited": "Du har pratat mycket med coachen den senaste timmen. Försök igen om en stund.",
-      "budget_exceeded": "Coachens budget för den här månaden är slut.",
+      "budget_exceeded": "Projektets krediter är slut. Den som leder projektet kan söka om fler i projektets inställningar.",
+      "paused": "Coachen har pausat en stund. Försök igen senare.",
+      "daily_limit": "Du har pratat mycket med coachen i dag. Fortsätt i morgon, eller öppna coachen från ett av dina projekt.",
+      "mode": "Projektet har stängt av coachen i sina inställningar. Öppna coachen från en annan sida.",
       "failed": "Coachen kunde inte svara. Försök igen."
     },
     "notHuman": "Coachen är inte en människa. Vill du prata med någon i teamet hittar du dem i dina samtal.",

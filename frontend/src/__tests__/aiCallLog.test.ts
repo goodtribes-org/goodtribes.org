@@ -17,7 +17,6 @@ describe("AiCall columns (#497)", () => {
     expect(chargedToFor(project, "u1")).toBe("project");
     expect(chargedToFor({ account: "INTRO_POOL" })).toBe("intro-pool");
     expect(chargedToFor({ account: "PLATFORM_POOL" })).toBe("platform-pool");
-    expect(chargedToFor(null, "u1")).toBe("coach");
     expect(chargedToFor(null)).toBe("site");
   });
 });
