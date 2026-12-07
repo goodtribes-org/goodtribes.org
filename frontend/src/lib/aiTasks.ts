@@ -72,7 +72,7 @@ export const AI_TASKS = {
   "idea.interview-guide": { feature: "dream-conversation", category: "idea", tier: "standard", payer: "project", initiators: USER, agentRole: "analyst" },
   "idea.market-scan": { feature: "dream-conversation", category: "analysis", tier: "standard", payer: "project", initiators: USER, agentRole: "analyst" },
   "idea.sdg-suggestion": { feature: "sdg-suggestion", category: "idea", tier: "fast", payer: "project", initiators: USER, agentRole: "idea-developer" },
-  "idea.critique": { feature: "critique", category: "analysis", tier: "standard", payer: "project", initiators: USER_OR_BACKGROUND, agentRole: "analyst" },
+  "idea.critique": { feature: "critique", category: "analysis", tier: "fast", payer: "project", initiators: USER_OR_BACKGROUND, agentRole: "analyst" },
   "idea.interview-synthesis": { feature: "critique", category: "analysis", tier: "standard", payer: "project", initiators: USER, agentRole: "analyst" },
   "canvas.review": { feature: "canvas-review", category: "analysis", tier: "fast", payer: "project", initiators: USER, agentRole: "analyst" },
   // A block's quick variants (sharpen, simplify, challenge, ask) on the fast
@@ -86,7 +86,7 @@ export const AI_TASKS = {
   // ─── Phases: fills, drafts and gates ──────────────────────────────────────
   "phase.fill": { feature: "project-plan", category: "planning", tier: "standard", payer: "project", initiators: BACKGROUND, agentRole: "strategist" },
   "uppstart.draft": { feature: "project-plan", category: "planning", tier: "standard", payer: "project", initiators: USER, agentRole: "strategist" },
-  "uppstart.impact-model": { feature: "impact-model", category: "planning", tier: "standard", payer: "project", initiators: USER, agentRole: "strategist" },
+  "uppstart.impact-model": { feature: "impact-model", category: "planning", tier: "fast", payer: "project", initiators: USER, agentRole: "strategist" },
   "lansering.draft": { feature: "project-plan", category: "planning", tier: "standard", payer: "project", initiators: USER, agentRole: "strategist" },
   "lansering.pilot-summary": { feature: "project-plan", category: "analysis", tier: "standard", payer: "project", initiators: USER, agentRole: "analyst" },
   "etablera.draft": { feature: "project-plan", category: "planning", tier: "standard", payer: "project", initiators: USER, agentRole: "strategist" },

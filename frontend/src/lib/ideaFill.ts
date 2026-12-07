@@ -31,7 +31,7 @@ import {
   VALUE_PROPOSITION_SYSTEM_PROMPT,
   VALUE_PROPOSITION_TOOL,
 } from "@/lib/prompts/ideaFill";
-import { TASK_MODEL } from "@/lib/aiModels";
+import { TASK_MODEL, type AiModelTier } from "@/lib/aiModels";
 
 const MODEL = TASK_MODEL;
 // Each fill call gets a hard ceiling (the SDK default is 10 minutes with
@@ -294,10 +294,11 @@ export async function buildTranscript(roomId: string): Promise<string> {
 
 async function callTool(
   client: Anthropic,
-  params: { system: string; tool: Anthropic.Tool; content: string; maxTokens?: number },
+  params: { system: string; tool: Anthropic.Tool; content: string; maxTokens?: number; tier?: AiModelTier },
 ): Promise<unknown> {
   const response = await client.messages.create({
-    model: MODEL,
+    // A cheaper tier than the task's when the step holds up on it (steg 11, #522); never a dearer one.
+    model: params.tier ?? MODEL,
     max_tokens: params.maxTokens ?? 4000,
     system: params.system,
     tools: [params.tool],
@@ -309,7 +310,7 @@ async function callTool(
 }
 
 export async function generateBasics(client: Anthropic, transcript: string): Promise<Basics> {
-  const raw = await callTool(client, { system: BASICS_SYSTEM_PROMPT, tool: BASICS_TOOL, content: `Här är samtalet:\n\n${transcript}` });
+  const raw = await callTool(client, { system: BASICS_SYSTEM_PROMPT, tool: BASICS_TOOL, content: `Här är samtalet:\n\n${transcript}`, tier: "fast" });
   return coerceBasics(raw);
 }
 
@@ -427,6 +428,7 @@ export async function fillImpactModel(
     system: IMPACT_MODEL_SYSTEM_PROMPT,
     tool: IMPACT_MODEL_TOOL,
     content: impactModelContext(p.context, canvas as Record<string, unknown> | null),
+    tier: "fast",
   });
   const proposals = coerceProposals(raw, IMPACT_MODEL_FIELDS);
   const { written } = await applyCanvas(p.projectId, p.projectSlug, "impactModel", proposals, p.mode);
@@ -439,7 +441,7 @@ export async function fillValueProposition(
   client: Anthropic,
   p: { projectId: string; projectSlug: string; mode: AiMode; context: string },
 ): Promise<{ written: number; proposed: number }> {
-  const raw = await callTool(client, { system: VALUE_PROPOSITION_SYSTEM_PROMPT, tool: VALUE_PROPOSITION_TOOL, content: p.context });
+  const raw = await callTool(client, { system: VALUE_PROPOSITION_SYSTEM_PROMPT, tool: VALUE_PROPOSITION_TOOL, content: p.context, tier: "fast" });
   const proposals = coerceProposals(raw, VALUE_PROPOSITION_FIELDS);
   const { written } = await applyCanvas(p.projectId, p.projectSlug, "valueProposition", proposals, p.mode);
   return { written, proposed: Object.keys(proposals).length };
