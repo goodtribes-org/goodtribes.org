@@ -11,7 +11,8 @@ import {
   recordAiCoachSpend,
   recordAiSiteSpend,
 } from "@/lib/anthropic";
-import { hasAiCredits, recordAiCreditSpend } from "@/lib/aiCredits";
+import { hasCreditsFor, recordCreditSpend, type AiCreditTarget, type AiPoolAccount } from "@/lib/aiCredits";
+import { chargeTarget } from "@/lib/aiCharge";
 import { costMicroUsd } from "@/lib/aiCost";
 import { logger } from "@/lib/logger";
 import { normalizeContentLocale, withLanguageClient } from "@/lib/aiLanguage";
@@ -182,7 +183,8 @@ export type AiGateBlockReason = "not_configured" | "mode" | "rate_limited" | "bu
 
 export type AiGateResult =
   | { ok: true; client: AnthropicSdk; mode: AiMode }
-  | { ok: false; reason: AiGateBlockReason; mode?: AiMode };
+  // pool: set when an empty pool (not a project's credits) refused the call.
+  | { ok: false; reason: AiGateBlockReason; mode?: AiMode; pool?: AiPoolAccount };
 
 // The ONLY way to get an Anthropic client (enforced by
 // __tests__/aiGate.test.ts, which fails if anything else imports
@@ -220,13 +222,15 @@ async function gate(req: AiGateRequest): Promise<AiGateResult> {
   }
 
   if (req.userId && !(await checkAiRateLimit(req.userId))) return { ok: false, reason: "rate_limited", mode };
-  if (req.projectId) {
-    const [withinBudget, withinCallLimit] = await Promise.all([
-      hasAiCredits(req.projectId),
-      checkAiProjectCallLimit(req.projectId),
-    ]);
-    if (!withinBudget || !withinCallLimit) return { ok: false, reason: "budget_exceeded", mode };
-  }
+  // Which account pays (steg 5): the project, or a pool. The coach keeps its
+  // own budget until steg 6, so a coach call charges no credit account.
+  const target: AiCreditTarget | null = req.coachBudgetUserId ? null : chargeTarget(req.task, req.projectId);
+  const [withinBudget, withinCallLimit] = await Promise.all([
+    target ? hasCreditsFor(target) : true,
+    req.projectId ? checkAiProjectCallLimit(req.projectId) : true,
+  ]);
+  if (!withinCallLimit) return { ok: false, reason: "budget_exceeded", mode };
+  if (!withinBudget) return { ok: false, reason: "budget_exceeded", mode, ...(target && target.account !== "PROJECT" ? { pool: target.account } : {}) };
   if (req.coachBudgetUserId && !(await checkAiCoachBudget(req.coachBudgetUserId))) {
     return { ok: false, reason: "budget_exceeded", mode };
   }
@@ -234,7 +238,7 @@ async function gate(req: AiGateRequest): Promise<AiGateResult> {
   const rawClient = await createAnthropicClient();
   if (!rawClient) return { ok: false, reason: "not_configured" };
   // The purpose rule for open conversations (steg 7) wraps outside the metering.
-  const client = withScopeClient(withSpendMetering(rawClient, { projectId: req.projectId, feature, task: req.task, initiator: req.initiator, jobId: req.jobId, userId: req.userId }, req.coachBudgetUserId), req.task);
+  const client = withScopeClient(withSpendMetering(rawClient, { projectId: req.projectId, feature, task: req.task, initiator: req.initiator, jobId: req.jobId, userId: req.userId, chargeTarget: target }, req.coachBudgetUserId), req.task);
   if (!req.language) return { ok: true, client, mode };
   const locale =
     req.language === "project"
@@ -262,10 +266,14 @@ export type AiCallContext = {
   initiator: AiInitiator;
   jobId?: string;
   userId: string | null;
+  // The credit account to charge (steg 5); null charges only the site cap.
+  // Left out: the project when there is one, as before steg 5.
+  chargeTarget?: AiCreditTarget | null;
 };
 
 export function withSpendMetering(client: AnthropicSdk, ctx: AiCallContext, coachUserId?: string): AnthropicSdk {
   const { projectId, feature } = ctx;
+  const target: AiCreditTarget | null = ctx.chargeTarget !== undefined ? ctx.chargeTarget : projectId ? { account: "PROJECT", projectId } : null;
   const create = client.messages.create.bind(client.messages) as (
     params: AnthropicSdk.MessageCreateParams,
     options?: AnthropicSdk.RequestOptions,
@@ -274,15 +282,15 @@ export function withSpendMetering(client: AnthropicSdk, ctx: AiCallContext, coac
     create: {
       value: (params: AnthropicSdk.MessageCreateParams, options?: AnthropicSdk.RequestOptions) => {
         const started = Date.now();
-        const target = { task: ctx.task, initiator: ctx.initiator, jobId: ctx.jobId, projectId, userId: ctx.userId };
-        const chargedTo = chargedToFor(projectId, coachUserId);
+        const logTarget = { task: ctx.task, initiator: ctx.initiator, jobId: ctx.jobId, projectId, userId: ctx.userId };
+        const chargedTo = chargedToFor(target, coachUserId);
         const result = create(params, options);
         result.then(
           (res) => {
             const usage = (res as { usage?: AnthropicSdk.Usage } | null)?.usage;
             const latencyMs = Date.now() - started;
             if (!usage) {
-              void recordAiCall(target, { outcome: "OK", model: params.model, latencyMs, chargedTo: null });
+              void recordAiCall(logTarget, { outcome: "OK", model: params.model, latencyMs, chargedTo: null });
               return;
             }
             const cost = costMicroUsd(params.model, usage);
@@ -292,14 +300,14 @@ export function withSpendMetering(client: AnthropicSdk, ctx: AiCallContext, coac
             });
             void recordAiSiteSpend(cost);
             if (coachUserId) void recordAiCoachSpend(coachUserId, cost);
-            // The log row first, so the project's SPEND row can point at it.
-            // A failed log write still charges the project (the budget holds).
-            void recordAiCall(target, { outcome: "OK", model: params.model, usage, costMicroUsd: cost, latencyMs, chargedTo }).then((aiCallId) => {
-              if (projectId) return recordAiCreditSpend(projectId, cost, feature, aiCallId);
+            // The log row first, so the account's SPEND row can point at it.
+            // A failed log write still charges the account (the budget holds).
+            void recordAiCall(logTarget, { outcome: "OK", model: params.model, usage, costMicroUsd: cost, latencyMs, chargedTo }).then((aiCallId) => {
+              if (target) return recordCreditSpend(target, cost, feature, aiCallId);
             });
           },
           // The caller handles the error; a failed call isn't charged, only logged.
-          () => void recordAiCall(target, { outcome: "FAILED", model: params.model, latencyMs: Date.now() - started }),
+          () => void recordAiCall(logTarget, { outcome: "FAILED", model: params.model, latencyMs: Date.now() - started }),
         );
         return result;
       },
@@ -310,7 +318,9 @@ export function withSpendMetering(client: AnthropicSdk, ctx: AiCallContext, coac
 
 // Swedish user-facing message for a blocked call — same wording the call
 // sites used before they went through the gate.
-export function aiGateMessage(reason: AiGateBlockReason): string {
+export function aiGateMessage(reason: AiGateBlockReason, pool?: AiPoolAccount): string {
+  // An empty pool pauses its AI for the rest of the month (steg 5).
+  if (reason === "budget_exceeded" && pool) return "Det här är pausat en stund. Försök igen senare.";
   switch (reason) {
     case "not_configured":
       return "Det här är inte tillgängligt just nu.";

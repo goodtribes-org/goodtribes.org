@@ -1,4 +1,4 @@
-import { getAiClientFor } from "@/lib/aiMode";
+import { aiGateMessage, getAiClientFor } from "@/lib/aiMode";
 import { wrapUntrusted } from "@/lib/untrusted";
 import { cachedSystemBlock, withCacheBreakpoint } from "@/lib/anthropic";
 import { prisma } from "@/lib/prisma";
@@ -133,7 +133,7 @@ export async function triggerAiThreadReply(room: Room, triggeredByUserId: string
           : gate.reason === "mode"
             ? "Det här är avstängt i projektets inställningar."
             : gate.reason === "budget_exceeded"
-              ? "Projektets krediter är slut."
+              ? gate.pool ? aiGateMessage(gate.reason, gate.pool) : "Projektets krediter är slut."
             : "Det gick inte att svara just nu, försök igen om en stund.";
       await persistAiMessage(room.id, text, aiUser.id);
       return;

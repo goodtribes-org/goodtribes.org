@@ -11,13 +11,33 @@ enum AiCreditKind {
   GRANTED
   // What one AI call cost, negative.
   SPEND
+  // Money into a pool (steg 5): the monthly budget (grantKey
+  // "<pool>:<YYYY-MM>") or a site admin's top-up (grantKey "topup:<id>").
+  POOL_GRANT
+}
+
+// Which account a row belongs to (AI-motorns plan steg 5, #511). A project's
+// account has a projectId; the two pools don't. A database CHECK enforces it.
+enum AiCreditAccount {
+  // A project's own credits.
+  PROJECT
+  // The introduction before a project exists: Drömguiden, Drömsamtalet.
+  INTRO_POOL
+  // GoodTribes' own work, e.g. the funding calls' suggestions.
+  PLATFORM_POOL
 }
 
 model AiCreditEntry {
-  id             String       @id @default(cuid())
-  projectId      String
-  project        Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  id             String          @id @default(cuid())
+  account        AiCreditAccount @default(PROJECT)
+  // Set for PROJECT rows, null for the pools.
+  projectId      String?
+  project        Project?        @relation(fields: [projectId], references: [id], onDelete: Cascade)
   kind           AiCreditKind
+  // Which money within the account a row is (steg 5): "idea-pot",
+  // "request:<id>", a pool's "<pool>:<YYYY-MM>" or "topup:<id>", later
+  // "sponsor:<id>". A SPEND row names the source it drew from.
+  sourceRef      String?
   // + for grants, − for spend.
   amountMicroUsd Int
   // Which AI feature a SPEND row paid for.
@@ -32,6 +52,7 @@ model AiCreditEntry {
   createdAt      DateTime     @default(now())
 
   @@index([projectId, createdAt])
+  @@index([account, createdAt])
   @@index([aiCallId])
 }
 
@@ -107,7 +128,7 @@ model AiCall {
   outcome          AiCallOutcome
   // not_configured | mode | rate_limited | budget_exceeded, for BLOCKED.
   blockReason      String?
-  // Which account was charged: project | coach | site (the site cap only).
+  // Which account was charged: project | intro-pool | platform-pool | coach | site (the site cap only).
   chargedTo        String?
   creditEntries    AiCreditEntry[]
 

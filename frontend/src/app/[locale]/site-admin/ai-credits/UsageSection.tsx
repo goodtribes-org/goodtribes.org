@@ -6,12 +6,12 @@ import { formatCredits, loadAiUsageReport, parseMonth, shiftMonth, type UsageGro
 // Admin-only, hardcoded Swedish like the rest of site-admin, credits only.
 
 const INITIATOR: Record<string, string> = { USER: "En person", BACKGROUND: "Bakgrundsjobb", AGENT: "Agent" };
-const CHARGED_TO: Record<string, string> = { project: "Projektets krediter", coach: "Coachens budget", site: "Bara sajttaket", "–": "Inget (misslyckade anrop)" };
+const CHARGED_TO: Record<string, string> = { project: "Projektets krediter", "intro-pool": "Introduktionspotten", "platform-pool": "Plattformspotten", coach: "Coachens budget", site: "Bara sajttaket", "–": "Inget (misslyckade anrop)" };
 const BLOCK_REASON: Record<string, string> = {
   not_configured: "AI avstängd eller pausad",
   mode: "Läget tillåter inte",
   rate_limited: "Personens gräns per timme",
-  budget_exceeded: "Budgeten slut",
+  budget_exceeded: "Krediterna eller potten slut",
 };
 const MONTHS = ["januari", "februari", "mars", "april", "maj", "juni", "juli", "augusti", "september", "oktober", "november", "december"];
 

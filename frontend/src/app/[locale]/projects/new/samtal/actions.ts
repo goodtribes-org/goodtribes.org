@@ -157,7 +157,7 @@ export async function createProjectFromDream(roomId: string) {
   // retry.
   try {
     const gate = await getAiClientFor({ task: "dream.create-project", initiator: "USER", kind: "assist", userId, projectId: null, language: await requestContentLocale() });
-    if (!gate.ok) throw new Error(aiGateMessage(gate.reason));
+    if (!gate.ok) throw new Error(aiGateMessage(gate.reason, gate.pool));
     const transcript = await buildTranscript(roomId);
     const basics = await generateBasics(gate.client, transcript);
     if (!basics.title.value) throw new Error("Kunde inte sammanfatta samtalet — försök igen.");

@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { logger } from "@/lib/logger";
 import { aiProvider } from "@/lib/anthropic";
 import { getAiTask, type AiInitiator, type AiTaskKey } from "@/lib/aiTasks";
+import type { AiCreditTarget } from "@/lib/aiCredits";
 
 // AiCall, the AI log (AI-motorns plan steg 2, #497). One row per AI call and
 // per refused request: what it cost, what it was for, who set it off. Never
@@ -18,11 +19,14 @@ export type AiCallTarget = {
   userId: string | null;
 };
 
-// Which account a call was charged to, as it is today (steg 5 adds more).
-export type AiChargedTo = "project" | "coach" | "site";
+// Which account a call was charged to (steg 5 added the pools).
+export type AiChargedTo = "project" | "intro-pool" | "platform-pool" | "coach" | "site";
 
-export function chargedToFor(projectId: string | null, coachUserId?: string): AiChargedTo {
-  if (projectId) return "project";
+const POOL_CHARGED_TO = { INTRO_POOL: "intro-pool", PLATFORM_POOL: "platform-pool" } as const;
+
+export function chargedToFor(target: AiCreditTarget | null, coachUserId?: string): AiChargedTo {
+  if (target?.account === "PROJECT") return "project";
+  if (target) return POOL_CHARGED_TO[target.account];
   if (coachUserId) return "coach";
   return "site";
 }
