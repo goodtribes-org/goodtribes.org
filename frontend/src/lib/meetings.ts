@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { getProjectRole } from "@/lib/authz";
-import { getAiClientFor, type AiGateBlockReason } from "@/lib/aiMode";
+import { commonGateReason, getAiClientFor, type AiGateCommonReason } from "@/lib/aiMode";
 import { AI_MODEL_FAST } from "@/lib/aiModels";
 import { wrapUntrusted } from "@/lib/untrusted";
 import { logger } from "@/lib/logger";
@@ -74,7 +74,7 @@ const TOOL = {
   },
 };
 
-export type SuggestMeetingResult = { ok: true; count: number } | { ok: false; reason: AiGateBlockReason | "empty" | "failed" };
+export type SuggestMeetingResult = { ok: true; count: number } | { ok: false; reason: AiGateCommonReason | "empty" | "failed" };
 
 export async function suggestFromMeeting(meetingId: string, userId: string): Promise<SuggestMeetingResult> {
   const meeting = await meetingForMember(meetingId, userId);
@@ -83,7 +83,7 @@ export async function suggestFromMeeting(meetingId: string, userId: string): Pro
   if (notes.length < 20) return { ok: false, reason: "empty" };
 
   const gate = await getAiClientFor({ task: "meeting.suggest", initiator: "USER", kind: "assist", userId, projectId: meeting.project.id, language: "project" });
-  if (!gate.ok) return { ok: false, reason: gate.reason };
+  if (!gate.ok) return { ok: false, reason: commonGateReason(gate.reason) };
 
   const [project, decisions, cards, handled] = await Promise.all([
     prisma.project.findUnique({ where: { id: meeting.project.id }, select: { title: true } }),

@@ -1,7 +1,7 @@
 import type { FirstTaskTime } from "@prisma/client";
 import { wrapUntrusted } from "@/lib/untrusted";
 import { prisma } from "@/lib/prisma";
-import { getAiClientFor } from "@/lib/aiMode";
+import { commonGateReason, getAiClientFor } from "@/lib/aiMode";
 import { parseOpenQuestions } from "@/lib/dreamConversation";
 import { latestInsight, type CritiqueContent } from "@/lib/ideaInsights";
 import { getProjectJourney } from "@/lib/projectJourney";
@@ -101,7 +101,7 @@ export async function suggestFirstTasks(projectId: string, userId: string): Prom
   if (!project) return { ok: false, reason: "failed" };
 
   const gate = await getAiClientFor({ task: "kanban.first-tasks", initiator: "USER", kind: "assist", userId, projectId, language: "project" });
-  if (!gate.ok) return { ok: false, reason: gate.reason };
+  if (!gate.ok) return { ok: false, reason: commonGateReason(gate.reason) };
 
   const [journey, critique, openCards] = await Promise.all([
     getProjectJourney({ id: project.id, slug: project.slug, phase: project.phase }),
