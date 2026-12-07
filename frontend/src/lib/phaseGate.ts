@@ -26,7 +26,7 @@ import {
   UPPSTART_GATE_SYSTEM_PROMPT,
   UPPSTART_GATE_TOOL,
 } from "@/lib/prompts/ideaInsights";
-import { AI_MODEL_SMART } from "@/lib/aiModels";
+import { TASK_MODEL } from "@/lib/aiModels";
 
 // ─── Gate criteria (Idé → Uppstart) ─────────────────────────────────────────
 
@@ -172,7 +172,7 @@ export async function runGateBrief(projectId: string, slug: string, userId: stri
 
   const response = await gate.client.messages.create(
     {
-      model: AI_MODEL_SMART,
+      model: TASK_MODEL,
       max_tokens: 3000,
       system: PHASE_GATE_SYSTEM_PROMPT,
       tools: [PHASE_GATE_TOOL],
@@ -292,7 +292,7 @@ export async function runUppstartGateBrief(projectId: string, slug: string, user
 
   const response = await gate.client.messages.create(
     {
-      model: AI_MODEL_SMART,
+      model: TASK_MODEL,
       max_tokens: 3000,
       system: UPPSTART_GATE_SYSTEM_PROMPT,
       tools: [UPPSTART_GATE_TOOL],
@@ -415,7 +415,7 @@ export async function runLanseringGateBrief(projectId: string, slug: string, use
 
   const response = await gate.client.messages.create(
     {
-      model: AI_MODEL_SMART,
+      model: TASK_MODEL,
       max_tokens: 3000,
       system: LANSERING_GATE_SYSTEM_PROMPT,
       tools: [LANSERING_GATE_TOOL],
@@ -558,7 +558,7 @@ export async function runEtableraGateBrief(projectId: string, slug: string, user
 
   const response = await gate.client.messages.create(
     {
-      model: AI_MODEL_SMART,
+      model: TASK_MODEL,
       max_tokens: 3000,
       system: ETABLERA_GATE_SYSTEM_PROMPT,
       tools: [ETABLERA_GATE_TOOL],
@@ -641,7 +641,7 @@ export async function runSkalaGateBrief(projectId: string, slug: string, userId:
 
   const response = await gate.client.messages.create(
     {
-      model: AI_MODEL_SMART,
+      model: TASK_MODEL,
       max_tokens: 3000,
       system: SKALA_GATE_SYSTEM_PROMPT,
       tools: [SKALA_GATE_TOOL],

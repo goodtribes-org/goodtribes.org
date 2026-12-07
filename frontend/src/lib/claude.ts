@@ -1,6 +1,6 @@
 import { getAiClientFor } from "@/lib/aiMode";
 import { wrapUntrusted } from "@/lib/untrusted";
-import { AI_MODEL_FAST } from "@/lib/aiModels";
+import { TASK_MODEL } from "@/lib/aiModels";
 
 // SDG suggestions for a free-text description (idea feed, project creation,
 // project edit). Goes through the AI gate like every other call: rate-limited
@@ -17,7 +17,7 @@ export async function suggestSdgGoals(
 
   try {
     const response = await gate.client.messages.create({
-      model: AI_MODEL_FAST,
+      model: TASK_MODEL,
       max_tokens: 256,
       system: `You are an expert on the UN Agenda 2030 Sustainable Development Goals.
 Analyze the text and return ONLY valid JSON (no markdown, no explanation):

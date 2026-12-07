@@ -5,7 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { computeRadialLayout, toReactFlowEdges, type RawMindMapNode, type RawMindMapEdge } from "@/lib/mindmapLayout";
 import { getAiClientFor, aiGateStatus, aiGateMessage } from "@/lib/aiMode";
 import type { Prisma } from "@prisma/client";
-import { AI_MODEL_FAST, responseText } from "@/lib/aiModels";
+import { TASK_MODEL, responseText } from "@/lib/aiModels";
 
 function stripHtml(body: string): string {
   return body.replace(/<[^>]*>/g, "").trim();
@@ -90,7 +90,7 @@ export async function POST(req: Request) {
   const message = await client.messages.create({
     // Downgraded from claude-sonnet-4-6 2026-09-29: pure structured JSON
     // output (nodes/edges), no open-ended reasoning — Haiku is sufficient.
-    model: AI_MODEL_FAST,
+    model: TASK_MODEL,
     max_tokens: 1500,
     system: SYSTEM_PROMPT,
     messages: [{ role: "user", content: wrapUntrusted("innehållet", contentText) }],

@@ -1,15 +1,101 @@
 import type AnthropicSdk from "@anthropic-ai/sdk";
 
-// AI-modellerna (#372). Every call site names one of these two instead of a
-// model ID of its own, so the next switch is one line here — or no deploy at
-// all: AI_MODEL_SMART / AI_MODEL_FAST in the environment override them (e.g.
-// back to claude-sonnet-4-6 if the new model misbehaves in production).
+import { logger } from "@/lib/logger";
+
+// ─── The model tiers (AI-motorns plan steg 10, #520) ────────────────────────
+// The task registry (lib/aiTasks.ts) gives every task a tier; the gate
+// (getAiClientFor) wraps the client so each call goes to that tier's model.
+// Call sites never name a model: they pass TASK_MODEL ("the task's tier"),
+// or a cheaper tier for a small part of a bigger task — never a dearer one.
 //
-// SMART: judgment — idea and phase fills, Kritikern, the gates, the coach,
-// Drömsamtalet. FAST: short, structured tasks — suggestions, estimates, the
-// guide's follow-up question, mind maps.
-export const AI_MODEL_SMART = process.env.AI_MODEL_SMART || "claude-sonnet-5-5";
-export const AI_MODEL_FAST = process.env.AI_MODEL_FAST || "claude-haiku-5-5";
+//   fast      Haiku 5.5   short, structured tasks: suggestions, estimates,
+//                         Drömguiden's follow-up question, mind maps
+//   standard  Sonnet 5.5  judgment: the fills, Kritikern, the gates, the
+//                         coach, Drömsamtalet
+//   advanced  Opus 5.5    switched off (AI_ADVANCED_ENABLED) until steg 11 has
+//                         tested it, and only for tasks in ADVANCED_TASKS
+//
+// The emergency switches stay: AI_MODEL_FAST / AI_MODEL_SMART /
+// AI_MODEL_ADVANCED in the environment override a tier's model with no
+// deploy (e.g. back to an older model if a new one misbehaves).
+export type AiModelTier = "fast" | "standard" | "advanced";
+const TIER_ORDER: readonly AiModelTier[] = ["fast", "standard", "advanced"];
+
+export const AI_MODEL_TIERS: Record<AiModelTier, { model: string; env: string }> = {
+  fast: { model: "claude-haiku-5-5", env: "AI_MODEL_FAST" },
+  standard: { model: "claude-sonnet-5-5", env: "AI_MODEL_SMART" },
+  advanced: { model: "claude-opus-5-5", env: "AI_MODEL_ADVANCED" },
+};
+
+/** "The task's own tier": what a call site passes as `model`. */
+export const TASK_MODEL = "task";
+export type AiModelRequest = typeof TASK_MODEL | AiModelTier;
+
+export const isAdvancedEnabled = () => process.env.AI_ADVANCED_ENABLED === "1";
+
+/** A tier's model ID. Advanced falls back to standard while it's switched off. */
+export function modelForTier(tier: AiModelTier): string {
+  const t = tier === "advanced" && !isAdvancedEnabled() ? "standard" : tier;
+  const { model, env } = AI_MODEL_TIERS[t];
+  return process.env[env] || model;
+}
+
+/** The tier a call gets: what it asked for, but never above its task's tier. */
+export function resolveTier(requested: unknown, taskTier: AiModelTier): AiModelTier {
+  if (requested === TASK_MODEL) return taskTier;
+  if (typeof requested === "string" && (TIER_ORDER as readonly string[]).includes(requested)) {
+    const r = requested as AiModelTier;
+    return TIER_ORDER.indexOf(r) <= TIER_ORDER.indexOf(taskTier) ? r : taskTier;
+  }
+  // A model ID or anything else: the registry decides, not the call site.
+  logger.warn("ai model: call site named a model, using the task's tier", { requested: String(requested), taskTier });
+  return taskTier;
+}
+
+// Wraps a client so every messages.create goes to the tier's model. Applied
+// outermost by the gate, so the spend metering and withModelCompat further
+// in see the real model ID.
+export function withTierModel(client: AnthropicSdk, taskTier: AiModelTier): AnthropicSdk {
+  const create = client.messages.create.bind(client.messages) as (params: AnthropicSdk.MessageCreateParams, options?: AnthropicSdk.RequestOptions) => unknown;
+  const messages = Object.create(client.messages, {
+    create: {
+      value: (params: AnthropicSdk.MessageCreateParams, options?: AnthropicSdk.RequestOptions) =>
+        create({ ...params, model: modelForTier(resolveTier(params.model, taskTier)) }, options),
+    },
+  });
+  return Object.create(client, { messages: { value: messages } }) as AnthropicSdk;
+}
+
+// ─── Prices ─────────────────────────────────────────────────────────────────
+// Anthropic's first-party list prices, $ per million tokens (= micro-dollars
+// per token), as of PRICES_AS_OF. On Vertex they're relative weights, not the
+// invoice. Model families rather than the three tiers' IDs, because old log
+// rows and a model set with an emergency switch need a price too.
+// cacheRead: where the model's cache-read price isn't 0.1x input.
+export const PRICES_AS_OF = "2026-12-01";
+export type ModelPrice = { input: number; output: number; cacheRead?: number };
+
+// First match wins — more specific IDs before their family. Unknown models
+// fall back to Opus pricing: overcharging the budget is safer than letting
+// a new expensive model through as if it were free.
+const PRICES: [RegExp, ModelPrice][] = [
+  [/^claude-(fable|mythos)/, { input: 10, output: 50 }],
+  [/^claude-opus-5-5/, { input: 4, output: 20 }],
+  [/^claude-opus/, { input: 5, output: 25 }],
+  [/^claude-sonnet-5-5/, { input: 2, output: 10, cacheRead: 0.1 }],
+  [/^claude-sonnet-5/, { input: 2, output: 10 }],
+  [/^claude-sonnet/, { input: 3, output: 15 }],
+  // Haiku 5.5 costs $0.50 / $2.50 above 100K prompt tokens; nothing here
+  // sends prompts that long, so the lower tier is used.
+  [/^claude-haiku-5-5/, { input: 0.1, output: 0.5 }],
+  [/^claude-haiku/, { input: 1, output: 5 }],
+];
+const FALLBACK_PRICE: ModelPrice = { input: 5, output: 25 };
+
+export function modelPrice(model: string): ModelPrice {
+  for (const [re, price] of PRICES) if (re.test(model)) return price;
+  return FALLBACK_PRICE;
+}
 
 // The current model generation thinks by default and takes an effort level.
 const THINKING_BY_DEFAULT = /^claude-(sonnet-5|haiku-5|opus-5|fable|mythos)/;

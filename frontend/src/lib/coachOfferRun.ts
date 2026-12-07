@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { prisma } from "@/lib/prisma";
 import { commonGateReason, getAiClientFor } from "@/lib/aiMode";
 import { getAiParticipantUser } from "@/lib/aiParticipant";
-import { AI_MODEL_SMART } from "@/lib/aiModels";
+import { TASK_MODEL } from "@/lib/aiModels";
 import { wrapUntrusted } from "@/lib/untrusted";
 import { logger } from "@/lib/logger";
 import { LEAN_CANVAS_FIELDS } from "@/app/[locale]/projects/[slug]/(workspace)/lean-canvas/fields";
@@ -80,7 +80,7 @@ export async function runWriteOffer(args: {
   try {
     const response = await gate.client.messages.create(
       {
-        model: AI_MODEL_SMART,
+        model: TASK_MODEL,
         max_tokens: 2500,
         system: coachOfferSystemPrompt(kind),
         tools: [COACH_DOCUMENT_TOOL],

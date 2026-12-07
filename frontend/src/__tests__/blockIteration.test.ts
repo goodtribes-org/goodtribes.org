@@ -1,12 +1,13 @@
-import { buildIterationContent, cleanAnswers, ITERATION_MODEL, modeNeedsContent, parseQuestions, parseSuggestion } from "../lib/blockIteration";
+import { buildIterationContent, cleanAnswers, modeNeedsContent, parseQuestions, parseSuggestion } from "../lib/blockIteration";
+import { modelTierForTask } from "../lib/aiTasks";
+import { modelForTier } from "../lib/aiModels";
 
 const source = "Projekt: Läxhjälp i Rinkeby\nFÄLTET I FOKUS — Kundsegment:\nFöräldrar i Rinkeby";
 
 describe("blockIteration", () => {
   it("uses Haiku for the short modes and Sonnet only for writing from answers", () => {
-    expect(ITERATION_MODEL.sharpen).toMatch(/haiku/);
-    expect(ITERATION_MODEL.ask).toMatch(/haiku/);
-    expect(ITERATION_MODEL.fromAnswers).toMatch(/sonnet/);
+    expect(modelForTier(modelTierForTask("canvas.sharpen-block"))).toMatch(/haiku/);
+    expect(modelForTier(modelTierForTask("canvas.iterate-block"))).toMatch(/sonnet/);
   });
 
   it("only 'ask' works on an empty field", () => {

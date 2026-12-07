@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma"
 import { auth } from "@/auth";
 import { hasProjectRole, PROJECT_LEAD_ROLES } from "@/lib/authz";
 import { getAiClientFor, aiGateStatus, aiGateMessage } from "@/lib/aiMode";
-import { AI_MODEL_SMART, responseText } from "@/lib/aiModels";
+import { TASK_MODEL, responseText } from "@/lib/aiModels";
 
 
 export async function POST(req: Request) {
@@ -64,7 +64,7 @@ export async function POST(req: Request) {
     : "Inga mätvärden registrerade";
 
   const message = await client.messages.create({
-    model: AI_MODEL_SMART,
+    model: TASK_MODEL,
     max_tokens: 1500,
     system: "Du är en expert på att skriva sammanfattningar av samhällsprojekt på svenska.",
     messages: [
