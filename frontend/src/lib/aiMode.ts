@@ -19,6 +19,7 @@ import { toDisplayPhase } from "@/lib/projectPhase";
 import { getAiTask, isInitiatorAllowed, type AiInitiator, type AiTaskKey } from "@/lib/aiTasks";
 import { chargedToFor, recordAiCall, spentSinceMicro } from "@/lib/aiCallLog";
 import { coachDailyLimitMicroUsd, stockholmDayStart } from "@/lib/coachCharge";
+import { checkAiLimits, type AiLimitReason } from "@/lib/aiLimits";
 import { withScopeClient } from "@/lib/aiScope";
 
 // ─── What a call site is ────────────────────────────────────────────────────
@@ -183,13 +184,18 @@ export type AiGateRequest = {
 };
 
 // daily_limit: one person's daily limit on the introduction pool (the coach, steg 6).
-export type AiGateBlockReason = "not_configured" | "mode" | "rate_limited" | "budget_exceeded" | "daily_limit";
+// person_share, background_share, intro_person_month: the limits within an
+// account (steg 8, lib/aiLimits.ts).
+export type AiGateBlockReason = "not_configured" | "mode" | "rate_limited" | "budget_exceeded" | "daily_limit" | AiLimitReason;
 
-// The reasons other call sites handle. daily_limit only comes back to a call
-// that asks for a daily limit (the coach), so elsewhere it reads as rate_limited.
-export type AiGateCommonReason = Exclude<AiGateBlockReason, "daily_limit">;
+// The reasons call sites with their own error types handle. daily_limit
+// (only the coach asks for one) reads as rate_limited, and the limits within
+// an account (steg 8) as budget_exceeded.
+export type AiGateCommonReason = Exclude<AiGateBlockReason, "daily_limit" | AiLimitReason>;
 export function commonGateReason(reason: AiGateBlockReason): AiGateCommonReason {
-  return reason === "daily_limit" ? "rate_limited" : reason;
+  if (reason === "daily_limit") return "rate_limited";
+  if (reason === "person_share" || reason === "background_share" || reason === "intro_person_month") return "budget_exceeded";
+  return reason;
 }
 
 export type AiGateResult =
@@ -246,6 +252,10 @@ async function gate(req: AiGateRequest): Promise<AiGateResult> {
   ]);
   if (!withinCallLimit) return { ok: false, reason: "budget_exceeded", mode };
   if (!withinBudget) return { ok: false, reason: "budget_exceeded", mode, ...(target.account !== "PROJECT" ? { pool: target.account } : {}) };
+  // The limits within the account (steg 8). After the balance check, which
+  // also creates a new project's Idé pot — the base the shares are counted on.
+  const limit = await checkAiLimits(target, req.initiator, req.userId);
+  if (limit) return { ok: false, reason: limit, mode };
 
   const rawClient = await createAnthropicClient();
   if (!rawClient) return { ok: false, reason: "not_configured" };
@@ -343,6 +353,12 @@ export function aiGateMessage(reason: AiGateBlockReason, pool?: AiPoolAccount): 
       return "Projektets krediter är slut. Projektets ledare kan söka om fler i inställningarna.";
     case "daily_limit":
       return "Du har använt mycket i dag. Fortsätt i morgon.";
+    case "person_share":
+      return "Du har använt din del av projektets krediter den här månaden. Andra i teamet kan fortsätta, och den som leder projektet kan söka om fler.";
+    case "background_share":
+      return "Det automatiska arbetet i projektet har nått sin gräns den här månaden. Det ni gör själva fungerar som vanligt.";
+    case "intro_person_month":
+      return "Du har använt mycket av introduktionen den här månaden. Starta ett projekt för att fortsätta, eller försök igen nästa månad.";
   }
 }
 
@@ -355,6 +371,9 @@ export function aiGateStatus(reason: AiGateBlockReason): number {
       return 403;
     case "rate_limited":
     case "daily_limit":
+    case "person_share":
+    case "background_share":
+    case "intro_person_month":
     case "budget_exceeded":
       return 429;
   }

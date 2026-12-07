@@ -5463,6 +5463,8 @@
       "paused": "The coach is paused for a while. Please try again later.",
       "daily_limit": "You've talked a lot with the coach today. Carry on tomorrow, or open the coach from one of your projects.",
       "mode": "This project has switched the coach off in its settings. Open the coach from another page.",
+      "person_share": "You've used your share of the project's credits this month. Others in the team can carry on, and whoever leads the project can apply for more.",
+      "intro_person_month": "You've talked a lot with the coach this month. Open the coach from one of your projects, or carry on next month.",
       "failed": "The coach couldn't answer. Try again."
     },
     "notHuman": "The coach isn't a person. To talk to someone on the team, find them in your conversations.",
@@ -6397,6 +6399,7 @@
     "atMost": "At most"
   },
   "AiCredits": {
+    "myShare": "You've used {used} % of your share this month. Each person in the team may use at most {share} % of the project's credits a month.",
     "left": "Credits: {left} left of {total}",
     "about": "Credits are used for drafts, suggestions and searches. The Idea phase has 200.",
     "low": "Credits are running low. Apply for more in good time so drafts don't stop in the middle of a step.",
