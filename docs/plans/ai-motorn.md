@@ -3,7 +3,7 @@
 Det här är en kopia av fliken Implementeringsplan i dokumentet https://claude.ai/artifact/Ky1PBwSu29Z1QCY5PixRgE. Dokumentet tillhör det ena Claude-kontot och går inte att öppna från det andra, därför ligger planen även här (CLAUDE.md, regel 9). Analysrapporten finns bara i dokumentet.
 
 **Läget:** Niklas godkände planen 2026-12-06 och sa att arbetet börjar med mätningen. Hans beslut står i `docs/handoff/2026-12-06.md`, och de går före texten nedan där de skiljer sig:
-- Coachen i idéfasen betalas av introduktionspotten så länge potten inte är slut. Gränsen för idéfasen är 4 dollar per projekt tills vi vet vad den faktiskt kostar (steg 6 och 13).
+- Coachen i idéfasen betalas av introduktionspotten så länge potten inte är slut. Idépotten är 2 dollar (200 krediter) per projekt (Niklas 2026-12-07, ändrat från 4 dollar). En hel idéfas kostade ungefär 25 krediter i testerna. Mer AI kommer genom framsteg (epic #515, Belöningar för framsteg) eller en ansökan (steg 6 och 13).
 - Kommunikationsstöd blir den sjätte agentrollen (steg 14).
 - AI-arbetets Tribe Tokens går till förvaltningskontot "Stiftelsen GoodTribes", som inte har någon röst och ingen vinstandel. Steg 14 säger att AI-deltagaren slutar få tokens. Det är ersatt av det här beslutet.
 - Steg 15–17 (radering, arkivering, initiativtagare, spårbarhet vid överlåtelse) finns bara i dokumentet. Fynden de åtgärdar står i överlämningen.
