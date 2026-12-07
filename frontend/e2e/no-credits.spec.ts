@@ -1,4 +1,4 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect as baseExpect, type Page } from "@playwright/test";
 import { NO_CREDITS as F } from "./no-credits.setup";
 
 // A project always works, also when its AI credits are used up (AI-motorns
@@ -10,6 +10,10 @@ import { NO_CREDITS as F } from "./no-credits.setup";
 test.skip(!process.env.DATABASE_URL, "needs the e2e database (no-credits.setup.ts)");
 
 const P = `/sv/projects/${F.slug}`;
+
+// CI's dev server compiles each page on its first visit, so give it time.
+const expect = baseExpect.configure({ timeout: 30_000 });
+test.setTimeout(120_000);
 
 // Every page error fails the test: a page that breaks without credits is the bug.
 function watchErrors(page: Page): string[] {
@@ -42,7 +46,7 @@ test.describe("signed in as the lead", () => {
     await page.getByPlaceholder("Kortets titel").fill(title);
     await page.getByRole("button", { name: "Community", exact: true }).click();
     await page.getByRole("button", { name: "Skapa kort" }).click();
-    await expect(page.getByText(title).first()).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByText(title).first()).toBeVisible();
     expect(errors).toEqual([]);
   });
 
@@ -54,7 +58,7 @@ test.describe("signed in as the lead", () => {
     await composer.click();
     await composer.pressSequentially(text);
     await composer.press("Enter");
-    await expect(page.getByText(text).first()).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByText(text).first()).toBeVisible();
     expect(errors).toEqual([]);
   });
 
