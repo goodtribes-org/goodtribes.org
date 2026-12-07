@@ -1,4 +1,5 @@
 import { notFoundUnlessVisible } from "@/lib/projectDraftGate";
+import { getCreditEvidence } from "@/lib/creditEvidence";
 import { publishMissing, unpublishBlockers } from "@/lib/projectVisibility";
 import { isCommercialLegalType } from "@/lib/legalType";
 import { auth } from "@/auth";
@@ -83,9 +84,9 @@ export default async function EditProjectPage({
   // AI mode settings ship dark behind the ai-project-start flag, and only
   // appear once an Anthropic key is configured (they'd control nothing
   // otherwise).
-  const [aiSettings, aiBudget, myShare] = (await isAiProjectStartAvailable(session.user.id))
-    ? await Promise.all([getProjectAiSettings(project.id), getAiCreditStatus(project.id), getPersonShareStatus(project.id, session.user.id)])
-    : [null, null, null];
+  const [aiSettings, aiBudget, myShare, evidence] = (await isAiProjectStartAvailable(session.user.id))
+    ? await Promise.all([getProjectAiSettings(project.id), getAiCreditStatus(project.id), getPersonShareStatus(project.id, session.user.id), getCreditEvidence({ id: project.id, slug })])
+    : [null, null, null, null];
 
   return (
     <div className="max-w-2xl mx-auto">
@@ -154,6 +155,7 @@ export default async function EditProjectPage({
           initial={aiSettings}
           credits={aiBudget}
           myShare={myShare}
+          evidence={evidence}
         />
       )}
       {isOwner && (

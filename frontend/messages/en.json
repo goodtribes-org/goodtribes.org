@@ -3119,6 +3119,13 @@
     "othersTasks": "{count, plural, one {# task done} other {# tasks done}} in others' projects",
     "thanks": "Thanked {count, plural, one {once} other {# times}}"
   },
+  "CreditEvidence": {
+    "passedLabel": "Phases passed:",
+    "passedItem": "{phase} ({date})",
+    "passedNone": "none yet",
+    "activityLabel": "Last {days} days:",
+    "activity": "{cards, plural, one {# card done} other {# cards done}}, {posts, plural, one {# post} other {# posts}} in the channels, {people, plural, one {# person active} other {# people active}}."
+  },
   "ProjectPhase": {
     "IDEA": "Idea",
     "SPRINT": "Idea",
@@ -6420,6 +6427,7 @@
     "atMost": "At most"
   },
   "AiCredits": {
+    "evidenceLabel": "Shown with your request",
     "myShare": "You've used {used} % of your share this month. Each person in the team may use at most {share} % of the project's credits a month.",
     "left": "Credits: {left} left of {total}",
     "about": "Credits are used for drafts, suggestions and searches. The Idea phase has 200.",

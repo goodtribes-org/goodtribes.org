@@ -1,4 +1,6 @@
 import { prisma } from "@/lib/prisma";
+import CreditEvidence from "@/components/CreditEvidence";
+import { getCreditEvidence } from "@/lib/creditEvidence";
 import { Link } from "@/i18n/navigation";
 import { getAiSiteStatus } from "@/lib/anthropic";
 import { AI_POOLS, creditsFromMicro, getAiCreditSources, getAiCreditStatus, getAiPoolStatus, monthlyGrantCapCredits, type AiCreditSource, type AiPoolAccount } from "@/lib/aiCredits";
@@ -44,6 +46,7 @@ export default async function AiCreditsAdminPage({ searchParams }: { searchParam
     Promise.all(requests.map((r) => getAiCreditSources(r.project.id))),
     Promise.all(AI_POOLS.map((a) => getAiPoolStatus(a))),
   ]);
+  const evidence = await Promise.all(requests.map((r) => getCreditEvidence(r.project)));
   const fmt = new Intl.DateTimeFormat("sv-SE", { day: "numeric", month: "short" });
 
   return (
@@ -110,6 +113,7 @@ export default async function AiCreditsAdminPage({ searchParams }: { searchParam
                     {r.requestedBy?.name ?? r.requestedBy?.email ?? "Okänd"} · {fmt.format(r.createdAt)} · ber om {r.credits} krediter · har {s.left} kvar av {s.total} · kan beviljas {s.grantableThisMonth} till den här månaden
                   </p>
                   <SourceLine sources={sources[i]} />
+                  <CreditEvidence evidence={evidence[i]} className="mt-2" />
                   <p className="mt-3 whitespace-pre-wrap text-sm text-dark-slate/80">{r.motivation}</p>
 
                   {max > 0 ? (

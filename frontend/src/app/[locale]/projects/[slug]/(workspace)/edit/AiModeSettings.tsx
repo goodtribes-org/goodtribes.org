@@ -1,5 +1,6 @@
 "use client";
 
+import type { CreditEvidence as CreditEvidenceData } from "@/lib/creditEvidence";
 import { useEffect, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import type { AiMode } from "@prisma/client";
@@ -22,7 +23,7 @@ const MODE_KEYS: Record<AiMode, { label: string; desc: string }> = {
 // Project-level AI settings on the project's edit page: the project's mode,
 // optional per-phase overrides, and the AI project manager switch. Each
 // change saves immediately (optimistic), like the checklist toggles above.
-export default function AiModeSettings({ slug, initial, credits, myShare = null }: { slug: string; initial: ProjectAiSettings; credits: AiCreditStatus; myShare?: { usedPct: number; sharePct: number } | null }) {
+export default function AiModeSettings({ slug, initial, credits, myShare = null, evidence = null }: { slug: string; initial: ProjectAiSettings; credits: AiCreditStatus; myShare?: { usedPct: number; sharePct: number } | null; evidence?: CreditEvidenceData | null }) {
   const t = useTranslations("AiMode");
   const tPhase = useTranslations("ProjectPhase");
   const [projectMode, setProjectModeState] = useState<AiMode | null>(initial.projectMode);
@@ -88,7 +89,7 @@ export default function AiModeSettings({ slug, initial, credits, myShare = null 
     <section className="mt-12 pt-8 border-t border-muted-teal/30" aria-labelledby="ai-settings-heading">
       <h2 id="ai-settings-heading" className="text-lg font-semibold text-dark-slate">{t("settingsHeading")}</h2>
 
-      <AiCreditsPanel slug={slug} credits={credits} myShare={myShare} />
+      <AiCreditsPanel slug={slug} credits={credits} myShare={myShare} evidence={evidence} />
 
       {showIntro && (
         <div className="mt-3 flex items-start gap-3 rounded-lg bg-seagrass/10 border border-seagrass/30 p-3 text-sm text-dark-slate/80">
