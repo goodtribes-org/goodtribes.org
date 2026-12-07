@@ -185,6 +185,13 @@ export type AiGateRequest = {
 // daily_limit: one person's daily limit on the introduction pool (the coach, steg 6).
 export type AiGateBlockReason = "not_configured" | "mode" | "rate_limited" | "budget_exceeded" | "daily_limit";
 
+// The reasons other call sites handle. daily_limit only comes back to a call
+// that asks for a daily limit (the coach), so elsewhere it reads as rate_limited.
+export type AiGateCommonReason = Exclude<AiGateBlockReason, "daily_limit">;
+export function commonGateReason(reason: AiGateBlockReason): AiGateCommonReason {
+  return reason === "daily_limit" ? "rate_limited" : reason;
+}
+
 export type AiGateResult =
   | { ok: true; client: AnthropicSdk; mode: AiMode }
   // pool: set when an empty pool (not a project's credits) refused the call.
