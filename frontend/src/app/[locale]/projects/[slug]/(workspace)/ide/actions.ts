@@ -17,7 +17,7 @@ import { logger } from "@/lib/logger";
 import type { PhaseGateOutcome } from "@prisma/client";
 import { getCanvasFieldLabels } from "@/lib/canvasFieldLabels";
 import { snapshotImpactModel } from "@/lib/impactModelVersions";
-import { getAiParticipantUser } from "@/lib/aiParticipant";
+import { getAgentUser } from "@/lib/aiAgents";
 import { cardsForDecision, ideaGateCriteria, missingCriteria, runGateBrief, type GateBrief } from "@/lib/phaseGate";
 import { latestInsight, type SynthesisContent } from "@/lib/ideaInsights";
 import { LEAN_CANVAS_STORED_FIELDS } from "../lean-canvas/fields";
@@ -153,7 +153,7 @@ export async function decideIdeaGate(projectSlug: string, outcome: string, note:
     latestInsight<SynthesisContent>(project.id, "INTERVIEW_SYNTHESIS"),
     latestInsight<GateBrief>(project.id, "PHASE_GATE"),
     getCanvasFieldLabels(normalizeContentLocale(project.contentLocale)),
-    getAiParticipantUser(),
+    getAgentUser("strategist"),
   ]);
   const labelFor = (key: string) => fieldLabels[key] ?? key;
   const cards = cardsForDecision(decision, synthesis?.content ?? null, brief?.content ?? null, labelFor, draftText(project.contentLocale));
@@ -470,7 +470,7 @@ export async function applyInterviewGuide(projectSlug: string, html: string): Pr
       prisma.wikiPage.update({ where: { id: existing.id }, data: { content, updatedById: session.user.id } }),
     ]);
   } else {
-    const aiUser = await getAiParticipantUser();
+    const aiUser = await getAgentUser("analyst");
     const maxOrder = await prisma.wikiPage.aggregate({ where: { projectSlug }, _max: { order: true } });
     await prisma.wikiPage.create({
       data: {

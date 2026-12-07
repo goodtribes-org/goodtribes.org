@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
+import { STEWARD } from "@/lib/aiAgents";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { notFoundUnlessVisible } from "@/lib/projectDraftGate";
@@ -53,6 +54,9 @@ export default async function TeamPage({ params }: { params: Promise<{ slug: str
     prisma.kanbanCard.groupBy({ by: ["assigneeId"], where: { projectSlug: slug, column: "DONE", assigneeId: { not: null } }, _count: { _all: true } }),
   ]);
   const isLead = isLeadRole(role) || admin;
+  // What GoodTribes' own work earned sits with the stewardship account (steg 14).
+  const steward = await prisma.user.findUnique({ where: { email: STEWARD.email }, select: { id: true } });
+  const stewardTokens = steward ? Math.max(0, earned.find((e) => e.userId === steward.id)?._sum.tokens ?? 0) : 0;
   const team = project.members.filter((m) => m.role !== "FOLLOWER").sort((a, b) => (ORDER[a.role] ?? 3) - (ORDER[b.role] ?? 3));
   const followers = project.members.length - team.length;
   const roleLabel = (r: string) => (r === "FOUNDER" ? t("roleFounder") : r === "ADMIN" ? t("roleLead") : t("roleMember"));
@@ -69,6 +73,8 @@ export default async function TeamPage({ params }: { params: Promise<{ slug: str
           <Link href={`/projects/${slug}/members`} className="rounded-xl border border-[#E4E4DF] bg-white px-4 py-2 text-sm font-semibold text-dark-slate hover:bg-[#F6F6F3]">{t("manageTeam")} →</Link>
         )}
       </div>
+
+      {stewardTokens > 0 && <p className="mt-3 text-xs text-dark-slate/55">{t("stewardTokens", { tokens: stewardTokens })}</p>}
 
       <ul className="mt-6 grid list-none gap-4 p-0 sm:grid-cols-2 lg:grid-cols-3">
         {team.map((m) => {

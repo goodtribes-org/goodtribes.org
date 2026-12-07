@@ -5,7 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { redirect } from "next/navigation";
 import { escapeHtml } from "@/lib/renderBody";
 import { sendRoomMessage } from "@/app/[locale]/messages/actions";
-import { getAiParticipantUser } from "@/lib/aiParticipant";
+import { getAgentUser } from "@/lib/aiAgents";
 import { persistAiMessage } from "@/lib/aiThreadReply";
 
 export async function createIdeaThread(formData: FormData) {
@@ -58,7 +58,7 @@ export async function createAiIntakeThread() {
   // degrades gracefully ("AI är inte konfigurerad just nu") if
   // ANTHROPIC_API_KEY is unset — same fallback every other AI touchpoint in
   // this codebase uses.
-  const aiUser = await getAiParticipantUser();
+  const aiUser = await getAgentUser("idea-developer");
   await persistAiMessage(
     room.id,
     "<p>Vad vill du göra? Vilket problem vill du lösa?</p>",

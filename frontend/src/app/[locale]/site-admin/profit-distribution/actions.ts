@@ -1,6 +1,7 @@
 "use server";
 
 import { prisma } from "@/lib/prisma";
+import { votingHolders } from "@/lib/tokens";
 import { revalidatePath } from "next/cache";
 import { requireAdminSession } from "@/lib/authz";
 import { isCommercialLegalType } from "@/lib/legalType";
@@ -102,14 +103,8 @@ export async function executeProfitDistribution(proposalId: string) {
 
   const holderRemainderSek = remainingShareSek - forkAllocatedSoFar;
 
-  const holderTotals = await prisma.tokenLedger.groupBy({
-    by: ["userId"],
-    where: { projectSlug: project.slug },
-    _sum: { tokens: true },
-  });
-  const holders = holderTotals
-    .map((h) => ({ userId: h.userId, balance: h._sum.tokens ?? 0 }))
-    .filter((h) => h.balance > 0);
+  // No profit share for the agents or the stewardship account (steg 14).
+  const holders = await votingHolders(project.slug);
   const totalTokens = holders.reduce((sum, h) => sum + h.balance, 0);
 
   const allocationDeadline = new Date();

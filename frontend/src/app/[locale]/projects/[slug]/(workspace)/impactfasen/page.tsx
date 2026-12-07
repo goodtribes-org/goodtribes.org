@@ -11,7 +11,7 @@ import { isAiProjectStartAvailable } from "@/lib/aiProjectStart";
 import { latestInsight } from "@/lib/ideaInsights";
 import type { GateBrief } from "@/lib/phaseGate";
 import { getCanvasFieldLabels } from "@/lib/canvasFieldLabels";
-import { getAiParticipantUser } from "@/lib/aiParticipant";
+import { agentUserIds } from "@/lib/aiAgents";
 import { IMPACT_STEPS, impactStepsDone, storyTemplate, trustLevel, type ImpactStep } from "@/lib/impactStory";
 import { isImpactFillInProgress, parseImpactStatus, type ImpactFillStatus, type NextStepBrief, type NextStepOption } from "@/lib/impactPhaseFill";
 import { IMPACT_MODEL_FIELDS } from "../impact-model/fields";
@@ -61,7 +61,7 @@ export default async function ImpactOverviewPage({
   const project = await prisma.project.findUnique({ where: { slug }, select: { id: true, phase: true } });
   if (!project) notFound();
 
-  const [t, tCheck, tUpp, fieldLabels, canEdit, isFounder, aiConfigured, fillRow, focusBrief, focusDecision, checked, metrics, reports, followup, impactModel, nextBrief, cards, members, helpers, givers, aiUser, pulses, confirmations] =
+  const [t, tCheck, tUpp, fieldLabels, canEdit, isFounder, aiConfigured, fillRow, focusBrief, focusDecision, checked, metrics, reports, followup, impactModel, nextBrief, cards, members, helpers, givers, agents, pulses, confirmations] =
     await Promise.all([
       getTranslations({ locale, namespace: "ImpactOverview" }),
       getTranslations({ locale, namespace: "ProjectPhaseChecklist" }),
@@ -91,7 +91,7 @@ export default async function ImpactOverviewPage({
       prisma.projectMember.findMany({ where: { projectId: project.id, role: { not: "FOLLOWER" } }, select: { userId: true } }),
       prisma.kanbanCard.findMany({ where: { projectSlug: slug, column: "DONE", assigneeId: { not: null } }, select: { assigneeId: true }, distinct: ["assigneeId"] }),
       prisma.fundingPledge.findMany({ where: { campaign: { projectId: project.id }, pledgeStatus: "confirmed" }, select: { userId: true }, distinct: ["userId"] }),
-      getAiParticipantUser(),
+      agentUserIds(),
       // The team's monthly pulse (#335): sentences and photos, oldest first.
       prisma.impactPulse.findMany({
         where: { projectId: project.id, OR: [{ note: { not: null } }, { imageUrl: { not: null } }] },
@@ -136,7 +136,7 @@ export default async function ImpactOverviewPage({
   const doneKeys = new Set(checked.map((c) => c.itemKey));
   const contributors = new Set([...members.map((m) => m.userId), ...helpers.map((h) => h.assigneeId!), ...givers.map((g) => g.userId)]);
   contributors.delete(session.user.id);
-  contributors.delete(aiUser.id);
+  for (const id of agents) contributors.delete(id);
   const steps: PhaseStep[] = IMPACT_STEPS.map((key) => {
     const hasContent =
       key === "sdg_impact_measured" ? metrics.some((m) => m._count.updates > 0)

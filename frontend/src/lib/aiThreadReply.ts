@@ -3,7 +3,7 @@ import { wrapUntrusted } from "@/lib/untrusted";
 import { cachedSystemBlock, withCacheBreakpoint } from "@/lib/anthropic";
 import { prisma } from "@/lib/prisma";
 import { publishToRoom, publishToUser } from "@/lib/redis";
-import { getAiParticipantUser } from "@/lib/aiParticipant";
+import { getAgentUser } from "@/lib/aiAgents";
 import { getNotificationRecipients } from "@/lib/rooms";
 import { plainTextToHtml } from "@/lib/renderBody";
 import type { Room } from "@prisma/client";
@@ -112,7 +112,7 @@ export async function persistAiMessage(roomId: string, body: string, aiUserId: s
 // as a multi-turn conversation, matching the PRD's own code sketch (§5.11:
 // `messages: threadMessages // hela tråden inkl. alla användares inlägg`).
 export async function triggerAiThreadReply(room: Room, triggeredByUserId: string): Promise<void> {
-  const aiUser = await getAiParticipantUser();
+  const aiUser = await getAgentUser("idea-developer");
 
   try {
     // Rate-limited on whoever's message mentioned @AI (enforced inside the

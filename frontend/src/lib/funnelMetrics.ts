@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { getAiParticipantUser } from "@/lib/aiParticipant";
+import { agentUserIds } from "@/lib/aiAgents";
 import { PUBLIC_PROJECT_WHERE } from "@/lib/projectVisibility";
 
 // The funnel and the North Star for site admins (#292). The funnel follows
@@ -88,8 +88,8 @@ export function northStarByWeek(activity: Activity[], publishedIds: Set<string>,
 
 // What anyone did in a project, from `since`: the activity log, project chat
 // and offers to help with a first task.
-async function loadActivity(since: Date, aiUserId: string, userIds?: string[]): Promise<Activity[]> {
-  const byUser = userIds ? { in: userIds } : { not: aiUserId };
+async function loadActivity(since: Date, agentIds: string[], userIds?: string[]): Promise<Activity[]> {
+  const byUser = userIds ? { in: userIds } : { notIn: agentIds };
   const [events, messages, offers] = await Promise.all([
     prisma.activityEvent.findMany({ where: { createdAt: { gte: since }, userId: byUser }, select: { userId: true, projectId: true, createdAt: true } }),
     prisma.message.findMany({
@@ -105,7 +105,7 @@ async function loadActivity(since: Date, aiUserId: string, userIds?: string[]): 
     ...events.map((e) => ({ userId: e.userId, projectId: e.projectId, at: e.createdAt })),
     ...messages.map((m) => ({ userId: m.authorId, projectId: m.room.projectId, at: m.createdAt })),
     ...offers.map((o) => ({ userId: o.userId, projectId: o.card.project?.id ?? null, at: o.createdAt })),
-  ].filter((a) => a.userId !== aiUserId);
+  ].filter((a) => !agentIds.includes(a.userId));
 }
 
 export type EventSummary = { code: string; title: string; startsAt: Date | null; people: number; dreams: number; firstTasks: number; helped: number };
@@ -120,9 +120,9 @@ export type Metrics = {
 export async function getMetrics(now = new Date()): Promise<Metrics> {
   const weeks = recentWeeks(now);
   const start = weeks[0];
-  const ai = await getAiParticipantUser();
+  const agents = [...(await agentUserIds())];
 
-  const users = await prisma.user.findMany({ where: { createdAt: { gte: start }, id: { not: ai.id } }, select: { id: true, createdAt: true } });
+  const users = await prisma.user.findMany({ where: { createdAt: { gte: start }, id: { notIn: agents } }, select: { id: true, createdAt: true } });
   const ids = users.map((u) => u.id);
 
   const [ownedProjects, offers, claimed, cohortActivity, recentActivity, published, events] = await Promise.all([
@@ -135,8 +135,8 @@ export async function getMetrics(now = new Date()): Promise<Metrics> {
       where: { openToPublic: true, claimedAt: { not: null }, assigneeId: { in: ids } },
       select: { assigneeId: true, project: { select: { ownerId: true } } },
     }),
-    loadActivity(new Date(start.getTime() + ACTIVE_FROM_DAY * DAY_MS), ai.id, ids),
-    loadActivity(start, ai.id),
+    loadActivity(new Date(start.getTime() + ACTIVE_FROM_DAY * DAY_MS), agents, ids),
+    loadActivity(start, agents),
     prisma.project.findMany({ where: PUBLIC_PROJECT_WHERE, select: { id: true } }),
     prisma.event.findMany({
       orderBy: { createdAt: "desc" },

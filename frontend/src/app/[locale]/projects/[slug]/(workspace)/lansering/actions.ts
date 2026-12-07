@@ -16,7 +16,7 @@ import { addCriterionMetrics, appendLogEntry, LANSERING_SECTIONS, PLAN_FORWARD_F
 import { draftLansering, LANSERING_DRAFT_KINDS, type LanseringDraft, type LanseringDraftKind } from "@/lib/lanseringDrafts";
 import { OUTCOMES as PILOT_OUTCOMES, withResult, type Outcome } from "@/lib/pilot";
 import type { PhaseGateOutcome, Prisma } from "@prisma/client";
-import { getAiParticipantUser } from "@/lib/aiParticipant";
+import { getAgentUser } from "@/lib/aiAgents";
 import { latestInsight } from "@/lib/ideaInsights";
 import {
   cardWords,
@@ -238,7 +238,7 @@ export async function decideLanseringGate(projectSlug: string, outcome: string, 
   const [{ criteria }, brief, aiUser] = await Promise.all([
     lanseringGateCriteria(project.id, project.slug),
     latestInsight<GateBrief>(project.id, "LANSERING_GATE"),
-    getAiParticipantUser(),
+    getAgentUser("strategist"),
   ]);
   const cards = cardsForLanseringDecision(decision, brief?.content ?? null, cardWords("lansering", draftText(project.contentLocale)));
   const pilotDecision = pilotDecisionFor(decision);

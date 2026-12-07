@@ -4,7 +4,7 @@ import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { redirect } from "next/navigation";
 import { getLocale } from "next-intl/server";
-import { getAiParticipantUser } from "@/lib/aiParticipant";
+import { getAgentUser } from "@/lib/aiAgents";
 import { persistAiMessage } from "@/lib/aiThreadReply";
 import { isAiProjectStartAvailable } from "@/lib/aiProjectStart";
 import { isDreamComplete, parseDreamState, parseOpenQuestions, type DreamArea } from "@/lib/dreamConversation";
@@ -27,7 +27,7 @@ import { deleteDocument } from "@/lib/meili";
 // A fixed opener, not an AI call — the first model call happens on the
 // user's first reply (see triggerDreamReply).
 async function postDreamOpener(roomId: string) {
-  const aiUser = await getAiParticipantUser();
+  const aiUser = await getAgentUser("coach");
   const html = DREAM_OPENER.split(/\n{2,}/).map((p) => `<p>${escapeHtml(p)}</p>`).join("");
   await persistAiMessage(roomId, html, aiUser.id);
 }
@@ -214,7 +214,7 @@ export async function createProjectFromDream(roomId: string) {
       if (typeof modelSlug === "string") await applyProjectModel({ projectId: project.id, projectSlug: project.slug, ownerId: userId, modelSlug });
     }
 
-    const aiUser = await getAiParticipantUser();
+    const aiUser = await getAgentUser("coach");
     const openQuestions = basics.openQuestions.length ? basics.openQuestions : parseOpenQuestions(dream.openQuestions);
     const initialFill = initialFillStatus(agent);
 

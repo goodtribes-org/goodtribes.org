@@ -5,7 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { CATEGORIES } from "@/lib/categories";
 import { logger } from "@/lib/logger";
 import { getAiClientFor } from "@/lib/aiMode";
-import { getAiParticipantUser } from "@/lib/aiParticipant";
+import { getAgentUser } from "@/lib/aiAgents";
 import { escapeHtml } from "@/lib/renderBody";
 import { draftText, type DraftText } from "@/lib/aiLanguage";
 import { getFieldProvenance, recordAiWrite } from "@/lib/fieldProvenance";
@@ -506,7 +506,7 @@ export async function runIdeaFill(p: IdeaFillParams): Promise<void> {
     }
   };
 
-  const aiUser = await getAiParticipantUser();
+  const aiUser = await getAgentUser("idea-developer");
 
   const leanCanvasDone = !wanted("leanCanvas") ? null : run("leanCanvas", async () => {
     const raw = await callTool(client, { system: LEAN_CANVAS_SYSTEM_PROMPT, tool: LEAN_CANVAS_TOOL, content: context });

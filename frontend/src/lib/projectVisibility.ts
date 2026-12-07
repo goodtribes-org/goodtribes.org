@@ -1,7 +1,7 @@
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { getProjectRole, isSiteAdmin } from "@/lib/authz";
-import { getAiParticipantUser } from "@/lib/aiParticipant";
+import { agentUserIds } from "@/lib/aiAgents";
 import { MAX_DRAFTS, type OwnDraft } from "@/lib/draftLimit";
 
 export { MAX_DRAFTS, type OwnDraft };
@@ -63,8 +63,10 @@ export function publishMissing(project: { title: string; summary: string | null;
 // being public: no other members, no funding campaign, no tokens paid to
 // anyone but the founder and GoodTribes' AI user. After that, archive it.
 export async function unpublishBlockers(project: { id: string; slug: string; ownerId: string }): Promise<("members" | "funding" | "tokens")[]> {
-  const ai = await getAiParticipantUser().catch(() => null);
-  const insiders = [project.ownerId, ...(ai ? [ai.id] : [])];
+  // GoodTribes' own accounts (the agents, the stewardship account holding AI
+  // work's tokens) don't count as someone depending on the project.
+  const agents = await agentUserIds().catch(() => new Set<string>());
+  const insiders = [project.ownerId, ...agents];
   const [otherMembers, campaign, otherTokens] = await Promise.all([
     prisma.projectMember.count({ where: { projectId: project.id, userId: { notIn: insiders }, role: { not: "FOLLOWER" } } }),
     prisma.fundingCampaign.count({ where: { projectId: project.id } }),

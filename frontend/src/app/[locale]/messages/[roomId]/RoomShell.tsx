@@ -378,8 +378,11 @@ export function RoomShell({ room, initialMessages, currentUserId, canPost, menti
                         <div className="flex items-baseline gap-2 mb-0.5 px-1">
                           {!isOwn && <span className="text-sm font-bold text-gray-900">{m.author.name ?? tRoom("unknownAuthor")}</span>}
                           {m.isAi && (
-                            <span className="text-[10px] font-semibold uppercase tracking-wider text-seagrass bg-seagrass/10 rounded px-1.5 py-0.5">
-                              AI
+                            <span
+                              title={tRoom("notHuman", { name: m.author.name ?? "AI" })}
+                              className="text-[10px] font-semibold uppercase tracking-wider text-seagrass bg-seagrass/10 rounded px-1.5 py-0.5"
+                            >
+                              AI<span className="sr-only">. {tRoom("notHuman", { name: m.author.name ?? "AI" })}</span>
                             </span>
                           )}
                           <span className="text-xs text-gray-400">{timeLabel(m.createdAt, tRoom("timeJustNow"), locale)}</span>

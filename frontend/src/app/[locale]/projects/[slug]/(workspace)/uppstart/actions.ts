@@ -15,7 +15,7 @@ import { getCanvasFieldLabels } from "@/lib/canvasFieldLabels";
 import { logger } from "@/lib/logger";
 import { aiGateMessage, resolveAiMode, type AiGateBlockReason } from "@/lib/aiMode";
 import { startLanseringFill } from "@/lib/lanseringFill";
-import { getAiParticipantUser } from "@/lib/aiParticipant";
+import { getAgentUser } from "@/lib/aiAgents";
 import { InsightError, latestInsight } from "@/lib/ideaInsights";
 import { cardsForUppstartDecision, missingCriteria, runUppstartGateBrief, uppstartGateCriteria, type GateBrief } from "@/lib/phaseGate";
 import { advanceProjectPhase } from "../edit/actions";
@@ -235,7 +235,7 @@ export async function decideUppstartGate(projectSlug: string, outcome: string, n
     uppstartGateCriteria(project.id, project.slug),
     latestInsight<GateBrief>(project.id, "UPPSTART_GATE"),
     getCanvasFieldLabels(normalizeContentLocale(project.contentLocale)),
-    getAiParticipantUser(),
+    getAgentUser("strategist"),
     prisma.pilotEvaluation.findUnique({ where: { projectSlug: project.slug }, select: { successCriteria: true } }),
   ]);
   const labelFor = (key: string) => fieldLabels[key] ?? key;

@@ -4,6 +4,7 @@ import { notFoundUnlessVisible } from "@/lib/projectDraftGate";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma"
+import { agentUserIds } from "@/lib/aiAgents";
 import { getTranslations } from "next-intl/server";
 import WorkspacePageHeader from "@/components/WorkspacePageHeader";
 
@@ -59,6 +60,8 @@ export default async function TokensPage({
     }
   }
   const leaderboard = Array.from(totalsMap.values()).sort((a, b) => b.total - a.total);
+  // The agents and the stewardship account have no vote and no profit share (steg 14).
+  const agents = await agentUserIds();
 
   return (
     <div className="max-w-3xl space-y-10">
@@ -117,6 +120,7 @@ export default async function TokensPage({
                   {/* Name */}
                   <span className="flex-1 text-sm font-medium text-dark-slate truncate">
                     {entry.name ?? t("unknownName")}
+                    {agents.has(entry.userId) && <span className="ml-2 text-xs font-normal text-dark-slate/50">{t("noVoice")}</span>}
                   </span>
 
                   {/* Tokens */}
