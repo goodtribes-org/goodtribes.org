@@ -1,0 +1,79 @@
+import { test, expect, type Page } from "@playwright/test";
+import { NO_CREDITS as F } from "./no-credits.setup";
+
+// A project always works, also when its AI credits are used up (AI-motorns
+// plan steg 12, #524, riktlinje 6). The lead of a published project with a
+// balance of 0 (made by no-credits.setup.ts) walks through what a team does
+// every day: the project page, the timeline, the board with a new card, a
+// post in the discussion, the presentation, and the public page.
+
+test.skip(!process.env.DATABASE_URL, "needs the e2e database (no-credits.setup.ts)");
+
+const P = `/sv/projects/${F.slug}`;
+
+// Every page error fails the test: a page that breaks without credits is the bug.
+function watchErrors(page: Page): string[] {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  return errors;
+}
+
+test.describe("signed in as the lead", () => {
+  test.beforeEach(async ({ context, baseURL }) => {
+    await context.addCookies([{ name: "authjs.session-token", value: F.sessionToken, url: baseURL ?? "http://localhost:3000" }]);
+  });
+
+  test("the project page, the timeline and the Idé phase open", async ({ page }) => {
+    const errors = watchErrors(page);
+    await page.goto(P);
+    await expect(page.getByRole("heading", { level: 1, name: F.title })).toBeVisible();
+    await page.goto(`${P}/tidslinje`);
+    await expect(page.getByRole("heading", { level: 1, name: "Tidslinje" })).toBeVisible();
+    await page.goto(`${P}/ide`);
+    await expect(page.getByRole("heading", { level: 1, name: "Idéfasen" })).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+
+  test("a new card lands on the board", async ({ page }) => {
+    const errors = watchErrors(page);
+    const title = `Ring biblioteket ${Date.now()}`;
+    await page.goto(`${P}/tasks`);
+    await page.getByRole("button", { name: /Lägg till kort/ }).click();
+    await page.getByPlaceholder("Kortets titel").fill(title);
+    await page.getByRole("button", { name: "Community", exact: true }).click();
+    await page.getByRole("button", { name: "Skapa kort" }).click();
+    await expect(page.getByText(title).first()).toBeVisible({ timeout: 20_000 });
+    expect(errors).toEqual([]);
+  });
+
+  test("a post lands in the discussion", async ({ page }) => {
+    const errors = watchErrors(page);
+    const text = `Vem har kontakt med biblioteket? ${Date.now()}`;
+    await page.goto(`/sv/messages/${F.channelId}`);
+    const composer = page.getByLabel("Skriv ett meddelande…");
+    await composer.click();
+    await composer.pressSequentially(text);
+    await composer.press("Enter");
+    await expect(page.getByText(text).first()).toBeVisible({ timeout: 20_000 });
+    expect(errors).toEqual([]);
+  });
+
+  test("the presentation opens", async ({ page }) => {
+    const errors = watchErrors(page);
+    await page.goto(`${P}/presentation`);
+    await expect(page.getByRole("heading", { level: 1, name: F.title })).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+
+  test("the settings say the credits are used up, calmly", async ({ page }) => {
+    await page.goto(`${P}/edit`);
+    await expect(page.getByText(/Krediter: 0 kvar/)).toBeVisible();
+  });
+});
+
+test("the public page opens for a visitor", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto(P);
+  await expect(page.getByRole("heading", { level: 1, name: F.title })).toBeVisible();
+  expect(errors).toEqual([]);
+});

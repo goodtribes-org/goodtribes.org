@@ -347,17 +347,22 @@ export function withSpendMetering(client: AnthropicSdk, ctx: AiCallContext): Ant
 // Swedish user-facing message for a blocked call — same wording the call
 // sites used before they went through the gate.
 export function aiGateMessage(reason: AiGateBlockReason, pool?: AiPoolAccount): string {
-  // An empty pool pauses its AI for the rest of the month (steg 5).
-  if (reason === "budget_exceeded" && pool) return "Det här är pausat en stund. Försök igen senare.";
+  // Every message says which account ran out, and that the rest of the
+  // project works as usual (steg 12, #524): AI is a tool in the project, never
+  // a condition for it. An empty pool pauses its AI for the rest of the month.
+  if (reason === "budget_exceeded" && pool === "INTRO_POOL")
+    return "Introduktionens förslag är slut för den här månaden. Du kan fortsätta utan dem, eller starta ett projekt och använda dess krediter.";
+  if (reason === "budget_exceeded" && pool === "PLATFORM_POOL") return "GoodTribes egna förslag är pausade resten av månaden.";
   switch (reason) {
     case "not_configured":
-      return "Det här är inte tillgängligt just nu.";
+      // Not configured, the site's monthly cap, or an outage: the same to the person.
+      return "Förslag och utkast är pausade en stund för hela GoodTribes. Allt annat fungerar som vanligt.";
     case "mode":
       return "Det här är avstängt i projektets inställningar.";
     case "rate_limited":
       return "Många förfrågningar just nu — försök igen om en stund.";
     case "budget_exceeded":
-      return "Projektets krediter är slut. Projektets ledare kan söka om fler i inställningarna.";
+      return "Projektets krediter är slut för förslag och utkast. Allt annat i projektet fungerar som vanligt. Projektets ledare kan söka om fler i inställningarna.";
     case "daily_limit":
       return "Du har använt mycket i dag. Fortsätt i morgon.";
     case "person_share":

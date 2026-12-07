@@ -153,7 +153,14 @@ export async function createProjectFromGuide(raw: unknown, stashId?: string): Pr
   if (input.share) await shareAsIdea(input, userId, openQuestions, t);
 
   if (input.withAi && (await isAiProjectStartAvailable(userId))) {
-    await createWithAi(input, userId, openQuestions, t);
+    // Steg 12 (#524): nobody has to try twice to get started. If the gate
+    // wouldn't let the project be written up (the introduction pool is empty,
+    // the site is paused, a limit is reached), the project is made without
+    // AI straight away and the Idé page says so. Asking costs nothing: no
+    // call is made until the gate lets one through.
+    const gate = await getAiClientFor({ task: "dream.create-project", initiator: "USER", kind: "assist", userId, projectId: null });
+    if (gate.ok) await createWithAi(input, userId, openQuestions, t);
+    await createWithoutAi(input, userId, t, { aiPaused: true });
   }
   await createWithoutAi(input, userId, t);
 }
@@ -244,7 +251,7 @@ const OPEN_QUESTION_STEP: Record<GuideArea, string> = {
   idea: "market_scan_partners",
 };
 
-async function createWithoutAi(input: GuideInput, userId: string, t: T) {
+async function createWithoutAi(input: GuideInput, userId: string, t: T, opts: { aiPaused?: boolean } = {}) {
   const sections = GUIDE_AREAS.filter((a) => input.answers[a]).map((a) => {
     const f = input.followUps[a];
     return `<h3>${escapeHtml(t(`questions.${a}.area`))}</h3>${paragraphs(input.answers[a]!)}${f ? paragraphs(f.answer) : ""}`;
@@ -293,7 +300,7 @@ async function createWithoutAi(input: GuideInput, userId: string, t: T) {
   if (input.modelSlug) await applyProjectModel({ projectId: project.id, projectSlug: project.slug, ownerId: userId, modelSlug: input.modelSlug });
   await markChecklistDone(project.id, "dream_defined", userId);
   // ?skapad=1: the Idé page greets the new dream with the first-task question (#284).
-  redirect(await localized(`/projects/${project.slug}/ide?skapad=1`));
+  redirect(await localized(`/projects/${project.slug}/ide?skapad=1${opts.aiPaused ? "&utanForslag=1" : ""}`));
 }
 
 // "Någon annan får driva det" (#234): the answers become an Idea in

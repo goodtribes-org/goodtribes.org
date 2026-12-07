@@ -4510,7 +4510,8 @@
     "interviewAiReplace": "Ersätt vår intervjuguide",
     "interviewAiReplaceNote": "Ni har redan en intervjuguide. Förslaget ersätter den, och den gamla sparas som en egen sida i wikin.",
     "basedOnCount": "Bygger på {count, plural, one {# intervju} other {# intervjuer}}",
-    "allInterviewsLink": "Alla intervjuer →"
+    "allInterviewsLink": "Alla intervjuer →",
+    "createdWithoutSuggestions": "Förslag och utkast var pausade, så projektet skapades utan dem. Dina svar står i beskrivningen, och allt annat fungerar som vanligt."
   },
   "PhaseGate": {
     "intro": "Idéfasen är klar när ni vet tillräckligt för att börja testa lösningen. Här ser ni vad som är gjort, vad underlaget säger — och ni fattar beslutet. Ni kan gå vidare även om något saknas; det noteras bara.",
@@ -5456,11 +5457,11 @@
     "placeholder": "Svara coachen …",
     "send": "Skicka",
     "error": {
-      "unavailable": "Coachen är inte tillgänglig just nu.",
+      "unavailable": "Coachen är pausad en stund för hela GoodTribes. Allt annat fungerar som vanligt.",
       "off": "Coachen är avstängd.",
       "rate_limited": "Du har pratat mycket med coachen den senaste timmen. Försök igen om en stund.",
-      "budget_exceeded": "Projektets krediter är slut. Den som leder projektet kan söka om fler i projektets inställningar.",
-      "paused": "Coachen har pausat en stund. Försök igen senare.",
+      "budget_exceeded": "Projektets krediter är slut för coachen. Allt annat i projektet fungerar som vanligt. Den som leder projektet kan söka om fler i projektets inställningar.",
+      "paused": "Introduktionens samtal med coachen är slut för den här månaden. Öppna coachen från ett av dina projekt, eller fortsätt nästa månad.",
       "daily_limit": "Du har pratat mycket med coachen i dag. Fortsätt i morgon, eller öppna coachen från ett av dina projekt.",
       "mode": "Projektet har stängt av coachen i sina inställningar. Öppna coachen från en annan sida.",
       "person_share": "Du har använt din del av projektets krediter den här månaden. Andra i teamet kan fortsätta, och den som leder projektet kan söka om fler.",
