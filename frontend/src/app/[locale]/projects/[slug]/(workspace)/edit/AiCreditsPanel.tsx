@@ -4,6 +4,8 @@
 // project's AI credits, and "Sök om mer AI" once they run low. Credits only,
 // never dollars (100 credits = $1 behind the scenes).
 
+import CreditEvidence from "@/components/CreditEvidence";
+import type { CreditEvidence as CreditEvidenceData } from "@/lib/creditEvidence";
 import { useState, useTransition } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
@@ -11,7 +13,7 @@ import { applyForAiCredits } from "@/lib/actions/aiModeSettings";
 import type { AiCreditStatus } from "@/lib/aiCredits";
 
 // myShare (steg 8): how much of your own monthly share you've used; null when you're alone in the project.
-export default function AiCreditsPanel({ slug, credits, myShare = null }: { slug: string; credits: AiCreditStatus; myShare?: { usedPct: number; sharePct: number } | null }) {
+export default function AiCreditsPanel({ slug, credits, myShare = null, evidence = null }: { slug: string; credits: AiCreditStatus; myShare?: { usedPct: number; sharePct: number } | null; evidence?: CreditEvidenceData | null }) {
   const t = useTranslations("AiCredits");
   const format = useFormatter();
   const router = useRouter();
@@ -79,6 +81,12 @@ export default function AiCreditsPanel({ slug, credits, myShare = null }: { slug
               className="mt-1 block w-28 rounded border border-muted-teal/50 px-2 py-1 text-sm font-normal"
             />
           </label>
+          {evidence && (
+            <div>
+              <p className="m-0 mb-1 text-xs font-semibold text-dark-slate">{t("evidenceLabel")}</p>
+              <CreditEvidence evidence={evidence} />
+            </div>
+          )}
           <label className="block text-xs font-semibold text-dark-slate">
             {t("motivationLabel")}
             <textarea

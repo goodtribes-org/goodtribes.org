@@ -3119,6 +3119,13 @@
     "othersTasks": "{count, plural, one {# uppgift klar} other {# uppgifter klara}} i andras projekt",
     "thanks": "Fått {count, plural, one {# tack} other {# tack}}"
   },
+  "CreditEvidence": {
+    "passedLabel": "Klarade faser:",
+    "passedItem": "{phase} ({date})",
+    "passedNone": "inga än",
+    "activityLabel": "Senaste {days} dagarna:",
+    "activity": "{cards, plural, one {# kort klart} other {# kort klara}}, {posts, plural, one {# inlägg} other {# inlägg}} i kanalerna, {people, plural, one {# person aktiv} other {# personer aktiva}}."
+  },
   "ProjectPhase": {
     "IDEA": "Idé",
     "SPRINT": "Idé",
@@ -6420,6 +6427,7 @@
     "atMost": "Högst"
   },
   "AiCredits": {
+    "evidenceLabel": "Det här visas med ansökan",
     "myShare": "Du har använt {used} % av din del den här månaden. Var och en i teamet får använda högst {share} % av projektets krediter per månad.",
     "left": "Krediter: {left} kvar av {total}",
     "about": "Krediterna används till utkast, förslag och sökningar. Idéfasen har 200.",
