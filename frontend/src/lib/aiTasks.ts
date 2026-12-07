@@ -50,6 +50,9 @@ export type AiTask = {
   payer: AiPayer;
   initiators: readonly AiInitiator[];
   agentRole: AiAgentRole | null;
+  // An open conversation where anyone can ask for anything (steg 7): the
+  // gate adds the purpose rule (lib/aiScope.ts) to these tasks' calls.
+  openConversation?: true;
 };
 
 const USER = ["USER"] as const;
@@ -59,7 +62,7 @@ const BACKGROUND = ["BACKGROUND"] as const;
 export const AI_TASKS = {
   // ─── Introduction ─────────────────────────────────────────────────────────
   "dream.guide-follow-up": { feature: "dream-conversation", category: "introduction", tier: "fast", payer: "intro-pool", initiators: USER, agentRole: "coach" },
-  "dream.reply": { feature: "dream-conversation", category: "introduction", tier: "standard", payer: "intro-pool", initiators: USER, agentRole: "coach" },
+  "dream.reply": { feature: "dream-conversation", category: "introduction", tier: "standard", payer: "intro-pool", initiators: USER, agentRole: "coach", openConversation: true },
   "dream.create-project": { feature: "dream-conversation", category: "introduction", tier: "standard", payer: "intro-pool", initiators: USER, agentRole: "coach" },
 
   // ─── Idea ─────────────────────────────────────────────────────────────────
@@ -73,7 +76,7 @@ export const AI_TASKS = {
   "canvas.review": { feature: "canvas-review", category: "analysis", tier: "fast", payer: "project", initiators: USER, agentRole: "analyst" },
   "canvas.iterate-block": { feature: "canvas-review", category: "idea", tier: "standard", payer: "project", initiators: USER, agentRole: "idea-developer" },
   "mindmap.generate": { feature: "mindmap", category: "idea", tier: "fast", payer: "project", initiators: USER, agentRole: "idea-developer" },
-  "ideaverkstad.thread-reply": { feature: "ai-thread-reply", category: "conversation", tier: "standard", payer: "project", initiators: USER, agentRole: "idea-developer" },
+  "ideaverkstad.thread-reply": { feature: "ai-thread-reply", category: "conversation", tier: "standard", payer: "project", initiators: USER, agentRole: "idea-developer", openConversation: true },
   "ideaverkstad.project-plan": { feature: "project-plan", category: "planning", tier: "standard", payer: "intro-pool", initiators: USER, agentRole: "idea-developer" },
 
   // ─── Phases: fills, drafts and gates ──────────────────────────────────────
@@ -110,7 +113,7 @@ export const AI_TASKS = {
   // ─── The coach ────────────────────────────────────────────────────────────
   // Charged to the person's coach budget today; steg 6 moves it to the project
   // (the introduction pot in the idea phase, Niklas 2026-12-06).
-  "coach.turn": { feature: "coach", category: "conversation", tier: "standard", payer: "project", initiators: USER, agentRole: "coach" },
+  "coach.turn": { feature: "coach", category: "conversation", tier: "standard", payer: "project", initiators: USER, agentRole: "coach", openConversation: true },
   "coach.write-offer": { feature: "coach-offers", category: "documentation", tier: "standard", payer: "project", initiators: USER, agentRole: "coach" },
 
   // ─── Platform ─────────────────────────────────────────────────────────────

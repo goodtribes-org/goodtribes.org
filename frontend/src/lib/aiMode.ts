@@ -19,6 +19,7 @@ import { isKnownAiToolKey, type AiToolKey } from "@/lib/aiToolKeys";
 import { toDisplayPhase } from "@/lib/projectPhase";
 import { getAiTask, isInitiatorAllowed, type AiInitiator, type AiTaskKey } from "@/lib/aiTasks";
 import { chargedToFor, recordAiCall } from "@/lib/aiCallLog";
+import { withScopeClient } from "@/lib/aiScope";
 
 // ─── What a call site is ────────────────────────────────────────────────────
 
@@ -232,7 +233,8 @@ async function gate(req: AiGateRequest): Promise<AiGateResult> {
 
   const rawClient = await createAnthropicClient();
   if (!rawClient) return { ok: false, reason: "not_configured" };
-  const client = withSpendMetering(rawClient, { projectId: req.projectId, feature, task: req.task, initiator: req.initiator, jobId: req.jobId, userId: req.userId }, req.coachBudgetUserId);
+  // The purpose rule for open conversations (steg 7) wraps outside the metering.
+  const client = withScopeClient(withSpendMetering(rawClient, { projectId: req.projectId, feature, task: req.task, initiator: req.initiator, jobId: req.jobId, userId: req.userId }, req.coachBudgetUserId), req.task);
   if (!req.language) return { ok: true, client, mode };
   const locale =
     req.language === "project"

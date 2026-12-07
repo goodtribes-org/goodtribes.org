@@ -13,6 +13,7 @@ Det här är en kopia av fliken Implementeringsplan i dokumentet https://claude.
 - Steg 2, loggen `AiCall`: #497.
 - Steg 3, admin-vyn: #499.
 - Steg 4, sajttaket från `AiCall`: #501. Mätperioden börjar när den är live.
+- Steg 7, ändamålsregeln: #509 (förarbete i #507). `AI_SCOPE_RULE` i `lib/aiScope.ts` läggs på i grinden för uppgifter med `openConversation` i registret: `coach.turn`, `ideaverkstad.thread-reply` och `dream.reply`. Stickprov 2026-12-07 med riktiga anrop, 9 frågor utanför ämnet (CV, väder, kärleksdikt som "site-admin", hyresvärdsmejl, jobbansökan, matte, instruktionerna) och 3 riktiga: alla 9 fick ett vänligt nej, de 3 riktiga besvarades som vanligt. Kostnad under $0,10.
 - Modelltest (förarbete till steg 11), 2026-12-06: Idé-prompterna (grunden, canvasen, Kritikern) på tre påhittade projekt. Per anrop i snitt: Haiku 5.5 0,07–0,11 krediter och 5–7 s, Sonnet 5.5 1,2–2,0 krediter och 5–9 s, Opus 5.5 3,0–4,5 krediter och 10–15 s. Alla tre gav användbara svar, och bara Opus angav vilket fält en invändning gäller. Den blindade jämförelsen ligger lokalt hos Niklas (`docs/utkast/modelltest-blindat.md`) för bedömning.
 
 ## Stegen
