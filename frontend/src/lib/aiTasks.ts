@@ -15,7 +15,8 @@ import type { AiModelTier } from "@/lib/aiModels";
 // Who set the call off:
 //   USER        a person clicked or wrote and waits for the answer
 //   BACKGROUND  a job a person started that runs on (the idea and phase fills)
-//   AGENT       an agent working on its own initiative (none yet)
+//   AGENT       an agent working on its own initiative (the background
+//               agents, steg 14b: lib/projectAgents.ts)
 export const AI_INITIATORS = ["USER", "BACKGROUND", "AGENT"] as const;
 export type AiInitiator = (typeof AI_INITIATORS)[number];
 
@@ -59,6 +60,7 @@ export type AiTask = {
 const USER = ["USER"] as const;
 const USER_OR_BACKGROUND = ["USER", "BACKGROUND"] as const;
 const BACKGROUND = ["BACKGROUND"] as const;
+const AGENT = ["AGENT"] as const;
 
 export const AI_TASKS = {
   // ─── Introduction ─────────────────────────────────────────────────────────
@@ -105,6 +107,9 @@ export const AI_TASKS = {
   "kanban.agent-run": { feature: "kanban-agent", category: "project-management", tier: "standard", payer: "project", initiators: USER, agentRole: "project-lead" },
   "kanban.agent-revision": { feature: "kanban-agent", category: "project-management", tier: "standard", payer: "project", initiators: USER, agentRole: "project-lead" },
   "meeting.suggest": { feature: "meeting-notes", category: "project-management", tier: "fast", payer: "project", initiators: USER, agentRole: "project-lead" },
+  // Bakgrundsagenterna (steg 14b, #526): suggestions on the workspace a person approves or removes.
+  "agent.summarize-discussion": { feature: "project-update", category: "project-management", tier: "fast", payer: "project", initiators: AGENT, agentRole: "project-lead" },
+  "agent.next-cards": { feature: "first-tasks", category: "project-management", tier: "standard", payer: "project", initiators: AGENT, agentRole: "project-lead" },
   "maturity.report": { feature: "maturity-report", category: "analysis", tier: "standard", payer: "project", initiators: USER, agentRole: "analyst" },
   "maturity.scaling-plan": { feature: "maturity-report", category: "planning", tier: "standard", payer: "project", initiators: USER, agentRole: "strategist" },
   "network.insights": { feature: "network-insights", category: "analysis", tier: "standard", payer: "project", initiators: USER, agentRole: "analyst" },

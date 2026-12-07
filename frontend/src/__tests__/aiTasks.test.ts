@@ -75,10 +75,11 @@ describe("AI task registry", () => {
       expect(key).toMatch(/^[a-z-]+\.[a-z-]+$/);
       expect(t.initiators.length).toBeGreaterThan(0);
       for (const i of t.initiators) expect(AI_INITIATORS).toContain(i);
-      // Today nothing runs on its own initiative, and tool-gated features are
-      // ones a person uses; an AGENT initiator arrives with steg 14.
-      expect(t.initiators).not.toContain("AGENT");
-      if (toolKeys.has(t.feature)) expect(t.initiators).toContain("USER");
+      // Only the background agents (steg 14b) run on their own initiative,
+      // and only they; tool-gated features are ones a person uses.
+      if (key.startsWith("agent.")) expect(t.initiators).toEqual(["AGENT"]);
+      else expect(t.initiators).not.toContain("AGENT");
+      if (toolKeys.has(t.feature) && !key.startsWith("agent.")) expect(t.initiators).toContain("USER");
     }
   });
 

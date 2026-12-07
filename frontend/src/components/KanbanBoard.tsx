@@ -85,6 +85,8 @@ export default function KanbanBoard({
   const [filterCategory, setFilterCategory] = useState("");
   const [filterPriority, setFilterPriority] = useState("");
   const [filterAssignee, setFilterAssignee] = useState("");
+  // "Behöver hjälp" (steg 14b): show only the cards someone has marked.
+  const [filterHelp, setFilterHelp] = useState(false);
   const [swimlanesOn, setSwimlanesOn] = useState(true);
   const [, startTransition] = useTransition();
   // One tri-state choice per column — normal (full), narrow (still a real
@@ -222,7 +224,7 @@ export default function KanbanBoard({
     return () => es.close();
   }, [projectSlug]);
 
-  const hasFilters = !!(filterQuery || filterCategory || filterPriority || filterAssignee);
+  const hasFilters = !!(filterQuery || filterCategory || filterPriority || filterAssignee || filterHelp);
 
   const filteredColumns = useMemo(() => {
     const q = filterQuery.toLowerCase();
@@ -240,6 +242,7 @@ export default function KanbanBoard({
         if (filterCategory && c.category !== filterCategory) return false;
         if (filterPriority && c.priority !== filterPriority) return false;
         if (filterAssignee && c.assigneeId !== filterAssignee) return false;
+        if (filterHelp && !c.needsHelpAt) return false;
         return true;
       })
       .sort((a, b) => categoryRank(a.category) - categoryRank(b.category));
@@ -250,7 +253,8 @@ export default function KanbanBoard({
       REVIEW:  apply(columns.REVIEW),
       DONE:    apply(columns.DONE),
     };
-  }, [columns, filterQuery, filterCategory, filterPriority, filterAssignee]);
+  }, [columns, filterQuery, filterCategory, filterPriority, filterAssignee, filterHelp]);
+  const helpCount = useMemo(() => (Object.values(columns).flat() as Card[]).filter((c) => c.needsHelpAt && c.column !== "DONE").length, [columns]);
 
   const totalVisible = hasFilters
     ? Object.values(filteredColumns).reduce((s, c) => s + c.length, 0)
@@ -463,6 +467,16 @@ export default function KanbanBoard({
         )}
 
         <div className="flex flex-1 items-center justify-center gap-2 flex-wrap min-w-0">
+          {(helpCount > 0 || filterHelp) && (
+            <button
+              type="button"
+              aria-pressed={filterHelp}
+              onClick={() => setFilterHelp((v) => !v)}
+              className={`text-xs font-semibold rounded-lg px-2.5 py-1.5 border transition-colors ${filterHelp ? "bg-amber-600 border-amber-600 text-white" : "bg-amber-50 border-amber-200 text-amber-800 hover:bg-amber-100"}`}
+            >
+              ✋ {t("needsHelpFilter", { count: helpCount })}
+            </button>
+          )}
           {/* Category */}
           <select
             value={filterCategory}
@@ -514,7 +528,7 @@ export default function KanbanBoard({
           {hasFilters && (
             <button
               type="button"
-              onClick={() => { setFilterQuery(""); setFilterCategory(""); setFilterPriority(""); setFilterAssignee(""); }}
+              onClick={() => { setFilterQuery(""); setFilterCategory(""); setFilterPriority(""); setFilterAssignee(""); setFilterHelp(false); }}
               className="text-xs text-gray-400 hover:text-gray-700 underline transition-colors"
             >
               {t("clearFilters")}

@@ -49,6 +49,8 @@ const LOCKED: Record<AiTaskKey, string> = {
   "kanban.agent-run": "claude-sonnet-5-5",
   "kanban.agent-revision": "claude-sonnet-5-5",
   "meeting.suggest": "claude-haiku-5-5",
+  "agent.summarize-discussion": "claude-haiku-5-5",
+  "agent.next-cards": "claude-sonnet-5-5",
   "maturity.report": "claude-sonnet-5-5",
   "maturity.scaling-plan": "claude-sonnet-5-5",
   "network.insights": "claude-sonnet-5-5",

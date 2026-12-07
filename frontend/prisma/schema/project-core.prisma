@@ -217,6 +217,8 @@ model Project {
   decisions          ProjectDecision[]
   forms              ProjectForm[]
   meetings           ProjectMeeting[]
+  agentSuggestions   AgentSuggestion[]
+  agentRuns          AgentRun[]
   pageReviews        PageReview[]
   phaseFills         PhaseFill[]
   roleNeeds          ProjectRoleNeed[]

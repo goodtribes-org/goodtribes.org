@@ -79,6 +79,14 @@ model KanbanCard {
   phase       ProjectPhase?
   stepKey     String?
 
+  // "Behöver hjälp" (steg 14b, #526): someone marks a card they're stuck on,
+  // wherever it stands on the board; the project's leads get a notice. A
+  // marker, not a column, so the card keeps its place (Niklas, 2026-12-07).
+  // Null = not marked. needsHelpById is plain (no relation), like other audit ids.
+  needsHelpAt   DateTime?
+  needsHelpById String?
+  needsHelpNote String?
+
   // GitHub mirror. source="github" cards are owned by the sync job and are
   // immutable in the app — see assertNotGithubCard() in src/lib/githubSync.ts.
   source          String    @default("manual")

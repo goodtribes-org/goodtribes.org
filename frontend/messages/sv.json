@@ -1794,7 +1794,8 @@
     "showColumn": "Visa {column}",
     "uncategorized": "Okategoriserat",
     "noCardsMatchFilters": "Inga kort matchar filtren.",
-    "aiAgentFailedAlert": "Det gick inte att göra utkastet just nu. Försök igen om en stund."
+    "aiAgentFailedAlert": "Det gick inte att göra utkastet just nu. Försök igen om en stund.",
+    "needsHelpFilter": "{count, plural, one {# kort behöver hjälp} other {# kort behöver hjälp}}"
   },
   "KanbanCardModal": {
     "newCardBadge": "Nytt kort",
@@ -1884,7 +1885,8 @@
     "subtaskDeleteMenuItem": "Ta bort",
     "subtaskSavingTooltip": "Sparar…",
     "promoteToCardButton": "Eget kort",
-    "createdByAiBadge": "Förslag"
+    "createdByAiBadge": "Förslag",
+    "needsHelpBadge": "Behöver hjälp"
   },
   "KanbanCardComments": {
     "likeLabel": "Gilla",
@@ -7361,5 +7363,31 @@
     "release": "Släpp ansvaret",
     "someone": "någon",
     "failed": "Det gick inte. Ladda om sidan och försök igen."
+  },
+  "CardHelp": {
+    "label": "Behöver hjälp",
+    "help": "Markera om du har kört fast. Kortet stannar där det är, och projektets ledare får veta.",
+    "markedHelp": "Markerat. Ta bort bocken när hjälpen har kommit.",
+    "notePlaceholder": "Vad behöver du hjälp med? (valfritt)",
+    "error": "Det gick inte att spara. Försök igen."
+  },
+  "AgentSuggestions": {
+    "title": "Förslag från agenterna",
+    "notHuman": "Agenterna är inte människor – ni bestämmer.",
+    "stillHead": "Inget har hänt i projektet på {days} dagar.",
+    "stillSub": "Vill ni ta upp tråden igen? Se vad som ligger på tavlan, eller ta bort förslaget om ni pausar medvetet.",
+    "stuckHead": "\"{title}\" har stått i Pågår i två veckor.",
+    "stuckSub": "Behöver den hjälp? Då syns den för hela teamet och projektledarna får en notis.",
+    "summaryHead": "{count, plural, one {# nytt inlägg} other {# nya inlägg}} i kanalerna – här är en sammanfattning.",
+    "nextCardStep": "Föreslagen uppgift för steget {step}. Fasen har inga öppna uppgifter.",
+    "acceptStill": "Okej",
+    "acceptStuck": "Markera Behöver hjälp",
+    "acceptSummary": "Posta i kanalen",
+    "acceptNextCard": "Lägg på tavlan",
+    "dismiss": "Ta bort",
+    "openCard": "Öppna kortet",
+    "openBoard": "Till tavlan",
+    "handled": "Någon i teamet har redan tagit hand om förslaget.",
+    "error": "Det gick inte. Försök igen."
   }
 }

@@ -1,0 +1,53 @@
+// Agenter i bakgrunden (AI-motorns plan steg 14b, #526). When a member opens
+// the project, at most once a day per job, rules decide whether an agent has
+// something to say: a project that has stood still, a card nobody has touched,
+// a long discussion to sum up, a phase with no open work. The model is only
+// called when a rule says so, within the background limit (lib/aiLimits.ts).
+// Every suggestion waits for a person: accepted, it marks a card, posts the
+// summary in the channel or creates a card through the board's own path;
+// dismissed, it's kept so the same rule doesn't bring it back silently.
+// Members only.
+
+enum AgentSuggestionKind {
+  STUCK_PROJECT // rules only: nothing has happened in the project for a while
+  STUCK_CARD    // rules only: a card in Pågår nobody has touched for a while
+  SUMMARY       // the project lead sums up a long discussion in the channels
+  NEXT_CARD     // the project lead suggests a card when the phase has no open work
+}
+
+enum AgentSuggestionStatus {
+  OPEN
+  ACCEPTED
+  DISMISSED
+}
+
+model AgentSuggestion {
+  id          String                @id @default(cuid())
+  projectId   String
+  project     Project               @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  // An AgentRole (lib/aiAgents.ts).
+  role        String
+  kind        AgentSuggestionKind
+  title       String
+  body        String?               @db.Text
+  // STUCK_CARD: the card. Plain id, the card may be deleted meanwhile.
+  cardId      String?
+  // NEXT_CARD: the step of the current phase the card is for.
+  stepKey     String?
+  status      AgentSuggestionStatus @default(OPEN)
+  handledById String?
+  handledAt   DateTime?
+  createdAt   DateTime              @default(now())
+
+  @@index([projectId, status])
+}
+
+// When a job last ran for a project: the once-a-day guard, claimed atomically.
+model AgentRun {
+  projectId String
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  job       String
+  ranAt     DateTime
+
+  @@id([projectId, job])
+}

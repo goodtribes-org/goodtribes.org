@@ -53,6 +53,9 @@ export type Card = {
   firstTaskMaxOffers?: number | null;
   createdById: string;
   createdByAi?: boolean;
+  // "Behöver hjälp" (steg 14b): a marker, the card keeps its column.
+  needsHelpAt?: Date | string | null;
+  needsHelpNote?: string | null;
   // Which phase/step of the journey the card is work for (lib/phaseWork.ts).
   phase?: string | null;
   stepKey?: string | null;

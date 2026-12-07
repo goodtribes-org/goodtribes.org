@@ -1794,7 +1794,8 @@
     "showColumn": "Show {column}",
     "uncategorized": "Uncategorized",
     "noCardsMatchFilters": "No cards match the filters.",
-    "aiAgentFailedAlert": "The draft couldn't be made right now. Try again in a while."
+    "aiAgentFailedAlert": "The draft couldn't be made right now. Try again in a while.",
+    "needsHelpFilter": "{count, plural, one {# card needs help} other {# cards need help}}"
   },
   "KanbanCardModal": {
     "newCardBadge": "New card",
@@ -1884,7 +1885,8 @@
     "subtaskDeleteMenuItem": "Delete",
     "subtaskSavingTooltip": "Saving…",
     "promoteToCardButton": "Own card",
-    "createdByAiBadge": "Suggested"
+    "createdByAiBadge": "Suggested",
+    "needsHelpBadge": "Needs help"
   },
   "KanbanCardComments": {
     "likeLabel": "Like",
@@ -7361,5 +7363,31 @@
     "release": "Let go",
     "someone": "someone",
     "failed": "That didn't work. Reload the page and try again."
+  },
+  "CardHelp": {
+    "label": "Needs help",
+    "help": "Tick if you're stuck. The card stays where it is, and the project's leads are told.",
+    "markedHelp": "Marked. Untick it once help has arrived.",
+    "notePlaceholder": "What do you need help with? (optional)",
+    "error": "Couldn't save. Try again."
+  },
+  "AgentSuggestions": {
+    "title": "Suggestions from the agents",
+    "notHuman": "The agents are not people – you decide.",
+    "stillHead": "Nothing has happened in the project for {days} days.",
+    "stillSub": "Want to pick it up again? See what's on the board, or remove this if you're pausing on purpose.",
+    "stuckHead": "\"{title}\" has been In progress for two weeks.",
+    "stuckSub": "Does it need help? Then the whole team sees it and the leads get a notice.",
+    "summaryHead": "{count, plural, one {# new post} other {# new posts}} in the channels – here's a summary.",
+    "nextCardStep": "Suggested task for the step {step}. The phase has no open tasks.",
+    "acceptStill": "OK",
+    "acceptStuck": "Mark Needs help",
+    "acceptSummary": "Post in the channel",
+    "acceptNextCard": "Add to the board",
+    "dismiss": "Remove",
+    "openCard": "Open the card",
+    "openBoard": "To the board",
+    "handled": "Someone in the team has already handled this.",
+    "error": "That didn't work. Try again."
   }
 }
