@@ -6,7 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { getLocale, getTranslations } from "next-intl/server";
-import { getAiParticipantUser } from "@/lib/aiParticipant";
+import { getAgentUser } from "@/lib/aiAgents";
 import { isAiProjectStartAvailable } from "@/lib/aiProjectStart";
 import { getAiClientFor } from "@/lib/aiMode";
 import { createProjectRecord } from "@/lib/createProject";
@@ -171,7 +171,7 @@ type T = Awaited<ReturnType<typeof getTranslations<"DreamGuide">>>;
 // own "Skapa mitt projekt" takes it from there — name and texts, SDG, cards,
 // the Idé fill. One chain for both ways in, nothing duplicated.
 async function createWithAi(input: GuideInput, userId: string, openQuestions: string[], t: T) {
-  const aiUser = await getAiParticipantUser();
+  const aiUser = await getAgentUser("coach");
   const room = await prisma.room.create({ data: { type: "AI_INTAKE" } });
   await prisma.roomParticipant.create({ data: { roomId: room.id, userId } });
 

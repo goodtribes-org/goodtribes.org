@@ -1,5 +1,6 @@
 import type { DecisionReactionKind, ProjectPhase } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
+import { votingHolders } from "@/lib/tokens";
 import { getProjectRole, isLeadRole } from "@/lib/authz";
 import { createNotification } from "@/lib/notify";
 import { PROJECT_PHASE_LABEL } from "@/lib/projectPhase";
@@ -27,9 +28,10 @@ export function objectionStatus(objectorIds: string[], holdings: Map<string, num
   return { objectionTokens, total, threshold, reached: total > 0 && objectionTokens >= threshold };
 }
 
+// The agents' and the stewardship account's tokens don't count (steg 14).
 export async function tokenHoldings(projectSlug: string): Promise<Map<string, number>> {
-  const rows = await prisma.tokenLedger.groupBy({ by: ["userId"], where: { projectSlug }, _sum: { tokens: true } });
-  return new Map(rows.map((r) => [r.userId, r._sum.tokens ?? 0]));
+  const rows = await votingHolders(projectSlug);
+  return new Map(rows.map((r) => [r.userId, r.balance]));
 }
 
 // What a reaction belongs to: the project and who decided.

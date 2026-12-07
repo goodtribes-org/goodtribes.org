@@ -1,6 +1,7 @@
 import { PUBLIC_PROJECT_WHERE } from "@/lib/projectVisibility";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
+import { votingHolders } from "@/lib/tokens";
 import { getTranslations } from "next-intl/server";
 import { forkProject } from "../actions";
 import type { Locale } from "next-intl";
@@ -22,14 +23,8 @@ export default async function ForkNewPage({
   if (!source) notFound();
   const sourceTitle = source.title;
 
-  const holderTotals = await prisma.tokenLedger.groupBy({
-    by: ["userId"],
-    where: { projectSlug: sourceId },
-    _sum: { tokens: true },
-  });
-  const withBalance = holderTotals
-    .map((h) => ({ userId: h.userId, weight: h._sum.tokens ?? 0 }))
-    .filter((c) => c.weight > 0);
+  // The agents and the stewardship account get no fork credit (steg 14).
+  const withBalance = (await votingHolders(sourceId)).map((h) => ({ userId: h.userId, weight: h.balance }));
   const totalWeight = withBalance.reduce((sum, c) => sum + c.weight, 0);
   const users = await prisma.user.findMany({
     where: { id: { in: withBalance.map((c) => c.userId) } },

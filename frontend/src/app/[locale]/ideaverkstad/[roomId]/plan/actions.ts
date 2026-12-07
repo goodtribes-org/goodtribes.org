@@ -8,7 +8,7 @@ import { revalidatePath } from "next/cache";
 import { getRoomAccess } from "@/lib/roomAuth";
 import { sendRoomMessage } from "@/app/[locale]/messages/actions";
 import { getAiClientFor, aiGateMessage } from "@/lib/aiMode";
-import { getAiParticipantUser } from "@/lib/aiParticipant";
+import { getAgentUser } from "@/lib/aiAgents";
 import { createProjectRecord } from "@/lib/createProject";
 import { logger } from "@/lib/logger";
 import { TASK_MODEL, responseText } from "@/lib/aiModels";
@@ -176,7 +176,7 @@ export async function approveAiProjectPlan(planId: string, roomId: string, conti
   if (!planRow || planRow.roomId !== roomId || planRow.status !== "pending") throw new Error("Planen hittades inte");
 
   const plan = planRow.planJson as unknown as PlanJson;
-  const aiUser = await getAiParticipantUser();
+  const aiUser = await getAgentUser("idea-developer");
 
   const project = await createProjectRecord({
     title: plan.project.title || "Nytt projekt",

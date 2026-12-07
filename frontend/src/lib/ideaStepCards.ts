@@ -1,6 +1,6 @@
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import { getAiParticipantUser } from "@/lib/aiParticipant";
+import { getAgentUser, getStewardUser } from "@/lib/aiAgents";
 import { CATEGORY_ORDER } from "@/lib/kanbanCategories";
 import { normalizeContentLocale } from "@/lib/aiLanguage";
 
@@ -37,7 +37,9 @@ export async function createIdeaStepCards(
   db: Prisma.TransactionClient | typeof prisma,
   params: { projectSlug: string; contentLocale?: string | null; dreamFounderId?: string },
 ): Promise<void> {
-  const ai = await getAiParticipantUser();
+  // GoodTribes' stewardship account creates the cards (its creator bonus is
+  // the platform's, steg 14); the idea developer wrote the dream up.
+  const [steward, writer] = await Promise.all([getStewardUser(), getAgentUser("idea-developer")]);
   const lang = normalizeContentLocale(params.contentLocale) === "en" ? "en" : "sv";
   for (const [i, spec] of IDEA_STEP_CARDS.entries()) {
     const card = await db.kanbanCard.create({
@@ -50,7 +52,7 @@ export async function createIdeaStepCards(
         category: CATEGORY_ORDER[0],
         phase: "IDEA",
         stepKey: spec.stepKey,
-        createdById: ai.id,
+        createdById: steward.id,
         createdByAi: true,
       },
     });
@@ -58,7 +60,7 @@ export async function createIdeaStepCards(
       await db.kanbanCardSubtask.createMany({
         data: [
           { cardId: card.id, title: DREAM_SUBTASKS.told[lang], order: 0, done: true, completedById: params.dreamFounderId },
-          { cardId: card.id, title: DREAM_SUBTASKS.wrote[lang], order: 1, done: true, completedById: ai.id },
+          { cardId: card.id, title: DREAM_SUBTASKS.wrote[lang], order: 1, done: true, completedById: writer.id },
         ],
       });
       await db.kanbanCard.update({ where: { id: card.id }, data: { column: "REVIEW" } });
@@ -71,7 +73,7 @@ export async function createIdeaStepCards(
 // and they wait in Review for a lead's approval. Cards someone already took,
 // or with subtasks (whose completers are the payees), are left alone.
 export async function creditAiForStep(projectSlug: string, stepKey: string): Promise<number> {
-  const ai = await getAiParticipantUser();
+  const ai = await getAgentUser("idea-developer");
   const res = await prisma.kanbanCard.updateMany({
     where: {
       projectSlug,

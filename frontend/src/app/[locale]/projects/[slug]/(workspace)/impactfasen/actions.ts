@@ -11,7 +11,7 @@ import { IMPACT_SECTIONS, NEXT_STEP_DECISION, runNextStepBrief, startImpactFill,
 import { draftImpact, IMPACT_DRAFT_KINDS, type ImpactDraftKind } from "@/lib/impactDrafts";
 import { aiGateMessage } from "@/lib/aiMode";
 import { createNotification } from "@/lib/notify";
-import { getAiParticipantUser } from "@/lib/aiParticipant";
+import { agentUserIds } from "@/lib/aiAgents";
 import { logger } from "@/lib/logger";
 
 async function requireLead(projectSlug: string, founderOnly = false) {
@@ -72,10 +72,10 @@ export async function shareStoryWithContributors(projectSlug: string): Promise<{
     prisma.kanbanCard.findMany({ where: { projectSlug, column: "DONE", assigneeId: { not: null } }, select: { assigneeId: true }, distinct: ["assigneeId"] }),
     prisma.fundingPledge.findMany({ where: { campaign: { projectId: ctx.project.id }, pledgeStatus: "confirmed" }, select: { userId: true }, distinct: ["userId"] }),
   ]);
-  const ai = await getAiParticipantUser();
+  const agents = await agentUserIds();
   const recipients = new Set([...members.map((m) => m.userId), ...helpers.map((h) => h.assigneeId!), ...givers.map((g) => g.userId)]);
   recipients.delete(ctx.userId);
-  recipients.delete(ai.id);
+  for (const id of agents) recipients.delete(id);
   // Claim the send first, so two clicks can't notify twice.
   const claimed = await prisma.impactFollowup.updateMany({ where: { projectSlug, storySharedAt: null }, data: { storySharedAt: new Date() } });
   if (!claimed.count) return { error: "Berättelsen är redan skickad." };

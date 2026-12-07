@@ -5,7 +5,7 @@ import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { redirect } from "next/navigation";
 import { slugify } from "@/lib/slugify";
-import { awardTokens } from "@/lib/tokens";
+import { awardTokens, votingHolders } from "@/lib/tokens";
 import { indexDocuments } from "@/lib/meili";
 import { PROJECTS_LIST_TAG, invalidateListCache } from "@/lib/listCache";
 
@@ -37,14 +37,8 @@ export async function forkProject(sourceSlug: string, formData: FormData) {
   const wikiPagesToCopy = source.wikiPages.map((w) => ({ slug: w.slug, title: w.title, order: w.order, content: w.content }));
   const skillIdsToCopy = source.neededSkills.map((s) => s.skillId);
 
-  const holderTotals = await prisma.tokenLedger.groupBy({
-    by: ["userId"],
-    where: { projectSlug: source.slug },
-    _sum: { tokens: true },
-  });
-  const contributors: Contributor[] = holderTotals
-    .map((h) => ({ userId: h.userId, weight: h._sum.tokens ?? 0 }))
-    .filter((c) => c.weight > 0);
+  // The agents and the stewardship account get no fork credit (steg 14).
+  const contributors: Contributor[] = (await votingHolders(source.slug)).map((h) => ({ userId: h.userId, weight: h.balance }));
 
   const totalWeight = contributors.reduce((sum, c) => sum + c.weight, 0);
   const baseSlug = slugify(title) || "project";

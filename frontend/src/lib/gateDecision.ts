@@ -2,7 +2,7 @@ import type { PhaseGateOutcome, Prisma, ProjectPhase } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { cardPhaseAfterGate, countOpenPhaseTasks } from "@/lib/phaseWork";
 import { hasProjectRole, PROJECT_LEAD_ROLES } from "@/lib/authz";
-import { getAiParticipantUser } from "@/lib/aiParticipant";
+import { getAgentUser } from "@/lib/aiAgents";
 import { aiGateMessage, type AiGateBlockReason } from "@/lib/aiMode";
 import { InsightError } from "@/lib/ideaInsights";
 import { logger } from "@/lib/logger";
@@ -43,7 +43,7 @@ export async function recordGateDecision(p: {
   userId: string;
   extra?: (tx: Prisma.TransactionClient) => Promise<void>;
 }) {
-  const aiUser = p.cards.length ? await getAiParticipantUser() : null;
+  const aiUser = p.cards.length ? await getAgentUser("strategist") : null;
   await prisma.$transaction(async (tx) => {
     const openTaskCount = await countOpenPhaseTasks(tx, p.project.slug, p.fromPhase);
     await tx.phaseGateDecision.create({

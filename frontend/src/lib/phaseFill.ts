@@ -5,7 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { cardPhaseFor, isStepOf } from "@/lib/phaseWork";
 import { logger } from "@/lib/logger";
 import { getAiClientFor } from "@/lib/aiMode";
-import { getAiParticipantUser } from "@/lib/aiParticipant";
+import { getAgentUser } from "@/lib/aiAgents";
 import { escapeHtml } from "@/lib/renderBody";
 import { draftText, type DraftText } from "@/lib/aiLanguage";
 import { TASK_MODEL } from "@/lib/aiModels";
@@ -168,7 +168,7 @@ export async function runPhaseFill<S extends string>(p: {
   }
   const [context, aiUser, lang] = await Promise.all([
     p.buildContext(),
-    getAiParticipantUser(),
+    getAgentUser("strategist"),
     prisma.project.findUnique({ where: { id: p.projectId }, select: { contentLocale: true } }),
   ]);
   const t = draftText(lang?.contentLocale);

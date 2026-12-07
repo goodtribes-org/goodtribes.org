@@ -1,6 +1,7 @@
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { logger } from "@/lib/logger";
+import { agentUserIds, getStewardUser, isAgentEmail, STEWARD } from "@/lib/aiAgents";
 import { computeCardPayees, CREATOR_BONUS_TOKENS, APPROVER_BONUS_TOKENS, type SubtaskForPayout } from "./payoutMath";
 
 export { computeCardPayees, CREATOR_BONUS_TOKENS, APPROVER_BONUS_TOKENS, type SubtaskForPayout };
@@ -16,6 +17,20 @@ export async function getGtBalance(userId: string): Promise<number> {
     _sum: { tokens: true },
   });
   return aggregate._sum.tokens ?? 0;
+}
+
+// A project's Tribe Token holders with a voice: everyone with a positive
+// balance except the agents and the stewardship account (steg 14, #526), which
+// have no vote and no profit share. Use this wherever tokens are weighed:
+// objections, profit distribution, fork credits.
+export async function votingHolders(projectSlug: string): Promise<{ userId: string; balance: number }[]> {
+  const [rows, agents] = await Promise.all([
+    prisma.tokenLedger.groupBy({ by: ["userId"], where: { projectSlug }, _sum: { tokens: true } }),
+    agentUserIds(),
+  ]);
+  return rows
+    .map((r) => ({ userId: r.userId, balance: r._sum.tokens ?? 0 }))
+    .filter((h) => h.balance > 0 && !agents.has(h.userId));
 }
 
 // Single place that mints a project-scoped Tribe Token — every token award
@@ -50,9 +65,13 @@ export async function awardTokens(
     if (existing) return existing;
   }
 
+  // AI work earns tokens for the stewardship account, never for an agent
+  // (steg 14, #526): every award, including card creator bonuses for cards
+  // an agent made, lands with "Stiftelsen GoodTribes".
+  const userId = await payeeFor(tx, params.userId);
   const ledgerRow = await tx.tokenLedger.create({
     data: {
-      userId: params.userId,
+      userId,
       projectSlug: params.projectSlug,
       kanbanCardId: params.kanbanCardId ?? null,
       tokens: params.tokens,
@@ -66,7 +85,7 @@ export async function awardTokens(
   // economic event). Always sums to 0.
   await writeMintJournalLegs(tx, {
     transactionId: ledgerRow.id,
-    userId: params.userId,
+    userId,
     projectSlug: params.projectSlug,
     tokenLedgerId: ledgerRow.id,
     gt: null,
@@ -74,6 +93,13 @@ export async function awardTokens(
     reason: params.reason,
   });
   return ledgerRow;
+}
+
+// An agent's award goes to the stewardship account (steg 14, #526).
+async function payeeFor(tx: Prisma.TransactionClient, userId: string): Promise<string> {
+  const user = await tx.user.findUnique({ where: { id: userId }, select: { email: true } });
+  if (!isAgentEmail(user?.email) || user?.email === STEWARD.email) return userId;
+  return (await getStewardUser()).id;
 }
 
 async function writeMintJournalLegs(

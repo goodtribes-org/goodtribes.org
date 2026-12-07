@@ -2,7 +2,7 @@ import type { CoachDeedKind } from "@prisma/client";
 import { getTranslations } from "next-intl/server";
 import { prisma } from "@/lib/prisma";
 import { commonGateReason, getAiClientFor } from "@/lib/aiMode";
-import { getAiParticipantUser } from "@/lib/aiParticipant";
+import { getAgentUser } from "@/lib/aiAgents";
 import { TASK_MODEL } from "@/lib/aiModels";
 import { wrapUntrusted } from "@/lib/untrusted";
 import { logger } from "@/lib/logger";
@@ -99,7 +99,7 @@ export async function runWriteOffer(args: {
   const t = await getTranslations({ locale, namespace: "CoachOffers" });
   const title = t(`docTitle_${kind}`, { subject: subject || t("docTitleProject") }).slice(0, 180);
   const html = documentHtml(sections, { assumption: t("assumption"), footer: t(`docFooter_${kind}`, { name: args.userName?.split(" ")[0] ?? "" }) });
-  const ai = await getAiParticipantUser();
+  const ai = await getAgentUser("coach");
   const wikiSlug = `coachen-${kind.toLowerCase().replace(/_/g, "-")}-${Date.now().toString(36)}`;
   const maxOrder = await prisma.wikiPage.aggregate({ where: { projectSlug: slug }, _max: { order: true } });
   const deed = await prisma.$transaction(async (tx) => {

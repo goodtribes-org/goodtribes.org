@@ -2,7 +2,7 @@ import type { Room } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { getAiClientFor } from "@/lib/aiMode";
 import { withCacheBreakpoint } from "@/lib/anthropic";
-import { getAiParticipantUser } from "@/lib/aiParticipant";
+import { getAgentUser } from "@/lib/aiAgents";
 import { persistAiMessage } from "@/lib/aiThreadReply";
 import { escapeHtml } from "@/lib/renderBody";
 import { logger } from "@/lib/logger";
@@ -36,7 +36,7 @@ function toHtml(text: string): string {
 // state (covered areas, notes, open questions) from the same model call.
 // Fire-and-forget from sendRoomMessage, like triggerAiThreadReply.
 export async function triggerDreamReply(room: Room, triggeredByUserId: string): Promise<void> {
-  const aiUser = await getAiParticipantUser();
+  const aiUser = await getAgentUser("coach");
   const showTyping = () => publishToRoom(room.id, { type: "typing", userId: aiUser.id, name: aiUser.name ?? "AI" });
   showTyping();
   const typing = setInterval(showTyping, AI_TYPING_INTERVAL_MS);

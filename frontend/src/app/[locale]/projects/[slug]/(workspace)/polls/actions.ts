@@ -3,6 +3,7 @@
 import { logToolWork } from "@/lib/toolWork";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma"
+import { isAgentUserId } from "@/lib/aiAgents";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { hasProjectRole, isRealMember, PROJECT_LEAD_ROLES } from "@/lib/authz";
@@ -103,6 +104,10 @@ export async function castVote(
   if (poll.deadline && new Date() > poll.deadline) {
     return { error: "Poll deadline has passed" };
   }
+
+  // Agents and the stewardship account have no vote (steg 14, #526). They
+  // can't sign in either; this keeps it true whatever calls castVote.
+  if (await isAgentUserId(userId)) return { error: "Agents have no vote" };
 
   // Fetch user token balance for this project
   const aggregate = await prisma.tokenLedger.aggregate({

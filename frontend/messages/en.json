@@ -1555,7 +1555,8 @@
     "emptyState": "No tokens have been awarded yet. Check off subtasks and move cards to Done to earn tokens.",
     "firstPlaceTitle": "First place",
     "unknownName": "Unknown",
-    "tokensSuffix": "tokens"
+    "tokensSuffix": "tokens",
+    "noVoice": "no vote, no profit share"
   },
   "ProfitDistributionPage": {
     "heading": "Profit distribution",
@@ -1654,7 +1655,8 @@
     "typingTwoLabel": "{name1} and {name2} are typing…",
     "typingSeveralLabel": "Several people are typing…",
     "someoneFallback": "Someone",
-    "timeJustNow": "just now"
+    "timeJustNow": "just now",
+    "notHuman": "{name} is not a person. It writes suggestions and drafts; people make the decisions."
   },
   "ThreadPanel": {
     "messageDeletedText": "This message was deleted",
@@ -6701,7 +6703,8 @@
     "resourceNoOffers": "No offers yet",
     "resourceEmptyLead": "Add things the project needs, such as a room, computers or a car. Visitors can then offer them.",
     "moveUp": "Move up",
-    "moveDown": "Move down"
+    "moveDown": "Move down",
+    "stewardTokens": "The GoodTribes Foundation holds {tokens} ✦ for work GoodTribes has done in the project. The account has no vote and no profit share."
   },
   "SettingsForm": {
     "emailHeading": "Email",

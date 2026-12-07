@@ -1,6 +1,6 @@
 import type Anthropic from "@anthropic-ai/sdk";
 import { prisma } from "@/lib/prisma";
-import { getAiParticipantUser } from "@/lib/aiParticipant";
+import { getAgentUser } from "@/lib/aiAgents";
 import { researchMarket } from "@/lib/ideaFill";
 import { LEAN_CANVAS_FIELDS } from "@/app/[locale]/projects/[slug]/(workspace)/lean-canvas/fields";
 import { IMPACT_MODEL_FIELDS } from "@/app/[locale]/projects/[slug]/(workspace)/impact-model/fields";
@@ -51,7 +51,7 @@ export async function runAndSaveMarketScan(client: Anthropic, projectSlug: strin
   const context = [await marketScanContext(projectSlug), extraContext].filter(Boolean).join("\n\n");
   const { entries, conclusion } = await researchMarket(client, context, new Set(MARKET_SCAN_FIELD_KEYS));
   if (!entries.length) return 0;
-  const ai = await getAiParticipantUser();
+  const ai = await getAgentUser("analyst");
   await prisma.marketScanEntry.createMany({
     data: entries.map((e) => ({
       projectSlug,

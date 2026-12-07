@@ -14,7 +14,7 @@ jest.mock("../../lib/redis", () => ({ publishToKanban: jest.fn(), publishToUser:
 import { createProjectRecord } from "@/lib/createProject";
 import { creditAiForStep, IDEA_STEP_CARDS } from "@/lib/ideaStepCards";
 import { moveKanbanCard } from "@/lib/kanbanMove";
-import { getAiParticipantUser } from "@/lib/aiParticipant";
+import { getAgentUser, getStewardUser } from "@/lib/aiAgents";
 
 const s = `${process.pid}-stepcards`;
 
@@ -56,20 +56,21 @@ describe("Idé step cards (#200)", () => {
   });
 
   it("creates a card per Idé step, by GoodTribes, tagged with phase and step", async () => {
-    const ai = await getAiParticipantUser();
+    const steward = await getStewardUser();
+    const writer = await getAgentUser("idea-developer");
     const cards = await prisma.kanbanCard.findMany({ where: { projectSlug: slug }, orderBy: { order: "asc" } });
     expect(cards).toHaveLength(IDEA_STEP_CARDS.length);
-    expect(cards.every((c) => c.phase === "IDEA" && c.createdById === ai.id && c.createdByAi)).toBe(true);
+    expect(cards.every((c) => c.phase === "IDEA" && c.createdById === steward.id && c.createdByAi)).toBe(true);
     expect(cards.filter((c) => c.stepKey === "target_audience_interviews")).toHaveLength(3);
     // The Drömsamtal card: founder told it, GoodTribes wrote it up, waiting for approval.
     const dream = cards.find((c) => c.stepKey === "dream_defined")!;
     expect(dream.column).toBe("REVIEW");
     const subs = await prisma.kanbanCardSubtask.findMany({ where: { cardId: dream.id }, orderBy: { order: "asc" } });
-    expect(subs.map((x) => x.completedById)).toEqual([founderId, ai.id]);
+    expect(subs.map((x) => x.completedById)).toEqual([founderId, writer.id]);
   });
 
   it("a step a person did: the person, GoodTribes (creator) and the approver are paid, and the step is ticked", async () => {
-    const ai = await getAiParticipantUser();
+    const ai = await getStewardUser();
     const card = await prisma.kanbanCard.findFirstOrThrow({ where: { projectSlug: slug, stepKey: "market_scan_partners" } });
     await prisma.kanbanCard.update({ where: { id: card.id }, data: { assigneeId: memberId } });
 
@@ -85,8 +86,9 @@ describe("Idé step cards (#200)", () => {
     expect(done?.completedAt).toBeTruthy();
   });
 
-  it("a step the AI did: nothing is paid before approval, then GoodTribes gets the work share", async () => {
-    const ai = await getAiParticipantUser();
+  it("a step the AI did: nothing is paid before approval, then the stewardship account gets the work share (steg 14)", async () => {
+    const ai = await getAgentUser("idea-developer");
+    const steward = await getStewardUser();
     expect(await creditAiForStep(slug, "lean_canvas_created")).toBe(1);
     const card = await prisma.kanbanCard.findFirstOrThrow({ where: { projectSlug: slug, stepKey: "lean_canvas_created" } });
     expect(card).toMatchObject({ assigneeId: ai.id, column: "REVIEW" });
@@ -94,12 +96,13 @@ describe("Idé step cards (#200)", () => {
 
     await moveKanbanCard(card.id, "DONE", founderId);
     const l = await ledger(card.id);
-    expect(l.byUser[ai.id]).toBe(20 + 5); // work share + creator bonus
+    expect(l.byUser[ai.id]).toBeUndefined(); // the agent holds no tokens
+    expect(l.byUser[steward.id]).toBe(20 + 5); // work share + creator bonus
     expect(l.byUser[founderId]).toBe(5);
   });
 
   it("the Drömsamtal card splits its value between founder and GoodTribes", async () => {
-    const ai = await getAiParticipantUser();
+    const ai = await getStewardUser();
     const card = await prisma.kanbanCard.findFirstOrThrow({ where: { projectSlug: slug, stepKey: "dream_defined" } });
     await moveKanbanCard(card.id, "DONE", founderId);
     const l = await ledger(card.id);
