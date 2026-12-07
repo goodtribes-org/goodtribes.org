@@ -3113,6 +3113,12 @@
     "cancelButton": "Avbryt",
     "confirmButton": "Bekräfta och flytta till Done"
   },
+  "ProfileBadges": {
+    "heading": "Varit med om",
+    "phase": "Var med och klarade {phase}-fasen i {count, plural, one {# projekt} other {# projekt}}",
+    "othersTasks": "{count, plural, one {# uppgift klar} other {# uppgifter klara}} i andras projekt",
+    "thanks": "Fått {count, plural, one {# tack} other {# tack}}"
+  },
   "ProjectPhase": {
     "IDEA": "Idé",
     "SPRINT": "Idé",
