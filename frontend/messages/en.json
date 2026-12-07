@@ -5183,6 +5183,12 @@
     "canvasLink": "View Social Lean Canvas →"
   },
   "NewHomePage": {
+    "monthProgress": {
+      "eyebrow": "This month's progress",
+      "heading": "What the projects got through in {month}",
+      "intro": "Phases teams have made it through. Say thanks!",
+      "passed": "got through the {phase} phase"
+    },
     "metaTitle": "GoodTribes – I have a dream",
     "hero": {
       "overline": "We make good dreams come true",
@@ -5338,7 +5344,8 @@
       "wroteBlogPost": "for the post “{title}” in {project}.",
       "completedTask": "for completing “{title}” in {project}.",
       "joinedProject": "for joining {project}.",
-      "contributed": "for your contribution to {project}."
+      "contributed": "for your contribution to {project}.",
+      "passedPhase": "for getting through the {title} phase in {project}."
     },
     "thank": "Thank",
     "thanked": "Thanked",
@@ -5353,7 +5360,8 @@
       "wroteBlogPost": "Thanks for the post “{title}” in {project}!",
       "completedTask": "Thanks for completing “{title}” in {project}!",
       "joinedProject": "Thanks for joining {project}!",
-      "contributed": "Thanks for your contribution to {project}!"
+      "contributed": "Thanks for your contribution to {project}!",
+      "passedPhase": "Thanks for getting through the {title} phase in {project}!"
     },
     "kudosNotificationTitle": "{name} gave you kudos"
   },
