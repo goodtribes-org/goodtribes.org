@@ -16,6 +16,7 @@ import GithubCardMeta, { isGithubCard } from "@/components/GithubCardMeta";
 import KanbanCardModalComments from "@/components/KanbanCardModalComments";
 import KanbanCardModalSubtasks from "@/components/KanbanCardModalSubtasks";
 import KanbanCardModalFooter from "@/components/KanbanCardModalFooter";
+import CardHelpToggle from "@/components/CardHelpToggle";
 import FirstTaskEditor from "@/components/FirstTaskEditor";
 import {
   CATEGORY_META,
@@ -476,6 +477,10 @@ function CardDetailModalImpl({
                   />
                 )}
               </>
+            )}
+
+            {!isNew && card.source !== "github" && card.column !== "DONE" && (isMember || (openToPublic && cardAssigneeId === currentUserId)) && (
+              <CardHelpToggle card={card} onSaved={(patch) => onSaved(card.id, patch)} />
             )}
 
             <span className="text-gray-400 pt-1">{tCard("startDateLabel")}</span>

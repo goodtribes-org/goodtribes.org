@@ -30,6 +30,7 @@ const WRITES_AS_AGENT: Record<string, string> = {
   "app/[locale]/projects/[slug]/(workspace)/ide/actions.ts": "the interview guide draft and cards from the Idé gate decision",
   "app/[locale]/projects/[slug]/(workspace)/uppstart/actions.ts": "cards and success criteria from the Uppstart gate decision",
   "app/[locale]/projects/[slug]/(workspace)/lansering/actions.ts": "cards from the Lansering gate decision",
+  "app/[locale]/projects/[slug]/arbetsyta/agent-actions.ts": "a channel summary a member chose to post (steg 14b)",
 };
 
 function files(dir: string): string[] {

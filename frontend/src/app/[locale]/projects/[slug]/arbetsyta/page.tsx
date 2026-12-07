@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { after } from "next/server";
 import { getTranslations } from "next-intl/server";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
@@ -27,6 +28,9 @@ import { getWorkspaceTodos } from "@/lib/personalTodos";
 import { getMemberNextSteps } from "@/lib/memberNextSteps";
 import PersonalTodoList from "./PersonalTodoList";
 import { shareDescription } from "@/lib/shareCard";
+import { runProjectAgents } from "@/lib/projectAgents";
+import { AGENT_ROLES, type AgentRole } from "@/lib/aiAgents";
+import AgentSuggestions, { type AgentSuggestionItem } from "./AgentSuggestions";
 
 // Arbetsyta (#384, the path since #435): the journey as a path down the page
 // (WorkspacePath — phases, steps, Impact moments, decision points, what to do
@@ -139,6 +143,10 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
   // Site admins get the lead's controls, as on the project page.
   const isLead = isLeadRole(role) || (!!userId && (await isSiteAdmin(userId)));
 
+  // Bakgrundsagenterna (steg 14b): a member's visit lets them look the
+  // project over after the response, each job at most once a day.
+  if (isRealMember && !project.abandonedAt) after(() => runProjectAgents(project.id));
+
   const tools = activeWorkspaceTools(project.workspaceTools);
   const hasTool = (k: WorkspaceTool) => tools.includes(k);
 
@@ -198,7 +206,7 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
   ]);
 
   // The added tiles (#390) only fetch their data when the project shows them.
-  const [campaign, tokenSum, events, myTodos, nextSteps, decisionDates, impactMetrics, impactUpdates, coachDeeds] = await Promise.all([
+  const [campaign, tokenSum, events, myTodos, nextSteps, decisionDates, impactMetrics, impactUpdates, coachDeeds, agentSuggestions] = await Promise.all([
     hasTool("ekonomi")
       ? prisma.fundingCampaign.findUnique({
           where: { projectId: project.id },
@@ -237,9 +245,29 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
           select: { id: true, kind: true, subject: true, userId: true, undoneAt: true, createdAt: true, user: { select: { name: true } }, wikiPage: { select: { slug: true } } },
         })
       : Promise.resolve([]),
+    // Förslag från agenterna (steg 14b): only the team sees them.
+    isRealMember
+      ? prisma.agentSuggestion.findMany({
+          where: { projectId: project.id, status: "OPEN" },
+          orderBy: { createdAt: "asc" },
+          take: 8,
+          select: { id: true, kind: true, role: true, title: true, body: true, cardId: true, stepKey: true },
+        })
+      : Promise.resolve([]),
   ]);
 
   const base = `/projects/${slug}`;
+  const lang = locale === "en" ? "en" : "sv";
+  const agentItems: AgentSuggestionItem[] = agentSuggestions.map((a) => ({
+    id: a.id,
+    kind: a.kind,
+    role: a.role,
+    roleName: AGENT_ROLES[a.role as AgentRole]?.name[lang] ?? a.role,
+    title: a.title,
+    body: a.body,
+    cardId: a.cardId,
+    stepLabel: a.stepKey ? (tStep.has(a.stepKey) ? tStep(a.stepKey) : a.stepKey) : null,
+  }));
   const dateFmt = (d: Date | string) => new Date(d).toLocaleDateString(locale === "sv" ? "sv-SE" : "en-GB", { day: "numeric", month: "short" });
 
   // ── The path: the timeline's phases, steps and cards, and what waits to be decided ──
@@ -398,6 +426,11 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
           {isRealMember && userId && (
             <div className="mt-5">
               <WorkspaceHeadsUp project={{ id: project.id, slug, abandonedAt: project.abandonedAt, publishedAt: project.publishedAt }} userId={userId} isLead={isLead} />
+            </div>
+          )}
+          {agentItems.length > 0 && (
+            <div className="mt-5 max-w-[680px]">
+              <AgentSuggestions base={base} items={agentItems} />
             </div>
           )}
           <div className="mt-7">
