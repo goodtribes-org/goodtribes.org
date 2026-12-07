@@ -80,7 +80,7 @@ describe("Idé step cards (#200)", () => {
     expect(l.byUser[memberId]).toBe(20); // normal priority
     expect(l.byUser[ai.id]).toBe(5); // creator bonus
     expect(l.byUser[founderId]).toBe(5); // approver bonus
-    expect(l.gt).toBe(l.rows); // every award mirrored in GT
+    expect(l.gt).toBe(0); // Tribe Tokens no longer mint GT (#527)
     const done = await prisma.initiativeChecklistItem.findUnique({ where: { projectId_itemKey: { projectId, itemKey: "market_scan_partners" } } });
     expect(done?.completedAt).toBeTruthy();
   });

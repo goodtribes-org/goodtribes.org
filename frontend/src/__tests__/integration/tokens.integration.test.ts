@@ -1,15 +1,15 @@
 // Real-Postgres coverage for src/lib/tokens.ts. These functions are pure
 // transactional SQL (no business logic a mocked PrismaClient couldn't fake
 // convincingly) — what a unit test can't catch is exactly what's tested here:
-// that the TokenLedger/GtLedger 10% mirror actually round-trips through two
-// real tables, that unique/foreign-key constraints are satisfied, and that
-// reverseCardTokens's GtLedger-before-TokenLedger delete order is required by
-// the real onDelete: SetNull/no-cascade relation (see tokens.ts's comment).
+// that an award writes its TokenLedger row and journal legs (and, since #527,
+// no GT), that unique/foreign-key constraints are satisfied, and that
+// reverseCardTokens still removes the GT mirror of an award from before #527
+// (GtLedger-before-TokenLedger, see tokens.ts's comment).
 import { awardTokens, mintCardCompletion, reverseCardTokens } from "@/lib/tokens";
 import { seedUser, seedUserAndProject, withRollback } from "./testDb";
 
 describe("tokens.ts (integration)", () => {
-  it("awardTokens mints a TokenLedger row and a 10% GtLedger mirror pointing back at it", async () => {
+  it("awardTokens mints a TokenLedger row and balanced journal legs, and no GT (#527)", async () => {
     await withRollback(async (tx) => {
       const { owner, project } = await seedUserAndProject(tx);
 
@@ -22,13 +22,11 @@ describe("tokens.ts (integration)", () => {
 
       expect(ledgerRow.tokens).toBe(30);
 
-      const mirror = await tx.gtLedger.findFirst({ where: { sourceTokenLedgerId: ledgerRow.id } });
-      expect(mirror).not.toBeNull();
-      expect(mirror!.tokens).toBeCloseTo(3);
-      expect(mirror!.userId).toBe(owner.id);
+      expect(await tx.gtLedger.count({ where: { userId: owner.id } })).toBe(0);
 
-      const gtBalance = await tx.gtLedger.aggregate({ where: { userId: owner.id }, _sum: { tokens: true } });
-      expect(gtBalance._sum.tokens).toBeCloseTo(3);
+      const legs = await tx.ledgerJournalEntry.findMany({ where: { transactionId: ledgerRow.id } });
+      expect(legs.map((l) => l.currency)).toEqual(["TRIBE_TOKEN", "TRIBE_TOKEN"]);
+      expect(legs.reduce((n, l) => n + l.amount, 0)).toBe(0);
     });
   });
 
@@ -64,16 +62,13 @@ describe("tokens.ts (integration)", () => {
       expect(byUser[creator.id]).toBe(5);
       expect(byUser[approver.id]).toBe(5);
 
-      // Every TokenLedger row minted for this card should have produced a
-      // matching GtLedger mirror — cross-checks the two ledgers never drift
-      // apart, which is the entire reason awardTokens exists as a single
-      // choke point (see its comment in tokens.ts).
+      // Since #527 a card payout mints no GT.
       const mirrors = await tx.gtLedger.findMany({ where: { sourceTokenLedgerId: { in: cardLedgerRows.map((r) => r.id) } } });
-      expect(mirrors).toHaveLength(3);
+      expect(mirrors).toHaveLength(0);
     });
   });
 
-  it("reverseCardTokens deletes both ledgers for a card and returns the distinct affected user ids", async () => {
+  it("reverseCardTokens deletes a card's tokens (and any GT) and returns the distinct affected user ids", async () => {
     await withRollback(async (tx) => {
       const { owner: creator, project } = await seedUserAndProject(tx);
       const completer = await seedUser(tx, "completer");
@@ -105,6 +100,41 @@ describe("tokens.ts (integration)", () => {
         where: { userId: { in: [completer.id, creator.id, approver.id] } },
       });
       expect(remainingMirrorsForUsers).toHaveLength(0);
+
+      // Awards without a GT mirror (#527) still get their reversal legs.
+      const legs = await tx.ledgerJournalEntry.findMany({ where: { projectSlug: project.slug, currency: "TRIBE_TOKEN" } });
+      expect(legs.filter((l) => l.transactionId.startsWith("reverse:"))).toHaveLength(6);
+      expect(legs.reduce((n, l) => n + l.amount, 0)).toBe(0);
+    });
+  });
+
+  it("reverseCardTokens also removes the GT mirror of an award from before #527, and the journal still balances", async () => {
+    await withRollback(async (tx) => {
+      const { owner: creator, project } = await seedUserAndProject(tx);
+      const completer = await seedUser(tx, "completer");
+      const card = await tx.kanbanCard.create({
+        data: { projectSlug: project.slug, title: "Old card", priority: "normal", createdById: creator.id },
+      });
+      // An award as awardTokens wrote it before #527: the Tribe Token row, its
+      // 10% GT mirror, and four journal legs.
+      const row = await tx.tokenLedger.create({ data: { userId: completer.id, projectSlug: project.slug, kanbanCardId: card.id, tokens: 20, reason: "old award" } });
+      const gt = await tx.gtLedger.create({ data: { userId: completer.id, tokens: 2, sourceTokenLedgerId: row.id, reason: "GT-spegling: old award" } });
+      await tx.ledgerJournalEntry.createMany({
+        data: [
+          { transactionId: row.id, currency: "TRIBE_TOKEN", account: "MINT", amount: -20, projectSlug: project.slug, tokenLedgerId: row.id, reason: "old award" },
+          { transactionId: row.id, currency: "TRIBE_TOKEN", account: "USER", amount: 20, userId: completer.id, projectSlug: project.slug, tokenLedgerId: row.id, reason: "old award" },
+          { transactionId: row.id, currency: "GT", account: "MINT", amount: -2, gtLedgerId: gt.id, reason: "GT-spegling: old award" },
+          { transactionId: row.id, currency: "GT", account: "USER", amount: 2, userId: completer.id, gtLedgerId: gt.id, reason: "GT-spegling: old award" },
+        ],
+      });
+
+      expect(await reverseCardTokens(tx, card.id)).toEqual([completer.id]);
+      expect(await tx.gtLedger.count({ where: { userId: completer.id } })).toBe(0);
+      const legs = await tx.ledgerJournalEntry.findMany({ where: { transactionId: { in: [row.id, `reverse:${row.id}`] } } });
+      expect(legs).toHaveLength(8);
+      for (const currency of ["TRIBE_TOKEN", "GT"]) {
+        expect(legs.filter((l) => l.currency === currency).reduce((n, l) => n + l.amount, 0)).toBe(0);
+      }
     });
   });
 

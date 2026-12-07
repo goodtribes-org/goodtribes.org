@@ -5,12 +5,11 @@ import { computeCardPayees, CREATOR_BONUS_TOKENS, APPROVER_BONUS_TOKENS, type Su
 
 export { computeCardPayees, CREATOR_BONUS_TOKENS, APPROVER_BONUS_TOKENS, type SubtaskForPayout };
 
-const GT_MIRROR_RATE = 0.1;
-
 // A user's total GT balance across the whole platform — used to weight
 // votes in platform-wide polls (Granskningsrådet elections, PRD 5.53).
-// GtLedger is append-only and otherwise write-only (see awardTokens below),
-// so this is the first place it's actually aggregated/read.
+// Since #527 (Niklas, 2026-12-07) a Tribe Token award no longer mints GT, so
+// these are the balances from before that, minus what the shop spent; how GT
+// is earned from now on is still to be decided.
 export async function getGtBalance(userId: string): Promise<number> {
   const aggregate = await prisma.gtLedger.aggregate({
     where: { userId },
@@ -19,15 +18,16 @@ export async function getGtBalance(userId: string): Promise<number> {
   return aggregate._sum.tokens ?? 0;
 }
 
-// Single place that mints a project-scoped Tribe Token and its 10% platform-level
-// GT mirror together — every token award (time-log approval, admin backfills, …)
-// should go through this so the two ledgers never drift apart.
+// Single place that mints a project-scoped Tribe Token — every token award
+// (card payouts, admin backfills, …) goes through this. It used to mint a 10%
+// GT mirror too; that link was removed in #527 (Niklas, 2026-12-07: Tribe
+// Tokens and GT are no longer connected).
 //
 // `idempotencyKey` is optional: pass a stable, caller-chosen key derived from
 // the real-world event being paid out for (e.g. a Stripe session id) when
 // that event could plausibly fire more than once (webhook redelivery, a
 // double-submitted form, a retried job). If a TokenLedger row with that key
-// already exists, it's returned as-is with no new award or GT mirror created
+// already exists, it's returned as-is with no new award created
 // — the mint chokepoint itself refuses the duplicate, instead of every caller
 // having to invent its own protection. Omit it for awards with no natural
 // replay risk (nothing changes from before). Two concurrent calls with the
@@ -60,27 +60,17 @@ export async function awardTokens(
       idempotencyKey: params.idempotencyKey ?? null,
     },
   });
-  const gtTokens = params.tokens * GT_MIRROR_RATE;
-  const gtRow = await tx.gtLedger.create({
-    data: {
-      userId: params.userId,
-      tokens: gtTokens,
-      sourceTokenLedgerId: ledgerRow.id,
-      reason: `GT-spegling: ${params.reason}`,
-    },
-  });
   // Double-entry journal (LedgerJournalEntry, see its schema comment): one
-  // MINT leg + one USER leg per currency, sharing this award's transactionId
-  // (the TokenLedger row's own id -- already unique and scoped to exactly
-  // this one economic event). Always sums to 0 per currency.
+  // MINT leg + one USER leg, sharing this award's transactionId (the
+  // TokenLedger row's own id -- already unique and scoped to exactly this one
+  // economic event). Always sums to 0.
   await writeMintJournalLegs(tx, {
     transactionId: ledgerRow.id,
     userId: params.userId,
     projectSlug: params.projectSlug,
     tokenLedgerId: ledgerRow.id,
-    gtLedgerId: gtRow.id,
+    gt: null,
     tribeTokens: params.tokens,
-    gtTokens,
     reason: params.reason,
   });
   return ledgerRow;
@@ -93,12 +83,13 @@ async function writeMintJournalLegs(
     userId: string;
     projectSlug: string;
     tokenLedgerId: string;
-    gtLedgerId: string;
+    // GT legs only for an award from before #527 that still has its mirror.
+    gt: { ledgerId: string; tokens: number } | null;
     tribeTokens: number;
-    gtTokens: number;
     reason: string;
   }
 ) {
+  const gt = params.gt;
   await tx.ledgerJournalEntry.createMany({
     data: [
       {
@@ -120,23 +111,27 @@ async function writeMintJournalLegs(
         tokenLedgerId: params.tokenLedgerId,
         reason: params.reason,
       },
-      {
-        transactionId: params.transactionId,
-        currency: "GT",
-        account: "MINT",
-        amount: -params.gtTokens,
-        gtLedgerId: params.gtLedgerId,
-        reason: `GT-spegling: ${params.reason}`,
-      },
-      {
-        transactionId: params.transactionId,
-        currency: "GT",
-        account: "USER",
-        amount: params.gtTokens,
-        userId: params.userId,
-        gtLedgerId: params.gtLedgerId,
-        reason: `GT-spegling: ${params.reason}`,
-      },
+      ...(gt
+        ? [
+            {
+              transactionId: params.transactionId,
+              currency: "GT" as const,
+              account: "MINT" as const,
+              amount: -gt.tokens,
+              gtLedgerId: gt.ledgerId,
+              reason: `GT-spegling: ${params.reason}`,
+            },
+            {
+              transactionId: params.transactionId,
+              currency: "GT" as const,
+              account: "USER" as const,
+              amount: gt.tokens,
+              userId: params.userId,
+              gtLedgerId: gt.ledgerId,
+              reason: `GT-spegling: ${params.reason}`,
+            },
+          ]
+        : []),
     ],
   });
 }
@@ -200,9 +195,10 @@ async function warnOnManyPayouts(tx: Prisma.TransactionClient, userIds: string[]
 
 // Undoes every token award tied to a card — used when a card is moved back
 // out of Done (see kanbanMove.ts), since the completion it was paid for no
-// longer stands. GtLedger mirrors use onDelete: SetNull, not Cascade, so they
-// must be deleted explicitly or they'd become orphaned rows that still count
-// toward a user's GT balance after the Tribe Token award is gone. Returns the
+// longer stands. Awards from before #527 also have a GtLedger mirror; those
+// use onDelete: SetNull, not Cascade, so they must be deleted explicitly or
+// they'd become orphaned rows that still count toward a user's GT balance
+// after the Tribe Token award is gone. Returns the
 // distinct user ids who had tokens removed, so the caller can notify them.
 export async function reverseCardTokens(tx: Prisma.TransactionClient, cardId: string): Promise<string[]> {
   const ledgerRows = await tx.tokenLedger.findMany({
@@ -227,16 +223,15 @@ export async function reverseCardTokens(tx: Prisma.TransactionClient, cardId: st
   // deterministically from the award being reversed rather than randomly
   // generated, so it's traceable without needing a lookup.
   for (const row of ledgerRows) {
+    // Awards since #527 have no GT mirror: only the Tribe Token legs.
     const gtRow = gtRowByTokenLedgerId.get(row.id);
-    if (!gtRow) continue; // shouldn't happen (awardTokens always mints both together), but nothing to reverse if it did
     await writeMintJournalLegs(tx, {
       transactionId: `reverse:${row.id}`,
       userId: row.userId,
       projectSlug: row.projectSlug,
       tokenLedgerId: row.id,
-      gtLedgerId: gtRow.id,
+      gt: gtRow ? { ledgerId: gtRow.id, tokens: -gtRow.tokens } : null,
       tribeTokens: -row.tokens,
-      gtTokens: -gtRow.tokens,
       reason: `Återförd: ${row.reason}`,
     });
   }
