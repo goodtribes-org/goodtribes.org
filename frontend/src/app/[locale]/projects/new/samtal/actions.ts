@@ -17,7 +17,7 @@ import { DraftLimitError, MAX_DRAFTS, countOwnDrafts } from "@/lib/projectVisibi
 import { ideaFundingCallId, linkProjectToIdea } from "@/lib/promoteIdea";
 import { getFieldProvenance, recordAiWrite } from "@/lib/fieldProvenance";
 import { decideAiPlacement } from "@/lib/aiSuggestions";
-import { buildTranscript, generateBasics, runIdeaFill, statusFor } from "@/lib/ideaFill";
+import { buildTranscript, generateBasics, initialFillStatus, runIdeaFill, statusFor } from "@/lib/ideaFill";
 import { hasProjectRole, PROJECT_LEAD_ROLES } from "@/lib/authz";
 import { markChecklistDone } from "@/app/[locale]/projects/[slug]/guide/actions";
 import { creditAiForStep } from "@/lib/ideaStepCards";
@@ -216,15 +216,7 @@ export async function createProjectFromDream(roomId: string) {
 
     const aiUser = await getAiParticipantUser();
     const openQuestions = basics.openQuestions.length ? basics.openQuestions : parseOpenQuestions(dream.openQuestions);
-    const initialFill = {
-      about: "done",
-      leanCanvas: "pending",
-      impactModel: "pending",
-      valueProposition: "pending",
-      marketScan: agent ? "pending" : "skipped",
-      interviewGuide: agent ? "pending" : "skipped",
-      critique: agent ? "pending" : "skipped",
-    };
+    const initialFill = initialFillStatus(agent);
 
     await prisma.$transaction(async (tx) => {
       await tx.project.update({
