@@ -12,6 +12,8 @@ import {
   impactModelContext,
   interviewGuideHtml,
   isFillInProgress,
+  initialFillStatus,
+  IDEA_FILL_DEFAULT_SECTIONS,
   parseFillStatus,
   searchResultUrls,
   statusFor,
@@ -178,5 +180,20 @@ describe("impactModelContext", () => {
 describe("parseFillStatus", () => {
   it("knows the impact model section", () => {
     expect(parseFillStatus({ impactModel: "running" })).toEqual({ impactModel: "running" });
+  });
+});
+
+describe("initialFillStatus", () => {
+  it("only marks pending what the fill runs, so the page stops waiting when it's done", () => {
+    const agent = initialFillStatus(true);
+    expect(agent).toEqual({ about: "done", leanCanvas: "pending", marketScan: "pending", interviewGuide: "pending", critique: "pending" });
+    expect(Object.keys(agent).filter((k) => agent[k as keyof typeof agent] === "pending").sort()).toEqual([...IDEA_FILL_DEFAULT_SECTIONS].sort());
+    // Every section the fill runs, done → nothing left in progress.
+    const finished = { ...agent };
+    for (const s of IDEA_FILL_DEFAULT_SECTIONS) finished[s] = "done";
+    expect(isFillInProgress(finished)).toBe(false);
+  });
+  it("skips research, the interview guide and Kritikern in ASSIST", () => {
+    expect(initialFillStatus(false)).toEqual({ about: "done", leanCanvas: "pending", marketScan: "skipped", interviewGuide: "skipped", critique: "skipped" });
   });
 });

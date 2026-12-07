@@ -101,7 +101,7 @@ Skriv:
 - reasons: 2–4 korta skäl för rekommendationen.
 - next_focus: om projektet går vidare — vilka lösningsantaganden Uppstart bör testa först (2–3 punkter).
 
-Regler: grunda allt på underlaget, hitta aldrig på resultat. Utan intervjuer är continue sällan rätt rekommendation — var ärlig om det. Kort och konkret.
+Regler: grunda allt på underlaget, hitta aldrig på resultat. Utan intervjuer är det sällan rätt att rekommendera att gå vidare — var ärlig om det. I texten skriver du besluten med svenska ord (gå vidare, justera, ändra inriktning, pausa); continue, adjust, pivot och pause hör bara hemma i fältet recommendation. Kort och konkret.
 
 Svara genom verktyget "beslutsunderlag".`;
 
@@ -139,7 +139,7 @@ Skriv:
 - next_focus: om projektet går vidare — vad piloten ska fokusera på först (2–3 punkter).
 - success_criteria: 2–4 mätbara framgångskriterier för piloten ("minst X … under Y veckor"). Hitta inte på siffror som inte går att motivera — skriv hellre vad som ska mätas och låt nivån vara ett förslag teamet sätter.
 
-Regler: grunda allt på underlaget, hitta aldrig på testresultat. Väg bevisen: någon som betalar eller lovar att betala är starka bevis; att vilja fortsätta eller hjälpa till är något; att bara tycka det var bra är svagt. Med bara svaga bevis är continue sällan rätt rekommendation — var ärlig om det, men teamet bestämmer. Kort och konkret.
+Regler: grunda allt på underlaget, hitta aldrig på testresultat. Väg bevisen: någon som betalar eller lovar att betala är starka bevis; att vilja fortsätta eller hjälpa till är något; att bara tycka det var bra är svagt. Med bara svaga bevis är det sällan rätt att rekommendera att gå vidare — var ärlig om det, men teamet bestämmer. I texten skriver du besluten med svenska ord (gå vidare, justera, ändra inriktning, pausa); continue, adjust, pivot och pause hör bara hemma i fältet recommendation. Kort och konkret.
 
 Svara genom verktyget "beslutsunderlag".`;
 
@@ -178,7 +178,7 @@ Skriv:
 - reasons: 2–4 korta skäl.
 - next_focus: om projektet går vidare — vad Etablera bör fokusera på först (2–3 punkter).
 
-Regler: grunda allt på underlaget, hitta aldrig på resultat. Ett impact-värde på 0 utan uppdateringar har bara inte rapporterats — säg det, kalla det inte fel. Är flera kriterier oklara är continue sällan rätt; var ärlig om det. En plan framåt utan svar på vem som betalar driften är en risk inför Etablera. Summera aldrig siffror till egna totaler. Kort och konkret.
+Regler: grunda allt på underlaget, hitta aldrig på resultat. Ett impact-värde på 0 utan uppdateringar har bara inte rapporterats — säg det, kalla det inte fel. Är flera kriterier oklara är det sällan rätt att gå vidare; var ärlig om det. I texten skriver du besluten med svenska ord (gå vidare, justera, ändra inriktning, pausa); continue, adjust, pivot och pause hör bara hemma i fältet recommendation. En plan framåt utan svar på vem som betalar driften är en risk inför Etablera. Summera aldrig siffror till egna totaler. Kort och konkret.
 
 Svara genom verktyget "beslutsunderlag".`;
 
@@ -227,7 +227,7 @@ Skriv:
 - reasons: 2–4 korta skäl.
 - next_focus: om projektet går vidare — vad Skala bör fokusera på först (2–3 punkter).
 
-Regler: grunda allt på underlaget, hitta aldrig på finansiering eller avtal som inte finns. Att skala utan pengar som räcker, ett dokument om hur det görs eller en verksamhet som klarar sig utan en enda person är sällan rätt — var ärlig om det. Granskningsrådets granskning är ett stöd, inget krav; nämn den om den finns. Summera aldrig siffror till egna totaler. Kort och konkret.
+Regler: grunda allt på underlaget, hitta aldrig på finansiering eller avtal som inte finns. Att skala utan pengar som räcker, ett dokument om hur det görs eller en verksamhet som klarar sig utan en enda person är sällan rätt — var ärlig om det. Granskningsrådets granskning är ett stöd, inget krav; nämn den om den finns. Summera aldrig siffror till egna totaler. Kort och konkret. I texten skriver du besluten med svenska ord (gå vidare, justera, ändra inriktning, pausa); continue, adjust, pivot och pause hör bara hemma i fältet recommendation.
 
 Svara genom verktyget "beslutsunderlag".`;
 
@@ -251,7 +251,7 @@ Skriv:
 - reasons: 2–4 korta skäl.
 - next_focus: om projektet går vidare — vad Impact bör fokusera på först (2–3 punkter), t.ex. vilken påverkan som ska mätas och verifieras.
 
-Regler: grunda allt på underlaget, hitta aldrig på platser, grupper eller resultat. Ett impact-värde på 0 utan uppdateringar har bara inte rapporterats. Summera aldrig siffror till egna totaler. Skriv utan facktermer som fork eller licens. Kort och konkret.
+Regler: grunda allt på underlaget, hitta aldrig på platser, grupper eller resultat. Ett impact-värde på 0 utan uppdateringar har bara inte rapporterats. Summera aldrig siffror till egna totaler. Skriv utan facktermer som fork eller licens. Kort och konkret. I texten skriver du besluten med svenska ord (gå vidare, justera, ändra inriktning, pausa); continue, adjust, pivot och pause hör bara hemma i fältet recommendation.
 
 Svara genom verktyget "beslutsunderlag".`;
 

@@ -66,6 +66,22 @@ export function withStaleAsFailed(status: FillStatus, updatedAt: Date, now = Dat
   return out;
 }
 
+// What a fill runs when nothing else is asked for. The value proposition and
+// the impact model are Uppstart's since #326 (lib/uppstartFill.ts).
+export const IDEA_FILL_DEFAULT_SECTIONS: FillSection[] = ["leanCanvas", "marketScan", "interviewGuide", "critique"];
+// Sections only an AGENT run does; ASSIST skips them.
+const AGENT_ONLY_SECTIONS: FillSection[] = ["marketScan", "interviewGuide", "critique"];
+
+// The status a new project starts with: exactly the sections runIdeaFill
+// will run, so the page stops waiting when the last one is done. A section
+// left "pending" that nothing runs kept the overview saying "we're going
+// through your idea" until it went stale.
+export function initialFillStatus(agent: boolean): FillStatus {
+  const out: FillStatus = { about: "done" };
+  for (const s of IDEA_FILL_DEFAULT_SECTIONS) out[s] = !agent && AGENT_ONLY_SECTIONS.includes(s) ? "skipped" : "pending";
+  return out;
+}
+
 export function isFillInProgress(status: FillStatus): boolean {
   return Object.values(status).some((s) => s === "pending" || s === "running");
 }
@@ -462,9 +478,8 @@ export type IdeaFillParams = {
 export async function runIdeaFill(p: IdeaFillParams): Promise<void> {
   // The project's monthly AI budget applies (projectId); no per-user limit.
   const gate = await getAiClientFor({ task: "idea.fill", initiator: "BACKGROUND", kind: "assist", userId: null, projectId: p.projectId, language: "project" });
-  // The value proposition and the impact model are Uppstart's since #326
-  // (lib/uppstartFill.ts); a retry can still ask for them by name.
-  const sections: FillSection[] = p.only ?? ["leanCanvas", "marketScan", "interviewGuide", "critique"];
+  // A retry can still ask for the value proposition or the impact model by name.
+  const sections: FillSection[] = p.only ?? IDEA_FILL_DEFAULT_SECTIONS;
   const wanted = (section: FillSection) => sections.includes(section);
   if (!gate.ok) {
     await Promise.all(sections.map((s) => setFillState(p.dreamId, s, "failed")));
