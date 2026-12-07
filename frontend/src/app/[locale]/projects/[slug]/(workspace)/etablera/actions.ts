@@ -1,5 +1,6 @@
 "use server";
 
+import { needsMotivation, recommendationOutcome, MOTIVATION_ERROR } from "@/lib/phaseBonusRules";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { redirect } from "next/navigation";
@@ -111,7 +112,10 @@ export async function decideEtableraGate(projectSlug: string, outcome: string, n
   const { project, decision } = check;
 
   const [{ criteria }, brief] = await Promise.all([etableraGateCriteria(project.id, project.slug), latestInsight<GateBrief>(project.id, "ETABLERA_GATE")]);
+  const recommendation = recommendationOutcome(brief?.content.recommendation);
+  if (needsMotivation(recommendation, decision, note)) return { error: MOTIVATION_ERROR };
   await recordGateDecision({
+    recommendation,
     project,
     fromPhase: "ESTABLISH",
     decision,

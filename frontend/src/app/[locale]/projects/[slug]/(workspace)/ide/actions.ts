@@ -1,5 +1,7 @@
 "use server";
 
+import { needsMotivation, recommendationOutcome, MOTIVATION_ERROR } from "@/lib/phaseBonusRules";
+import { startPhaseBonus } from "@/lib/phaseBonus";
 import { auth } from "@/auth";
 import { wrapUntrusted } from "@/lib/untrusted";
 import { prisma } from "@/lib/prisma";
@@ -155,12 +157,14 @@ export async function decideIdeaGate(projectSlug: string, outcome: string, note:
     getCanvasFieldLabels(normalizeContentLocale(project.contentLocale)),
     getAgentUser("strategist"),
   ]);
+  const recommendation = recommendationOutcome(brief?.content.recommendation);
+  if (needsMotivation(recommendation, decision, note)) return { error: MOTIVATION_ERROR };
   const labelFor = (key: string) => fieldLabels[key] ?? key;
   const cards = cardsForDecision(decision, synthesis?.content ?? null, brief?.content ?? null, labelFor, draftText(project.contentLocale));
 
   await prisma.$transaction(async (tx) => {
     const openTaskCount = await countOpenPhaseTasks(tx, project.slug, project.phase);
-    await tx.phaseGateDecision.create({
+    const gate = await tx.phaseGateDecision.create({
       data: {
         projectId: project.id,
         fromPhase: project.phase,
@@ -169,8 +173,10 @@ export async function decideIdeaGate(projectSlug: string, outcome: string, note:
         missing: missingCriteria(criteria),
         openTaskCount,
         decidedById: userId,
+        recommendation,
       },
     });
+    if (decision === "CONTINUE") await startPhaseBonus(tx, { projectId: project.id, gateDecisionId: gate.id, phase: project.phase, decidedAt: gate.createdAt });
     if (cards.length) {
       await tx.kanbanCard.createMany({
         data: cards.map((c, i) => ({

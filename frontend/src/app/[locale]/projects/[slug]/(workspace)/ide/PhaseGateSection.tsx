@@ -69,6 +69,8 @@ export default function PhaseGateSection({
   const router = useRouter();
   const [choice, setChoice] = useState<Outcome | null>(null);
   const [note, setNote] = useState("");
+  // The team has the last word, but going against Strategen needs a reason (#535).
+  const againstAdvice = !!brief && !!choice && RECOMMENDED[brief.recommendation] !== choice;
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   // Its own pending state (#312), so saving a decision doesn't make the
@@ -258,12 +260,15 @@ export default function PhaseGateSection({
                   {t("openTasksWarning", { count: work.open })}
                 </p>
               )}
+              {choice === "CONTINUE" && (
+                <p className="rounded-lg border border-seagrass/30 bg-seagrass/5 px-3 py-2 text-sm text-dark-slate/80">{t("bonusNotice")}</p>
+              )}
               <label className="text-sm text-dark-slate/70">
-                {t("noteLabel")}
+                {againstAdvice ? t("noteRequiredLabel", { outcome: t(`outcome_${RECOMMENDED[brief!.recommendation]}`) }) : t("noteLabel")}
                 <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} className="mt-1 w-full rounded-md border border-muted-teal px-3 py-2 text-sm" />
               </label>
               <div className="flex gap-2">
-                <button type="button" onClick={decide} disabled={pending} className="rounded-lg bg-coral px-4 py-2 text-sm font-semibold text-white hover:bg-watermelon disabled:opacity-60">
+                <button type="button" onClick={decide} disabled={pending || (againstAdvice && !note.trim())} className="rounded-lg bg-coral px-4 py-2 text-sm font-semibold text-white hover:bg-watermelon disabled:opacity-60">
                   {pending ? t("deciding") : choice === "CONTINUE" ? tg("confirm_CONTINUE") : t(`confirm_${choice}`)}
                 </button>
                 <button type="button" onClick={() => setChoice(null)} className="text-sm text-dark-slate/60 hover:text-dark-slate">

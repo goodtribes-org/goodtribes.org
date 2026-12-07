@@ -8,6 +8,7 @@ import { prisma } from "@/lib/prisma";
 import { notFoundUnlessVisible } from "@/lib/projectDraftGate";
 import { isCommercialLegalType } from "@/lib/legalType";
 import { getProjectTimeline } from "@/lib/projectTimeline";
+import { settlePhaseBonuses } from "@/lib/phaseBonus";
 import { getProjectRole } from "@/lib/authz";
 import { stepKeysFor } from "@/lib/phaseWork";
 import WorkspacePageHeader from "@/components/WorkspacePageHeader";
@@ -44,6 +45,8 @@ export default async function TimelinePage({
   ]);
   if (!project) notFound();
   const userId = session?.user?.id ?? null;
+  // Due phase bonuses are paid before the timeline shows them (#535).
+  await settlePhaseBonuses(project.id);
   const [timeline, role] = await Promise.all([getProjectTimeline(project, userId), userId ? getProjectRole(project.id, userId) : null]);
   // A link from a notification or the coach opens that decision.
   const initialTarget = beslut ? { decisionId: beslut } : grind ? { gateDecisionId: grind } : null;

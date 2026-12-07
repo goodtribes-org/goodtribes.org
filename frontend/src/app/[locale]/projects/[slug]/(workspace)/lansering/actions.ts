@@ -1,5 +1,7 @@
 "use server";
 
+import { needsMotivation, recommendationOutcome, MOTIVATION_ERROR } from "@/lib/phaseBonusRules";
+import { startPhaseBonus } from "@/lib/phaseBonus";
 import { currentImpactPhase } from "@/lib/impactPhase";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
@@ -240,14 +242,17 @@ export async function decideLanseringGate(projectSlug: string, outcome: string, 
     latestInsight<GateBrief>(project.id, "LANSERING_GATE"),
     getAgentUser("strategist"),
   ]);
+  const recommendation = recommendationOutcome(brief?.content.recommendation);
+  if (needsMotivation(recommendation, decision, note)) return { error: MOTIVATION_ERROR };
   const cards = cardsForLanseringDecision(decision, brief?.content ?? null, cardWords("lansering", draftText(project.contentLocale)));
   const pilotDecision = pilotDecisionFor(decision);
 
   await prisma.$transaction(async (tx) => {
     const openTaskCount = await countOpenPhaseTasks(tx, project.slug, "PRODUCTION");
-    await tx.phaseGateDecision.create({
-      data: { projectId: project.id, fromPhase: "PRODUCTION", outcome: decision, note: note.trim() || null, missing: missingCriteria(criteria), openTaskCount, decidedById: userId },
+    const gate = await tx.phaseGateDecision.create({
+      data: { projectId: project.id, fromPhase: "PRODUCTION", outcome: decision, note: note.trim() || null, missing: missingCriteria(criteria), openTaskCount, decidedById: userId, recommendation },
     });
+    if (decision === "CONTINUE") await startPhaseBonus(tx, { projectId: project.id, gateDecisionId: gate.id, phase: "PRODUCTION", decidedAt: gate.createdAt });
     if (cards.length) {
       const max = await tx.kanbanCard.aggregate({ where: { projectSlug: project.slug, column: "TODO" }, _max: { order: true } });
       await tx.kanbanCard.createMany({

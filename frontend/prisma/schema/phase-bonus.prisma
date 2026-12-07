@@ -1,0 +1,33 @@
+// Fasbonus (#535, epic #515): when a project passes a phase gate (CONTINUE)
+// everyone who worked in the phase gets a bonus in Tribe Tokens, a week
+// later. 10 % of what each earned for work in the phase, 20 % if a DELIVERED
+// impact report was verified during it. In the waiting week members can
+// object; objections from a third of the project's tokens start a vote, and
+// a "no" cancels the bonus. The payout itself is TokenLedger rows written
+// through awardTokens (idempotency key per recipient), so the ledger stays
+// the only place tokens live; this row only tracks the wait and the result.
+
+enum PhaseBonusStatus {
+  PENDING
+  PAID
+  CANCELLED
+}
+
+model PhaseBonus {
+  id             String            @id @default(cuid())
+  projectId      String
+  project        Project           @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  gateDecisionId String            @unique
+  gateDecision   PhaseGateDecision @relation(fields: [gateDecisionId], references: [id], onDelete: Cascade)
+  phase          ProjectPhase
+  status         PhaseBonusStatus  @default(PENDING)
+  dueAt          DateTime
+  // Set when settled: the rate used (10 or 20) and the tokens paid in all.
+  ratePercent    Int?
+  totalTokens    Int?
+  settledAt      DateTime?
+  createdAt      DateTime          @default(now())
+
+  @@index([projectId, phase])
+  @@index([status, dueAt])
+}

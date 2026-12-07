@@ -4544,6 +4544,8 @@
     "outcomeDesc_PAUSE": "Lägg projektet vilande. Det kan tas upp igen senare.",
     "missingWarning": "Ni går vidare utan: {items}. Det är okej — det noteras med beslutet.",
     "noteLabel": "Anteckning (valfritt) — varför ni beslutar så här",
+    "noteRequiredLabel": "Motivering (krävs). Strategen rekommenderade {outcome}. Skriv kort varför ni beslutar annorlunda, det syns i Tidslinjen.",
+    "bonusNotice": "När ni går vidare får alla som arbetat i fasen en fasbonus om en vecka: 10 % av det de tjänade i fasen, 20 % om impact har bekräftats. Under veckan kan teamet invända på beslutet.",
     "deciding": "Sparar beslutet …",
     "confirm_CONTINUE": "Bekräfta: gå vidare till Uppstart",
     "confirm_ADJUST": "Bekräfta: justera",
@@ -6440,6 +6442,9 @@
     "objection": "{name} har en invändning mot ”{decision}” i {project}. Vill du svara?"
   },
   "ProjectTimeline": {
+    "bonusPending": "fasbonus {date}",
+    "bonusPaid": "fasbonus {total} utbetald",
+    "bonusCancelled": "ingen fasbonus",
     "pageTitle": "Tidslinje – {projectTitle}",
     "heading": "Tidslinje",
     "helpText": "Tavlans kort sorterade efter fas och steg. Ett öppet kort visar hur många tokens det ger när det blir klart, och ett klart kort vem som fick dem. Klicka på ett kort för att öppna det på tavlan.",
@@ -6485,6 +6490,17 @@
     "objectionsAnswered": "{count, plural, one {# invändning besvarad} other {# invändningar besvarade}}"
   },
   "Decisions": {
+    "bonus": {
+      "title": "Fasbonus",
+      "pending": "Betalas ut {date}: {rate} % av det var och en tjänade för arbete i fasen. Så här blir det om inget ändras.",
+      "voting": "Väntar på röstningen. Säger den ja betalas {rate} % ut.",
+      "paid": "Utbetald: {rate} % av det var och en tjänade för arbete i fasen.",
+      "cancelled": "Ingen bonus: röstningen sa att fasen inte var klar.",
+      "toSteward": "till Stiftelsen GoodTribes",
+      "earned": "{tokens} i fasen",
+      "noWork": "Inga godkända kort märkta med fasen, så ingen får någon bonus.",
+      "voteHint": "Beslutet gäller. Når invändningarna en tredjedel av projektets Tribe Tokens innan bonusen betalas ut blir det en röstning om fasen var klar."
+    },
     "label": "Beslut",
     "loading": "Laddar…",
     "notFound": "Beslutet finns inte.",

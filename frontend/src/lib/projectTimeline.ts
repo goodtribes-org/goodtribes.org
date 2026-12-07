@@ -28,7 +28,9 @@ export type TimelineCard = {
 // objections still waiting for an answer.
 export type TimelineDecision = { id: string; title: string; why: string | null; date: string; by: string | null; support: number; objections: number; open: number };
 export type TimelineStep = { key: string; done: boolean; here: boolean; cards: TimelineCard[]; decisions: TimelineDecision[] };
-export type TimelineGate = { id: string; outcome: PhaseGateOutcome; note: string | null; date: string; by: string | null; openTaskCount: number | null; support: number; objections: number; open: number };
+export type TimelineGate = { id: string; outcome: PhaseGateOutcome; note: string | null; date: string; by: string | null; openTaskCount: number | null; support: number; objections: number; open: number; bonus?: TimelineGateBonus | null };
+/** The phase bonus a CONTINUE started (#535). */
+export type TimelineGateBonus = { status: "PENDING" | "PAID" | "CANCELLED"; dueAt: string; total: number | null };
 export type TimelinePhase = {
   phase: CardPhase;
   status: "done" | "current" | "coming";
@@ -160,7 +162,7 @@ export async function getProjectTimeline(project: { id: string; slug: string; ph
     prisma.kanbanCard.count({ where: { projectSlug: project.slug, source: { not: "github" }, column: "BACKLOG" } }),
     prisma.initiativeChecklistItem.findMany({ where: { projectId: project.id, completedAt: { not: null } }, select: { itemKey: true } }),
     getAutoDoneKeys(project.id, project.slug),
-    prisma.phaseGateDecision.findMany({ where: { projectId: project.id }, orderBy: { createdAt: "asc" }, include: { reactions: reactionCounts } }),
+    prisma.phaseGateDecision.findMany({ where: { projectId: project.id }, orderBy: { createdAt: "asc" }, include: { reactions: reactionCounts, phaseBonus: { select: { status: true, dueAt: true, totalTokens: true } } } }),
     prisma.tokenLedger.groupBy({ by: ["userId"], where: { projectSlug: project.slug }, _sum: { tokens: true } }),
     prisma.projectDecision.findMany({
       where: { projectId: project.id },
@@ -176,7 +178,7 @@ export async function getProjectTimeline(project: { id: string; slug: string; ph
     currentPhase: project.phase,
     cards: cards.map(({ tokenLedger, ...c }) => ({ ...c, ledger: tokenLedger })),
     doneKeys: new Set([...checklist.map((c) => c.itemKey), ...autoDone]),
-    gates: gates.map((g) => ({ id: g.id, outcome: g.outcome, note: g.note, by: deciders.get(g.decidedById) ?? null, openTaskCount: g.openTaskCount, fromPhase: g.fromPhase, createdAt: g.createdAt, ...countReactions(g.reactions) })),
+    gates: gates.map((g) => ({ id: g.id, outcome: g.outcome, note: g.note, by: deciders.get(g.decidedById) ?? null, openTaskCount: g.openTaskCount, fromPhase: g.fromPhase, createdAt: g.createdAt, bonus: g.phaseBonus ? { status: g.phaseBonus.status, dueAt: g.phaseBonus.dueAt.toISOString().slice(0, 10), total: g.phaseBonus.totalTokens } : null, ...countReactions(g.reactions) })),
     decisions: decisions.map((d) => ({ id: d.id, title: d.title, why: d.why, phase: d.phase, stepKey: d.stepKey, by: d.decidedBy.name, date: d.createdAt.toISOString().slice(0, 10), ...countReactions(d.reactions) })),
   });
   const total = holdings.reduce((n, h) => n + Math.max(0, h._sum.tokens ?? 0), 0);

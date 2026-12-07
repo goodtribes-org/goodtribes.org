@@ -170,6 +170,12 @@ function Phase({ phase: p, slug, onOpen }: { phase: TimelinePhase; slug: string;
                         <span className="block text-xs text-dark-slate/60">
                           {g.by ?? ""}
                           {g.openTaskCount ? ` · ${t("openAtGate", { count: g.openTaskCount })}` : ""}
+                          {g.bonus && (
+                            <span className={g.bonus.status === "PAID" ? "text-seagrass" : ""}>
+                              {" · "}
+                              {g.bonus.status === "PAID" ? t("bonusPaid", { total: g.bonus.total ?? 0 }) : g.bonus.status === "CANCELLED" ? t("bonusCancelled") : t("bonusPending", { date: g.bonus.dueAt })}
+                            </span>
+                          )}
                           <Reactions support={g.support} objections={g.objections} open={g.open} />
                         </span>
                       </span>

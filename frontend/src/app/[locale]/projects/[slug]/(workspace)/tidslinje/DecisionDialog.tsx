@@ -151,7 +151,9 @@ export default function DecisionDialog({ slug, target, onClose }: { slug: string
                 )}
               </div>
 
-              {!view.gate && (
+              {view.bonus && <BonusPanel bonus={view.bonus} />}
+
+              {(!view.gate || view.bonus?.status === "PENDING") && (
                 <div className="mt-3 rounded-lg bg-[#F6F6F3] px-3 py-2 text-xs text-dark-slate/60">
                   {view.status.total > 0 ? (
                     <>
@@ -164,7 +166,7 @@ export default function DecisionDialog({ slug, target, onClose }: { slug: string
                       </div>
                     </>
                   ) : null}
-                  <p className="m-0 mt-1.5">{t("holds")}</p>
+                  <p className="m-0 mt-1.5">{view.gate ? t("bonus.voteHint") : t("holds")}</p>
                   {view.poll && (
                     <Link href={`/projects/${slug}/polls/${view.poll.id}`} className="mt-1.5 inline-block font-semibold text-[#C2410C] hover:underline">
                       {t("toVote")}
@@ -254,4 +256,39 @@ export default function DecisionDialog({ slug, target, onClose }: { slug: string
 function Avatar({ person }: { person: { name: string | null; image: string | null } }) {
   if (person.image) return <img src={person.image} alt="" className="h-6 w-6 shrink-0 rounded-full object-cover" />;
   return <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#12486C] text-[11px] font-bold text-white">{(person.name?.trim()[0] ?? "?").toUpperCase()}</span>;
+}
+
+// Fasbonusen vid en grind (#535): waiting until a date, paid, or cancelled
+// by a vote. People first; the agents in lighter grey, their part to the
+// stewardship account.
+function BonusPanel({ bonus }: { bonus: NonNullable<DecisionView["bonus"]> }) {
+  const t = useTranslations("Decisions");
+  const head =
+    bonus.status === "PAID" ? t("bonus.paid", { rate: bonus.ratePercent })
+    : bonus.status === "CANCELLED" ? t("bonus.cancelled")
+    : bonus.voteOpen ? t("bonus.voting", { rate: bonus.ratePercent })
+    : t("bonus.pending", { date: bonus.dueAt, rate: bonus.ratePercent });
+  return (
+    <div className="mt-3 rounded-lg border border-[#E4E4DF] px-3 py-2">
+      <p className="m-0 text-xs font-bold uppercase tracking-wide text-dark-slate/60">{t("bonus.title")}</p>
+      <p className="m-0 mt-1 text-sm text-dark-slate">{head}</p>
+      {bonus.lines.length > 0 && (
+        <ul className="m-0 mt-2 list-none space-y-1 p-0 text-sm">
+          {bonus.lines.map((l) => (
+            <li key={l.earnerId} className={`flex items-baseline justify-between gap-2 ${l.agent ? "text-dark-slate/35" : "text-dark-slate"}`}>
+              <span>
+                {l.name ?? "?"}
+                {l.agent && <span className="ml-1 text-[11px]">{t("bonus.toSteward")}</span>}
+              </span>
+              <span className="tabular-nums">
+                <span className="text-xs">{t("bonus.earned", { tokens: l.earned })}</span>{" "}
+                <strong className={l.agent ? "" : bonus.status === "PAID" ? "text-seagrass" : ""}>+{l.bonus}</strong>
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {bonus.status !== "CANCELLED" && bonus.lines.length === 0 && <p className="m-0 mt-1 text-xs text-dark-slate/60">{t("bonus.noWork")}</p>}
+    </div>
+  );
 }
