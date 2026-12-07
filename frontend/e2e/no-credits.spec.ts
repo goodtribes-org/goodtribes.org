@@ -13,7 +13,7 @@ const P = `/sv/projects/${F.slug}`;
 
 // CI's dev server compiles each page on its first visit, so give it time.
 const expect = baseExpect.configure({ timeout: 30_000 });
-test.setTimeout(120_000);
+test.setTimeout(180_000);
 
 // Every page error fails the test: a page that breaks without credits is the bug.
 function watchErrors(page: Page): string[] {
@@ -34,7 +34,8 @@ test.describe("signed in as the lead", () => {
     await page.goto(`${P}/tidslinje`);
     await expect(page.getByRole("heading", { level: 1, name: "Tidslinje" })).toBeVisible();
     await page.goto(`${P}/ide`);
-    await expect(page.getByRole("heading", { level: 1, name: "Idéfasen" })).toBeVisible();
+    // The Idé page is the heaviest to compile on first visit (#543).
+    await expect(page.getByRole("heading", { level: 1, name: "Idéfasen" })).toBeVisible({ timeout: 90_000 });
     expect(errors).toEqual([]);
   });
 
