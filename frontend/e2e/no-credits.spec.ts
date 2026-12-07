@@ -34,8 +34,11 @@ test.describe("signed in as the lead", () => {
     await page.goto(`${P}/tidslinje`);
     await expect(page.getByRole("heading", { level: 1, name: "Tidslinje" })).toBeVisible();
     await page.goto(`${P}/ide`);
-    // The Idé page is the heaviest to compile on first visit (#543).
-    await expect(page.getByRole("heading", { level: 1, name: "Idéfasen" })).toBeVisible({ timeout: 90_000 });
+    // The Idé page shows one step at a time: once it has hydrated, PhaseSteps
+    // hides the overview with the h1 (#543), so wait for the page itself and
+    // its first step instead of the heading.
+    await expect(page.locator("[data-phase-page]")).toBeVisible({ timeout: 90_000 });
+    await expect(page.locator("[data-phase-page] > [data-step]:visible").first()).toBeVisible();
     expect(errors).toEqual([]);
   });
 
