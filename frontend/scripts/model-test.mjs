@@ -1,0 +1,188 @@
+// Model test (AI-motorns plan steg 11, #522): seven of the Idé phase's tasks,
+// with our real prompts, on the three model tiers, for invented projects.
+//
+//   node scripts/model-test.mjs [outDir]       (from frontend/)
+//   MODELS=claude-haiku-5-5,claude-sonnet-5-5 PROJECTS=laxhjalp node scripts/model-test.mjs
+//
+// Every model gets the same material: tasks 2–7 build on Sonnet's answers to
+// the earlier tasks (the chain the app runs today), so a weak early answer
+// can't drag a model's later answers down. Writes, in outDir:
+//   results.json   every answer with cost, latency and checks
+//   summary.md     cost, latency and checks per model and task
+//   blinded.md     the answers as A/B/C per project and task, for a blind read
+//   key.json       which letter is which model (keep it away from the reader)
+// Uses ANTHROPIC_API_KEY, or the one in frontend/.env.local. Never prints it.
+
+import fs from "fs";
+import os from "os";
+import path from "path";
+import { fileURLToPath } from "url";
+import { createRequire } from "module";
+
+const FE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const require = createRequire(FE + "/package.json");
+const { createJiti } = require("jiti");
+const jiti = createJiti(import.meta.url, { alias: { "@": FE + "/src" } });
+const load = (p) => jiti.import(FE + "/src/" + p);
+
+const Anthropic = (await import(require.resolve("@anthropic-ai/sdk"))).default;
+const P = await load("lib/prompts/ideaFill.ts");
+const I = await load("lib/prompts/ideaInsights.ts");
+const { adaptParams } = await load("lib/aiModels.ts");
+const { costMicroUsd } = await load("lib/aiCost.ts");
+const { wrapUntrusted, UNTRUSTED_CONTENT_RULE } = await load("lib/untrusted.ts");
+const { namesAreGrounded } = await load("lib/grounding.ts");
+const { LEAN_CANVAS_FIELDS } = await load("app/[locale]/projects/[slug]/(workspace)/lean-canvas/fields.ts");
+const { VALUE_PROPOSITION_FIELDS } = await load("app/[locale]/projects/[slug]/(workspace)/value-proposition/fields.ts");
+const { IMPACT_MODEL_FIELDS } = await load("app/[locale]/projects/[slug]/(workspace)/impact-model/fields.ts");
+
+const outDir = path.resolve(process.argv[2] ?? path.join(os.tmpdir(), "goodtribes-model-test"));
+fs.mkdirSync(outDir, { recursive: true });
+const apiKey =
+  process.env.ANTHROPIC_API_KEY ||
+  (fs.existsSync(FE + "/.env.local") ? fs.readFileSync(FE + "/.env.local", "utf8").match(/^ANTHROPIC_API_KEY=["']?([^"'\n]+)/m)?.[1] : undefined);
+if (!apiKey) throw new Error("No ANTHROPIC_API_KEY");
+const client = new Anthropic({ apiKey, maxRetries: 2, timeout: 600_000 });
+
+const BASE = "claude-sonnet-5-5"; // the chain's material comes from today's model
+const MODELS = (process.env.MODELS ?? "claude-haiku-5-5,claude-sonnet-5-5,claude-opus-5-5").split(",");
+const only = process.env.PROJECTS?.split(",");
+const projects = JSON.parse(fs.readFileSync(FE + "/scripts/model-test/projects.json", "utf8")).filter((p) => !only || only.includes(p.id));
+
+const TASKS = [
+  { key: "basics", label: "Grunden", system: P.BASICS_SYSTEM_PROMPT, tool: P.BASICS_TOOL },
+  { key: "canvas", label: "Social Lean Canvas", system: P.LEAN_CANVAS_SYSTEM_PROMPT, tool: P.LEAN_CANVAS_TOOL },
+  { key: "valueProposition", label: "Värdeerbjudandet", system: P.VALUE_PROPOSITION_SYSTEM_PROMPT, tool: P.VALUE_PROPOSITION_TOOL },
+  { key: "impactModel", label: "Impactmodellen", system: P.IMPACT_MODEL_SYSTEM_PROMPT, tool: P.IMPACT_MODEL_TOOL },
+  { key: "critique", label: "Kritikern", system: I.CRITIQUE_SYSTEM_PROMPT, tool: I.CRITIQUE_TOOL },
+  { key: "interviewGuide", label: "Intervjuguiden", system: P.INTERVIEW_GUIDE_SYSTEM_PROMPT, tool: P.INTERVIEW_GUIDE_TOOL },
+  { key: "gateBrief", label: "Idé-grindens brief", system: I.PHASE_GATE_SYSTEM_PROMPT, tool: I.PHASE_GATE_TOOL },
+];
+
+// ─── The material each task gets, built like the app builds it ──────────────
+
+// The app stores a proposal's value, not its { value, basis } wrapper.
+const str = (v) =>
+  typeof v === "string" ? v.trim() : v == null ? "" : typeof v === "object" && "value" in v ? str(v.value) : JSON.stringify(v);
+const fieldLines = (entity, row, fields) =>
+  fields.filter((f) => str(row?.[f])).map((f) => `${entity}.${f} [ANTAR]: ${str(row[f])}`).join("\n");
+
+function material(task, p, a) {
+  const b = a.basics ?? {};
+  const val = (x) => (x && typeof x === "object" && "value" in x ? x.value : x);
+  const title = str(val(b.title));
+  const ctx = `Projekt: ${title}\nSammanfattning: ${str(val(b.summary))}\nBeskrivning: ${str(val(b.description))}\n\nDrömsamtalet:\n${p.transcript}`;
+  const canvasFlat = Object.entries(a.canvas ?? {}).map(([k, v]) => `leanCanvas.${k}: ${str(v)}`).join("\n");
+  switch (task) {
+    case "basics":
+      return `Här är samtalet:\n\n${p.transcript}`;
+    case "canvas":
+    case "valueProposition":
+      return ctx;
+    case "impactModel": {
+      const s = (k) => str(a.canvas?.[k]);
+      const lines = [["Syfte", s("purpose")], ["Impact (kedjans slutpunkt)", s("impact")], ["Kundsegment", s("customerSegments")], ["Lösning", s("solution")]].filter(([, v]) => v);
+      return lines.length ? `${ctx}\n\nSocial Lean Canvas hittills:\n${lines.map(([k, v]) => `- ${k}: ${v}`).join("\n")}` : ctx;
+    }
+    case "critique":
+      return `Projekt: ${title}\nBeskrivning: ${str(val(b.description))}\n\nSocial Lean Canvas:\n${canvasFlat}\n\nOmvärldsbevakning:\n(inget)`;
+    case "interviewGuide": {
+      const assumptions = [
+        fieldLines("leanCanvas", a.canvas, LEAN_CANVAS_FIELDS),
+        fieldLines("valueProposition", a.valueProposition, VALUE_PROPOSITION_FIELDS),
+        fieldLines("impactModel", a.impactModel, IMPACT_MODEL_FIELDS),
+      ].filter(Boolean).join("\n").split("\n").slice(0, 12).map((l) => `- ${l.replace(" [ANTAR]", "")}`).join("\n");
+      return `${ctx}\n\nAntaganden att testa:\n${assumptions || "inga listade."}`;
+    }
+    case "gateBrief":
+      return [
+        `Projekt: ${title} — ${str(val(b.summary))}`,
+        "Antal loggade intervjuer: 0",
+        `Canvasfält:\n${fieldLines("leanCanvas", a.canvas, LEAN_CANVAS_FIELDS)}\n${fieldLines("valueProposition", a.valueProposition, VALUE_PROPOSITION_FIELDS)}\n${fieldLines("impactModel", a.impactModel, IMPACT_MODEL_FIELDS)}`,
+        "Ingen intervjusammanfattning finns.",
+        a.critique?.points?.length ? `Kritikerns invändningar: ${a.critique.points.map((x) => x.text).join(" | ")}` : "",
+        `Öppna frågor: ${(b.open_questions ?? []).join(" | ") || "inga"}`,
+      ].filter(Boolean).join("\n\n");
+  }
+}
+
+// ─── One call, measured ─────────────────────────────────────────────────────
+
+async function call(model, task, content) {
+  const t = TASKS.find((x) => x.key === task);
+  const { params } = adaptParams({
+    model,
+    max_tokens: 4000,
+    system: `${t.system}\n\n${UNTRUSTED_CONTENT_RULE}`,
+    tools: [t.tool],
+    tool_choice: { type: "tool", name: t.tool.name },
+    messages: [{ role: "user", content: wrapUntrusted("projektets material", content) }],
+  });
+  const started = Date.now();
+  try {
+    const msg = await client.messages.create(params);
+    const tu = msg.content.find((x) => x.type === "tool_use");
+    const input = tu?.input ?? null;
+    const checks = {
+      tool: !!input,
+      complete: msg.stop_reason !== "max_tokens",
+      // Kritikern's names must be in the material (the app drops the point otherwise).
+      grounded: task !== "critique" || (input?.points ?? []).every((x) => namesAreGrounded(x?.names, content)),
+    };
+    return { input, ms: Date.now() - started, cost: costMicroUsd(model, msg.usage), usage: msg.usage, checks };
+  } catch (e) {
+    return { input: null, ms: Date.now() - started, cost: 0, error: `${e?.status ?? ""} ${e?.message ?? e}`.trim(), checks: { tool: false, complete: false, grounded: false } };
+  }
+}
+
+// ─── The run ────────────────────────────────────────────────────────────────
+
+const results = []; // { project, task, model, ...call }
+await Promise.all(
+  projects.map(async (p) => {
+    const answers = {}; // Sonnet's chain: the material every model gets
+    for (const t of TASKS) {
+      const content = material(t.key, p, answers);
+      const runs = await Promise.all(MODELS.map(async (m) => ({ m, r: await call(m, t.key, content) })));
+      for (const { m, r } of runs) results.push({ project: p.id, task: t.key, model: m, ...r });
+      answers[t.key] = runs.find((x) => x.m === BASE)?.r.input ?? runs.find((x) => x.r.input)?.r.input ?? null;
+      console.log(p.id, t.key, runs.map(({ m, r }) => `${m.replace("claude-", "")}:${r.error ? "FEL" : Math.round(r.ms / 100) / 10 + "s"}`).join(" "));
+    }
+  }),
+);
+fs.writeFileSync(path.join(outDir, "results.json"), JSON.stringify(results, null, 2));
+
+// Summary per model and task.
+const credits = (micro) => (micro / 10_000).toFixed(2);
+let summary = `# Modelltest ${new Date().toISOString().slice(0, 10)}\n\n${projects.length} projekt, ${MODELS.length} modeller, material från ${BASE}.\nKrediter per anrop (100 krediter = $1), sekunder per anrop, och hur många anrop som klarade kontrollerna.\n\n| Uppgift | Modell | Krediter | Sekunder | Verktyg | Hela | Grundade | Fel |\n|---|---|---|---|---|---|---|---|\n`;
+for (const t of TASKS) for (const m of MODELS) {
+  const rs = results.filter((r) => r.task === t.key && r.model === m);
+  const ok = (k) => `${rs.filter((r) => r.checks[k]).length}/${rs.length}`;
+  const avg = (f) => rs.reduce((s, r) => s + f(r), 0) / Math.max(1, rs.length);
+  summary += `| ${t.label} | ${m.replace("claude-", "")} | ${credits(avg((r) => r.cost))} | ${(avg((r) => r.ms) / 1000).toFixed(1)} | ${ok("tool")} | ${ok("complete")} | ${ok("grounded")} | ${rs.filter((r) => r.error).length} |\n`;
+}
+const total = results.reduce((s, r) => s + r.cost, 0);
+summary += `\n**Totalt:** $${(total / 1e6).toFixed(3)} för ${results.length} anrop.\n\n| Modell | $ |\n|---|---|\n`;
+for (const m of MODELS) summary += `| ${m.replace("claude-", "")} | ${(results.filter((r) => r.model === m).reduce((s, r) => s + r.cost, 0) / 1e6).toFixed(3)} |\n`;
+fs.writeFileSync(path.join(outDir, "summary.md"), summary);
+
+// Blinded: per project and task, the models in random order as A/B/C.
+const key = {};
+let md = `# Modelltest, blindat\n\nFör varje projekt och uppgift: vilket svar är bäst och vilket är sämst, och är något oanvändbart? Alla svar på en uppgift fick samma underlag.\n`;
+for (const p of projects) {
+  md += `\n---\n\n## ${p.id}\n\n<details><summary>Samtalet</summary>\n\n${p.transcript.replace(/\n/g, "  \n")}\n</details>\n`;
+  for (const t of TASKS) {
+    const rs = results.filter((r) => r.project === p.id && r.task === t.key).sort(() => Math.random() - 0.5);
+    key[`${p.id}/${t.key}`] = {};
+    md += `\n### ${t.label}\n`;
+    rs.forEach((r, i) => {
+      const L = "ABCDE"[i];
+      key[`${p.id}/${t.key}`][L] = r.model;
+      md += `\n**${L}**${r.error ? " (fel)" : ""}\n\`\`\`json\n${JSON.stringify(r.input, null, 2)}\n\`\`\`\n`;
+    });
+  }
+}
+fs.writeFileSync(path.join(outDir, "blinded.md"), md);
+fs.writeFileSync(path.join(outDir, "key.json"), JSON.stringify(key, null, 2));
+console.log(summary);
+console.log("Skrev", outDir);
