@@ -75,11 +75,11 @@ export default async function IdeaOverviewPage({
   searchParams,
 }: {
   params: Promise<{ locale: Locale; slug: string }>;
-  searchParams: Promise<{ view?: string; skapad?: string }>;
+  searchParams: Promise<{ view?: string; skapad?: string; utanForslag?: string }>;
 }) {
   const { locale, slug } = await params;
   await notFoundUnlessVisible(slug);
-  const { view, skapad } = await searchParams;
+  const { view, skapad, utanForslag } = await searchParams;
   const session = await auth();
   if (!session?.user?.id) redirect("/login");
   const [project] = await Promise.all([
@@ -266,6 +266,12 @@ export default async function IdeaOverviewPage({
         <PhaseProgressStrip projectId={project.id} slug={slug} viewing="IDEA" />
         {isFillInProgress(fill) && <FillPoller />}
       </div>
+      {/* Drömguiden made the project without suggestions because they were paused (steg 12, #524). */}
+      {skapad === "1" && utanForslag === "1" && canEdit && (
+        <p data-keep role="status" className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-dark-slate">
+          {t("createdWithoutSuggestions")}
+        </p>
+      )}
       {showCreatedPrompt && (
         <div data-keep>
           <FirstTaskPrompt projectId={project.id} slug={slug} published={!!project.publishedAt} aiAvailable={aiAvailable} created />

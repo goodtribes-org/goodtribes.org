@@ -4510,7 +4510,8 @@
     "interviewAiReplace": "Replace our interview guide",
     "interviewAiReplaceNote": "You already have an interview guide. The suggestion replaces it, and the old one is saved as its own page in the wiki.",
     "basedOnCount": "Based on {count, plural, one {# interview} other {# interviews}}",
-    "allInterviewsLink": "All interviews →"
+    "allInterviewsLink": "All interviews →",
+    "createdWithoutSuggestions": "Suggestions and drafts were paused, so the project was made without them. Your answers are in the description, and everything else works as usual."
   },
   "PhaseGate": {
     "intro": "The Idea phase is done when you know enough to start testing the solution. Here you see what's done, what the evidence says — and you make the call. You can move on even if something is missing; it's just noted.",
@@ -5456,11 +5457,11 @@
     "placeholder": "Reply to the coach …",
     "send": "Send",
     "error": {
-      "unavailable": "The coach isn't available right now.",
+      "unavailable": "The coach is paused for a while across GoodTribes. Everything else works as usual.",
       "off": "The coach is turned off.",
       "rate_limited": "You've talked a lot with the coach in the last hour. Try again in a while.",
-      "budget_exceeded": "The project's credits have run out. Whoever leads the project can apply for more in the project's settings.",
-      "paused": "The coach is paused for a while. Please try again later.",
+      "budget_exceeded": "The project's credits for the coach have run out. Everything else in the project works as usual. Whoever leads the project can apply for more in the project's settings.",
+      "paused": "The introduction's talks with the coach are used up for this month. Open the coach from one of your projects, or carry on next month.",
       "daily_limit": "You've talked a lot with the coach today. Carry on tomorrow, or open the coach from one of your projects.",
       "mode": "This project has switched the coach off in its settings. Open the coach from another page.",
       "person_share": "You've used your share of the project's credits this month. Others in the team can carry on, and whoever leads the project can apply for more.",

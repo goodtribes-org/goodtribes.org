@@ -14,6 +14,8 @@ import { defineConfig, devices } from "@playwright/test";
 // `npm run test:e2e`.
 export default defineConfig({
   testDir: "./e2e",
+  // A lead of a project whose AI credits are used up (steg 12, #524).
+  globalSetup: "./e2e/no-credits.setup.ts",
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,

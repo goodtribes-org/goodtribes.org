@@ -127,6 +127,9 @@ jobs:
           AUTH_SECRET: e2e-ci-secret
           NEXTAUTH_URL: http://localhost:3000
           PORT: 3000
+          # AI counts as switched on (development only, no calls are made), so
+          # e2e/no-credits.spec.ts meets "credits used up", not "not configured" (#524).
+          AI_PROVIDER: relay
         run: |
           npm run dev > /tmp/e2e-dev-server.log 2>&1 &
           echo $! > /tmp/e2e-dev-server.pid
@@ -136,6 +139,8 @@ jobs:
         working-directory: frontend
         env:
           PLAYWRIGHT_BASE_URL: http://localhost:3000
+          # e2e/no-credits.setup.ts makes its signed-in lead and project here (#524).
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/goodtribes_test
         run: npm run test:e2e
 
       - name: Stop dev server
