@@ -6759,9 +6759,9 @@
     "saving": "Saving…",
     "deleteHeading": "Delete account",
     "deleteTitle": "Delete your account",
-    "deleteText": "Permanently removes your profile, memberships, and all your data. This cannot be undone.",
+    "deleteText": "Your name, email, profile and memberships are removed for good. What you did in projects (tasks, decisions, tokens) stays under \"Deleted account\", so other people's work holds together. Projects you own go to the member who contributed most, or look for a new owner. A draft only you worked in is deleted.",
     "deleteButton": "Delete my account",
-    "deleteConfirm": "Are you sure? This will permanently delete your account and cannot be undone."
+    "deleteConfirm": "Are you sure you want to delete your account? Your data is removed for good and this can't be undone. Projects you own pass to someone else."
   },
   "InterviewQuickLog": {
     "open": "Log an interview",

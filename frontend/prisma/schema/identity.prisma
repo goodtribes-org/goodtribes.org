@@ -33,6 +33,10 @@ model User {
   digestOptIn   Boolean   @default(true)
   siteRole      SiteRole  @default(USER)
   suspendedAt   DateTime?
+  // "Radera mitt konto" (steg 16, #569): the person's data is wiped and the
+  // row kept as "Raderat konto", so tokens, cards and decisions stay whole.
+  deletedAt     DateTime?
+  initiatedProjects Project[] @relation("InitiatedProjects")
   accounts      Account[]
   sessions      Session[]
 

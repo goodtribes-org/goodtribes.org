@@ -67,7 +67,8 @@ export default async function ProjectHero({ slug, locale }: { slug: string; loca
   const shareUrl = `${APP_URL}/${locale}/projects/${slug}`;
   const shareText = shareDescription({ summary: content.summary, dream: founderWords.dream, description: content.description }) ?? undefined;
   const members = [...project.members].sort((a, b) => (a.role === "FOUNDER" ? -1 : 0) - (b.role === "FOUNDER" ? -1 : 0));
-  const founder = members.find((m) => m.role === "FOUNDER");
+  // Who started it (steg 16): the initiator while on the team, else the first founder.
+  const founder = members.find((m) => m.user.id === project.initiatorId) ?? members.find((m) => m.role === "FOUNDER");
   const founderName = founder?.user.name?.trim() || null;
   const skills = project.neededSkills.map((n) => n.skill);
 

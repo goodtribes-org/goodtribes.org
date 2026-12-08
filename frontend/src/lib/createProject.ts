@@ -71,7 +71,7 @@ export async function createProjectRecord(params: CreateProjectParams) {
       const project = await prisma.project.create({
         data: {
           slug: candidate, title, slogan, summary, description, category, tags, sdgGoals, legalType,
-          ownerId, contentLocale,
+          ownerId, initiatorId: ownerId, contentLocale,
           ...(publish ? { publishedAt: new Date() } : {}),
           ...(imageUrl ? { imageUrl } : {}),
           ...(orgId ? { orgId } : {}),
