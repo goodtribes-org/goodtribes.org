@@ -75,6 +75,11 @@ const ACTIVE: ("QUEUED" | "RUNNING")[] = ["QUEUED", "RUNNING"];
 export async function startAiJob(p: { kind: AiJobKind; params: AiJobParams }): Promise<{ ok: true; jobId: string } | { ok: false; reason: "paused" }> {
   if (await isBackgroundPaused()) return { ok: false, reason: "paused" };
   const { maxCalls, maxCostMicroUsd } = aiJobCaps(p.kind);
+  // The partial unique index is the guard against a race; this read is the
+  // ordinary path (and the only one where the index is missing, e.g. a
+  // database made with db push).
+  const active = await prisma.aiJob.findFirst({ where: { projectId: p.params.projectId, kind: p.kind, status: { in: ACTIVE } }, select: { id: true } });
+  if (active) return joinActive(p);
   let jobId: string;
   try {
     const job = await prisma.aiJob.create({
@@ -84,17 +89,23 @@ export async function startAiJob(p: { kind: AiJobKind; params: AiJobParams }): P
     jobId = job.id;
   } catch (err) {
     if (!(err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002")) throw err;
-    const active = await prisma.aiJob.findFirst({ where: { projectId: p.params.projectId, kind: p.kind, status: { in: ACTIVE } }, select: { id: true, params: true } });
-    if (!active) return startAiJob(p); // it just ended: start a fresh one
-    const params = active.params as AiJobParams;
-    await prisma.aiJob.update({
-      where: { id: active.id },
-      data: { params: { ...params, sections: mergeSections(params.sections ?? [], p.params.sections) } as Prisma.InputJsonObject },
-    });
-    jobId = active.id;
+    return joinActive(p);
   }
   runSoon(() => runAiJob(jobId));
   return { ok: true, jobId };
+}
+
+// Adds the sections to the project's active job of this kind.
+async function joinActive(p: { kind: AiJobKind; params: AiJobParams }): Promise<{ ok: true; jobId: string } | { ok: false; reason: "paused" }> {
+  const active = await prisma.aiJob.findFirst({ where: { projectId: p.params.projectId, kind: p.kind, status: { in: ACTIVE } }, select: { id: true, params: true } });
+  if (!active) return startAiJob(p); // it just ended: start a fresh one
+  const params = active.params as AiJobParams;
+  await prisma.aiJob.update({
+    where: { id: active.id },
+    data: { params: { ...params, sections: mergeSections(params.sections ?? [], p.params.sections) } as Prisma.InputJsonObject },
+  });
+  runSoon(() => runAiJob(active.id));
+  return { ok: true, jobId: active.id };
 }
 
 // Takes the job if nobody holds it: QUEUED, or RUNNING with a lapsed lease.
@@ -117,13 +128,15 @@ async function runners() {
 /** Runs a job until its sections are done or it is stopped. Safe to call more than once. */
 export async function runAiJob(jobId: string, now = new Date()): Promise<void> {
   if (!(await claim(jobId, now))) return;
-  const runner = (await runners())[(await prisma.aiJob.findUniqueOrThrow({ where: { id: jobId }, select: { kind: true } })).kind as AiJobKind];
+  const claimed = await prisma.aiJob.findUnique({ where: { id: jobId }, select: { kind: true } });
+  if (!claimed) return; // deleted with its project
+  const runner = (await runners())[claimed.kind as AiJobKind];
   let crashed: string | null = null;
   try {
     // Rounds: a retry merged in while the job ran is picked up here.
     for (let round = 0; round < 3; round++) {
-      const job = await prisma.aiJob.findUniqueOrThrow({ where: { id: jobId } });
-      if (job.stopReason || job.cancelRequestedAt) break;
+      const job = await prisma.aiJob.findUnique({ where: { id: jobId } });
+      if (!job || job.stopReason || job.cancelRequestedAt) break;
       const params = job.params as AiJobParams;
       const todo = remainingSections(params.sections, await runner.status(params));
       if (!todo.length) break;
