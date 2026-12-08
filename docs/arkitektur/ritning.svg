@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 640 560" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Systemritning: webbläsaren går via Traefik till Next.js, som läser och skriver Postgres, Redis, Meilisearch och MinIO; alla AI-anrop går genom grinden till Claude API; CronJobs i klustret anropar appens cron-vägar; GitHub bygger och ArgoCD rullar ut."><rect width="640" height="560" fill="#ffffff"/>
+        <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#141210"></path></marker></defs>
+        <g fill="none" stroke="#141210" stroke-width="1.4">
+          <rect x="20" y="20" width="150" height="52" rx="4"></rect>
+          <rect x="245" y="20" width="150" height="52" rx="4"></rect>
+          <rect x="170" y="120" width="300" height="190" rx="4" stroke-width="2.4"></rect>
+          <rect x="20" y="380" width="110" height="52" rx="4"></rect>
+          <rect x="145" y="380" width="110" height="52" rx="4"></rect>
+          <rect x="270" y="380" width="110" height="52" rx="4"></rect>
+          <rect x="395" y="380" width="110" height="52" rx="4"></rect>
+          <rect x="500" y="150" width="120" height="52" rx="4" style="stroke:#c8371e" stroke-width="2"></rect>
+          <rect x="500" y="250" width="120" height="52" rx="4"></rect>
+          <rect x="20" y="150" width="120" height="52" rx="4" stroke-dasharray="5 4"></rect>
+          <rect x="20" y="480" width="600" height="56" rx="4" stroke-dasharray="5 4"></rect>
+        </g>
+        <g fill="none" stroke="#141210" stroke-width="1.3" marker-end="url(#ah)">
+          <line x1="170" y1="46" x2="243" y2="46"></line>
+          <line x1="320" y1="72" x2="320" y2="118"></line>
+          <line x1="180" y1="310" x2="90" y2="378"></line>
+          <line x1="230" y1="310" x2="200" y2="378"></line>
+          <line x1="320" y1="310" x2="325" y2="378"></line>
+          <line x1="410" y1="310" x2="450" y2="378"></line>
+          <line x1="470" y1="176" x2="498" y2="176" style="stroke:#c8371e"></line>
+          <line x1="560" y1="202" x2="560" y2="248" style="stroke:#c8371e"></line>
+          <line x1="140" y1="176" x2="168" y2="176"></line>
+          <line x1="320" y1="480" x2="320" y2="434" marker-end="" stroke-dasharray="4 3"></line>
+        </g>
+        <text font-family="Helvetica, Arial, sans-serif" fill="#141210" x="95" y="51" text-anchor="middle" font-size="14" font-weight="700">Webbläsare</text>
+        <text font-family="Helvetica, Arial, sans-serif" fill="#141210" x="207" y="38" text-anchor="middle" font-size="11">https</text>
+        <text font-family="Helvetica, Arial, sans-serif" fill="#141210" x="320" y="44" text-anchor="middle" font-size="14" font-weight="700">Traefik</text>
+        <text font-family="Helvetica, Arial, sans-serif" fill="#141210" x="320" y="61" text-anchor="middle" font-size="11">goodtribes.org</text>
+        <text font-family="Helvetica, Arial, sans-serif" fill="#141210" x="186" y="146" font-size="16" font-weight="700">Next.js 16 (frontend)</text>
+        <text font-family="Helvetica, Arial, sans-serif" fill="#141210" x="186" y="172" font-size="13">190 sidor under [locale]</text>
+        <text font-family="Helvetica, Arial, sans-serif" fill="#141210" x="186" y="194" font-size="13">Server actions och 54 API-vägar</text>
+        <text font-family="Helvetica, Arial, sans-serif" fill="#141210" x="186" y="216" font-size="13">SSE: chatt, tavla, närvaro</text>
+        <text font-family="Helvetica, Arial, sans-serif" fill="#141210" x="186" y="238" font-size="13">Outbox: notiser i bakgrunden</text>
+        <text font-family="Helvetica, Arial, sans-serif" fill="#141210" x="186" y="260" font-size="13">Agenter vid besök på arbetsytan</text>
+        <text font-family="Helvetica, Arial, sans-serif" fill="#141210" x="186" y="290" font-size="12" fill-opacity=".7">Prisma · next-intl · Auth.js</text>
+        <text font-family="Helvetica, Arial, sans-serif" x="560" y="174" text-anchor="middle" font-size="14" font-weight="700" fill="#c8371e">AI-grinden</text>
+        <text font-family="Helvetica, Arial, sans-serif" fill="#141210" x="560" y="191" text-anchor="middle" font-size="11">getAiClientFor</text>
+        <text font-family="Helvetica, Arial, sans-serif" x="484" y="164" text-anchor="middle" font-size="11" fill="#c8371e">varje</text>
+        <text font-family="Helvetica, Arial, sans-serif" fill="#141210" x="560" y="276" text-anchor="middle" font-size="14" font-weight="700">Claude API</text>
+        <text font-family="Helvetica, Arial, sans-serif" fill="#141210" x="560" y="292" text-anchor="middle" font-size="11">Haiku · Sonnet</text>
+        <text font-family="Helvetica, Arial, sans-serif" fill="#141210" x="568" y="230" font-size="11">krediter</text>
+        <text font-family="Helvetica, Arial, sans-serif" fill="#141210" x="80" y="174" text-anchor="middle" font-size="13" font-weight="700">CronJobs</text>
+        <text font-family="Helvetica, Arial, sans-serif" fill="#141210" x="80" y="191" text-anchor="middle" font-size="11">1 av 7 påslaget</text>
+        <text font-family="Helvetica, Arial, sans-serif" fill="#141210" x="75" y="404" text-anchor="middle" font-size="14" font-weight="700">Postgres</text>
+        <text font-family="Helvetica, Arial, sans-serif" fill="#141210" x="75" y="421" text-anchor="middle" font-size="11">199 modeller</text>
+        <text font-family="Helvetica, Arial, sans-serif" fill="#141210" x="200" y="404" text-anchor="middle" font-size="14" font-weight="700">Redis</text>
+        <text font-family="Helvetica, Arial, sans-serif" fill="#141210" x="200" y="421" text-anchor="middle" font-size="11">pub/sub, lås, tak</text>
+        <text font-family="Helvetica, Arial, sans-serif" fill="#141210" x="325" y="404" text-anchor="middle" font-size="14" font-weight="700">Meilisearch</text>
+        <text font-family="Helvetica, Arial, sans-serif" fill="#141210" x="325" y="421" text-anchor="middle" font-size="11">sök, kö i Redis</text>
+        <text font-family="Helvetica, Arial, sans-serif" fill="#141210" x="450" y="404" text-anchor="middle" font-size="14" font-weight="700">MinIO</text>
+        <text font-family="Helvetica, Arial, sans-serif" fill="#141210" x="450" y="421" text-anchor="middle" font-size="11">filer, backup</text>
+        <text font-family="Helvetica, Arial, sans-serif" fill="#141210" x="320" y="503" text-anchor="middle" font-size="13" font-weight="700">Utrullning: push till main → Docker Publish → Helm till deploy-repot → ArgoCD</text>
+        <text font-family="Helvetica, Arial, sans-serif" fill="#141210" x="320" y="522" text-anchor="middle" font-size="11">Klustret och goodtribes-secret sköts av Mattias</text>
+      </svg>
