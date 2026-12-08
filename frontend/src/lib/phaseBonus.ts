@@ -132,6 +132,26 @@ export async function settlePhaseBonuses(projectId: string, now = new Date()): P
   }
 }
 
+/**
+ * The cron sweep (process-outbox, every 5 minutes): settle every bonus whose
+ * week has passed, also in projects nobody opens. Paying is idempotent (the
+ * ledger key and the PENDING → PAID claim), so overlapping with a page view
+ * or the next tick is harmless.
+ */
+export async function settleDuePhaseBonuses(now = new Date(), limit = 50): Promise<{ settled: number; failed: number }> {
+  const due = (await loadPending({ dueAt: { lte: now } })).slice(0, limit);
+  let failed = 0;
+  for (const b of due) {
+    try {
+      await settleOne(b, now);
+    } catch (err) {
+      failed++;
+      logger.error("phase bonus settle failed", { bonusId: b.id, err: String(err) });
+    }
+  }
+  return { settled: due.length - failed, failed };
+}
+
 /** A gate vote closed: settle the bonus it was about. */
 export async function settleBonusForPoll(pollId: string): Promise<void> {
   for (const b of await loadPending({ gateDecision: { pollId } })) {
