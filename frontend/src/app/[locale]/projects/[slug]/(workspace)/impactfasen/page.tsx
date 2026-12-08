@@ -6,7 +6,7 @@ import type { Locale } from "next-intl";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { Link } from "@/i18n/navigation";
-import { hasProjectRole, PROJECT_LEAD_ROLES } from "@/lib/authz";
+import { hasProjectRole, PROJECT_LEAD_ROLES, isSiteAdmin } from "@/lib/authz";
 import { isAiProjectStartAvailable } from "@/lib/aiProjectStart";
 import { latestInsight } from "@/lib/ideaInsights";
 import type { GateBrief } from "@/lib/phaseGate";
@@ -17,7 +17,8 @@ import { isImpactFillInProgress, parseImpactStatus, type ImpactFillStatus, type 
 import { IMPACT_MODEL_FIELDS } from "../impact-model/fields";
 import OverviewSection from "../ide/OverviewSection";
 import PhaseSteps, { type PhaseStep } from "../ide/PhaseSteps";
-import FillPoller from "../ide/FillPoller";
+import FillJobBar from "../_overview/FillJobBar";
+import { fillJobState } from "@/lib/aiJobs";
 import DraftButton from "../uppstart/DraftButton";
 import PlanFields from "../uppstart/PlanFields";
 import { DraftCta, FocusBox } from "../_overview/parts";
@@ -112,7 +113,9 @@ export default async function ImpactOverviewPage({
     ? await Promise.all(IMPACT_STEPS.map((stepKey) => resolveAiMode({ projectId: project.id, feature: "project-plan", stepKey, phase: "IMPACT" })))
     : [];
   const stepAi = (key: ImpactStep) => canEdit && aiConfigured && stepModes[IMPACT_STEPS.indexOf(key)]?.mode !== "MANUAL";
-  const fill: ImpactFillStatus = fillRow ? parseImpactStatus(fillRow.status, fillRow.updatedAt) : {};
+  // A live job keeps the page waiting; the 5-minute guess only applies without one (steg 9).
+  const [fillJob, siteAdmin] = await Promise.all([fillJobState(project.id, "impact"), isSiteAdmin(session.user.id)]);
+  const fill: ImpactFillStatus = fillRow ? parseImpactStatus(fillRow.status, fillJob.active ? undefined : fillRow.updatedAt) : {};
   const notYet = project.phase !== "IMPACT";
   const writing = t("writing");
   const criterionLabel = (key: string) => tCheck(key as Parameters<typeof tCheck>[0]);
@@ -206,7 +209,7 @@ export default async function ImpactOverviewPage({
       <style data-keep>{`[data-phase-page] > * { width: 100%; max-width: 64rem; margin-inline: auto; } [data-phase-page][data-aligned] > * { max-width: none; margin-inline: 0; margin-left: var(--align-left); width: var(--align-width); }`}</style>
       <div data-keep className="contents">
         <PhaseProgressStrip projectId={project.id} slug={slug} viewing="IMPACT" />
-        {isImpactFillInProgress(fill) && <FillPoller />}
+        <FillJobBar inProgress={isImpactFillInProgress(fill)} job={fillJob} canCancel={canEdit || siteAdmin} path={`/projects/${slug}/impactfasen`} />
       </div>
       {notYet && (
         <p data-keep className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">

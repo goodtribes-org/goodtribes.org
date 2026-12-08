@@ -9,7 +9,7 @@ import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { getPhaseWork, gateWork } from "@/lib/phaseWork";
 import { Link } from "@/i18n/navigation";
-import { hasProjectRole, PROJECT_LEAD_ROLES } from "@/lib/authz";
+import { hasProjectRole, PROJECT_LEAD_ROLES, isSiteAdmin } from "@/lib/authz";
 import { isAiProjectStartAvailable } from "@/lib/aiProjectStart";
 import { latestInsight } from "@/lib/ideaInsights";
 import { etableraGateCriteria, type GateBrief } from "@/lib/phaseGate";
@@ -18,7 +18,8 @@ import { isWrittenPhaseWiki } from "@/lib/phaseWikiTemplates";
 import { isEtableraFillInProgress, parseEtableraStatus, type EtableraFillStatus } from "@/lib/etableraFill";
 import OverviewSection from "../ide/OverviewSection";
 import PhaseSteps, { type PhaseStep } from "../ide/PhaseSteps";
-import FillPoller from "../ide/FillPoller";
+import FillJobBar from "../_overview/FillJobBar";
+import { fillJobState } from "@/lib/aiJobs";
 import PhaseGateSection from "../ide/PhaseGateSection";
 import DraftButton from "../uppstart/DraftButton";
 import PlanFields from "../uppstart/PlanFields";
@@ -110,7 +111,9 @@ export default async function EtableraOverviewPage({
     ? await Promise.all(ETABLERA_STEPS.map((stepKey) => resolveAiMode({ projectId: project.id, feature: "project-plan", stepKey, phase: "ESTABLISH" })))
     : [];
   const stepAi = (key: EtableraStep) => canEdit && aiConfigured && stepModes[ETABLERA_STEPS.indexOf(key)]?.mode !== "MANUAL";
-  const fill: EtableraFillStatus = fillRow ? parseEtableraStatus(fillRow.status, fillRow.updatedAt) : {};
+  // A live job keeps the page waiting; the 5-minute guess only applies without one (steg 9).
+  const [fillJob, siteAdmin] = await Promise.all([fillJobState(project.id, "etablera"), isSiteAdmin(session.user.id)]);
+  const fill: EtableraFillStatus = fillRow ? parseEtableraStatus(fillRow.status, fillJob.active ? undefined : fillRow.updatedAt) : {};
   const doneKeys = new Set(done.map((d) => d.itemKey));
   const notYet = ["IDEA", "SPRINT", "PILOT", "PRODUCTION"].includes(project.phase);
   const writing = t("writing");
@@ -203,7 +206,7 @@ export default async function EtableraOverviewPage({
       <style data-keep>{`[data-phase-page] > * { width: 100%; max-width: 64rem; margin-inline: auto; } [data-phase-page][data-aligned] > * { max-width: none; margin-inline: 0; margin-left: var(--align-left); width: var(--align-width); }`}</style>
       <div data-keep className="contents">
         <PhaseProgressStrip projectId={project.id} slug={slug} viewing="ESTABLISH" />
-        {isEtableraFillInProgress(fill) && <FillPoller />}
+        <FillJobBar inProgress={isEtableraFillInProgress(fill)} job={fillJob} canCancel={canEdit || siteAdmin} path={`/projects/${slug}/etablera`} />
       </div>
       {notYet && (
         <p data-keep className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">

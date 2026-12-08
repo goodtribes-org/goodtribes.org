@@ -135,5 +135,6 @@ model AiCall {
   @@index([createdAt])
   @@index([projectId, createdAt])
   @@index([userId, createdAt])
+  @@index([jobId])
   @@index([task, createdAt])
 }

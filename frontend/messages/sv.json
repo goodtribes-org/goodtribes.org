@@ -7427,5 +7427,16 @@
     "openBoard": "Till tavlan",
     "handled": "Någon i teamet har redan tagit hand om förslaget.",
     "error": "Det gick inte. Försök igen."
+  },
+  "FillJob": {
+    "running": "Utkasten tas fram.",
+    "cancel": "Avbryt",
+    "cancelling": "Avbryter…",
+    "stopped": {
+      "cancelled": "Utkasten avbröts. Det som hann bli klart finns kvar, och resten kan du ta fram igen.",
+      "paused": "Utkasten pausades för hela GoodTribes en stund. Försök igen senare.",
+      "cost_cap": "Utkasten stannade när de nådde gränsen för en körning. Det som hann bli klart finns kvar.",
+      "call_cap": "Utkasten stannade när de nådde gränsen för en körning. Det som hann bli klart finns kvar."
+    }
   }
 }

@@ -7427,5 +7427,16 @@
     "openBoard": "To the board",
     "handled": "Someone in the team has already handled this.",
     "error": "That didn't work. Try again."
+  },
+  "FillJob": {
+    "running": "Drafts are being prepared.",
+    "cancel": "Cancel",
+    "cancelling": "Cancelling…",
+    "stopped": {
+      "cancelled": "The drafts were cancelled. What was finished stays, and you can prepare the rest again.",
+      "paused": "Drafts are paused across GoodTribes for a while. Try again later.",
+      "cost_cap": "The drafts stopped at the limit for one run. What was finished stays.",
+      "call_cap": "The drafts stopped at the limit for one run. What was finished stays."
+    }
   }
 }

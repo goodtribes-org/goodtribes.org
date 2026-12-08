@@ -109,6 +109,7 @@ export async function buildContext(projectId: string, slug: string): Promise<str
 export async function startSkalaFill(p: { projectId: string; projectSlug: string; userId: string; only?: SkalaSection[] }) {
   const { projectId, projectSlug: slug } = p;
   await startPhaseFill({
+    job: { kind: "skala", projectSlug: slug, userId: p.userId },
     projectId,
     phase: "SCALE",
     sections: p.only ?? SKALA_SECTIONS,

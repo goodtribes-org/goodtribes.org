@@ -9,6 +9,9 @@ import { getAgentUser } from "@/lib/aiAgents";
 import { escapeHtml } from "@/lib/renderBody";
 import { draftText, type DraftText } from "@/lib/aiLanguage";
 import { TASK_MODEL } from "@/lib/aiModels";
+import { AsyncLocalStorage } from "node:async_hooks";
+import { startAiJob } from "@/lib/aiJobs";
+import type { AiJobKind } from "@/lib/aiJobRules";
 
 // Shared status handling for the AI's background drafting on a phase's
 // one-page overview (Uppstart, Lansering, …), stored in PhaseFill as
@@ -17,11 +20,12 @@ import { TASK_MODEL } from "@/lib/aiModels";
 export type PhaseFillState = "pending" | "running" | "done" | "failed" | "skipped";
 
 const STATES: readonly string[] = ["pending", "running", "done", "failed", "skipped"];
-const STALE_AFTER_MS = 5 * 60_000;
-
-// A section still waiting long after the last update was cut short
-// (restart, hung request) and shows as failed so the page stops waiting
-// and offers a retry — same rule as the Idé fill.
+// Since steg 9 (#552) a fill runs as a job, and the pages pass no updatedAt
+// while the job is alive. Without a live job, a section still waiting can't
+// be moving: after a short grace (the job is made just after the status) it
+// shows as failed so the page stops waiting and offers a retry — same rule
+// as the Idé fill.
+const STALE_AFTER_MS = 60_000;
 export function parsePhaseFillStatus<S extends string>(
   raw: unknown,
   sections: readonly S[],
@@ -151,17 +155,24 @@ export async function addAiCards(
 // t = the fixed draft text (headings, titles) in the project's language.
 export type PhaseFillWork = (ctx: { client: Anthropic; context: string; aiUserId: string; t: DraftText }) => Promise<void>;
 
-// Runs a phase's sections in parallel: each one marks itself running, then
-// done or failed (logged) — one failing never stops the others. Gated by
-// the project's AI mode and monthly budget (asked for by a person).
-export async function runPhaseFill<S extends string>(p: {
+// What a phase fill runs: built by each fill's start function
+// (startUppstartFill, …) from the project. Closures, so a job stores the
+// start function's params instead and rebuilds this after a restart
+// (capturePhaseFill, lib/aiJobRunners.ts).
+export type PhaseFillSpec<S extends string = string> = {
   projectId: string;
   phase: ProjectPhase;
   sections: readonly S[];
   buildContext: () => Promise<string>;
   work: Record<S, PhaseFillWork>;
-}): Promise<void> {
-  const gate = await getAiClientFor({ task: "phase.fill", initiator: "BACKGROUND", kind: "assist", userId: null, projectId: p.projectId, phase: p.phase, language: "project" });
+};
+
+// Runs a phase's sections in parallel: each one marks itself running, then
+// done or failed (logged) — one failing never stops the others. Gated by
+// the project's AI mode and monthly budget. Runs as a job (steg 9, #552):
+// every call checks the job's cap and cancel first (lib/aiJobs.ts).
+export async function runPhaseFill<S extends string>(p: PhaseFillSpec<S>, jobId: string): Promise<void> {
+  const gate = await getAiClientFor({ task: "phase.fill", initiator: "BACKGROUND", jobId, kind: "assist", userId: null, projectId: p.projectId, phase: p.phase, language: "project" });
   if (!gate.ok) {
     await Promise.all(p.sections.map((s) => setPhaseFillState(p.projectId, p.phase, s, "failed")));
     return;
@@ -186,8 +197,33 @@ export async function runPhaseFill<S extends string>(p: {
   );
 }
 
-// Marks the sections pending and runs them in the background.
-export async function startPhaseFill<S extends string>(p: Parameters<typeof runPhaseFill<S>>[0]): Promise<void> {
-  await markPhaseFillPending(p.projectId, p.phase, p.sections);
-  void runPhaseFill(p).catch((err) => logger.error("phase-fill: crashed", { phase: p.phase, projectId: p.projectId, err: String(err) }));
+// While a job rebuilds its fill, startPhaseFill hands the spec over instead
+// of starting another job.
+const capture = new AsyncLocalStorage<{ spec?: PhaseFillSpec }>();
+
+export async function capturePhaseFill(start: () => Promise<void>): Promise<PhaseFillSpec> {
+  const box: { spec?: PhaseFillSpec } = {};
+  await capture.run(box, start);
+  if (!box.spec) throw new Error("phase fill: nothing to run");
+  return box.spec;
+}
+
+// Marks the sections pending and starts them as a job. `job` is what the job
+// needs to rebuild the fill after a restart: which fill, and the start
+// function's own params. With the background brake on, nothing starts.
+export async function startPhaseFill<S extends string>(
+  p: PhaseFillSpec<S> & { job: { kind: AiJobKind; projectSlug: string; userId: string } },
+): Promise<void> {
+  const { job, ...spec } = p;
+  const box = capture.getStore();
+  if (box) {
+    box.spec = spec as unknown as PhaseFillSpec;
+    return;
+  }
+  await markPhaseFillPending(spec.projectId, spec.phase, spec.sections);
+  const started = await startAiJob({
+    kind: job.kind,
+    params: { projectId: spec.projectId, projectSlug: job.projectSlug, userId: job.userId, sections: [...spec.sections] },
+  });
+  if (!started.ok) await Promise.all(spec.sections.map((s) => setPhaseFillState(spec.projectId, spec.phase, s, "failed")));
 }

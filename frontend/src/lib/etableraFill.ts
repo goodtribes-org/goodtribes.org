@@ -173,6 +173,7 @@ export async function startEtableraFill(p: { projectId: string; projectSlug: str
       await saveEtableraWiki(slug, wikiSlug, html, aiUserId, t);
     };
   await startPhaseFill({
+    job: { kind: "etablera", projectSlug: slug, userId: p.userId },
     projectId,
     phase: "ESTABLISH",
     sections: p.only ?? ETABLERA_SECTIONS,

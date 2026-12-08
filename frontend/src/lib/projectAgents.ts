@@ -123,6 +123,9 @@ const SUMMARY_TOOL = {
   },
 };
 
+// The agent run's id in the AI log (steg 9): one run per job, project and day.
+const agentJobId = (projectId: string, job: string, now: Date) => `agent:${job}:${projectId}:${now.toISOString().slice(0, 10)}`;
+
 export async function runSummaryJob(p: AgentProject, now = new Date()): Promise<number> {
   const open = await prisma.agentSuggestion.count({ where: { projectId: p.id, kind: "SUMMARY", status: "OPEN" } });
   if (open > 0) return 0;
@@ -132,7 +135,7 @@ export async function runSummaryJob(p: AgentProject, now = new Date()): Promise<
   const count = await prisma.message.count({ where });
   if (!summaryDue(count, last?.createdAt ?? null, now)) return 0;
 
-  const gate = await getAiClientFor({ task: "agent.summarize-discussion", initiator: "AGENT", kind: "assist", userId: null, projectId: p.id, language: "project" });
+  const gate = await getAiClientFor({ task: "agent.summarize-discussion", initiator: "AGENT", jobId: agentJobId(p.id, "summary", now), kind: "assist", userId: null, projectId: p.id, language: "project" });
   if (!gate.ok) return 0;
 
   const messages = await prisma.message.findMany({
@@ -212,7 +215,7 @@ export async function runNextCardsJob(p: AgentProject, now = new Date()): Promis
   const steps = getChecklistForPhase(p.phase).filter((s) => !s.parentKey && !done.has(s.key));
   if (!nextCardsDue(openCards, steps.length, last?.createdAt ?? null, now)) return 0;
 
-  const gate = await getAiClientFor({ task: "agent.next-cards", initiator: "AGENT", kind: "assist", userId: null, projectId: p.id, phase, language: "project" });
+  const gate = await getAiClientFor({ task: "agent.next-cards", initiator: "AGENT", jobId: agentJobId(p.id, "nextCards", now), kind: "assist", userId: null, projectId: p.id, phase, language: "project" });
   if (!gate.ok) return 0;
 
   const [project, cards] = await Promise.all([
