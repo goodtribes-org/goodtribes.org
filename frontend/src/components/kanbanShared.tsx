@@ -133,6 +133,23 @@ export const PRIORITY_LABEL_KEYS: Record<string, string> = {
 // Defined in @/lib/kanbanColumns so server code can share them; re-exported here
 // because every board component imports them from this module.
 export { COLUMNS, COLUMN_ORDER } from "@/lib/kanbanColumns";
+import { COLUMN_ORDER as BOARD_COLUMNS } from "@/lib/kanbanColumns";
+
+// Puts a card in its column, replacing any copy with the same id (in any
+// column). A published row may lack relations, so it's merged onto the copy
+// the board already has, keeping avatar/subtasks/comments.
+export function upsertCard(prev: Columns, incoming: Card): Columns {
+  const existing = Object.values(prev).flat().find((c) => c.id === incoming.id);
+  const merged = existing ? { ...existing, ...incoming } : incoming;
+  const updated = { ...prev };
+  for (const key of BOARD_COLUMNS) {
+    const col = key as keyof Columns;
+    updated[col] = updated[col].filter((c) => c.id !== incoming.id);
+  }
+  const target = merged.column as keyof Columns;
+  updated[target] = [...(updated[target] ?? []), merged];
+  return updated;
+}
 
 export function timeAgo(date: Date | string, t: ReturnType<typeof useTranslations>): string {
   const d = typeof date === "string" ? new Date(date) : date;

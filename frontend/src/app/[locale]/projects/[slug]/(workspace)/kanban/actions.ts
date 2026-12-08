@@ -4,6 +4,7 @@ import { isBlockedCard } from "@/lib/firstTasks";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma"
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { estimateTask } from "@/lib/taskEstimate";
 import { logActivity } from "@/lib/activity";
 import { isRealMember, isCardClaimant, hasProjectRole, PROJECT_LEAD_ROLES } from "@/lib/authz";
@@ -99,17 +100,21 @@ export async function createCard(
     subtasks: cleanedSubtasks.map((title) => ({ title, done: false })),
   });
 
-  const est = await estimateTask(card.title, card.description, session.user.id, project?.id ?? null);
-  if (est) {
-    await prisma.taskEstimate.create({
-      data: {
-        kanbanCardId: card.id,
-        aiHours: est.hours,
-        aiConfidence: est.confidence,
-        aiReasoning: est.reasoning,
-      },
-    });
-  }
+  // The time estimate is an AI call: run it after the answer, so the card
+  // never waits on it (a slow or stuck model call used to hold the new card
+  // back, also from the broadcast below).
+  const userId = session.user.id;
+  const saveEstimate = async () => {
+    try {
+      const est = await estimateTask(card.title, card.description, userId, project?.id ?? null);
+      if (est) {
+        await prisma.taskEstimate.create({
+          data: { kanbanCardId: card.id, aiHours: est.hours, aiConfidence: est.confidence, aiReasoning: est.reasoning },
+        });
+      }
+    } catch { /* an estimate is a nicety; the card stands without it */ }
+  };
+  try { after(saveEstimate); } catch { void saveEstimate(); } // outside a request (tests)
 
   // Broadcast a fully-joined card — the bare `card` from create() above has
   // no assignee/createdBy/subtasks, which is what left the SSE-delivered
@@ -127,7 +132,9 @@ export async function createCard(
 
   revalidatePath(`/projects/${projectSlug}/kanban`);
   revalidatePath(`/projects/${projectSlug}/tasks`);
-  return { cardId: card.id };
+  // The board also adds the card from this answer, so the person who made it
+  // sees it even when the live connection missed the broadcast.
+  return { cardId: card.id, card: broadcastCard };
 }
 
 export async function promoteSubtaskToCard(subtaskId: string) {
