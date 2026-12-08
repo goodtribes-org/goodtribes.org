@@ -5,7 +5,7 @@ import { prisma } from "@/lib/prisma";
 
 jest.mock("../../lib/redis", () => ({ publishToKanban: jest.fn(), publishToUser: jest.fn(), publishToRoom: jest.fn() }));
 
-import { getPhaseBonusView, settlePhaseBonuses, startPhaseBonus } from "@/lib/phaseBonus";
+import { getPhaseBonusView, settleDuePhaseBonuses, settlePhaseBonuses, startPhaseBonus } from "@/lib/phaseBonus";
 import { getAgentUser, getStewardUser } from "@/lib/aiAgents";
 
 const s = `${process.pid}-phasebonus`;
@@ -72,8 +72,13 @@ describe("phase bonus (integration)", () => {
     expect(waiting).toMatchObject({ status: "PENDING", ratePercent: 10 });
     expect(waiting!.lines.map((l) => [l.name, l.bonus, l.agent])).toEqual([["Anna", 12, false], ["Sara", 3, false], [agent.name, 4, true]]);
 
+    // The sweep doesn't pay before the week is up either.
+    await settleDuePhaseBonuses();
+    expect(await bonusTokens(annaId)).toBe(0);
+
+    // The cron sweep and a page view at the same time still pay once.
     const later = new Date(Date.now() + 5 * DAY);
-    await Promise.all([settlePhaseBonuses(projectId, later), settlePhaseBonuses(projectId, later)]);
+    await Promise.all([settleDuePhaseBonuses(later), settlePhaseBonuses(projectId, later)]);
     expect(await bonusTokens(annaId)).toBe(12);
     expect(await bonusTokens(saraId)).toBe(3);
     expect((await bonusTokens(steward.id)) - stewardBefore).toBe(4);

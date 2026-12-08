@@ -1,6 +1,7 @@
 import { after, NextResponse } from "next/server";
 import { resumeAiJobs } from "@/lib/aiJobs";
 import { logger } from "@/lib/logger";
+import { settleDuePhaseBonuses } from "@/lib/phaseBonus";
 import { processPendingOutboxEvents } from "@/lib/outbox";
 // Side-effect import: registers every outbox handler this app knows about
 // (see outboxHandlers.ts) before the sweep below runs. Without this, a
@@ -37,6 +38,13 @@ export async function POST(request: Request) {
   after(async () => {
     const r = await resumeAiJobs().catch((err) => (logger.error("ai jobs: sweep failed", { err: String(err) }), null));
     if (r && (r.resumed || r.failed)) logger.info("ai jobs: sweep", r);
+  });
+
+  // Phase bonuses (#535) whose week has passed, also in projects nobody
+  // opens — the arbetsyta and the timeline still settle on view too.
+  after(async () => {
+    const r = await settleDuePhaseBonuses().catch((err) => (logger.error("phase bonus: sweep failed", { err: String(err) }), null));
+    if (r && (r.settled || r.failed)) logger.info("phase bonus: sweep", r);
   });
 
   return NextResponse.json({ ok: true, processed, failed });
