@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { buildDigestEmail } from "@/lib/digestEmail";
 import { prisma } from "@/lib/prisma"
 import { sendEmail } from "@/lib/email";
 
@@ -20,21 +21,22 @@ export async function POST(request: Request) {
   const base = process.env.NEXTAUTH_URL ?? "https://goodtribes.org";
   const oneWeekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
 
-  // Users who opted in and have unread notifications
+  // Users who opted in and have unread notifications from the week. A
+  // notification pushed with "Påminn senare" isn't shown yet (shownAt in the
+  // future, lib/remindLater.ts), so it waits for next week's mail.
+  const now = new Date();
+  const fresh = { read: false, shownAt: { gte: oneWeekAgo, lte: now } };
   const users = await prisma.user.findMany({
-    where: {
-      digestOptIn: true,
-      notifications: { some: { read: false, createdAt: { gte: oneWeekAgo } } },
-    },
+    where: { digestOptIn: true, notifications: { some: fresh } },
     select: {
       id: true,
       email: true,
       name: true,
       notifications: {
-        where: { read: false, createdAt: { gte: oneWeekAgo } },
-        orderBy: { createdAt: "desc" },
+        where: fresh,
+        orderBy: { shownAt: "desc" },
         take: 8,
-        select: { title: true, body: true, url: true, type: true },
+        select: { title: true, body: true, url: true },
       },
     },
   });
@@ -42,32 +44,8 @@ export async function POST(request: Request) {
   let sent = 0;
   for (const user of users) {
     if (!user.email || user.notifications.length === 0) continue;
-
-    const rows = user.notifications
-      .map(
-        (n) =>
-          `<tr><td style="padding:8px 0;border-bottom:1px solid #eee;">
-            ${n.url ? `<a href="${base}${n.url}" style="color:#E85D4A;text-decoration:none;">${n.title}</a>` : n.title}
-            ${n.body ? `<br><span style="color:#888;font-size:12px;">${n.body}</span>` : ""}
-          </td></tr>`
-      )
-      .join("");
-
-    await sendEmail({
-      to: user.email,
-      subject: `Your GoodTribes weekly digest — ${user.notifications.length} update${user.notifications.length !== 1 ? "s" : ""}`,
-      html: `
-        <p>Hi ${user.name ?? "there"},</p>
-        <p>Here's what happened on GoodTribes this week:</p>
-        <table style="width:100%;border-collapse:collapse;margin:16px 0;">${rows}</table>
-        <p><a href="${base}/notifications" style="background:#E85D4A;color:white;padding:10px 20px;border-radius:4px;text-decoration:none;display:inline-block;">View all notifications →</a></p>
-        <p style="color:#aaa;font-size:11px;margin-top:32px;">
-          You're receiving this because you opted in to weekly digests.
-          <a href="${base}/settings" style="color:#aaa;">Unsubscribe</a>
-        </p>
-      `,
-    }).catch(() => {});
-
+    const { subject, html } = buildDigestEmail({ name: user.name, notifications: user.notifications, base });
+    await sendEmail({ to: user.email, subject, html }).catch(() => {});
     sent++;
   }
 

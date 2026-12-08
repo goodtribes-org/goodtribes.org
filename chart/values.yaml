@@ -145,7 +145,7 @@ postgres:
 # Niklas decides — e.g. the weekly digest mails every member.
 # Schedules are UTC unless timeZone is set.
 appCronJobs:
-  timeZone: ""
+  timeZone: "Europe/Stockholm"
   image:
     repository: curlimages/curl
     tag: "8.11.1"
@@ -181,8 +181,10 @@ appCronJobs:
       enabled: false
       schedule: "0 5 * * *"
       maxTimeSeconds: 300
+    # Veckobrevet, on since 2026-12-08 (Niklas). Monday 08:00 Swedish time;
+    # only members with digestOptIn and unread notifications from the week.
     digest:
-      enabled: false
+      enabled: true
       schedule: "0 8 * * 1"
       maxTimeSeconds: 300
 
