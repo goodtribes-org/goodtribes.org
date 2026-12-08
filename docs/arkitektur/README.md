@@ -1,6 +1,6 @@
 # Ritning och flödesschema
 
-Från översynen av sajten 2026-12-08 (#550). Siffrorna gäller `main` den dagen. Inventeringen av sidorna, med förslag om vad som ska behållas, slås ihop, gömmas eller tas bort, är inte beslutad och ligger inte här.
+Från översynen av sajten 2026-12-08 (#550). Siffrorna gäller `main` den dagen. Inventeringen av sidorna och förslagen om vad som ska behållas, slås ihop, gömmas eller tas bort finns i [`docs/plans/oversyn-2026-12.md`](../plans/oversyn-2026-12.md). Inget av det är beslutat än.
 
 ## Ritningen
 
