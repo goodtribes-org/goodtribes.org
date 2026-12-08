@@ -5,6 +5,7 @@ import { createNotification } from "@/lib/notify";
 import { deleteDocument, indexDocuments } from "@/lib/meili";
 import { PROJECTS_LIST_TAG, invalidateListCache } from "@/lib/listCache";
 import { cleanReason, removalOutcome } from "@/lib/projectRemovalRules";
+import { logStewardship } from "@/lib/stewardship";
 
 // Steg 15 (#563): taking a project away. See projectRemovalRules.ts for the
 // rule; this is the database side. A removed project is filtered out of every
@@ -41,6 +42,8 @@ export async function takeProjectAway(p: { slug: string; userId: string; byAdmin
   const hasTokenHistory = (await prisma.tokenLedger.count({ where: { projectSlug: project.slug } })) > 0;
   const outcome = removalOutcome({ isDraft: !project.publishedAt, otherMembers: others.length, hasTokenHistory, byAdmin: p.byAdmin });
 
+  // The log row outlives the project (plain columns), so a deletion is traceable too.
+  await logStewardship({ project, kind: outcome === "delete" ? "DELETED" : "REMOVED", actorId: p.userId, fromUserId: project.ownerId, reason, byAdmin: p.byAdmin });
   if (outcome === "delete") {
     await prisma.project.delete({ where: { id: project.id } });
   } else {
@@ -81,6 +84,7 @@ export async function restoreProject(slug: string, userId: string): Promise<{ ok
   if (!(await canRestoreProject(project, userId))) return { error: "not_allowed" };
 
   await prisma.project.update({ where: { id: project.id }, data: { removedAt: null, removedById: null, removedReason: null } });
+  await logStewardship({ project, kind: "RESTORED", actorId: userId, byAdmin: !(project.ownerId === userId || (await hasProjectRole(project.id, userId, PROJECT_LEAD_ROLES))) });
   // Back in search if it's public (a draft stays out until it's published).
   if (project.publishedAt && !project.hiddenAt) {
     const base = { type: "project", url: `/projects/${slug}`, phase: project.phase, sdgGoals: project.sdgGoals };
