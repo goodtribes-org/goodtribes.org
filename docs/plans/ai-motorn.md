@@ -98,6 +98,7 @@ Efter steg 4 börjar en mätperiod på 2–4 veckor. Under tiden byggs etapp B.
 - *Tid:* 2–3 dagar.
 
 **Steg 9. Tillförlitliga bakgrundsjobb**
+- *Läge:* byggt 2026-12-08 (#552). Jobben ligger i en egen tabell, `AiJob`, i stället för i `OutboxEvent`, som saknar låsning. Svepet var 5:e minut tar över jobb vars process har dött. Taken är 60/25 för Idé och 40/15 per fas, och nödbromsen är flaggan `ai-background-stop`.
 - *Vad:* Idéfyllningen och fasfyllningarna blir outbox-jobb (`ai.ideaFill`, `ai.phaseFill`) med `jobId`, ett kostnadstak och ett maxantal anrop per jobb. Statusen syns som i dag (`PhaseFill`). Ledare och admin får en knapp för att avbryta. En nödbroms (flaggan `ai-background`) stoppar nya jobb, och pågående jobb avbryts vid nästa anrop.
 - *Varför:* Riktlinje 11 och prioritet 9: jobben ska kunna stoppas, överleva en omstart och ha kostnadsgränser.
 - *Berör:* `lib/phaseFill.ts`, `lib/ideaFill.ts`, `lib/outbox.ts`, fasernas `actions.ts`, `projects/new/samtal/actions.ts` och `lib/featureFlags.ts`.

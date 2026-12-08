@@ -161,6 +161,7 @@ export type UppstartFillParams = {
 export async function startUppstartFill(p: UppstartFillParams): Promise<void> {
   const slug = p.projectSlug;
   await startPhaseFill({
+    job: { kind: "uppstart", projectSlug: slug, userId: p.userId },
     projectId: p.projectId,
     phase: "PILOT",
     sections: p.only ?? UPPSTART_SECTIONS,

@@ -179,6 +179,7 @@ export async function startImpactFill(p: { projectId: string; projectSlug: strin
     };
 
   await startPhaseFill({
+    job: { kind: "impact", projectSlug: slug, userId: p.userId },
     projectId,
     phase: "IMPACT",
     sections: p.only ?? IMPACT_SECTIONS,

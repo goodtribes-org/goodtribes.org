@@ -1,0 +1,46 @@
+// AI-motorns steg 9 (#552): the background fills as jobs that survive a
+// restart, with a cap per job and a cancel button. lib/aiJobs.ts runs them;
+// the sweep (/api/cron/process-outbox, a CronJob in the cluster) picks up a
+// job whose lease ran out. The fill's own status (PhaseFill, DreamConversation
+// .fillStatus) still says which sections are done.
+
+enum AiJobStatus {
+  QUEUED
+  RUNNING
+  DONE
+  FAILED
+  CANCELLED
+}
+
+model AiJob {
+  id                  String      @id @default(cuid())
+  projectId           String
+  project             Project     @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  // Which fill: idea | uppstart | lansering | etablera | skala | impact
+  kind                String
+  // What the fill needs to start again after a restart (lib/aiJobRunners.ts).
+  params              Json
+  status              AiJobStatus @default(QUEUED)
+  attempts            Int         @default(0)
+  // Calls made so far, counted before each call (the cap is checked there).
+  calls               Int         @default(0)
+  maxCalls            Int
+  maxCostMicroUsd     Int
+  // Held while running, renewed before every call; a lapsed lease means the
+  // process died and the sweep may take the job over.
+  leaseUntil          DateTime?
+  // cancelled | paused | cost_cap | call_cap | attempts
+  stopReason          String?
+  cancelRequestedAt   DateTime?
+  cancelRequestedById String?
+  lastError           String?
+  startedAt           DateTime?
+  finishedAt          DateTime?
+  createdAt           DateTime    @default(now())
+  updatedAt           DateTime    @updatedAt
+
+  // A partial unique index in the migration keeps one QUEUED/RUNNING job per
+  // project and kind (Prisma can't express it).
+  @@index([projectId, kind, createdAt])
+  @@index([status, leaseUntil])
+}

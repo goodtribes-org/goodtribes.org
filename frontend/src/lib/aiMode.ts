@@ -22,6 +22,7 @@ import { chargedToFor, recordAiCall, spentSinceMicro } from "@/lib/aiCallLog";
 import { coachDailyLimitMicroUsd, stockholmDayStart } from "@/lib/coachCharge";
 import { checkAiLimits, type AiLimitReason } from "@/lib/aiLimits";
 import { withScopeClient } from "@/lib/aiScope";
+import { isBackgroundPaused, withJobGuard } from "@/lib/aiJobs";
 
 // ─── What a call site is ────────────────────────────────────────────────────
 
@@ -153,15 +154,16 @@ export async function resolveAiMode(ctx: AiModeContext): Promise<ResolvedAiMode>
 
 // ─── The gate ───────────────────────────────────────────────────────────────
 
-export type AiGateRequest = {
+// Who set the call off: a person, a job a person started, or an agent. A
+// background job or agent run must name itself (steg 9, #552): the jobId is
+// how the log sums a job's cost, and an AiJob's cap and cancel are checked
+// before each of its calls.
+type AiGateInitiator = { initiator: "USER"; jobId?: string } | { initiator: "BACKGROUND" | "AGENT"; jobId: string };
+
+export type AiGateRequest = AiGateInitiator & {
   // What the call is for (lib/aiTasks.ts). The task's feature decides the
   // mode and tool settings, exactly as `feature` did before steg 1 (#495).
   task: AiTaskKey;
-  // Who set the call off: a person, a job a person started, or an agent.
-  initiator: AiInitiator;
-  // The background job or agent run the call belongs to, if any. Optional for
-  // now; steg 9 makes it required for BACKGROUND and AGENT.
-  jobId?: string;
   kind: AiCallKind;
   // Rate-limited per user. null only for system jobs (crons) that have no
   // user and are bounded by their own schedule.
@@ -187,13 +189,15 @@ export type AiGateRequest = {
 // daily_limit: one person's daily limit on the introduction pool (the coach, steg 6).
 // person_share, background_share, intro_person_month: the limits within an
 // account (steg 8, lib/aiLimits.ts).
-export type AiGateBlockReason = "not_configured" | "mode" | "rate_limited" | "budget_exceeded" | "daily_limit" | AiLimitReason;
+// paused: the background brake (flag ai-background-stop, steg 9) stops jobs and agents.
+export type AiGateBlockReason = "not_configured" | "mode" | "rate_limited" | "budget_exceeded" | "daily_limit" | "paused" | AiLimitReason;
 
 // The reasons call sites with their own error types handle. daily_limit
 // (only the coach asks for one) reads as rate_limited, and the limits within
 // an account (steg 8) as budget_exceeded.
-export type AiGateCommonReason = Exclude<AiGateBlockReason, "daily_limit" | AiLimitReason>;
+export type AiGateCommonReason = Exclude<AiGateBlockReason, "daily_limit" | "paused" | AiLimitReason>;
 export function commonGateReason(reason: AiGateBlockReason): AiGateCommonReason {
+  if (reason === "paused") return "not_configured";
   if (reason === "daily_limit") return "rate_limited";
   if (reason === "person_share" || reason === "background_share" || reason === "intro_person_month") return "budget_exceeded";
   return reason;
@@ -229,6 +233,8 @@ async function gate(req: AiGateRequest): Promise<AiGateResult> {
   const { feature } = getAiTask(req.task);
   // A wrong initiator is a bug at the call site, not a reason to refuse help.
   if (!isInitiatorAllowed(req.task, req.initiator)) logger.warn("ai task called by unexpected initiator", { task: req.task, initiator: req.initiator });
+  // The brake stops what runs on its own; what a person asks for goes on.
+  if (req.initiator !== "USER" && (await isBackgroundPaused())) return { ok: false, reason: "paused" };
 
   let mode: AiMode = "AGENT";
   if (req.projectId) {
@@ -263,7 +269,9 @@ async function gate(req: AiGateRequest): Promise<AiGateResult> {
   const rawClient = await createAnthropicClient();
   if (!rawClient) return { ok: false, reason: "not_configured" };
   // The purpose rule for open conversations (steg 7) wraps outside the metering.
-  const client = withScopeClient(withSpendMetering(rawClient, { projectId: req.projectId, feature, task: req.task, initiator: req.initiator, jobId: req.jobId, userId: req.userId, chargeTarget: target }), req.task);
+  const metered = withScopeClient(withSpendMetering(rawClient, { projectId: req.projectId, feature, task: req.task, initiator: req.initiator, jobId: req.jobId, userId: req.userId, chargeTarget: target }), req.task);
+  // A job's cap, cancel and lease are checked before each of its calls (steg 9).
+  const client = req.jobId ? withJobGuard(metered, req.jobId) : metered;
   // The model tier wraps outermost (steg 10), so everything further in sees
   // the real model ID.
   const tier = modelTierForTask(req.task);
@@ -365,6 +373,8 @@ export function aiGateMessage(reason: AiGateBlockReason, pool?: AiPoolAccount): 
       return "Projektets krediter är slut för förslag och utkast. Allt annat i projektet fungerar som vanligt. Projektets ledare kan söka om fler i inställningarna.";
     case "daily_limit":
       return "Du har använt mycket i dag. Fortsätt i morgon.";
+    case "paused":
+      return "Det automatiska arbetet är pausat en stund för hela GoodTribes. Det ni gör själva fungerar som vanligt.";
     case "person_share":
       return "Du har använt din del av projektets krediter den här månaden. Andra i teamet kan fortsätta, och den som leder projektet kan söka om fler.";
     case "background_share":
@@ -378,6 +388,7 @@ export function aiGateMessage(reason: AiGateBlockReason, pool?: AiPoolAccount): 
 export function aiGateStatus(reason: AiGateBlockReason): number {
   switch (reason) {
     case "not_configured":
+    case "paused":
       return 503;
     case "mode":
       return 403;

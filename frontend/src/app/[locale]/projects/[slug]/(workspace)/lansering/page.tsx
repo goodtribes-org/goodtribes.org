@@ -8,7 +8,7 @@ import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { getPhaseWork, gateWork } from "@/lib/phaseWork";
 import { Link } from "@/i18n/navigation";
-import { hasProjectRole, isRealMember, PROJECT_LEAD_ROLES } from "@/lib/authz";
+import { hasProjectRole, isRealMember, PROJECT_LEAD_ROLES, isSiteAdmin } from "@/lib/authz";
 import { isAiProjectStartAvailable } from "@/lib/aiProjectStart";
 import { latestInsight } from "@/lib/ideaInsights";
 import { lanseringGateCriteria, MIN_LOG_ENTRIES, type GateBrief } from "@/lib/phaseGate";
@@ -16,7 +16,8 @@ import { LANSERING_STEPS, lanseringStepsDone, logEntries, OUTCOME_ICON, OUTCOMES
 import { isLanseringFillInProgress, parseLanseringStatus, type LanseringFillStatus } from "@/lib/lanseringFill";
 import OverviewSection from "../ide/OverviewSection";
 import PhaseSteps, { type PhaseStep } from "../ide/PhaseSteps";
-import FillPoller from "../ide/FillPoller";
+import FillJobBar from "../_overview/FillJobBar";
+import { fillJobState } from "@/lib/aiJobs";
 import { DraftCta, FieldGrid, FocusBox, GateClosed } from "../_overview/parts";
 import DraftButton from "../uppstart/DraftButton";
 import PlanFields from "../uppstart/PlanFields";
@@ -98,7 +99,9 @@ export default async function LanseringOverviewPage({
   const work = await getPhaseWork(slug, "PRODUCTION");
   const decisionDate = (d: Date) => d.toLocaleDateString(locale === "sv" ? "sv-SE" : "en-GB", { day: "numeric", month: "short", year: "numeric" });
 
-  const fill: LanseringFillStatus = fillRow ? parseLanseringStatus(fillRow.status, fillRow.updatedAt) : {};
+  // A live job keeps the page waiting; the 5-minute guess only applies without one (steg 9).
+  const [fillJob, siteAdmin] = await Promise.all([fillJobState(project.id, "lansering"), isSiteAdmin(session.user.id)]);
+  const fill: LanseringFillStatus = fillRow ? parseLanseringStatus(fillRow.status, fillJob.active ? undefined : fillRow.updatedAt) : {};
   const doneKeys = new Set(done.map((d) => d.itemKey));
   const shown = lanseringStepsDone({ evaluation, launch });
   const notYet = project.phase === "IDEA" || project.phase === "SPRINT" || project.phase === "PILOT";
@@ -190,7 +193,7 @@ export default async function LanseringOverviewPage({
       <style data-keep>{`[data-phase-page] > * { width: 100%; max-width: 64rem; margin-inline: auto; } [data-phase-page][data-aligned] > * { max-width: none; margin-inline: 0; margin-left: var(--align-left); width: var(--align-width); }`}</style>
       <div data-keep className="contents">
         <PhaseProgressStrip projectId={project.id} slug={slug} viewing="PRODUCTION" />
-        {isLanseringFillInProgress(fill) && <FillPoller />}
+        <FillJobBar inProgress={isLanseringFillInProgress(fill)} job={fillJob} canCancel={canEdit || siteAdmin} path={`/projects/${slug}/lansering`} />
       </div>
       {notYet && (
         <p data-keep className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">

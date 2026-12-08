@@ -9,7 +9,7 @@ import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { getPhaseWork, gateWork } from "@/lib/phaseWork";
 import { Link } from "@/i18n/navigation";
-import { hasProjectRole, isRealMember, PROJECT_LEAD_ROLES } from "@/lib/authz";
+import { hasProjectRole, isRealMember, PROJECT_LEAD_ROLES, isSiteAdmin } from "@/lib/authz";
 import { isAiProjectStartAvailable } from "@/lib/aiProjectStart";
 import { latestInsight } from "@/lib/ideaInsights";
 import { uppstartGateCriteria, type GateBrief } from "@/lib/phaseGate";
@@ -26,7 +26,8 @@ import { isUppstartFillInProgress, parseUppstartStatus, type UppstartFillStatus 
 import OverviewSection from "../ide/OverviewSection";
 import { DraftCta, FieldGrid, FocusBox, GateClosed } from "../_overview/parts";
 import PhaseSteps, { type PhaseStep } from "../ide/PhaseSteps";
-import FillPoller from "../ide/FillPoller";
+import FillJobBar from "../_overview/FillJobBar";
+import { fillJobState } from "@/lib/aiJobs";
 import PlanFields from "./PlanFields";
 import HypothesisFields from "./HypothesisFields";
 import StepAiHelp, { TestSummaryHelp } from "./StepAiHelp";
@@ -126,7 +127,9 @@ export default async function UppstartOverviewPage({
     : [];
   const stepAi = (key: UppstartStep) => canEdit && aiConfigured && stepAiModes[UPPSTART_STEPS.indexOf(key)]?.mode !== "MANUAL";
 
-  const fill: UppstartFillStatus = fillRow ? parseUppstartStatus(fillRow.status, fillRow.updatedAt) : {};
+  // A live job keeps the page waiting; the 5-minute guess only applies without one (steg 9).
+  const [fillJob, siteAdmin] = await Promise.all([fillJobState(project.id, "uppstart"), isSiteAdmin(session.user.id)]);
+  const fill: UppstartFillStatus = fillRow ? parseUppstartStatus(fillRow.status, fillJob.active ? undefined : fillRow.updatedAt) : {};
   const doneKeys = new Set([...done.map((d) => d.itemKey), ...autoDone]);
   const shown: Record<string, boolean> = uppstartStepsDone(plan, tests.length, evaluation?.successCriteria);
   const stillInIdea = project.phase === "IDEA" || project.phase === "SPRINT";
@@ -253,7 +256,7 @@ export default async function UppstartOverviewPage({
       <style data-keep>{`[data-phase-page] > * { width: 100%; max-width: 64rem; margin-inline: auto; } [data-phase-page] > [data-wide] { max-width: 110rem; } [data-phase-page][data-aligned] > * { max-width: none; margin-inline: 0; margin-left: var(--align-left); width: var(--align-width); } [data-phase-page][data-aligned] > [data-wide] { margin-left: var(--wide-left); width: var(--wide-width); }`}</style>
       <div data-keep className="contents">
         <PhaseProgressStrip projectId={project.id} slug={slug} viewing="PILOT" />
-        {isUppstartFillInProgress(fill) && <FillPoller />}
+        <FillJobBar inProgress={isUppstartFillInProgress(fill)} job={fillJob} canCancel={canEdit || siteAdmin} path={`/projects/${slug}/uppstart`} />
       </div>
       {stillInIdea && (
         <p data-keep className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">

@@ -4,6 +4,7 @@ import type { AiMode, FieldKnowledgeStatus, MarketScanEntryType, ProjectAmbition
 import { prisma } from "@/lib/prisma";
 import { CATEGORIES } from "@/lib/categories";
 import { logger } from "@/lib/logger";
+import { startAiJob } from "@/lib/aiJobs";
 import { getAiClientFor } from "@/lib/aiMode";
 import { getAgentUser } from "@/lib/aiAgents";
 import { escapeHtml } from "@/lib/renderBody";
@@ -55,10 +56,11 @@ export function parseFillStatus(raw: unknown): FillStatus {
   return out;
 }
 
-// A section still "running" long after the last update was cut short (the
-// server restarted mid-fill, or a request hung) — show it as failed so the
-// page stops waiting and offers a retry.
-const STALE_AFTER_MS = 5 * 60_000;
+// A section still waiting with no live job behind it was cut short — show it
+// as failed so the page stops waiting and offers a retry. The page only asks
+// when no job is alive (steg 9, #552); the grace covers the moment between
+// writing the status and making the job.
+const STALE_AFTER_MS = 60_000;
 export function withStaleAsFailed(status: FillStatus, updatedAt: Date, now = Date.now()): FillStatus {
   if (now - updatedAt.getTime() < STALE_AFTER_MS) return status;
   const out: FillStatus = { ...status };
@@ -88,7 +90,7 @@ export function isFillInProgress(status: FillStatus): boolean {
 
 // Atomic per-key update — the sections run in parallel, so a
 // read-modify-write of the whole JSON would lose updates.
-async function setFillState(dreamId: string, section: FillSection, state: FillState) {
+export async function setFillState(dreamId: string, section: FillSection, state: FillState) {
   await prisma.$executeRaw`
     UPDATE "DreamConversation"
     SET "fillStatus" = COALESCE("fillStatus", '{}'::jsonb) || jsonb_build_object(${section}::text, ${state}::text),
@@ -478,8 +480,16 @@ export type IdeaFillParams = {
 // Not rate-limited per user: it's a single bounded batch per project
 // (the conversation itself was rate-limited).
 export async function runIdeaFill(p: IdeaFillParams): Promise<void> {
+  // Runs as a job (steg 9, #552): survives a restart, has a cap and can be
+  // cancelled. The job stores these params and calls runIdeaFillJob.
+  const sections: FillSection[] = p.only ?? IDEA_FILL_DEFAULT_SECTIONS;
+  const started = await startAiJob({ kind: "idea", params: { ...p, sections } });
+  if (!started.ok) await Promise.all(sections.map((s) => setFillState(p.dreamId, s, "failed")));
+}
+
+export async function runIdeaFillJob(p: IdeaFillParams, jobId: string): Promise<void> {
   // The project's monthly AI budget applies (projectId); no per-user limit.
-  const gate = await getAiClientFor({ task: "idea.fill", initiator: "BACKGROUND", kind: "assist", userId: null, projectId: p.projectId, language: "project" });
+  const gate = await getAiClientFor({ task: "idea.fill", initiator: "BACKGROUND", jobId, kind: "assist", userId: null, projectId: p.projectId, language: "project" });
   // A retry can still ask for the value proposition or the impact model by name.
   const sections: FillSection[] = p.only ?? IDEA_FILL_DEFAULT_SECTIONS;
   const wanted = (section: FillSection) => sections.includes(section);
@@ -574,7 +584,7 @@ export async function runIdeaFill(p: IdeaFillParams): Promise<void> {
 
   // Kritikern goes last: it reviews the drafts the other sections produced.
   if (wanted("critique")) {
-    if (agent) await run("critique", async () => void (await runCritique(p.projectId, null)));
+    if (agent) await run("critique", async () => void (await runCritique(p.projectId, null, jobId)));
     else await setFillState(p.dreamId, "critique", "skipped");
   }
 }

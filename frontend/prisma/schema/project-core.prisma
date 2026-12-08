@@ -220,6 +220,7 @@ model Project {
   meetings           ProjectMeeting[]
   agentSuggestions   AgentSuggestion[]
   agentRuns          AgentRun[]
+  aiJobs             AiJob[]
   pageReviews        PageReview[]
   phaseFills         PhaseFill[]
   roleNeeds          ProjectRoleNeed[]

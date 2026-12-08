@@ -69,6 +69,14 @@ describe("AI task registry", () => {
     expect(bad.map((c) => c.file)).toEqual([]);
   });
 
+  // Steg 9 (#552): a background job or agent names itself, so its calls can
+  // be summed and capped. TypeScript requires it too; this catches a call
+  // site that builds the request some other way.
+  it("a BACKGROUND or AGENT call names its job", () => {
+    const bad = calls.filter(({ arg }) => /initiator:\s*"(BACKGROUND|AGENT)"/.test(arg) && !/\bjobId\b/.test(arg));
+    expect(bad.map((c) => c.file)).toEqual([]);
+  });
+
   it("every task has a valid shape", () => {
     const toolKeys = new Set<string>(AI_TOOL_KEYS.map((t) => t.key));
     for (const [key, t] of Object.entries(AI_TASKS)) {

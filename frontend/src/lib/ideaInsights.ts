@@ -128,8 +128,11 @@ export class InsightError extends Error {}
 // Kritikern: runs automatically after the Idé fill (AGENT), and on request
 // ("Granska igen"). userId null for the automatic run (bounded, once per
 // project); the project's monthly AI budget applies either way.
-export async function runCritique(projectId: string, userId: string | null): Promise<CritiqueContent> {
-  const gate = await getAiClientFor({ task: "idea.critique", initiator: userId ? "USER" : "BACKGROUND", kind: "assist", userId, projectId, language: "project" });
+// jobId: the Idé fill's job, when Kritikern runs as its last section (steg 9).
+export async function runCritique(projectId: string, userId: string | null, jobId?: string): Promise<CritiqueContent> {
+  const gate = userId
+    ? await getAiClientFor({ task: "idea.critique", initiator: "USER", kind: "assist", userId, projectId, language: "project" })
+    : await getAiClientFor({ task: "idea.critique", initiator: "BACKGROUND", jobId: jobId ?? `critique:${projectId}`, kind: "assist", userId: null, projectId, language: "project" });
   if (!gate.ok) throw new InsightError(gate.reason);
 
   const project = await prisma.project.findUnique({

@@ -13,7 +13,7 @@ import { prisma } from "@/lib/prisma";
 import { getPhaseWork, gateWork } from "@/lib/phaseWork";
 import { Link } from "@/i18n/navigation";
 import { resolveAiMode } from "@/lib/aiMode";
-import { hasProjectRole, isRealMember, PROJECT_LEAD_ROLES } from "@/lib/authz";
+import { hasProjectRole, isRealMember, PROJECT_LEAD_ROLES, isSiteAdmin } from "@/lib/authz";
 import { getAutoDoneKeys } from "@/lib/projectSignals";
 import PhaseSteps, { type PhaseStep } from "./PhaseSteps";
 import type { StepCard } from "./StepCards";
@@ -34,7 +34,8 @@ import StartTogetherQuestion from "./StartTogetherQuestion";
 import MarketScanTemplate from "./MarketScanTemplate";
 import InterviewTemplate from "./InterviewTemplate";
 import InterviewAiDraft from "./InterviewAiDraft";
-import FillPoller from "./FillPoller";
+import FillJobBar from "../_overview/FillJobBar";
+import { fillJobState } from "@/lib/aiJobs";
 import RetryButton from "./RetryButton";
 import CritiqueBox from "./CritiqueBox";
 import { pickGuesses } from "@/lib/ideaStart";
@@ -164,9 +165,10 @@ export default async function IdeaOverviewPage({
   const stepStatus = (key: string, hasContent: boolean, guesses: boolean): PhaseStep["status"] =>
     doneKeys.has(key) ? "done" : guesses || inReview.has(key) ? "review" : hasContent ? "started" : "empty";
 
-  const fill = project.dreamConversation
-    ? withStaleAsFailed(parseFillStatus(project.dreamConversation.fillStatus), project.dreamConversation.updatedAt)
-    : {};
+  // A live job keeps the page waiting; the 5-minute guess only applies without one (steg 9).
+  const [fillJob, siteAdmin] = await Promise.all([fillJobState(project.id, "idea"), isSiteAdmin(session.user.id)]);
+  const fillRaw = parseFillStatus(project.dreamConversation?.fillStatus);
+  const fill = project.dreamConversation ? (fillJob.active ? fillRaw : withStaleAsFailed(fillRaw, project.dreamConversation.updatedAt)) : {};
   const retry = (section: string) => (canEdit ? <RetryButton slug={slug} section={section} /> : null);
   const openQuestions = parseOpenQuestions(project.dreamConversation?.openQuestions);
   const writing = t("writing");
@@ -264,7 +266,7 @@ export default async function IdeaOverviewPage({
       {/* display: contents, so an empty strip adds no gap above the step. */}
       <div data-keep className="contents">
         <PhaseProgressStrip projectId={project.id} slug={slug} viewing="IDEA" />
-        {isFillInProgress(fill) && <FillPoller />}
+        <FillJobBar inProgress={isFillInProgress(fill)} job={fillJob} canCancel={canEdit || siteAdmin} path={`/projects/${slug}/ide`} />
       </div>
       {/* Drömguiden made the project without suggestions because they were paused (steg 12, #524). */}
       {skapad === "1" && utanForslag === "1" && canEdit && (

@@ -1,4 +1,6 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
+import { resumeAiJobs } from "@/lib/aiJobs";
+import { logger } from "@/lib/logger";
 import { processPendingOutboxEvents } from "@/lib/outbox";
 // Side-effect import: registers every outbox handler this app knows about
 // (see outboxHandlers.ts) before the sweep below runs. Without this, a
@@ -28,6 +30,14 @@ export async function POST(request: Request) {
   }
 
   const { processed, failed } = await processPendingOutboxEvents();
+
+  // The AI jobs (steg 9, #552): take over fills whose process died. A fill
+  // takes minutes, so it runs after the response — the CronJob's curl has
+  // a 120 s limit.
+  after(async () => {
+    const r = await resumeAiJobs().catch((err) => (logger.error("ai jobs: sweep failed", { err: String(err) }), null));
+    if (r && (r.resumed || r.failed)) logger.info("ai jobs: sweep", r);
+  });
 
   return NextResponse.json({ ok: true, processed, failed });
 }

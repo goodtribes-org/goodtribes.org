@@ -27,6 +27,14 @@ export const FEATURE_FLAGS = {
       "En personlig coach först i samtalspanelen (💬). Den ser alla ens projekt, tar initiativ, minns löften och gör steget mindre. Var och en ställer in hur hårt den pushar eller stänger av den. Betalas av projektet på sidan man står på (är man medlem), i idéfasen av introduktionspotten. Annars betalar introduktionspotten, med en gräns per person och dag (AI_COACH_DAILY_CREDITS, standard 20 krediter).",
     requiresAi: true,
   },
+  // A brake, not a feature: on stops, off (the default) runs. lib/aiJobs.ts
+  // reads it straight from the table (isBackgroundPaused).
+  "ai-background-stop": {
+    label: "Nödbroms för bakgrunds-AI",
+    description:
+      "På: inga nya fyllningar eller agentjobb startar, och de som pågår stannar före nästa anrop. Det personer själva trycker på, och coachen, fungerar som vanligt. Av (standard): allt körs.",
+    requiresAi: true,
+  },
 } as const satisfies Record<string, { label: string; description: string; requiresAi?: boolean }>;
 
 export type FeatureFlagKey = keyof typeof FEATURE_FLAGS;

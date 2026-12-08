@@ -214,6 +214,7 @@ export type LanseringFillParams = { projectId: string; projectSlug: string; user
 export async function startLanseringFill(p: LanseringFillParams): Promise<void> {
   const slug = p.projectSlug;
   await startPhaseFill({
+    job: { kind: "lansering", projectSlug: slug, userId: p.userId },
     projectId: p.projectId,
     phase: "PRODUCTION",
     sections: p.only ?? LANSERING_SECTIONS,
