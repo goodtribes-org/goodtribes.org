@@ -25,6 +25,7 @@ import {
   COLUMNS,
   COLUMN_ORDER,
   categoryRank,
+  upsertCard,
   type Card,
   type Columns,
   type Member,
@@ -201,21 +202,7 @@ export default function KanbanBoard({
         }
 
         if (!payload.card) return prev;
-        const incoming = payload.card;
-        const existing = Object.values(prev).flat().find((c) => c.id === incoming.id);
-        // The published row is a bare Prisma record (no relations) — merge
-        // onto any already-loaded card so avatar/subtasks/comments etc.
-        // already visible to this client aren't wiped out by the echo.
-        const merged = existing ? { ...existing, ...incoming } : incoming;
-
-        const updated = { ...prev };
-        for (const key of COLUMN_ORDER) {
-          const col = key as keyof Columns;
-          updated[col] = (updated[col] as Card[]).filter((c) => c.id !== incoming.id) as typeof updated[typeof col];
-        }
-        const targetCol = merged.column as keyof Columns;
-        updated[targetCol] = [...(updated[targetCol] as Card[]), merged] as typeof updated[typeof targetCol];
-        return updated;
+        return upsertCard(prev, payload.card);
       });
     });
 
@@ -381,11 +368,10 @@ export default function KanbanBoard({
     performMove(cardId, sourceCol, targetCol);
   }
 
+  // Upserts by id: a new card arrives both from the create action's answer
+  // and from the SSE broadcast, and must show up once.
   const handleAdd = useCallback((card: Card) => {
-    setColumns((prev) => ({
-      ...prev,
-      [card.column]: [...(prev[card.column as keyof Columns] as Card[]), card],
-    }));
+    setColumns((prev) => upsertCard(prev, card));
   }, []);
 
   const handleDelete = useCallback((cardId: string) => {

@@ -202,10 +202,10 @@ function CardDetailModalImpl({
         ? [...localSubtasks, { id: `temp-${Date.now()}`, title: pendingSubtask, done: false, order: localSubtasks.length }]
         : localSubtasks;
       const subtaskTitles = allSubtasks.map((s) => s.title).filter(Boolean);
-      // No optimistic append here — the board's SSE subscription (see
-      // KanbanBoard.tsx) adds the real, fully-joined card as soon as the
-      // server broadcasts it. An optimistic copy under a temp id used to
-      // race that broadcast and show up as a second, avatar-less card.
+      // No optimistic append under a temp id — that raced the SSE broadcast
+      // and showed up as a second, avatar-less card. The real card comes
+      // from the action's answer and from the broadcast; the board upserts
+      // by id, so whichever arrives first wins and the other just replaces it.
       createCard(
         card.projectSlug,
         title.trim(),
@@ -219,7 +219,9 @@ function CardDetailModalImpl({
         category || undefined,
         undefined,
         templateKey ?? undefined,
-      ).catch(() => alert(tCard("createCardError")));
+      )
+        .then((r) => { if (r?.card) onAdd?.({ ...r.card, projectSlug: card.projectSlug } as Card); })
+        .catch(() => alert(tCard("createCardError")));
     } else {
       startTransition(async () => {
         try {
