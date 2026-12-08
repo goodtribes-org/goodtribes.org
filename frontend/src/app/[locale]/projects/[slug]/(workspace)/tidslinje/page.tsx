@@ -13,6 +13,7 @@ import { getProjectRole } from "@/lib/authz";
 import { stepKeysFor } from "@/lib/phaseWork";
 import WorkspacePageHeader from "@/components/WorkspacePageHeader";
 import TimelineView from "./TimelineView";
+import StewardshipHistory from "@/components/StewardshipHistory";
 
 // The project timeline (#379): the board's cards by phase and step, with
 // what each is worth in tokens. See lib/projectTimeline.ts.
@@ -62,6 +63,8 @@ export default async function TimelinePage({
         currentSteps={stepKeysFor(project.phase)}
         initialTarget={initialTarget}
       />
+      {/* Who passed the project on or took it away, and why (steg 17): members only. */}
+      {role && role !== "FOLLOWER" && <StewardshipHistory projectId={project.id} locale={locale} />}
     </div>
   );
 }

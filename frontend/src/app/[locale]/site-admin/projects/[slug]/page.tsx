@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import type { Locale } from "next-intl";
 import OwnerTransferPanel from "./OwnerTransferPanel";
+import StewardshipHistory from "@/components/StewardshipHistory";
 
 // Site-admin never needs project membership to reach this page — the
 // site-admin/layout.tsx guard already requires isSiteAdmin, and
@@ -20,6 +21,7 @@ export default async function AdminProjectDetailPage({
   const project = await prisma.project.findUnique({
     where: { slug },
     select: {
+      id: true,
       slug: true,
       title: true,
       owner: { select: { id: true, name: true, email: true, image: true } },
@@ -40,6 +42,7 @@ export default async function AdminProjectDetailPage({
       </div>
 
       <OwnerTransferPanel slug={project.slug} currentOwner={project.owner} />
+      <StewardshipHistory projectId={project.id} locale={locale} />
     </div>
   );
 }

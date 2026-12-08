@@ -53,9 +53,10 @@ export default function OwnerTransferPanel({
 
   function handleTransfer(user: UserResult) {
     if (user.id === owner.id) return;
-    if (!confirm(t("confirmTransfer", { name: user.name ?? t("genericPerson") }))) return;
+    const reason = prompt(t("transferReasonPrompt", { name: user.name ?? t("genericPerson") }));
+    if (!reason?.trim()) return;
     startTransition(async () => {
-      const res = await transferOwnership(slug, user.id);
+      const res = await transferOwnership(slug, user.id, reason);
       if (!("error" in res)) {
         setOwner({ id: user.id, name: user.name, email: user.email, image: user.image });
         setQuery("");

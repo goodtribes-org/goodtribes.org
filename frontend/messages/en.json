@@ -2410,7 +2410,8 @@
     "transferredMessage": "Ownership transferred.",
     "confirmTransfer": "Make {name} the new owner of this project?",
     "genericPerson": "this person",
-    "unknownName": "Unknown name"
+    "unknownName": "Unknown name",
+    "transferReasonPrompt": "Why is the project being passed to {name}? The reason is saved and shown to its members."
   },
   "ShopItemsEditor": {
     "genericError": "Something went wrong",
@@ -7449,5 +7450,19 @@
     "reason": "Reason: {reason}",
     "restore": "Restore project",
     "restoreFailed": "The project couldn't be restored."
+  },
+  "Stewardship": {
+    "heading": "Ownership and history",
+    "someone": "someone",
+    "byAdmin": "(site admin)",
+    "reason": "Reason: {reason}",
+    "kind": {
+      "TRANSFERRED": "{actor} passed the project from {from} to {to}.",
+      "REMOVED": "{actor} removed the project.",
+      "RESTORED": "{actor} restored the project.",
+      "DELETED": "{actor} deleted the project.",
+      "ABANDONED": "{actor} marked the project as looking for a new owner.",
+      "UNABANDONED": "{actor} withdrew the request for a new owner."
+    }
   }
 }

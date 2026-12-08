@@ -495,3 +495,31 @@ model ProjectRoleNeed {
 
   @@index([projectId])
 }
+
+// Steg 17 (#565): who passed a project on, took it away, restored or deleted
+// it, and why. projectId/slug/title are plain columns, not a relation, so a
+// row outlives a deleted project; actor/from/to are plain user ids too.
+enum StewardshipEventKind {
+  TRANSFERRED
+  REMOVED
+  RESTORED
+  DELETED
+  ABANDONED
+  UNABANDONED
+}
+
+model ProjectStewardshipEvent {
+  id           String               @id @default(cuid())
+  projectId    String
+  projectSlug  String
+  projectTitle String
+  kind         StewardshipEventKind
+  actorId      String?
+  fromUserId   String?
+  toUserId     String?
+  reason       String?
+  byAdmin      Boolean              @default(false)
+  createdAt    DateTime             @default(now())
+
+  @@index([projectId, createdAt])
+}

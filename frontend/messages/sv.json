@@ -2410,7 +2410,8 @@
     "transferredMessage": "Ägarbytet genomfördes.",
     "confirmTransfer": "Gör {name} till ny ägare av projektet?",
     "genericPerson": "den här personen",
-    "unknownName": "Okänt namn"
+    "unknownName": "Okänt namn",
+    "transferReasonPrompt": "Varför lämnas projektet över till {name}? Skälet sparas och visas för medlemmarna."
   },
   "ShopItemsEditor": {
     "genericError": "Något gick fel",
@@ -7449,5 +7450,19 @@
     "reason": "Skäl: {reason}",
     "restore": "Återställ projektet",
     "restoreFailed": "Det gick inte att återställa projektet."
+  },
+  "Stewardship": {
+    "heading": "Ägarskap och historik",
+    "someone": "någon",
+    "byAdmin": "(site-admin)",
+    "reason": "Skäl: {reason}",
+    "kind": {
+      "TRANSFERRED": "{actor} lämnade över projektet från {from} till {to}.",
+      "REMOVED": "{actor} tog bort projektet.",
+      "RESTORED": "{actor} återställde projektet.",
+      "DELETED": "{actor} raderade projektet.",
+      "ABANDONED": "{actor} markerade projektet som att det söker en ny ägare.",
+      "UNABANDONED": "{actor} tog tillbaka att projektet söker en ny ägare."
+    }
   }
 }
