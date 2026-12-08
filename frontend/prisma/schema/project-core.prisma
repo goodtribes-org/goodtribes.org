@@ -55,6 +55,13 @@ model Project {
   phase       ProjectPhase @default(IDEA)
   checklistDismissedAt DateTime?
   archivedAt  DateTime?
+  // Taken away (steg 15, #563): hidden from everyone but its real members
+  // and site admins, and restorable. Not archivedAt, which means a finished
+  // (alumni) project that stays public in Hall of Impact. removedById is a
+  // plain column, not a relation, so the record survives the user.
+  removedAt     DateTime?
+  removedById   String?
+  removedReason String?
   // Sandbox is gone (#226): no code reads or writes this any more. The
   // column stays until a follow-up migration drops it, so pods still running
   // the old code during a rollout don't break.

@@ -304,7 +304,7 @@ export async function searchSite(query: string): Promise<string> {
 export async function readPlatform(): Promise<string> {
   const [byPhase, drafts, ideas, users, flags, reports, suggestions, calls] = await Promise.all([
     prisma.project.groupBy({ by: ["phase"], where: PUBLIC_PROJECT_WHERE, _count: { _all: true } }),
-    prisma.project.count({ where: { publishedAt: null, archivedAt: null } }),
+    prisma.project.count({ where: { publishedAt: null, archivedAt: null, removedAt: null } }),
     prisma.idea.count({ where: { hiddenAt: null, status: { not: "draft" } } }),
     prisma.user.count(),
     prisma.contentFlag.count({ where: { status: "PENDING" } }),

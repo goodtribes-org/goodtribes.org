@@ -798,7 +798,7 @@
     "publishing": "Publishing …",
     "publishFailed": "Publishing failed. Try again.",
     "delete": "Delete the draft",
-    "confirmDelete": "Delete the draft and everything in it? This cannot be undone.",
+    "confirmDelete": "Remove the draft? If nobody else has worked in it, it's deleted completely; otherwise it's hidden and can be restored.",
     "publishedHeading": "Published {date}",
     "publishedBody": "Everyone can find the project. As long as nobody else has joined, you can turn it back into a draft.",
     "unpublish": "Turn back into a draft",
@@ -2393,8 +2393,10 @@
     "hide": "Hide",
     "manage": "Manage",
     "delete": "Delete",
-    "confirmDelete": "Permanently delete \"{title}\"? This cannot be undone.",
-    "empty": "No projects found."
+    "empty": "No projects found.",
+    "reasonPrompt": "Why is \"{title}\" being removed? The reason is saved and shown to its members. The project can be restored.",
+    "statusRemoved": "Removed",
+    "restore": "Restore"
   },
   "SiteAdminProjectDetail": {
     "backLink": "All projects",
@@ -3551,7 +3553,9 @@
     "heading": "Edit project",
     "helpText": "Edit the project's basic info here — title, slogan, description, image, tags, SDG goals, and which skills it's looking for. Owners can also connect a GitHub project for syncing and, in the danger zone below, delete the project permanently.",
     "dangerZoneHeading": "Danger zone",
-    "dangerZoneWarning": "Deleting a project permanently removes all kanban cards, todos, wiki pages, milestones, and activity. This cannot be undone."
+    "dangerZoneWarning": "Removing the project hides it from everyone but its members. Nothing is deleted, and it can be restored. A draft only you have worked in is deleted completely.",
+    "deleteButton": "Remove project",
+    "confirmDeleteProject": "Remove the project? It's hidden from everyone but its members and can be restored."
   },
   "SprintsPage": {
     "heading": "Design Sprints",
@@ -7438,5 +7442,12 @@
       "cost_cap": "The drafts stopped at the limit for one run. What was finished stays.",
       "call_cap": "The drafts stopped at the limit for one run. What was finished stays."
     }
+  },
+  "ProjectRemoved": {
+    "heading": "This project has been removed",
+    "body": "Only its members and site admins can see it. Nothing has been deleted.",
+    "reason": "Reason: {reason}",
+    "restore": "Restore project",
+    "restoreFailed": "The project couldn't be restored."
   }
 }

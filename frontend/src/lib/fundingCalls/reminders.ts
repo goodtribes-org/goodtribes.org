@@ -33,6 +33,7 @@ export async function remindFundingCallDeadlines(now = Date.now()): Promise<numb
       fundingCallId: { not: null },
       hiddenAt: null,
       archivedAt: null,
+      removedAt: null,
       fundingCallReminderStage: { lt: thresholds.length },
       fundingCall: { status: "PUBLISHED", rolling: false, deadline: { gt: new Date(now) } },
     },
@@ -66,7 +67,7 @@ export async function remindFundingCallDeadlines(now = Date.now()): Promise<numb
 // A published call's deadline changed at the source: its application
 // projects hear about it, and the reminders start over from the new date.
 export async function notifyDeadlineChanged(fundingCallId: string, title: string, deadline: Date | null) {
-  const projects = await prisma.project.findMany({ where: { fundingCallId, hiddenAt: null, archivedAt: null }, select: { id: true, slug: true } });
+  const projects = await prisma.project.findMany({ where: { fundingCallId, hiddenAt: null, archivedAt: null, removedAt: null }, select: { id: true, slug: true } });
   const when = deadline ? new Intl.DateTimeFormat("sv-SE", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Stockholm" }).format(deadline) : "ingen deadline";
   for (const p of projects) {
     await prisma.project.update({ where: { id: p.id }, data: { fundingCallReminderStage: 0 } });

@@ -82,7 +82,7 @@ function todoRank(t: TodoItem, now: number): number {
 // PULSE_WEEKS window the weekly counts already cover.
 export async function getYourTribe(userId: string, now = Date.now(), { lastEvents: withLastEvents = true } = {}) {
   const since = new Date(now - PULSE_WEEKS * 7 * DAY);
-  const liveProject = { hiddenAt: null, archivedAt: null };
+  const liveProject = { hiddenAt: null, archivedAt: null, removedAt: null };
 
   const memberships = await prisma.projectMember.findMany({
     where: { userId, role: { not: "FOLLOWER" }, project: liveProject },
