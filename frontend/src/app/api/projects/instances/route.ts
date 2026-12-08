@@ -65,6 +65,7 @@ export async function POST(req: NextRequest) {
       sdgGoals: parent.sdgGoals,
       contentLocale: parent.contentLocale,
       ownerId: session.user!.id,
+      initiatorId: session.user!.id,
       orgId: null,
       // A regional instance of a public project is public too (#226).
       publishedAt: new Date(),

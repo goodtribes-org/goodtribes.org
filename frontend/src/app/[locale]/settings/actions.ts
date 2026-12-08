@@ -4,7 +4,7 @@ import { auth, signOut } from "@/auth";
 import { prisma } from "@/lib/prisma"
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { MEMBERS_LIST_TAG, invalidateListCache } from "@/lib/listCache";
+import { deleteAccountFor } from "@/lib/accountDeletion";
 
 
 export async function updateNotifSettings(formData: FormData) {
@@ -21,11 +21,12 @@ export async function updateNotifSettings(formData: FormData) {
   revalidatePath("/settings");
 }
 
+// Steg 16 (#569): owned projects are passed on first and the person's data
+// is wiped; the row stays as "Raderat konto" (lib/accountDeletion.ts).
 export async function deleteAccount() {
   const session = await auth();
   if (!session?.user?.id) redirect("/login");
 
-  await prisma.user.delete({ where: { id: session.user.id } });
-  invalidateListCache(MEMBERS_LIST_TAG);
+  await deleteAccountFor(session.user.id);
   await signOut({ redirectTo: "/" });
 }

@@ -6759,9 +6759,9 @@
     "saving": "Sparar…",
     "deleteHeading": "Radera konto",
     "deleteTitle": "Radera ditt konto",
-    "deleteText": "Din profil, dina medlemskap och alla dina uppgifter tas bort för alltid. Det går inte att ångra.",
+    "deleteText": "Ditt namn, din e-post, din profil och dina medlemskap tas bort för alltid. Det du har gjort i projekten (uppgifter, beslut, tokens) står kvar under \"Raderat konto\", så att andras arbete hänger ihop. Projekt du äger går till den medlem som har bidragit mest, eller söker en ny ägare. Ett utkast som bara du har arbetat i raderas.",
     "deleteButton": "Radera mitt konto",
-    "deleteConfirm": "Vill du verkligen radera ditt konto? Allt tas bort för alltid och det går inte att ångra."
+    "deleteConfirm": "Vill du verkligen radera ditt konto? Dina uppgifter tas bort för alltid och det går inte att ångra. Projekt du äger går vidare till någon annan."
   },
   "InterviewQuickLog": {
     "open": "Logga en intervju",

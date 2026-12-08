@@ -144,7 +144,12 @@ model Project {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
-  owner              User                 @relation("OwnedProjects", fields: [ownerId], references: [id], onDelete: Cascade)
+  // Restrict (steg 16, #569): deleting a user must never take a project with
+  // it. Account deletion passes projects on first (lib/accountDeletion.ts).
+  owner              User                 @relation("OwnedProjects", fields: [ownerId], references: [id], onDelete: Restrict)
+  // Who started it, kept when ownership moves on (steg 16).
+  initiatorId        String?
+  initiator          User?                @relation("InitiatedProjects", fields: [initiatorId], references: [id], onDelete: SetNull)
   org                Organisation?        @relation(fields: [orgId], references: [id])
   members            ProjectMember[]
   recommendations    Recommendation[]     @relation("ProjectRecommendations")
