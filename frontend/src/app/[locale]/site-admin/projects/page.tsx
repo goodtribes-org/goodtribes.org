@@ -22,6 +22,7 @@ export default async function AdminProjectsPage({
       slug: true,
       title: true,
       hiddenAt: true,
+      removedAt: true,
       _count: { select: { flags: true, members: true } },
     },
     orderBy: { title: "asc" },
@@ -66,7 +67,7 @@ export default async function AdminProjectsPage({
               </p>
             </div>
             <span className="text-xs text-dark-slate/50">
-              {p.hiddenAt ? t("statusHidden") : t("statusPublic")}
+              {p.removedAt ? t("statusRemoved") : p.hiddenAt ? t("statusHidden") : t("statusPublic")}
             </span>
             <Link
               href={`/site-admin/projects/${p.slug}`}
@@ -87,7 +88,7 @@ export default async function AdminProjectsPage({
                 {p.hiddenAt ? t("makeVisible") : t("hide")}
               </button>
             </form>
-            <DeleteProjectButton slug={p.slug} title={p.title} />
+            <DeleteProjectButton slug={p.slug} title={p.title} removed={!!p.removedAt} />
           </div>
         ))}
         {projects.length === 0 && (

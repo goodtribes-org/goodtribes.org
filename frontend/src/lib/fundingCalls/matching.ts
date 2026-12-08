@@ -46,7 +46,7 @@ type MatchProject = Prisma.ProjectGetPayload<{ select: typeof PROJECT_SELECT }>;
 type MatchCall = Prisma.FundingCallGetPayload<{ select: typeof CALL_SELECT }>;
 
 // Live projects that can still apply for something.
-const ACTIVE_PROJECT = { hiddenAt: null, archivedAt: null } satisfies Prisma.ProjectWhereInput;
+const ACTIVE_PROJECT = { hiddenAt: null, archivedAt: null, removedAt: null } satisfies Prisma.ProjectWhereInput;
 
 export function closesIn(deadline: Date | null, now = Date.now()): string {
   if (!deadline) return "Löpande ansökan";

@@ -17,6 +17,8 @@ export { MAX_DRAFTS, type OwnDraft };
 export const PUBLIC_PROJECT_WHERE = {
   hiddenAt: null,
   publishedAt: { not: null },
+  // Taken away (steg 15, #563): only its members and site admins see it.
+  removedAt: null,
 } satisfies Prisma.ProjectWhereInput;
 
 export function isDraft(project: { publishedAt: Date | string | null }): boolean {
@@ -35,7 +37,7 @@ export async function canViewDraft(projectId: string, userId: string | null | un
 // The drafts someone owns (archived ones don't count against the limit, and
 // nor do private application projects for a funding call, #345).
 export function ownDraftsWhere(userId: string): Prisma.ProjectWhereInput {
-  return { ownerId: userId, publishedAt: null, archivedAt: null, fundingCallId: null };
+  return { ownerId: userId, publishedAt: null, archivedAt: null, removedAt: null, fundingCallId: null };
 }
 
 export async function countOwnDrafts(userId: string): Promise<number> {

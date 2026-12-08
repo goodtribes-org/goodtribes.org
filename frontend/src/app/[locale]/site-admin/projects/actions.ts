@@ -6,7 +6,7 @@ import { revalidatePath } from "next/cache";
 import { requireSiteAdmin } from "@/lib/authz";
 import { deleteDocument, indexDocuments } from "@/lib/meili";
 import { hideTarget, unhideTarget } from "@/lib/contentModeration";
-import { PROJECTS_LIST_TAG, invalidateListCache } from "@/lib/listCache";
+import { restoreProject, takeProjectAway } from "@/lib/projectRemoval";
 
 export async function setProjectHidden(slug: string, hidden: boolean) {
   const session = await auth();
@@ -38,13 +38,23 @@ export async function setProjectHidden(slug: string, hidden: boolean) {
   revalidatePath(`/projects/${slug}`);
 }
 
-export async function deleteProjectAsAdmin(slug: string) {
+// Steg 15 (#563): a site admin takes a project away with a reason; it's
+// never deleted from here, so it can always be restored.
+export async function deleteProjectAsAdmin(slug: string, reason: string) {
   const session = await auth();
   if (!session?.user?.id) throw new Error("Forbidden");
   await requireSiteAdmin(session.user.id);
 
-  await prisma.project.delete({ where: { slug } });
-  void deleteDocument("projects", `project-${slug}`);
-  invalidateListCache(PROJECTS_LIST_TAG);
+  const res = await takeProjectAway({ slug, userId: session.user.id, byAdmin: true, reason });
   revalidatePath("/site-admin/projects");
+  return res;
+}
+
+export async function restoreProjectAsAdmin(slug: string) {
+  const session = await auth();
+  if (!session?.user?.id) throw new Error("Forbidden");
+  await requireSiteAdmin(session.user.id);
+  const res = await restoreProject(slug, session.user.id);
+  revalidatePath("/site-admin/projects");
+  return res;
 }

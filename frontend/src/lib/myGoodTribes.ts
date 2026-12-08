@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma";
 // the personal bar's quick panel (components/PersonalBar.tsx, via
 // /api/me/panel), so the tab and the panel always show the same thing.
 
-const liveProject = { hiddenAt: null, archivedAt: null };
+const liveProject = { hiddenAt: null, archivedAt: null, removedAt: null };
 
 async function activeProjects(userId: string) {
   return prisma.projectMember.findMany({

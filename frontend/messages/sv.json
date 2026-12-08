@@ -798,7 +798,7 @@
     "publishing": "Publicerar …",
     "publishFailed": "Det gick inte att publicera. Försök igen.",
     "delete": "Ta bort utkastet",
-    "confirmDelete": "Ta bort utkastet och allt i det? Det går inte att ångra.",
+    "confirmDelete": "Ta bort utkastet? Har ingen annan arbetat i det raderas det helt, annars döljs det och kan återställas.",
     "publishedHeading": "Publicerat {date}",
     "publishedBody": "Alla kan hitta projektet. Så länge ingen annan är med kan du göra det till ett utkast igen.",
     "unpublish": "Gör till utkast igen",
@@ -2393,8 +2393,10 @@
     "hide": "Dölj",
     "manage": "Hantera",
     "delete": "Ta bort",
-    "confirmDelete": "Ta bort \"{title}\" permanent? Det går inte att ångra.",
-    "empty": "Inga projekt hittades."
+    "empty": "Inga projekt hittades.",
+    "reasonPrompt": "Varför tas \"{title}\" bort? Skälet sparas och visas för medlemmarna. Projektet kan återställas.",
+    "statusRemoved": "Borttaget",
+    "restore": "Återställ"
   },
   "SiteAdminProjectDetail": {
     "backLink": "Alla projekt",
@@ -3551,7 +3553,9 @@
     "heading": "Redigera projekt",
     "helpText": "Här redigerar du projektets grunduppgifter — titel, slogan, beskrivning, bild, taggar, SDG-mål och vilka kompetenser som efterfrågas. Ägare kan också koppla ett GitHub-projekt för synk och, längst ner i farozonen, radera projektet permanent.",
     "dangerZoneHeading": "Farozon",
-    "dangerZoneWarning": "Att ta bort ett projekt tar permanent bort alla kanban-kort, att-göra-punkter, wikisidor, milstolpar och aktivitet. Detta kan inte ångras."
+    "dangerZoneWarning": "Att ta bort projektet döljer det för alla utom medlemmarna. Inget raderas, och projektet kan återställas. Ett utkast som bara du har arbetat i raderas helt.",
+    "deleteButton": "Ta bort projektet",
+    "confirmDeleteProject": "Ta bort projektet? Det döljs för alla utom medlemmarna och kan återställas."
   },
   "SprintsPage": {
     "heading": "Design Sprints",
@@ -7438,5 +7442,12 @@
       "cost_cap": "Utkasten stannade när de nådde gränsen för en körning. Det som hann bli klart finns kvar.",
       "call_cap": "Utkasten stannade när de nådde gränsen för en körning. Det som hann bli klart finns kvar."
     }
+  },
+  "ProjectRemoved": {
+    "heading": "Projektet är borttaget",
+    "body": "Det syns bara för medlemmarna och site-admins. Inget är raderat.",
+    "reason": "Skäl: {reason}",
+    "restore": "Återställ projektet",
+    "restoreFailed": "Det gick inte att återställa projektet."
   }
 }

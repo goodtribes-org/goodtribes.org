@@ -13,8 +13,8 @@ describe("drafts (#226)", () => {
     expect(isDraft({ publishedAt: new Date() })).toBe(false);
   });
 
-  it("public means not hidden and published", () => {
-    expect(PUBLIC_PROJECT_WHERE).toEqual({ hiddenAt: null, publishedAt: { not: null } });
+  it("public means not hidden, published and not removed", () => {
+    expect(PUBLIC_PROJECT_WHERE).toEqual({ hiddenAt: null, publishedAt: { not: null }, removedAt: null });
   });
 
   it("publishing needs a title and a short text, summary or description", () => {

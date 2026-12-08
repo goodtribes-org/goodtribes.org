@@ -10,9 +10,10 @@ import { canViewDraft } from "@/lib/projectVisibility";
 // a draft's title and description would still reach the browser. Cached per
 // request, so the layout and the metadata share one lookup.
 export const notFoundUnlessVisible = cache(async (slug: string): Promise<void> => {
-  const project = await prisma.project.findUnique({ where: { slug }, select: { id: true, publishedAt: true } });
-  // A missing project is the page's own notFound(), as before.
-  if (!project || project.publishedAt) return;
+  const project = await prisma.project.findUnique({ where: { slug }, select: { id: true, publishedAt: true, removedAt: true } });
+  // A missing project is the page's own notFound(), as before. A removed one
+  // (steg 15, #563) is gated like a draft: members and site admins only.
+  if (!project || (project.publishedAt && !project.removedAt)) return;
   const userId = (await auth())?.user?.id;
   if (!(await canViewDraft(project.id, userId))) notFound();
 });
