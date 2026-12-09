@@ -7540,5 +7540,53 @@
     "invalidTitle": "The connection couldn't start",
     "invalidHelp": "The link from your assistant is incomplete or too old. Start the connection again from the assistant.",
     "neverDo": "Never: publish, delete, invite, vote, move tokens or money, or decide at a gate. You can disconnect at any time under My GoodTribes → Connections."
+  },
+  "ProposableFields": {
+    "document": {
+      "leanCanvas": "Social Lean Canvas",
+      "valueProposition": "Value proposition",
+      "impactModel": "Impact model",
+      "launchPlan": "Launch plan",
+      "pilotEvaluation": "Pilot evaluation",
+      "establishmentPlan": "Establishment plan",
+      "scalingPlan": "Scaling plan",
+      "impactFollowup": "Impact follow-up"
+    },
+    "field": {
+      "launchPlan": {
+        "targetAudience": "Target audience",
+        "howToReach": "How we reach them",
+        "positioning": "Positioning",
+        "budgetOverview": "Cost and budget",
+        "whoPays": "Who pays",
+        "successMetrics": "Success metrics"
+      },
+      "pilotEvaluation": {
+        "successCriteria": "Success criteria",
+        "executionNotes": "Execution",
+        "resultsSummary": "Results"
+      },
+      "establishmentPlan": {
+        "scaledProcessNotes": "A way of working that lasts",
+        "supporterBaseNotes": "Supporter base"
+      },
+      "scalingPlan": {
+        "goals": "Goals",
+        "geographies": "Where",
+        "capitalPlan": "Capital plan",
+        "teamOrLicenseModel": "Team or licence model",
+        "coreFixed": "What stays fixed",
+        "coreAdaptable": "What can be adapted"
+      },
+      "impactFollowup": {
+        "story": "The story",
+        "voiceQuote": "Quote",
+        "voiceWho": "Who said it",
+        "externalVerificationNotes": "External confirmation",
+        "celebrationNotes": "Celebration"
+      }
+    },
+    "pagePending": "{count, plural, one {# proposal waiting in this document} other {# proposals waiting in this document}}",
+    "pagePendingLink": "Review"
   }
 }

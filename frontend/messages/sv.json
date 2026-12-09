@@ -7540,5 +7540,53 @@
     "invalidTitle": "Kopplingen gick inte att starta",
     "invalidHelp": "Länken från din assistent är ofullständig eller för gammal. Starta kopplingen igen från assistenten.",
     "neverDo": "Aldrig: publicera, radera, bjuda in, rösta, flytta tokens eller pengar, eller fatta beslut vid en grind. Du kan koppla bort när som helst under Mitt GoodTribes → Kopplingar."
+  },
+  "ProposableFields": {
+    "document": {
+      "leanCanvas": "Social Lean Canvas",
+      "valueProposition": "Värdeerbjudande",
+      "impactModel": "Impactmodell",
+      "launchPlan": "Lanseringsplan",
+      "pilotEvaluation": "Pilotutvärdering",
+      "establishmentPlan": "Etableringsplan",
+      "scalingPlan": "Skalningsplan",
+      "impactFollowup": "Impactuppföljning"
+    },
+    "field": {
+      "launchPlan": {
+        "targetAudience": "Målgrupp",
+        "howToReach": "Hur vi når dem",
+        "positioning": "Positionering",
+        "budgetOverview": "Kostnad och budget",
+        "whoPays": "Vem som betalar",
+        "successMetrics": "Framgångsmått"
+      },
+      "pilotEvaluation": {
+        "successCriteria": "Framgångskriterier",
+        "executionNotes": "Genomförande",
+        "resultsSummary": "Resultat"
+      },
+      "establishmentPlan": {
+        "scaledProcessNotes": "Arbetssätt som håller",
+        "supporterBaseNotes": "Stödbas"
+      },
+      "scalingPlan": {
+        "goals": "Mål",
+        "geographies": "Var",
+        "capitalPlan": "Kapitalplan",
+        "teamOrLicenseModel": "Team- eller licensmodell",
+        "coreFixed": "Det som ligger fast",
+        "coreAdaptable": "Det som kan anpassas"
+      },
+      "impactFollowup": {
+        "story": "Berättelsen",
+        "voiceQuote": "Citat",
+        "voiceWho": "Vem som sa det",
+        "externalVerificationNotes": "Extern bekräftelse",
+        "celebrationNotes": "Firande"
+      }
+    },
+    "pagePending": "{count, plural, one {# förslag väntar i det här dokumentet} other {# förslag väntar i det här dokumentet}}",
+    "pagePendingLink": "Granska"
   }
 }

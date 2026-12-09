@@ -102,7 +102,7 @@ describe("MCP protocol", () => {
 
 describe("assistant tools", () => {
   it("every write tool needs the suggest scope", () => {
-    expect([...WRITE_TOOLS].sort()).toEqual(["comment_on_card", "create_card", "save_market_scan_findings", "submit_card_for_review", "suggest_canvas_change", "write_canvas_block"]);
+    expect([...WRITE_TOOLS].sort()).toEqual(["comment_on_card", "create_card", "save_market_scan_findings", "submit_card_for_review", "suggest_canvas_change", "suggest_change", "write_canvas_block", "write_draft"]);
     expect(toolsFor("SUGGEST")).toHaveLength(ASSISTANT_TOOLS.length);
   });
 
@@ -124,13 +124,28 @@ describe("assistant tools", () => {
     const src = read(f);
     for (const re of FORBIDDEN) expect(src).not.toMatch(re);
   });
-  // #592: a suggestion only ever becomes a proposal; the canvas is written
-  // by the lead who accepts it, and nobody credits their own proposal.
-  it("suggest_canvas_change never writes the canvas", () => {
-    const src = read("lib/assistantTools.ts");
-    const body = src.slice(src.indexOf("async function suggestCanvasChange"), src.indexOf("async function saveMarketScanFindings"));
+  // #592/#594: a suggestion only ever becomes a proposal; the document is
+  // written by the lead who accepts it, and nobody credits their own proposal.
+  const fnBody = (src: string, name: string, next: string) => src.slice(src.indexOf(`async function ${name}`), src.indexOf(`async function ${next}`));
+  it("suggest_change never writes a document", () => {
+    const body = fnBody(read("lib/assistantTools.ts"), "suggestChange", "saveMarketScanFindings");
     expect(body).toMatch(/projectRevision\.create/);
-    expect(body).not.toMatch(/leanCanvas\.(upsert|update|create)|saveLeanCanvasField|recordAiWrite/);
+    expect(body).not.toMatch(/\.(upsert|update|updateMany)\(|saveLeanCanvasField|saveProjectText|writeProposableField|recordAiWrite/);
+  });
+  // An assistant never writes over text that's there: write_draft returns
+  // before any write when the field has text.
+  it("write_draft only writes empty fields", () => {
+    const body = fnBody(read("lib/assistantTools.ts"), "writeDraft", "suggestChange");
+    const guard = body.search(/if \(current\?\.trim\(\)\) return/);
+    const firstWrite = body.search(/\.(upsert|update|create)\(/);
+    expect(guard).toBeGreaterThan(-1);
+    expect(firstWrite).toBeGreaterThan(guard);
+    expect(body).not.toMatch(/writeProposableField|updateMany/);
+  });
+  it("the old tool names are aliases of the new ones", () => {
+    const src = read("lib/assistantTools.ts");
+    expect(src).toMatch(/write_canvas_block: \(ctx, args\) => writeDraft\(/);
+    expect(src).toMatch(/suggest_canvas_change: \(ctx, args\) => suggestChange\(/);
   });
 
   it("accepting your own proposal never credits you, and a stale one needs confirming", () => {

@@ -7,6 +7,7 @@ import { prisma } from "@/lib/prisma";
 import { auth } from "@/auth";
 import { hasProjectRole, PROJECT_LEAD_ROLES } from "@/lib/authz";
 import LaunchPlanEditor from "./LaunchPlanEditor";
+import DocumentProposals from "@/components/DocumentProposals";
 
 export async function generateMetadata({
   params,
@@ -50,6 +51,8 @@ export default async function LaunchPlanPage({
   const plan = project.launchPlan;
 
   return (
+    <>
+    <DocumentProposals slug={slug} entity="launchPlan" />
     <LaunchPlanEditor
       projectSlug={slug}
       canEdit={canEdit}
@@ -62,5 +65,6 @@ export default async function LaunchPlanPage({
       channels={plan?.channels ?? []}
       milestones={plan?.milestones ?? []}
     />
+    </>
   );
 }

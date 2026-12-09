@@ -10,6 +10,7 @@ import { hasProjectRole, PROJECT_LEAD_ROLES } from "@/lib/authz";
 import PhaseWorksheetForm from "@/components/PhaseWorksheetForm";
 import { updateImpactFollowup } from "./actions";
 import type { Locale } from "next-intl";
+import DocumentProposals from "@/components/DocumentProposals";
 
 const TEXT_FIELDS = ["externalVerificationNotes", "celebrationNotes"] as const;
 
@@ -58,6 +59,7 @@ export default async function ImpactFollowupPage({
         <h1 className="text-xl font-bold text-dark-slate">{t("title")}</h1>
       </div>
 
+      <DocumentProposals slug={slug} entity="impactFollowup" />
       <PhaseWorksheetForm
         projectSlug={slug}
         namespace="ImpactFollowupForm"

@@ -1,4 +1,4 @@
-import { LEAN_CANVAS_FIELDS, type LeanCanvasField } from "@/app/[locale]/projects/[slug]/(workspace)/lean-canvas/fields";
+import { maxLengthFor, parseProposableField, type RevisionTarget } from "@/lib/proposableFields";
 import { sanitizeHtml } from "@/lib/sanitizeHtml";
 import { plainText } from "@/lib/shareCard";
 
@@ -8,19 +8,11 @@ import { plainText } from "@/lib/shareCard";
 
 export const MAX_PENDING_PER_PROJECT = 3;
 
-export type RevisionTarget =
-  | { entity: "project"; key: "summary" | "description" }
-  | { entity: "leanCanvas"; key: LeanCanvasField };
+export type { RevisionTarget };
 
-const LIMITS = { summary: 500, description: 20_000, canvas: 2_000 } as const;
-
-export function parseRevisionField(field: string): RevisionTarget | null {
-  const [entity, key, ...rest] = field.split(".");
-  if (rest.length) return null;
-  if (entity === "project" && (key === "summary" || key === "description")) return { entity, key };
-  if (entity === "leanCanvas" && (LEAN_CANVAS_FIELDS as readonly string[]).includes(key)) return { entity, key: key as LeanCanvasField };
-  return null;
-}
+// Since #594 every document in lib/proposableFields.ts, not only the
+// project's texts and the canvas.
+export const parseRevisionField = parseProposableField;
 
 export const isRichField = (t: RevisionTarget) => t.entity === "project" && t.key === "description";
 
@@ -33,8 +25,7 @@ export function checkProposal(target: RevisionTarget, raw: string, current: stri
   const value = rich ? sanitizeHtml(raw.trim()) : raw.trim();
   const text = rich ? plainText(value) : value;
   if (!text) return { ok: false, error: "empty" };
-  const limit = target.entity === "leanCanvas" ? LIMITS.canvas : LIMITS[target.key];
-  if (value.length > limit) return { ok: false, error: "too_long" };
+  if (value.length > maxLengthFor(target)) return { ok: false, error: "too_long" };
   const before = current ?? "";
   if ((rich ? plainText(before) : before.trim()) === text) return { ok: false, error: "unchanged" };
   return { ok: true, value };

@@ -10,6 +10,7 @@ import { hasProjectRole, PROJECT_LEAD_ROLES } from "@/lib/authz";
 import PhaseWorksheetForm from "@/components/PhaseWorksheetForm";
 import { updateEstablishmentPlan } from "./actions";
 import type { Locale } from "next-intl";
+import DocumentProposals from "@/components/DocumentProposals";
 
 const TEXT_FIELDS = ["scaledProcessNotes", "supporterBaseNotes"] as const;
 
@@ -58,6 +59,7 @@ export default async function EstablishmentPlanPage({
         <h1 className="text-xl font-bold text-dark-slate">{t("title")}</h1>
       </div>
 
+      <DocumentProposals slug={slug} entity="establishmentPlan" />
       <PhaseWorksheetForm
         projectSlug={slug}
         namespace="EstablishmentPlanForm"

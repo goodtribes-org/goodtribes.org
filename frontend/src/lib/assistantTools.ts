@@ -13,9 +13,13 @@ import { getCanvasFieldLabels } from "@/lib/canvasFieldLabels";
 import { publishToKanban } from "@/lib/redis";
 import { createNotification } from "@/lib/notify";
 import { checkProposal } from "@/lib/projectRevisions";
+import { DOCUMENT_ENTITIES, DRAFTABLE_ENTITIES, PROPOSABLE_DOCUMENTS, documentPage, fieldKey, maxLengthFor, parseProposableField } from "@/lib/proposableFields";
+import { loadDocuments, loadProposableValues } from "@/lib/proposableFieldStore";
+import { snapshotImpactModel } from "@/lib/impactModelVersions";
+import { VALUE_PROPOSITION_FIELDS } from "@/app/[locale]/projects/[slug]/(workspace)/value-proposition/fields";
 import { revisionFieldLabels } from "@/lib/projectRevisionLabels";
 import type { AssistantActor } from "@/lib/assistantOAuth";
-import { LEAN_CANVAS_FIELDS, LEAN_CANVAS_STORED_FIELDS, type LeanCanvasField } from "@/app/[locale]/projects/[slug]/(workspace)/lean-canvas/fields";
+import { LEAN_CANVAS_FIELDS, LEAN_CANVAS_STORED_FIELDS } from "@/app/[locale]/projects/[slug]/(workspace)/lean-canvas/fields";
 import { MARKET_SCAN_TYPES, MATERIAL_NOTE, ToolInputError, WRITE_TOOLS, str } from "@/lib/assistantToolRules";
 
 // What the tools of a member's own assistant do (#590). Every tool acts as
@@ -82,6 +86,31 @@ async function readProject(ctx: Ctx, args: Record<string, unknown>) {
     }),
   ]);
   const c = (canvas ?? {}) as Record<string, unknown>;
+  const [docs, vpProv, imProv, pending, labelOf] = await Promise.all([
+    loadDocuments(p.slug),
+    getFieldProvenance(p.id, "valueProposition"),
+    getFieldProvenance(p.id, "impactModel"),
+    prisma.projectRevision.findMany({ where: { projectId: p.id, status: "PENDING" }, orderBy: { createdAt: "asc" }, select: { id: true, field: true, authorId: true, viaAssistant: true } }),
+    revisionFieldLabels(p.contentLocale ?? "sv"),
+  ]);
+  const provOf: Record<string, Record<string, { author: string } | undefined>> = { valueProposition: vpProv, impactModel: imProv };
+  // Every phase's documents beyond the canvas (#594): what each field holds,
+  // so the assistant can propose (suggest_change) or draft (write_draft).
+  const documents = DOCUMENT_ENTITIES.filter((e) => e !== "leanCanvas").map((entity) => {
+    const row = (docs[entity] ?? {}) as Record<string, unknown>;
+    const draftable = (DRAFTABLE_ENTITIES as readonly string[]).includes(entity);
+    return {
+      document: entity,
+      phase: PROPOSABLE_DOCUMENTS[entity].phase,
+      url: projectUrl(ctx, p.slug, documentPage(entity)),
+      draftable,
+      fields: (PROPOSABLE_DOCUMENTS[entity].fields as readonly string[]).map((f) => {
+        const value = typeof row[f] === "string" ? (row[f] as string) : "";
+        const author = provOf[entity]?.[f]?.author;
+        return { field: `${entity}.${f}`, label: labelOf(`${entity}.${f}`), status: !value.trim() ? "tom" : author === "AI" ? "Antagande" : "skriven av teamet", text: value || null };
+      }),
+    };
+  });
   return {
     note: MATERIAL_NOTE,
     project: { slug: p.slug, title: p.title, summary: p.summary, description: p.description, phase: p.phase, draft: !p.publishedAt, url: projectUrl(ctx, p.slug) },
@@ -90,6 +119,8 @@ async function readProject(ctx: Ctx, args: Record<string, unknown>) {
       const author = provenance[f]?.author;
       return { block: f, label: labels[`leanCanvas.${f}`] ?? f, status: !value.trim() ? "tom" : author === "AI" ? "Antagande" : "skriven av teamet", text: value || null };
     }),
+    documents,
+    openSuggestions: pending.map((r) => ({ field: r.field, label: labelOf(r.field), mine: r.authorId === ctx.actor.userId, viaAssistant: r.viaAssistant, url: projectUrl(ctx, p.slug, `/changes#r-${r.id}`) })),
     marketScan: scan.map((e) => ({ ...e, confirmed: !!e.confirmedAt, confirmedAt: undefined })),
     marketScanFields: MARKET_SCAN_FIELD_KEYS,
     openCards: cards.map((k) => ({ ...k, mine: k.assignee?.id === ctx.actor.userId, url: projectUrl(ctx, p.slug, `/tasks?card=${k.id}`) })),
@@ -138,46 +169,56 @@ async function commentOnCard(ctx: Ctx, args: Record<string, unknown>) {
   return { commented: { cardId: card.id, commentId: comment.id } };
 }
 
-async function writeCanvasBlock(ctx: Ctx, args: Record<string, unknown>) {
+// An assistant's draft in an empty field of a document with provenance
+// (canvas, value proposition, impact model): Antagande until the team edits
+// it. Text the team has written is never touched (#590, #594).
+async function writeDraft(ctx: Ctx, args: Record<string, unknown>, fieldArg?: string) {
   const p = await memberProject(str(args, "project", 200)!, ctx.actor.userId);
-  if (!(await canEditProjectContent(p.id, ctx.actor.userId))) throw new ToolInputError("Du får inte ändra canvasen i det här projektet.");
-  const block = str(args, "block", 60)! as LeanCanvasField;
-  if (!(LEAN_CANVAS_FIELDS as readonly string[]).includes(block)) throw new ToolInputError(`Okänt block: ${block}. Se read_project.`);
+  const target = parseProposableField(fieldArg ?? str(args, "field", 80)!);
+  if (!target || !(DRAFTABLE_ENTITIES as readonly string[]).includes(target.entity)) {
+    throw new ToolInputError("Utkast går att skriva i canvasen, värdeerbjudandet och impactmodellen. Använd suggest_change för andra fält.");
+  }
+  const entity = target.entity as (typeof DRAFTABLE_ENTITIES)[number];
+  if (!(await canEditProjectContent(p.id, ctx.actor.userId))) throw new ToolInputError("Du får inte ändra det här dokumentet i projektet.");
   const text = str(args, "text", 4000)!;
-  const existing = await prisma.leanCanvas.findUnique({ where: { projectSlug: p.slug } });
-  const current = (existing as Record<string, unknown> | null)?.[block];
-  if (typeof current === "string" && current.trim()) return { kept: block, note: "Blocket har redan text och lämnades orört. Föreslå ändringen med suggest_canvas_change i stället." };
-  const canvas = await prisma.leanCanvas.upsert({
-    where: { projectSlug: p.slug },
-    create: { projectSlug: p.slug, [block]: text, updatedById: ctx.actor.userId },
-    update: { [block]: text, updatedById: ctx.actor.userId },
-  });
-  await prisma.leanCanvasVersion.create({ data: { projectSlug: p.slug, savedById: ctx.actor.userId, ...Object.fromEntries(LEAN_CANVAS_STORED_FIELDS.map((f) => [f, canvas[f]])) } });
-  // An assistant's text is a draft, like GoodTribes' own: Antagande until
-  // the team edits it.
-  await recordAiWrite(prisma, { projectId: p.id, entity: "leanCanvas", field: block, status: "ANTAR" });
-  await logAction(ctx, "write_canvas_block", p.id, block);
-  return { written: block, status: "Antagande", url: projectUrl(ctx, p.slug, "/lean-canvas") };
+  if (text.length > maxLengthFor(target)) throw new ToolInputError(`Texten är för lång (högst ${maxLengthFor(target)} tecken).`);
+  const field = fieldKey(target);
+  const current = (await loadProposableValues(p.id))(field);
+  if (current?.trim()) return { kept: field, note: "Fältet har redan text och lämnades orört. Föreslå ändringen med suggest_change i stället." };
+  const data = { [target.key]: text, updatedById: ctx.actor.userId };
+  const where = { projectSlug: p.slug };
+  if (entity === "leanCanvas") {
+    const canvas = await prisma.leanCanvas.upsert({ where, create: { projectSlug: p.slug, ...data }, update: data });
+    await prisma.leanCanvasVersion.create({ data: { projectSlug: p.slug, savedById: ctx.actor.userId, ...Object.fromEntries(LEAN_CANVAS_STORED_FIELDS.map((f) => [f, canvas[f]])) } });
+  } else if (entity === "valueProposition") {
+    const canvas = await prisma.valueProposition.upsert({ where, create: { projectSlug: p.slug, ...data }, update: data });
+    await prisma.valuePropositionVersion.create({ data: { projectSlug: p.slug, savedById: ctx.actor.userId, ...Object.fromEntries(VALUE_PROPOSITION_FIELDS.map((f) => [f, canvas[f]])) } });
+  } else {
+    await prisma.impactModel.upsert({ where, create: { projectSlug: p.slug, ...data }, update: data });
+    await snapshotImpactModel(prisma, p.slug, ctx.actor.userId);
+  }
+  // An assistant's text is a draft, like GoodTribes' own.
+  await recordAiWrite(prisma, { projectId: p.id, entity, field: target.key, status: "ANTAR" });
+  await logAction(ctx, "write_draft", p.id, field);
+  return { written: field, status: "Antagande", url: projectUrl(ctx, p.slug, documentPage(entity)) };
 }
 
-// A proposed change to a block that already has text (#592): an ordinary
-// "Föreslå en ändring" (#290) by the member, marked viaAssistant. A lead
-// accepts or declines it on /changes; nothing is written to the canvas here.
+// A proposed change to any project text (#592, #594): an ordinary "Föreslå
+// en ändring" (#290) by the member, marked viaAssistant. A lead accepts or
+// declines it on /changes; nothing is written to the document here.
 const ASSISTANT_PENDING_PER_PROJECT = 10;
 
-async function suggestCanvasChange(ctx: Ctx, args: Record<string, unknown>) {
+async function suggestChange(ctx: Ctx, args: Record<string, unknown>, fieldArg?: string) {
   const p = await memberProject(str(args, "project", 200)!, ctx.actor.userId);
-  const block = str(args, "block", 60)! as LeanCanvasField;
-  if (!(LEAN_CANVAS_FIELDS as readonly string[]).includes(block)) throw new ToolInputError(`Okänt block: ${block}. Se read_project.`);
-  const canvas = await prisma.leanCanvas.findUnique({ where: { projectSlug: p.slug } });
-  const current = ((canvas as Record<string, unknown> | null)?.[block] as string | null | undefined) ?? null;
-  if (!current?.trim()) throw new ToolInputError("Blocket är tomt. Skriv ett utkast med write_canvas_block i stället.");
-  const field = `leanCanvas.${block}`;
-  const check = checkProposal({ entity: "leanCanvas", key: block }, str(args, "text", 4000)!, current);
-  if (!check.ok) throw new ToolInputError(check.error === "unchanged" ? "Förslaget är samma som texten som redan står där." : check.error === "too_long" ? "Texten är för lång (högst 2 000 tecken)." : "Texten är tom.");
+  const target = parseProposableField(fieldArg ?? str(args, "field", 80)!);
+  if (!target || (target.entity === "project" && target.key === "description")) throw new ToolInputError("Okänt fält. Se documents i read_project.");
+  const field = fieldKey(target);
+  const current = (await loadProposableValues(p.id))(field);
+  const check = checkProposal(target, str(args, "text", 20_000)!, current);
+  if (!check.ok) throw new ToolInputError(check.error === "unchanged" ? "Förslaget är samma som texten som redan står där." : check.error === "too_long" ? `Texten är för lång (högst ${maxLengthFor(target)} tecken).` : "Texten är tom.");
   const reason = str(args, "reason", 1000)!;
   const open = await prisma.projectRevision.findMany({ where: { projectId: p.id, authorId: ctx.actor.userId, status: "PENDING" }, select: { field: true } });
-  if (open.some((r) => r.field === field)) throw new ToolInputError("Det finns redan ett öppet förslag från dig för det här blocket. Vänta tills en ledare har svarat på det.");
+  if (open.some((r) => r.field === field)) throw new ToolInputError("Det finns redan ett öppet förslag från dig för det här fältet. Vänta tills en ledare har svarat på det.");
   if (open.length >= ASSISTANT_PENDING_PER_PROJECT) throw new ToolInputError(`Du har redan ${open.length} öppna förslag i projektet. Vänta tills ledarna har svarat på några.`);
   const revision = await prisma.projectRevision.create({
     data: { projectId: p.id, authorId: ctx.actor.userId, field, baseValue: current, proposedValue: check.value, reason, viaAssistant: true },
@@ -194,13 +235,15 @@ async function suggestCanvasChange(ctx: Ctx, args: Record<string, unknown>) {
     body: reason,
     url: `/projects/${p.slug}/changes#r-${revision.id}`,
   })));
-  await logAction(ctx, "suggest_canvas_change", p.id, revision.id);
+  await logAction(ctx, "suggest_change", p.id, revision.id);
   return {
-    suggested: block,
-    note: "Blocket är oförändrat. En ledare använder eller avvisar förslaget. Godkänner du det själv betalas inga tokens för det.",
+    suggested: field,
+    note: "Fältet är oförändrat. En ledare använder eller avvisar förslaget. Godkänner du det själv betalas inga tokens för det.",
     url: projectUrl(ctx, p.slug, `/changes#r-${revision.id}`),
   };
 }
+
+const canvasField = (args: Record<string, unknown>) => `leanCanvas.${str(args, "block", 60)!}`;
 
 async function saveMarketScanFindings(ctx: Ctx, args: Record<string, unknown>) {
   const p = await memberProject(str(args, "project", 200)!, ctx.actor.userId);
@@ -234,8 +277,11 @@ const HANDLERS: Record<string, (ctx: Ctx, args: Record<string, unknown>) => Prom
   create_card: createCard,
   submit_card_for_review: submitCardForReview,
   comment_on_card: commentOnCard,
-  write_canvas_block: writeCanvasBlock,
-  suggest_canvas_change: suggestCanvasChange,
+  write_draft: (ctx, args) => writeDraft(ctx, args),
+  suggest_change: (ctx, args) => suggestChange(ctx, args),
+  // The first names (#590, #592), kept so connected assistants keep working.
+  write_canvas_block: (ctx, args) => writeDraft(ctx, args, canvasField(args)),
+  suggest_canvas_change: (ctx, args) => suggestChange(ctx, args, canvasField(args)),
   save_market_scan_findings: saveMarketScanFindings,
 };
 
