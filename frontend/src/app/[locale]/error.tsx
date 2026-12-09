@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import Link from "next/link";
+import { reloadIfStale } from "@/lib/staleVersion";
 
 export default function ErrorPage({
   error,
@@ -11,6 +12,8 @@ export default function ErrorPage({
   reset: () => void;
 }) {
   useEffect(() => {
+    // Old code after a deploy: a reload fixes it, so do that instead of a 500.
+    if (reloadIfStale(error)) return;
     console.error(error);
   }, [error]);
 

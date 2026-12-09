@@ -22,6 +22,7 @@ import SideMenu from "@/components/SideMenu";
 import FooterPageManager from "@/components/FooterPageManager";
 import LocaleSwitcher from "@/components/LocaleSwitcher";
 import ConsentGate from "@/components/ConsentGate";
+import StaleVersionReload from "@/components/StaleVersionReload";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import LogoMark from "@/components/LogoMark";
@@ -148,6 +149,7 @@ export default async function LocaleLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organisationJsonLd) }}
         />
+        <StaleVersionReload />
         <NextIntlClientProvider>
           <SessionProvider session={session}>
           <UserEventsProvider enabled={!!session?.user}>
