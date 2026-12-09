@@ -9,12 +9,14 @@ import { saveForm } from "../actions";
 // Options are edited as one line each; they're split again on save.
 type Draft = Omit<FormQuestion, "options"> & { optionsText: string };
 
-const toDraft = (q: FormQuestion): Draft => ({ id: q.id, label: q.label, type: q.type, required: q.required, optionsText: (q.options ?? []).join("\n") });
+const toDraft = (q: FormQuestion): Draft => ({ id: q.id, label: q.label, type: q.type, required: q.required, tests: q.tests ?? "", optionsText: (q.options ?? []).join("\n") });
 const fromDraft = (d: Draft): FormQuestion => ({
   id: d.id,
   label: d.label,
   type: d.type,
   required: d.required,
+  // An interview question's assumption (#616) is kept through every save.
+  ...(d.tests?.trim() ? { tests: d.tests.trim() } : {}),
   ...(d.type === "choice" || d.type === "multi" ? { options: d.optionsText.split("\n").map((o) => o.trim()).filter(Boolean) } : {}),
 });
 
@@ -24,7 +26,7 @@ export default function FormEditor({
   initial,
 }: {
   formId: string;
-  initial: { title: string; intro: string; askContact: boolean; questions: FormQuestion[] };
+  initial: { title: string; intro: string; askContact: boolean; questions: FormQuestion[]; isInterview?: boolean };
 }) {
   const t = useTranslations("ProjectForms");
   const router = useRouter();
@@ -121,6 +123,12 @@ export default function FormEditor({
                   </select>
                 </label>
               </div>
+              {initial.isInterview && (
+                <label className="mt-3 block">
+                  <span className="mb-1 block text-xs font-semibold text-dark-slate/60">{t("tests")}</span>
+                  <input value={q.tests ?? ""} maxLength={MAX_LABEL} onChange={(e) => update(i, { tests: e.target.value })} className={input} />
+                </label>
+              )}
               {(q.type === "choice" || q.type === "multi") && (
                 <label className="mt-3 block">
                   <span className="mb-1 block text-xs font-semibold text-dark-slate/60">{t("options")}</span>

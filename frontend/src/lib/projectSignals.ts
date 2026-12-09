@@ -6,6 +6,7 @@ import { skalaStepsDone } from "@/lib/scaling";
 import { impactStepsDone } from "@/lib/impactStory";
 import { decidedSince, lastRestartAt } from "@/lib/phaseRestart";
 import { prisma } from "@/lib/prisma";
+import { interviewCount as countInterviews } from "@/lib/interviews";
 import { autoDoneKeys, type ProjectSignals } from "@/lib/phaseProgress";
 import { LEAN_CANVAS_BLOCKS } from "@/app/[locale]/projects/[slug]/(workspace)/lean-canvas/fields";
 import { VALUE_PROPOSITION_FIELDS } from "@/app/[locale]/projects/[slug]/(workspace)/value-proposition/fields";
@@ -36,7 +37,7 @@ export const getProjectSignals = cache(async (projectId: string, slug: string): 
         openForReplication: true,
       },
     }),
-    prisma.interviewLogEntry.count({ where: { projectSlug: slug } }),
+    countInterviews(projectId, slug),
     prisma.marketScanEntry.count({ where: { projectSlug: slug } }),
     prisma.projectPlan.findUnique({ where: { projectSlug: slug }, select: { hypothesis: true, mvpType: true, mvpDescription: true, pilotWhere: true, pilotWho: true, pilotDuration: true } }),
     prisma.mvpTest.count({ where: { projectId } }),

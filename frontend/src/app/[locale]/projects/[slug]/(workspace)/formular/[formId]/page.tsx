@@ -28,7 +28,7 @@ export default async function FormPage({
   if (!userId) notFound();
   const form = await prisma.projectForm.findUnique({
     where: { id: formId },
-    select: { id: true, slug: true, title: true, intro: true, questions: true, askContact: true, closedAt: true, project: { select: { id: true, slug: true } } },
+    select: { id: true, slug: true, title: true, intro: true, questions: true, askContact: true, isInterview: true, closedAt: true, project: { select: { id: true, slug: true } } },
   });
   if (!form || form.project.slug !== slug) notFound();
   if (!((await hasProjectRole(form.project.id, userId, PROJECT_LEAD_ROLES)) || (await isSiteAdmin(userId)))) notFound();
@@ -100,7 +100,7 @@ export default async function FormPage({
         {showEdit ? (
           <FormEditor
             formId={form.id}
-            initial={{ title: form.title, intro: form.intro ?? "", askContact: form.askContact, questions }}
+            initial={{ title: form.title, intro: form.intro ?? "", askContact: form.askContact, questions, isInterview: form.isInterview }}
           />
         ) : responses.length === 0 ? (
           <p className="rounded-2xl border border-[#E4E4DF] bg-white p-6 text-sm text-dark-slate/60">{t("noAnswers")}</p>

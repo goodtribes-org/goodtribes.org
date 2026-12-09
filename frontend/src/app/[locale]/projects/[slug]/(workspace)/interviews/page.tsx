@@ -10,6 +10,9 @@ import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { canSeeInterviewNotes } from "@/lib/interviewAccess";
 import InterviewLogTable from "./InterviewLogTable";
+import InterviewAnswers from "./InterviewAnswers";
+import { interviewAnswers } from "@/lib/interviews";
+import { canEditProjectContent } from "@/lib/authz";
 
 export async function generateMetadata({
   params,
@@ -26,9 +29,9 @@ export async function generateMetadata({
 export default async function InterviewLogPage({
   params,
 }: {
-  params: Promise<{ slug: string }>;
+  params: Promise<{ slug: string; locale: string }>;
 }) {
-  const { slug } = await params;
+  const { slug, locale } = await params;
   await notFoundUnlessVisible(slug);
   const session = await auth();
 
@@ -53,12 +56,31 @@ export default async function InterviewLogPage({
     include: { createdBy: { select: { id: true, name: true } } },
   });
 
+  // The interview form's answers (#616): link, email and direct interviews.
+  const userId = session?.user?.id ?? null;
+  const [answers, canRemoveAll] = await Promise.all([
+    interviewAnswers(project.id),
+    userId ? canEditProjectContent(project.id, userId) : Promise.resolve(false),
+  ]);
+  const ownDirect = userId
+    ? await prisma.projectFormResponse.findMany({ where: { interviewerId: userId, form: { projectId: project.id, isInterview: true } }, select: { id: true } })
+    : [];
+
   return (
-    <InterviewLogTable
-      projectSlug={slug}
-      entries={entries}
-      canLog={canLog}
-      currentUserId={session?.user?.id ?? null}
-    />
+    <>
+      <InterviewLogTable
+        projectSlug={slug}
+        entries={entries}
+        canLog={canLog}
+        currentUserId={userId}
+      />
+      <InterviewAnswers
+        locale={locale}
+        questions={answers.questions}
+        rows={answers.rows}
+        canRemoveAll={canRemoveAll}
+        removableIds={ownDirect.map((r) => r.id)}
+      />
+    </>
   );
 }
