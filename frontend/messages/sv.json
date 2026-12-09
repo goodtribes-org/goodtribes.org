@@ -1222,7 +1222,8 @@
     "publishDateError": "Slutdatumet har redan passerat. Ändra det först.",
     "orgHeading": "Utmaningar",
     "orgEmpty": "Inga utmaningar än. Ställ en fråga som ni vill ha idéer på.",
-    "newChallenge": "+ Ny utmaning"
+    "newChallenge": "+ Ny utmaning",
+    "webhooks": "Webhooks"
   },
   "ChallengeForm": {
     "newHeading": "Ny utmaning",
@@ -7634,5 +7635,36 @@
       "not_logged_in": "Logga in först.",
       "generic": "Något gick fel. Försök igen."
     }
+  },
+  "OrgWebhooks": {
+    "heading": "Webhooks",
+    "intro": "Koppla era egna system, till exempel ett CRM, Slack eller ett ärendesystem, till det som händer med era utmaningar. Vi skickar ett signerat anrop till adressen ni anger. Det innehåller bara det som redan syns publikt.",
+    "none": "Inga webhooks än.",
+    "disabled": "Avstängd",
+    "test": "Skicka test",
+    "testOk": "Testet kom fram",
+    "testFailed": "Testet kom inte fram",
+    "enable": "Slå på igen",
+    "remove": "Ta bort",
+    "confirmRemove": "Ta bort webhooken?",
+    "addHeading": "Lägg till en webhook",
+    "add": "Lägg till",
+    "secretHeading": "Hemligheten för signaturen",
+    "secretOnce": "Spara den nu. Den visas bara en gång.",
+    "secretDone": "Jag har sparat den",
+    "event": {
+      "challenge_idea_shared": "Någon delar en idé till en utmaning",
+      "challenge_idea_driven": "Ett projekt startas från ett svar"
+    },
+    "error": {
+      "invalid": "Adressen gick inte att läsa.",
+      "not_https": "Adressen måste börja med https://.",
+      "credentials": "Adressen får inte innehålla användarnamn eller lösenord.",
+      "private": "Adressen pekar på ett internt nät och kan inte användas.",
+      "no_events": "Välj minst en händelse.",
+      "too_many": "En organisation kan ha högst {max} webhooks."
+    },
+    "verifyHeading": "Kontrollera signaturen",
+    "verifyIntro": "Varje anrop har rubrikerna X-GoodTribes-Timestamp och X-GoodTribes-Signature. Räkna ut HMAC-SHA256 med er hemlighet över tidsstämpeln, en punkt och den oförändrade kroppen, och jämför."
   }
 }

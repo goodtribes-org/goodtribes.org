@@ -39,6 +39,7 @@ model Organisation {
   partnerships   Partnership[]             @relation("OrganisationPartnerships")
   challenges     Challenge[]               @relation("OrganisationChallenges")
   goals          OrganisationGoal[]
+  webhooks    OrgWebhook[]
 }
 
 // Lowercase (not the SCREAMING_SNAKE_CASE used elsewhere in this schema,

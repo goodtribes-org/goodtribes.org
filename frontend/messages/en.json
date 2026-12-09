@@ -1222,7 +1222,8 @@
     "publishDateError": "The deadline has already passed. Change it first.",
     "orgHeading": "Challenges",
     "orgEmpty": "No challenges yet. Ask a question you want ideas on.",
-    "newChallenge": "+ New challenge"
+    "newChallenge": "+ New challenge",
+    "webhooks": "Webhooks"
   },
   "ChallengeForm": {
     "newHeading": "New challenge",
@@ -7634,5 +7635,36 @@
       "not_logged_in": "Log in first.",
       "generic": "Something went wrong. Try again."
     }
+  },
+  "OrgWebhooks": {
+    "heading": "Webhooks",
+    "intro": "Connect your own systems, such as a CRM, Slack or a ticketing system, to what happens with your challenges. We send a signed request to the address you give. It only contains what is already public.",
+    "none": "No webhooks yet.",
+    "disabled": "Switched off",
+    "test": "Send test",
+    "testOk": "The test got through",
+    "testFailed": "The test did not get through",
+    "enable": "Switch on again",
+    "remove": "Remove",
+    "confirmRemove": "Remove the webhook?",
+    "addHeading": "Add a webhook",
+    "add": "Add",
+    "secretHeading": "The signing secret",
+    "secretOnce": "Save it now. It is only shown once.",
+    "secretDone": "I have saved it",
+    "event": {
+      "challenge_idea_shared": "Someone shares an idea to a challenge",
+      "challenge_idea_driven": "A project starts from an answer"
+    },
+    "error": {
+      "invalid": "The address could not be read.",
+      "not_https": "The address must start with https://.",
+      "credentials": "The address may not contain a username or password.",
+      "private": "The address points to an internal network and can't be used.",
+      "no_events": "Choose at least one event.",
+      "too_many": "An organisation can have at most {max} webhooks."
+    },
+    "verifyHeading": "Check the signature",
+    "verifyIntro": "Every request has the headers X-GoodTribes-Timestamp and X-GoodTribes-Signature. Compute HMAC-SHA256 with your secret over the timestamp, a dot and the unchanged body, and compare."
   }
 }

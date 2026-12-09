@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { emitOrgWebhookEvent } from "@/lib/orgWebhooks";
 import { createNotification } from "@/lib/notify";
 
 // How long the idea author's invitation into a project that drives their
@@ -30,7 +31,7 @@ export async function linkProjectToIdea(ideaId: string, projectId: string, owner
     where: { id: ideaId, hiddenAt: null, status: "open" },
     select: {
       id: true, title: true, authorId: true, author: { select: { email: true } },
-      challenge: { select: { slug: true, title: true, organisationId: true } },
+      challenge: { select: { id: true, slug: true, title: true, organisationId: true } },
       fundingCall: { select: { title: true, deadline: true, fundingSource: { select: { name: true } } } },
     },
   });
@@ -117,6 +118,8 @@ export async function linkProjectToIdea(ideaId: string, projectId: string, owner
   // #228: an answer to a challenge got going — its organisation's owners
   // and admins hear it, since they may have support to offer.
   if (idea.challenge) {
+    // …and the organisation's own systems, if it has a webhook (#609).
+    void emitOrgWebhookEvent(idea.challenge.organisationId, "challenge.idea_driven", { challengeId: idea.challenge.id, ideaId, projectId });
     const leads = await prisma.organisationMember.findMany({
       where: { organisationId: idea.challenge.organisationId, role: { in: ["OWNER", "ADMIN"] } },
       select: { userId: true },
