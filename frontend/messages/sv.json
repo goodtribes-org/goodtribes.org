@@ -4372,6 +4372,7 @@
   },
   "AiSuggestion": {
     "label": "Förslag",
+    "labelFrom": "Förslag från {name}",
     "use": "Använd",
     "useParts": "Använd delar",
     "ignore": "Ignorera"
@@ -6298,6 +6299,9 @@
     "viaAssistant": "via assistent",
     "viaAssistantHelp": "Skrivet av medlemmens egen assistent",
     "ownNoCredit": "Det här är ditt eget förslag. Texten används, men inga tokens betalas för det.",
+    "agentNoCredit": "Förslaget kommer från en av GoodTribes agenter. Texten används, men inga tokens betalas för det.",
+    "byAgent": "agent",
+    "byAgentHelp": "Skrivet av en av GoodTribes agenter, inte en människa",
     "blockPending": "{count, plural, one {# förslag} other {# förslag}}",
     "blockPendingHelp": "Förslag på ny text för blocket. Öppna för att jämföra och bestämma."
   },

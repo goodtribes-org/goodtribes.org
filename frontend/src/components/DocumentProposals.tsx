@@ -7,13 +7,16 @@ import { loadProposableValues } from "@/lib/proposableFieldStore";
 import { revisionFieldLabels } from "@/lib/projectRevisionLabels";
 import { Link } from "@/i18n/navigation";
 import ProposeChange from "@/components/ProposeChange";
+import { agentUserIds } from "@/lib/aiAgents";
 
 // Förslag på ett av projektets dokument (#594): which fields have proposed
 // changes waiting (leads see all, others their own, each linking to /changes),
 // and "Föreslå en ändring" for logged-in people who can't edit the document,
 // like the canvas's blocks (#290/#592). Renders nothing when there's nothing
 // to show.
-export default async function DocumentProposals({ slug, entity }: { slug: string; entity: Exclude<DocumentEntity, "leanCanvas"> }) {
+// hideAgents: the page shows GoodTribes' own suggestions (#596) in a box next
+// to each field, so they aren't counted here too.
+export default async function DocumentProposals({ slug, entity, hideAgents = false }: { slug: string; entity: Exclude<DocumentEntity, "leanCanvas">; hideAgents?: boolean }) {
   const session = await auth();
   const userId = session?.user?.id;
   if (!userId) return null;
@@ -28,7 +31,7 @@ export default async function DocumentProposals({ slug, entity }: { slug: string
   const locale = await getLocale();
   const [rows, labelOf, t, current] = await Promise.all([
     prisma.projectRevision.findMany({
-      where: { projectId: project.id, status: "PENDING", field: { startsWith: `${entity}.` }, ...(seeAll ? {} : { authorId: userId }) },
+      where: { projectId: project.id, status: "PENDING", field: { startsWith: `${entity}.` }, ...(hideAgents ? { authorId: { notIn: [...(await agentUserIds())] } } : {}), ...(seeAll ? {} : { authorId: userId }) },
       orderBy: { createdAt: "asc" },
       select: { id: true, field: true },
     }),

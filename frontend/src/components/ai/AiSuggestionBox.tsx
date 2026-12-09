@@ -15,7 +15,7 @@ export default function AiSuggestionBox({
   canEdit,
   onUseParts,
 }: {
-  suggestion: { id: string; content: string };
+  suggestion: { id: string; content: string; author?: string | null };
   canEdit: boolean;
   onUseParts: () => void;
 }) {
@@ -37,7 +37,7 @@ export default function AiSuggestionBox({
 
   return (
     <div className="mt-2 rounded-md border border-dashed border-coral/50 bg-coral/5 p-2">
-      <p className="text-[10px] font-semibold uppercase tracking-wide text-coral">{t("label")}</p>
+      <p className="text-[10px] font-semibold uppercase tracking-wide text-coral">{suggestion.author ? t("labelFrom", { name: suggestion.author }) : t("label")}</p>
       <p className="mt-0.5 whitespace-pre-wrap text-xs leading-relaxed text-dark-slate/80">{suggestion.content}</p>
       {canEdit && (
         <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-[11px] font-medium">

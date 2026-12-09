@@ -14,6 +14,8 @@ import { VALUE_PROPOSITION_FIELDS } from "@/app/[locale]/projects/[slug]/(worksp
 import { IMPACT_MODEL_FIELDS } from "@/app/[locale]/projects/[slug]/(workspace)/impact-model/fields";
 import { CANVAS_REVIEW_SYSTEM_PROMPT, CANVAS_REVIEW_TOOL } from "@/lib/prompts/canvasReview";
 import { TASK_MODEL } from "@/lib/aiModels";
+import { REVISION_PREFIX } from "@/lib/aiSuggestions";
+import { decideAgentRevision, type AgentRevisionAction } from "@/lib/agentRevisions";
 
 type CanvasEntity = "leanCanvas" | "valueProposition" | "impactModel";
 
@@ -38,10 +40,23 @@ function revalidate(slug: string) {
   revalidatePath(`/projects/${slug}`, "layout");
 }
 
+// An agent's proposed change (#596): the box decides it like /changes does.
+async function decideRevision(id: string, action: AgentRevisionAction): Promise<boolean> {
+  if (!id.startsWith(REVISION_PREFIX)) return false;
+  const revisionId = id.slice(REVISION_PREFIX.length);
+  const row = await prisma.projectRevision.findUnique({ where: { id: revisionId }, select: { projectId: true } });
+  if (!row) throw new Error("Förslaget finns inte längre");
+  const userId = await requireLeadFor(row.projectId);
+  const { slug } = await decideAgentRevision(revisionId, userId, action);
+  revalidate(slug);
+  return true;
+}
+
 // "Använd": the human chooses to put the AI's text in the field as-is. It's
 // the human's decision, so this may replace existing text — that's exactly
 // what they asked for. The field is then an (accepted) AI draft.
 export async function applyAiSuggestion(id: string) {
+  if (await decideRevision(id, "use")) return;
   const s = await loadSuggestion(id);
   const userId = await requireLeadFor(s.project.id);
   const slug = s.project.slug;
@@ -70,6 +85,7 @@ export async function applyAiSuggestion(id: string) {
 // the field (a normal block save). Marks the field as an edited AI draft
 // and closes the suggestion.
 export async function markAiSuggestionPartlyUsed(id: string) {
+  if (await decideRevision(id, "partly")) return;
   const s = await loadSuggestion(id);
   const userId = await requireLeadFor(s.project.id);
   await prisma.fieldProvenance.updateMany({
@@ -81,6 +97,7 @@ export async function markAiSuggestionPartlyUsed(id: string) {
 }
 
 export async function ignoreAiSuggestion(id: string) {
+  if (await decideRevision(id, "ignore")) return;
   const s = await loadSuggestion(id);
   const userId = await requireLeadFor(s.project.id);
   await prisma.aiFieldSuggestion.update({ where: { id }, data: { status: "ignored", decidedById: userId, decidedAt: new Date() } });

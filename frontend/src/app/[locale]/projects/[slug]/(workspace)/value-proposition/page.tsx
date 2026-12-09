@@ -79,7 +79,7 @@ export default async function ValuePropositionPage({
       />
       <SectionIntro introKey="valuePropositionPage" />
 
-      <DocumentProposals slug={slug} entity="valueProposition" />
+      <DocumentProposals slug={slug} entity="valueProposition" hideAgents={!!ai} />
       {ai?.aiAvailable && <CanvasAiBar projectSlug={slug} entity="valueProposition" stepKey={ai.stepKey} mode={ai.mode} canEdit={canEdit} />}
       <CanvasIterateProvider enabled={!!ai?.aiAvailable && ai.mode !== "MANUAL" && canEdit}>
         <ValuePropositionGrid
