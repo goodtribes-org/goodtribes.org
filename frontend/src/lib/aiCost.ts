@@ -22,7 +22,11 @@ const CACHE_READ_FACTOR = 0.1;
 // Web search is billed per search: $10 per 1 000.
 const WEB_SEARCH_MICRO_USD = 10_000;
 
-export function costMicroUsd(model: string, usage: AnthropicSdk.Usage): number {
+// The Message Batches API (#585) costs half, tokens and cache alike; web
+// searches cost the same.
+export const BATCH_FACTOR = 0.5;
+
+export function costMicroUsd(model: string, usage: AnthropicSdk.Usage, opts: { batch?: boolean } = {}): number {
   const p = modelPrice(model);
   const tokens =
     (usage.input_tokens ?? 0) * p.input +
@@ -30,5 +34,5 @@ export function costMicroUsd(model: string, usage: AnthropicSdk.Usage): number {
     (usage.cache_creation_input_tokens ?? 0) * p.input * CACHE_WRITE_FACTOR +
     (p.cacheRead !== undefined ? (usage.cache_read_input_tokens ?? 0) * p.cacheRead : (usage.cache_read_input_tokens ?? 0) * p.input * CACHE_READ_FACTOR);
   const searches = (usage.server_tool_use?.web_search_requests ?? 0) * WEB_SEARCH_MICRO_USD;
-  return Math.ceil(tokens + searches);
+  return Math.ceil(tokens * (opts.batch ? BATCH_FACTOR : 1) + searches);
 }

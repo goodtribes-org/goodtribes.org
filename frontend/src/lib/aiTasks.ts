@@ -55,6 +55,11 @@ export type AiTask = {
   // An open conversation where anyone can ask for anything (steg 7): the
   // gate adds the purpose rule (lib/aiScope.ts) to these tasks' calls.
   openConversation?: true;
+  // Nobody waits for the answer (#585): with the flag ai-batch on, the call
+  // goes through the Message Batches API at half the price (lib/aiBatch.ts).
+  // Only for BACKGROUND/AGENT tasks whose continuation is a registered batch
+  // handler (lib/aiBatchHandlers.ts), and only tools that work in a batch.
+  batchable?: true;
 };
 
 const USER = ["USER"] as const;
@@ -108,8 +113,8 @@ export const AI_TASKS = {
   "kanban.agent-revision": { feature: "kanban-agent", category: "project-management", tier: "standard", payer: "project", initiators: USER, agentRole: "project-lead" },
   "meeting.suggest": { feature: "meeting-notes", category: "project-management", tier: "fast", payer: "project", initiators: USER, agentRole: "project-lead" },
   // Bakgrundsagenterna (steg 14b, #526): suggestions on the workspace a person approves or removes.
-  "agent.summarize-discussion": { feature: "project-update", category: "project-management", tier: "fast", payer: "project", initiators: AGENT, agentRole: "project-lead" },
-  "agent.next-cards": { feature: "first-tasks", category: "project-management", tier: "standard", payer: "project", initiators: AGENT, agentRole: "project-lead" },
+  "agent.summarize-discussion": { feature: "project-update", category: "project-management", tier: "fast", payer: "project", initiators: AGENT, agentRole: "project-lead", batchable: true },
+  "agent.next-cards": { feature: "first-tasks", category: "project-management", tier: "standard", payer: "project", initiators: AGENT, agentRole: "project-lead", batchable: true },
   "maturity.report": { feature: "maturity-report", category: "analysis", tier: "standard", payer: "project", initiators: USER, agentRole: "analyst" },
   "maturity.scaling-plan": { feature: "maturity-report", category: "planning", tier: "standard", payer: "project", initiators: USER, agentRole: "strategist" },
   "network.insights": { feature: "network-insights", category: "analysis", tier: "standard", payer: "project", initiators: USER, agentRole: "analyst" },

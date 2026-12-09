@@ -1,6 +1,6 @@
 import fs from "fs";
 import path from "path";
-import { AI_INITIATORS, AI_TASKS, isAiTaskKey, isInitiatorAllowed } from "@/lib/aiTasks";
+import { AI_INITIATORS, AI_TASKS, isAiTaskKey, isInitiatorAllowed, type AiTask } from "@/lib/aiTasks";
 import { AI_TOOL_KEYS } from "@/lib/aiToolKeys";
 
 // Uppgiftsregistret (AI-motorns plan, steg 1, #495): every AI call names a
@@ -18,13 +18,15 @@ function sourceFiles(dir: string): string[] {
   });
 }
 
-// The argument object of every getAiClientFor({ … }) call outside the gate itself.
-function gateCalls(): { file: string; arg: string }[] {
-  const calls: { file: string; arg: string }[] = [];
+// The argument object of every getAiClientFor({ … }) call outside the gate
+// itself, and the gate request of every runOrQueue({ … }, …) (#585).
+function gateCalls(): { file: string; arg: string; via: string }[] {
+  const calls: { file: string; arg: string; via: string }[] = [];
   for (const file of sourceFiles(SRC)) {
     if (file.endsWith(path.join("lib", "aiMode.ts"))) continue;
     const s = fs.readFileSync(file, "utf8");
-    const re = /getAiClientFor\(\{/g;
+    if (file.endsWith(path.join("lib", "aiBatch.ts"))) continue;
+    const re = /(getAiClientFor|runOrQueue)\(\s*\{/g;
     let m: RegExpExecArray | null;
     while ((m = re.exec(s))) {
       let depth = 1;
@@ -34,7 +36,7 @@ function gateCalls(): { file: string; arg: string }[] {
         else if (s[i] === "}") depth--;
         i++;
       }
-      calls.push({ file: path.relative(SRC, file), arg: s.slice(m.index + m[0].length, i - 1) });
+      calls.push({ file: path.relative(SRC, file), arg: s.slice(m.index + m[0].length, i - 1), via: m[1] });
     }
   }
   return calls;
@@ -94,6 +96,17 @@ describe("AI task registry", () => {
   it("only GoodTribes' own work is paid from the platform pot", () => {
     for (const t of Object.values(AI_TASKS)) {
       expect(t.payer === "platform-pool").toBe(t.category === "platform");
+    }
+  });
+
+  // Batch-kön (#585): a batchable task is work nobody waits for, and its call
+  // goes through runOrQueue so it can be queued.
+  it("only background and agent tasks are batchable, and they go through runOrQueue", () => {
+    for (const [key, task] of Object.entries(AI_TASKS) as [string, AiTask][]) {
+      if (!task.batchable) continue;
+      expect([key, (task.initiators as readonly string[]).includes("USER")]).toEqual([key, false]);
+      const sites = calls.filter((c) => c.arg.match(/\btask:\s*"([^"]+)"/)?.[1] === key);
+      expect([key, sites.length > 0 && sites.every((c) => c.via === "runOrQueue")]).toEqual([key, true]);
     }
   });
 });

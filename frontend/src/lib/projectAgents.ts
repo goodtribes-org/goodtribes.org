@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
-import { getAiClientFor } from "@/lib/aiMode";
+import type AnthropicSdk from "@anthropic-ai/sdk";
+import { hasPendingAiBatch, runOrQueue } from "@/lib/aiBatch";
 import { TASK_MODEL } from "@/lib/aiModels";
 import { wrapUntrusted } from "@/lib/untrusted";
 import { logger } from "@/lib/logger";
@@ -34,7 +35,9 @@ export * from "@/lib/projectAgentRules";
 // (markCardNeedsHelp, the board's createCard, a post in the channel).
 // AI jobs run as initiator AGENT, charged to the project's credits and
 // bounded by the background share (steg 8); no credits = no AI jobs, the
-// rule-based ones still run.
+// rule-based ones still run. With the flag ai-batch on, the two AI jobs go
+// through the batch queue at half the price (#585, lib/aiBatch.ts): the
+// suggestion then arrives when the batch is done, usually within the hour.
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -135,8 +138,8 @@ export async function runSummaryJob(p: AgentProject, now = new Date()): Promise<
   const count = await prisma.message.count({ where });
   if (!summaryDue(count, last?.createdAt ?? null, now)) return 0;
 
-  const gate = await getAiClientFor({ task: "agent.summarize-discussion", initiator: "AGENT", jobId: agentJobId(p.id, "summary", now), kind: "assist", userId: null, projectId: p.id, language: "project" });
-  if (!gate.ok) return 0;
+  // An earlier request may still be in the batch queue (#585).
+  if (await hasPendingAiBatch(p.id, "agent.summary")) return 0;
 
   const messages = await prisma.message.findMany({
     where,
@@ -146,29 +149,35 @@ export async function runSummaryJob(p: AgentProject, now = new Date()): Promise<
   });
   messages.reverse();
   const posts = messages.map((m) => `#${m.room.name} ${m.author.name ?? "?"}: ${m.body.replace(/<[^>]*>/g, " ")}`).join("\n");
-  try {
-    const res = await gate.client.messages.create(
-      {
-        model: TASK_MODEL,
-        max_tokens: 1200,
-        system: SUMMARY_SYSTEM,
-        tools: [SUMMARY_TOOL],
-        tool_choice: { type: "tool", name: SUMMARY_TOOL.name },
-        messages: [{ role: "user", content: [`Projekt: ${p.title}`, wrapUntrusted("Inlägg i projektets kanaler", posts)].join("\n\n") }],
-      },
-      { timeout: 90_000, maxRetries: 1 },
-    );
-    const block = res.content.find((b) => b.type === "tool_use");
-    const points = coerceSummary(block && block.type === "tool_use" ? block.input : null, posts);
-    if (points.length === 0) return 0;
-    await prisma.agentSuggestion.create({
-      data: { projectId: p.id, role: "project-lead", kind: "SUMMARY", title: String(count), body: points.map((x) => `• ${x.text}`).join("\n") },
-    });
-    return 1;
-  } catch (err) {
-    logger.error("agent summary failed", { projectId: p.id, error: err instanceof Error ? err.message : String(err) });
-    return 0;
-  }
+  const r = await runOrQueue(
+    { task: "agent.summarize-discussion", initiator: "AGENT", jobId: agentJobId(p.id, "summary", now), kind: "assist", userId: null, projectId: p.id, language: "project" },
+    {
+      model: TASK_MODEL,
+      max_tokens: 1200,
+      system: SUMMARY_SYSTEM,
+      tools: [SUMMARY_TOOL],
+      tool_choice: { type: "tool", name: SUMMARY_TOOL.name },
+      messages: [{ role: "user", content: [`Projekt: ${p.title}`, wrapUntrusted("Inlägg i projektets kanaler", posts)].join("\n\n") }],
+    },
+    { name: "agent.summary", run: handleSummaryAnswer },
+    { projectId: p.id, posts, count },
+    { timeout: 90_000, maxRetries: 1 },
+  );
+  return r.status === "done" ? r.made : 0;
+}
+
+/** The summary's continuation (#585): the same whether the answer came now or in a batch. */
+export async function handleSummaryAnswer(message: AnthropicSdk.Message, payload: { projectId: string; posts: string; count: number }): Promise<number> {
+  const block = message.content.find((b) => b.type === "tool_use");
+  const points = coerceSummary(block && block.type === "tool_use" ? block.input : null, payload.posts);
+  if (points.length === 0) return 0;
+  // Never a second open summary, if one arrived while this one waited.
+  const open = await prisma.agentSuggestion.count({ where: { projectId: payload.projectId, kind: "SUMMARY", status: "OPEN" } });
+  if (open > 0) return 0;
+  await prisma.agentSuggestion.create({
+    data: { projectId: payload.projectId, role: "project-lead", kind: "SUMMARY", title: String(payload.count), body: points.map((x) => `• ${x.text}`).join("\n") },
+  });
+  return 1;
 }
 
 const CARDS_SYSTEM = `Du är Projektledaren i ett projekt på GoodTribes.org. Fasen projektet är i har inga öppna uppgifter kvar, men några steg i fasen är inte klara. Föreslå högst tre konkreta uppgifter som för projektet vidare i de stegen. En människa i projektet väljer vilka som läggs på tavlan.
@@ -215,8 +224,7 @@ export async function runNextCardsJob(p: AgentProject, now = new Date()): Promis
   const steps = getChecklistForPhase(p.phase).filter((s) => !s.parentKey && !done.has(s.key));
   if (!nextCardsDue(openCards, steps.length, last?.createdAt ?? null, now)) return 0;
 
-  const gate = await getAiClientFor({ task: "agent.next-cards", initiator: "AGENT", jobId: agentJobId(p.id, "nextCards", now), kind: "assist", userId: null, projectId: p.id, phase, language: "project" });
-  if (!gate.ok) return 0;
+  if (await hasPendingAiBatch(p.id, "agent.next-cards")) return 0;
 
   const [project, cards] = await Promise.all([
     prisma.project.findUnique({ where: { id: p.id }, select: { summary: true, description: true } }),
@@ -229,22 +237,27 @@ export async function runNextCardsJob(p: AgentProject, now = new Date()): Promis
     `Öppna steg i fasen (stepKey: namn):\n${steps.map((s) => `- ${s.key}: ${s.label}`).join("\n")}`,
     wrapUntrusted("Projektets uppgifter hittills", cards.length ? cards.map((c) => `- ${c.title}`).join("\n") : "(inga)"),
   ].join("\n\n");
-  try {
-    const res = await gate.client.messages.create(
-      { model: TASK_MODEL, max_tokens: 1200, system: CARDS_SYSTEM, tools: [CARDS_TOOL], tool_choice: { type: "tool", name: CARDS_TOOL.name }, messages: [{ role: "user", content: prompt }] },
-      { timeout: 90_000, maxRetries: 1 },
-    );
-    const block = res.content.find((b) => b.type === "tool_use");
-    const next = coerceNextCards(block && block.type === "tool_use" ? block.input : null, steps.map((s) => s.key), cards.map((c) => c.title));
-    if (next.length === 0) return 0;
-    await prisma.agentSuggestion.createMany({
-      data: next.map((c) => ({ projectId: p.id, role: "project-lead", kind: "NEXT_CARD" as const, title: c.title, body: c.detail, stepKey: c.stepKey, category: c.category })),
-    });
-    return next.length;
-  } catch (err) {
-    logger.error("agent next cards failed", { projectId: p.id, error: err instanceof Error ? err.message : String(err) });
-    return 0;
-  }
+  const r = await runOrQueue(
+    { task: "agent.next-cards", initiator: "AGENT", jobId: agentJobId(p.id, "nextCards", now), kind: "assist", userId: null, projectId: p.id, phase, language: "project" },
+    { model: TASK_MODEL, max_tokens: 1200, system: CARDS_SYSTEM, tools: [CARDS_TOOL], tool_choice: { type: "tool", name: CARDS_TOOL.name }, messages: [{ role: "user", content: prompt }] },
+    { name: "agent.next-cards", run: handleNextCardsAnswer },
+    { projectId: p.id, stepKeys: steps.map((s) => s.key), existingTitles: cards.map((c) => c.title) },
+    { timeout: 90_000, maxRetries: 1 },
+  );
+  return r.status === "done" ? r.made : 0;
+}
+
+/** The card suggestions' continuation (#585). */
+export async function handleNextCardsAnswer(message: AnthropicSdk.Message, payload: { projectId: string; stepKeys: string[]; existingTitles: string[] }): Promise<number> {
+  const block = message.content.find((b) => b.type === "tool_use");
+  const next = coerceNextCards(block && block.type === "tool_use" ? block.input : null, payload.stepKeys, payload.existingTitles);
+  if (next.length === 0) return 0;
+  const open = await prisma.agentSuggestion.count({ where: { projectId: payload.projectId, kind: "NEXT_CARD", status: "OPEN" } });
+  if (open > 0) return 0;
+  await prisma.agentSuggestion.createMany({
+    data: next.map((c) => ({ projectId: payload.projectId, role: "project-lead", kind: "NEXT_CARD" as const, title: c.title, body: c.detail, stepKey: c.stepKey, category: c.category })),
+  });
+  return next.length;
 }
 
 const JOBS: Record<AgentJob, (p: AgentProject, now: Date) => Promise<number>> = {
