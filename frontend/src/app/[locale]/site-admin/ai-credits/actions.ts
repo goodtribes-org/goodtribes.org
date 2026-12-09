@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { requireAdminSession } from "@/lib/authz";
 import { AI_POOLS, decideAiCreditRequest, topUpAiPool, type AiPoolAccount } from "@/lib/aiCredits";
 import { createNotification } from "@/lib/notify";
+import { retryAiBatchRequest } from "@/lib/aiBatch";
 
 // A site admin's decision on a project's application for more AI credits
 // (#370). The requester is told either way.
@@ -34,5 +35,12 @@ export async function topUpPool(account: AiPoolAccount, formData: FormData) {
   const adminId = await requireAdminSession();
   if (!AI_POOLS.includes(account)) return;
   await topUpAiPool(account, Number(formData.get("credits")), adminId);
+  revalidatePath("/site-admin/ai-credits");
+}
+
+// Send a failed batch request again with the next batch (#585).
+export async function retryBatchRequest(id: string) {
+  await requireAdminSession();
+  await retryAiBatchRequest(id);
   revalidatePath("/site-admin/ai-credits");
 }

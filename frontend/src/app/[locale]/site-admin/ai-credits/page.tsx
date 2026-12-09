@@ -6,6 +6,7 @@ import { getAiSiteStatus } from "@/lib/anthropic";
 import { AI_POOLS, creditsFromMicro, getAiCreditSources, getAiCreditStatus, getAiPoolStatus, monthlyGrantCapCredits, type AiCreditSource, type AiPoolAccount } from "@/lib/aiCredits";
 import { decideAiCredits, topUpPool } from "./actions";
 import UsageSection from "./UsageSection";
+import BatchQueueSection from "./BatchQueueSection";
 
 // AI-krediter (#370): the site's monthly AI cap, and projects' applications
 // for more credits. Admin-only tooling, hardcoded Swedish like the rest of
@@ -138,6 +139,8 @@ export default async function AiCreditsAdminPage({ searchParams }: { searchParam
           </div>
         )}
       </section>
+
+      <BatchQueueSection />
 
       <UsageSection month={month} />
     </div>

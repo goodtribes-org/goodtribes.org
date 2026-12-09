@@ -1,0 +1,48 @@
+// Batch-kön (#585): AI work nobody waits for goes through Anthropic's Message
+// Batches API at half the price. lib/aiBatch.ts queues a call (or runs it at
+// once when batch is off), the sweep (/api/cron/process-outbox) sends the
+// queue as one batch, fetches finished results, charges them and runs the
+// task's continuation (lib/aiBatchHandlers.ts).
+
+enum AiBatchStatus {
+  QUEUED
+  SUBMITTED
+  // Claimed by the sweep that charges the result and runs the continuation.
+  HANDLING
+  DONE
+  FAILED
+}
+
+model AiBatchRequest {
+  id           String          @id @default(cuid())
+  // An AI_TASKS key (lib/aiTasks.ts) with batchable: true.
+  task         String
+  initiator    AiCallInitiator
+  jobId        String?
+  // Plain columns, like AiCall: the row outlives a removed project.
+  projectId    String?
+  userId       String?
+  // The account to charge (AiCreditTarget), decided when the call was queued.
+  chargeTarget Json
+  // The request exactly as it goes to the model: tier, language, rules applied.
+  params       Json
+  // Which continuation runs on the answer, and what it needs.
+  handler      String
+  payload      Json
+  status       AiBatchStatus   @default(QUEUED)
+  // Times it has been sent; an errored or expired request is sent again up to a cap.
+  attempts     Int             @default(0)
+  batchId      String?
+  // succeeded | errored | canceled | expired, from the batch's result.
+  resultType   String?
+  lastError    String?
+  aiCallId     String?
+  submittedAt  DateTime?
+  finishedAt   DateTime?
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+
+  @@index([status, createdAt])
+  @@index([batchId])
+  @@index([projectId, handler, status])
+}

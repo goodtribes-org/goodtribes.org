@@ -6,6 +6,7 @@ import {
   checkAiRateLimit,
   peekAiRateLimit,
   createAnthropicClient,
+  createAnthropicBatchClient,
   isAiEnabled,
   isAiTemporarilyUnavailable,
   recordAiSiteSpend,
@@ -14,15 +15,16 @@ import { hasCreditsFor, recordCreditSpend, type AiCreditTarget, type AiPoolAccou
 import { chargeTarget } from "@/lib/aiCharge";
 import { costMicroUsd } from "@/lib/aiCost";
 import { logger } from "@/lib/logger";
-import { normalizeContentLocale, withLanguageClient } from "@/lib/aiLanguage";
+import { normalizeContentLocale, withLanguageClient, withOutputLanguage, type ContentLocale } from "@/lib/aiLanguage";
 import { isKnownAiToolKey, type AiToolKey } from "@/lib/aiToolKeys";
 import { toDisplayPhase } from "@/lib/projectPhase";
-import { getAiTask, isInitiatorAllowed, modelTierForTask, type AiInitiator, type AiTaskKey } from "@/lib/aiTasks";
-import { modelForTier, withTierModel } from "@/lib/aiModels";
+import { getAiTask, isInitiatorAllowed, modelTierForTask, type AiInitiator, type AiModelTier, type AiTaskKey } from "@/lib/aiTasks";
+import { adaptParams, modelForTier, resolveTier, withTierModel } from "@/lib/aiModels";
 import { chargedToFor, recordAiCall, spentSinceMicro } from "@/lib/aiCallLog";
 import { coachDailyLimitMicroUsd, stockholmDayStart } from "@/lib/coachCharge";
 import { checkAiLimits, type AiLimitReason } from "@/lib/aiLimits";
-import { withScopeClient } from "@/lib/aiScope";
+import { isScopedTask, withScopeClient, withScopeRule } from "@/lib/aiScope";
+import { withRule } from "@/lib/untrusted";
 import { isBackgroundPaused, withJobGuard } from "@/lib/aiJobs";
 
 // ─── What a call site is ────────────────────────────────────────────────────
@@ -237,7 +239,45 @@ export function countsTowardHourlyLimit(req: { userId: string | null; initiator:
   return !!req.userId && req.initiator === "USER";
 }
 
+// What the checks found when they let a request through: the mode, the
+// account that pays, and the model tier.
+type GatePass = { ok: true; mode: AiMode; target: AiCreditTarget; tier: AiModelTier };
+
 async function gate(req: AiGateRequest): Promise<AiGateResult> {
+  const pass = await checkGate(req);
+  if (!pass.ok) return pass;
+  const { mode, target, tier } = pass;
+  const { feature } = getAiTask(req.task);
+  const rawClient = await createAnthropicClient();
+  if (!rawClient) return { ok: false, reason: "not_configured" };
+  // The purpose rule for open conversations (steg 7) wraps outside the metering.
+  const metered = withScopeClient(withSpendMetering(rawClient, { projectId: req.projectId, feature, task: req.task, initiator: req.initiator, jobId: req.jobId, userId: req.userId, chargeTarget: target }), req.task);
+  // A job's cap, cancel and lease are checked before each of its calls (steg 9).
+  const client = req.jobId ? withJobGuard(metered, req.jobId) : metered;
+  // The model tier wraps outermost (steg 10), so everything further in sees
+  // the real model ID.
+  const model = modelForTier(tier);
+  const locale = await gateLocale(req);
+  if (!locale) return { ok: true, client: withTierModel(client, tier), mode, model };
+  return { ok: true, client: withTierModel(withLanguageClient(client, locale), tier), mode, model };
+}
+
+// The language a request asks for, if any.
+async function gateLocale(req: AiGateRequest): Promise<ContentLocale | null> {
+  if (!req.language) return null;
+  const locale =
+    req.language === "project"
+      ? req.projectId
+        ? (await prisma.project.findUnique({ where: { id: req.projectId }, select: { contentLocale: true } }))?.contentLocale
+        : undefined
+      : req.language;
+  return normalizeContentLocale(locale);
+}
+
+// Every check a request passes before any call is made: configured, the
+// brake, the mode, the person's hourly limit, the account's balance and the
+// limits within it. Shared by ordinary calls and the batch queue (#585).
+async function checkGate(req: AiGateRequest): Promise<GatePass | Extract<AiGateResult, { ok: false }>> {
   if (!isAiEnabled() || (await isAiTemporarilyUnavailable())) return { ok: false, reason: "not_configured" };
   const { feature } = getAiTask(req.task);
   // A wrong initiator is a bug at the call site, not a reason to refuse help.
@@ -277,25 +317,42 @@ async function gate(req: AiGateRequest): Promise<AiGateResult> {
   // also creates a new project's Idé pot — the base the shares are counted on.
   const limit = await checkAiLimits(target, req.initiator, req.userId);
   if (limit) return { ok: false, reason: limit, mode };
+  return { ok: true, mode, target, tier: modelTierForTask(req.task) };
+}
 
-  const rawClient = await createAnthropicClient();
-  if (!rawClient) return { ok: false, reason: "not_configured" };
-  // The purpose rule for open conversations (steg 7) wraps outside the metering.
-  const metered = withScopeClient(withSpendMetering(rawClient, { projectId: req.projectId, feature, task: req.task, initiator: req.initiator, jobId: req.jobId, userId: req.userId, chargeTarget: target }), req.task);
-  // A job's cap, cancel and lease are checked before each of its calls (steg 9).
-  const client = req.jobId ? withJobGuard(metered, req.jobId) : metered;
-  // The model tier wraps outermost (steg 10), so everything further in sees
-  // the real model ID.
-  const tier = modelTierForTask(req.task);
-  const model = modelForTier(tier);
-  if (!req.language) return { ok: true, client: withTierModel(client, tier), mode, model };
-  const locale =
-    req.language === "project"
-      ? req.projectId
-        ? (await prisma.project.findUnique({ where: { id: req.projectId }, select: { contentLocale: true } }))?.contentLocale
-        : undefined
-      : req.language;
-  return { ok: true, client: withTierModel(withLanguageClient(client, normalizeContentLocale(locale)), tier), mode, model };
+// ─── The batch queue (#585) ─────────────────────────────────────────────────
+
+// A request for the batch queue: the same checks as an ordinary call, and the
+// params exactly as the gate's client would send them (tier model, language,
+// the purpose and untrusted-content rules, the model's own adaptations), so a
+// batched answer is the answer the ordinary call would have got. A refusal is
+// logged like getAiClientFor's. A batch request can't be asked again, so a
+// model that answers in text instead of the required tool simply has no result.
+export async function prepareAiBatchCall(
+  req: AiGateRequest,
+  params: AnthropicSdk.MessageCreateParamsNonStreaming,
+): Promise<{ ok: true; params: AnthropicSdk.MessageCreateParamsNonStreaming; target: AiCreditTarget } | Extract<AiGateResult, { ok: false }>> {
+  const pass = await checkGate(req);
+  if (!pass.ok) {
+    void recordAiCall({ task: req.task, initiator: req.initiator, jobId: req.jobId, projectId: req.projectId, userId: req.userId }, { outcome: "BLOCKED", blockReason: pass.reason });
+    return pass;
+  }
+  const locale = await gateLocale(req);
+  let system = params.system;
+  if (locale) system = withOutputLanguage(system, locale);
+  if (isScopedTask(req.task)) system = withScopeRule(system);
+  system = withRule(system);
+  const model = modelForTier(resolveTier(params.model, pass.tier));
+  // adaptParams has its own loose type for output_config; the result is a real request.
+  type AdaptIn = Parameters<typeof adaptParams>[0];
+  const adapted = adaptParams({ ...params, model, system } as AdaptIn).params as AnthropicSdk.MessageCreateParamsNonStreaming;
+  return { ok: true, params: adapted, target: pass.target };
+}
+
+// The client that sends and reads batches: only Anthropic's own API has the
+// Message Batches API (Vertex and the relay don't).
+export function getAiBatchClient(): Promise<AnthropicSdk | null> {
+  return createAnthropicBatchClient();
 }
 
 // Charges every messages.create's real cost to the project's AI credits
@@ -362,6 +419,33 @@ export function withSpendMetering(client: AnthropicSdk, ctx: AiCallContext): Ant
     },
   });
   return Object.create(client, { messages: { value: messages } }) as AnthropicSdk;
+}
+
+// Charges a queued request's answer (#585) the way withSpendMetering charges an
+// ordinary one, at the batch price: the site's cap, the log row (marked
+// viaBatch) and the account the request was queued for. Awaited, since the
+// sweep runs the continuation right after. Returns the log row's id.
+export async function chargeAiBatchResult(
+  ctx: Omit<AiCallContext, "feature" | "chargeTarget"> & { chargeTarget: AiCreditTarget | null },
+  model: string,
+  usage: AnthropicSdk.Usage,
+  // false: a queued request made as an ordinary call (the flag was turned off).
+  opts: { batch?: boolean } = {},
+): Promise<string | null> {
+  const { feature } = getAiTask(ctx.task);
+  const batch = opts.batch ?? true;
+  const cost = costMicroUsd(model, usage, { batch });
+  logger.info("ai call", {
+    task: ctx.task, initiator: ctx.initiator, jobId: ctx.jobId, feature, projectId: ctx.projectId, userId: ctx.userId, model,
+    inputTokens: usage.input_tokens, outputTokens: usage.output_tokens, costMicroUsd: cost, viaBatch: batch,
+  });
+  await recordAiSiteSpend(cost);
+  const aiCallId = await recordAiCall(
+    { task: ctx.task, initiator: ctx.initiator, jobId: ctx.jobId, projectId: ctx.projectId, userId: ctx.userId },
+    { outcome: "OK", model, usage, costMicroUsd: cost, latencyMs: null, chargedTo: chargedToFor(ctx.chargeTarget), viaBatch: batch },
+  );
+  if (ctx.chargeTarget) await recordCreditSpend(ctx.chargeTarget, cost, feature, aiCallId);
+  return aiCallId;
 }
 
 // Swedish user-facing message for a blocked call — same wording the call

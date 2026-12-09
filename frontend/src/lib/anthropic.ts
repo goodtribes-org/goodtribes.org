@@ -272,6 +272,16 @@ export async function createAnthropicClient(): Promise<AnthropicSdk | null> {
   return withUntrustedContentRule(withModelCompat(withOutageBreaker(new Anthropic())));
 }
 
+// The batch queue's client (#585): batches go to Anthropic's own API, the only
+// provider with the Message Batches API. Only lib/aiMode.ts's getAiBatchClient
+// hands it out; the requests in a batch were checked and prepared by the gate
+// when they were queued (prepareAiBatchCall).
+export async function createAnthropicBatchClient(): Promise<AnthropicSdk | null> {
+  if (!isAiEnabled() || aiProvider() !== "anthropic") return null;
+  const Anthropic = (await import("@anthropic-ai/sdk")).default;
+  return new Anthropic();
+}
+
 // ─── Configured but not working ─────────────────────────────────────────────
 // isAiEnabled() can only see that a key or a Vertex project is set, not that
 // it works. When a call fails in a way retrying won't fix (permanentAiFailure:

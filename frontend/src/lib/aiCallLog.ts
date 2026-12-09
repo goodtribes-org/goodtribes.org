@@ -60,6 +60,8 @@ type Row = {
   latencyMs?: number | null;
   blockReason?: string | null;
   chargedTo?: AiChargedTo | null;
+  // Sent through the Message Batches API (#585).
+  viaBatch?: boolean;
 };
 
 /** Writes one AiCall row. Returns its id, or null when it couldn't be written. */
@@ -83,6 +85,7 @@ export async function recordAiCall(target: AiCallTarget, row: Row): Promise<stri
         outcome: row.outcome,
         blockReason: row.blockReason ?? null,
         chargedTo: row.chargedTo ?? null,
+        viaBatch: row.viaBatch ?? false,
       },
       select: { id: true },
     });

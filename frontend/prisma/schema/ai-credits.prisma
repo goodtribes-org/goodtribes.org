@@ -130,6 +130,8 @@ model AiCall {
   blockReason      String?
   // Which account was charged: project | intro-pool | platform-pool | coach | site (the site cap only).
   chargedTo        String?
+  // Sent through the Message Batches API at half price (#585).
+  viaBatch         Boolean         @default(false)
   creditEntries    AiCreditEntry[]
 
   @@index([createdAt])

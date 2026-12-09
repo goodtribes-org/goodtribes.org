@@ -35,6 +35,13 @@ export const FEATURE_FLAGS = {
       "På: inga nya fyllningar eller agentjobb startar, och de som pågår stannar före nästa anrop. Det personer själva trycker på, och coachen, fungerar som vanligt. Av (standard): allt körs.",
     requiresAi: true,
   },
+  // Read straight from the table by lib/aiBatch.ts (isAiBatchOn), like the brake.
+  "ai-batch": {
+    label: "Batch-kö för bakgrunds-AI",
+    description:
+      "På: AI-arbete som ingen väntar på (agenternas sammanfattningar och kortförslag) skickas som en batch till halva priset. Svaret kommer oftast inom en timme, högst ett dygn. Kräver Anthropics API (inte Vertex). Av (standard): allt körs direkt som i dag.",
+    requiresAi: true,
+  },
 } as const satisfies Record<string, { label: string; description: string; requiresAi?: boolean }>;
 
 export type FeatureFlagKey = keyof typeof FEATURE_FLAGS;

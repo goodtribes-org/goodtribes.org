@@ -1,5 +1,6 @@
 import { after, NextResponse } from "next/server";
 import { resumeAiJobs } from "@/lib/aiJobs";
+import { processAiBatches } from "@/lib/aiBatchSweep";
 import { logger } from "@/lib/logger";
 import { settleDuePhaseBonuses } from "@/lib/phaseBonus";
 import { processPendingOutboxEvents } from "@/lib/outbox";
@@ -38,6 +39,13 @@ export async function POST(request: Request) {
   after(async () => {
     const r = await resumeAiJobs().catch((err) => (logger.error("ai jobs: sweep failed", { err: String(err) }), null));
     if (r && (r.resumed || r.failed)) logger.info("ai jobs: sweep", r);
+  });
+
+  // The batch queue (#585): send what's queued, collect ended batches and run
+  // their continuations.
+  after(async () => {
+    const r = await processAiBatches().catch((err) => (logger.error("ai batch: sweep failed", { err: String(err) }), null));
+    if (r && (r.submitted || r.collected || r.failed || r.direct)) logger.info("ai batch: sweep", r);
   });
 
   // Phase bonuses (#535) whose week has passed, also in projects nobody
