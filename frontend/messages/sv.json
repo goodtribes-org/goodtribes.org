@@ -5422,6 +5422,8 @@
     "updateDueMeta": "Senaste för {days, plural, one {# dag} other {# dagar}} sedan",
     "updateDueNever": "Ingen uppdatering än",
     "reviewDue": "Stämmer {doc} i {project} fortfarande?",
+    "proposalsWaiting": "{count, plural, one {# förslag väntar} other {# förslag väntar}} i {project}",
+    "proposalsWaitingMeta": "Du är ledare · godkänn eller avböj",
     "reviewDueMeta": "Du är ansvarig · ett halvår sedan senaste granskningen",
     "reviewDocWiki": "”{title}”",
     "reviewDocCanvas": "canvasen",
@@ -6303,6 +6305,11 @@
     "byAgent": "agent",
     "byAgentHelp": "Skrivet av en av GoodTribes agenter, inte en människa",
     "blockPending": "{count, plural, one {# förslag} other {# förslag}}",
+    "commentsPending": "{count, plural, one {# kommentar} other {# kommentarer}}",
+    "commentsPendingHelp": "Öppna kommentarer på fältet. Öppna för att läsa och svara.",
+    "projectTexts": "Projektets texter",
+    "phasePending": "I fasens dokument väntar {proposals, plural, =0 {} one {# förslag} other {# förslag}}{proposals, plural, =0 {} other {{comments, plural, =0 {} other { och }}}}{comments, plural, =0 {} one {# kommentar} other {# kommentarer}}.",
+    "phasePendingLink": "Se vad som väntar",
     "blockPendingHelp": "Förslag på ny text för blocket. Öppna för att jämföra och bestämma."
   },
   "RestartPhase": {

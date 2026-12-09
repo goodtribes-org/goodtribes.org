@@ -1,5 +1,6 @@
 export const dynamic = "force-dynamic";
 
+import PhasePendingNote from "@/components/PhasePendingNote";
 import { notFoundUnlessVisible } from "@/lib/projectDraftGate";
 import { decidedSince, lastRestartAt } from "@/lib/phaseRestart";
 import FirstTaskPrompt from "../../FirstTaskPrompt";
@@ -278,6 +279,7 @@ export default async function IdeaOverviewPage({
       <div data-keep className="contents">
         <PhaseProgressStrip projectId={project.id} slug={slug} viewing="IDEA" />
         <FillJobBar inProgress={isFillInProgress(fill)} job={fillJob} canCancel={canEdit || siteAdmin} path={`/projects/${slug}/ide`} />
+        <PhasePendingNote projectId={project.id} slug={slug} phase="IDEA" />
       </div>
       {/* Drömguiden made the project without suggestions because they were paused (steg 12, #524). */}
       {skapad === "1" && utanForslag === "1" && canEdit && (

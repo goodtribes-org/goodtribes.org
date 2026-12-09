@@ -6,7 +6,7 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/auth";
 import { getTranslations } from "next-intl/server";
-import { hasProjectRole, isRealMember, isSiteAdmin, PROJECT_LEAD_ROLES } from "@/lib/authz";
+import { hasProjectRole, isRealMember, PROJECT_LEAD_ROLES } from "@/lib/authz";
 import LeanCanvasGrid from "./LeanCanvasGrid";
 import LeanCanvasComments from "./LeanCanvasComments";
 import DocumentComments from "@/components/DocumentComments";
@@ -17,7 +17,8 @@ import WorkspacePageHeader from "@/components/WorkspacePageHeader";
 import type { Locale } from "next-intl";
 import { isFeatureEnabled } from "@/lib/featureFlags";
 import { getCanvasAiContext } from "@/lib/canvasAi";
-import { agentUserIds } from "@/lib/aiAgents";
+import { loadPendingWork } from "@/lib/pendingWork";
+import type { PendingCount } from "@/lib/pendingWorkRules";
 import CanvasAiBar from "@/components/ai/CanvasAiBar";
 import { CanvasIterateProvider } from "@/components/ai/BlockIterateMenu";
 import SectionIntro from "@/components/help/SectionIntro";
@@ -72,19 +73,10 @@ export default async function LeanCanvasPage({
   // GoodTribes' own suggestions (#596) show in the box next to the block when
   // the AI marking is on, so they aren't counted twice.
   const aiOn = await isFeatureEnabled("ai-project-start", session?.user?.id);
-  const hideAgents = aiOn ? { authorId: { notIn: [...(await agentUserIds())] } } : {};
-  const pendingRevisions: Record<string, { count: number; firstId: string }> = {};
+  const pendingRevisions: Record<string, PendingCount> = {};
   if (session?.user?.id && (canEdit || canComment || canPropose)) {
-    const seeAll = canEdit || (await isSiteAdmin(session.user.id));
-    const rows = await prisma.projectRevision.findMany({
-      where: { projectId: project.id, status: "PENDING", field: { startsWith: "leanCanvas." }, ...hideAgents, ...(seeAll ? {} : { authorId: session.user.id }) },
-      orderBy: { createdAt: "asc" },
-      select: { id: true, field: true },
-    });
-    for (const r of rows) {
-      const key = r.field.slice("leanCanvas.".length);
-      pendingRevisions[key] = pendingRevisions[key] ? { ...pendingRevisions[key], count: pendingRevisions[key].count + 1 } : { count: 1, firstId: r.id };
-    }
+    const { byField } = await loadPendingWork(project.id, session.user.id, { entity: "leanCanvas", hideAgents: aiOn });
+    for (const [field, c] of byField) pendingRevisions[field.slice("leanCanvas.".length)] = c;
   }
   // Sidor som hålls aktuella (#487).
   const review = canComment ? await loadPageReview(project.id, { kind: "leanCanvas" }, canvas?.updatedAt ?? null) : null;

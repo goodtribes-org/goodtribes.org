@@ -1,4 +1,5 @@
 import { notFoundUnlessVisible } from "@/lib/projectDraftGate";
+import PhasePendingNote from "@/components/PhasePendingNote";
 import { resolveAiMode } from "@/lib/aiMode";
 import { notFound, redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
@@ -210,6 +211,7 @@ export default async function ImpactOverviewPage({
       <div data-keep className="contents">
         <PhaseProgressStrip projectId={project.id} slug={slug} viewing="IMPACT" />
         <FillJobBar inProgress={isImpactFillInProgress(fill)} job={fillJob} canCancel={canEdit || siteAdmin} path={`/projects/${slug}/impactfasen`} />
+        <PhasePendingNote projectId={project.id} slug={slug} phase="IMPACT" />
       </div>
       {notYet && (
         <p data-keep className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">

@@ -36,7 +36,9 @@ export type TodoItem =
   | { kind: "projectUpdate"; id: string; project: string; href: string; days: number | null }
   // Sidor som hålls aktuella (#487): a document you answer for, six months on.
   // doc: "wiki" (title = the page's title), "leanCanvas" or "impactModel".
-  | { kind: "pageReview"; id: string; project: string; href: string; doc: "wiki" | "leanCanvas" | "impactModel"; title: string | null };
+  | { kind: "pageReview"; id: string; project: string; href: string; doc: "wiki" | "leanCanvas" | "impactModel"; title: string | null }
+  // Förslag som väntar (#597): leads, how many proposed changes wait in a project.
+  | { kind: "proposals"; id: string; project: string; href: string; count: number };
 
 // How long a draft waits before "Att göra" nudges its leads to publish it.
 export const DRAFT_NUDGE_DAYS = 7;
@@ -70,7 +72,7 @@ function todoRank(t: TodoItem, now: number): number {
     if (t.due && t.due.getTime() - now <= 3 * DAY) return 1;
     return 5;
   }
-  if (t.kind === "joinRequest" || t.kind === "draft" || t.kind === "impactPulse" || t.kind === "projectUpdate") return 2;
+  if (t.kind === "joinRequest" || t.kind === "draft" || t.kind === "impactPulse" || t.kind === "projectUpdate" || t.kind === "proposals") return 2;
   if (t.kind === "pageReview") return 4;
   return t.projectStill ? 3 : 4;
 }
@@ -209,6 +211,15 @@ export async function getYourTribe(userId: string, now = Date.now(), { lastEvent
     return [{ kind: "pageReview", id: r.id, project: p.title, href: `/projects/${p.slug}/${t.kind === "leanCanvas" ? "lean-canvas" : "impact-model"}`, doc: t.kind, title: null }];
   });
 
+  // Förslag som väntar (#597): one row per project you lead, with the count.
+  const waitingProposals = leadIds.length
+    ? await prisma.projectRevision.groupBy({ by: ["projectId"], where: { projectId: { in: leadIds }, status: "PENDING" }, _count: { _all: true } })
+    : [];
+  const proposalTodos = waitingProposals.flatMap((r): TodoItem[] => {
+    const p = projects.find((x) => x.id === r.projectId);
+    return p ? [{ kind: "proposals", id: `proposals-${p.id}`, project: p.title, href: `/projects/${p.slug}/changes`, count: r._count._all }] : [];
+  });
+
   // Påminn senare (#485): rows this person pushed are hidden until then.
   const snoozed = new Set(
     (await prisma.todoSnooze.findMany({ where: { userId, until: { gt: new Date(now) } }, select: { key: true } })).map((r) => r.key),
@@ -220,6 +231,8 @@ export async function getYourTribe(userId: string, now = Date.now(), { lastEvent
       due: t.dueDate, overdue: !!t.dueDate && t.dueDate.getTime() < now,
     })),
     ...joinRequests.map((r): TodoItem => ({ kind: "joinRequest", id: r.id, name: r.user.name, project: r.project.title, href: `/projects/${r.project.slug}/members` })),
+    // Like join requests, they wait for a lead's answer (#597).
+    ...proposalTodos,
     ...steps.filter((s): s is TodoItem => !!s),
     ...projects
       .filter((p) => p.isLead && !p.publishedAt && now - p.createdAt.getTime() >= DRAFT_NUDGE_DAYS * DAY)

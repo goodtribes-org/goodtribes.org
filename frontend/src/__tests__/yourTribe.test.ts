@@ -15,6 +15,7 @@ const getAutoDoneKeys = jest.fn();
 const snoozeFindMany = jest.fn();
 const reviewFindMany = jest.fn();
 const wikiFindMany = jest.fn();
+const revisionGroupBy = jest.fn();
 
 jest.mock("../lib/prisma", () => ({
   prisma: {
@@ -30,6 +31,7 @@ jest.mock("../lib/prisma", () => ({
     todoSnooze: { findMany: (a: unknown) => snoozeFindMany(a) },
     pageReview: { findMany: (a: unknown) => reviewFindMany(a) },
     wikiPage: { findMany: (a: unknown) => wikiFindMany(a) },
+    projectRevision: { groupBy: (a: unknown) => revisionGroupBy(a) },
   },
 }));
 jest.mock("../lib/projectSignals", () => ({ getAutoDoneKeys: (...a: unknown[]) => getAutoDoneKeys(...a) }));
@@ -49,6 +51,7 @@ const project = (id: string, draftSinceDays?: number) => ({
 
 beforeEach(() => {
   jest.clearAllMocks();
+  revisionGroupBy.mockResolvedValue([]);
   memberFindMany.mockResolvedValue([
     { role: "FOUNDER", project: project("quiet") },
     { role: "MEMBER", project: project("busy") },
@@ -158,6 +161,15 @@ describe("getYourTribe", () => {
     const data = await getYourTribe("me", NOW);
     const drafts = data.todos.filter((t) => t.kind === "draft");
     expect(drafts).toEqual([{ kind: "draft", id: "draft-old-draft", project: "old-draft", href: "/projects/old-draft", days: 9 }]);
+  });
+
+  it("tells a lead how many proposed changes wait, only for projects they lead (#597)", async () => {
+    revisionGroupBy.mockImplementation(async (a: { where: { projectId: { in: string[] } } }) =>
+      [{ projectId: "quiet", _count: { _all: 2 } }, { projectId: "busy", _count: { _all: 5 } }].filter((r) => a.where.projectId.in.includes(r.projectId)),
+    );
+    const { todos } = await getYourTribe("u1", NOW);
+    expect(revisionGroupBy.mock.calls[0][0].where.projectId.in).toEqual(["quiet"]);
+    expect(todos.filter((t) => t.kind === "proposals")).toEqual([{ kind: "proposals", id: "proposals-quiet", project: "quiet", href: "/projects/quiet/changes", count: 2 }]);
   });
 
   it("asks for join requests and next steps only for projects you lead", async () => {
