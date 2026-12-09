@@ -7464,5 +7464,33 @@
       "ABANDONED": "{actor} marked the project as looking for a new owner.",
       "UNABANDONED": "{actor} withdrew the request for a new owner."
     }
+  },
+  "ApiKeysAdminPage": {
+    "heading": "API keys",
+    "intro": "Your keys for the admin API (/api/admin/ops), for example for Claude Code. A key does what you can do as a site admin on project pages, but it can never publish, delete, move tokens or decide a gate. You only see your own keys.",
+    "createHeading": "Create a key",
+    "nameLabel": "Name",
+    "namePlaceholder": "E.g. Claude Code, my laptop",
+    "lifetimeLabel": "Valid for",
+    "days": "{n} days",
+    "create": "Create key",
+    "newKeyTitle": "Your new key",
+    "newKeyHelp": "Copy it now and keep it somewhere safe, for example in an environment variable. It is shown only this once and can't be read back.",
+    "copy": "Copy",
+    "copied": "Copied",
+    "done": "Done, I've saved it",
+    "listHeading": "Your keys",
+    "empty": "You have no keys yet.",
+    "colName": "Name",
+    "colKey": "Key",
+    "colCreated": "Created",
+    "colLastUsed": "Last used",
+    "colExpires": "Expires",
+    "never": "Never",
+    "revoke": "Revoke",
+    "stateActive": "Active",
+    "stateRevoked": "Revoked",
+    "stateExpired": "Expired",
+    "errorName": "Give the key a name."
   }
 }

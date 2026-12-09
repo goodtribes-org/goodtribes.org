@@ -7464,5 +7464,33 @@
       "ABANDONED": "{actor} markerade projektet som att det söker en ny ägare.",
       "UNABANDONED": "{actor} tog tillbaka att projektet söker en ny ägare."
     }
+  },
+  "ApiKeysAdminPage": {
+    "heading": "API-nycklar",
+    "intro": "Dina nycklar för admin-API:t (/api/admin/ops), till exempel för Claude Code. En nyckel gör samma saker som du kan göra som site-admin på projektens sidor, men den kan aldrig publicera, radera, flytta tokens eller fatta grindbeslut. Du ser bara dina egna nycklar.",
+    "createHeading": "Skapa en nyckel",
+    "nameLabel": "Namn",
+    "namePlaceholder": "T.ex. Claude Code, min dator",
+    "lifetimeLabel": "Giltig i",
+    "days": "{n} dagar",
+    "create": "Skapa nyckel",
+    "newKeyTitle": "Din nya nyckel",
+    "newKeyHelp": "Kopiera den nu och spara den på ett säkert ställe, till exempel i en miljövariabel. Den visas bara den här gången och går inte att läsa fram igen.",
+    "copy": "Kopiera",
+    "copied": "Kopierad",
+    "done": "Klar, jag har sparat den",
+    "listHeading": "Dina nycklar",
+    "empty": "Du har inga nycklar än.",
+    "colName": "Namn",
+    "colKey": "Nyckel",
+    "colCreated": "Skapad",
+    "colLastUsed": "Senast använd",
+    "colExpires": "Går ut",
+    "never": "Aldrig",
+    "revoke": "Återkalla",
+    "stateActive": "Aktiv",
+    "stateRevoked": "Återkallad",
+    "stateExpired": "Utgången",
+    "errorName": "Ge nyckeln ett namn."
   }
 }
