@@ -146,7 +146,7 @@ Regler:
 - Skriv aldrig nummer, beteckningar, datum eller belopp (t.ex. ett SFS-nummer eller ett bidragsbelopp) som inte står i källan. Utelämna hellre än gissa.
 - Hellre 3 säkra träffar än 8 osäkra. Högst 8.
 - type: COMPETITOR (liknande aktör eller alternativ), PARTNER_PROSPECT (möjlig samarbetspartner), TREND eller REGULATION.
-- description: vad aktören gör, en till två meningar. relevance: varför det spelar roll för just det här projektet ("För er: …").
+- description: vad aktören gör, en till två meningar. relevance: varför det spelar roll för just det här projektet. Börja inte med "För er:", den etiketten sätts redan.
 - linked_field: vilket fält i projektets canvas fyndet säger något om, en av nycklarna i underlaget (t.ex. "leanCanvas.customerSegments"). Leta utifrån canvasen: andra som löser samma problem för samma målgrupp, de som redan når målgruppen, trender som påverkar syftet, regler som rör lösningen.
 - conclusion: en kort slutsats byggd bara på det du hittat — vad andra redan gör bra (strengths), var luckan finns som projektet kan fylla (gap), och vilka att kontakta först (first_contacts). Hitta inte på något som inte står i fynden.
 

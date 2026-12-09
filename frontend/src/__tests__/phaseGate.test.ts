@@ -80,6 +80,13 @@ describe("cardsForDecision", () => {
     expect(cardsForDecision("PAUSE", synthesis, brief, label)).toEqual([]);
     expect(cardsForDecision("ADJUST", null, null, label)).toEqual([]);
   });
+
+  it("ADJUST falls back to the brief's next focus when no interview is unclear", () => {
+    const noInterviews = { ...brief, nextFocus: ["Intervjua föräldrar", "Intervjua föräldrar", " ", "x".repeat(130)] };
+    const cards = cardsForDecision("ADJUST", null, noInterviews, label);
+    expect(cards.map((c) => c.title)).toEqual(["Intervjua föräldrar", `${"x".repeat(117)}…`]);
+    expect(cards[1].description).toContain("x".repeat(130));
+  });
 });
 
 describe("cardsForUppstartDecision", () => {

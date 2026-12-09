@@ -117,6 +117,7 @@ const TEXT = {
     // Gate cards
     cardTestAssumption: "Testa antagandet",
     cardTestAssumptionWhy: "Intervjuerna gav inget tydligt svar. Hitta ett sätt att testa det — fler intervjuer eller ett litet experiment.",
+    cardNextFocusWhy: "Från beslutsunderlaget vid fasgrinden: det här är nästa sak att ta reda på innan ni går vidare.",
     cardRework: "Omarbeta",
     cardReworkWhy: "Underlaget motsäger det här antagandet. Tänk om och skriv om fältet.",
     cardTest: "Testa",
@@ -193,6 +194,7 @@ const TEXT = {
     hGaps: "Not yet measured or verified",
     cardTestAssumption: "Test the assumption",
     cardTestAssumptionWhy: "The interviews gave no clear answer. Find a way to test it — more interviews or a small experiment.",
+    cardNextFocusWhy: "From the phase gate brief: this is the next thing to find out before you move on.",
     cardRework: "Rework",
     cardReworkWhy: "The evidence contradicts this assumption. Rethink it and rewrite the field.",
     cardTest: "Test",
