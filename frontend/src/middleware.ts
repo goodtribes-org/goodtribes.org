@@ -15,8 +15,9 @@ const intl = createMiddleware(routing);
 // The paths the locale middleware has always handled. `offline` is excluded:
 // it's the service worker's non-localized navigateFallback page (see
 // next.config.ts additionalPrecacheEntries) and must stay at a fixed,
-// unprefixed URL for the precached SW lookup to match.
-const LOCALIZED = /^\/(?!api|storage|offline|_next|_vercel|.*\..*).*/;
+// unprefixed URL for the precached SW lookup to match. `mcp` is the MCP
+// server for members' own assistants (#590), a fixed address too.
+const LOCALIZED = /^\/(?!api|storage|offline|mcp(?:\/|$)|_next|_vercel|.*\..*).*/;
 
 export default function middleware(req: NextRequest) {
   // One address for the site (#308, lib/canonicalHost.ts).

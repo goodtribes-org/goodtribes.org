@@ -10,6 +10,8 @@ enum SiteRole {
 model User {
   id            String    @id @default(cuid())
   apiKeys       ApiKey[]
+  assistantConnections AssistantConnection[]
+  oauthCodes    OAuthCode[]
   organisationGoalsLed OrganisationGoal[] @relation("OrganisationGoalLead")
   name          String?
   email         String    @unique

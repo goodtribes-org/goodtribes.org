@@ -187,6 +187,11 @@ function KanbanCardItemImpl({
                   AI
                 </span>
               )}
+              {card.viaAssistantUserId && (
+                <span title={t("viaAssistantHelp")} className="shrink-0 text-[9px] font-bold px-1 py-px rounded bg-[#EEF3F1] text-[#3E6B61]">
+                  {t("viaAssistant")}
+                </span>
+              )}
               <span className="truncate">{card.title}</span>
             </p>
             {card.needsHelpAt && (

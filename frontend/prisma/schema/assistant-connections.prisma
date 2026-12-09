@@ -1,0 +1,89 @@
+// A member's own assistant (Claude, ChatGPT, …) connected to GoodTribes over
+// MCP (#590, epic #586). The assistant acts as the member, with the member's
+// rights and never more; its thinking is paid by the member's own
+// subscription. OAuth 2.1 with PKCE and dynamic client registration, which
+// is what the clients expect. Only SHA-256 hashes of codes and tokens are
+// stored. Logic in lib/assistant*.ts.
+
+// A registered client application (one per assistant install). Public
+// clients only: no secret, PKCE required.
+model OAuthClient {
+  id           String                @id // client_id, "gtc_…"
+  name         String
+  redirectUris String[]
+  createdAt    DateTime              @default(now())
+  codes        OAuthCode[]
+  connections  AssistantConnection[]
+}
+
+enum AssistantScope {
+  READ
+  SUGGEST
+}
+
+// One member's approval of one client. Revoking it kills every token at
+// once; the row stays so the log keeps its meaning.
+model AssistantConnection {
+  id         String            @id @default(cuid())
+  userId     String
+  user       User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  clientId   String
+  client     OAuthClient       @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  scope      AssistantScope
+  createdAt  DateTime          @default(now())
+  lastUsedAt DateTime?
+  revokedAt  DateTime?
+  tokens     OAuthToken[]
+  actions    AssistantAction[]
+
+  @@index([userId, createdAt])
+}
+
+// A one-time authorization code (10 minutes). The connection is made when
+// it is redeemed, so an abandoned login leaves nothing in the member's list.
+model OAuthCode {
+  codeHash      String         @id
+  clientId      String
+  client        OAuthClient    @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  userId        String
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  scope         AssistantScope
+  redirectUri   String
+  codeChallenge String
+  expiresAt     DateTime
+  usedAt        DateTime?
+  createdAt     DateTime       @default(now())
+}
+
+enum OAuthTokenKind {
+  ACCESS
+  REFRESH
+}
+
+model OAuthToken {
+  tokenHash    String              @id
+  kind         OAuthTokenKind
+  connectionId String
+  connection   AssistantConnection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+  expiresAt    DateTime
+  revokedAt    DateTime?
+  createdAt    DateTime            @default(now())
+
+  @@index([connectionId])
+}
+
+// Every write an assistant makes: which connection, for whom, where, what.
+// projectId/targetId are plain columns so the row outlives what it points at.
+model AssistantAction {
+  id           String              @id @default(cuid())
+  connectionId String
+  connection   AssistantConnection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+  userId       String
+  projectId    String?
+  tool         String
+  targetId     String?
+  createdAt    DateTime            @default(now())
+
+  @@index([connectionId, createdAt])
+  @@index([projectId, createdAt])
+}

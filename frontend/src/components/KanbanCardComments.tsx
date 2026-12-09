@@ -107,6 +107,7 @@ function KanbanCardCommentsImpl({
               <p className="text-[10px]">
                 <span className="font-semibold text-gray-700">{c.author.name ?? tc("unknownAuthor")}</span>{" "}
                 <span className="text-gray-400">· {timeAgo(c.createdAt, tShared)}</span>
+                {c.viaAssistant && <span title={tShared("viaAssistantHelp")} className="text-[#3E6B61]"> · {tShared("viaAssistant")}</span>}
               </p>
               <p className="text-[10px] text-gray-600 mt-0.5">{htmlToPreviewText(c.body)}</p>
             </div>

@@ -1,5 +1,6 @@
 export const dynamic = "force-dynamic";
 
+import ConnectionsTab from "./ConnectionsTab";
 import ProfileBadges from "@/components/ProfileBadges";
 import { buildBadges, getPhasesPassed } from "@/lib/badges";
 import { getContributions } from "@/lib/contributions";
@@ -45,6 +46,7 @@ const TABS = [
   { key: "tokens", labelKey: "tabTokens" },
   { key: "my-way", labelKey: "tabMyWay" },
   { key: "find", labelKey: "tabFind" },
+  { key: "connections", labelKey: "tabConnections" },
 ] as const;
 const MENTOR_TAB = { key: "mentor-inbox", labelKey: "tabMentorInbox" } as const;
 type TabKey = (typeof TABS)[number]["key"] | "mentor-inbox";
@@ -126,6 +128,7 @@ export default async function MyGoodTribesPage({
         <FindTab userId={userId} locale={locale as Locale} skillSlug={skill} onboardingDone={!!session.user.onboardingDone} hasName={!!session.user.name} />
       )}
       {activeTab === "my-way" && <MyWayTab userId={userId} locale={locale} />}
+      {activeTab === "connections" && <ConnectionsTab userId={userId} locale={locale} />}
       {activeTab === "mentor-inbox" && mentorProfile?.verified && <MentorTab mentorId={mentorProfile.id} t={t} locale={locale} />}
     </div>
   );

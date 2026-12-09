@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/auth";
-import { moveKanbanCard } from "@/lib/kanbanMove";
+import { moveKanbanCard, SELF_APPROVAL_MESSAGE } from "@/lib/kanbanMove";
 import { GITHUB_CARD_LOCKED_MESSAGE } from "@/lib/githubSync";
 
 export async function POST(req: NextRequest) {
@@ -17,7 +17,7 @@ export async function POST(req: NextRequest) {
   const result = await moveKanbanCard(cardId, newColumn, session.user.id, overrides);
   if ("error" in result) {
     // A GitHub-mirrored card exists, it just may not be moved — 403, not 404.
-    const status = result.error === GITHUB_CARD_LOCKED_MESSAGE ? 403 : 404;
+    const status = result.error === GITHUB_CARD_LOCKED_MESSAGE || result.error === SELF_APPROVAL_MESSAGE ? 403 : 404;
     return NextResponse.json({ error: result.error }, { status });
   }
 

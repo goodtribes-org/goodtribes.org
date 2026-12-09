@@ -287,6 +287,9 @@ model MarketScanEntry {
   // The canvas field this entry speaks to (e.g. "leanCanvas.customerSegments"),
   // so the scan follows the canvas (#207). Null for older or unlinked entries.
   linkedField   String?
+  // Found by a member's own assistant (#590): its own web search, which we
+  // can't check, so it stays unconfirmed until the team confirms it.
+  viaAssistant  Boolean             @default(false)
   // A member checked it ("✓ Stämmer") — an AI find is a lead, not a fact.
   confirmedAt   DateTime?
   createdById   String
