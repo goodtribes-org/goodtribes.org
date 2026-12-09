@@ -18,6 +18,7 @@ const WRITES_AS_AGENT: Record<string, string> = {
   "lib/coachOfferRun.ts": "a wiki draft the person asked the coach for",
   "lib/marketScan.ts": "the analyst's market scan entries, which the team confirms",
   "lib/ideaFill.ts": "Idé drafts and open cards (nobody is paid until a person does them)",
+  "lib/aiSuggestions.ts": "suggestions for a field as proposed changes a person accepts or declines (#596)",
   "lib/phaseFill.ts": "phase drafts the team reviews",
   "lib/impactModelVersions.ts": "a saved version of the impact model draft",
   "lib/gateDecision.ts": "cards from a gate decision a person took",

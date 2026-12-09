@@ -12,6 +12,7 @@ import { toDisplayPhase, type ProjectPhaseValue } from "@/lib/projectPhase";
 import { revisionFieldLabels } from "@/lib/projectRevisionLabels";
 import { checkProposal, MAX_PENDING_PER_PROJECT, parseRevisionField } from "@/lib/projectRevisions";
 import { loadProposableValues, writeProposableField } from "@/lib/proposableFieldStore";
+import { isAgentRevision, writeAgentRevision } from "@/lib/agentRevisions";
 
 // Föreslå en ändring (#290). Anyone logged in who isn't a lead proposes; a
 // lead accepts (the field is written like their own edit) or declines. An
@@ -105,6 +106,9 @@ export async function acceptRevision(revisionId: string, note: unknown, credit: 
   // Nobody credits themselves: accepting your own proposal (your own
   // assistant's, #592 — or a site admin's own) writes the text, no card.
   if (revision.authorId === user.id) credit = false;
+  // An agent's proposal (#596) never pays anyone: no card, no tokens (#526).
+  const byAgent = await isAgentRevision(revision.authorId);
+  if (byAgent) credit = false;
 
   // Claim it first, so two leads accepting at once can't both write.
   const claimed = await prisma.projectRevision.updateMany({
@@ -113,7 +117,8 @@ export async function acceptRevision(revisionId: string, note: unknown, credit: 
   });
   if (claimed.count === 0) return { error: "already_decided" };
 
-  await writeProposableField(project, target, revision.proposedValue, user.id);
+  if (byAgent) await writeAgentRevision(project, target, revision.proposedValue, user.id);
+  else await writeProposableField(project, target, revision.proposedValue, user.id);
 
   const t = await getTranslations("ProjectRevisions");
   const label = await fieldLabel(revision.field);
@@ -138,7 +143,7 @@ export async function acceptRevision(revisionId: string, note: unknown, credit: 
     await moveKanbanCard(card.id, "DONE", user.id);
   }
 
-  await createNotification({
+  if (!byAgent) await createNotification({
     userId: revision.authorId,
     type: "project_revision_accepted",
     title: t("notifyAccepted", { field: label, project: project.title }),
@@ -162,7 +167,7 @@ export async function declineRevision(revisionId: string, note: unknown): Promis
   if (claimed.count === 0) return { error: "already_decided" };
 
   const t = await getTranslations("ProjectRevisions");
-  await createNotification({
+  if (!(await isAgentRevision(revision.authorId))) await createNotification({
     userId: revision.authorId,
     type: "project_revision_declined",
     title: t("notifyDeclined", { field: await fieldLabel(revision.field), project: project.title }),

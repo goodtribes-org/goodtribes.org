@@ -17,6 +17,7 @@ import WorkspacePageHeader from "@/components/WorkspacePageHeader";
 import type { Locale } from "next-intl";
 import { isFeatureEnabled } from "@/lib/featureFlags";
 import { getCanvasAiContext } from "@/lib/canvasAi";
+import { agentUserIds } from "@/lib/aiAgents";
 import CanvasAiBar from "@/components/ai/CanvasAiBar";
 import { CanvasIterateProvider } from "@/components/ai/BlockIterateMenu";
 import SectionIntro from "@/components/help/SectionIntro";
@@ -68,11 +69,15 @@ export default async function LeanCanvasPage({
   const canvas = project.leanCanvas;
   // Proposed changes waiting per block (#290/#592): leads see them all and
   // decide on /changes, other members see their own.
+  // GoodTribes' own suggestions (#596) show in the box next to the block when
+  // the AI marking is on, so they aren't counted twice.
+  const aiOn = await isFeatureEnabled("ai-project-start", session?.user?.id);
+  const hideAgents = aiOn ? { authorId: { notIn: [...(await agentUserIds())] } } : {};
   const pendingRevisions: Record<string, { count: number; firstId: string }> = {};
   if (session?.user?.id && (canEdit || canComment || canPropose)) {
     const seeAll = canEdit || (await isSiteAdmin(session.user.id));
     const rows = await prisma.projectRevision.findMany({
-      where: { projectId: project.id, status: "PENDING", field: { startsWith: "leanCanvas." }, ...(seeAll ? {} : { authorId: session.user.id }) },
+      where: { projectId: project.id, status: "PENDING", field: { startsWith: "leanCanvas." }, ...hideAgents, ...(seeAll ? {} : { authorId: session.user.id }) },
       orderBy: { createdAt: "asc" },
       select: { id: true, field: true },
     });
@@ -84,7 +89,7 @@ export default async function LeanCanvasPage({
   // Sidor som hålls aktuella (#487).
   const review = canComment ? await loadPageReview(project.id, { kind: "leanCanvas" }, canvas?.updatedAt ?? null) : null;
   // vet/antar marking ships dark behind the ai-project-start flag.
-  const ai = (await isFeatureEnabled("ai-project-start", session?.user?.id))
+  const ai = aiOn
     ? await getCanvasAiContext(project.id, "leanCanvas")
     : null;
 

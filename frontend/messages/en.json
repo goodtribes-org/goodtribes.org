@@ -4372,6 +4372,7 @@
   },
   "AiSuggestion": {
     "label": "Suggestion",
+    "labelFrom": "Suggestion from {name}",
     "use": "Use",
     "useParts": "Use parts",
     "ignore": "Ignore"
@@ -6298,6 +6299,9 @@
     "viaAssistant": "via assistant",
     "viaAssistantHelp": "Written by the member's own assistant",
     "ownNoCredit": "This is your own proposal. The text is used, but no tokens are paid for it.",
+    "agentNoCredit": "This proposal comes from one of GoodTribes' agents. The text is used, but no tokens are paid for it.",
+    "byAgent": "agent",
+    "byAgentHelp": "Written by one of GoodTribes' agents, not a person",
     "blockPending": "{count, plural, one {# proposal} other {# proposals}}",
     "blockPendingHelp": "Proposed new text for this block. Open to compare and decide."
   },

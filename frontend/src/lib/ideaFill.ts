@@ -396,7 +396,7 @@ export async function applyCanvas(
       }
       for (const [field, p] of writes) await recordAiWrite(tx, { projectId, entity, field, status: statusFor(p.basis) });
     }
-    for (const [field, p] of suggestions) await createAiSuggestion(tx, { projectId, entity, field, content: p.value });
+    for (const [field, p] of suggestions) await createAiSuggestion(tx, { projectId, entity, field, content: p.value, task: "idea.fill" });
   });
   return { written: writes.length };
 }

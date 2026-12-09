@@ -136,7 +136,7 @@ export async function iterateCanvasBlock(
 
     const suggestion = parseSuggestion(input, content);
     if (!suggestion) return { error: FAILED };
-    await createAiSuggestion(prisma, { projectId: project.id, entity: e, field, content: suggestion.text });
+    await createAiSuggestion(prisma, { projectId: project.id, entity: e, field, content: suggestion.text, task: m === "fromAnswers" ? "canvas.iterate-block" : "canvas.sharpen-block" });
     revalidatePath(`/projects/${projectSlug}`, "layout");
     return { kind: "suggested", note: suggestion.note };
   } catch (err) {

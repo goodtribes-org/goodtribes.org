@@ -10,12 +10,14 @@ import { acceptRevision, declineRevision } from "../../revision-actions";
 // the proposer gets with the notification.
 // changedSince: the text changed after the proposal was written, so
 // accepting needs an explicit "I've seen it" (#592). ownProposal: no card —
-// nobody credits themselves.
-export default function RevisionDecision({ revisionId, changedSince = false, ownProposal = false }: { revisionId: string; changedSince?: boolean; ownProposal?: boolean }) {
+// nobody credits themselves. byAgent: GoodTribes' own AI proposed it (#596),
+// which never pays anyone.
+export default function RevisionDecision({ revisionId, changedSince = false, ownProposal = false, byAgent = false }: { revisionId: string; changedSince?: boolean; ownProposal?: boolean; byAgent?: boolean }) {
   const t = useTranslations("ProjectRevisions");
   const router = useRouter();
   const [note, setNote] = useState("");
-  const [credit, setCredit] = useState(!ownProposal);
+  const noCredit = ownProposal || byAgent;
+  const [credit, setCredit] = useState(!noCredit);
   const [confirmChanged, setConfirmChanged] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
@@ -23,7 +25,7 @@ export default function RevisionDecision({ revisionId, changedSince = false, own
   function run(accept: boolean) {
     setError(null);
     start(async () => {
-      const res = accept ? await acceptRevision(revisionId, note, credit && !ownProposal, confirmChanged) : await declineRevision(revisionId, note);
+      const res = accept ? await acceptRevision(revisionId, note, credit && !noCredit, confirmChanged) : await declineRevision(revisionId, note);
       if ("error" in res) setError(t.has(`error.${res.error}`) ? t(`error.${res.error}` as Parameters<typeof t>[0]) : t("error.generic"));
       else router.refresh();
     });
@@ -32,8 +34,8 @@ export default function RevisionDecision({ revisionId, changedSince = false, own
   return (
     <div className="mt-4 space-y-3 border-t border-muted-teal/20 pt-4">
       <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} maxLength={1000} placeholder={t("notePlaceholder")} className="w-full rounded-lg border border-muted-teal/50 px-3 py-2 text-sm" />
-      {ownProposal ? (
-        <p className="text-sm text-dark-slate/70">{t("ownNoCredit")}</p>
+      {noCredit ? (
+        <p className="text-sm text-dark-slate/70">{t(byAgent ? "agentNoCredit" : "ownNoCredit")}</p>
       ) : (
         <label className="flex items-center gap-2 text-sm text-dark-slate/80">
           <input type="checkbox" checked={credit} onChange={(e) => setCredit(e.target.checked)} />

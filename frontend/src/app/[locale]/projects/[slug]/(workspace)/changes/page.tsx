@@ -7,6 +7,7 @@ import { hasProjectRole, isSiteAdmin, PROJECT_LEAD_ROLES } from "@/lib/authz";
 import { diffForReview, isRichField, parseRevisionField } from "@/lib/projectRevisions";
 import { revisionFieldLabels } from "@/lib/projectRevisionLabels";
 import { loadProposableValues } from "@/lib/proposableFieldStore";
+import { agentUserIds } from "@/lib/aiAgents";
 import { sanitizeHtml } from "@/lib/sanitizeHtml";
 import WorkspacePageHeader from "@/components/WorkspacePageHeader";
 import { Link } from "@/i18n/navigation";
@@ -30,7 +31,7 @@ export default async function ChangesPage({ params }: { params: Promise<{ locale
 
   const isLead = (await hasProjectRole(project.id, userId, PROJECT_LEAD_ROLES)) || (await isSiteAdmin(userId));
   const mine = isLead ? {} : { authorId: userId };
-  const [pending, decided, t, label, current] = await Promise.all([
+  const [pending, decided, t, label, current, agents] = await Promise.all([
     prisma.projectRevision.findMany({
       where: { projectId: project.id, status: "PENDING", ...mine },
       orderBy: { createdAt: "asc" },
@@ -45,6 +46,7 @@ export default async function ChangesPage({ params }: { params: Promise<{ locale
     getTranslations({ locale, namespace: "ProjectRevisions" }),
     revisionFieldLabels(locale),
     loadProposableValues(project.id),
+    agentUserIds(),
   ]);
   const date = (d: Date) => d.toLocaleDateString(locale === "sv" ? "sv-SE" : "en-GB", { day: "numeric", month: "short" });
 
@@ -67,6 +69,9 @@ export default async function ChangesPage({ params }: { params: Promise<{ locale
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <p className="flex flex-wrap items-center gap-2 font-semibold text-dark-slate">
                     {label(r.field)}
+                    {agents.has(r.author.id) && (
+                      <span title={t("byAgentHelp")} className="rounded-full bg-muted-teal/15 px-2 py-0.5 text-[11px] font-medium text-muted-teal">{t("byAgent")}</span>
+                    )}
                     {r.viaAssistant && (
                       <span title={t("viaAssistantHelp")} className="rounded-full bg-muted-teal/15 px-2 py-0.5 text-[11px] font-medium text-muted-teal">{t("viaAssistant")}</span>
                     )}
@@ -99,7 +104,7 @@ export default async function ChangesPage({ params }: { params: Promise<{ locale
                     <div className="prose mt-2 max-w-none text-dark-slate" dangerouslySetInnerHTML={{ __html: sanitizeHtml(r.proposedValue) }} />
                   </details>
                 )}
-                {isLead ? <RevisionDecision revisionId={r.id} changedSince={changedSince} ownProposal={r.author.id === userId} /> : <p className="mt-3 text-xs text-dark-slate/50">{t("waiting")}</p>}
+                {isLead ? <RevisionDecision revisionId={r.id} changedSince={changedSince} ownProposal={r.author.id === userId} byAgent={agents.has(r.author.id)} /> : <p className="mt-3 text-xs text-dark-slate/50">{t("waiting")}</p>}
               </li>
             );
           })}

@@ -76,7 +76,7 @@ export default async function ImpactModelPage({
       <SectionIntro introKey="impactModelPage" />
       {review && session?.user?.id && <PageReviewRow slug={slug} review={review} userId={session.user.id} isLead={canEdit} className="mb-4" />}
 
-      <DocumentProposals slug={slug} entity="impactModel" />
+      <DocumentProposals slug={slug} entity="impactModel" hideAgents={!!ai} />
       {ai?.aiAvailable && <ImpactModelAiBar projectSlug={slug} stepKey={ai.stepKey} mode={ai.mode} canEdit={canEdit} />}
       <CanvasIterateProvider enabled={!!ai?.aiAvailable && ai.mode !== "MANUAL" && canEdit}>
         <ImpactModelChain
