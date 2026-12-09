@@ -195,7 +195,7 @@
     "stage": "Stage",
     "commercialProject": "Commercial project",
     "nonCommercialProject": "Nonprofit project",
-    "phaseIdea": "Idea",
+    "phaseIdea": "Dream",
     "phaseActive": "Active",
     "phaseImpact": "Impact",
     "phaseArchived": "Archived",
@@ -1412,7 +1412,7 @@
   "RoadmapPage": {
     "pageTitle": "{projectTitle} — Roadmap",
     "pageHeading": "Roadmap",
-    "helpText": "The phase timeline shows the project's journey through the phases Idea → Launch → Release → Establish → Scale → Impact, with the maturity score showing how ready the project is for the next step. The milestone list below shows the project's milestones and flags the ones that are overdue.",
+    "helpText": "The phase timeline shows the project's journey through the phases Dream → Launch → Release → Establish → Scale → Impact, with the maturity score showing how ready the project is for the next step. The milestone list below shows the project's milestones and flags the ones that are overdue.",
     "phaseTimelineHeading": "Phase timeline",
     "milestonesHeading": "Milestones",
     "maturityScoreHeading": "Maturity score",
@@ -1453,7 +1453,7 @@
   "IdeaGuide": {
     "title": "Quick start — {title}",
     "skipGuide": "Skip the guide →",
-    "subtitle": "An optional walkthrough of the idea phase's steps. Skip anytime — nothing here is required.",
+    "subtitle": "An optional walkthrough of the Dream phase's steps. Skip anytime — nothing here is required.",
     "coverImageLabel": "Cover image",
     "optionalLabel": "(optional)",
     "projectNameLabel": "Project name",
@@ -1492,7 +1492,7 @@
     "thinkAboutHeading": "Things to think about",
     "talkToAi": "Tell us about the project",
     "talkToAiHint": "Tell us about the project in a short conversation and what's missing gets filled in. Nothing you've already written is overwritten.",
-    "overviewHint": "Everything in the Idea phase is also gathered on one page.",
+    "overviewHint": "Everything in the Dream phase is also gathered on one page.",
     "overviewLink": "Show it all on one page",
     "sprintInNextPhase": "You'll do the Design Sprint in the next phase, Start-up."
   },
@@ -2603,7 +2603,7 @@
   },
   "NewProjectGuide": {
     "heading": "Quick start — New project",
-    "contextNoteDefault": "A walk through the Idea phase's steps. A name, summary and description are needed to create the project – you can skip the rest and fill it in later.",
+    "contextNoteDefault": "A walk through the Dream phase's steps. A name, summary and description are needed to create the project – you can skip the rest and fill it in later.",
     "coverImageLabel": "Cover image",
     "optionalLabel": "(optional)",
     "projectNameLabel": "Project name",
@@ -3135,8 +3135,8 @@
     "activity": "{cards, plural, one {# card done} other {# cards done}}, {posts, plural, one {# post} other {# posts}} in the channels, {people, plural, one {# person active} other {# people active}}."
   },
   "ProjectPhase": {
-    "IDEA": "Idea",
-    "SPRINT": "Idea",
+    "IDEA": "Dream",
+    "SPRINT": "Dream",
     "PILOT": "Startup",
     "PRODUCTION": "Launch",
     "ESTABLISH": "Establish",
@@ -4135,7 +4135,7 @@
     },
     "interviews": {
       "title": "Talk to the people it's about",
-      "body": "The interviews are the most important thing you do in the Idea phase. This is where assumptions meet reality. Three to five conversations are often enough to see whether you're on the right track.",
+      "body": "The interviews are the most important thing you do in the Dream phase. This is where assumptions meet reality. Three to five conversations are often enough to see whether you're on the right track.",
       "tip": "Ask how things are today, not whether they'd like your idea. People are too kind to ideas."
     },
     "invite": {
@@ -4323,7 +4323,7 @@
   },
   "DreamConversation": {
     "heading": "The dream conversation",
-    "intro": "Tell it in your own words — a few short questions are enough. When the conversation is done, your project is created and what the Idea phase needs is filled in.",
+    "intro": "Tell it in your own words — a few short questions are enough. When the conversation is done, your project is created and what the Dream phase needs is filled in.",
     "progressLabel": "Areas in the conversation",
     "areaDream": "The dream",
     "areaProblem": "The problem",
@@ -4348,7 +4348,7 @@
     "nextStepWorking": "Creating the project…",
     "nextStepWait": "It takes a few seconds.",
     "nextStepAddMore": "Want to add something? Write it in the chat first.",
-    "nextStepBodyAgent": "Now your project is created and the Idea phase is filled in: description, global goals, Social Lean Canvas, value proposition, market scan and an interview guide. You see it all on one page and can edit anything that's off.",
+    "nextStepBodyAgent": "Now your project is created and the Dream phase is filled in: description, global goals, Social Lean Canvas, value proposition, market scan and an interview guide. You see it all on one page and can edit anything that's off.",
     "nextStepBodyAssist": "Now the project is created with a name and description. You fill in the rest yourself in the guide, with suggestions next to the fields.",
     "deleteShort": "Delete"
   },
@@ -4386,8 +4386,8 @@
     "switchToAssist": "Want some help? Switch to Give us suggestions"
   },
   "IdeaStart": {
-    "summaryHeading": "Here's a first draft of the whole Idea phase",
-    "summaryBody": "From your conversation there's now a canvas, impact model and value proposition. Most of it is guesses you need to test. That's the point: the Idea phase is about finding out what's true.",
+    "summaryHeading": "Here's a first draft of the whole Dream phase",
+    "summaryBody": "From your conversation there's now a canvas, impact model and value proposition. Most of it is guesses you need to test. That's the point: the Dream phase is about finding out what's true.",
     "said": "{count, plural, one {thing you know} other {things you know}}",
     "guessed": "{count, plural, one {assumption} other {assumptions}}",
     "heading": "Start here, in this order",
@@ -4403,7 +4403,7 @@
     "keep": "Not sure, test in the interviews",
     "answerFailed": "Couldn't save. Try again.",
     "interviewsStep": "Talk to 3–5 people in your target group",
-    "interviewsBody": "Only you can do this, and it's the most important part of the Idea phase. The interviews decide which guesses hold.",
+    "interviewsBody": "Only you can do this, and it's the most important part of the Dream phase. The interviews decide which guesses hold.",
     "interviewsLogged": "{count, plural, one {# interview logged so far.} other {# interviews logged so far.}}",
     "openGuide": "Open the interview guide →",
     "logInterview": "Log an interview →",
@@ -4415,7 +4415,7 @@
     "sdgAiIntro": "Not sure which goals fit? Get up to three suggestions based on your description and canvas.",
     "sdgAiChoose": "Suggest goals",
     "sdgAiChoosing": "Choosing…",
-    "heading": "The Idea phase",
+    "heading": "The Dream phase",
     "intro": "Here's a first draft of your project. It's all marked as drafts — read through and press Edit wherever something is off. Last come the things only you can do.",
     "introWriting": "Your project is being filled in right now. Sections appear as they're ready — you can start reading straight away.",
     "stepByStep": "Edit step by step in the quick start →",
@@ -4455,7 +4455,7 @@
     "scanRegulation": "Regulation",
     "foundByAi": "Found on the web",
     "source": "Source",
-    "interviewsIntro": "Talk to 3–5 people in the target group about the problem — not the solution. It's the most important step of the Idea phase, and only you can do it.",
+    "interviewsIntro": "Talk to 3–5 people in the target group about the problem — not the solution. It's the most important step of the Dream phase, and only you can do it.",
     "openInterviewGuide": "Open the interview guide",
     "logInterviews": "Log interviews",
     "interviewCount": "{count, plural, =0 {No interviews logged yet} one {# interview logged} other {# interviews logged}}",
@@ -4487,7 +4487,7 @@
     "reviewField": "Review the field",
     "genericError": "Something went wrong — try again.",
     "gateHeading": "Phase gate: ready for Start-up?",
-    "gateClosed": "The Idea phase was closed on {date} with the decision to move on.",
+    "gateClosed": "The Dream phase was closed on {date} with the decision to move on.",
     "gateClosedLink": "To Start-up →",
     "impactModelHeading": "Impact model",
     "allHeading": "The whole draft",
@@ -4541,10 +4541,11 @@
     "basedOnCount": "Based on {count, plural, one {# interview} other {# interviews}}",
     "allInterviewsLink": "All interviews →",
     "createdWithoutSuggestions": "Suggestions couldn't be made just now, so the project was made without them. Your answers are in the description, and everything else works as usual.",
-    "createdWithoutSuggestionsLimit": "You've asked for a lot of suggestions in the last hour, so the project was made without them. Your answers are in the description, and everything else works as usual."
+    "createdWithoutSuggestionsLimit": "You've asked for a lot of suggestions in the last hour, so the project was made without them. Your answers are in the description, and everything else works as usual.",
+    "tagline": "From dream to business idea"
   },
   "PhaseGate": {
-    "intro": "The Idea phase is done when you know enough to start testing the solution. Here you see what's done, what the evidence says — and you make the call. You can move on even if something is missing; it's just noted.",
+    "intro": "The Dream phase is done when you know enough to start testing the solution. Here you see what's done, what the evidence says — and you make the call. You can move on even if something is missing; it's just noted.",
     "interviewsOf": "{count} of 3",
     "lastDecision": "Latest decision ({date}): {outcome}.",
     "wentWithout": "Missing at the time: {items}.",
@@ -4565,7 +4566,7 @@
     "outcome_PIVOT": "Pivot",
     "outcome_PAUSE": "Pause",
     "outcomeDesc_CONTINUE": "The project moves to Start-up. The canvas is saved as it is now.",
-    "outcomeDesc_ADJUST": "Stay in the Idea phase and test what's unclear. Tasks are created on the board.",
+    "outcomeDesc_ADJUST": "Stay in the Dream phase and test what's unclear. Tasks are created on the board.",
     "outcomeDesc_PIVOT": "Change direction on what didn't hold. Tasks to rework those fields are created.",
     "outcomeDesc_PAUSE": "Put the project on hold. It can be picked up again later.",
     "missingWarning": "You're moving on without: {items}. That's fine — it's noted with the decision.",
@@ -4656,10 +4657,10 @@
   "UppstartOverview": {
     "heading": "Start-up",
     "intro": "Shape the solution and find out fast whether anyone wants it: what you offer, the smallest version, let a few real people try it, the change you want to see — and plan the pilot.",
-    "introWriting": "Start-up is being prepared from the Idea phase's work. The parts appear here as they finish.",
-    "stillInIdea": "The project is still in the Idea phase.",
+    "introWriting": "Start-up is being prepared from the Dream phase's work. The parts appear here as they finish.",
+    "stillInIdea": "The project is still in the Dream phase.",
     "toGate": "To the phase gate →",
-    "draftIntro": "Get drafts from the Idea phase: the value proposition, what you're testing, a smallest version, the impact model, the first tasks and a plan for the pilot. Nothing you already have is overwritten.",
+    "draftIntro": "Get drafts from the Dream phase: the value proposition, what you're testing, a smallest version, the impact model, the first tasks and a plan for the pilot. Nothing you already have is overwritten.",
     "draftAll": "Make drafts",
     "starting": "Starting …",
     "retry": "Try again",
@@ -5435,7 +5436,7 @@
     "projectsTitle": "Your projects – where they are and what's next",
     "youLead": "you lead",
     "nextStep": "Next step:",
-    "journeyAria": "The phases Idea to Impact, {done} of 6 done",
+    "journeyAria": "The phases Dream to Impact, {done} of 6 done",
     "allTasks": "All tasks →",
     "joinRequest": "{name} wants to join",
     "ideasTitle": "Your ideas",
@@ -5676,7 +5677,7 @@
     "ctaBrowse": "See the projects"
   },
   "PhaseSteps": {
-    "heading": "The steps of the Idea phase",
+    "heading": "The steps of the Dream phase",
     "oneAtATime": "Focus on one step",
     "showAll": "Show everything",
     "back": "← Back",
@@ -5897,7 +5898,7 @@
     "followUpThinking": "Thinking of a follow-up question …",
     "followUpHint": "Answer if you like, or move on with Next.",
     "boxFollowUpHint": "Answer if you like, or move on with the arrow.",
-    "openQuestionCard": "Open question from the Dream guide. Find this out during the Idea phase.",
+    "openQuestionCard": "Open question from the Dream guide. Find this out during the Dream phase.",
     "questions": {
       "dream": {
         "area": "The dream",
@@ -6463,7 +6464,7 @@
     "evidenceLabel": "Shown with your request",
     "myShare": "You've used {used} % of your share this month. Each person in the team may use at most {share} % of the project's credits a month.",
     "left": "Credits: {left} left of {total}",
-    "about": "Credits are used for drafts, suggestions and searches. The Idea phase has 200.",
+    "about": "Credits are used for drafts, suggestions and searches. The Dream phase has 200.",
     "low": "Credits are running low. Apply for more in good time so drafts don't stop in the middle of a step.",
     "empty": "Credits are used up, so there are no drafts or suggestions in the project. Apply for more to continue.",
     "apply": "Apply for more credits",

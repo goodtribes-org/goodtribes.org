@@ -12,8 +12,8 @@
 // duplicate step; PROJECT_PHASES stays the full 7-value source of truth
 // for label/color lookups of a project's actual stored phase.
 export const PROJECT_PHASES = [
-  { value: "IDEA", label: "Idé", color: "bg-dry-sage/40 text-dark-slate/70" },
-  { value: "SPRINT", label: "Idé", color: "bg-dry-sage/40 text-dark-slate/70" },
+  { value: "IDEA", label: "Dröm", color: "bg-dry-sage/40 text-dark-slate/70" },
+  { value: "SPRINT", label: "Dröm", color: "bg-dry-sage/40 text-dark-slate/70" },
   { value: "PILOT", label: "Uppstart", color: "bg-orange-100 text-orange-800" },
   { value: "PRODUCTION", label: "Lansering", color: "bg-blue-100 text-blue-800" },
   { value: "ESTABLISH", label: "Etablera", color: "bg-teal-100 text-teal-800" },

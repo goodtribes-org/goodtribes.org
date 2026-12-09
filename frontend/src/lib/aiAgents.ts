@@ -46,7 +46,7 @@ export const AGENT_ROLES: Record<AgentRole, AgentDefinition> = {
     email: "ideutvecklaren@agent.invalid",
     name: { sv: "Idéutvecklaren", en: "The idea developer" },
     tone: "Nyfiken och öppen, bygger vidare på det människorna har sagt.",
-    writesThrough: ["inlägg i Idéverkstaden", "utkast i idéfasen", "kort i Review"],
+    writesThrough: ["inlägg i Idéverkstaden", "utkast i drömfasen", "kort i Review"],
   },
   analyst: {
     email: "analytikern@agent.invalid",

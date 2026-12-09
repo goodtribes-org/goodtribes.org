@@ -55,7 +55,7 @@ export function withLanguageClient(client: AnthropicSdk, locale: ContentLocale):
 const TEXT = {
   sv: {
     draftNote: "Utkast — ändra fritt.",
-    draftNoteFromIdea: "Utkast utifrån Idéfasens underlag — ändra fritt.",
+    draftNoteFromIdea: "Utkast utifrån Drömfasens underlag — ändra fritt.",
     draftNoteFromUppstart: "Utkast utifrån Uppstartens underlag — ändra fritt.",
     draftNoteFromPilot: "Utkast utifrån pilotens resultat — ändra fritt.",
     draftNoteDecision: "Utkast — beslutet är teamets.",

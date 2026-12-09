@@ -297,6 +297,7 @@ export default async function IdeaOverviewPage({
       <div data-overview className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold text-dark-slate">{t("heading")}</h1>
+          <p className="mt-0.5 text-sm font-semibold text-seagrass">{t("tagline")}</p>
           <p className="mt-1 text-sm text-dark-slate/60">{isFillInProgress(fill) ? t("introWriting") : t("intro")}</p>
         </div>
       </div>
@@ -305,7 +306,8 @@ export default async function IdeaOverviewPage({
       {startStep && (
         <div data-step="start" className="flex flex-col gap-5">
           {/* Step 0's own row: only the › to step 1 (PhaseSteps fills the slots) */}
-          <div className="flex items-center justify-end">
+          <div className="flex items-center justify-between gap-3">
+            <p className="text-sm font-semibold text-seagrass">{t("tagline")}</p>
             <span data-nav="prev" className="hidden" />
             <span data-nav="next" className="contents" />
           </div>
