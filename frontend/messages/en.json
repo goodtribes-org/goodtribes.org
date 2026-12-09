@@ -7666,5 +7666,9 @@
     },
     "verifyHeading": "Check the signature",
     "verifyIntro": "Every request has the headers X-GoodTribes-Timestamp and X-GoodTribes-Signature. Compute HMAC-SHA256 with your secret over the timestamp, a dot and the unchanged body, and compare."
+  },
+  "StaleVersion": {
+    "message": "GoodTribes has been updated. Reload the page so everything works.",
+    "reload": "Reload"
   }
 }

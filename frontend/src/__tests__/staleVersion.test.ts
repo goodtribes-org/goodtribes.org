@@ -31,3 +31,60 @@ describe("mayReload", () => {
     expect(mayReload(Number.NaN, 5)).toBe(true);
   });
 });
+
+// #611: errors that don't name themselves (a Server Action whose bound
+// arguments the new build can't decrypt answers a plain 500).
+import { isFailedActionResponse, newVersionDeployed, setLoadedVersion, versionChanged } from "@/lib/staleVersion";
+
+describe("the tab's version (#611)", () => {
+  it("only counts two known, different versions", () => {
+    expect(versionChanged("aaa", "bbb")).toBe(true);
+    expect(versionChanged("aaa", "aaa")).toBe(false);
+    expect(versionChanged("unknown", "bbb")).toBe(false);
+    expect(versionChanged("aaa", "unknown")).toBe(false);
+    expect(versionChanged(null, "bbb")).toBe(false);
+    expect(versionChanged("aaa", undefined)).toBe(false);
+  });
+
+  it("checks after a failed Server Action, never after an ordinary request", () => {
+    expect(isFailedActionResponse(true, 500, false)).toBe(true);
+    expect(isFailedActionResponse(true, 404, false)).toBe(true);
+    expect(isFailedActionResponse(true, 200, true)).toBe(true);
+    expect(isFailedActionResponse(true, 200, false)).toBe(false);
+    expect(isFailedActionResponse(false, 500, false)).toBe(false);
+  });
+
+  describe("asking the server", () => {
+    const g = globalThis as unknown as { window?: unknown; fetch: typeof fetch };
+    const realFetch = g.fetch;
+    afterEach(() => {
+      g.fetch = realFetch;
+      delete g.window;
+      setLoadedVersion(null);
+    });
+    const answer = (body: unknown, ok = true) => { g.fetch = jest.fn(async () => ({ ok, json: async () => body })) as unknown as typeof fetch; };
+
+    it("sees a newer deploy", async () => {
+      g.window = {};
+      setLoadedVersion("aaa");
+      answer({ version: "bbb" });
+      await expect(newVersionDeployed()).resolves.toBe(true);
+      expect(g.fetch).toHaveBeenCalledWith("/api/version", { cache: "no-store" });
+    });
+
+    it("stays quiet on the same version, an error, or without a known version", async () => {
+      g.window = {};
+      setLoadedVersion("aaa");
+      answer({ version: "aaa" });
+      await expect(newVersionDeployed()).resolves.toBe(false);
+      answer({}, false);
+      await expect(newVersionDeployed()).resolves.toBe(false);
+      g.fetch = jest.fn(async () => { throw new Error("offline"); }) as unknown as typeof fetch;
+      await expect(newVersionDeployed()).resolves.toBe(false);
+      setLoadedVersion("unknown");
+      answer({ version: "bbb" });
+      await expect(newVersionDeployed()).resolves.toBe(false);
+      expect(g.fetch).not.toHaveBeenCalled();
+    });
+  });
+});
