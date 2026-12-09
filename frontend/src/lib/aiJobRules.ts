@@ -1,7 +1,8 @@
 // AI-motorns steg 9 (#552) as pure rules: no database, so they can be
 // unit-tested. lib/aiJobs.ts runs them.
 
-export const AI_JOB_KINDS = ["idea", "uppstart", "lansering", "etablera", "skala", "impact"] as const;
+// The fills, plus the admin API's background ops (#584), one section each.
+export const AI_JOB_KINDS = ["idea", "uppstart", "lansering", "etablera", "skala", "impact", "admin-gate-brief", "admin-market-scan"] as const;
 export type AiJobKind = (typeof AI_JOB_KINDS)[number];
 
 export const isAiJobKind = (v: string): v is AiJobKind => (AI_JOB_KINDS as readonly string[]).includes(v);
