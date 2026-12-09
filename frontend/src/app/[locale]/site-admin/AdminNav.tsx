@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  Award, BookOpen, Bot, Building, Building2, ClipboardCheck, Coins, FileText, Flag, FolderKanban, Gavel, GraduationCap, HandCoins, Home,
+  Award, BookOpen, KeyRound, Bot, Building, Building2, ClipboardCheck, Coins, FileText, Flag, FolderKanban, Gavel, GraduationCap, HandCoins, Home,
   Landmark, LayoutDashboard, Megaphone, MessageSquareText, PieChart, QrCode, Scale, ShoppingBag, Sparkles, ToggleLeft, TrendingUp, Users,
   type LucideIcon,
 } from "lucide-react";
@@ -34,6 +34,7 @@ const ICONS: Record<string, LucideIcon> = {
   "/site-admin/about-pillars": Sparkles,
   "/site-admin/site-copy": FileText,
   "/site-admin/feature-flags": ToggleLeft,
+  "/site-admin/api-keys": KeyRound,
   "/site-admin/events": QrCode,
 };
 

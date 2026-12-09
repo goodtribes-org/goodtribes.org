@@ -1,0 +1,28 @@
+// API keys a site admin makes and revokes on /site-admin/api-keys (#588), for
+// the admin API (/api/admin/ops, #584). Only a hash of the key is stored; the
+// key itself is shown once, when it is made. lib/apiKeys.ts makes and checks
+// them. The same table can later carry members' keys for their own agents
+// (epic #586) with a new scope.
+
+enum ApiKeyScope {
+  ADMIN_OPS
+}
+
+model ApiKey {
+  id         String      @id @default(cuid())
+  userId     String
+  user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  // What the owner calls it, e.g. "Claude Code, laptop".
+  name       String
+  // SHA-256 of the whole key, hex.
+  keyHash    String      @unique
+  // The key's first characters (gt_ + 6), to tell keys apart in the list.
+  prefix     String
+  scope      ApiKeyScope
+  expiresAt  DateTime
+  lastUsedAt DateTime?
+  revokedAt  DateTime?
+  createdAt  DateTime    @default(now())
+
+  @@index([userId, createdAt])
+}

@@ -20,7 +20,9 @@ describe("admin API rules", () => {
     expect(parseAdminOpRequest({ ...base, action: "status", projects: [] }).ok).toBe(false);
     expect(parseAdminOpRequest({ ...base, action: "status", projects: ["../x"] }).ok).toBe(false);
     expect(parseAdminOpRequest({ ...base, action: "status", projects: Array.from({ length: 51 }, (_, i) => `p${i}`) }).ok).toBe(false);
-    expect(parseAdminOpRequest({ ...base, action: "status", actingAs: "" }).ok).toBe(false);
+    // actingAs is only for the shared token; with an API key it can be left out.
+    const noActor = parseAdminOpRequest({ ...base, action: "status", actingAs: undefined });
+    expect(noActor.ok && noActor.req.actingAs).toBeUndefined();
     expect(parseAdminOpRequest({ ...base, action: "status", actingAs: "cmabc123def456" }).ok).toBe(true);
     expect(parseAdminOpRequest({ ...base, action: "status", actingAs: "not an id" }).ok).toBe(false);
     expect(parseAdminOpRequest({ ...base, action: "status", requestedBy: " " }).ok).toBe(false);
@@ -68,6 +70,7 @@ describe("admin API stays within its limits", () => {
     "lib/adminOps.ts",
     "lib/adminOpsJobs.ts",
     "lib/adminOpsRules.ts",
+    "lib/adminOpsAuth.ts",
     "app/api/admin/ops/route.ts",
     "app/api/admin/ops/jobs/route.ts",
   ].map((f) => ({

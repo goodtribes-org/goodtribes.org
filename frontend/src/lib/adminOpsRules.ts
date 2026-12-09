@@ -21,9 +21,11 @@ const MAX_BLOCK_LENGTH = 4000;
 export type AdminOpRequest = {
   action: AdminOp;
   projects: string[];
-  // The site admin the work is done for (user id or email): they are recorded
-  // as the author of any edit, and their account must be a site admin's.
-  actingAs: string;
+  // The site admin the work is done for (user id or email), with the shared
+  // ADMIN_OPS_TOKEN only: they are recorded as the author of any edit, and
+  // their account must be a site admin's. With an API key (#588) the key's
+  // owner acts and this is ignored.
+  actingAs?: string;
   // Who asked, for the log (e.g. "claude-code via Niklas").
   requestedBy: string;
   // canvas.set-block: the blocks to write. Filled blocks are kept unless
@@ -44,11 +46,11 @@ export function parseAdminOpRequest(body: unknown): { ok: true; req: AdminOpRequ
   if (projects.some((p) => !SLUG.test(p))) return { ok: false, error: "projects: invalid slug" };
   const rawActor = typeof o.actingAs === "string" ? o.actingAs.trim() : "";
   const actingAs = rawActor.includes("@") ? rawActor.toLowerCase() : rawActor;
-  if (!/^[^\s@]+@[^\s@]+$|^[a-z0-9]{10,40}$/i.test(actingAs)) return { ok: false, error: "actingAs: a site admin's user id or email is required" };
+  if (actingAs && !/^[^\s@]+@[^\s@]+$|^[a-z0-9]{10,40}$/i.test(actingAs)) return { ok: false, error: "actingAs: a site admin's user id or email" };
   const requestedBy = typeof o.requestedBy === "string" && o.requestedBy.trim() ? o.requestedBy.trim().slice(0, 200) : "";
   if (!requestedBy) return { ok: false, error: "requestedBy is required" };
 
-  const req: AdminOpRequest = { action: o.action, projects, actingAs, requestedBy };
+  const req: AdminOpRequest = { action: o.action, projects, ...(actingAs ? { actingAs } : {}), requestedBy };
   if (o.action === "canvas.set-block") {
     if (projects.length !== 1) return { ok: false, error: "canvas.set-block takes exactly one project" };
     const raw = (o.blocks ?? {}) as Record<string, unknown>;
