@@ -16,6 +16,7 @@ import { getCanvasAiContext } from "@/lib/canvasAi";
 import CanvasAiBar from "@/components/ai/CanvasAiBar";
 import { CanvasIterateProvider } from "@/components/ai/BlockIterateMenu";
 import SectionIntro from "@/components/help/SectionIntro";
+import DocumentProposals from "@/components/DocumentProposals";
 
 export async function generateMetadata({
   params,
@@ -77,6 +78,7 @@ export default async function ValuePropositionPage({
       />
       <SectionIntro introKey="valuePropositionPage" />
 
+      <DocumentProposals slug={slug} entity="valueProposition" />
       {ai?.aiAvailable && <CanvasAiBar projectSlug={slug} entity="valueProposition" stepKey={ai.stepKey} mode={ai.mode} canEdit={canEdit} />}
       <CanvasIterateProvider enabled={!!ai?.aiAvailable && ai.mode !== "MANUAL" && canEdit}>
         <ValuePropositionGrid

@@ -36,7 +36,7 @@ export const ASSISTANT_TOOLS: ToolDef[] = [
   {
     name: "read_project",
     description:
-      "Ett projekt jag är med i: beskrivning, fas, Social Lean Canvas (varje block märkt som tom, Antagande eller skriven av teamet), omvärldsbevakningen och öppna kort med id.",
+      "Ett projekt jag är med i: beskrivning, fas, Social Lean Canvas (varje block märkt som tom, Antagande eller skriven av teamet), fasernas övriga dokument (documents: värdeerbjudande, impactmodell, lanserings-, etablerings- och skalningsplan, pilotutvärdering, impactuppföljning, med fältnycklar), förslag som redan väntar (openSuggestions), omvärldsbevakningen och öppna kort med id.",
     scope: "READ",
     inputSchema: { type: "object", properties: projectArg, required: ["project"], additionalProperties: false },
   },
@@ -74,9 +74,37 @@ export const ASSISTANT_TOOLS: ToolDef[] = [
     },
   },
   {
-    name: "write_canvas_block",
+    name: "suggest_change",
     description:
-      "Skriver ett utkast i ett tomt block i projektets Social Lean Canvas. Blocket märks Antagande tills teamet ändrar det. Block som redan har text lämnas orörda; föreslå en ändring med suggest_canvas_change.",
+      "Föreslår ny text för ett fält i ett av projektets dokument, i vilken fas som helst: canvasen (leanCanvas.<block>), värdeerbjudandet, impactmodellen, lanseringsplanen, pilotutvärderingen, etableringsplanen, skalningsplanen, impactuppföljningen eller projektets sammanfattning (project.summary). Fältet ändras inte: en ledare ser gammal och ny text sida vid sida och använder eller avvisar förslaget. Fälten och vad de innehåller finns i read_project (canvas och documents). Motivera förslaget kort.",
+    scope: "SUGGEST",
+    inputSchema: {
+      type: "object",
+      properties: {
+        ...projectArg,
+        field: { type: "string", description: "Fältets nyckel, till exempel launchPlan.targetAudience eller leanCanvas.solution." },
+        text: { type: "string", maxLength: 4000, description: "Hela den nya texten för fältet." },
+        reason: { type: "string", maxLength: 1000, description: "Varför ändringen gör dokumentet bättre." },
+      },
+      required: ["project", "field", "text", "reason"],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "write_draft",
+    description:
+      "Skriver ett utkast i ett tomt fält i canvasen, värdeerbjudandet eller impactmodellen. Fältet märks Antagande tills teamet ändrar det. Fält som redan har text lämnas orörda; föreslå en ändring med suggest_change i stället.",
+    scope: "SUGGEST",
+    inputSchema: {
+      type: "object",
+      properties: { ...projectArg, field: { type: "string", description: "Fältets nyckel, till exempel impactModel.activities." }, text: { type: "string", maxLength: 4000 } },
+      required: ["project", "field", "text"],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "write_canvas_block",
+    description: "Samma som write_draft för ett block i Social Lean Canvas (block = blockets nyckel från read_project).",
     scope: "SUGGEST",
     inputSchema: {
       type: "object",
@@ -87,8 +115,7 @@ export const ASSISTANT_TOOLS: ToolDef[] = [
   },
   {
     name: "suggest_canvas_change",
-    description:
-      "Föreslår ny text för ett block i projektets Social Lean Canvas som redan har text. Blocket ändras inte: förslaget visas för projektets ledare med gammal och ny text sida vid sida, och en ledare använder eller avvisar det. Motivera förslaget kort. För ett tomt block, använd write_canvas_block.",
+    description: "Samma som suggest_change för ett block i Social Lean Canvas (block = blockets nyckel från read_project).",
     scope: "SUGGEST",
     inputSchema: {
       type: "object",

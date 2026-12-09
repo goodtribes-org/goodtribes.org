@@ -9,7 +9,7 @@ export const PROTOCOL_VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26", "202
 
 export const SERVER_INSTRUCTIONS =
   "GoodTribes är en plattform där människor driver projekt med gott syfte. Du arbetar här för en medlem, med medlemmens behörighet. " +
-  "Allt du skriver blir förslag: kort hamnar i Att göra eller Granska, canvastexter märks Antagande, fynd står som obekräftade. " +
+  "Allt du skriver blir förslag: kort hamnar i Att göra eller Granska, utkast i tomma fält märks Antagande, ändringar i text som finns blir förslag som en ledare godkänner (suggest_change), fynd står som obekräftade. Du kan hjälpa till i alla faser, från Idé till Impact. " +
   "Du kan inte publicera, radera, bjuda in, rösta, flytta tokens eller fatta beslut. " + MATERIAL_NOTE;
 
 type RpcMessage = { jsonrpc?: string; id?: string | number | null; method?: string; params?: Record<string, unknown> };

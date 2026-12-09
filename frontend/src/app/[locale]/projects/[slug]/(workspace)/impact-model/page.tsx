@@ -19,6 +19,7 @@ import { CanvasIterateProvider } from "@/components/ai/BlockIterateMenu";
 import SectionIntro from "@/components/help/SectionIntro";
 import PageReviewRow from "@/components/PageReviewRow";
 import { loadPageReview } from "@/lib/pageReviews";
+import DocumentProposals from "@/components/DocumentProposals";
 
 export async function generateMetadata({
   params,
@@ -74,6 +75,7 @@ export default async function ImpactModelPage({
       <SectionIntro introKey="impactModelPage" />
       {review && session?.user?.id && <PageReviewRow slug={slug} review={review} userId={session.user.id} isLead={canEdit} className="mb-4" />}
 
+      <DocumentProposals slug={slug} entity="impactModel" />
       {ai?.aiAvailable && <ImpactModelAiBar projectSlug={slug} stepKey={ai.stepKey} mode={ai.mode} canEdit={canEdit} />}
       <CanvasIterateProvider enabled={!!ai?.aiAvailable && ai.mode !== "MANUAL" && canEdit}>
         <ImpactModelChain

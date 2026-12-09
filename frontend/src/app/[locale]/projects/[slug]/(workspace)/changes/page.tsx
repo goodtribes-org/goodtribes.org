@@ -6,6 +6,7 @@ import { notFoundUnlessVisible } from "@/lib/projectDraftGate";
 import { hasProjectRole, isSiteAdmin, PROJECT_LEAD_ROLES } from "@/lib/authz";
 import { diffForReview, isRichField, parseRevisionField } from "@/lib/projectRevisions";
 import { revisionFieldLabels } from "@/lib/projectRevisionLabels";
+import { loadProposableValues } from "@/lib/proposableFieldStore";
 import { sanitizeHtml } from "@/lib/sanitizeHtml";
 import WorkspacePageHeader from "@/components/WorkspacePageHeader";
 import { Link } from "@/i18n/navigation";
@@ -24,12 +25,12 @@ export default async function ChangesPage({ params }: { params: Promise<{ locale
   const session = await auth();
   const userId = session?.user?.id;
   if (!userId) notFound();
-  const project = await prisma.project.findUnique({ where: { slug }, select: { id: true, summary: true, description: true, leanCanvas: true } });
+  const project = await prisma.project.findUnique({ where: { slug }, select: { id: true } });
   if (!project) notFound();
 
   const isLead = (await hasProjectRole(project.id, userId, PROJECT_LEAD_ROLES)) || (await isSiteAdmin(userId));
   const mine = isLead ? {} : { authorId: userId };
-  const [pending, decided, t, label] = await Promise.all([
+  const [pending, decided, t, label, current] = await Promise.all([
     prisma.projectRevision.findMany({
       where: { projectId: project.id, status: "PENDING", ...mine },
       orderBy: { createdAt: "asc" },
@@ -43,14 +44,8 @@ export default async function ChangesPage({ params }: { params: Promise<{ locale
     }),
     getTranslations({ locale, namespace: "ProjectRevisions" }),
     revisionFieldLabels(locale),
+    loadProposableValues(project.id),
   ]);
-
-  const current = (field: string): string | null => {
-    const target = parseRevisionField(field);
-    if (!target) return null;
-    if (target.entity === "project") return project[target.key];
-    return (project.leanCanvas?.[target.key] as string | null | undefined) ?? null;
-  };
   const date = (d: Date) => d.toLocaleDateString(locale === "sv" ? "sv-SE" : "en-GB", { day: "numeric", month: "short" });
 
   return (

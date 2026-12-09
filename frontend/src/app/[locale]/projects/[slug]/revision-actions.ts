@@ -10,8 +10,8 @@ import { publishToKanban } from "@/lib/redis";
 import { moveKanbanCard } from "@/lib/kanbanMove";
 import { toDisplayPhase, type ProjectPhaseValue } from "@/lib/projectPhase";
 import { revisionFieldLabels } from "@/lib/projectRevisionLabels";
-import { checkProposal, MAX_PENDING_PER_PROJECT, parseRevisionField, type RevisionTarget } from "@/lib/projectRevisions";
-import { saveLeanCanvasField, saveProjectText } from "@/lib/projectTextSave";
+import { checkProposal, MAX_PENDING_PER_PROJECT, parseRevisionField } from "@/lib/projectRevisions";
+import { loadProposableValues, writeProposableField } from "@/lib/proposableFieldStore";
 
 // Föreslå en ändring (#290). Anyone logged in who isn't a lead proposes; a
 // lead accepts (the field is written like their own edit) or declines. An
@@ -31,19 +31,12 @@ async function projectForRevision(where: { slug: string } | { id: string }) {
   return prisma.project.findUnique({
     where,
     select: {
-      id: true, slug: true, title: true, phase: true, publishedAt: true, hiddenAt: true, summary: true, description: true,
-      leanCanvas: true,
+      id: true, slug: true, title: true, phase: true, publishedAt: true, hiddenAt: true,
       members: { where: { role: { in: PROJECT_LEAD_ROLES } }, select: { userId: true } },
     },
   });
 }
 
-type RevisionProject = NonNullable<Awaited<ReturnType<typeof projectForRevision>>>;
-
-function currentValue(project: RevisionProject, target: RevisionTarget): string | null {
-  if (target.entity === "project") return project[target.key];
-  return (project.leanCanvas?.[target.key] as string | null | undefined) ?? null;
-}
 
 async function fieldLabel(field: string): Promise<string> {
   return (await revisionFieldLabels(await getLocale()))(field);
@@ -62,7 +55,7 @@ export async function proposeRevision(slug: string, field: string, value: unknow
   const pending = await prisma.projectRevision.count({ where: { projectId: project.id, authorId: user.id, status: "PENDING" } });
   if (pending >= MAX_PENDING_PER_PROJECT) return { error: "too_many" };
 
-  const current = currentValue(project, target);
+  const current = (await loadProposableValues(project.id))(field);
   const check = checkProposal(target, value, current);
   if (!check.ok) return { error: check.error };
   const why = typeof reason === "string" && reason.trim() ? reason.trim().slice(0, MAX_REASON) : null;
@@ -108,7 +101,7 @@ export async function acceptRevision(revisionId: string, note: unknown, credit: 
   const { revision, project } = found;
   const target = parseRevisionField(revision.field);
   if (!target) return { error: "invalid" };
-  if (!confirmChanged && (currentValue(project, target) ?? "") !== (revision.baseValue ?? "")) return { error: "changed_since" };
+  if (!confirmChanged && ((await loadProposableValues(project.id))(revision.field) ?? "") !== (revision.baseValue ?? "")) return { error: "changed_since" };
   // Nobody credits themselves: accepting your own proposal (your own
   // assistant's, #592 — or a site admin's own) writes the text, no card.
   if (revision.authorId === user.id) credit = false;
@@ -120,8 +113,7 @@ export async function acceptRevision(revisionId: string, note: unknown, credit: 
   });
   if (claimed.count === 0) return { error: "already_decided" };
 
-  if (target.entity === "project") await saveProjectText(project.id, target.key, revision.proposedValue, user.id);
-  else await saveLeanCanvasField(project.slug, project.id, target.key, revision.proposedValue, user.id);
+  await writeProposableField(project, target, revision.proposedValue, user.id);
 
   const t = await getTranslations("ProjectRevisions");
   const label = await fieldLabel(revision.field);
