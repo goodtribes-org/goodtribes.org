@@ -48,6 +48,7 @@ export default function PhaseGateSection({
   work,
   fieldLabels,
   canEdit,
+  canDecide = canEdit,
   isFounder,
   aiAvailable,
 }: {
@@ -62,6 +63,8 @@ export default function PhaseGateSection({
   work?: GateWork;
   fieldLabels: Record<string, string>;
   canEdit: boolean;
+  /** Who may take the decision; defaults to canEdit. A site admin may write the brief but not decide (#581). */
+  canDecide?: boolean;
   isFounder: boolean;
   aiAvailable: boolean;
 }) {
@@ -218,7 +221,7 @@ export default function PhaseGateSection({
       )}
 
       {/* The decision */}
-      {canEdit && (
+      {canDecide && (
         <div>
           <h3 className="text-sm font-semibold text-dark-slate">{t("decisionHeading")}</h3>
           <div role="radiogroup" aria-label={t("decisionHeading")} className="mt-2 grid gap-2 sm:grid-cols-2">

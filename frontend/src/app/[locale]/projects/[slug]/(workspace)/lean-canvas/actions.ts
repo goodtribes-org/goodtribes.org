@@ -4,7 +4,7 @@ import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { hasProjectRole, isRealMember, PROJECT_LEAD_ROLES } from "@/lib/authz";
+import { canEditProjectContent, isRealMember } from "@/lib/authz";
 import { LEAN_CANVAS_FIELDS, type LeanCanvasField } from "./fields";
 import { saveLeanCanvasField } from "@/lib/projectTextSave";
 
@@ -19,7 +19,7 @@ export async function updateLeanCanvasBlock(
 
   const project = await prisma.project.findUnique({ where: { slug: projectSlug }, select: { id: true } });
   if (!project) return;
-  if (!(await hasProjectRole(project.id, session.user.id, PROJECT_LEAD_ROLES))) return;
+  if (!(await canEditProjectContent(project.id, session.user.id))) return;
 
   const value = (formData.get("value") as string | null)?.trim() || null;
   await saveLeanCanvasField(projectSlug, project.id, field, value, session.user.id);

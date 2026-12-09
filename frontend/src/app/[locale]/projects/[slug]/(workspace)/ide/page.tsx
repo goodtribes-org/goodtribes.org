@@ -106,7 +106,7 @@ export default async function IdeaOverviewPage({
   const restartAt = await lastRestartAt(project.id);
 
   const [
-    t, fieldLabels, canEdit, projectProv, leanCanvasAi, valuePropositionAi, marketScan, interviewGuide, interviews,
+    t, fieldLabels, isLead, projectProv, leanCanvasAi, valuePropositionAi, marketScan, interviewGuide, interviews,
     critique, synthesis, assumptions, aiAvailable, tGate, tCheck, isFounder, gate, gateBrief, lastDecision, impactModelAi,
   ] = await Promise.all([
     getTranslations({ locale, namespace: "IdeaOverview" }),
@@ -130,6 +130,9 @@ export default async function IdeaOverviewPage({
     prisma.phaseGateDecision.findFirst({ where: { projectId: project.id, ...decidedSince(restartAt), fromPhase: { in: ["IDEA", "SPRINT"] } }, orderBy: { createdAt: "desc" } }),
     getCanvasAiContext(project.id, "impactModel"),
   ]);
+  // Content (texts, canvas, scan, guide, drafts): leads and site admins (#581).
+  // Decisions, step "Klar", cards and invitations: leads only (isLead).
+  const canEdit = isLead || (await isSiteAdmin(session.user.id));
   const inIdeaPhase = project.phase === "IDEA" || project.phase === "SPRINT";
   const criterionLabel = (key: string) => tCheck(key as Parameters<typeof tCheck>[0]);
   const work = await getPhaseWork(slug, "IDEA");
@@ -138,7 +141,7 @@ export default async function IdeaOverviewPage({
   // Who was interviewed is for the team only (#276); the count and what was learned are open.
   const canSeeNotes = await canSeeInterviewNotes(project.id, session.user.id);
   // Every real member may log an interview, as on the interviews page.
-  const canLogInterviews = canEdit || (await isRealMember(project.id, session.user.id));
+  const canLogInterviews = isLead || (await isRealMember(project.id, session.user.id));
 
   // The steps of the phase, in #201's order, each with where it stands: done
   // (ticked, or detected from the data), an AI draft waiting for review,
@@ -235,13 +238,13 @@ export default async function IdeaOverviewPage({
   if (inIdeaPhase) steps.push({ key: "gate", anchor: "fasgrind", status: lastDecision ? "done" : "empty", label: t("gateHeading") });
 
   const askStartTogether =
-    canEdit &&
+    isLead &&
     !project.inviteQuestionDismissedAt &&
     (await prisma.projectMember.count({ where: { projectId: project.id, role: { not: "FOLLOWER" } } })) <= 1;
 
   // "Klar" under each step, for the team.
   const stepDone = (key: string) =>
-    canEdit ? (
+    isLead ? (
       <StepDone slug={slug} stepKey={key} done={doneKeys.has(key)} auto={!checked.some((c) => c.itemKey === key)} openCards={(cardsByStep[key] ?? []).filter((c) => c.column !== "DONE").length} />
     ) : null;
 
@@ -260,7 +263,7 @@ export default async function IdeaOverviewPage({
   const gateAiMode = aiAvailable ? (await resolveAiMode({ projectId: project.id, feature: "critique", phase: "IDEA" })).mode : "MANUAL";
   // Right after Drömguiden (#284, ?skapad=1): "Din dröm är skapad" and the
   // first-task question, for a lead whose project has no open first task yet.
-  const showCreatedPrompt = skapad === "1" && canEdit
+  const showCreatedPrompt = skapad === "1" && isLead
     && (await prisma.kanbanCard.count({ where: { projectSlug: slug, openToPublic: true, column: { not: "DONE" } } })) === 0;
   const canvasRowForScan = (project.leanCanvas ?? {}) as Record<string, string | null>;
 
@@ -447,7 +450,7 @@ export default async function IdeaOverviewPage({
                 <p className="text-xs font-semibold uppercase tracking-[0.12em] text-dark-slate/45">{t("guideEyebrow")}</p>
                 <p className="text-lg font-semibold text-dark-slate">{t("guideHeading")}</p>
               </div>
-              {canEdit && (
+              {isLead && (
                 <Link href={`/projects/${slug}/wiki/intervjuguide`} className="rounded-full border border-dark-slate/15 px-3 py-1 text-sm font-medium text-dark-slate/60 hover:border-coral hover:text-coral">
                   {t("guideEdit")}
                 </Link>
@@ -517,6 +520,7 @@ export default async function IdeaOverviewPage({
             fieldLabels={fieldLabels}
             work={gateWork(work, criterionLabel)}
             canEdit={canEdit}
+            canDecide={isLead}
             isFounder={isFounder}
             aiAvailable={aiAvailable && gateAiMode !== "MANUAL"}
           />
@@ -532,7 +536,7 @@ export default async function IdeaOverviewPage({
         )
       )}
       </div>
-      <PhaseSteps steps={steps} initialView={view === "all" ? "all" : "steps"} slug={slug} cardsByStep={cardsByStep} canEdit={canEdit} />
+      <PhaseSteps steps={steps} initialView={view === "all" ? "all" : "steps"} slug={slug} cardsByStep={cardsByStep} canEdit={isLead} />
     </div>
   );
 }

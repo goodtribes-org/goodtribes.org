@@ -4,7 +4,7 @@ import { logToolWork } from "@/lib/toolWork";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
-import { hasProjectRole, isRealMember, PROJECT_LEAD_ROLES } from "@/lib/authz";
+import { canEditProjectContent, isRealMember } from "@/lib/authz";
 import { safeExternalUrl } from "@/lib/impactReports";
 import type { MarketScanEntryType } from "@prisma/client";
 
@@ -24,7 +24,7 @@ export async function addMarketScanEntry(
 
   const project = await prisma.project.findUnique({ where: { slug: projectSlug }, select: { id: true } });
   if (!project) return { error: "Project not found" };
-  if (!(await isRealMember(project.id, session.user.id))) return { error: "Not a project member" };
+  if (!((await isRealMember(project.id, session.user.id)) || (await canEditProjectContent(project.id, session.user.id)))) return { error: "Not a project member" };
 
   const entry = await prisma.marketScanEntry.create({
     data: {
@@ -56,7 +56,7 @@ export async function deleteMarketScanEntry(entryId: string) {
   // ("Ta bort" in the template, #207).
   if (entry.createdById !== session.user.id) {
     const project = await prisma.project.findUnique({ where: { slug: entry.projectSlug }, select: { id: true } });
-    if (!project || !(await hasProjectRole(project.id, session.user.id, PROJECT_LEAD_ROLES))) return { error: "Not authorized" };
+    if (!project || !(await canEditProjectContent(project.id, session.user.id))) return { error: "Not authorized" };
   }
 
   await prisma.marketScanEntry.delete({ where: { id: entryId } });
@@ -72,7 +72,7 @@ export async function confirmMarketScanEntry(entryId: string, confirmed: boolean
   const entry = await prisma.marketScanEntry.findUnique({ where: { id: entryId }, select: { projectSlug: true } });
   if (!entry) return { error: "Entry not found" };
   const project = await prisma.project.findUnique({ where: { slug: entry.projectSlug }, select: { id: true } });
-  if (!project || !(await isRealMember(project.id, session.user.id))) return { error: "Not a project member" };
+  if (!project || !((await isRealMember(project.id, session.user.id)) || (await canEditProjectContent(project.id, session.user.id)))) return { error: "Not a project member" };
   await prisma.marketScanEntry.update({ where: { id: entryId }, data: { confirmedAt: confirmed ? new Date() : null } });
   revalidatePath(`/projects/${entry.projectSlug}/ide`);
   return { ok: true };
@@ -86,7 +86,7 @@ export async function saveMarketScanConclusion(
   const session = await auth();
   if (!session?.user?.id) return { error: "Not logged in" };
   const project = await prisma.project.findUnique({ where: { slug: projectSlug }, select: { id: true } });
-  if (!project || !(await isRealMember(project.id, session.user.id))) return { error: "Not a project member" };
+  if (!project || !((await isRealMember(project.id, session.user.id)) || (await canEditProjectContent(project.id, session.user.id)))) return { error: "Not a project member" };
   const values = { strengths: data.strengths.trim() || null, gap: data.gap.trim() || null, firstContacts: data.firstContacts.trim() || null, createdByAi: false };
   await prisma.marketScanConclusion.upsert({ where: { projectSlug }, create: { projectSlug, ...values }, update: values });
   revalidatePath(`/projects/${projectSlug}/ide`);
@@ -100,7 +100,7 @@ export async function runMarketScanAction(projectSlug: string): Promise<{ found:
   if (!session?.user?.id) return { error: "Inte inloggad" };
   const project = await prisma.project.findUnique({ where: { slug: projectSlug }, select: { id: true } });
   if (!project) return { error: "Projektet hittades inte" };
-  if (!(await hasProjectRole(project.id, session.user.id, PROJECT_LEAD_ROLES))) return { error: "Forbidden" };
+  if (!(await canEditProjectContent(project.id, session.user.id))) return { error: "Forbidden" };
   const { getAiClientFor, aiGateMessage } = await import("@/lib/aiMode");
   const gate = await getAiClientFor({
     task: "idea.market-scan", initiator: "USER",

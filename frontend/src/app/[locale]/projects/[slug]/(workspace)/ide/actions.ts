@@ -8,7 +8,7 @@ import { prisma } from "@/lib/prisma";
 import { cardPhaseAfterGate, countOpenPhaseTasks } from "@/lib/phaseWork";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { hasProjectRole, PROJECT_LEAD_ROLES } from "@/lib/authz";
+import { canEditProjectContent, hasProjectRole, PROJECT_LEAD_ROLES } from "@/lib/authz";
 import { isAiProjectStartAvailable } from "@/lib/aiProjectStart";
 import { buildTranscript, runIdeaFill, type FillSection } from "@/lib/ideaFill";
 import { InsightError, runCritique, runInterviewSynthesis } from "@/lib/ideaInsights";
@@ -43,7 +43,7 @@ export async function retryIdeaFillSection(projectSlug: string, section: string)
     select: { id: true, slug: true, dreamConversation: { select: { id: true, roomId: true, aiMode: true } } },
   });
   if (!project?.dreamConversation) throw new Error("Projektet hittades inte");
-  if (!(await hasProjectRole(project.id, session.user.id, PROJECT_LEAD_ROLES))) throw new Error("Forbidden");
+  if (!(await canEditProjectContent(project.id, session.user.id))) throw new Error("Forbidden");
 
   const dream = project.dreamConversation;
   await prisma.$executeRaw`
@@ -70,7 +70,7 @@ async function requireLeadProject(projectSlug: string) {
   if (!(await isAiProjectStartAvailable(session.user.id))) throw new Error("AI är inte tillgänglig just nu");
   const project = await prisma.project.findUnique({ where: { slug: projectSlug }, select: { id: true, slug: true } });
   if (!project) throw new Error("Projektet hittades inte");
-  if (!(await hasProjectRole(project.id, session.user.id, PROJECT_LEAD_ROLES))) throw new Error("Forbidden");
+  if (!(await canEditProjectContent(project.id, session.user.id))) throw new Error("Forbidden");
   return { project, userId: session.user.id };
 }
 
@@ -251,7 +251,7 @@ export async function chooseSdgGoalsWithAi(
     },
   });
   if (!project) return { error: "Projektet hittades inte" };
-  if (!(await hasProjectRole(project.id, session.user.id, PROJECT_LEAD_ROLES))) return { error: "Forbidden" };
+  if (!(await canEditProjectContent(project.id, session.user.id))) return { error: "Forbidden" };
 
   const { mode } = await resolveAiMode({ projectId: project.id, feature: "sdg-suggestion", stepKey: "ai_reviewed" });
   if (mode === "MANUAL") return { error: aiGateMessage("mode") };
@@ -291,7 +291,7 @@ export async function updateProjectImage(projectSlug: string, imageUrl: string):
   if (!session?.user?.id) return { error: "Inte inloggad" };
   const project = await prisma.project.findUnique({ where: { slug: projectSlug }, select: { id: true } });
   if (!project) return { error: "Projektet hittades inte" };
-  if (!(await hasProjectRole(project.id, session.user.id, PROJECT_LEAD_ROLES))) return { error: "Forbidden" };
+  if (!(await canEditProjectContent(project.id, session.user.id))) return { error: "Forbidden" };
   const url = imageUrl.trim();
   if (!url) return { error: "Ingen bild" };
   await prisma.project.update({ where: { id: project.id }, data: { imageUrl: url } });
@@ -347,7 +347,7 @@ export async function draftAboutText(
     select: { id: true, title: true, summary: true, description: true, dreamConversation: { select: { roomId: true } } },
   });
   if (!project) return { error: "Projektet hittades inte" };
-  if (!(await hasProjectRole(project.id, session.user.id, PROJECT_LEAD_ROLES))) return { error: "Forbidden" };
+  if (!(await canEditProjectContent(project.id, session.user.id))) return { error: "Forbidden" };
 
   const { getAiClientFor } = await import("@/lib/aiMode");
   const gate = await getAiClientFor({
@@ -400,7 +400,7 @@ export async function applyAboutDraft(projectSlug: string, summary: string, desc
   if (!session?.user?.id) return { error: "Inte inloggad" };
   const project = await prisma.project.findUnique({ where: { slug: projectSlug }, select: { id: true } });
   if (!project) return { error: "Projektet hittades inte" };
-  if (!(await hasProjectRole(project.id, session.user.id, PROJECT_LEAD_ROLES))) return { error: "Forbidden" };
+  if (!(await canEditProjectContent(project.id, session.user.id))) return { error: "Forbidden" };
   const { sanitizeHtml } = await import("@/lib/sanitizeHtml");
   const { recordAiWrite } = await import("@/lib/fieldProvenance");
   await prisma.$transaction(async (tx) => {
@@ -424,7 +424,7 @@ export async function draftInterviewGuideAction(projectSlug: string): Promise<{ 
   if (!session?.user?.id) return { error: "Inte inloggad" };
   const project = await prisma.project.findUnique({ where: { slug: projectSlug }, select: { id: true } });
   if (!project) return { error: "Projektet hittades inte" };
-  if (!(await hasProjectRole(project.id, session.user.id, PROJECT_LEAD_ROLES))) return { error: "Forbidden" };
+  if (!(await canEditProjectContent(project.id, session.user.id))) return { error: "Forbidden" };
   const { getAiClientFor } = await import("@/lib/aiMode");
   const gate = await getAiClientFor({
     task: "idea.interview-guide", initiator: "USER",
@@ -451,7 +451,7 @@ export async function applyInterviewGuide(projectSlug: string, html: string): Pr
   if (!session?.user?.id) return { error: "Inte inloggad" };
   const project = await prisma.project.findUnique({ where: { slug: projectSlug }, select: { id: true, contentLocale: true } });
   if (!project) return { error: "Projektet hittades inte" };
-  if (!(await hasProjectRole(project.id, session.user.id, PROJECT_LEAD_ROLES))) return { error: "Forbidden" };
+  if (!(await canEditProjectContent(project.id, session.user.id))) return { error: "Forbidden" };
   const { sanitizeHtml } = await import("@/lib/sanitizeHtml");
   const content = sanitizeHtml(html);
   const existing = await prisma.wikiPage.findUnique({

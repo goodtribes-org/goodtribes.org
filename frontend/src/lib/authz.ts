@@ -160,3 +160,13 @@ export async function isLastFounder(projectId: string, userId: string): Promise<
   });
   return founderCount <= 1;
 }
+
+// Who may write a project's own content (the Idé page's texts, canvas, market
+// scan, interview guide and the drafts behind them): its leads, and site
+// admins, who help projects along (#581). Decisions stay with the team: gate
+// decisions, "Klar" on a step (moves cards and pays tokens) and anything about
+// members or money keep their own lead-only checks.
+export async function canEditProjectContent(projectId: string, userId: string): Promise<boolean> {
+  if (await hasProjectRole(projectId, userId, PROJECT_LEAD_ROLES)) return true;
+  return isSiteAdmin(userId);
+}
