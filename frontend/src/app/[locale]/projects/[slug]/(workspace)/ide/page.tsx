@@ -5,6 +5,7 @@ import { decidedSince, lastRestartAt } from "@/lib/phaseRestart";
 import FirstTaskPrompt from "../../FirstTaskPrompt";
 import { canSeeInterviewNotes } from "@/lib/interviewAccess";
 import { notFound, redirect } from "next/navigation";
+import { STEP_PAGES } from "@/lib/phaseProgress";
 import { getTranslations } from "next-intl/server";
 import { getCanvasFieldLabels } from "@/lib/canvasFieldLabels";
 import type { Locale } from "next-intl";
@@ -76,11 +77,11 @@ export default async function IdeaOverviewPage({
   searchParams,
 }: {
   params: Promise<{ locale: Locale; slug: string }>;
-  searchParams: Promise<{ view?: string; skapad?: string; utanForslag?: string }>;
+  searchParams: Promise<{ view?: string; skapad?: string; utanForslag?: string; step?: string }>;
 }) {
   const { locale, slug } = await params;
   await notFoundUnlessVisible(slug);
-  const { view, skapad, utanForslag } = await searchParams;
+  const { view, skapad, utanForslag, step } = await searchParams;
   const session = await auth();
   if (!session?.user?.id) redirect("/login");
   const [project] = await Promise.all([
@@ -94,6 +95,13 @@ export default async function IdeaOverviewPage({
     }),
   ]);
   if (!project) notFound();
+  // ?step=gate means "the gate the project is at". Past the Idé phase that gate
+  // lives on the current phase's own page, so go there instead of landing
+  // silently on an Idé step.
+  if (step === "gate" && project.phase !== "IDEA" && project.phase !== "SPRINT") {
+    const page = STEP_PAGES[project.phase];
+    if (page) redirect(`/${locale}/projects/${slug}/${page}?step=gate`);
+  }
   // A restart (#313) reopens this phase's gate: only decisions since then count.
   const restartAt = await lastRestartAt(project.id);
 

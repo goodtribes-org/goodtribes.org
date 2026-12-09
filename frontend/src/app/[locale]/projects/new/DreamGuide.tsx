@@ -107,7 +107,9 @@ export default function DreamGuide({
 
   useEffect(() => {
     // Back from logging in: everything answered, straight to the summary.
-    const restore = (g: GuideInput & { fromHome?: boolean }) => {
+    // fromLogin: the answers were saved on the way to logging in (only then
+    // is "welcome back" true; a restored guide alone isn't a return).
+    const restore = (g: GuideInput & { fromHome?: boolean; toLogin?: boolean }, fromLogin: boolean) => {
       setAnswers(g.answers ?? {});
       setFollowUps(g.followUps ?? {});
       setUnknown(Array.isArray(g.unknown) ? g.unknown : []);
@@ -119,11 +121,10 @@ export default function DreamGuide({
       setChallengeSlug(g.challengeSlug ?? challenge?.slug);
       setCallSlug(g.callSlug ?? forCall?.slug);
       setModelSlug(g.modelSlug ?? model?.slug);
-      // Straight from the start page's questions is not back from logging in.
-      setBackFromLogin(isLoggedIn && g.fromHome !== true);
+      setBackFromLogin(isLoggedIn && fromLogin);
       setStep(summaryStep);
     };
-    let local: (GuideInput & { at?: number; fromHome?: boolean }) | null = null;
+    let local: (GuideInput & { at?: number; fromHome?: boolean; toLogin?: boolean }) | null = null;
     try {
       const raw = localStorage.getItem(GUIDE_KEY);
       if (raw) {
@@ -131,8 +132,9 @@ export default function DreamGuide({
         local = JSON.parse(raw) as GuideInput & { at?: number };
       }
     } catch {}
-    if (local && Date.now() - (local.at ?? 0) < GUIDE_KEEP_MS) return restore(local);
-    if (stashed) return restore(stashed);
+    if (local && Date.now() - (local.at ?? 0) < GUIDE_KEEP_MS) return restore(local, local.toLogin === true);
+    // The server copy is only made on the way to logging in.
+    if (stashed) return restore(stashed, true);
     if (fromIdea) {
       const clip = (s: string) => s.trim().slice(0, MAX_ANSWER_LENGTH);
       setAnswers({
@@ -195,7 +197,7 @@ export default function DreamGuide({
     const data = { ...input(), withAi: share ? false : ai };
     if (!isLoggedIn) {
       try {
-        localStorage.setItem(GUIDE_KEY, JSON.stringify({ ...data, at: Date.now() }));
+        localStorage.setItem(GUIDE_KEY, JSON.stringify({ ...data, toLogin: true, at: Date.now() }));
       } catch {}
       startCreating(async () => {
         // Also on the server, so the answers survive a login link that

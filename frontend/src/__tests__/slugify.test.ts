@@ -10,6 +10,11 @@ describe("slugify", () => {
     expect(slugify("Åland")).toBe("aland");
   });
 
+  it("keeps accented letters as their base letter", () => {
+    expect(slugify("Reparationscafé i Gävle")).toBe("reparationscafe-i-gavle");
+    expect(slugify("Müller & Søn Ærø")).toBe("muller-son-aero");
+  });
+
   it("replaces spaces with hyphens", () => {
     expect(slugify("my org name")).toBe("my-org-name");
   });
