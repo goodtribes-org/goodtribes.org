@@ -11,6 +11,7 @@ import PhaseWorksheetForm from "@/components/PhaseWorksheetForm";
 import { updatePilotEvaluation } from "./actions";
 import type { Locale } from "next-intl";
 import DocumentProposals from "@/components/DocumentProposals";
+import DocumentComments from "@/components/DocumentComments";
 
 const TEXT_FIELDS = ["successCriteria", "executionNotes", "resultsSummary"] as const;
 
@@ -78,6 +79,7 @@ export default async function PilotEvaluationPage({
         canEdit={canEdit}
         action={updatePilotEvaluation}
       />
+      <DocumentComments slug={slug} entity="pilotEvaluation" />
     </div>
   );
 }

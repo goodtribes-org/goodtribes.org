@@ -234,6 +234,7 @@ model Project {
   agentRuns          AgentRun[]
   aiJobs             AiJob[]
   pageReviews        PageReview[]
+  fieldComments      FieldComment[]
   phaseFills         PhaseFill[]
   roleNeeds          ProjectRoleNeed[]
   dreamConversation  DreamConversation?

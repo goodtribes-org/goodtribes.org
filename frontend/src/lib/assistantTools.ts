@@ -18,6 +18,7 @@ import { loadDocuments, loadProposableValues } from "@/lib/proposableFieldStore"
 import { snapshotImpactModel } from "@/lib/impactModelVersions";
 import { VALUE_PROPOSITION_FIELDS } from "@/app/[locale]/projects/[slug]/(workspace)/value-proposition/fields";
 import { revisionFieldLabels } from "@/lib/projectRevisionLabels";
+import { addFieldComment, FieldCommentError, loadFieldThreads } from "@/lib/fieldComments";
 import type { AssistantActor } from "@/lib/assistantOAuth";
 import { LEAN_CANVAS_FIELDS, LEAN_CANVAS_STORED_FIELDS } from "@/app/[locale]/projects/[slug]/(workspace)/lean-canvas/fields";
 import { MARKET_SCAN_TYPES, MATERIAL_NOTE, ToolInputError, WRITE_TOOLS, str } from "@/lib/assistantToolRules";
@@ -86,12 +87,13 @@ async function readProject(ctx: Ctx, args: Record<string, unknown>) {
     }),
   ]);
   const c = (canvas ?? {}) as Record<string, unknown>;
-  const [docs, vpProv, imProv, pending, labelOf] = await Promise.all([
+  const [docs, vpProv, imProv, pending, labelOf, threads] = await Promise.all([
     loadDocuments(p.slug),
     getFieldProvenance(p.id, "valueProposition"),
     getFieldProvenance(p.id, "impactModel"),
     prisma.projectRevision.findMany({ where: { projectId: p.id, status: "PENDING" }, orderBy: { createdAt: "asc" }, select: { id: true, field: true, authorId: true, viaAssistant: true } }),
     revisionFieldLabels(p.contentLocale ?? "sv"),
+    loadFieldThreads(p.id),
   ]);
   const provOf: Record<string, Record<string, { author: string } | undefined>> = { valueProposition: vpProv, impactModel: imProv };
   // Every phase's documents beyond the canvas (#594): what each field holds,
@@ -121,6 +123,13 @@ async function readProject(ctx: Ctx, args: Record<string, unknown>) {
     }),
     documents,
     openSuggestions: pending.map((r) => ({ field: r.field, label: labelOf(r.field), mine: r.authorId === ctx.actor.userId, viaAssistant: r.viaAssistant, url: projectUrl(ctx, p.slug, `/changes#r-${r.id}`) })),
+    openComments: threads.filter((t) => !t.resolved).map((t) => ({
+      id: t.root.id,
+      field: t.root.field,
+      label: labelOf(t.root.field),
+      url: projectUrl(ctx, p.slug, `${documentPage(parseProposableField(t.root.field)?.entity ?? "project")}#c-${t.root.id}`),
+      comments: [t.root, ...t.replies].map((c) => ({ author: c.author.name, mine: c.authorId === ctx.actor.userId, viaAssistant: c.viaAssistant, text: c.body, at: c.createdAt.toISOString() })),
+    })),
     marketScan: scan.map((e) => ({ ...e, confirmed: !!e.confirmedAt, confirmedAt: undefined })),
     marketScanFields: MARKET_SCAN_FIELD_KEYS,
     openCards: cards.map((k) => ({ ...k, mine: k.assignee?.id === ctx.actor.userId, url: projectUrl(ctx, p.slug, `/tasks?card=${k.id}`) })),
@@ -243,6 +252,20 @@ async function suggestChange(ctx: Ctx, args: Record<string, unknown>, fieldArg?:
   };
 }
 
+// A comment on a field (#595), marked viaAssistant: never a change to the text.
+async function commentOnField(ctx: Ctx, args: Record<string, unknown>) {
+  const p = await memberProject(str(args, "project", 200)!, ctx.actor.userId);
+  try {
+    const comment = await addFieldComment({ project: p, field: str(args, "field", 80)!, body: str(args, "text", 4000)!, authorId: ctx.actor.userId, parentId: str(args, "reply_to", 100, false) ?? null, viaAssistant: true });
+    await logAction(ctx, "comment_on_field", p.id, comment.id);
+    const thread = comment.parentId ?? comment.id;
+    return { commented: comment.field, thread, url: projectUrl(ctx, p.slug, `${documentPage(parseProposableField(comment.field)?.entity ?? "project")}#c-${thread}`) };
+  } catch (e) {
+    if (!(e instanceof FieldCommentError)) throw e;
+    throw new ToolInputError(e.code === "invalid" ? "Okänt fält. Se documents i read_project." : e.code === "not_found" ? "Tråden finns inte för det fältet. Se openComments i read_project." : e.code === "not_allowed" ? "Du får inte kommentera i det här projektet." : "Texten är tom eller för lång.");
+  }
+}
+
 const canvasField = (args: Record<string, unknown>) => `leanCanvas.${str(args, "block", 60)!}`;
 
 async function saveMarketScanFindings(ctx: Ctx, args: Record<string, unknown>) {
@@ -277,6 +300,7 @@ const HANDLERS: Record<string, (ctx: Ctx, args: Record<string, unknown>) => Prom
   create_card: createCard,
   submit_card_for_review: submitCardForReview,
   comment_on_card: commentOnCard,
+  comment_on_field: commentOnField,
   write_draft: (ctx, args) => writeDraft(ctx, args),
   suggest_change: (ctx, args) => suggestChange(ctx, args),
   // The first names (#590, #592), kept so connected assistants keep working.

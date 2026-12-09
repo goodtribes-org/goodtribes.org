@@ -9,6 +9,7 @@ import { getTranslations } from "next-intl/server";
 import { hasProjectRole, isRealMember, isSiteAdmin, PROJECT_LEAD_ROLES } from "@/lib/authz";
 import LeanCanvasGrid from "./LeanCanvasGrid";
 import LeanCanvasComments from "./LeanCanvasComments";
+import DocumentComments from "@/components/DocumentComments";
 import LeanCanvasHistory from "./LeanCanvasHistory";
 import { LEGACY_LEAN_CANVAS_BLOCKS } from "./fields";
 import { Link } from "@/i18n/navigation";
@@ -159,6 +160,8 @@ export default async function LeanCanvasPage({
           </div>
         </section>
       )}
+
+      <DocumentComments slug={slug} entity="leanCanvas" />
 
       <LeanCanvasComments
         projectSlug={slug}

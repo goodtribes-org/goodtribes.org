@@ -99,6 +99,7 @@ model User {
   todoSnoozes             TodoSnooze[]              @relation("TodoSnoozes")
   pageReviewsOwned        PageReview[]              @relation("PageReviewsOwned")
   pageReviewsDone         PageReview[]              @relation("PageReviewsDone")
+  fieldComments           FieldComment[]            @relation("FieldCommentAuthor")
   decisionReactions       DecisionReaction[]        @relation("DecisionReactions")
   sprintsCreated          Sprint[]                  @relation("SprintsCreated")
   sprintContributions     SprintContribution[]
