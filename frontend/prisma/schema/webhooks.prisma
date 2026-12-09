@@ -1,0 +1,44 @@
+// Webhooks för organisationer (#609, steg 4 av #586). An organisation's
+// leads register an https address that gets a signed POST when something
+// happens to the organisation's challenges. lib/orgWebhooks.ts sends them
+// through the outbox (one event per webhook, retried by the sweep).
+
+model OrgWebhook {
+  id              String               @id @default(cuid())
+  organisationId  String
+  organisation    Organisation         @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  url             String
+  // ORG_WEBHOOK_EVENTS in lib/orgWebhookRules.ts.
+  events          String[]
+  // The signing secret, encrypted (AES-256-GCM, key from AUTH_SECRET); shown once.
+  secretEncrypted String
+  // Plain column: the person may delete their account, the webhook stays the org's.
+  createdById     String?
+  // Failed deliveries in a row; at the limit the webhook is switched off.
+  failuresInRow   Int                  @default(0)
+  disabledAt      DateTime?
+  disabledReason  String?
+  lastDeliveryAt  DateTime?
+  createdAt       DateTime             @default(now())
+  updatedAt       DateTime             @updatedAt
+  deliveries      OrgWebhookDelivery[]
+
+  @@index([organisationId])
+}
+
+// One row per attempt, so the leads can see what was sent and what came back.
+model OrgWebhookDelivery {
+  id         String     @id @default(cuid())
+  webhookId  String
+  webhook    OrgWebhook @relation(fields: [webhookId], references: [id], onDelete: Cascade)
+  event      String
+  // The X-GoodTribes-Delivery header: the same on every retry of one event.
+  deliveryId String
+  ok         Boolean
+  httpStatus Int?
+  error      String?
+  durationMs Int?
+  createdAt  DateTime   @default(now())
+
+  @@index([webhookId, createdAt])
+}

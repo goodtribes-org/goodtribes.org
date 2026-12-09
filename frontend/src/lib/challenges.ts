@@ -63,7 +63,7 @@ export async function openChallengeBySlug(slug: string | undefined) {
   if (!slug) return null;
   const c = await prisma.challenge.findFirst({
     where: { slug, ...PUBLIC_CHALLENGE_WHERE },
-    select: { id: true, slug: true, title: true, closesAt: true, publishedAt: true, organisation: { select: { name: true } } },
+    select: { id: true, slug: true, title: true, closesAt: true, publishedAt: true, organisationId: true, organisation: { select: { name: true } } },
   });
   return c && isOpenForIdeas(c) ? c : null;
 }

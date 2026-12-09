@@ -452,9 +452,14 @@ export default async function OrgDetailPage({
           <div className="mb-3 flex items-center justify-between gap-3">
             <h2 className="text-sm font-semibold text-dark-slate">{tChallenges("orgHeading")}</h2>
             {canStartChallenge && (
-              <Link href={`/org/${slug}/challenges/new`} className="text-sm font-medium text-coral hover:underline">
-                {tChallenges("newChallenge")}
-              </Link>
+              <div className="flex items-center gap-4">
+                <Link href={`/org/${slug}/webhooks`} className="text-sm text-dark-slate/60 hover:underline">
+                  {tChallenges("webhooks")}
+                </Link>
+                <Link href={`/org/${slug}/challenges/new`} className="text-sm font-medium text-coral hover:underline">
+                  {tChallenges("newChallenge")}
+                </Link>
+              </div>
             )}
           </div>
           {orgChallenges.length === 0 ? (

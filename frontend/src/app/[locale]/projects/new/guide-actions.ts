@@ -3,6 +3,7 @@
 import { auth } from "@/auth";
 import { wrapUntrusted } from "@/lib/untrusted";
 import { prisma } from "@/lib/prisma";
+import { emitOrgWebhookEvent } from "@/lib/orgWebhooks";
 import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -356,6 +357,9 @@ async function shareAsIdea(input: GuideInput, userId: string, openQuestions: str
     text: [idea.title, description, problem, solution].filter(Boolean).join("\n\n"),
     url: `/ideas/${idea.id}`,
   });
+  // An answer to a challenge reaches the organisation's webhooks (#609),
+  // after moderation, so a hidden idea is never sent.
+  if (challenge) void emitOrgWebhookEvent(challenge.organisationId, "challenge.idea_shared", { challengeId: challenge.id, ideaId: idea.id });
   void indexDocuments("ideas", [
     { id: `idea-${idea.id}`, type: "idea", title: idea.title, description: problem ?? description ?? "", url: `/ideas/${idea.id}`, locale: "sv" },
   ]);
