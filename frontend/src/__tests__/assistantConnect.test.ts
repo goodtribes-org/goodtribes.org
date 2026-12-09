@@ -102,7 +102,7 @@ describe("MCP protocol", () => {
 
 describe("assistant tools", () => {
   it("every write tool needs the suggest scope", () => {
-    expect([...WRITE_TOOLS].sort()).toEqual(["comment_on_card", "create_card", "save_market_scan_findings", "submit_card_for_review", "write_canvas_block"]);
+    expect([...WRITE_TOOLS].sort()).toEqual(["comment_on_card", "create_card", "save_market_scan_findings", "submit_card_for_review", "suggest_canvas_change", "write_canvas_block"]);
     expect(toolsFor("SUGGEST")).toHaveLength(ASSISTANT_TOOLS.length);
   });
 
@@ -123,5 +123,19 @@ describe("assistant tools", () => {
   it.each(FILES)("%s stays inside the third layer", (f) => {
     const src = read(f);
     for (const re of FORBIDDEN) expect(src).not.toMatch(re);
+  });
+  // #592: a suggestion only ever becomes a proposal; the canvas is written
+  // by the lead who accepts it, and nobody credits their own proposal.
+  it("suggest_canvas_change never writes the canvas", () => {
+    const src = read("lib/assistantTools.ts");
+    const body = src.slice(src.indexOf("async function suggestCanvasChange"), src.indexOf("async function saveMarketScanFindings"));
+    expect(body).toMatch(/projectRevision\.create/);
+    expect(body).not.toMatch(/leanCanvas\.(upsert|update|create)|saveLeanCanvasField|recordAiWrite/);
+  });
+
+  it("accepting your own proposal never credits you, and a stale one needs confirming", () => {
+    const src = read("app/[locale]/projects/[slug]/revision-actions.ts");
+    expect(src).toMatch(/revision\.authorId === user\.id\) credit = false/);
+    expect(src).toMatch(/!confirmChanged && /);
   });
 });

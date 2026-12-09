@@ -64,19 +64,33 @@ export default async function ChangesPage({ params }: { params: Promise<{ locale
           {pending.map((r) => {
             const target = parseRevisionField(r.field);
             if (!target) return null;
-            const changedSince = (current(r.field) ?? "") !== (r.baseValue ?? "");
+            const now = current(r.field);
+            const changedSince = (now ?? "") !== (r.baseValue ?? "");
             const diff = diffForReview(target, r.baseValue, r.proposedValue);
             return (
-              <li key={r.id} className="rounded-xl border border-muted-teal/30 bg-white p-5">
+              <li key={r.id} id={`r-${r.id}`} className="scroll-mt-24 rounded-xl border border-muted-teal/30 bg-white p-5 target:ring-2 target:ring-coral/40">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <p className="font-semibold text-dark-slate">{label(r.field)}</p>
+                  <p className="flex flex-wrap items-center gap-2 font-semibold text-dark-slate">
+                    {label(r.field)}
+                    {r.viaAssistant && (
+                      <span title={t("viaAssistantHelp")} className="rounded-full bg-muted-teal/15 px-2 py-0.5 text-[11px] font-medium text-muted-teal">{t("viaAssistant")}</span>
+                    )}
+                  </p>
                   <p className="text-xs text-dark-slate/60">
                     {t("proposedBy", { date: date(r.createdAt) })}{" "}
                     <Link href={`/members/${r.author.id}`} className="font-medium text-dark-slate hover:underline">{r.author.name ?? t("someone")}</Link>
                   </p>
                 </div>
                 {r.reason && <p className="mt-2 rounded-lg bg-dry-sage/40 px-3 py-2 text-sm text-dark-slate">&ldquo;{r.reason}&rdquo;</p>}
-                {changedSince && <p className="mt-2 text-xs font-medium text-amber-700">{t("changedSince")}</p>}
+                {changedSince && (
+                  <div className="mt-2 rounded-lg border border-amber-300 bg-amber-50 p-3">
+                    <p className="text-xs font-medium text-amber-800">{t("changedSince")}</p>
+                    <p className="mt-2 text-[11px] font-semibold uppercase tracking-wide text-amber-800/70">{t("currentHeading")}</p>
+                    {isRichField(target)
+                      ? <div className="prose mt-1 max-w-none text-sm text-dark-slate" dangerouslySetInnerHTML={{ __html: sanitizeHtml(now ?? "") }} />
+                      : <p className="mt-1 whitespace-pre-wrap text-sm text-dark-slate">{now}</p>}
+                  </div>
+                )}
                 <p className="mt-3 whitespace-pre-wrap rounded-lg border border-muted-teal/20 bg-gray-50 p-3 text-sm leading-relaxed text-dark-slate">
                   {diff.map((part, i) =>
                     part.type === "same" ? <span key={i}>{part.text}</span>
@@ -90,7 +104,7 @@ export default async function ChangesPage({ params }: { params: Promise<{ locale
                     <div className="prose mt-2 max-w-none text-dark-slate" dangerouslySetInnerHTML={{ __html: sanitizeHtml(r.proposedValue) }} />
                   </details>
                 )}
-                {isLead ? <RevisionDecision revisionId={r.id} /> : <p className="mt-3 text-xs text-dark-slate/50">{t("waiting")}</p>}
+                {isLead ? <RevisionDecision revisionId={r.id} changedSince={changedSince} ownProposal={r.author.id === userId} /> : <p className="mt-3 text-xs text-dark-slate/50">{t("waiting")}</p>}
               </li>
             );
           })}

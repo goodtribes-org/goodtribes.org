@@ -76,12 +76,29 @@ export const ASSISTANT_TOOLS: ToolDef[] = [
   {
     name: "write_canvas_block",
     description:
-      "Skriver ett utkast i ett tomt block i projektets Social Lean Canvas. Blocket märks Antagande tills teamet ändrar det. Block som redan har text lämnas orörda.",
+      "Skriver ett utkast i ett tomt block i projektets Social Lean Canvas. Blocket märks Antagande tills teamet ändrar det. Block som redan har text lämnas orörda; föreslå en ändring med suggest_canvas_change.",
     scope: "SUGGEST",
     inputSchema: {
       type: "object",
       properties: { ...projectArg, block: { type: "string", description: "Blockets nyckel, från read_project." }, text: { type: "string", maxLength: 4000 } },
       required: ["project", "block", "text"],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "suggest_canvas_change",
+    description:
+      "Föreslår ny text för ett block i projektets Social Lean Canvas som redan har text. Blocket ändras inte: förslaget visas för projektets ledare med gammal och ny text sida vid sida, och en ledare använder eller avvisar det. Motivera förslaget kort. För ett tomt block, använd write_canvas_block.",
+    scope: "SUGGEST",
+    inputSchema: {
+      type: "object",
+      properties: {
+        ...projectArg,
+        block: { type: "string", description: "Blockets nyckel, från read_project." },
+        text: { type: "string", maxLength: 2000, description: "Hela den nya texten för blocket." },
+        reason: { type: "string", maxLength: 1000, description: "Varför ändringen gör canvasen bättre." },
+      },
+      required: ["project", "block", "text", "reason"],
       additionalProperties: false,
     },
   },

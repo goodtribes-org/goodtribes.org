@@ -6290,8 +6290,16 @@
       "not_logged_in": "Logga in först.",
       "already_decided": "Någon har redan bestämt om förslaget.",
       "invalid": "Något gick fel.",
-      "generic": "Något gick fel. Försök igen."
-    }
+      "generic": "Något gick fel. Försök igen.",
+      "changed_since": "Texten har ändrats sedan förslaget skrevs. Kryssa i att du har sett den nya texten först."
+    },
+    "changedSinceConfirm": "Jag har sett den nuvarande texten och vill ersätta den",
+    "currentHeading": "Så står det nu",
+    "viaAssistant": "via assistent",
+    "viaAssistantHelp": "Skrivet av medlemmens egen assistent",
+    "ownNoCredit": "Det här är ditt eget förslag. Texten används, men inga tokens betalas för det.",
+    "blockPending": "{count, plural, one {# förslag} other {# förslag}}",
+    "blockPendingHelp": "Förslag på ny text för blocket. Öppna för att jämföra och bestämma."
   },
   "RestartPhase": {
     "heading": "Starta om från en tidigare fas",

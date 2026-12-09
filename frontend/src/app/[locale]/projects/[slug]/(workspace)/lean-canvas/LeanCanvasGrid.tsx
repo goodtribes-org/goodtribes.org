@@ -16,9 +16,11 @@ interface Props {
   provenance?: Record<string, ProvenanceInfo>;
   // Pending AI suggestions per field (same flag).
   suggestions?: Record<string, { id: string; content: string }>;
+  // Proposed changes waiting per field (#290/#592).
+  pendingRevisions?: Record<string, { count: number; firstId: string }>;
 }
 
-export default function LeanCanvasGrid({ projectSlug, canvas, canEdit, canPropose, provenance, suggestions }: Props) {
+export default function LeanCanvasGrid({ projectSlug, canvas, canEdit, canPropose, provenance, suggestions, pendingRevisions }: Props) {
   const tField = useTranslations("LeanCanvasHistory");
   const tHint = useTranslations("LeanCanvasFields");
   return (
@@ -39,6 +41,7 @@ export default function LeanCanvasGrid({ projectSlug, canvas, canEdit, canPropos
             canPropose={canPropose}
             provenance={provenance ? (provenance[b.field] ?? null) : undefined}
             suggestion={suggestions?.[b.field]}
+            pendingRevision={pendingRevisions?.[b.field]}
           />
         ))}
       </div>

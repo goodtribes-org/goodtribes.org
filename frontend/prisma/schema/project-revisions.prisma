@@ -22,6 +22,9 @@ model ProjectRevision {
   baseValue     String?               @db.Text
   proposedValue String                @db.Text
   reason        String?               @db.Text
+  // Written by the author's own assistant (#592, via MCP #590). Accepting it
+  // yourself writes the text but never credits you with tokens.
+  viaAssistant  Boolean               @default(false)
   status        ProjectRevisionStatus @default(PENDING)
   decidedById   String?
   decidedBy     User?                 @relation("ProjectRevisionsDecided", fields: [decidedById], references: [id], onDelete: SetNull)
