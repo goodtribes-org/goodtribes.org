@@ -29,6 +29,13 @@ ENV NODE_ENV=production
 # too late, so it must come in as a build ARG here instead.
 ARG NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY
 ENV NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=$NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY
+# Next's deploymentId (#613): the build is stamped with the commit, so a tab
+# left open across a deploy sends its old id with every navigation and Server
+# Action, and Next reloads the page instead of running it against a build that
+# can't decrypt its bound arguments. Static files also get ?dpl=<sha>. The
+# config is baked into the standalone output, so the runner needs nothing.
+ARG GIT_SHA=unknown
+ENV NEXT_DEPLOYMENT_ID=$GIT_SHA
 RUN npx prisma generate
 RUN npm run build
 
