@@ -1,4 +1,5 @@
 import { notFoundUnlessVisible } from "@/lib/projectDraftGate";
+import PhasePendingNote from "@/components/PhasePendingNote";
 import { decidedSince, lastRestartAt } from "@/lib/phaseRestart";
 import { resolveAiMode } from "@/lib/aiMode";
 import { notFound, redirect } from "next/navigation";
@@ -257,6 +258,7 @@ export default async function UppstartOverviewPage({
       <div data-keep className="contents">
         <PhaseProgressStrip projectId={project.id} slug={slug} viewing="PILOT" />
         <FillJobBar inProgress={isUppstartFillInProgress(fill)} job={fillJob} canCancel={canEdit || siteAdmin} path={`/projects/${slug}/uppstart`} />
+        <PhasePendingNote projectId={project.id} slug={slug} phase="PILOT" />
       </div>
       {stillInIdea && (
         <p data-keep className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">

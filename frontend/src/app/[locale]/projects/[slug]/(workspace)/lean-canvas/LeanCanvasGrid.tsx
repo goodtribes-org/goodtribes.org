@@ -1,5 +1,6 @@
 "use client";
 
+import type { PendingCount } from "@/lib/pendingWorkRules";
 import { useTranslations } from "next-intl";
 import CanvasStatusLegend from "@/components/CanvasStatusLegend";
 import type { ProvenanceInfo } from "@/lib/fieldProvenance";
@@ -17,7 +18,7 @@ interface Props {
   // Pending AI suggestions per field (same flag).
   suggestions?: Record<string, { id: string; content: string }>;
   // Proposed changes waiting per field (#290/#592).
-  pendingRevisions?: Record<string, { count: number; firstId: string }>;
+  pendingRevisions?: Record<string, PendingCount>;
 }
 
 export default function LeanCanvasGrid({ projectSlug, canvas, canEdit, canPropose, provenance, suggestions, pendingRevisions }: Props) {

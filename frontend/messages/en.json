@@ -5422,6 +5422,8 @@
     "updateDueMeta": "Last one {days, plural, one {# day} other {# days}} ago",
     "updateDueNever": "No update yet",
     "reviewDue": "Does {doc} in {project} still hold?",
+    "proposalsWaiting": "{count, plural, one {# proposal waits} other {# proposals wait}} in {project}",
+    "proposalsWaitingMeta": "You lead it · accept or decline",
     "reviewDueMeta": "You're responsible · six months since the last review",
     "reviewDocWiki": "“{title}”",
     "reviewDocCanvas": "the canvas",
@@ -6303,6 +6305,11 @@
     "byAgent": "agent",
     "byAgentHelp": "Written by one of GoodTribes' agents, not a person",
     "blockPending": "{count, plural, one {# proposal} other {# proposals}}",
+    "commentsPending": "{count, plural, one {# comment} other {# comments}}",
+    "commentsPendingHelp": "Open comments on the field. Open to read and reply.",
+    "projectTexts": "The project's texts",
+    "phasePending": "Waiting in this phase's documents: {proposals, plural, =0 {} one {# proposal} other {# proposals}}{proposals, plural, =0 {} other {{comments, plural, =0 {} other { and }}}}{comments, plural, =0 {} one {# comment} other {# comments}}.",
+    "phasePendingLink": "See what's waiting",
     "blockPendingHelp": "Proposed new text for this block. Open to compare and decide."
   },
   "RestartPhase": {

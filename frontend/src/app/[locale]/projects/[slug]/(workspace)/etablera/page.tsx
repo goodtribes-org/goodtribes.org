@@ -1,4 +1,5 @@
 import { notFoundUnlessVisible } from "@/lib/projectDraftGate";
+import PhasePendingNote from "@/components/PhasePendingNote";
 import { decidedSince, lastRestartAt } from "@/lib/phaseRestart";
 import { startPhaseWikiPage } from "../phase-wiki-actions";
 import { resolveAiMode } from "@/lib/aiMode";
@@ -207,6 +208,7 @@ export default async function EtableraOverviewPage({
       <div data-keep className="contents">
         <PhaseProgressStrip projectId={project.id} slug={slug} viewing="ESTABLISH" />
         <FillJobBar inProgress={isEtableraFillInProgress(fill)} job={fillJob} canCancel={canEdit || siteAdmin} path={`/projects/${slug}/etablera`} />
+        <PhasePendingNote projectId={project.id} slug={slug} phase="ESTABLISH" />
       </div>
       {notYet && (
         <p data-keep className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
