@@ -5,7 +5,8 @@ import {
   hashToken, isAllowedRedirectUri, isValidChallenge, originFrom, parseRegistration, randomToken,
   redirectWith, scopeFromRequest, scopeString, verifyPkce,
 } from "@/lib/assistantOAuthRules";
-import { ASSISTANT_TOOLS, WRITE_TOOLS, toolsFor, str, ToolInputError } from "@/lib/assistantToolRules";
+import { ASSISTANT_TOOLS, WRITE_TOOLS, toolsFor, str, ToolInputError, parseReadableDocument, visibleProposal } from "@/lib/assistantToolRules";
+import { PROPOSABLE_ENTITIES } from "@/lib/proposableFields";
 import { handleRpc, PROTOCOL_VERSIONS } from "@/lib/mcpProtocol";
 
 // A member's own assistant over MCP (#590): OAuth rules, the protocol, and
@@ -82,7 +83,7 @@ describe("MCP protocol", () => {
 
   it("a read-only connection sees and runs only read tools", async () => {
     const list = (await handleRpc({ jsonrpc: "2.0", id: 3, method: "tools/list" }, { scope: "READ", run })) as { result: { tools: { name: string }[] } };
-    expect(list.result.tools.map((t) => t.name).sort()).toEqual(["my_projects", "my_todo", "read_project"]);
+    expect(list.result.tools.map((t) => t.name).sort()).toEqual(["my_projects", "my_todo", "read_document", "read_project"]);
     const call = (await handleRpc({ jsonrpc: "2.0", id: 4, method: "tools/call", params: { name: "create_card", arguments: {} } }, { scope: "READ", run })) as { error: { code: number } };
     expect(call.error.code).toBe(-32602);
     expect(run).not.toHaveBeenCalled();
@@ -159,5 +160,36 @@ describe("assistant tools", () => {
     const src = read("app/[locale]/projects/[slug]/revision-actions.ts");
     expect(src).toMatch(/revision\.authorId === user\.id\) credit = false/);
     expect(src).toMatch(/!confirmChanged && /);
+  });
+});
+
+describe("read_document (#598)", () => {
+  const src = readFileSync(path.join(__dirname, "..", "lib/assistantTools.ts"), "utf8");
+  const body = src.slice(src.indexOf("async function readDocument"), src.indexOf("async function createCard"));
+
+  it("can read every document in the register, the Kundmodell and the wiki", () => {
+    for (const e of PROPOSABLE_ENTITIES) expect(parseReadableDocument(e)).toBe(e);
+    expect(parseReadableDocument("customerModel")).toBe("customerModel");
+    expect(parseReadableDocument("wiki")).toBe("wiki");
+    expect(parseReadableDocument("secrets")).toBeNull();
+    const tool = ASSISTANT_TOOLS.find((t) => t.name === "read_document")!;
+    expect(tool.scope).toBe("READ");
+    expect(WRITE_TOOLS.has("read_document")).toBe(false);
+  });
+
+  it("shows a proposal's text only to a lead, a site admin or its author", () => {
+    const r = { authorId: "a", proposedValue: "ny text" };
+    expect(visibleProposal(r, "a", false)).toBe("ny text");
+    expect(visibleProposal(r, "b", true)).toBe("ny text");
+    expect(visibleProposal(r, "b", false)).toBeNull();
+    expect(body).toMatch(/proposedText: visibleProposal\(r, ctx\.actor\.userId, seeAll\)/);
+    expect(body).toMatch(/const seeAll = isLead \|\| admin;/);
+  });
+
+  it("only reads for a real member, and never hidden wiki pages", () => {
+    expect(body.indexOf("await memberProject(")).toBeGreaterThan(-1);
+    expect(body.indexOf("await memberProject(")).toBeLessThan(body.indexOf("prisma."));
+    for (const q of body.match(/prisma\.wikiPage\.find\w+\(\{ where: \{[^}]*\}/g) ?? []) expect(q).toMatch(/hiddenAt: null/);
+    expect(body).not.toMatch(/\.(create|update|upsert|delete)\w*\(/);
   });
 });

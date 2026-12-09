@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { logger } from "@/lib/logger";
 import { logActivity } from "@/lib/activity";
-import { canEditProjectContent, isRealMember, PROJECT_LEAD_ROLES } from "@/lib/authz";
+import { canEditProjectContent, hasProjectRole, isRealMember, isSiteAdmin, PROJECT_LEAD_ROLES } from "@/lib/authz";
 import { getYourTribe } from "@/lib/yourTribe";
 import { moveKanbanCard } from "@/lib/kanbanMove";
 import { CATEGORY_ORDER } from "@/lib/kanbanCategories";
@@ -21,7 +21,11 @@ import { revisionFieldLabels } from "@/lib/projectRevisionLabels";
 import { addFieldComment, FieldCommentError, loadFieldThreads } from "@/lib/fieldComments";
 import type { AssistantActor } from "@/lib/assistantOAuth";
 import { LEAN_CANVAS_FIELDS, LEAN_CANVAS_STORED_FIELDS } from "@/app/[locale]/projects/[slug]/(workspace)/lean-canvas/fields";
-import { MARKET_SCAN_TYPES, MATERIAL_NOTE, ToolInputError, WRITE_TOOLS, str } from "@/lib/assistantToolRules";
+import { MARKET_SCAN_TYPES, MATERIAL_NOTE, ToolInputError, WRITE_TOOLS, parseReadableDocument, str, visibleProposal } from "@/lib/assistantToolRules";
+import { CUSTOMER_MODEL_BLOCKS, LEGACY_LEAN_CANVAS_FIELDS } from "@/app/[locale]/projects/[slug]/(workspace)/lean-canvas/fields";
+import { htmlToText } from "@/lib/htmlToText";
+import { agentUserIds } from "@/lib/aiAgents";
+import { getTranslations } from "next-intl/server";
 
 // What the tools of a member's own assistant do (#590). Every tool acts as
 // the member and checks the member's rights exactly as the site does; the
@@ -87,13 +91,14 @@ async function readProject(ctx: Ctx, args: Record<string, unknown>) {
     }),
   ]);
   const c = (canvas ?? {}) as Record<string, unknown>;
-  const [docs, vpProv, imProv, pending, labelOf, threads] = await Promise.all([
+  const [docs, vpProv, imProv, pending, labelOf, threads, wikiPages] = await Promise.all([
     loadDocuments(p.slug),
     getFieldProvenance(p.id, "valueProposition"),
     getFieldProvenance(p.id, "impactModel"),
     prisma.projectRevision.findMany({ where: { projectId: p.id, status: "PENDING" }, orderBy: { createdAt: "asc" }, select: { id: true, field: true, authorId: true, viaAssistant: true } }),
     revisionFieldLabels(p.contentLocale ?? "sv"),
     loadFieldThreads(p.id),
+    prisma.wikiPage.findMany({ where: { projectSlug: p.slug, hiddenAt: null }, orderBy: [{ order: "asc" }, { createdAt: "asc" }], select: { slug: true, title: true } }),
   ]);
   const provOf: Record<string, Record<string, { author: string } | undefined>> = { valueProposition: vpProv, impactModel: imProv };
   // Every phase's documents beyond the canvas (#594): what each field holds,
@@ -130,9 +135,100 @@ async function readProject(ctx: Ctx, args: Record<string, unknown>) {
       url: projectUrl(ctx, p.slug, `${documentPage(parseProposableField(t.root.field)?.entity ?? "project")}#c-${t.root.id}`),
       comments: [t.root, ...t.replies].map((c) => ({ author: c.author.name, mine: c.authorId === ctx.actor.userId, viaAssistant: c.viaAssistant, text: c.body, at: c.createdAt.toISOString() })),
     })),
+    wikiPages: wikiPages.map((w) => ({ ...w, url: projectUrl(ctx, p.slug, `/wiki/${w.slug}`) })),
     marketScan: scan.map((e) => ({ ...e, confirmed: !!e.confirmedAt, confirmedAt: undefined })),
     marketScanFields: MARKET_SCAN_FIELD_KEYS,
     openCards: cards.map((k) => ({ ...k, mine: k.assignee?.id === ctx.actor.userId, url: projectUrl(ctx, p.slug, `/tasks?card=${k.id}`) })),
+  };
+}
+
+const statusOf = (value: string, author: string | undefined) => (!value.trim() ? "tom" : author === "AI" ? "Antagande" : "skriven av teamet");
+
+// Hela resan (#598): one document in any phase, each field with its text,
+// status, the proposals already waiting and the open comment threads, so the
+// assistant doesn't propose the same thing twice. Only for real members, as
+// on the site; a proposal's text only where /changes would show it.
+async function readDocument(ctx: Ctx, args: Record<string, unknown>) {
+  const p = await memberProject(str(args, "project", 200)!, ctx.actor.userId);
+  const document = parseReadableDocument(args.document);
+  if (!document) throw new ToolInputError("Okänt dokument. Välj ett av dem i verktygets beskrivning.");
+  const locale = p.contentLocale ?? "sv";
+
+  if (document === "wiki") {
+    const slug = str(args, "page", 200, false);
+    if (!slug) {
+      const pages = await prisma.wikiPage.findMany({ where: { projectSlug: p.slug, hiddenAt: null }, orderBy: [{ order: "asc" }, { createdAt: "asc" }], select: { slug: true, title: true, updatedAt: true, parent: { select: { slug: true } } } });
+      return { note: MATERIAL_NOTE, document, pages: pages.map((w) => ({ slug: w.slug, title: w.title, parent: w.parent?.slug ?? null, updatedAt: w.updatedAt.toISOString(), url: projectUrl(ctx, p.slug, `/wiki/${w.slug}`) })) };
+    }
+    const page = await prisma.wikiPage.findFirst({ where: { projectSlug: p.slug, slug, hiddenAt: null }, select: { slug: true, title: true, content: true, updatedAt: true } });
+    if (!page) throw new ToolInputError("Sidan finns inte. Se pages i read_document med document \"wiki\".");
+    return { note: MATERIAL_NOTE, document, page: { slug: page.slug, title: page.title, text: htmlToText(page.content), updatedAt: page.updatedAt.toISOString(), url: projectUrl(ctx, p.slug, `/wiki/${page.slug}`) }, howTo: "Wikisidor tar inte emot förslag eller fältkommentarer här. Lägg ett kort med create_card om något behöver göras." };
+  }
+
+  const entity = document === "customerModel" ? "leanCanvas" : document;
+  const keys: string[] = document === "customerModel" ? CUSTOMER_MODEL_BLOCKS.map((b) => b.field) : [...PROPOSABLE_DOCUMENTS[entity].fields];
+  const fields = keys.map((k) => `${entity}.${k}`);
+  const [values, provenance, labelOf, threads, rows, isLead, admin, agents, tDoc, tRev, canvasRow] = await Promise.all([
+    loadProposableValues(p.id),
+    entity === "leanCanvas" || entity === "valueProposition" || entity === "impactModel" ? getFieldProvenance(p.id, entity) : Promise.resolve({} as Record<string, { author: string } | undefined>),
+    revisionFieldLabels(locale),
+    entity === "project" ? Promise.resolve([]) : loadFieldThreads(p.id, entity),
+    prisma.projectRevision.findMany({
+      where: { projectId: p.id, status: "PENDING", field: { in: fields } },
+      orderBy: { createdAt: "asc" },
+      select: { id: true, field: true, authorId: true, proposedValue: true, viaAssistant: true, createdAt: true, author: { select: { name: true } } },
+    }),
+    hasProjectRole(p.id, ctx.actor.userId, PROJECT_LEAD_ROLES),
+    isSiteAdmin(ctx.actor.userId),
+    agentUserIds(),
+    getTranslations({ locale, namespace: "ProposableFields" }),
+    getTranslations({ locale, namespace: "ProjectRevisions" }),
+    entity === "leanCanvas" ? prisma.leanCanvas.findUnique({ where: { projectSlug: p.slug } }) : Promise.resolve(null),
+  ]);
+  const seeAll = isLead || admin;
+  const label = document === "project" ? tRev("projectTexts") : document === "customerModel" ? "Kundmodell" : tDoc(`document.${document}` as Parameters<typeof tDoc>[0]);
+  const page = document === "customerModel" ? "/customer-model" : documentPage(entity);
+  const legacyRow = (canvasRow ?? {}) as Record<string, unknown>;
+  const legacy = document === "leanCanvas"
+    ? LEGACY_LEAN_CANVAS_FIELDS.flatMap((f) => (typeof legacyRow[f] === "string" && (legacyRow[f] as string).trim() ? [{ field: f, text: legacyRow[f] as string }] : []))
+    : [];
+
+  return {
+    note: MATERIAL_NOTE,
+    document,
+    label,
+    phase: entity === "project" ? null : PROPOSABLE_DOCUMENTS[entity].phase,
+    url: projectUrl(ctx, p.slug, page),
+    draftable: (DRAFTABLE_ENTITIES as readonly string[]).includes(entity),
+    fields: fields.map((field) => {
+      const value = values(field) ?? "";
+      return {
+        field,
+        label: labelOf(field),
+        status: statusOf(value, provenance[field.slice(entity.length + 1)]?.author),
+        text: value || null,
+        openSuggestions: rows.filter((r) => r.field === field).map((r) => ({
+          id: r.id,
+          by: r.author.name,
+          mine: r.authorId === ctx.actor.userId,
+          byAgent: agents.has(r.authorId),
+          viaAssistant: r.viaAssistant,
+          at: r.createdAt.toISOString(),
+          proposedText: visibleProposal(r, ctx.actor.userId, seeAll),
+          url: projectUrl(ctx, p.slug, `/changes#r-${r.id}`),
+        })),
+        openComments: threads.filter((t) => !t.resolved && t.root.field === field).map((t) => ({
+          id: t.root.id,
+          url: projectUrl(ctx, p.slug, `${page}#c-${t.root.id}`),
+          comments: [t.root, ...t.replies].map((c) => ({ author: c.author.name, mine: c.authorId === ctx.actor.userId, viaAssistant: c.viaAssistant, text: c.body, at: c.createdAt.toISOString() })),
+        })),
+      };
+    }),
+    ...(legacy.length ? { legacy: { note: "Text från den gamla Lean Canvas. Den visas bara och kan inte ändras.", fields: legacy } } : {}),
+    howTo:
+      entity === "project"
+        ? "Föreslå en ändring med suggest_change. Kommentarer på projektets egna texter görs inte här."
+        : "Föreslå en ändring med suggest_change, skriv i ett tomt fält med write_draft (där draftable är true) och kommentera med comment_on_field. Svara i en tråd med dess id.",
   };
 }
 
@@ -297,6 +393,7 @@ const HANDLERS: Record<string, (ctx: Ctx, args: Record<string, unknown>) => Prom
   my_projects: (ctx) => myProjects(ctx),
   my_todo: (ctx) => myTodo(ctx),
   read_project: readProject,
+  read_document: readDocument,
   create_card: createCard,
   submit_card_for_review: submitCardForReview,
   comment_on_card: commentOnCard,
