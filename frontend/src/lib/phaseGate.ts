@@ -202,9 +202,17 @@ export function cardsForDecision(
 ): { title: string; description: string }[] {
   if (outcome === "ADJUST") {
     const unclear = synthesis?.verdicts.filter((v) => v.verdict === "unclear").map((v) => v.field) ?? [];
-    return [...new Set(unclear)].map((key) => ({
-      title: `${t.cardTestAssumption}: ${labelFor(key)}`,
-      description: t.cardTestAssumptionWhy,
+    if (unclear.length) {
+      return [...new Set(unclear)].map((key) => ({
+        title: `${t.cardTestAssumption}: ${labelFor(key)}`,
+        description: t.cardTestAssumptionWhy,
+      }));
+    }
+    // No interviews yet, so nothing is "unclear" — the brief's next focus is
+    // then what the team adjusts for, or the board stays empty.
+    return [...new Set((brief?.nextFocus ?? []).map((f) => f.trim()).filter(Boolean))].map((focus) => ({
+      title: focus.length > 120 ? `${focus.slice(0, 117).trimEnd()}…` : focus,
+      description: focus.length > 120 ? `${focus}\n\n${t.cardNextFocusWhy}` : t.cardNextFocusWhy,
     }));
   }
   if (outcome === "PIVOT") {

@@ -170,7 +170,7 @@ function EntryCard({ entry, canEdit, linkedLabel }: { entry: ScanEntry; canEdit:
       {entry.relevanceNote && (
         <p className="mt-1.5 text-sm text-dark-slate/80">
           <span className="font-medium text-dark-slate">{t("forYou")} </span>
-          {entry.relevanceNote}
+          {entry.relevanceNote.replace(/^\s*(?:för er|for you)\s*:\s*/i, "")}
         </p>
       )}
       <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
