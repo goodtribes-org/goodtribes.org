@@ -2,7 +2,7 @@ import type AnthropicSdk from "@anthropic-ai/sdk";
 import { withUntrustedContentRule } from "@/lib/untrusted";
 import { redisPub } from "@/lib/redis";
 import { prisma } from "@/lib/prisma";
-import { checkRateLimit, RATE_LIMIT_TIMEOUT_MS, withTimeout } from "@/lib/rateLimit";
+import { checkRateLimit, peekRateLimit, RATE_LIMIT_TIMEOUT_MS, withTimeout } from "@/lib/rateLimit";
 import { permanentAiFailure } from "@/lib/aiFailure";
 import { logger } from "@/lib/logger";
 import { withModelCompat } from "@/lib/aiModels";
@@ -89,8 +89,16 @@ async function createVertexClient(): Promise<AnthropicSdk> {
 const AI_RATE_LIMIT = 10;
 const AI_RATE_LIMIT_WINDOW_SECONDS = 60 * 60;
 
+// Only what a person asks for counts (#571): background jobs and agents have
+// their own caps (lib/aiLimits.ts, the job caps, the brake). See gate() in
+// lib/aiMode.ts.
 export function checkAiRateLimit(userId: string): Promise<boolean> {
   return checkRateLimit(`rl:ai:${userId}`, AI_RATE_LIMIT, AI_RATE_LIMIT_WINDOW_SECONDS);
+}
+
+// Asks without taking a place: for a check before the real call (#571).
+export function peekAiRateLimit(userId: string): Promise<boolean> {
+  return peekRateLimit(`rl:ai:${userId}`, AI_RATE_LIMIT);
 }
 
 // A project's own AI money lives in lib/aiCredits.ts since #370 (a pot for

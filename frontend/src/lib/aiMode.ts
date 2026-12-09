@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import {
   checkAiProjectCallLimit,
   checkAiRateLimit,
+  peekAiRateLimit,
   createAnthropicClient,
   isAiEnabled,
   isAiTemporarilyUnavailable,
@@ -184,6 +185,10 @@ export type AiGateRequest = AiGateInitiator & {
   // (Project.contentLocale), or an explicit locale. Omitted = no language
   // rule (e.g. translation, where the prompt names the target language).
   language?: "project" | string;
+  // Only asks whether a call would be let through, before the real call asks
+  // again (Drömguiden, steg 12): it doesn't take a place in the person's
+  // hourly limit (#571).
+  probe?: boolean;
 };
 
 // daily_limit: one person's daily limit on the introduction pool (the coach, steg 6).
@@ -228,6 +233,10 @@ export async function getAiClientFor(req: AiGateRequest): Promise<AiGateResult> 
   return result;
 }
 
+export function countsTowardHourlyLimit(req: { userId: string | null; initiator: string }): boolean {
+  return !!req.userId && req.initiator === "USER";
+}
+
 async function gate(req: AiGateRequest): Promise<AiGateResult> {
   if (!isAiEnabled() || (await isAiTemporarilyUnavailable())) return { ok: false, reason: "not_configured" };
   const { feature } = getAiTask(req.task);
@@ -247,7 +256,10 @@ async function gate(req: AiGateRequest): Promise<AiGateResult> {
     if (!isAiCallAllowed(mode, req.kind)) return { ok: false, reason: "mode", mode };
   }
 
-  if (req.userId && !(await checkAiRateLimit(req.userId))) return { ok: false, reason: "rate_limited", mode };
+  // The hourly limit guards against one person asking too much (#571): only
+  // what they ask for themselves counts. Background jobs and agents run in
+  // their name but have their own caps (steg 8 and 9).
+  if (countsTowardHourlyLimit(req) && !(await (req.probe ? peekAiRateLimit(req.userId!) : checkAiRateLimit(req.userId!)))) return { ok: false, reason: "rate_limited", mode };
   // Which account pays (steg 5): the project, or a pool. The coach names its
   // own (steg 6).
   const target: AiCreditTarget = req.chargeTo ?? chargeTarget(req.task, req.projectId);

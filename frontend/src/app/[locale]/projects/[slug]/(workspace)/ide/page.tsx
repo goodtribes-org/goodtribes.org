@@ -282,9 +282,10 @@ export default async function IdeaOverviewPage({
         <PhasePendingNote projectId={project.id} slug={slug} phase="IDEA" />
       </div>
       {/* Drömguiden made the project without suggestions because they were paused (steg 12, #524). */}
-      {skapad === "1" && utanForslag === "1" && canEdit && (
+      {/* "grans": the person's own hourly limit, not a pause (#571). */}
+      {skapad === "1" && (utanForslag === "1" || utanForslag === "grans") && canEdit && (
         <p data-keep role="status" className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-dark-slate">
-          {t("createdWithoutSuggestions")}
+          {t(utanForslag === "grans" ? "createdWithoutSuggestionsLimit" : "createdWithoutSuggestions")}
         </p>
       )}
       {showCreatedPrompt && (
