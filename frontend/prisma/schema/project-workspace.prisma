@@ -72,6 +72,10 @@ model KanbanCard {
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
 
+  // Whose own assistant created this card or sent it to Review (#590).
+  // That person can't approve it to Done; another lead does.
+  viaAssistantUserId String?
+
   // Which phase and step of the journey this card is work for (stepKey =
   // an INITIATIVE_CHECKLIST_ITEMS key of that phase). Lets a phase gate show
   // the work behind it, not just the documents. Null = not tied to a phase
@@ -190,6 +194,8 @@ model KanbanCardComment {
   authorId     String
   author       User       @relation("KanbanComments", fields: [authorId], references: [id], onDelete: Cascade)
   body         String     @db.Text
+  // Written by the author's own assistant (#590).
+  viaAssistant Boolean    @default(false)
   createdAt    DateTime   @default(now())
   updatedAt    DateTime   @updatedAt
   hiddenAt     DateTime?

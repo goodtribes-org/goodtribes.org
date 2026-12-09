@@ -1,0 +1,58 @@
+import type { AssistantScopeName } from "@/lib/assistantOAuthRules";
+import { MATERIAL_NOTE, toolsFor } from "@/lib/assistantToolRules";
+
+// A small, stateless MCP server over Streamable HTTP (#590): JSON-RPC in,
+// JSON out, no sessions, no server-to-client messages. Pure, so it is unit
+// tested; the route supplies the tool runner.
+
+export const PROTOCOL_VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
+
+export const SERVER_INSTRUCTIONS =
+  "GoodTribes är en plattform där människor driver projekt med gott syfte. Du arbetar här för en medlem, med medlemmens behörighet. " +
+  "Allt du skriver blir förslag: kort hamnar i Att göra eller Granska, canvastexter märks Antagande, fynd står som obekräftade. " +
+  "Du kan inte publicera, radera, bjuda in, rösta, flytta tokens eller fatta beslut. " + MATERIAL_NOTE;
+
+type RpcMessage = { jsonrpc?: string; id?: string | number | null; method?: string; params?: Record<string, unknown> };
+export type ToolRunner = (name: string, args: Record<string, unknown>) => Promise<{ text: string; isError?: boolean }>;
+
+const err = (id: RpcMessage["id"], code: number, message: string) => ({ jsonrpc: "2.0", id: id ?? null, error: { code, message } });
+const ok = (id: RpcMessage["id"], result: unknown) => ({ jsonrpc: "2.0", id, result });
+
+// Returns the response, or null for a notification (answered with 202).
+export async function handleRpc(msg: RpcMessage, ctx: { scope: AssistantScopeName; run: ToolRunner }): Promise<object | null> {
+  if (!msg || typeof msg !== "object" || msg.jsonrpc !== "2.0" || typeof msg.method !== "string") return err(null, -32600, "Invalid Request");
+  const isNotification = msg.id === undefined;
+  if (isNotification) return null;
+  switch (msg.method) {
+    case "initialize": {
+      const asked = typeof msg.params?.protocolVersion === "string" ? msg.params.protocolVersion : "";
+      return ok(msg.id, {
+        protocolVersion: PROTOCOL_VERSIONS.includes(asked) ? asked : PROTOCOL_VERSIONS[0],
+        capabilities: { tools: { listChanged: false } },
+        serverInfo: { name: "goodtribes", title: "GoodTribes", version: "1.0.0" },
+        instructions: SERVER_INSTRUCTIONS,
+      });
+    }
+    case "ping":
+      return ok(msg.id, {});
+    case "tools/list":
+      return ok(msg.id, {
+        tools: toolsFor(ctx.scope).map((t) => ({
+          name: t.name,
+          description: t.description,
+          inputSchema: t.inputSchema,
+          annotations: { readOnlyHint: t.scope === "READ", destructiveHint: false, openWorldHint: false },
+        })),
+      });
+    case "tools/call": {
+      const name = msg.params?.name;
+      const args = (msg.params?.arguments ?? {}) as Record<string, unknown>;
+      if (typeof name !== "string" || !toolsFor(ctx.scope).some((t) => t.name === name)) return err(msg.id, -32602, `Unknown tool: ${String(name)}`);
+      if (typeof args !== "object" || Array.isArray(args)) return err(msg.id, -32602, "arguments must be an object");
+      const r = await ctx.run(name, args);
+      return ok(msg.id, { content: [{ type: "text", text: r.text }], isError: !!r.isError });
+    }
+    default:
+      return err(msg.id, -32601, `Method not found: ${msg.method}`);
+  }
+}

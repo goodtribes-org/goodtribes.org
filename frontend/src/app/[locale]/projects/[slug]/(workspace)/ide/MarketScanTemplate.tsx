@@ -26,6 +26,7 @@ export type ScanEntry = {
   relevanceNote: string | null;
   sourceUrl: string | null;
   createdByAi: boolean;
+  viaAssistant?: boolean;
   linkedField: string | null;
   confirmedAt: string | null;
 };
@@ -164,6 +165,7 @@ function EntryCard({ entry, canEdit, linkedLabel }: { entry: ScanEntry; canEdit:
       <div className="flex flex-wrap items-center gap-2">
         <span className="font-semibold text-dark-slate">{entry.name}</span>
         {entry.createdByAi && <span className="rounded-full border border-coral/40 bg-coral/10 px-1.5 py-px text-[10px] font-medium text-coral">{t("foundByAi")}</span>}
+        {entry.viaAssistant && <span title={t("viaAssistantHelp")} className="rounded-full bg-[#EEF3F1] px-1.5 py-px text-[10px] font-medium text-[#3E6B61]">{t("viaAssistant")}</span>}
         {linkedLabel && <span className="rounded-full bg-dry-sage/30 px-2 py-0.5 text-[10px] text-dark-slate/60">{t("linkedTo", { field: linkedLabel })}</span>}
       </div>
       <p className="mt-1.5 text-sm text-dark-slate/80">{entry.description}</p>

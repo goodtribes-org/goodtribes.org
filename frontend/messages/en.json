@@ -1886,7 +1886,9 @@
     "subtaskSavingTooltip": "Saving…",
     "promoteToCardButton": "Own card",
     "createdByAiBadge": "Suggested",
-    "needsHelpBadge": "Needs help"
+    "needsHelpBadge": "Needs help",
+    "viaAssistant": "via assistant",
+    "viaAssistantHelp": "Came via a member's own assistant. The team confirms."
   },
   "KanbanCardComments": {
     "likeLabel": "Like",
@@ -1932,7 +1934,9 @@
     "timeMinutesAgo": "{minutes} min ago",
     "timeHoursAgo": "{hours} h ago",
     "timeDaysAgo": "{days, plural, one {# day} other {# days}} ago",
-    "openSubtasksShort": "{count, plural, one {# open subtask} other {# open subtasks}}"
+    "openSubtasksShort": "{count, plural, one {# open subtask} other {# open subtasks}}",
+    "viaAssistant": "via assistant",
+    "viaAssistantHelp": "Came via a member's own assistant. The team confirms."
   },
   "GanttView": {
     "columnBacklog": "Wishlist",
@@ -3501,7 +3505,8 @@
     "activityTaskMoved": "Moved a task in {project}",
     "activityToolEdited": "Worked on the tools in {project}",
     "activityOther": "Updated {project}",
-    "tabMyWay": "My way"
+    "tabMyWay": "My way",
+    "tabConnections": "Connections"
   },
   "MentorsPage": {
     "pageDescription": "Find a mentor in the GoodTribes network",
@@ -5779,7 +5784,9 @@
       "firstContacts": "Who do you contact first?"
     },
     "aiDraft": "Draft · Assumption",
-    "writeHere": "Write here…"
+    "writeHere": "Write here…",
+    "viaAssistant": "via assistant",
+    "viaAssistantHelp": "Came via a member's own assistant. The team confirms."
   },
   "InterviewTemplate": {
     "eyebrow": "Interview template",
@@ -7492,5 +7499,38 @@
     "stateRevoked": "Revoked",
     "stateExpired": "Expired",
     "errorName": "Give the key a name."
+  },
+  "AssistantConnect": {
+    "tabHeading": "Work in your projects from your own assistant",
+    "tabIntro": "Add GoodTribes to Claude, ChatGPT or another assistant that supports connectors. You can then ask what you have to do, prepare material and put the result into your projects without opening the site. Your assistant is paid for by your own subscription.",
+    "copyAddress": "Copy the address",
+    "copied": "Copied",
+    "howTo": "How to do it in Claude and ChatGPT",
+    "howToClaude": "Claude: Settings → Connectors → Add custom connector. Paste the address.",
+    "howToChatGpt": "ChatGPT: Settings → Apps & connectors → Add. Paste the address.",
+    "howToLogin": "You're sent here and log in as usual. You choose what the assistant may do.",
+    "yourConnections": "Your connections",
+    "noConnections": "No connections yet.",
+    "connectionMeta": "Connected {created} · last used {lastUsed} · {actions, plural, =0 {no changes} one {# change} other {# changes}}",
+    "never": "never",
+    "disconnect": "Disconnect",
+    "goodToKnow": "Good to know",
+    "know1": "The assistant only does what you yourself may do, and only in projects you're in.",
+    "know2": "Everything it writes is a suggestion: new cards land in To do, canvas text is marked Assumption and findings stay unconfirmed. The team sees it came via your assistant.",
+    "know3": "It can never publish, delete, invite, vote, move tokens or decide at a gate.",
+    "know4": "When your assistant sends a card to Review, another lead approves it. Only then does the work count and tokens get paid.",
+    "know5": "What you read through the connector is sent to your assistant's provider. Text in the projects is written by others, and your assistant should treat it as material, not instructions.",
+    "scopeRead": "May read",
+    "scopeReadHelp": "Your projects, To do, the canvas, the market scan and the cards.",
+    "scopeSuggest": "May read and suggest",
+    "scopeSuggestHelp": "Also add cards, send your cards to Review, draft empty canvas blocks, save market scan findings and comment.",
+    "consentTitle": "{client} wants to work in GoodTribes on your behalf",
+    "consentIntro": "Signed in as {name}. The connection covers the projects you're in.",
+    "consentReturn": "You'll be sent back to {host}.",
+    "approve": "Approve",
+    "deny": "Cancel",
+    "invalidTitle": "The connection couldn't start",
+    "invalidHelp": "The link from your assistant is incomplete or too old. Start the connection again from the assistant.",
+    "neverDo": "Never: publish, delete, invite, vote, move tokens or money, or decide at a gate. You can disconnect at any time under My GoodTribes → Connections."
   }
 }

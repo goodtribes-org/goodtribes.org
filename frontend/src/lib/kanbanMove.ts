@@ -48,6 +48,8 @@ export type MoveOverrides = {
   assigneeId?: string | null;
 };
 
+export const SELF_APPROVAL_MESSAGE = "Din assistent har arbetat på kortet, så en annan ledare godkänner det.";
+
 export async function moveKanbanCard(cardId: string, newColumn: string, userId: string, overrides?: MoveOverrides) {
   const card = await prisma.kanbanCard.findUnique({ where: { id: cardId } });
   if (!card) return { error: "Card not found" };
@@ -84,6 +86,13 @@ export async function moveKanbanCard(cardId: string, newColumn: string, userId: 
   // Regular members can't move cards straight to Done — they land in Review for a lead to approve.
   let targetColumn = newColumn;
   if (newColumn === "DONE" && project && !(await hasProjectRole(project.id, userId, PROJECT_LEAD_ROLES))) {
+    targetColumn = "REVIEW";
+  }
+  // Work a member's own assistant did (#590) counts only once another
+  // person approves it: the member can't take it to Done themselves, even
+  // as a lead (Niklas, 2026-12-09).
+  if (targetColumn === "DONE" && card.column !== "DONE" && card.viaAssistantUserId === userId) {
+    if (card.column === "REVIEW") return { error: SELF_APPROVAL_MESSAGE };
     targetColumn = "REVIEW";
   }
 

@@ -117,6 +117,7 @@ export default function KanbanCardModalComments({
               <p className="text-xs">
                 <span className="font-semibold text-gray-700">{c.author.name ?? tCard("commentAuthorUnknown")}</span>{" "}
                 <span className="text-gray-400">· {timeAgo(c.createdAt, tShared)}</span>
+                {c.viaAssistant && <span title={tShared("viaAssistantHelp")} className="text-[#3E6B61]"> · {tShared("viaAssistant")}</span>}
                 {c.authorId === currentUserId && (
                   <button
                     onClick={() => handleDeleteComment(c.id)}

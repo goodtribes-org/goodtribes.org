@@ -22,6 +22,8 @@ export type Comment = {
   authorId: string;
   author: { id: string; name: string | null };
   body: string;
+  // Written by the author's own assistant (#590).
+  viaAssistant?: boolean;
   createdAt: Date | string;
   likeCount?: number;
   likedByMe?: boolean;
@@ -53,6 +55,8 @@ export type Card = {
   firstTaskMaxOffers?: number | null;
   createdById: string;
   createdByAi?: boolean;
+  // Created or sent to Review by a member's own assistant (#590).
+  viaAssistantUserId?: string | null;
   // "Behöver hjälp" (steg 14b): a marker, the card keeps its column.
   needsHelpAt?: Date | string | null;
   needsHelpNote?: string | null;

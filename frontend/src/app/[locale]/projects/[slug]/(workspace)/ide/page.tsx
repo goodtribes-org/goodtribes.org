@@ -496,7 +496,7 @@ export default async function IdeaOverviewPage({
           fieldLabels={fieldLabels}
           entries={marketScan.map((e) => ({
             id: e.id, type: e.type, name: e.name, description: e.description, relevanceNote: e.relevanceNote,
-            sourceUrl: e.sourceUrl, createdByAi: e.createdByAi, linkedField: e.linkedField, confirmedAt: e.confirmedAt?.toISOString() ?? null,
+            sourceUrl: e.sourceUrl, createdByAi: e.createdByAi, viaAssistant: e.viaAssistant, linkedField: e.linkedField, confirmedAt: e.confirmedAt?.toISOString() ?? null,
           }))}
           conclusion={marketScanConclusion ? { strengths: marketScanConclusion.strengths, gap: marketScanConclusion.gap, firstContacts: marketScanConclusion.firstContacts, createdByAi: marketScanConclusion.createdByAi } : null}
         />

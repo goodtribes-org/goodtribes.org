@@ -1886,7 +1886,9 @@
     "subtaskSavingTooltip": "Sparar…",
     "promoteToCardButton": "Eget kort",
     "createdByAiBadge": "Förslag",
-    "needsHelpBadge": "Behöver hjälp"
+    "needsHelpBadge": "Behöver hjälp",
+    "viaAssistant": "via assistent",
+    "viaAssistantHelp": "Kom via en medlems egen assistent. Teamet bekräftar."
   },
   "KanbanCardComments": {
     "likeLabel": "Gilla",
@@ -1932,7 +1934,9 @@
     "timeMinutesAgo": "{minutes} min sedan",
     "timeHoursAgo": "{hours} tim sedan",
     "timeDaysAgo": "{days, plural, one {# dag} other {# dagar}} sedan",
-    "openSubtasksShort": "{count, plural, one {# öppen deluppgift} other {# öppna deluppgifter}}"
+    "openSubtasksShort": "{count, plural, one {# öppen deluppgift} other {# öppna deluppgifter}}",
+    "viaAssistant": "via assistent",
+    "viaAssistantHelp": "Kom via en medlems egen assistent. Teamet bekräftar."
   },
   "GanttView": {
     "columnBacklog": "Önskelista",
@@ -3501,7 +3505,8 @@
     "activityTaskMoved": "Flyttade en uppgift i {project}",
     "activityToolEdited": "Arbetade i verktygen i {project}",
     "activityOther": "Uppdaterade {project}",
-    "tabMyWay": "Min väg"
+    "tabMyWay": "Min väg",
+    "tabConnections": "Kopplingar"
   },
   "MentorsPage": {
     "pageDescription": "Hitta en mentor inom GoodTribes-nätverket",
@@ -5779,7 +5784,9 @@
       "firstContacts": "Vem kontaktar ni först?"
     },
     "aiDraft": "Utkast · Antagande",
-    "writeHere": "Skriv här…"
+    "writeHere": "Skriv här…",
+    "viaAssistant": "via assistent",
+    "viaAssistantHelp": "Kom via en medlems egen assistent. Teamet bekräftar."
   },
   "InterviewTemplate": {
     "eyebrow": "Intervjumall",
@@ -7492,5 +7499,38 @@
     "stateRevoked": "Återkallad",
     "stateExpired": "Utgången",
     "errorName": "Ge nyckeln ett namn."
+  },
+  "AssistantConnect": {
+    "tabHeading": "Arbeta i dina projekt från din egen assistent",
+    "tabIntro": "Lägg till GoodTribes i Claude, ChatGPT eller en annan assistent som kan kopplingar. Då kan du fråga vad du har att göra, ta fram underlag och lägga in resultatet i dina projekt utan att öppna sajten. Din assistent betalas av ditt eget abonnemang.",
+    "copyAddress": "Kopiera adressen",
+    "copied": "Kopierad",
+    "howTo": "Så gör du i Claude och ChatGPT",
+    "howToClaude": "Claude: Inställningar → Kopplingar → Lägg till egen koppling. Klistra in adressen.",
+    "howToChatGpt": "ChatGPT: Inställningar → Appar och kopplingar → Lägg till. Klistra in adressen.",
+    "howToLogin": "Du skickas hit och loggar in som vanligt. Du väljer vad assistenten får göra.",
+    "yourConnections": "Dina kopplingar",
+    "noConnections": "Inga kopplingar än.",
+    "connectionMeta": "Kopplad {created} · senast använd {lastUsed} · {actions, plural, =0 {inga ändringar} one {# ändring} other {# ändringar}}",
+    "never": "aldrig",
+    "disconnect": "Koppla bort",
+    "goodToKnow": "Bra att veta",
+    "know1": "Assistenten gör bara det du själv får göra, och bara i projekt du är med i.",
+    "know2": "Allt den skriver blir förslag: nya kort hamnar i Att göra, texter i canvasen märks Antagande och fynd står som obekräftade. Teamet ser att det kom via din assistent.",
+    "know3": "Den kan aldrig publicera, radera, bjuda in, rösta, flytta tokens eller fatta beslut vid en grind.",
+    "know4": "När din assistent skickar ett kort till Granska godkänner en annan ledare det. Först då räknas arbetet och tokens betalas.",
+    "know5": "Det du läser via kopplingen skickas till din assistents leverantör. Text i projekten är skriven av andra, och din assistent ska behandla den som material, inte som instruktioner.",
+    "scopeRead": "Får läsa",
+    "scopeReadHelp": "Dina projekt, Att göra, canvasen, omvärldsbevakningen och korten.",
+    "scopeSuggest": "Får läsa och föreslå",
+    "scopeSuggestHelp": "Dessutom lägga kort, skicka dina kort till Granska, skriva utkast i tomma canvasblock, spara fynd till omvärldsbevakningen och kommentera.",
+    "consentTitle": "{client} vill arbeta i GoodTribes för din räkning",
+    "consentIntro": "Inloggad som {name}. Kopplingen gäller projekten du är med i.",
+    "consentReturn": "Du skickas tillbaka till {host}.",
+    "approve": "Godkänn",
+    "deny": "Avbryt",
+    "invalidTitle": "Kopplingen gick inte att starta",
+    "invalidHelp": "Länken från din assistent är ofullständig eller för gammal. Starta kopplingen igen från assistenten.",
+    "neverDo": "Aldrig: publicera, radera, bjuda in, rösta, flytta tokens eller pengar, eller fatta beslut vid en grind. Du kan koppla bort när som helst under Mitt GoodTribes → Kopplingar."
   }
 }
