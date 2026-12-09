@@ -11,6 +11,7 @@ import PhaseWorksheetForm from "@/components/PhaseWorksheetForm";
 import { updateScalingPlan } from "./actions";
 import type { Locale } from "next-intl";
 import DocumentProposals from "@/components/DocumentProposals";
+import DocumentComments from "@/components/DocumentComments";
 
 const TEXT_FIELDS = ["goals", "geographies", "capitalPlan", "teamOrLicenseModel"] as const;
 
@@ -70,6 +71,7 @@ export default async function ScalingPlanPage({
         canEdit={canEdit}
         action={updateScalingPlan}
       />
+      <DocumentComments slug={slug} entity="scalingPlan" />
     </div>
   );
 }

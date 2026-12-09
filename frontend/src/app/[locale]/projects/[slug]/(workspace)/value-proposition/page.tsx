@@ -17,6 +17,7 @@ import CanvasAiBar from "@/components/ai/CanvasAiBar";
 import { CanvasIterateProvider } from "@/components/ai/BlockIterateMenu";
 import SectionIntro from "@/components/help/SectionIntro";
 import DocumentProposals from "@/components/DocumentProposals";
+import DocumentComments from "@/components/DocumentComments";
 
 export async function generateMetadata({
   params,
@@ -89,6 +90,7 @@ export default async function ValuePropositionPage({
           suggestions={ai?.suggestions}
         />
       </CanvasIterateProvider>
+      <DocumentComments slug={slug} entity="valueProposition" />
     </div>
   );
 }

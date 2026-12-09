@@ -1,0 +1,27 @@
+// Kommentera och föreslå, steg 2 (#595, epic #599): comments on one field of
+// a project's documents, from Idé to Impact. field is "<entity>.<field>" from
+// lib/proposableFields.ts (the same keys a proposed change points at). A
+// comment without parentId starts a thread; replies point at the thread's
+// first comment (one level). A thread is resolved on its first comment and
+// can be reopened. LeanCanvasComment (the canvas as a whole) stays as it is.
+model FieldComment {
+  id           String         @id @default(cuid())
+  projectId    String
+  project      Project        @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  field        String
+  parentId     String?
+  parent       FieldComment?  @relation("FieldCommentThread", fields: [parentId], references: [id], onDelete: Cascade)
+  replies      FieldComment[] @relation("FieldCommentThread")
+  authorId     String
+  author       User           @relation("FieldCommentAuthor", fields: [authorId], references: [id], onDelete: Cascade)
+  body         String         @db.Text
+  // Written by the member's own assistant (MCP, #590).
+  viaAssistant Boolean        @default(false)
+  resolvedAt   DateTime?
+  resolvedById String?
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  @@index([projectId, field])
+  @@index([parentId])
+}

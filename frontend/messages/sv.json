@@ -7588,5 +7588,39 @@
     },
     "pagePending": "{count, plural, one {# förslag väntar i det här dokumentet} other {# förslag väntar i det här dokumentet}}",
     "pagePendingLink": "Granska"
+  },
+  "FieldComments": {
+    "heading": "Kommentarer på fälten",
+    "headingWithCount": "{count, plural, one {Kommentarer på fälten · # öppen} other {Kommentarer på fälten · # öppna}}",
+    "empty": "Inga öppna kommentarer. Fråga, tipsa eller invänd om ett fält här nedan.",
+    "whichField": "Vilket fält gäller det?",
+    "newLabel": "Ny kommentar",
+    "newPlaceholder": "Skriv en fråga, ett tips eller en invändning",
+    "send": "Kommentera",
+    "sending": "Skickar…",
+    "reply": "Svara",
+    "replyLabel": "Svar",
+    "replyPlaceholder": "Skriv ett svar",
+    "sendReply": "Skicka svaret",
+    "cancel": "Avbryt",
+    "resolve": "Markera som löst",
+    "reopen": "Öppna igen",
+    "showResolved": "{count, plural, one {Visa # löst tråd} other {Visa # lösta trådar}}",
+    "hideResolved": "Dölj lösta trådar",
+    "someone": "Någon",
+    "you": "du",
+    "viaAssistant": "via assistent",
+    "viaAssistantSuffix": " (via assistent)",
+    "notifyNew": "{name} kommenterade {field} i {project}{via}",
+    "notifyReply": "{name} svarade om {field} i {project}{via}",
+    "error": {
+      "empty": "Skriv något först.",
+      "too_long": "Kommentaren är för lång (högst 4 000 tecken).",
+      "not_allowed": "Bara projektets medlemmar kan kommentera.",
+      "not_found": "Kommentaren hittades inte.",
+      "invalid": "Fältet finns inte.",
+      "not_logged_in": "Logga in först.",
+      "generic": "Något gick fel. Försök igen."
+    }
   }
 }

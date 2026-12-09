@@ -36,7 +36,7 @@ export const ASSISTANT_TOOLS: ToolDef[] = [
   {
     name: "read_project",
     description:
-      "Ett projekt jag är med i: beskrivning, fas, Social Lean Canvas (varje block märkt som tom, Antagande eller skriven av teamet), fasernas övriga dokument (documents: värdeerbjudande, impactmodell, lanserings-, etablerings- och skalningsplan, pilotutvärdering, impactuppföljning, med fältnycklar), förslag som redan väntar (openSuggestions), omvärldsbevakningen och öppna kort med id.",
+      "Ett projekt jag är med i: beskrivning, fas, Social Lean Canvas (varje block märkt som tom, Antagande eller skriven av teamet), fasernas övriga dokument (documents: värdeerbjudande, impactmodell, lanserings-, etablerings- och skalningsplan, pilotutvärdering, impactuppföljning, med fältnycklar), förslag som redan väntar (openSuggestions), öppna kommentarstrådar på fälten (openComments), omvärldsbevakningen och öppna kort med id.",
     scope: "READ",
     inputSchema: { type: "object", properties: projectArg, required: ["project"], additionalProperties: false },
   },
@@ -70,6 +70,23 @@ export const ASSISTANT_TOOLS: ToolDef[] = [
       type: "object",
       properties: { card_id: { type: "string" }, text: { type: "string", maxLength: 4000 } },
       required: ["card_id", "text"],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "comment_on_field",
+    description:
+      "Kommenterar ett fält i ett av projektets dokument (samma fältnycklar som suggest_change, till exempel launchPlan.targetAudience), märkt att det kom via min assistent. Med reply_to (en tråds id från openComments i read_project) blir det ett svar i den tråden. Använd för frågor, tips och invändningar; vill du ändra texten, använd suggest_change.",
+    scope: "SUGGEST",
+    inputSchema: {
+      type: "object",
+      properties: {
+        ...projectArg,
+        field: { type: "string", description: "Fältets nyckel, till exempel impactModel.activities." },
+        text: { type: "string", maxLength: 4000 },
+        reply_to: { type: "string", description: "Trådens id, för att svara i en befintlig tråd." },
+      },
+      required: ["project", "field", "text"],
       additionalProperties: false,
     },
   },

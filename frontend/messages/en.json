@@ -7588,5 +7588,39 @@
     },
     "pagePending": "{count, plural, one {# proposal waiting in this document} other {# proposals waiting in this document}}",
     "pagePendingLink": "Review"
+  },
+  "FieldComments": {
+    "heading": "Comments on the fields",
+    "headingWithCount": "{count, plural, one {Comments on the fields · # open} other {Comments on the fields · # open}}",
+    "empty": "No open comments. Ask, suggest or object to a field below.",
+    "whichField": "Which field is it about?",
+    "newLabel": "New comment",
+    "newPlaceholder": "Write a question, a tip or an objection",
+    "send": "Comment",
+    "sending": "Sending…",
+    "reply": "Reply",
+    "replyLabel": "Reply",
+    "replyPlaceholder": "Write a reply",
+    "sendReply": "Send reply",
+    "cancel": "Cancel",
+    "resolve": "Mark as resolved",
+    "reopen": "Reopen",
+    "showResolved": "{count, plural, one {Show # resolved thread} other {Show # resolved threads}}",
+    "hideResolved": "Hide resolved threads",
+    "someone": "Someone",
+    "you": "you",
+    "viaAssistant": "via assistant",
+    "viaAssistantSuffix": " (via assistant)",
+    "notifyNew": "{name} commented on {field} in {project}{via}",
+    "notifyReply": "{name} replied about {field} in {project}{via}",
+    "error": {
+      "empty": "Write something first.",
+      "too_long": "The comment is too long (at most 4,000 characters).",
+      "not_allowed": "Only the project's members can comment.",
+      "not_found": "The comment wasn't found.",
+      "invalid": "That field doesn't exist.",
+      "not_logged_in": "Log in first.",
+      "generic": "Something went wrong. Try again."
+    }
   }
 }

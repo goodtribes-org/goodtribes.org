@@ -20,6 +20,7 @@ import SectionIntro from "@/components/help/SectionIntro";
 import PageReviewRow from "@/components/PageReviewRow";
 import { loadPageReview } from "@/lib/pageReviews";
 import DocumentProposals from "@/components/DocumentProposals";
+import DocumentComments from "@/components/DocumentComments";
 
 export async function generateMetadata({
   params,
@@ -88,6 +89,7 @@ export default async function ImpactModelPage({
           canvasAi={canvasAi ?? undefined}
         />
       </CanvasIterateProvider>
+      <DocumentComments slug={slug} entity="impactModel" />
 
       <p className="mt-2 text-xs text-dark-slate/40">
         {t("impactShared")}{" "}

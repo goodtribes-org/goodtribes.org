@@ -8,6 +8,7 @@ import { auth } from "@/auth";
 import { hasProjectRole, PROJECT_LEAD_ROLES } from "@/lib/authz";
 import LaunchPlanEditor from "./LaunchPlanEditor";
 import DocumentProposals from "@/components/DocumentProposals";
+import DocumentComments from "@/components/DocumentComments";
 
 export async function generateMetadata({
   params,
@@ -65,6 +66,7 @@ export default async function LaunchPlanPage({
       channels={plan?.channels ?? []}
       milestones={plan?.milestones ?? []}
     />
+    <DocumentComments slug={slug} entity="launchPlan" />
     </>
   );
 }

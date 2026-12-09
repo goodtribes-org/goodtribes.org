@@ -102,7 +102,7 @@ describe("MCP protocol", () => {
 
 describe("assistant tools", () => {
   it("every write tool needs the suggest scope", () => {
-    expect([...WRITE_TOOLS].sort()).toEqual(["comment_on_card", "create_card", "save_market_scan_findings", "submit_card_for_review", "suggest_canvas_change", "suggest_change", "write_canvas_block", "write_draft"]);
+    expect([...WRITE_TOOLS].sort()).toEqual(["comment_on_card", "comment_on_field", "create_card", "save_market_scan_findings", "submit_card_for_review", "suggest_canvas_change", "suggest_change", "write_canvas_block", "write_draft"]);
     expect(toolsFor("SUGGEST")).toHaveLength(ASSISTANT_TOOLS.length);
   });
 
@@ -128,7 +128,7 @@ describe("assistant tools", () => {
   // written by the lead who accepts it, and nobody credits their own proposal.
   const fnBody = (src: string, name: string, next: string) => src.slice(src.indexOf(`async function ${name}`), src.indexOf(`async function ${next}`));
   it("suggest_change never writes a document", () => {
-    const body = fnBody(read("lib/assistantTools.ts"), "suggestChange", "saveMarketScanFindings");
+    const body = fnBody(read("lib/assistantTools.ts"), "suggestChange", "commentOnField");
     expect(body).toMatch(/projectRevision\.create/);
     expect(body).not.toMatch(/\.(upsert|update|updateMany)\(|saveLeanCanvasField|saveProjectText|writeProposableField|recordAiWrite/);
   });
@@ -141,6 +141,13 @@ describe("assistant tools", () => {
     expect(guard).toBeGreaterThan(-1);
     expect(firstWrite).toBeGreaterThan(guard);
     expect(body).not.toMatch(/writeProposableField|updateMany/);
+  });
+  // #595: a comment is only ever a comment.
+  it("comment_on_field never writes a document or a proposal", () => {
+    const body = fnBody(read("lib/assistantTools.ts"), "commentOnField", "saveMarketScanFindings");
+    expect(body).toMatch(/addFieldComment\(/);
+    expect(body).toMatch(/viaAssistant: true/);
+    expect(body).not.toMatch(/\.(upsert|update|updateMany)\(|projectRevision|writeProposableField|recordAiWrite/);
   });
   it("the old tool names are aliases of the new ones", () => {
     const src = read("lib/assistantTools.ts");

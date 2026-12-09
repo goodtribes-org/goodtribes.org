@@ -11,6 +11,7 @@ import PhaseWorksheetForm from "@/components/PhaseWorksheetForm";
 import { updateImpactFollowup } from "./actions";
 import type { Locale } from "next-intl";
 import DocumentProposals from "@/components/DocumentProposals";
+import DocumentComments from "@/components/DocumentComments";
 
 const TEXT_FIELDS = ["externalVerificationNotes", "celebrationNotes"] as const;
 
@@ -78,6 +79,7 @@ export default async function ImpactFollowupPage({
         canEdit={canEdit}
         action={updateImpactFollowup}
       />
+      <DocumentComments slug={slug} entity="impactFollowup" />
     </div>
   );
 }
