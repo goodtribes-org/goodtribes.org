@@ -5,7 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { recordHumanEdits } from "@/lib/fieldProvenance";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { hasProjectRole, PROJECT_LEAD_ROLES } from "@/lib/authz";
+import { canEditProjectContent } from "@/lib/authz";
 import { enqueueProjectUpdatedFundingMatch } from "@/lib/fundingMatching";
 
 // Idea-guide (PRD 4d/1.2): a skippable, step-by-step walkthrough of the
@@ -18,7 +18,8 @@ import { enqueueProjectUpdatedFundingMatch } from "@/lib/fundingMatching";
 async function requireLead(slug: string, userId: string) {
   const project = await prisma.project.findUnique({ where: { slug } });
   if (!project) redirect("/projects");
-  if (!(await hasProjectRole(project.id, userId, PROJECT_LEAD_ROLES))) redirect(`/projects/${slug}`);
+  // Leads, and site admins helping the project along (#581).
+  if (!(await canEditProjectContent(project.id, userId))) redirect(`/projects/${slug}`);
   return project;
 }
 

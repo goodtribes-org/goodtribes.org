@@ -5,7 +5,7 @@ import { wrapUntrusted } from "@/lib/untrusted";
 import { prisma } from "@/lib/prisma";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { hasProjectRole, PROJECT_LEAD_ROLES } from "@/lib/authz";
+import { canEditProjectContent } from "@/lib/authz";
 import { aiGateMessage, getAiClientFor } from "@/lib/aiMode";
 import { cachedSystemBlock } from "@/lib/anthropic";
 import { TASK_MODEL } from "@/lib/aiModels";
@@ -76,7 +76,7 @@ export async function iterateCanvasBlock(
   const session = await auth();
   if (!session?.user?.id) redirect("/login");
   const userId = session.user.id;
-  if (!(await hasProjectRole(project.id, userId, PROJECT_LEAD_ROLES))) return { error: "Bara projektledningen kan göra det här." };
+  if (!(await canEditProjectContent(project.id, userId))) return { error: "Bara projektledningen kan göra det här." };
 
   const rows: Record<CanvasAiEntity, Record<string, unknown> | null> = {
     leanCanvas: project.leanCanvas as Record<string, unknown> | null,

@@ -4,7 +4,7 @@ import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { hasProjectRole, PROJECT_LEAD_ROLES } from "@/lib/authz";
+import { canEditProjectContent } from "@/lib/authz";
 import { isProvenanceField, setFieldKnowledgeStatus } from "@/lib/fieldProvenance";
 
 // Toggle a field between "vet" (known) and "antar" (assumed). Same people
@@ -17,7 +17,7 @@ export async function setFieldStatus(projectSlug: string, entity: string, field:
 
   const project = await prisma.project.findUnique({ where: { slug: projectSlug }, select: { id: true } });
   if (!project) throw new Error("Projektet hittades inte");
-  if (!(await hasProjectRole(project.id, session.user.id, PROJECT_LEAD_ROLES))) throw new Error("Forbidden");
+  if (!(await canEditProjectContent(project.id, session.user.id))) throw new Error("Forbidden");
 
   await setFieldKnowledgeStatus(project.id, entity, field, status, session.user.id);
   revalidatePath(`/projects/${projectSlug}`, "layout");
@@ -36,7 +36,7 @@ export async function approveAiDraft(projectSlug: string, entity: string, field:
 
   const project = await prisma.project.findUnique({ where: { slug: projectSlug }, select: { id: true } });
   if (!project) throw new Error("Projektet hittades inte");
-  if (!(await hasProjectRole(project.id, session.user.id, PROJECT_LEAD_ROLES))) throw new Error("Forbidden");
+  if (!(await canEditProjectContent(project.id, session.user.id))) throw new Error("Forbidden");
 
   await prisma.fieldProvenance.updateMany({
     where: { projectId: project.id, entity, field, author: "AI" },
@@ -55,7 +55,7 @@ export async function confirmAiGuess(projectSlug: string, entity: string, field:
 
   const project = await prisma.project.findUnique({ where: { slug: projectSlug }, select: { id: true } });
   if (!project) throw new Error("Projektet hittades inte");
-  if (!(await hasProjectRole(project.id, session.user.id, PROJECT_LEAD_ROLES))) throw new Error("Forbidden");
+  if (!(await canEditProjectContent(project.id, session.user.id))) throw new Error("Forbidden");
 
   await setFieldKnowledgeStatus(project.id, entity, field, "VET", session.user.id);
   await prisma.fieldProvenance.updateMany({

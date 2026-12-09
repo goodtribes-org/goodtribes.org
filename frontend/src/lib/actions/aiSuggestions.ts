@@ -5,7 +5,7 @@ import { wrapUntrusted } from "@/lib/untrusted";
 import { prisma } from "@/lib/prisma";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { hasProjectRole, PROJECT_LEAD_ROLES } from "@/lib/authz";
+import { canEditProjectContent } from "@/lib/authz";
 import { aiGateMessage, getAiClientFor } from "@/lib/aiMode";
 import { recordAiWrite } from "@/lib/fieldProvenance";
 import { snapshotImpactModel } from "@/lib/impactModelVersions";
@@ -20,7 +20,7 @@ type CanvasEntity = "leanCanvas" | "valueProposition" | "impactModel";
 async function requireLeadFor(projectId: string): Promise<string> {
   const session = await auth();
   if (!session?.user?.id) redirect("/login");
-  if (!(await hasProjectRole(projectId, session.user.id, PROJECT_LEAD_ROLES))) throw new Error("Forbidden");
+  if (!(await canEditProjectContent(projectId, session.user.id))) throw new Error("Forbidden");
   return session.user.id;
 }
 
