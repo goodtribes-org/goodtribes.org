@@ -35,6 +35,10 @@ import StepDone, { StepActions } from "./StepDone";
 import StartTogetherQuestion from "./StartTogetherQuestion";
 import MarketScanTemplate from "./MarketScanTemplate";
 import InterviewTemplate from "./InterviewTemplate";
+import InterviewSharing from "./InterviewSharing";
+import { getInterviewForm, guideQuestions } from "@/lib/interviews";
+import { parseQuestions } from "@/lib/projectForms";
+import { APP_URL } from "@/lib/metadata";
 import InterviewAiDraft from "./InterviewAiDraft";
 import FillJobBar from "../_overview/FillJobBar";
 import { fillJobState } from "@/lib/aiJobs";
@@ -138,7 +142,17 @@ export default async function IdeaOverviewPage({
   const criterionLabel = (key: string) => tCheck(key as Parameters<typeof tCheck>[0]);
   const work = await getPhaseWork(slug, "IDEA");
   const decisionDate = (d: Date) => d.toLocaleDateString(locale === "sv" ? "sv-SE" : "en-GB", { day: "numeric", month: "short", year: "numeric" });
-  const interviewCount = interviews.length;
+  // The interview form (#616): its answers count with the log.
+  const interviewForm = await getInterviewForm(project.id);
+  const [answerRows, formQuestions] = await Promise.all([
+    interviewForm
+      ? prisma.projectFormResponse.findMany({ where: { formId: interviewForm.id }, select: { id: true, source: true, name: true } })
+      : Promise.resolve([]),
+    interviewForm ? Promise.resolve(parseQuestions(interviewForm.questions)) : guideQuestions(slug),
+  ]);
+  const answerCounts = { LINK: 0, EMAIL: 0, DIRECT: 0 };
+  for (const a of answerRows) answerCounts[a.source]++;
+  const interviewCount = interviews.length + answerRows.length;
   // Who was interviewed is for the team only (#276); the count and what was learned are open.
   const canSeeNotes = await canSeeInterviewNotes(project.id, session.user.id);
   // Every real member may log an interview, as on the interviews page.
@@ -436,6 +450,15 @@ export default async function IdeaOverviewPage({
         {canLogInterviews ? (
           <InterviewQuickLog slug={slug} guideHtml={interviewGuide ? sanitizeHtml(interviewGuide.content ?? "") : null} canSynthesize={canEdit && aiAvailable} />
         ) : null}
+        {/* More interviews: the form's link, email invitations, a direct interview (#616) */}
+        <InterviewSharing
+          slug={slug}
+          form={interviewForm ? { id: interviewForm.id, url: `${APP_URL.replace(/\/$/, "")}/${locale}/f/${interviewForm.slug}`, open: !interviewForm.closedAt } : null}
+          questions={canLogInterviews || canEdit ? formQuestions : []}
+          counts={answerCounts}
+          canManage={canEdit}
+          canInterview={canLogInterviews}
+        />
         {/* What the interviews say, right under the log — no longer below the whole guide */}
         <InterviewSynthesisPanel
           slug={slug}
@@ -443,7 +466,7 @@ export default async function IdeaOverviewPage({
           synthesis={synthesis?.content ?? null}
           stillAssumed={assumptions.map((a) => a.key)}
           fieldLabels={fieldLabels}
-          personaById={canSeeNotes ? Object.fromEntries(interviews.map((i) => [i.id, i.personaName])) : {}}
+          personaById={canSeeNotes ? Object.fromEntries([...interviews.map((i) => [i.id, i.personaName]), ...answerRows.map((a) => [a.id, a.name ?? t("interviewAnswerAnon")])]) : {}}
           canEdit={canEdit}
           aiAvailable={aiAvailable}
         />

@@ -20,6 +20,11 @@ model ProjectForm {
   // [{ id, label, type: "text" | "longtext" | "choice" | "multi", options?, required }]
   questions   Json
   askContact  Boolean               @default(false)
+  // The Dream phase's target-audience interviews (#616): questions come from
+  // the interview guide and may name the assumption they test (`tests` in
+  // each question, never shown on the public form). Its answers count as
+  // interviews, and every real member reads them, not only the leads.
+  isInterview Boolean               @default(false)
   closedAt    DateTime?
   // Null once the creator deleted their account; the form stays with the project.
   createdById String?
@@ -44,8 +49,26 @@ model ProjectFormResponse {
   // A lead marked it handled; it leaves the inbox.
   handledAt            DateTime?
   personalDataErasedAt DateTime?
+  // Interviews (#616): how the answer came in. LINK and EMAIL are the public
+  // form (EMAIL when the link came in an invitation), DIRECT a member typing
+  // in an interview question by question.
+  source               FormResponseSource @default(LINK)
+  // DIRECT only: the member who interviewed (a plain column, the answer
+  // outlives the account), ON_SITE / PHONE / VIDEO, and per question the
+  // interviewer's CONFIRMED / REFUTED / UNCLEAR on the assumption it tests.
+  interviewerId        String?
+  interviewMode        String?
+  verdicts             Json?
+  // SHA-256 of the token in the person's own "remove my answer" link.
+  deleteTokenHash      String?     @unique
   createdAt            DateTime    @default(now())
 
   @@index([formId, createdAt])
   @@index([createdAt])
+}
+
+enum FormResponseSource {
+  LINK
+  EMAIL
+  DIRECT
 }

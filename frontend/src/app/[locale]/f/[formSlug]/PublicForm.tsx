@@ -6,7 +6,21 @@ import { Link } from "@/i18n/navigation";
 import { MAX_EMAIL, MAX_LONG_ANSWER, MAX_NAME, MAX_SHORT_ANSWER, type FormQuestion } from "@/lib/projectFormRules";
 import { submitFormResponse } from "./actions";
 
-export default function PublicForm({ formSlug, questions, askContact }: { formSlug: string; questions: FormQuestion[]; askContact: boolean }) {
+export default function PublicForm({
+  formSlug,
+  questions,
+  askContact,
+  isInterview = false,
+  via = null,
+}: {
+  formSlug: string;
+  questions: FormQuestion[];
+  askContact: boolean;
+  // An interview (#616): consent is always asked, and the thanks carries the
+  // person's own link to remove the answer.
+  isInterview?: boolean;
+  via?: string | null;
+}) {
   const t = useTranslations("PublicForm");
   const [answers, setAnswers] = useState<Record<string, string | string[]>>({});
   const [name, setName] = useState("");
@@ -15,6 +29,7 @@ export default function PublicForm({ formSlug, questions, askContact }: { formSl
   const [website, setWebsite] = useState("");
   const [error, setError] = useState<{ key: string; questionId?: string } | null>(null);
   const [sent, setSent] = useState(false);
+  const [deleteToken, setDeleteToken] = useState<string | null>(null);
   const [pending, start] = useTransition();
 
   const set = (id: string, v: string | string[]) => setAnswers((a) => ({ ...a, [id]: v }));
@@ -29,9 +44,12 @@ export default function PublicForm({ formSlug, questions, askContact }: { formSl
     setError(null);
     start(async () => {
       try {
-        const res = await submitFormResponse(formSlug, { answers, name, email, consent, website });
+        const res = await submitFormResponse(formSlug, { answers, name, email, consent, website, via });
         if ("error" in res) setError({ key: res.error, questionId: res.questionId });
-        else setSent(true);
+        else {
+          setDeleteToken(res.deleteToken ?? null);
+          setSent(true);
+        }
       } catch {
         setError({ key: "generic" });
       }
@@ -42,10 +60,18 @@ export default function PublicForm({ formSlug, questions, askContact }: { formSl
     return (
       <div className="rounded-2xl border border-[#E4E4DF] bg-white p-6">
         <p className="m-0 text-xl font-semibold text-dark-slate">{t("thanks")}</p>
-        <p className="m-0 mt-1 text-dark-slate/70">{t("thanksBody")}</p>
+        <p className="m-0 mt-1 text-dark-slate/70">{isInterview ? t("thanksInterview") : t("thanksBody")}</p>
+        {deleteToken && (
+          <p className="m-0 mt-4 text-sm text-dark-slate/60">
+            {t("removeLater")}{" "}
+            <Link href={`/f/${formSlug}/ta-bort?k=${deleteToken}`} className="break-all underline">
+              {t("removeLink")}
+            </Link>
+          </p>
+        )}
         <button
           type="button"
-          onClick={() => { setAnswers({}); setName(""); setEmail(""); setConsent(false); setSent(false); }}
+          onClick={() => { setAnswers({}); setName(""); setEmail(""); setConsent(false); setDeleteToken(null); setSent(false); }}
           className="mt-4 text-sm text-dark-slate/60 underline hover:text-dark-slate"
         >
           {t("another")}
@@ -117,7 +143,7 @@ export default function PublicForm({ formSlug, questions, askContact }: { formSl
               <input type="email" value={email} maxLength={MAX_EMAIL} autoComplete="email" onChange={(e) => setEmail(e.target.value)} className={input} />
             </label>
           </div>
-          {(name.trim() || email.trim()) && (
+          {!isInterview && (name.trim() || email.trim()) && (
             <label className="mt-3 flex items-start gap-2 text-sm text-dark-slate/85">
               <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5" />
               {t("consent")}
@@ -129,6 +155,15 @@ export default function PublicForm({ formSlug, questions, askContact }: { formSl
         </fieldset>
       ) : (
         <p className="m-0 text-xs text-dark-slate/55">{t("anonymousNote")}</p>
+      )}
+
+      {isInterview && (
+        <label className="flex items-start gap-2 text-sm text-dark-slate/85">
+          <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5" />
+          <span>
+            {t.rich("interviewConsent", { link: (c) => <Link href="/privacy" className="underline">{c}</Link> })}
+          </span>
+        </label>
       )}
 
       {error && !error.questionId && <p className="m-0 text-sm text-[#92400E]">{t(`error_${error.key}` as "error_generic")}</p>}

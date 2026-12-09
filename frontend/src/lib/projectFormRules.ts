@@ -11,6 +11,9 @@ export type FormQuestion = {
   type: QuestionType;
   options?: string[];
   required: boolean;
+  // Interview forms (#616): the assumption the question tests. Shown to the
+  // team and the interviewer, never on the public form (publicQuestions).
+  tests?: string;
 };
 
 export type FormAnswers = Record<string, string | string[]>;
@@ -62,9 +65,16 @@ export function parseQuestions(raw: unknown): FormQuestion[] {
         options = undefined;
       }
     }
-    out.push({ id, label, type, ...(options ? { options } : {}), required: r.required === true });
+    const tests = clip(r.tests, MAX_LABEL);
+    out.push({ id, label, type, ...(options ? { options } : {}), required: r.required === true, ...(tests ? { tests } : {}) });
   }
   return out;
+}
+
+// What the public form may see: an interview question's `tests` would steer
+// the answer, so it never leaves the server.
+export function publicQuestions(questions: FormQuestion[]): FormQuestion[] {
+  return questions.map(({ tests: _tests, ...q }) => q);
 }
 
 // "No links in answers" (spam rule): web addresses, not every word with a dot.

@@ -1,3 +1,4 @@
+import { interviewCount as countInterviews } from "@/lib/interviews";
 import type { PhaseGateOutcome, Prisma } from "@prisma/client";
 import { evidenceSummary, uppstartStepsDone, UPPSTART_PAGE_STEPS, type Evidence } from "@/lib/mvp";
 import { ETABLERA_STEPS, etableraStepsDone } from "@/lib/establish";
@@ -53,7 +54,8 @@ export async function ideaGateCriteria(projectId: string, slug: string): Promise
       where: { projectId, completedAt: { not: null }, itemKey: { in: [...IDEA_GATE_CRITERIA] } },
       select: { itemKey: true },
     }),
-    prisma.interviewLogEntry.count({ where: { projectSlug: slug } }),
+    // The log and the interview form's answers together (#616).
+    countInterviews(projectId, slug),
     // The impact model counts as done when its fields are filled, not by a click.
     getAutoDoneKeys(projectId, slug),
   ]);

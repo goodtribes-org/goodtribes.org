@@ -195,7 +195,10 @@ export async function runInterviewSynthesis(projectId: string, slug: string, use
     orderBy: { date: "asc" },
     select: { id: true, date: true, personaName: true, painPoint: true, validated: true, quotes: true },
   });
-  if (!interviews.length) throw new InsightError("no_interviews");
+  // Answers to the interview form (#616) count as interviews too.
+  const { interviewAnswerLines } = await import("@/lib/interviews");
+  const answers = await interviewAnswerLines(projectId);
+  if (!interviews.length && !answers.length) throw new InsightError("no_interviews");
 
   const gate = await getAiClientFor({ task: "idea.interview-synthesis", initiator: "USER", kind: "assist", userId, projectId, stepKey: "target_audience_interviews", language: "project" });
   if (!gate.ok) throw new InsightError(gate.reason);
@@ -209,15 +212,16 @@ export async function runInterviewSynthesis(projectId: string, slug: string, use
           // An unticked box only means nobody ticked it, not "not confirmed".
           `${i.quotes ? ` — citat/anteckningar: ${i.quotes}` : ""}${i.validated ? " — initiativtagaren bedömde problemet som bekräftat" : ""}`,
       )
-      .join("\n")}\n\n` +
+      .join("\n") || "(inga loggade)"}\n\n` +
+    (answers.length ? `Svar från intervjuformuläret och direktintervjuer:\n${answers.map((a) => `[${a.id}] ${a.line}`).join("\n")}\n\n` : "") +
     `Antaganden:\n${assumptions.map((a) => `${a.key}: ${a.text}`).join("\n") || "(inga)"}`;
 
   const parsed = coerceSynthesis(
     await callTool(gate.client, INTERVIEW_SYNTHESIS_SYSTEM_PROMPT, INTERVIEW_SYNTHESIS_TOOL, content),
     new Set(assumptions.map((a) => a.key)),
-    new Set(interviews.map((i) => i.id)),
+    new Set([...interviews.map((i) => i.id), ...answers.map((a) => a.id)]),
   );
-  const synthesis: SynthesisContent = { ...parsed, interviewCount: interviews.length };
+  const synthesis: SynthesisContent = { ...parsed, interviewCount: interviews.length + answers.length };
   await prisma.aiInsight.create({ data: { projectId, kind: "INTERVIEW_SYNTHESIS", content: synthesis as unknown as Prisma.InputJsonValue } });
   return synthesis;
 }

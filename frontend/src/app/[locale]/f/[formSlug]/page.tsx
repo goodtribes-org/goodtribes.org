@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { prisma } from "@/lib/prisma";
-import { parseQuestions } from "@/lib/projectForms";
+import { parseQuestions, publicQuestions } from "@/lib/projectForms";
 import PublicForm from "./PublicForm";
 
 export const dynamic = "force-dynamic";
@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 async function loadForm(formSlug: string) {
   const form = await prisma.projectForm.findUnique({
     where: { slug: formSlug },
-    select: { slug: true, title: true, intro: true, questions: true, askContact: true, closedAt: true, project: { select: { title: true, publishedAt: true, hiddenAt: true } } },
+    select: { slug: true, title: true, intro: true, questions: true, askContact: true, isInterview: true, closedAt: true, project: { select: { title: true, publishedAt: true, hiddenAt: true } } },
   });
   return form && !form.project.hiddenAt ? form : null;
 }
@@ -24,8 +24,15 @@ export async function generateMetadata({ params }: { params: Promise<{ formSlug:
   return { title: form?.title ?? "GoodTribes", robots: { index: false, follow: false } };
 }
 
-export default async function PublicFormPage({ params }: { params: Promise<{ locale: string; formSlug: string }> }) {
+export default async function PublicFormPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ locale: string; formSlug: string }>;
+  searchParams: Promise<{ via?: string }>;
+}) {
   const { locale, formSlug } = await params;
+  const { via } = await searchParams;
   const form = await loadForm(formSlug);
   if (!form) notFound();
   const t = await getTranslations({ locale, namespace: "PublicForm" });
@@ -39,7 +46,14 @@ export default async function PublicFormPage({ params }: { params: Promise<{ loc
         {form.closedAt ? (
           <p className="rounded-2xl border border-[#E4E4DF] bg-white p-6 text-dark-slate/70">{t("closed")}</p>
         ) : (
-          <PublicForm formSlug={form.slug} questions={parseQuestions(form.questions)} askContact={form.askContact} />
+          <PublicForm
+            formSlug={form.slug}
+            // An interview question's `tests` stays on the server (#616).
+            questions={publicQuestions(parseQuestions(form.questions))}
+            askContact={form.askContact}
+            isInterview={form.isInterview}
+            via={via ?? null}
+          />
         )}
       </div>
     </div>
