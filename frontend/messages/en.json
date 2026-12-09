@@ -6290,8 +6290,16 @@
       "not_logged_in": "Log in first.",
       "already_decided": "Someone has already decided on this suggestion.",
       "invalid": "Something went wrong.",
-      "generic": "Something went wrong. Try again."
-    }
+      "generic": "Something went wrong. Try again.",
+      "changed_since": "The text has changed since the proposal was written. Confirm that you have seen the new text first."
+    },
+    "changedSinceConfirm": "I have seen the current text and want to replace it",
+    "currentHeading": "What it says now",
+    "viaAssistant": "via assistant",
+    "viaAssistantHelp": "Written by the member's own assistant",
+    "ownNoCredit": "This is your own proposal. The text is used, but no tokens are paid for it.",
+    "blockPending": "{count, plural, one {# proposal} other {# proposals}}",
+    "blockPendingHelp": "Proposed new text for this block. Open to compare and decide."
   },
   "RestartPhase": {
     "heading": "Restart from an earlier phase",

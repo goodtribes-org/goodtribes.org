@@ -13,6 +13,7 @@ import { updateLeanCanvasBlock } from "./actions";
 import type { LeanCanvasField } from "./fields";
 import InlineBlockText from "@/components/canvas/InlineBlockText";
 import ProposeChange from "@/components/ProposeChange";
+import { Link } from "@/i18n/navigation";
 
 interface Props {
   projectSlug: string;
@@ -29,10 +30,13 @@ interface Props {
   provenance?: ProvenanceInfo | null;
   // A pending AI suggestion for this field (shown next to it, never written).
   suggestion?: { id: string; content: string };
+  // Proposed changes waiting for this block (#290/#592), opened on /changes.
+  pendingRevision?: { count: number; firstId: string };
 }
 
-export default function LeanCanvasBlock({ projectSlug, field, area, label, hint, value, canEdit, canPropose, provenance, suggestion }: Props) {
+export default function LeanCanvasBlock({ projectSlug, field, area, label, hint, value, canEdit, canPropose, provenance, suggestion, pendingRevision }: Props) {
   const t = useTranslations("LeanCanvasBlock");
+  const tRev = useTranslations("ProjectRevisions");
   const [editing, setEditing] = useState(false);
   const [pending, startTransition] = useTransition();
   // "Använd delar": the editor opens with the suggestion to adapt; saving
@@ -85,6 +89,15 @@ export default function LeanCanvasBlock({ projectSlug, field, area, label, hint,
           </div>
           <p className="text-[11px] text-dark-slate/65 leading-snug mt-0.5">{hint}</p>
         </div>
+        {pendingRevision && (
+          <Link
+            href={`/projects/${projectSlug}/changes#r-${pendingRevision.firstId}`}
+            title={tRev("blockPendingHelp")}
+            className="shrink-0 rounded-full bg-coral/10 px-2 py-0.5 text-[11px] font-semibold text-coral hover:bg-coral/20"
+          >
+            {tRev("blockPending", { count: pendingRevision.count })}
+          </Link>
+        )}
       </div>
 
       <InlineBlockText

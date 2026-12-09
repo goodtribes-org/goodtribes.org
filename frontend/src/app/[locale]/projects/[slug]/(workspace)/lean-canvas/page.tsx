@@ -6,7 +6,7 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/auth";
 import { getTranslations } from "next-intl/server";
-import { hasProjectRole, isRealMember, PROJECT_LEAD_ROLES } from "@/lib/authz";
+import { hasProjectRole, isRealMember, isSiteAdmin, PROJECT_LEAD_ROLES } from "@/lib/authz";
 import LeanCanvasGrid from "./LeanCanvasGrid";
 import LeanCanvasComments from "./LeanCanvasComments";
 import LeanCanvasHistory from "./LeanCanvasHistory";
@@ -65,6 +65,21 @@ export default async function LeanCanvasPage({
   // Everyone else logged in proposes a change instead (#290), on a published project.
   const canPropose = !!session?.user?.id && !canEdit && !!project.publishedAt && !project.hiddenAt;
   const canvas = project.leanCanvas;
+  // Proposed changes waiting per block (#290/#592): leads see them all and
+  // decide on /changes, other members see their own.
+  const pendingRevisions: Record<string, { count: number; firstId: string }> = {};
+  if (session?.user?.id && (canEdit || canComment || canPropose)) {
+    const seeAll = canEdit || (await isSiteAdmin(session.user.id));
+    const rows = await prisma.projectRevision.findMany({
+      where: { projectId: project.id, status: "PENDING", field: { startsWith: "leanCanvas." }, ...(seeAll ? {} : { authorId: session.user.id }) },
+      orderBy: { createdAt: "asc" },
+      select: { id: true, field: true },
+    });
+    for (const r of rows) {
+      const key = r.field.slice("leanCanvas.".length);
+      pendingRevisions[key] = pendingRevisions[key] ? { ...pendingRevisions[key], count: pendingRevisions[key].count + 1 } : { count: 1, firstId: r.id };
+    }
+  }
   // Sidor som hålls aktuella (#487).
   const review = canComment ? await loadPageReview(project.id, { kind: "leanCanvas" }, canvas?.updatedAt ?? null) : null;
   // vet/antar marking ships dark behind the ai-project-start flag.
@@ -110,6 +125,7 @@ export default async function LeanCanvasPage({
           canPropose={canPropose}
           provenance={ai?.provenance}
           suggestions={ai?.suggestions}
+          pendingRevisions={pendingRevisions}
         />
       </CanvasIterateProvider>
       <p className="mt-2 text-sm">

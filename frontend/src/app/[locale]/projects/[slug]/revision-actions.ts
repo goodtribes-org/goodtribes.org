@@ -97,7 +97,10 @@ async function revisionForLead(revisionId: string, userId: string) {
   return { revision, project };
 }
 
-export async function acceptRevision(revisionId: string, note: unknown, credit: boolean): Promise<Result> {
+// confirmChanged: the lead has seen that the text changed after the proposal
+// was written (#592) — without it, a stale proposal isn't written over the
+// newer text.
+export async function acceptRevision(revisionId: string, note: unknown, credit: boolean, confirmChanged = false): Promise<Result> {
   const user = await sessionUser();
   if (!user) return { error: "not_logged_in" };
   const found = await revisionForLead(revisionId, user.id);
@@ -105,6 +108,10 @@ export async function acceptRevision(revisionId: string, note: unknown, credit: 
   const { revision, project } = found;
   const target = parseRevisionField(revision.field);
   if (!target) return { error: "invalid" };
+  if (!confirmChanged && (currentValue(project, target) ?? "") !== (revision.baseValue ?? "")) return { error: "changed_since" };
+  // Nobody credits themselves: accepting your own proposal (your own
+  // assistant's, #592 — or a site admin's own) writes the text, no card.
+  if (revision.authorId === user.id) credit = false;
 
   // Claim it first, so two leads accepting at once can't both write.
   const claimed = await prisma.projectRevision.updateMany({
@@ -130,6 +137,7 @@ export async function acceptRevision(revisionId: string, note: unknown, credit: 
         column: "REVIEW",
         createdById: revision.authorId,
         assigneeId: revision.authorId,
+        viaAssistantUserId: revision.viaAssistant ? revision.authorId : null,
         phase: toDisplayPhase(project.phase as ProjectPhaseValue),
       },
     });
