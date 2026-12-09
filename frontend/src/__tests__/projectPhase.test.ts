@@ -27,9 +27,9 @@ describe("projectPhase", () => {
     ]);
   });
 
-  it("IDEA and SPRINT share the same label ('Idé') in the raw phase list", () => {
-    expect(PROJECT_PHASE_LABEL.IDEA).toBe("Idé");
-    expect(PROJECT_PHASE_LABEL.SPRINT).toBe("Idé");
+  it("IDEA and SPRINT share the same label ('Dröm') in the raw phase list", () => {
+    expect(PROJECT_PHASE_LABEL.IDEA).toBe("Dröm");
+    expect(PROJECT_PHASE_LABEL.SPRINT).toBe("Dröm");
   });
 
   it("PROJECT_PHASE_LABEL/COLOR are keyed by every raw phase value", () => {

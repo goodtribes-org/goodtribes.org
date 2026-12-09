@@ -54,7 +54,7 @@ export default async function AiCreditsAdminPage({ searchParams }: { searchParam
     <div className="max-w-4xl mx-auto py-10 px-4">
       <h1 className="text-2xl font-bold text-dark-slate">AI-krediter</h1>
       <p className="text-sm text-dark-slate/60 mt-1">
-        Varje projekt får 200 krediter för idéfasen. Därefter söker projektet om fler, högst {monthlyGrantCapCredits()} per månad. 100 krediter motsvarar ungefär 1 dollar.
+        Varje projekt får 200 krediter för drömfasen. Därefter söker projektet om fler, högst {monthlyGrantCapCredits()} per månad. 100 krediter motsvarar ungefär 1 dollar.
       </p>
 
       <section className="mt-6 rounded-lg border border-muted-teal/40 bg-white p-5">

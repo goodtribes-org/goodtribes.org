@@ -8,7 +8,7 @@ const SHARED_RULES = `Regler som alltid gäller:
 - Allt du skriver är ett utkast som teamet granskar och ändrar. Kort och konkret.
 - Projekten drivs av ideella deltagare med begränsad tid — håll det enkelt och genomförbart.`;
 
-const PHASE_CONTEXT = `Projektet har just gått från Idéfasen till Uppstart. I Uppstart testar man snabbt om någon vill ha lösningen: man formulerar vad man testar, bygger en minsta version (t.ex. gör det för hand för några få, en första träff, en enkel prototyp att visa eller en intresseanmälan), låter möjliga användare eller kunder prova den och planerar sedan piloten. Starkast bevis är någon som betalar eller lovar att betala. Ingen metod att lära sig först — det ska gå fort, gärna på 2–4 veckor.`;
+const PHASE_CONTEXT = `Projektet har just gått från Drömfasen till Uppstart. I Uppstart testar man snabbt om någon vill ha lösningen: man formulerar vad man testar, bygger en minsta version (t.ex. gör det för hand för några få, en första träff, en enkel prototyp att visa eller en intresseanmälan), låter möjliga användare eller kunder prova den och planerar sedan piloten. Starkast bevis är någon som betalar eller lovar att betala. Ingen metod att lära sig först — det ska gå fort, gärna på 2–4 veckor.`;
 
 // ─── Vad vi testar och den minsta versionen ─────────────────────────────────
 

@@ -144,7 +144,7 @@ export async function decideIdeaGate(projectSlug: string, outcome: string, note:
     select: { id: true, slug: true, phase: true, leanCanvas: true, valueProposition: true, contentLocale: true },
   });
   if (!project) return { error: "Projektet hittades inte" };
-  if (project.phase !== "IDEA" && project.phase !== "SPRINT") return { error: "Projektet är inte i Idéfasen längre" };
+  if (project.phase !== "IDEA" && project.phase !== "SPRINT") return { error: "Projektet är inte i Drömfasen längre" };
   const allowed = decision === "PAUSE"
     ? await hasProjectRole(project.id, userId, ["FOUNDER"])
     : await hasProjectRole(project.id, userId, PROJECT_LEAD_ROLES);

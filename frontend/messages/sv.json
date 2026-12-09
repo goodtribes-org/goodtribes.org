@@ -195,7 +195,7 @@
     "stage": "Fas",
     "commercialProject": "Kommersiellt projekt",
     "nonCommercialProject": "Ideellt projekt",
-    "phaseIdea": "Idéfas",
+    "phaseIdea": "Dröm",
     "phaseActive": "Aktivt",
     "phaseImpact": "Impact",
     "phaseArchived": "Avslutat",
@@ -1412,7 +1412,7 @@
   "RoadmapPage": {
     "pageTitle": "{projectTitle} — Färdplan",
     "pageHeading": "Färdplan",
-    "helpText": "Fastidslinjen visar projektets resa genom faserna Idé → Uppstart → Lansering → Etablera → Skala → Impact, med mognadspoängen som visar hur redo projektet är för nästa steg. Milstolpelistan nedanför visar projektets milstolpar och flaggar dem som är försenade.",
+    "helpText": "Fastidslinjen visar projektets resa genom faserna Dröm → Uppstart → Lansering → Etablera → Skala → Impact, med mognadspoängen som visar hur redo projektet är för nästa steg. Milstolpelistan nedanför visar projektets milstolpar och flaggar dem som är försenade.",
     "phaseTimelineHeading": "Fastidslinje",
     "milestonesHeading": "Milstolpar",
     "maturityScoreHeading": "Mognadspoäng",
@@ -1453,7 +1453,7 @@
   "IdeaGuide": {
     "title": "Snabbstart — {title}",
     "skipGuide": "Hoppa över guiden →",
-    "subtitle": "En valfri genomgång av idé-fasens delsteg. Hoppa över när som helst — inget här krävs.",
+    "subtitle": "En valfri genomgång av drömfasens delsteg. Hoppa över när som helst — inget här krävs.",
     "coverImageLabel": "Omslagsbild",
     "optionalLabel": "(valfritt)",
     "projectNameLabel": "Projektnamn",
@@ -1492,7 +1492,7 @@
     "thinkAboutHeading": "Att fundera på",
     "talkToAi": "Berätta om projektet",
     "talkToAiHint": "Berätta om projektet i ett kort samtal, så fylls det som saknas i. Inget du redan skrivit skrivs över.",
-    "overviewHint": "Allt i Idéfasen finns också samlat på en sida.",
+    "overviewHint": "Allt i Drömfasen finns också samlat på en sida.",
     "overviewLink": "Visa allt på en sida",
     "sprintInNextPhase": "Design Sprint gör ni i nästa fas, Uppstart."
   },
@@ -2603,7 +2603,7 @@
   },
   "NewProjectGuide": {
     "heading": "Snabbstart — Nytt projekt",
-    "contextNoteDefault": "En genomgång av Idéfasens steg. Namn, sammanfattning och beskrivning behövs för att skapa projektet – resten kan du hoppa över och fylla i senare.",
+    "contextNoteDefault": "En genomgång av Drömfasens steg. Namn, sammanfattning och beskrivning behövs för att skapa projektet – resten kan du hoppa över och fylla i senare.",
     "coverImageLabel": "Omslagsbild",
     "optionalLabel": "(valfritt)",
     "projectNameLabel": "Projektnamn",
@@ -3135,8 +3135,8 @@
     "activity": "{cards, plural, one {# kort klart} other {# kort klara}}, {posts, plural, one {# inlägg} other {# inlägg}} i kanalerna, {people, plural, one {# person aktiv} other {# personer aktiva}}."
   },
   "ProjectPhase": {
-    "IDEA": "Idé",
-    "SPRINT": "Idé",
+    "IDEA": "Dröm",
+    "SPRINT": "Dröm",
     "PILOT": "Uppstart",
     "PRODUCTION": "Lansering",
     "ESTABLISH": "Etablera",
@@ -4135,7 +4135,7 @@
     },
     "interviews": {
       "title": "Prata med dem det gäller",
-      "body": "Intervjuerna är det viktigaste ni gör i Idéfasen. Det är här antagandena möter verkligheten. Tre till fem samtal räcker ofta för att se om ni är på rätt spår.",
+      "body": "Intervjuerna är det viktigaste ni gör i Drömfasen. Det är här antagandena möter verkligheten. Tre till fem samtal räcker ofta för att se om ni är på rätt spår.",
       "tip": "Fråga om hur det är i dag, inte om de skulle gilla er idé. Folk är för snälla mot idéer."
     },
     "invite": {
@@ -4323,7 +4323,7 @@
   },
   "DreamConversation": {
     "heading": "Drömsamtalet",
-    "intro": "Berätta med egna ord — några korta frågor räcker. När samtalet är klart skapas ditt projekt och det som behövs i Idéfasen fylls i.",
+    "intro": "Berätta med egna ord — några korta frågor räcker. När samtalet är klart skapas ditt projekt och det som behövs i Drömfasen fylls i.",
     "progressLabel": "Områden i samtalet",
     "areaDream": "Drömmen",
     "areaProblem": "Problemet",
@@ -4348,7 +4348,7 @@
     "nextStepWorking": "Skapar projektet…",
     "nextStepWait": "Det tar några sekunder.",
     "nextStepAddMore": "Vill du lägga till något? Skriv det i chatten först.",
-    "nextStepBodyAgent": "Nu skapas ditt projekt och Idéfasen fylls i: beskrivning, globala mål, Social Lean Canvas, värdeerbjudande, omvärldsbevakning och en intervjuguide. Du ser allt på en sida och kan redigera det som inte stämmer.",
+    "nextStepBodyAgent": "Nu skapas ditt projekt och Drömfasen fylls i: beskrivning, globala mål, Social Lean Canvas, värdeerbjudande, omvärldsbevakning och en intervjuguide. Du ser allt på en sida och kan redigera det som inte stämmer.",
     "nextStepBodyAssist": "Nu skapas projektet med namn och beskrivning. Resten fyller du i själv i guiden, med förslag bredvid fälten.",
     "deleteShort": "Radera"
   },
@@ -4386,8 +4386,8 @@
     "switchToAssist": "Vill du ha hjälp? Byt till Ge oss förslag"
   },
   "IdeaStart": {
-    "summaryHeading": "Här är ett första utkast av hela Idéfasen",
-    "summaryBody": "Utifrån ditt samtal finns nu canvas, impactmodell och värdeerbjudande. Det mesta är gissningar som du behöver testa. Det är meningen: Idéfasen handlar om att ta reda på vad som stämmer.",
+    "summaryHeading": "Här är ett första utkast av hela Drömfasen",
+    "summaryBody": "Utifrån ditt samtal finns nu canvas, impactmodell och värdeerbjudande. Det mesta är gissningar som du behöver testa. Det är meningen: Drömfasen handlar om att ta reda på vad som stämmer.",
     "said": "{count, plural, one {sak ni vet} other {saker ni vet}}",
     "guessed": "{count, plural, one {antagande} other {antaganden}}",
     "heading": "Börja här, i den här ordningen",
@@ -4403,7 +4403,7 @@
     "keep": "Vet inte, testa i intervjuerna",
     "answerFailed": "Det gick inte att spara. Försök igen.",
     "interviewsStep": "Prata med 3–5 personer i målgruppen",
-    "interviewsBody": "Det här kan bara du göra, och det är det viktigaste i Idéfasen. Intervjuerna avgör vilka gissningar som stämmer.",
+    "interviewsBody": "Det här kan bara du göra, och det är det viktigaste i Drömfasen. Intervjuerna avgör vilka gissningar som stämmer.",
     "interviewsLogged": "{count, plural, one {# intervju loggad hittills.} other {# intervjuer loggade hittills.}}",
     "openGuide": "Öppna intervjuguiden →",
     "logInterview": "Logga en intervju →",
@@ -4415,7 +4415,7 @@
     "sdgAiIntro": "Osäker på vilka mål som passar? Få upp till tre förslag utifrån er beskrivning och canvas.",
     "sdgAiChoose": "Föreslå mål",
     "sdgAiChoosing": "Väljer…",
-    "heading": "Idéfasen",
+    "heading": "Drömfasen",
     "intro": "Här är ett första utkast av ditt projekt. Allt är märkt som utkast — läs igenom och tryck Redigera där något inte stämmer. Sist kommer det bara du kan göra.",
     "introWriting": "Ditt projekt fylls i just nu. Sektionerna dyker upp allt eftersom — du kan börja läsa direkt.",
     "stepByStep": "Redigera steg för steg i Snabbstart →",
@@ -4455,7 +4455,7 @@
     "scanRegulation": "Regler",
     "foundByAi": "Hittad på webben",
     "source": "Källa",
-    "interviewsIntro": "Prata med 3–5 personer i målgruppen om problemet — inte om lösningen. Det är det viktigaste steget i Idéfasen, och det kan bara du göra.",
+    "interviewsIntro": "Prata med 3–5 personer i målgruppen om problemet — inte om lösningen. Det är det viktigaste steget i Drömfasen, och det kan bara du göra.",
     "openInterviewGuide": "Öppna intervjuguiden",
     "logInterviews": "Logga intervjuer",
     "interviewCount": "{count, plural, =0 {Inga intervjuer loggade än} one {# intervju loggad} other {# intervjuer loggade}}",
@@ -4487,7 +4487,7 @@
     "reviewField": "Se över fältet",
     "genericError": "Något gick fel — försök igen.",
     "gateHeading": "Fasgrind: redo för Uppstart?",
-    "gateClosed": "Idéfasen avslutades {date} med beslutet att gå vidare.",
+    "gateClosed": "Drömfasen avslutades {date} med beslutet att gå vidare.",
     "gateClosedLink": "Till Uppstart →",
     "impactModelHeading": "Impactmodell",
     "allHeading": "Hela utkastet",
@@ -4541,10 +4541,11 @@
     "basedOnCount": "Bygger på {count, plural, one {# intervju} other {# intervjuer}}",
     "allInterviewsLink": "Alla intervjuer →",
     "createdWithoutSuggestions": "Förslagen kunde inte tas fram just nu, så projektet skapades utan dem. Dina svar står i beskrivningen, och allt annat fungerar som vanligt.",
-    "createdWithoutSuggestionsLimit": "Du har bett om många förslag den senaste timmen, så projektet skapades utan dem. Dina svar står i beskrivningen, och allt annat fungerar som vanligt."
+    "createdWithoutSuggestionsLimit": "Du har bett om många förslag den senaste timmen, så projektet skapades utan dem. Dina svar står i beskrivningen, och allt annat fungerar som vanligt.",
+    "tagline": "Från dröm till verksamhetsidé"
   },
   "PhaseGate": {
-    "intro": "Idéfasen är klar när ni vet tillräckligt för att börja testa lösningen. Här ser ni vad som är gjort, vad underlaget säger — och ni fattar beslutet. Ni kan gå vidare även om något saknas; det noteras bara.",
+    "intro": "Drömfasen är klar när ni vet tillräckligt för att börja testa lösningen. Här ser ni vad som är gjort, vad underlaget säger — och ni fattar beslutet. Ni kan gå vidare även om något saknas; det noteras bara.",
     "interviewsOf": "{count} av 3",
     "lastDecision": "Senaste beslut ({date}): {outcome}.",
     "wentWithout": "Saknades då: {items}.",
@@ -4565,7 +4566,7 @@
     "outcome_PIVOT": "Pivotera",
     "outcome_PAUSE": "Pausa",
     "outcomeDesc_CONTINUE": "Projektet går till Uppstart. Canvasen sparas som den ser ut nu.",
-    "outcomeDesc_ADJUST": "Stanna i Idéfasen och testa det som är oklart. Uppgifter skapas på tavlan.",
+    "outcomeDesc_ADJUST": "Stanna i Drömfasen och testa det som är oklart. Uppgifter skapas på tavlan.",
     "outcomeDesc_PIVOT": "Ändra inriktning på det som föll. Uppgifter för att omarbeta fälten skapas.",
     "outcomeDesc_PAUSE": "Lägg projektet vilande. Det kan tas upp igen senare.",
     "missingWarning": "Ni går vidare utan: {items}. Det är okej — det noteras med beslutet.",
@@ -4656,10 +4657,10 @@
   "UppstartOverview": {
     "heading": "Uppstart",
     "intro": "Forma lösningen och testa snabbt om någon vill ha den: vad ni erbjuder, den minsta versionen, låt några riktiga människor prova, vilken förändring ni vill se — och planera piloten.",
-    "introWriting": "Uppstart förbereds utifrån Idéfasens underlag. Delarna dyker upp här när de är klara.",
-    "stillInIdea": "Projektet är fortfarande i Idéfasen.",
+    "introWriting": "Uppstart förbereds utifrån Drömfasens underlag. Delarna dyker upp här när de är klara.",
+    "stillInIdea": "Projektet är fortfarande i Drömfasen.",
     "toGate": "Till fasgrinden →",
-    "draftIntro": "Få utkast utifrån Idéfasen: värdeerbjudandet, vad ni testar, en minsta version, impactmodellen, de första uppgifterna och en plan för piloten. Inget ni redan har skrivs över.",
+    "draftIntro": "Få utkast utifrån Drömfasen: värdeerbjudandet, vad ni testar, en minsta version, impactmodellen, de första uppgifterna och en plan för piloten. Inget ni redan har skrivs över.",
     "draftAll": "Ta fram utkast",
     "starting": "Startar …",
     "retry": "Försök igen",
@@ -5435,7 +5436,7 @@
     "projectsTitle": "Dina projekt – var de är och vad som är nästa steg",
     "youLead": "du leder",
     "nextStep": "Nästa steg:",
-    "journeyAria": "Faserna Idé till Impact, {done} av 6 klara",
+    "journeyAria": "Faserna Dröm till Impact, {done} av 6 klara",
     "allTasks": "Alla uppgifter →",
     "joinRequest": "{name} vill gå med",
     "ideasTitle": "Dina idéer",
@@ -5676,7 +5677,7 @@
     "ctaBrowse": "Se projekten"
   },
   "PhaseSteps": {
-    "heading": "Stegen i Idéfasen",
+    "heading": "Stegen i Drömfasen",
     "oneAtATime": "Fokusera på ett steg",
     "showAll": "Visa allt",
     "back": "← Tillbaka",
@@ -5897,7 +5898,7 @@
     "followUpThinking": "Funderar på en följdfråga …",
     "followUpHint": "Svara gärna, eller gå vidare med Nästa.",
     "boxFollowUpHint": "Svara gärna, eller gå vidare med pilen.",
-    "openQuestionCard": "Öppen fråga från Drömguiden. Ta reda på det här under Idéfasen.",
+    "openQuestionCard": "Öppen fråga från Drömguiden. Ta reda på det här under Drömfasen.",
     "questions": {
       "dream": {
         "area": "Drömmen",
@@ -6463,7 +6464,7 @@
     "evidenceLabel": "Det här visas med ansökan",
     "myShare": "Du har använt {used} % av din del den här månaden. Var och en i teamet får använda högst {share} % av projektets krediter per månad.",
     "left": "Krediter: {left} kvar av {total}",
-    "about": "Krediterna används till utkast, förslag och sökningar. Idéfasen har 200.",
+    "about": "Krediterna används till utkast, förslag och sökningar. Drömfasen har 200.",
     "low": "Krediterna börjar ta slut. Sök om fler i god tid, så att utkasten inte stannar mitt i ett steg.",
     "empty": "Krediterna är slut, så det blir inga utkast eller förslag i projektet. Sök om fler för att fortsätta.",
     "apply": "Sök om fler krediter",
