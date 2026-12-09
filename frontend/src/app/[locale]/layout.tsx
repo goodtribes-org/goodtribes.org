@@ -149,8 +149,8 @@ export default async function LocaleLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organisationJsonLd) }}
         />
-        <StaleVersionReload />
         <NextIntlClientProvider>
+          <StaleVersionReload version={process.env.APP_VERSION ?? null} />
           <SessionProvider session={session}>
           <UserEventsProvider enabled={!!session?.user}>
             <ConsentGate needsAgreementConsent={!!session?.user?.needsAgreementConsent} />

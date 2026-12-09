@@ -7666,5 +7666,9 @@
     },
     "verifyHeading": "Kontrollera signaturen",
     "verifyIntro": "Varje anrop har rubrikerna X-GoodTribes-Timestamp och X-GoodTribes-Signature. Räkna ut HMAC-SHA256 med er hemlighet över tidsstämpeln, en punkt och den oförändrade kroppen, och jämför."
+  },
+  "StaleVersion": {
+    "message": "GoodTribes har uppdaterats. Ladda om sidan så fungerar allt.",
+    "reload": "Ladda om"
   }
 }

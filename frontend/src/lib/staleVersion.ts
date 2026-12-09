@@ -32,6 +32,48 @@ export function mayReload(lastAt: number | null, now: number): boolean {
 /** Reload once if the error is a stale-version error. Returns true if it reloads. */
 export function reloadIfStale(error: unknown): boolean {
   if (typeof window === "undefined" || !isStaleVersionError(error)) return false;
+  return reloadOnce();
+}
+
+// ─── The tab's version (#611) ───────────────────────────────────────────────
+// Not every stale error names itself: a Server Action whose bound arguments
+// were encrypted by the previous build fails with a plain 500. So the tab
+// remembers the version it was rendered with and asks /api/version when an
+// action fails or the tab comes back into view.
+
+let loadedVersion: string | null = null;
+
+/** Set once from the layout: the commit the page was rendered by. */
+export function setLoadedVersion(version: string | null | undefined) {
+  loadedVersion = version && version !== "unknown" ? version : null;
+}
+
+/** Both versions known, and different. "unknown" (local dev) never counts. */
+export function versionChanged(loaded: string | null | undefined, current: string | null | undefined): boolean {
+  return !!loaded && !!current && loaded !== "unknown" && current !== "unknown" && loaded !== current;
+}
+
+/** Ask the server which version it runs now; true if it differs from the tab's. */
+export async function newVersionDeployed(): Promise<boolean> {
+  if (typeof window === "undefined" || loadedVersion === null) return false;
+  try {
+    const res = await fetch("/api/version", { cache: "no-store" });
+    if (!res.ok) return false;
+    const { version } = (await res.json()) as { version?: string };
+    return versionChanged(loadedVersion, version);
+  } catch {
+    return false;
+  }
+}
+
+/** A failed Server Action response: worth checking whether the code is old. */
+export function isFailedActionResponse(isAction: boolean, status: number, actionNotFound: boolean): boolean {
+  return isAction && (status >= 500 || actionNotFound || status === 404);
+}
+
+/** Reload the page, at most once per guard window. Returns true if it reloads. */
+export function reloadOnce(): boolean {
+  if (typeof window === "undefined") return false;
   let last: number | null = null;
   try {
     const raw = window.sessionStorage.getItem(GUARD_KEY);
