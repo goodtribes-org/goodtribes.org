@@ -9,6 +9,7 @@ import { startLanseringFill, type LanseringSection } from "@/lib/lanseringFill";
 import { startEtableraFill, type EtableraSection } from "@/lib/etableraFill";
 import { startSkalaFill, type SkalaSection } from "@/lib/skalaFill";
 import { startImpactFill, type ImpactSection } from "@/lib/impactPhaseFill";
+import { ADMIN_OP_RUNNERS } from "@/lib/adminOpsJobs";
 
 // How each kind of job reads its status, runs its sections and gives up on
 // what it didn't get to (steg 9, #552). Imported lazily by lib/aiJobs.ts, so
@@ -62,4 +63,5 @@ export const AI_JOB_RUNNERS: Record<AiJobKind, AiJobRunner> = {
   etablera: phaseRunner<EtableraSection>("ESTABLISH", startEtableraFill),
   skala: phaseRunner<SkalaSection>("SCALE", startSkalaFill),
   impact: phaseRunner<ImpactSection>("IMPACT", startImpactFill),
+  ...ADMIN_OP_RUNNERS,
 };

@@ -133,8 +133,18 @@ export function coerceGateBrief(raw: unknown): GateBrief {
   };
 }
 
-export async function runGateBrief(projectId: string, slug: string, userId: string): Promise<GateBrief> {
-  const gate = await getAiClientFor({ task: "idea.gate-brief", initiator: "USER", kind: "assist", userId, projectId, language: "project" });
+// job: set when the admin API (#584) runs the brief as a background job; the
+// call then counts as background work (no person's hourly limit) under the
+// job's cap.
+export async function runGateBrief(projectId: string, slug: string, userId: string | null, job?: { jobId: string }): Promise<GateBrief> {
+  const gate = await getAiClientFor({
+    task: "idea.gate-brief",
+    ...(job ? { initiator: "BACKGROUND" as const, jobId: job.jobId } : { initiator: "USER" as const }),
+    kind: "assist",
+    userId,
+    projectId,
+    language: "project",
+  });
   if (!gate.ok) throw new InsightError(gate.reason);
 
   const [project, lcProv, vpProv, imProv, synthesis, critique, { interviewCount }] = await Promise.all([
