@@ -41,6 +41,18 @@ export async function checkRateLimit(key: string, limit: number, windowSeconds: 
   }
 }
 
+// The same window, read without counting: would one more be let through?
+// For a check that asks before the real request, which counts for itself
+// (#571). Fails open like checkRateLimit.
+export async function peekRateLimit(key: string, limit: number): Promise<boolean> {
+  try {
+    const count = await withTimeout(redisPub.get(key), RATE_LIMIT_TIMEOUT_MS);
+    return Number(count ?? 0) < limit;
+  } catch {
+    return true;
+  }
+}
+
 // Best-effort client IP for rate-limiting endpoints with no logged-in user
 // to key on (magic-link sign-in, public search). Trusts X-Forwarded-For
 // since this app only ever runs behind the Traefik ingress

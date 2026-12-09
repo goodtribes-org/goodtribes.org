@@ -4539,7 +4539,8 @@
     "interviewAiReplaceNote": "You already have an interview guide. The suggestion replaces it, and the old one is saved as its own page in the wiki.",
     "basedOnCount": "Based on {count, plural, one {# interview} other {# interviews}}",
     "allInterviewsLink": "All interviews →",
-    "createdWithoutSuggestions": "Suggestions couldn't be made just now, so the project was made without them. Your answers are in the description, and everything else works as usual."
+    "createdWithoutSuggestions": "Suggestions couldn't be made just now, so the project was made without them. Your answers are in the description, and everything else works as usual.",
+    "createdWithoutSuggestionsLimit": "You've asked for a lot of suggestions in the last hour, so the project was made without them. Your answers are in the description, and everything else works as usual."
   },
   "PhaseGate": {
     "intro": "The Idea phase is done when you know enough to start testing the solution. Here you see what's done, what the evidence says — and you make the call. You can move on even if something is missing; it's just noted.",

@@ -7,6 +7,7 @@ const stepFindUnique = jest.fn();
 const toolFindUnique = jest.fn();
 const createAnthropicClient = jest.fn();
 const checkAiRateLimit = jest.fn();
+const peekAiRateLimit = jest.fn();
 const hasAiCredits = jest.fn();
 const checkAiProjectCallLimit = jest.fn();
 const recordAiCreditSpend = jest.fn();
@@ -29,6 +30,7 @@ jest.mock("../lib/anthropic", () => ({
   isAiEnabled: () => aiEnabled,
   isAiTemporarilyUnavailable: async () => false,
   checkAiRateLimit: (...a: unknown[]) => checkAiRateLimit(...a),
+  peekAiRateLimit: (...a: unknown[]) => peekAiRateLimit(...a),
   checkAiProjectCallLimit: (...a: unknown[]) => checkAiProjectCallLimit(...a),
   recordAiSiteSpend: (...a: unknown[]) => recordAiSiteSpend(...a),
   createAnthropicClient: (...a: unknown[]) => createAnthropicClient(...a),
@@ -48,7 +50,7 @@ jest.mock("../lib/aiCallLog", () => ({
 
 jest.mock("../lib/aiLimits", () => ({ checkAiLimits: (...a: unknown[]) => checkAiLimits(...a) }));
 
-import { commonGateReason, getAiClientFor, isAiCallAllowed, resolveAiModeFrom } from "../lib/aiMode";
+import { countsTowardHourlyLimit, commonGateReason, getAiClientFor, isAiCallAllowed, resolveAiModeFrom } from "../lib/aiMode";
 import { TASK_MODEL } from "../lib/aiModels";
 
 describe("isAiCallAllowed", () => {
@@ -107,7 +109,7 @@ describe("getAiClientFor", () => {
 
   beforeEach(() => {
     aiEnabled = true;
-    [projectFindUnique, phaseFindUnique, stepFindUnique, toolFindUnique, createAnthropicClient, checkAiRateLimit, hasAiCredits, checkAiProjectCallLimit, recordAiCreditSpend, recordAiSiteSpend, spentSinceMicro, checkAiLimits].forEach((m) => m.mockReset());
+    [projectFindUnique, phaseFindUnique, stepFindUnique, toolFindUnique, createAnthropicClient, checkAiRateLimit, peekAiRateLimit, hasAiCredits, checkAiProjectCallLimit, recordAiCreditSpend, recordAiSiteSpend, spentSinceMicro, checkAiLimits].forEach((m) => m.mockReset());
     recordAiCall.mockClear();
     callSeq = 0;
     fakeClient.messages.create.mockReset();
@@ -117,6 +119,7 @@ describe("getAiClientFor", () => {
     stepFindUnique.mockResolvedValue(null);
     toolFindUnique.mockResolvedValue(null);
     checkAiRateLimit.mockResolvedValue(true);
+    peekAiRateLimit.mockResolvedValue(true);
     spentSinceMicro.mockResolvedValue(0);
     checkAiLimits.mockResolvedValue(null);
     createAnthropicClient.mockResolvedValue(fakeClient);
@@ -160,6 +163,23 @@ describe("getAiClientFor", () => {
     checkAiRateLimit.mockResolvedValue(false);
     await expect(getAiClientFor({ task: "mindmap.generate", initiator: "USER", kind: "assist", userId: "u1", projectId: "p1" })).resolves.toMatchObject({ ok: false, reason: "rate_limited" });
     expect(createAnthropicClient).not.toHaveBeenCalled();
+  });
+
+  it("only what a person asks for counts toward the hourly limit (#571)", () => {
+    expect(countsTowardHourlyLimit({ userId: "u1", initiator: "USER" })).toBe(true);
+    expect(countsTowardHourlyLimit({ userId: "u1", initiator: "BACKGROUND" })).toBe(false);
+    expect(countsTowardHourlyLimit({ userId: "u1", initiator: "AGENT" })).toBe(false);
+    expect(countsTowardHourlyLimit({ userId: null, initiator: "USER" })).toBe(false);
+  });
+
+  it("a probe asks the hourly limit without taking a place (#571)", async () => {
+    projectFindUnique.mockResolvedValue({ aiMode: "AGENT", phase: "IDEA" });
+    peekAiRateLimit.mockResolvedValue(false);
+    await expect(getAiClientFor({ task: "dream.create-project", initiator: "USER", kind: "assist", userId: "u1", projectId: null, probe: true })).resolves.toMatchObject({ ok: false, reason: "rate_limited" });
+    expect(peekAiRateLimit).toHaveBeenCalledWith("u1");
+    expect(checkAiRateLimit).not.toHaveBeenCalled();
+    await getAiClientFor({ task: "dream.create-project", initiator: "USER", kind: "assist", userId: "u1", projectId: null });
+    expect(checkAiRateLimit).toHaveBeenCalledWith("u1");
   });
 
   it("stops a project that has used up its AI credits, without creating a client", async () => {
