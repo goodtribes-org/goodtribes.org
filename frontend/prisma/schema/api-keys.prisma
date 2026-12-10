@@ -6,6 +6,8 @@
 
 enum ApiKeyScope {
   ADMIN_OPS
+  // An agent key (#635): /mcp as one of the agent roles in lib/aiAgents.ts.
+  AGENT
 }
 
 model ApiKey {
@@ -19,6 +21,8 @@ model ApiKey {
   // The key's first characters (gt_ + 6), to tell keys apart in the list.
   prefix     String
   scope      ApiKeyScope
+  // For an AGENT key: which role it works as (an AGENT_ROLES key).
+  agentRole  String?
   expiresAt  DateTime
   lastUsedAt DateTime?
   revokedAt  DateTime?

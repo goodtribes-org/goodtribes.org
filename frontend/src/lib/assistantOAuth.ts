@@ -74,7 +74,7 @@ export async function revokeToken(token: string): Promise<void> {
   await prisma.oAuthToken.updateMany({ where: { tokenHash: hashToken(token), revokedAt: null }, data: { revokedAt: new Date() } });
 }
 
-export type AssistantActor = { connectionId: string; userId: string; scope: AssistantScopeName; clientName: string };
+export type AssistantActor = { kind: "member"; connectionId: string; userId: string; scope: AssistantScopeName; clientName: string };
 
 const LAST_USED_WRITE_MS = 5 * 60_000;
 
@@ -92,7 +92,7 @@ export async function authenticateAssistant(token: string | null): Promise<Assis
   if (!c.lastUsedAt || Date.now() - c.lastUsedAt.getTime() > LAST_USED_WRITE_MS) {
     void prisma.assistantConnection.update({ where: { id: c.id }, data: { lastUsedAt: new Date() } }).catch(() => {});
   }
-  return { connectionId: c.id, userId: c.userId, scope: c.scope, clientName: c.client.name };
+  return { kind: "member", connectionId: c.id, userId: c.userId, scope: c.scope, clientName: c.client.name };
 }
 
 export async function listConnections(userId: string) {

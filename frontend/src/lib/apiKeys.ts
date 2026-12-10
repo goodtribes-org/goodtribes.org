@@ -5,16 +5,17 @@ import { isSiteAdminRole } from "@/lib/authz";
 import { apiKeyState, expiresAtFor, generateApiKey, hashApiKey, looksLikeApiKey, shouldTouchLastUsed, type ApiKeyLifetime } from "@/lib/apiKeyRules";
 
 // API keys (#588): made and revoked by a site admin on /site-admin/api-keys,
-// checked by the admin API (/api/admin/ops, #584). Only the hash is stored.
+// checked by the admin API (/api/admin/ops, #584) or, for an agent key (#635),
+// by /mcp. Only the hash is stored.
 
 /** Makes a key for the user and returns it once; it can't be read back later. */
-export async function createApiKey(p: { userId: string; name: string; days: ApiKeyLifetime; scope: ApiKeyScope }): Promise<{ id: string; key: string }> {
+export async function createApiKey(p: { userId: string; name: string; days: ApiKeyLifetime; scope: ApiKeyScope; agentRole?: string | null }): Promise<{ id: string; key: string }> {
   const { key, hash, prefix } = generateApiKey();
   const row = await prisma.apiKey.create({
-    data: { userId: p.userId, name: p.name, keyHash: hash, prefix, scope: p.scope, expiresAt: expiresAtFor(p.days) },
+    data: { userId: p.userId, name: p.name, keyHash: hash, prefix, scope: p.scope, agentRole: p.agentRole ?? null, expiresAt: expiresAtFor(p.days) },
     select: { id: true },
   });
-  logger.info("api key created", { keyId: row.id, userId: p.userId, scope: p.scope, days: p.days });
+  logger.info("api key created", { keyId: row.id, userId: p.userId, scope: p.scope, agentRole: p.agentRole ?? null, days: p.days });
   return { id: row.id, key };
 }
 
@@ -29,7 +30,7 @@ export async function listApiKeys(userId: string) {
   const rows = await prisma.apiKey.findMany({
     where: { userId },
     orderBy: { createdAt: "desc" },
-    select: { id: true, name: true, prefix: true, scope: true, expiresAt: true, lastUsedAt: true, revokedAt: true, createdAt: true },
+    select: { id: true, name: true, prefix: true, scope: true, agentRole: true, expiresAt: true, lastUsedAt: true, revokedAt: true, createdAt: true },
   });
   return rows.map((r) => ({ ...r, state: apiKeyState(r) }));
 }
@@ -39,16 +40,16 @@ export async function listApiKeys(userId: string) {
  * revoked or expired, and its owner still a site admin with a live account.
  * Anything else is null, with no hint of which check failed.
  */
-export async function verifyApiKey(key: string, scope: ApiKeyScope): Promise<{ userId: string; keyId: string } | null> {
+export async function verifyApiKey(key: string, scope: ApiKeyScope): Promise<{ userId: string; keyId: string; agentRole: string | null } | null> {
   if (!looksLikeApiKey(key)) return null;
   const row = await prisma.apiKey.findUnique({
     where: { keyHash: hashApiKey(key) },
-    select: { id: true, scope: true, revokedAt: true, expiresAt: true, lastUsedAt: true, user: { select: { id: true, siteRole: true, deletedAt: true } } },
+    select: { id: true, scope: true, agentRole: true, revokedAt: true, expiresAt: true, lastUsedAt: true, user: { select: { id: true, siteRole: true, deletedAt: true } } },
   });
   if (!row || row.scope !== scope || apiKeyState(row) !== "active") return null;
   if (row.user.deletedAt || !isSiteAdminRole(row.user.siteRole)) return null;
   if (shouldTouchLastUsed(row.lastUsedAt)) {
     void prisma.apiKey.update({ where: { id: row.id }, data: { lastUsedAt: new Date() } }).catch(() => {});
   }
-  return { userId: row.user.id, keyId: row.id };
+  return { userId: row.user.id, keyId: row.id, agentRole: row.agentRole };
 }

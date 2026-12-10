@@ -104,7 +104,7 @@ describe("MCP protocol", () => {
 describe("assistant tools", () => {
   it("every write tool needs the suggest scope", () => {
     expect([...WRITE_TOOLS].sort()).toEqual(["comment_on_card", "comment_on_field", "create_card", "save_market_scan_findings", "submit_card_for_review", "suggest_canvas_change", "suggest_change", "write_canvas_block", "write_draft"]);
-    expect(toolsFor("SUGGEST")).toHaveLength(ASSISTANT_TOOLS.length);
+    expect(toolsFor("SUGGEST").map((t) => t.name)).toEqual(ASSISTANT_TOOLS.map((t) => t.name).filter((n) => n !== "agent_projects"));
   });
 
   it("checks text input", () => {
@@ -119,7 +119,7 @@ describe("assistant tools", () => {
   // gate, moves a card to Done, or starts our AI (which costs credits).
   const read = (f: string) =>
     readFileSync(path.join(__dirname, "..", f), "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "").replace(/"[^"\n]*"/g, (m) => (m.includes("DONE") ? m : '""'));
-  const FILES = ["lib/assistantTools.ts", "lib/assistantOAuth.ts", "lib/mcpProtocol.ts", "lib/assistantToolRules.ts", "app/mcp/route.ts"];
+  const FILES = ["lib/assistantTools.ts", "lib/assistantOAuth.ts", "lib/mcpProtocol.ts", "lib/assistantToolRules.ts", "app/mcp/route.ts", "lib/agentKeys.ts", "lib/agentKeyRules.ts"];
   const FORBIDDEN = [/awardTokens|mintCardCompletion|tokenLedger|gtLedger/, /getAiClientFor|createAnthropicClient/, /publishedAt:\s*(new Date|null|now)/, /\.delete(Many)?\(/, /phaseGateDecision|castVote|pollVote/, /column:\s*"DONE"|moveKanbanCard\([^)]*"DONE"/, /projectInvite|invitation/i];
   it.each(FILES)("%s stays inside the third layer", (f) => {
     const src = read(f);
@@ -147,7 +147,8 @@ describe("assistant tools", () => {
   it("comment_on_field never writes a document or a proposal", () => {
     const body = fnBody(read("lib/assistantTools.ts"), "commentOnField", "saveMarketScanFindings");
     expect(body).toMatch(/addFieldComment\(/);
-    expect(body).toMatch(/viaAssistant: true/);
+    // A member's assistant marks it; an agent key (#635) is the author itself.
+    expect(body).toMatch(/viaAssistant: !isAgent\(ctx\)/);
     expect(body).not.toMatch(/\.(upsert|update|updateMany)\(|projectRevision|writeProposableField|recordAiWrite/);
   });
   it("the old tool names are aliases of the new ones", () => {

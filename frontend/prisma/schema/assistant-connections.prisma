@@ -75,15 +75,18 @@ model OAuthToken {
 // Every write an assistant makes: which connection, for whom, where, what.
 // projectId/targetId are plain columns so the row outlives what it points at.
 model AssistantAction {
-  id           String              @id @default(cuid())
-  connectionId String
-  connection   AssistantConnection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+  id           String               @id @default(cuid())
+  // A member's assistant, or (#635) an agent key: exactly one is set.
+  connectionId String?
+  connection   AssistantConnection? @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+  apiKeyId     String?
   userId       String
   projectId    String?
   tool         String
   targetId     String?
-  createdAt    DateTime            @default(now())
+  createdAt    DateTime             @default(now())
 
   @@index([connectionId, createdAt])
+  @@index([apiKeyId, createdAt])
   @@index([projectId, createdAt])
 }

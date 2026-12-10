@@ -11,6 +11,20 @@ import { writeProposableField } from "@/lib/proposableFieldStore";
 
 export const SUPERSEDED_NOTE = "Ersatt av ett nyare förslag";
 
+// An agent's proposal from an agent key (#635), made the way the platform's
+// own agents make theirs (createAiSuggestion): the newest one for a field
+// replaces the agents' older ones, and nobody is notified.
+export async function proposeAsAgent(p: { projectId: string; field: string; authorId: string; baseValue: string | null; proposedValue: string; reason: string }) {
+  const agents = await agentUserIds();
+  return prisma.$transaction(async (tx) => {
+    await tx.projectRevision.updateMany({
+      where: { projectId: p.projectId, field: p.field, status: "PENDING", authorId: { in: [...agents, p.authorId] } },
+      data: { status: "DECLINED", decidedAt: new Date(), decisionNote: SUPERSEDED_NOTE },
+    });
+    return tx.projectRevision.create({ data: { projectId: p.projectId, authorId: p.authorId, field: p.field, baseValue: p.baseValue, proposedValue: p.proposedValue, reason: p.reason } });
+  });
+}
+
 export async function isAgentRevision(authorId: string): Promise<boolean> {
   return (await agentUserIds()).has(authorId);
 }
