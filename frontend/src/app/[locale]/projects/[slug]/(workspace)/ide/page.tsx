@@ -55,6 +55,8 @@ import InterviewQuickLog from "./InterviewQuickLog";
 import PhaseGateSection from "./PhaseGateSection";
 import DocumentComments from "@/components/DocumentComments";
 import GuestLinkBox from "./GuestLinkBox";
+import ReleaseDream from "./ReleaseDream";
+import { daysUntilAdminMayPick } from "@/lib/releaseDreamRules";
 import { isOnlyGuest, loadGuestLinkState } from "@/lib/projectGuests";
 import { ideaGateCriteria, type GateBrief } from "@/lib/phaseGate";
 import { currentAssumptions, latestInsight, type CritiqueContent, type SynthesisContent } from "@/lib/ideaInsights";
@@ -96,7 +98,7 @@ export default async function IdeaOverviewPage({
     prisma.project.findUnique({
     where: { slug },
     select: {
-      id: true, phase: true, title: true, publishedAt: true, summary: true, description: true, imageUrl: true, inviteQuestionDismissedAt: true, category: true, tags: true, sdgGoals: true,
+      id: true, phase: true, title: true, publishedAt: true, abandonedAt: true, summary: true, description: true, imageUrl: true, inviteQuestionDismissedAt: true, category: true, tags: true, sdgGoals: true,
       leanCanvas: true, valueProposition: true, impactModel: true,
       dreamConversation: { select: { fillStatus: true, openQuestions: true, updatedAt: true } },
     },
@@ -572,6 +574,24 @@ export default async function IdeaOverviewPage({
             isFounder={isFounder}
             aiAvailable={aiAvailable && gateAiMode !== "MANUAL"}
           />
+          {/* Or let the dream go (#618): the founder only. */}
+          {isFounder && (
+            <div className="mt-5">
+              <ReleaseDream
+                slug={slug}
+                published={!!project.publishedAt}
+                released={
+                  project.abandonedAt
+                    ? {
+                        since: decisionDate(project.abandonedAt),
+                        interested: await prisma.projectOwnershipInterest.count({ where: { projectId: project.id } }),
+                        adminInDays: daysUntilAdminMayPick(project.abandonedAt),
+                      }
+                    : null
+                }
+              />
+            </div>
+          )}
         </OverviewSection>
       ) : (
         lastDecision?.outcome === "CONTINUE" && (

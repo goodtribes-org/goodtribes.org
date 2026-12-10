@@ -10,11 +10,15 @@ export default function OwnershipBanner({
   isFounder,
   userId,
   alreadyExpressedInterest,
+  dream = false,
 }: {
   slug: string;
   isFounder: boolean;
   userId: string | null;
   alreadyExpressedInterest: boolean;
+  // A dream let go at Drömfasens grind (#618): worded as a dream looking for
+  // someone to drive it, with a way to copy it and start your own.
+  dream?: boolean;
 }) {
   const t = useTranslations("OwnershipBanner");
   const [expressed, setExpressed] = useState(alreadyExpressedInterest);
@@ -44,10 +48,15 @@ export default function OwnershipBanner({
     <div className="mb-6 border-2 border-amber-300 bg-amber-50/60 rounded-xl p-4">
       <div className="flex items-center justify-between gap-4 flex-wrap">
         <div>
-          <p className="text-sm font-medium text-dark-slate">{t("seekingOwnerTitle")}</p>
+          <p className="text-sm font-medium text-dark-slate">{t(dream ? "dreamTitle" : "seekingOwnerTitle")}</p>
           <p className="text-xs text-dark-slate/60 mt-0.5">
-            {t("seekingOwnerDescription")}
+            {t(dream ? "dreamDescription" : "seekingOwnerDescription")}
           </p>
+          {dream && !isFounder && (
+            <Link href={`/fork/new?sourceId=${slug}`} className="mt-1 inline-block text-xs font-medium text-amber-800 underline hover:text-coral">
+              {t("dreamCopyLink")}
+            </Link>
+          )}
         </div>
 
         {isFounder ? (
