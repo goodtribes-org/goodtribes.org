@@ -50,6 +50,15 @@ describe("agent keys", () => {
     expect(run).not.toHaveBeenCalled();
   });
 
+  it("an agent's tools speak of the agent, not of a member's own assistant", () => {
+    const text = JSON.stringify(toolsFor("SUGGEST", "agent"));
+    for (const member of ["my_projects", "jag är med i", "via min assistent", "Att göra"]) expect(text).not.toContain(member);
+    expect(text).toContain("från agent_projects");
+    expect(text).toContain("Önskelistan");
+    const memberText = JSON.stringify(toolsFor("SUGGEST", "member"));
+    expect(memberText).toContain("via min assistent");
+  });
+
   it("an agent's cards wait in the wishlist", () => {
     expect(AGENT_CARD_COLUMN).toBe("BACKLOG");
   });
