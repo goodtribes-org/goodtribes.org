@@ -14,6 +14,9 @@ export type ToolDef = {
   description: string;
   scope: AssistantScopeName; // the lowest scope that may use it
   inputSchema: Record<string, unknown>;
+  // What an agent (#635) is told instead, where the member's wording
+  // ("jag är med i", "via min assistent", Att göra) isn't true for it.
+  agentDescription?: string;
 };
 
 const projectArg = { project: { type: "string", description: "Projektets slug, från my_projects." } };
@@ -60,6 +63,8 @@ export const ASSISTANT_TOOLS: ToolDef[] = [
     name: "read_project",
     description:
       "Ett projekt jag är med i: beskrivning, fas, Social Lean Canvas (varje block märkt som tom, Antagande eller skriven av teamet), fasernas övriga dokument (documents: värdeerbjudande, impactmodell, lanserings-, etablerings- och skalningsplan, pilotutvärdering, impactuppföljning, med fältnycklar), förslag som redan väntar (openSuggestions), öppna kommentarstrådar på fälten (openComments), omvärldsbevakningen, projektets wikisidor och öppna kort med id. Läs ett dokument i sin helhet med read_document.",
+    agentDescription:
+      "Ett projekt agenten får arbeta i (från agent_projects): beskrivning, fas, Social Lean Canvas (varje block märkt som tom, Antagande eller skriven av teamet), fasernas övriga dokument (documents: värdeerbjudande, impactmodell, lanserings-, etablerings- och skalningsplan, pilotutvärdering, impactuppföljning, med fältnycklar), förslag som redan väntar (openSuggestions), öppna kommentarstrådar på fälten (openComments), omvärldsbevakningen, projektets wikisidor och öppna kort med id. Läs ett dokument i sin helhet med read_document.",
     scope: "READ",
     inputSchema: { type: "object", properties: projectArg, required: ["project"], additionalProperties: false },
   },
@@ -82,6 +87,7 @@ export const ASSISTANT_TOOLS: ToolDef[] = [
   {
     name: "create_card",
     description: "Lägger ett nytt kort i Att göra på projektets tavla, märkt att det kom via min assistent. Ett nytt kort är ett förslag på arbete och ger inga tokens.",
+    agentDescription: "Lägger ett nytt kort i Önskelistan på projektets tavla, i agentens namn. Ett nytt kort är ett förslag på arbete som teamet tar ställning till, och ger inga tokens.",
     scope: "SUGGEST",
     inputSchema: {
       type: "object",
@@ -104,6 +110,7 @@ export const ASSISTANT_TOOLS: ToolDef[] = [
   {
     name: "comment_on_card",
     description: "Skriver en kommentar på ett kort, märkt att den kom via min assistent.",
+    agentDescription: "Skriver en kommentar på ett kort, i agentens namn.",
     scope: "SUGGEST",
     inputSchema: {
       type: "object",
@@ -116,6 +123,8 @@ export const ASSISTANT_TOOLS: ToolDef[] = [
     name: "comment_on_field",
     description:
       "Kommenterar ett fält i ett av projektets dokument (samma fältnycklar som suggest_change, till exempel launchPlan.targetAudience), märkt att det kom via min assistent. Med reply_to (en tråds id från openComments i read_project) blir det ett svar i den tråden. Använd för frågor, tips och invändningar; vill du ändra texten, använd suggest_change.",
+    agentDescription:
+      "Kommenterar ett fält i ett av projektets dokument (samma fältnycklar som suggest_change, till exempel launchPlan.targetAudience), i agentens namn. Med reply_to (en tråds id från openComments i read_project) blir det ett svar i den tråden. Använd för frågor, tips och invändningar; vill du ändra texten, använd suggest_change.",
     scope: "SUGGEST",
     inputSchema: {
       type: "object",
@@ -230,7 +239,15 @@ export const AGENT_ONLY_TOOLS: ReadonlySet<string> = new Set(["agent_projects"])
 
 export function toolsFor(scope: AssistantScopeName, kind: McpCallerKind = "member"): ToolDef[] {
   const hidden = kind === "agent" ? MEMBER_ONLY_TOOLS : AGENT_ONLY_TOOLS;
-  return ASSISTANT_TOOLS.filter((t) => !hidden.has(t.name) && (scope === "SUGGEST" || t.scope === "READ"));
+  const tools = ASSISTANT_TOOLS.filter((t) => !hidden.has(t.name) && (scope === "SUGGEST" || t.scope === "READ"));
+  return kind === "agent" ? tools.map(forAgent) : tools;
+}
+
+// An agent finds its projects with agent_projects, not my_projects, and
+// writes in the agent's own name, never "via min assistent".
+function forAgent(t: ToolDef): ToolDef {
+  const inputSchema = JSON.parse(JSON.stringify(t.inputSchema).replaceAll("från my_projects", "från agent_projects")) as Record<string, unknown>;
+  return { ...t, description: t.agentDescription ?? t.description, inputSchema };
 }
 
 export const MARKET_SCAN_TYPES = { competitor: "COMPETITOR", trend: "TREND", partner: "PARTNER_PROSPECT", regulation: "REGULATION" } as const;
