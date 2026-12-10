@@ -35,8 +35,6 @@ export type GuideInput = {
   // "Någon annan får driva det" (#234): the answers become an Idea instead
   // of a project.
   share?: boolean;
-  // "Jag vill driva den här" (#233): the open idea this project drives.
-  basedOnIdeaId?: string;
   // "Dela en idé till utmaningen" (#228): a shared idea answers this
   // challenge (slug). Checked again on the server when the idea is created.
   challengeSlug?: string;
@@ -103,7 +101,6 @@ export function parseGuideInput(raw: unknown): GuideInput {
     name: str(r.name, MAX_NAME_LENGTH),
     withAi: r.withAi !== false,
     share: r.share === true,
-    basedOnIdeaId: str(r.basedOnIdeaId, 40) || undefined,
     challengeSlug: str(r.challengeSlug, 120) || undefined,
     callSlug: str(r.callSlug, 120) || undefined,
     modelSlug: str(r.modelSlug, 120) || undefined,

@@ -214,10 +214,10 @@ export async function advanceProjectPhase(slug: string) {
   ]);
 
   void enqueueProjectUpdatedFundingMatch(project.id);
-  // #237: the author of the idea this project drives hears it moved on.
+  // #237: whoever dreamt it hears it moved on, once someone else drives it.
   void notifyIdeaAuthor(project.id, {
     type: "idea_project_phase",
-    title: (p, idea) => `${p}, som driver din idé "${idea}", har gått vidare till ${PROJECT_PHASE_LABEL[toDisplayPhase(nextPhase)]}`,
+    title: (p) => `Din dröm ${p} har gått vidare till ${PROJECT_PHASE_LABEL[toDisplayPhase(nextPhase)]}`,
   });
 
   // A draft (#226) stays out of search until it is published.

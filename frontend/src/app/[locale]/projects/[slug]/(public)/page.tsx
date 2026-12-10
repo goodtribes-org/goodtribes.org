@@ -36,6 +36,7 @@ import MiniCalendar from "../MiniCalendar";
 import { VerifiedImpactPanel } from "@/components/VerifiedImpactPanel";
 import { ImpactStoryCard } from "@/components/ImpactStoryCard";
 import { InterestSection } from "@/components/InterestSection";
+import StartApplicationButton from "@/components/StartApplicationButton";
 import PhaseChecklistWidget from "../PhaseChecklistWidget";
 import MostActiveMembersWidget from "../MostActiveMembersWidget";
 import { isUsableModel, loadStartedFrom } from "@/lib/projectModels";
@@ -122,7 +123,9 @@ export default async function ProjectDetailPage({
       forkedFromProject: { select: { title: true, slug: true } },
       // Förebild (#481): credited by name only.
       startedFromProject: { select: { title: true, slug: true, publishedAt: true, hiddenAt: true } },
-      basedOnIdea: { select: { id: true, title: true, hiddenAt: true, author: { select: { name: true } } } },
+      // What the dream answers (#619, #620), while that is public.
+      challenge: { select: { slug: true, title: true, publishedAt: true, organisation: { select: { name: true, isPublic: true } } } },
+      dreamFundingCall: { select: { slug: true, title: true, status: true, publishedAt: true, deadline: true, rolling: true } },
       forks: { select: { title: true, slug: true } },
       translations: locale !== routing.defaultLocale ? { where: { locale } } : false,
     },
@@ -133,6 +136,12 @@ export default async function ProjectDetailPage({
   // Förebild (#481): the model this one started from, while it's still public,
   // and — for the team — its lessons, read live from the model.
   const startedFrom = project.startedFromProject?.publishedAt && !project.startedFromProject.hiddenAt ? project.startedFromProject : null;
+  const answersChallenge = project.challenge?.publishedAt && project.challenge.organisation.isPublic ? project.challenge : null;
+  const sharedToCall = project.dreamFundingCall?.publishedAt && project.dreamFundingCall.status !== "DRAFT" ? project.dreamFundingCall : null;
+  // Applications can start from a public dream while the call is open (#620).
+  const callOpenForApplications =
+    !!sharedToCall && !!project.publishedAt && sharedToCall.status === "PUBLISHED" &&
+    (sharedToCall.rolling || (!!sharedToCall.deadline && sharedToCall.deadline.getTime() > Date.now()));
   const sdgGoalsList = (project as typeof project & { sdgGoals: number[] }).sdgGoals;
   const sdgColorA = SDG_COLORS[sdgGoalsList[0]] ?? "#254441";
   const founderWords = await getFounderWords(project.id, project.description);
@@ -310,6 +319,11 @@ export default async function ProjectDetailPage({
             <OwnershipBanner slug={slug} isFounder={!!isOwnerOrAdmin} userId={userId ?? null} alreadyExpressedInterest={!!myOwnershipInterest} dream={project.phase === "IDEA" || project.phase === "SPRINT"} />
           </div>
         )}
+        {callOpenForApplications && sharedToCall && (
+          <div className="mb-6">
+            <StartApplicationButton slug={slug} callTitle={sharedToCall.title} loggedIn={!!userId} />
+          </div>
+        )}
         {isOwnerOrAdmin && project.joinRequests.length > 0 && (
           <div className="mb-6">
             <JoinRequestsPanel requests={project.joinRequests} slug={slug} />
@@ -390,14 +404,24 @@ export default async function ProjectDetailPage({
 
             <InterestSection projectId={project.id} slug={slug} locale={locale} />
 
-            {(project.basedOnIdea && !project.basedOnIdea.hiddenAt) || project.forkedFromProject || startedFrom || project.forks.length > 0 || projectLinks.length > 0 ? (
+            {answersChallenge || sharedToCall || project.forkedFromProject || startedFrom || project.forks.length > 0 || projectLinks.length > 0 ? (
               <section className="space-y-2 rounded-2xl bg-[#F6F6F3] p-5 text-sm text-dark-slate/70">
-                {project.basedOnIdea && !project.basedOnIdea.hiddenAt && (
+                {answersChallenge && (
                   <p>
                     💡{" "}
-                    {t.rich("basedOnIdea", {
-                      author: project.basedOnIdea.author.name ?? "—",
-                      idea: (chunks) => <Link href={`/ideas/${project.basedOnIdea!.id}`} className="text-seagrass hover:underline">{chunks}</Link>,
+                    {t.rich("answersChallenge", {
+                      organisation: answersChallenge.organisation.name,
+                      challenge: (chunks) => <Link href={`/challenges/${answersChallenge.slug}`} className="text-seagrass hover:underline">{chunks}</Link>,
+                      title: answersChallenge.title,
+                    })}
+                  </p>
+                )}
+                {sharedToCall && (
+                  <p>
+                    💰{" "}
+                    {t.rich("sharedToCall", {
+                      call: (chunks) => <Link href={`/utlysningar/${sharedToCall.slug}`} className="text-seagrass hover:underline">{chunks}</Link>,
+                      title: sharedToCall.title,
                     })}
                   </p>
                 )}

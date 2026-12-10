@@ -7,7 +7,6 @@ import { getLocale } from "next-intl/server";
 import { suggestSdgGoals } from "@/lib/claude";
 import { logOrgActivity } from "@/lib/activity";
 import { createProjectRecord } from "@/lib/createProject";
-import { ideaFundingCallId, linkProjectToIdea } from "@/lib/promoteIdea";
 import { parseProjectInput } from "@/lib/github";
 import { syncProjectBoardInBackground } from "@/lib/githubSync";
 import { markChecklistDone } from "../[slug]/guide/actions";
@@ -43,7 +42,6 @@ export async function createProject(formData: FormData) {
     .filter((n) => n >= 1 && n <= 17);
   const imageUrl = (formData.get("imageUrl") as string | null)?.trim() || null;
   const orgId = (formData.get("orgId") as string | null)?.trim() || null;
-  const ideaId = (formData.get("ideaId") as string | null)?.trim() || null;
   const fromThreadId = (formData.get("fromThread") as string | null)?.trim() || null;
   const legalTypeRaw = (formData.get("legalType") as string | null)?.trim() || "";
   const skillIds = formData.getAll("skillIds") as string[];
@@ -54,10 +52,6 @@ export async function createProject(formData: FormData) {
     title, slogan, summary, description, category, tags, sdgGoals, imageUrl, orgId,
     legalType: legalTypeRaw, ownerId: userId, skillIds,
     aiMode: withoutAi ? "MANUAL" : null,
-    // Promoting a public idea is public from the start (#226); everything
-    // else starts as a draft — and so does an idea for a funding call (#345).
-    publish: !!ideaId,
-    fundingCallId: await ideaFundingCallId(ideaId),
   });
 
   // This form already covers everything the guide's "Beskriv projektet"
@@ -86,10 +80,6 @@ export async function createProject(formData: FormData) {
   // A draft's organisation hears about it when it's published.
   if (orgId && project.publishedAt) {
     await logOrgActivity(orgId, userId, "project_added", { title: project.title, slug: project.slug });
-  }
-
-  if (ideaId) {
-    await linkProjectToIdea(ideaId, project.id, userId);
   }
 
   if (fromThreadId) {

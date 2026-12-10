@@ -46,9 +46,10 @@ export type CreateProjectParams = {
   fundingCallId?: string | null;
   // Öppen för hjälp (#619): "Någon annan får driva det" in Drömguiden. The
   // project is published at once, open for help, and looking for someone to
-  // take it on (abandonedAt, #618); optionally an answer to a challenge.
+  // take it on (abandonedAt, #618); optionally an answer to a challenge, or
+  // shared to a funding call (dreamFundingCallId, #620).
   // Outside MAX_DRAFTS, but capped by MAX_OPEN_DREAMS (OpenDreamLimitError).
-  openDream?: { challengeId?: string | null };
+  openDream?: { challengeId?: string | null; fundingCallId?: string | null };
 };
 
 // Shared core of project creation — slug-retry, the Project row itself, the
@@ -87,7 +88,13 @@ export async function createProjectRecord(params: CreateProjectParams) {
           ...(aiMode ? { aiMode } : {}),
           ...(fundingCallId ? { fundingCallId } : {}),
           ...(openDream
-            ? { openForHelpAt: new Date(), abandonedAt: new Date(), ...(openDream.challengeId ? { challengeId: openDream.challengeId } : {}) }
+            ? {
+                openForHelpAt: new Date(),
+                abandonedAt: new Date(),
+                ...(openDream.challengeId ? { challengeId: openDream.challengeId } : {}),
+                // Shared to a funding call (#620): public, unlike fundingCallId.
+                ...(openDream.fundingCallId ? { dreamFundingCallId: openDream.fundingCallId } : {}),
+              }
             : {}),
         },
       });

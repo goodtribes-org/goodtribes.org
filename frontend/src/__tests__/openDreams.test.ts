@@ -31,9 +31,9 @@ describe("open dreams", () => {
   it("reads Drömguiden's mark from a conversation's state", () => {
     expect(parseOpenDream(null)).toBeNull();
     expect(parseOpenDream({ covered: [] })).toBeNull();
-    expect(parseOpenDream({ openDream: {} })).toEqual({ challengeId: null });
-    expect(parseOpenDream({ openDream: { challengeId: "c1" } })).toEqual({ challengeId: "c1" });
-    expect(parseOpenDream({ openDream: { challengeId: 5 } })).toEqual({ challengeId: null });
+    expect(parseOpenDream({ openDream: {} })).toEqual({ challengeId: null, fundingCallId: null });
+    expect(parseOpenDream({ openDream: { challengeId: "c1", fundingCallId: "f1" } })).toEqual({ challengeId: "c1", fundingCallId: "f1" });
+    expect(parseOpenDream({ openDream: { challengeId: 5 } })).toEqual({ challengeId: null, fundingCallId: null });
   });
 
   it("caps open dreams nobody has joined at ten (Niklas, 2026-12-10)", () => {
@@ -47,7 +47,7 @@ describe("open dreams", () => {
     expect(src).toMatch(/const publish = !fundingCallId && \(!!openDream/);
     const guide = readFileSync(join(__dirname, "../app/[locale]/projects/new/guide-actions.ts"), "utf8");
     expect(guide).toContain("countLonelyOpenDreams(userId)) >= MAX_OPEN_DREAMS");
-    expect(guide).toContain("if (call) await shareAsIdea(");
+    expect(guide).not.toContain("shareAsIdea");
   });
 
   it("only lists public projects", () => {

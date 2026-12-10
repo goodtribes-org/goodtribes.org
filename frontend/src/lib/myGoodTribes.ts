@@ -64,24 +64,19 @@ export async function getMyCalendar(userId: string, take = 30) {
     .slice(0, take);
 }
 
-// Projects you follow, ideas you follow, and projects you've liked (♥).
+// Projects you follow and projects you've liked (♥). (Followed ideas went
+// with the ideas, #620.)
 export async function getMyFollowing(userId: string) {
-  const [followed, ideas, likes] = await Promise.all([
+  const [followed, likes] = await Promise.all([
     prisma.projectMember.findMany({
       where: { userId, role: "FOLLOWER", project: liveProject },
       select: { project: { select: { id: true, slug: true, title: true, phase: true } } },
       orderBy: { joinedAt: "desc" },
-    }),
-    prisma.ideaFollower.findMany({
-      where: { userId },
-      select: { idea: { select: { id: true, title: true } } },
-      orderBy: { createdAt: "desc" },
-      take: 30,
     }),
     prisma.feedLike.findMany({ where: { userId, targetType: "project" }, select: { targetId: true }, orderBy: { createdAt: "desc" }, take: 50 }),
   ]);
   const liked = likes.length
     ? await prisma.project.findMany({ where: { id: { in: likes.map((l) => l.targetId) }, ...liveProject }, select: { id: true, slug: true, title: true, phase: true } })
     : [];
-  return { projects: followed.map((f) => f.project), ideas: ideas.map((f) => f.idea), liked };
+  return { projects: followed.map((f) => f.project), liked };
 }

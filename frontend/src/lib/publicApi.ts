@@ -1,5 +1,6 @@
 import type { Prisma } from "@prisma/client";
 import { PUBLIC_PROJECT_WHERE } from "@/lib/projectVisibility";
+import { OPEN_DREAM_WHERE } from "@/lib/openDreams";
 import { PUBLIC_CHALLENGE_WHERE } from "@/lib/challenges";
 import { publicCallWhere } from "@/lib/fundingCalls/public";
 import { safeExternalUrl } from "@/lib/impactReports";
@@ -92,6 +93,9 @@ export const PROJECT_SELECT = {
   publishedAt: true,
   archivedAt: true,
   createdAt: true,
+  openForHelpAt: true,
+  challenge: { select: { slug: true, publishedAt: true, organisation: { select: { isPublic: true } } } },
+  dreamFundingCall: { select: { slug: true, status: true } },
 } satisfies Prisma.ProjectSelect;
 export type PublicProjectRow = Prisma.ProjectGetPayload<{ select: typeof PROJECT_SELECT }>;
 
@@ -111,6 +115,11 @@ export function projectJson(p: PublicProjectRow) {
     legalType: p.legalType,
     // Ended projects stay public in Hall of Impact.
     ended: !!p.archivedAt,
+    // An open dream (#619): anyone may comment on it or offer to take it on.
+    openForHelp: !!p.openForHelpAt && (p.phase === "IDEA" || p.phase === "SPRINT"),
+    // The challenge or funding call it answers, when those are public.
+    challenge: p.challenge && p.challenge.publishedAt && p.challenge.organisation.isPublic ? p.challenge.slug : null,
+    fundingCall: p.dreamFundingCall?.status === "PUBLISHED" ? p.dreamFundingCall.slug : null,
     publishedAt: iso(p.publishedAt),
     createdAt: iso(p.createdAt),
   };
@@ -161,54 +170,12 @@ export function reportJson(r: PublicReportRow) {
   };
 }
 
-// ─── Ideas ──────────────────────────────────────────────────────────────────
+// ─── Open dreams ────────────────────────────────────────────────────────────
 
-const IDEA_STATUSES = ["open", "review", "shortlisted", "approved", "converted"] as const;
-
-export function ideaWhere(params: URLSearchParams): Prisma.IdeaWhereInput {
+// Idéflödet's ideas became open dreams (#620): /ideas lists those, as projects.
+export function openDreamWhere(params: URLSearchParams): Prisma.ProjectWhereInput {
   const sdg = parseSdg(params);
-  const status = params.get("status");
-  return {
-    hiddenAt: null,
-    status: status && (IDEA_STATUSES as readonly string[]).includes(status) ? (status as (typeof IDEA_STATUSES)[number]) : { not: "draft" },
-    ...(sdg ? { sdgGoals: { has: sdg } } : {}),
-  };
-}
-
-export const IDEA_SELECT = {
-  id: true,
-  title: true,
-  description: true,
-  sdgGoals: true,
-  tags: true,
-  category: true,
-  targetRegion: true,
-  status: true,
-  createdAt: true,
-  challenge: { select: { slug: true, publishedAt: true, organisation: { select: { isPublic: true } } } },
-  fundingCall: { select: { slug: true, status: true } },
-  basedProjects: { where: PUBLIC_PROJECT_WHERE, select: { slug: true } },
-} satisfies Prisma.IdeaSelect;
-export type PublicIdeaRow = Prisma.IdeaGetPayload<{ select: typeof IDEA_SELECT }>;
-
-export function ideaJson(i: PublicIdeaRow) {
-  const challengePublic = i.challenge && i.challenge.publishedAt && i.challenge.organisation.isPublic;
-  return {
-    id: i.id,
-    url: `${SITE}/sv/ideas/${i.id}`,
-    title: i.title,
-    description: text(i.description),
-    sdgGoals: i.sdgGoals,
-    tags: i.tags,
-    category: i.category,
-    region: i.targetRegion,
-    status: i.status,
-    challenge: challengePublic ? i.challenge!.slug : null,
-    fundingCall: i.fundingCall?.status === "PUBLISHED" ? i.fundingCall.slug : null,
-    // Published projects driving the idea.
-    projects: i.basedProjects.map((p) => p.slug),
-    createdAt: iso(i.createdAt),
-  };
+  return { ...OPEN_DREAM_WHERE, ...(sdg ? { sdgGoals: { has: sdg } } : {}) };
 }
 
 // ─── Challenges ─────────────────────────────────────────────────────────────
@@ -224,8 +191,8 @@ export const CHALLENGE_SELECT = {
   publishedAt: true,
   createdAt: true,
   organisation: { select: { name: true, slug: true } },
-  // Answers: ideas and, since #619, open dreams (public projects).
-  _count: { select: { ideas: { where: { hiddenAt: null, status: { not: "draft" } } }, projects: { where: PUBLIC_PROJECT_WHERE } } },
+  // Answers: open dreams and what they became (#619, #620).
+  _count: { select: { projects: { where: PUBLIC_PROJECT_WHERE } } },
 } satisfies Prisma.ChallengeSelect;
 export type PublicChallengeRow = Prisma.ChallengeGetPayload<{ select: typeof CHALLENGE_SELECT }>;
 
@@ -239,7 +206,6 @@ export function challengeJson(c: PublicChallengeRow, now = new Date()) {
     organisation: { name: c.organisation.name, slug: c.organisation.slug },
     closesAt: iso(c.closesAt),
     open: c.closesAt > now,
-    ideas: c._count.ideas,
     dreams: c._count.projects,
     publishedAt: iso(c.publishedAt),
   };
@@ -304,7 +270,7 @@ export function apiIndex() {
     endpoints: {
       projects: { url: `${base}/projects`, filters: ["sdg (1–17)", `phase (${PUBLIC_PHASES.join(", ")})`] },
       project: { url: `${base}/projects/{slug}`, includes: "verifierade impactrapporter" },
-      ideas: { url: `${base}/ideas`, filters: ["sdg", `status (${IDEA_STATUSES.join(", ")})`] },
+      ideas: { url: `${base}/ideas`, filters: ["sdg"], note: "öppna drömmar (#620): projekt i Drömfasen som vem som helst kan hjälpa till med, i samma form som /projects" },
       challenges: { url: `${base}/challenges` },
       fundingCalls: { url: `${base}/funding-calls`, note: "öppna utlysningar; vår sammanfattning och en länk till finansiären" },
       impactReports: { url: `${base}/impact-reports`, filters: ["sdg", "project (slug)"] },

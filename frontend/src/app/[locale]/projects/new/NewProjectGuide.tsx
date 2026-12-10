@@ -12,7 +12,6 @@ import { CREATABLE_LEGAL_TYPES } from "@/lib/legalType";
 
 interface Props {
   initial?: { title?: string; slogan?: string; description?: string; sdgGoals?: number[]; category?: string; tags?: string[]; imageUrl?: string };
-  ideaId?: string;
   fromThread?: string;
   contextNote?: string;
   // Started via "utan AI": the project is created with AI switched off.
@@ -23,7 +22,7 @@ interface Props {
 // creates the Project and saves its full description in one submit, so
 // there's no separate bare "just a title" page before the guide begins
 // (see [slug]/guide/IdeaGuide.tsx for the remaining steps).
-export default function NewProjectGuide({ initial = {}, ideaId, fromThread, contextNote, withoutAi = false }: Props) {
+export default function NewProjectGuide({ initial = {}, fromThread, contextNote, withoutAi = false }: Props) {
   const t = useTranslations("NewProjectGuide");
   const tCategory = useTranslations("Categories");
   const tChecklist = useTranslations("ProjectPhaseChecklist");
@@ -54,7 +53,6 @@ export default function NewProjectGuide({ initial = {}, ideaId, fromThread, cont
         }}
         className="flex flex-col gap-5"
       >
-        {ideaId && <input type="hidden" name="ideaId" value={ideaId} />}
         {fromThread && <input type="hidden" name="fromThread" value={fromThread} />}
         {withoutAi && <input type="hidden" name="aiMode" value="MANUAL" />}
         {(initial.sdgGoals ?? []).map((n) => (

@@ -18,7 +18,7 @@ import {
   type GuideInput,
   type WeeklyHoursKey,
 } from "@/lib/dreamGuide";
-import { createProjectFromGuide, similarIdeasForGuide, stashGuide, suggestGuideFollowUp } from "./guide-actions";
+import { createProjectFromGuide, similarDreamsForGuide, stashGuide, suggestGuideFollowUp } from "./guide-actions";
 import { MAX_DRAFTS, type OwnDraft } from "@/lib/draftLimit";
 
 export type ProjectModelOption = { slug: string; title: string };
@@ -33,10 +33,9 @@ const GUIDE_KEEP_MS = 24 * 60 * 60 * 1000;
 type FollowUp = { question: string; answer: string };
 // "Jag vill driva den här" on an open idea (#233): its texts fill the
 // answers, and the new project links back to it.
-export type FromIdea = { id: string; title: string; author: string; dream: string; problem: string; idea: string; call?: { title: string; funder: string } | null };
 // "Dela en idé till utmaningen" (#228): the open challenge this answers.
 export type ForChallenge = { slug: string; title: string; organisation: string };
-// "Dela en idé till utlysningen" (#344): the open funding call it's for.
+// "Dela en dröm till utlysningen" (#344, #620): the open funding call it's for.
 export type ForCall = { slug: string; title: string; funder: string };
 
 export default function DreamGuide({
@@ -46,7 +45,6 @@ export default function DreamGuide({
   withoutAi = false,
   stashed = null,
   stashId,
-  fromIdea = null,
   ownDrafts = null,
   challenge = null,
   forCall = null,
@@ -65,7 +63,6 @@ export default function DreamGuide({
   // dreamGuideStash.ts), for when this origin's localStorage doesn't have them.
   stashed?: GuideInput | null;
   stashId?: string;
-  fromIdea?: FromIdea | null;
   // Logged in: the drafts this person owns (#226). At MAX_DRAFTS, a new
   // project needs one of them published or removed first.
   ownDrafts?: OwnDraft[] | null;
@@ -96,14 +93,10 @@ export default function DreamGuide({
   const [challengeSlug, setChallengeSlug] = useState<string | undefined>(challenge?.slug);
   const [callSlug, setCallSlug] = useState<string | undefined>(forCall?.slug);
   const [modelSlug, setModelSlug] = useState<string | undefined>(model?.slug);
-  const [basedOnIdeaId, setBasedOnIdeaId] = useState<string | undefined>(fromIdea?.id);
   const [draftLimit, setDraftLimit] = useState<OwnDraft[] | null>(ownDrafts && ownDrafts.length >= MAX_DRAFTS ? ownDrafts : null);
-  const atDraftLimit = !!draftLimit && !share && !basedOnIdeaId;
-  // Shared to a funding call: still an idea, without AI (#344). Every other
-  // share is an open dream (#619), filled in like any dream.
-  const shareAsIdea = share && !!callSlug;
+  const atDraftLimit = !!draftLimit && !share;
   const [openDreamLimit, setOpenDreamLimit] = useState<number | null>(null);
-  const [similar, setSimilar] = useState<{ id: string; title: string }[]>([]);
+  const [similar, setSimilar] = useState<{ slug: string; title: string }[]>([]);
   const [backFromLogin, setBackFromLogin] = useState(false);
   const [thinking, setThinking] = useState(false);
   const [error, setError] = useState(false);
@@ -120,8 +113,7 @@ export default function DreamGuide({
       setConditions(g.conditions ?? {});
       setName(typeof g.name === "string" ? g.name : "");
       setWithAi(g.withAi !== false && (aiAvailable || !isLoggedIn));
-      setShare(g.share === true && !g.basedOnIdeaId);
-      setBasedOnIdeaId(g.basedOnIdeaId);
+      setShare(g.share === true);
       setChallengeSlug(g.challengeSlug ?? challenge?.slug);
       setCallSlug(g.callSlug ?? forCall?.slug);
       setModelSlug(g.modelSlug ?? model?.slug);
@@ -139,36 +131,26 @@ export default function DreamGuide({
     if (local && Date.now() - (local.at ?? 0) < GUIDE_KEEP_MS) return restore(local, local.toLogin === true);
     // The server copy is only made on the way to logging in.
     if (stashed) return restore(stashed, true);
-    if (fromIdea) {
-      const clip = (s: string) => s.trim().slice(0, MAX_ANSWER_LENGTH);
-      setAnswers({
-        dream: clip(fromIdea.dream),
-        ...(fromIdea.problem.trim() ? { problem: clip(fromIdea.problem) } : {}),
-        ...(fromIdea.idea.trim() ? { idea: clip(fromIdea.idea) } : {}),
-      });
-      return;
-    }
     // Once, on arrival.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // #236: on the summary, look for shared ideas like this dream (not when
-  // driving one already). Search only — no AI.
+  // #236: on the summary, look for open dreams like this one. Search only —
+  // no AI.
   const searchText = [answers.dream, answers.idea].filter(Boolean).join(" ");
   useEffect(() => {
-    if (step !== summaryStep || basedOnIdeaId || searchText.trim().length < 3) return;
+    if (step !== summaryStep || searchText.trim().length < 3) return;
     let live = true;
-    similarIdeasForGuide(searchText)
+    similarDreamsForGuide(searchText)
       .then((hits) => live && setSimilar(hits))
       .catch(() => {});
     return () => {
       live = false;
     };
-  }, [step, summaryStep, basedOnIdeaId, searchText]);
+  }, [step, summaryStep, searchText]);
 
   const area: GuideArea | undefined = GUIDE_AREAS[step];
-  // Driving an existing idea is never "share it as an idea" again.
-  const input = (): GuideInput => ({ answers, followUps, unknown, conditions, name, withAi, share: share && !basedOnIdeaId, basedOnIdeaId, challengeSlug, callSlug, modelSlug: share || basedOnIdeaId ? undefined : modelSlug, ...(askName && founderName.trim() ? { founderName: founderName.trim() } : {}) });
+  const input = (): GuideInput => ({ answers, followUps, unknown, conditions, name, withAi, share, challengeSlug, callSlug, modelSlug: share ? undefined : modelSlug, ...(askName && founderName.trim() ? { founderName: founderName.trim() } : {}) });
   const go = (s: number) => {
     setStep(s);
     window.scrollTo({ top: 0 });
@@ -197,8 +179,7 @@ export default function DreamGuide({
 
   function create(ai: boolean) {
     setError(false);
-    // An idea shared to a funding call never uses AI; an open dream does (#619).
-    const data = { ...input(), withAi: shareAsIdea ? false : ai };
+    const data = { ...input(), withAi: ai };
     if (!isLoggedIn) {
       try {
         localStorage.setItem(GUIDE_KEY, JSON.stringify({ ...data, toLogin: true, at: Date.now() }));
@@ -254,22 +235,7 @@ export default function DreamGuide({
                 {t("forChallenge", { organisation: challenge.organisation, title: challenge.title })}
               </p>
             )}
-            {step === 0 &&
-              (basedOnIdeaId ? (
-                <>
-                  <p className="mb-4 rounded-xl bg-seagrass/5 p-3 text-sm text-dark-slate/75">
-                    {fromIdea ? t("fromIdea", { title: fromIdea.title, author: fromIdea.author || "—" }) : t("fromIdeaShort")}
-                  </p>
-                  {fromIdea?.call && (
-                    <p className="mb-4 rounded-xl border border-coral/30 bg-coral/5 p-3 text-sm text-dark-slate/75">
-                      {t("fromCallIdea", { title: fromIdea.call.title, funder: fromIdea.call.funder })}{" "}
-                      <a href="/participant-agreement" target="_blank" className="font-semibold text-seagrass hover:underline">{t("agreementLink")}</a>
-                    </p>
-                  )}
-                </>
-              ) : (
-                <p className="mb-4 text-sm text-dark-slate/65">{t("intro")}</p>
-              ))}
+            {step === 0 && <p className="mb-4 text-sm text-dark-slate/65">{t("intro")}</p>}
             <p className="text-xs font-semibold uppercase tracking-wide text-seagrass">{t(`questions.${area}.area`)}</p>
             <h1 className={`${newHomeDisplayFont.className} mt-1 text-2xl font-bold text-dark-slate sm:text-3xl`}>{t(`questions.${area}.title`)}</h1>
             <p className="mt-2 text-sm text-dark-slate/65">{t(`questions.${area}.help`)}</p>
@@ -464,14 +430,14 @@ export default function DreamGuide({
                 <p className="text-sm font-semibold text-dark-slate">{t("summary.similarHeading")}</p>
                 <ul className="mt-2 flex flex-col gap-2">
                   {similar.map((s) => (
-                    <li key={s.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white p-3">
+                    <li key={s.slug} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white p-3">
                       <span className="min-w-0 text-sm font-medium text-dark-slate">{s.title}</span>
                       {/* New tab, so the answers here aren't lost. */}
                       <span className="flex gap-3 text-xs font-medium">
-                        <a href={`/ideas/${s.id}`} target="_blank" rel="noopener" className="text-seagrass hover:underline">
+                        <a href={`/projects/${s.slug}`} target="_blank" rel="noopener" className="text-seagrass hover:underline">
                           {t("summary.similarRead")}
                         </a>
-                        <a href={`/ideas/${s.id}#hjalp`} target="_blank" rel="noopener" className="text-seagrass hover:underline">
+                        <a href={`/projects/${s.slug}/ide`} target="_blank" rel="noopener" className="text-seagrass hover:underline">
                           {t("summary.similarHelp")}
                         </a>
                       </span>
@@ -481,21 +447,14 @@ export default function DreamGuide({
               </div>
             )}
 
-            {/* Driving a shared idea (#233): it is already an idea, so no choice. */}
-            {basedOnIdeaId ? (
-              <p className="mt-6 rounded-xl bg-seagrass/5 p-3 text-sm text-dark-slate/75">{t("summary.drivingIdea")}</p>
-            ) : (
-              <>
-                <p className="mt-6 text-sm font-semibold text-dark-slate">{t("summary.choiceHeading")}</p>
-                <div className="mt-2 flex flex-col gap-3 sm:flex-row">
-                  <ChoiceCard active={!share} onClick={() => setShare(false)} title={t("summary.driveTitle")} body={t("summary.driveBody")} />
-                  <ChoiceCard active={share} onClick={() => setShare(true)} title={t("summary.shareTitle")} body={t("summary.shareBody")} />
-                </div>
-              </>
-            )}
+            <p className="mt-6 text-sm font-semibold text-dark-slate">{t("summary.choiceHeading")}</p>
+            <div className="mt-2 flex flex-col gap-3 sm:flex-row">
+              <ChoiceCard active={!share} onClick={() => setShare(false)} title={t("summary.driveTitle")} body={t("summary.driveBody")} />
+              <ChoiceCard active={share} onClick={() => setShare(true)} title={t("summary.shareTitle")} body={t("summary.shareBody")} />
+            </div>
 
             {/* Förebild (#481): only for a project of your own. */}
-            {!share && !basedOnIdeaId && (models.length > 0 || model) && (
+            {!share && (models.length > 0 || model) && (
               <label className="mt-6 block">
                 <span className="text-sm font-semibold text-dark-slate">{t("summary.modelHeading")}</span>
                 <span className="mt-0.5 block text-xs text-dark-slate/60">{t("summary.modelHint")}</span>
@@ -533,8 +492,8 @@ export default function DreamGuide({
             )}
 
             <div className="mt-5 rounded-2xl border border-dark-slate/10 p-4">
-              <p className="text-sm font-semibold text-dark-slate">{shareAsIdea ? t("summary.whatHappensShare") : share ? t("summary.whatHappensShareDream") : t("summary.whatHappens")}</p>
-              {shareAsIdea ? null : isLoggedIn && !aiAvailable ? (
+              <p className="text-sm font-semibold text-dark-slate">{share ? t("summary.whatHappensShareDream") : t("summary.whatHappens")}</p>
+              {isLoggedIn && !aiAvailable ? (
                 <p className="mt-2 text-xs text-dark-slate/55">{t("summary.aiUnavailable")}</p>
               ) : (
                 <div className="mt-2 flex gap-2 text-xs">
@@ -547,13 +506,7 @@ export default function DreamGuide({
                 </div>
               )}
               <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-dark-slate/75">
-                {shareAsIdea ? (
-                  <>
-                    <li>{t("summary.share1")}</li>
-                    <li>{t("summary.share2")}</li>
-                    <li>{t("summary.share3")}</li>
-                  </>
-                ) : share ? (
+                {share ? (
                   <>
                     <li>{t("summary.shareDream1")}</li>
                     <li>{t("summary.shareDream2")}</li>
@@ -571,8 +524,8 @@ export default function DreamGuide({
                     <li>{t("summary.manual2")}</li>
                   </>
                 )}
-                <li>{shareAsIdea ? t("summary.shareOpenQuestions") : t("summary.openQuestions")}</li>
-                {!share && !basedOnIdeaId && <li>{t("summary.draftNote")}</li>}
+                <li>{t("summary.openQuestions")}</li>
+                {!share && <li>{t("summary.draftNote")}</li>}
               </ul>
             </div>
 
@@ -585,7 +538,7 @@ export default function DreamGuide({
             {error && (
               <div className="mt-4 rounded-xl border border-coral/40 bg-coral/5 p-3 text-sm text-dark-slate/80">
                 {share ? t("summary.errorShare") : t("summary.error")}
-                {withAi && !share && (
+                {withAi && (
                   <button type="button" onClick={() => create(false)} className="ml-2 font-medium text-seagrass hover:underline">
                     {t("summary.retryWithoutAi")}
                   </button>
@@ -603,7 +556,7 @@ export default function DreamGuide({
                 disabled={creating || !answeredAny || atDraftLimit}
                 className="rounded-full bg-seagrass px-6 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-seagrass/90 disabled:opacity-60"
               >
-                {share ? (creating ? t("summary.sharing") : shareAsIdea ? t("summary.share") : t("summary.shareDreamButton")) : creating ? t("summary.creating") : t("summary.create")}
+                {share ? (creating ? t("summary.sharing") : t("summary.shareDreamButton")) : creating ? t("summary.creating") : t("summary.create")}
               </button>
             </div>
             {!isLoggedIn && <p className="mt-3 text-right text-xs text-dark-slate/50">{share ? t("summary.loginNoteShare") : t("summary.loginNote")}</p>}

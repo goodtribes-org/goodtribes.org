@@ -76,10 +76,12 @@ export default async function MemberProfilePage({
 
   if (!member) notFound();
 
-  // #237: shared ideas and how many of them someone drives. No ranking.
+  // #237, #620: dreams someone shared for others to help with (open for
+  // help, or already taken on by someone else), and how many others drive.
+  // No ranking.
   const [ideasShared, ideasDriven, contributions, phasesPassed] = await Promise.all([
-    prisma.idea.count({ where: { authorId: id, hiddenAt: null, status: "open" } }),
-    prisma.idea.count({ where: { authorId: id, hiddenAt: null, status: "open", basedProjects: { some: PUBLIC_PROJECT_WHERE } } }),
+    prisma.project.count({ where: { ...PUBLIC_PROJECT_WHERE, initiatorId: id, OR: [{ openForHelpAt: { not: null } }, { ownerId: { not: id } }] } }),
+    prisma.project.count({ where: { ...PUBLIC_PROJECT_WHERE, initiatorId: id, ownerId: { not: id } } }),
     getContributions(id),
     getPhasesPassed(id),
   ]);

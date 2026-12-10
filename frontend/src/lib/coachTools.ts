@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { getProjectRole, isLeadRole, isSiteAdmin } from "@/lib/authz";
 import { canViewDraft, PUBLIC_PROJECT_WHERE } from "@/lib/projectVisibility";
 import { wrapUntrusted } from "@/lib/untrusted";
+import { OPEN_DREAM_WHERE } from "@/lib/openDreams";
 
 // Coachens läsverktyg (#402). The coach looks things up itself instead of
 // asking the person to paste what's already on the site. Each tool reads
@@ -41,7 +42,7 @@ export const COACH_READ_TOOLS = [
     description: "Läs innehållet på en sida på sajten, till exempel sidan personen står på: ett projekt, en idé, en utmaning, en utlysning, en medlem eller en sidtext.",
     input_schema: {
       type: "object" as const,
-      properties: { path: { type: "string", description: "Sidans sökväg, till exempel /sv/ideas/abc123." } },
+      properties: { path: { type: "string", description: "Sidans sökväg, till exempel /sv/projects/cykelkoket." } },
       required: ["path"],
     },
   },
@@ -229,7 +230,6 @@ export function parsePagePath(path: string): { kind: string; id: string } | null
   if (!/^\/[\w\-/.%]*$/.test(p)) return null;
   const seg = p.split("/").filter(Boolean);
   if (seg[0] === "projects" && seg[1] && seg[1] !== "new") return { kind: "project", id: seg[1] };
-  if (seg[0] === "ideas" && seg[1] && seg[1] !== "new") return { kind: "idea", id: seg[1] };
   if (seg[0] === "challenges" && seg[1]) return { kind: "challenge", id: seg[1] };
   if (seg[0] === "utlysningar" && seg[1]) return { kind: "call", id: seg[1] };
   if (seg[0] === "members" && seg[1]) return { kind: "member", id: seg[1] };
@@ -244,14 +244,6 @@ export async function readPage(path: string, viewer: CoachViewer): Promise<strin
   switch (target.kind) {
     case "project":
       return readProject(target.id, viewer);
-    case "idea": {
-      const idea = await prisma.idea.findUnique({
-        where: { id: target.id },
-        select: { title: true, description: true, status: true, hiddenAt: true, authorId: true, createdAt: true, sdgGoals: true, author: { select: { name: true } }, _count: { select: { votes: true } } },
-      });
-      if (!idea || idea.hiddenAt || (idea.status === "draft" && idea.authorId !== viewer.userId && !viewer.isAdmin)) return NOT_FOUND;
-      return wrapUntrusted(`idén ${idea.title}`, [`Idé: ${idea.title} (av ${idea.author.name ?? "någon"}, ${day(idea.createdAt)}, status ${idea.status}, ${idea._count.votes} röster)`, idea.sdgGoals.length ? `Globala mål: ${idea.sdgGoals.join(", ")}` : null, clip(idea.description, 3000)].filter(Boolean).join("\n"));
-    }
     case "challenge": {
       const c = await prisma.challenge.findUnique({ where: { slug: target.id }, select: { title: true, description: true, closesAt: true, publishedAt: true, organisation: { select: { name: true } } } });
       if (!c || (!c.publishedAt && !viewer.isAdmin)) return NOT_FOUND;
@@ -282,16 +274,14 @@ export async function searchSite(query: string): Promise<string> {
   const q = query.trim();
   if (q.length < 2) return "Skriv minst två tecken.";
   const has = { contains: q, mode: "insensitive" as const };
-  const [projects, ideas, challenges, calls, members] = await Promise.all([
+  const [projects, challenges, calls, members] = await Promise.all([
     prisma.project.findMany({ where: { ...PUBLIC_PROJECT_WHERE, OR: [{ title: has }, { summary: has }, { description: has }] }, take: 6, select: { slug: true, title: true, summary: true, phase: true } }),
-    prisma.idea.findMany({ where: { hiddenAt: null, status: { not: "draft" }, OR: [{ title: has }, { description: has }] }, take: 5, select: { id: true, title: true } }),
     prisma.challenge.findMany({ where: { publishedAt: { not: null }, OR: [{ title: has }, { description: has }] }, take: 4, select: { slug: true, title: true, closesAt: true } }),
     prisma.fundingCall.findMany({ where: { status: "PUBLISHED", slug: { not: null }, OR: [{ title: has }, { summary: has }] }, take: 5, select: { slug: true, title: true, deadline: true } }),
     prisma.user.findMany({ where: { showProfile: true, OR: [{ name: has }, { bio: has }, { skills: { some: { skill: { name: has } } } }] }, take: 5, select: { id: true, name: true, bio: true } }),
   ]);
   const parts = [
     lines("Projekt", projects.map((p) => `- ${p.title} (/projects/${p.slug}, fas ${p.phase})${p.summary ? `: ${clip(p.summary, 160)}` : ""}`)),
-    lines("Idéer", ideas.map((i) => `- ${i.title} (/ideas/${i.id})`)),
     lines("Utmaningar", challenges.map((c) => `- ${c.title} (/challenges/${c.slug}, stänger ${day(c.closesAt)})`)),
     lines("Utlysningar", calls.map((c) => `- ${c.title} (/utlysningar/${c.slug}${c.deadline ? `, sista dag ${day(c.deadline)}` : ""})`)),
     lines("Medlemmar", members.map((m) => `- ${m.name ?? "(inget namn)"} (/members/${m.id})${m.bio ? `: ${clip(m.bio, 120)}` : ""}`)),
@@ -302,10 +292,10 @@ export async function searchSite(query: string): Promise<string> {
 // ── read_platform (site admins) ─────────────────────────────────────────────
 
 export async function readPlatform(): Promise<string> {
-  const [byPhase, drafts, ideas, users, flags, reports, suggestions, calls] = await Promise.all([
+  const [byPhase, drafts, openDreams, users, flags, reports, suggestions, calls] = await Promise.all([
     prisma.project.groupBy({ by: ["phase"], where: PUBLIC_PROJECT_WHERE, _count: { _all: true } }),
     prisma.project.count({ where: { publishedAt: null, archivedAt: null, removedAt: null } }),
-    prisma.idea.count({ where: { hiddenAt: null, status: { not: "draft" } } }),
+    prisma.project.count({ where: OPEN_DREAM_WHERE }),
     prisma.user.count(),
     prisma.contentFlag.count({ where: { status: "PENDING" } }),
     prisma.impactReport.count({ where: { verifiedAt: null, rejectedAt: null } }),
@@ -314,7 +304,7 @@ export async function readPlatform(): Promise<string> {
   ]);
   return [
     `Publika projekt per fas: ${byPhase.map((p) => `${p.phase} ${p._count._all}`).join(", ") || "inga"}`,
-    `Utkast: ${drafts}. Publika idéer: ${ideas}. Medlemmar: ${users}. Öppna utlysningar: ${calls}.`,
+    `Utkast: ${drafts}. Öppna drömmar: ${openDreams}. Medlemmar: ${users}. Öppna utlysningar: ${calls}.`,
     `Väntar på site-admin: ${flags} innehållsflaggor, ${reports} impactrapporter, ${suggestions} nya förbättringsförslag.`,
   ].join("\n");
 }

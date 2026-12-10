@@ -59,9 +59,9 @@ function buildColumnLabel(t: Awaited<ReturnType<typeof getTranslations<"KanbanSh
 // caller — so `perSourceLimit` should be at least as large as the window the caller needs.
 //
 // `opts.projectId`/`projectSlug` switch every source from "public, site-wide" to "just this
-// project" — see docs/PRD.md's "Flöde i projekten" entry. Two sources don't make sense scoped
-// to a single project and are skipped entirely in that mode: `project` (new-project
-// announcements) and `idea`/`ideaComment` (ideas aren't tied to a project in this schema).
+// project" — see docs/PRD.md's "Flöde i projekten" entry. One source doesn't make sense scoped
+// to a single project and is skipped entirely in that mode: `project` (new-project
+// announcements, which since #620 also cover open dreams — the old ideas).
 export async function fetchActivityItems(
   perSourceLimit: number,
   opts?: { projectId: string; projectSlug: string }
@@ -75,7 +75,7 @@ export async function fetchActivityItems(
   const activityLabel = buildActivityLabel(t);
   const columnLabel = buildColumnLabel(tColumn);
 
-  const [feedPosts, blogPosts, milestones, projects, ideas, activities, channelMessages, kanbanComments, ideaComments] =
+  const [feedPosts, blogPosts, milestones, projects, activities, channelMessages, kanbanComments] =
     await Promise.all([
       prisma.feedPost.findMany({
         where: opts ? { hiddenAt: null, projectId: opts.projectId } : { hiddenAt: null, projectId: null },
@@ -119,17 +119,6 @@ export async function fetchActivityItems(
             select: {
               id: true, title: true, slug: true, publishedAt: true, imageUrl: true,
               owner: { select: { id: true, name: true, image: true } },
-            },
-          }),
-      opts
-        ? Promise.resolve([])
-        : prisma.idea.findMany({
-            where: { hiddenAt: null },
-            orderBy: { createdAt: "desc" },
-            take: LIMIT,
-            select: {
-              id: true, title: true, problem: true, solution: true, createdAt: true,
-              author: { select: { id: true, name: true, image: true } },
             },
           }),
       prisma.activityEvent.findMany({
@@ -181,18 +170,6 @@ export async function fetchActivityItems(
           },
         },
       }),
-      opts
-        ? Promise.resolve([])
-        : prisma.ideaComment.findMany({
-            where: { hiddenAt: null },
-            orderBy: { createdAt: "desc" },
-            take: LIMIT,
-            select: {
-              id: true, content: true, createdAt: true,
-              author: { select: { id: true, name: true, image: true } },
-              idea: { select: { id: true, title: true } },
-            },
-          }),
     ]);
 
   // Only the most recent comment per card becomes its own activity item — further replies
@@ -235,19 +212,6 @@ export async function fetchActivityItems(
       action: t("newProjectCreated"),
       href: `/projects/${p.slug}`, date: p.publishedAt!,
     })),
-    ...ideas.map((i) => {
-      const parts = [];
-      if (i.problem) parts.push(`${t("ideaProblemLabel")} ${i.problem}`);
-      if (i.solution) parts.push(`${t("ideaSolutionLabel")} ${i.solution}`);
-      return {
-        id: `idea-${i.id}`, targetType: "idea", targetId: i.id,
-        actorId: i.author.id, avatarName: i.author.name, avatarImage: i.author.image,
-        projectName: t("ideasPseudoProjectName"), projectHref: "/ideas", projectId: null,
-        action: t("newIdea", { title: i.title }),
-        body: parts.length > 0 ? parts.join(" ") : undefined,
-        href: `/ideas/${i.id}`, date: i.createdAt,
-      };
-    }),
     ...activities.map((a) => {
       const payload = a.payload as unknown as {
         title?: string; cardId?: string; description?: string | null; tool?: string;
@@ -315,14 +279,6 @@ export async function fetchActivityItems(
       body: htmlToPreviewText(c.body),
       href: `/projects/${c.card.projectSlug}/tasks?card=${c.card.id}`, date: c.createdAt,
     })),
-    ...ideaComments.map((c) => ({
-      id: `icomment-${c.id}`, targetType: "ideaComment", targetId: c.id,
-      actorId: c.author.id, avatarName: c.author.name, avatarImage: c.author.image,
-      projectName: t("ideasPseudoProjectName"), projectHref: "/ideas", projectId: null,
-      action: t("commentedOnIdea", { title: c.idea.title }),
-      body: c.content,
-      href: `/ideas/${c.idea.id}#comment-${c.id}`, date: c.createdAt,
-    })),
   ];
 
   items.sort((a, b) => b.date.getTime() - a.date.getTime());
@@ -341,8 +297,8 @@ export type FeedInteractionData = {
 
 // Activity item types whose comments/likes write into a project-scoped table (KanbanCardComment,
 // Message/MessageReaction on a PROJECT_CHANNEL room) and therefore require ProjectMember to
-// interact with — all other types (feedPost, blogPost, milestone, project, idea, activityEvent,
-// ideaComment) are unrestricted. The "channelMessage" targetType string is kept as-is (rather
+// interact with — all other types (feedPost, blogPost, milestone, project, activityEvent)
+// are unrestricted. The "channelMessage" targetType string is kept as-is (rather
 // than renamed to "message") so historical FeedLike/FeedComment rows keep resolving correctly.
 export const MEMBERSHIP_GATED_TARGET_TYPES = new Set(["kanbanCardComment", "channelMessage"]);
 

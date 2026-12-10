@@ -28,15 +28,10 @@ function localizedEntries(
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [projects, ideas, orgs, members, challenges] = await Promise.all([
+  const [projects, orgs, members, challenges] = await Promise.all([
     prisma.project.findMany({
       where: PUBLIC_PROJECT_WHERE,
       select: { slug: true, updatedAt: true },
-    }),
-    prisma.idea.findMany({
-      select: { id: true, createdAt: true },
-      orderBy: { createdAt: "desc" },
-      take: 200,
     }),
     prisma.organisation.findMany({
       where: { isPublic: true },
@@ -69,13 +64,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         lastModified: p.updatedAt,
         changeFrequency: "weekly",
         priority: 0.8,
-      }),
-    ),
-    ...ideas.flatMap((i) =>
-      localizedEntries(`/ideas/${i.id}`, {
-        lastModified: i.createdAt,
-        changeFrequency: "weekly",
-        priority: 0.6,
       }),
     ),
     ...challenges.flatMap((c) =>

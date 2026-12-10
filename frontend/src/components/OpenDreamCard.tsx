@@ -26,9 +26,11 @@ export default function OpenDreamCard({
             <p className="line-clamp-3 text-center text-xs font-semibold leading-tight text-dark-slate/70">{dream.title}</p>
           </div>
         )}
+        {dream.openForHelpAt && (
         <span className="absolute left-2 top-2 rounded-full bg-seagrass px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white">
           {labels.badge}
         </span>
+        )}
       </div>
       <div className="flex flex-1 flex-col p-3">
         <p className="mb-0.5 text-sm font-bold leading-tight text-dark-slate">{dream.title}</p>

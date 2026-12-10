@@ -12,7 +12,7 @@ export type ChallengeCardData = {
   closesAt: Date;
   publishedAt: Date | null;
   organisation: { name: string; slug: string };
-  _count: { ideas: number; projects: number };
+  _count: { projects: number };
 };
 
 // A challenge (#228) as a card: who asks, the question, how long it's
@@ -39,7 +39,7 @@ export default async function ChallengeCard({ challenge, locale }: { challenge: 
         </p>
         <p className="mt-1 text-base font-bold leading-snug text-dark-slate">{challenge.title}</p>
         <p className="mt-auto pt-3 text-xs text-dark-slate/55">
-          {t("ideaCount", { count: challenge._count.ideas + challenge._count.projects })}
+          {t("ideaCount", { count: challenge._count.projects })}
           {challenge.supportText ? ` · ${t("hasSupport")}` : ""}
         </p>
       </div>

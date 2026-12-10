@@ -8,17 +8,13 @@ import { getTranslations } from "next-intl/server";
 import type { Locale } from "next-intl";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
-import { routing } from "@/i18n/routing";
 import { buildMetadata } from "@/lib/metadata";
 import { sanitizeHtml } from "@/lib/sanitizeHtml";
 import { htmlToPreviewText } from "@/lib/renderBody";
 import { toProxyUrl } from "@/lib/storageUrl";
-import { resolveIdeaContent } from "@/lib/contentTranslation";
-import { PUBLIC_PROJECT_WHERE } from "@/lib/projectVisibility";
 import { canManageChallenges, challengeStage, daysLeft, isOpenForIdeas } from "@/lib/challenges";
-import IdeaCard from "@/components/ny-startsida/IdeaCard";
 import OpenDreamCard from "@/components/OpenDreamCard";
-import { listOpenDreams } from "@/lib/openDreams";
+import { listChallengeAnswers, type OpenDreamCardData } from "@/lib/openDreams";
 import ChallengeAdminBar from "./ChallengeAdminBar";
 import FeatureIdeaButton from "./FeatureIdeaButton";
 import { formatDate } from "@/lib/formatDate";
@@ -59,56 +55,20 @@ export default async function ChallengePage({ params }: { params: Promise<{ loca
   const t = await getTranslations({ locale, namespace: "Challenges" });
   const tHome = await getTranslations({ locale, namespace: "NewHomePage" });
 
-  const ideas = await prisma.idea.findMany({
-    where: { challengeId: challenge.id, hiddenAt: null, status: { not: "draft" } },
-    orderBy: [{ challengeFeaturedAt: { sort: "desc", nulls: "last" } }, { votes: { _count: "desc" } }, { createdAt: "desc" }],
-    include: {
-      author: { select: { name: true } },
-      _count: { select: { votes: true, comments: true, basedProjects: { where: PUBLIC_PROJECT_WHERE } } },
-      translations: locale !== routing.defaultLocale ? { where: { locale } } : false,
-    },
-  });
-  // Answers shared since #619 are open dreams (projects), the older ones ideas.
-  const dreams = await listOpenDreams({ challengeId: challenge.id, take: 100 });
+  const answers = await listChallengeAnswers(challenge.id);
   const tOpen = await getTranslations({ locale, namespace: "OpenDream" });
-  const dreamLabels = {
+  const labels = {
     badge: tOpen("badge"),
     byAuthor: (name: string) => tOpen("byAuthor", { name }),
     unknownAuthor: tHome("ideas.unknownAuthor"),
     interested: (count: number) => tOpen("interested", { count }),
     noDescription: tHome("ideas.noDescription"),
   };
-  const featured = ideas.filter((i) => i.challengeFeaturedAt);
+  const featured = answers.filter((a) => a.challengeFeaturedAt);
   const stage = challengeStage(challenge, featured.length);
   const open = isOpenForIdeas(challenge);
   const steps = ["submit", "refine", "select", "drive"] as const;
   const current = stage === "open" ? 0 : stage === "selecting" ? 2 : stage === "closed" ? 3 : -1;
-
-  const cards = ideas.map((idea) => {
-    const content = resolveIdeaContent(idea, idea.translations, locale);
-    return {
-      featured: !!idea.challengeFeaturedAt,
-      card: {
-        id: idea.id,
-        title: content.title,
-        description: content.description,
-        authorName: idea.author.name,
-        votes: idea._count.votes,
-        comments: idea._count.comments,
-        drivenBy: idea._count.basedProjects,
-      },
-    };
-  });
-  const labels = {
-    label: tHome("ideas.label"),
-    byAuthor: (name: string) => tHome("ideas.byAuthor", { name }),
-    unknownAuthor: tHome("ideas.unknownAuthor"),
-    votes: tHome("ideas.votes"),
-    comments: tHome("ideas.comments"),
-    noDescription: tHome("ideas.noDescription"),
-    drivenBy: (count: number) => tHome("ideas.drivenBy", { count }),
-    waiting: tHome("ideas.waitingBadge"),
-  };
 
   return (
     <div className="mx-auto max-w-5xl">
@@ -132,7 +92,7 @@ export default async function ChallengePage({ params }: { params: Promise<{ loca
                 {!challenge.publishedAt ? t("draft") : open ? `⏳ ${t("daysLeftLong", { days: daysLeft(challenge.closesAt) })}` : t("closedOn", { date: formatDate(challenge.closesAt, locale === "sv" ? "sv-SE" : "en-GB") })}
               </span>
               {challenge.supportText && <span className="rounded-full bg-white/15 px-3 py-1">💰 {t("hasSupport")}</span>}
-              <span className="rounded-full bg-white/15 px-3 py-1">💡 {t("ideaCount", { count: ideas.length + dreams.length })}</span>
+              <span className="rounded-full bg-white/15 px-3 py-1">💡 {t("ideaCount", { count: answers.length })}</span>
             </div>
           </div>
         </div>
@@ -188,48 +148,39 @@ export default async function ChallengePage({ params }: { params: Promise<{ loca
         <section className="mt-8">
           <h2 className="text-lg font-bold text-dark-slate">{t("featuredHeading")}</h2>
           <p className="text-xs text-dark-slate/55">{t("featuredNote", { organisation: challenge.organisation.name })}</p>
-          <IdeaGrid items={cards.filter((c) => c.featured)} labels={labels} slug={slug} canManage={canManage} />
+          <AnswerGrid items={featured} labels={labels} slug={slug} canManage={canManage} />
         </section>
       )}
 
       <section className="mt-8">
         <h2 className="text-lg font-bold text-dark-slate">{t("ideasHeading")}</h2>
-        {cards.length === 0 && dreams.length === 0 ? (
+        {answers.length === 0 ? (
           <p className="mt-2 text-sm text-dark-slate/50">{open ? t("noIdeasYet") : t("noIdeas")}</p>
         ) : (
-          <>
-            {dreams.length > 0 && (
-              <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                {dreams.map((d) => (
-                  <OpenDreamCard key={d.id} dream={d} labels={dreamLabels} />
-                ))}
-              </div>
-            )}
-            <IdeaGrid items={cards.filter((c) => !c.featured)} labels={labels} slug={slug} canManage={canManage} />
-          </>
+          <AnswerGrid items={answers.filter((a) => !a.challengeFeaturedAt)} labels={labels} slug={slug} canManage={canManage} />
         )}
       </section>
     </div>
   );
 }
 
-function IdeaGrid({
+function AnswerGrid({
   items,
   labels,
   slug,
   canManage,
 }: {
-  items: { featured: boolean; card: Parameters<typeof IdeaCard>[0]["idea"] }[];
-  labels: Parameters<typeof IdeaCard>[0]["labels"];
+  items: OpenDreamCardData[];
+  labels: Parameters<typeof OpenDreamCard>[0]["labels"];
   slug: string;
   canManage: boolean;
 }) {
   return (
     <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-      {items.map(({ card, featured }) => (
-        <div key={card.id} className="flex flex-col gap-1">
-          <IdeaCard idea={card} labels={labels} />
-          {canManage && <FeatureIdeaButton slug={slug} ideaId={card.id} featured={featured} />}
+      {items.map((dream) => (
+        <div key={dream.id} className="flex flex-col gap-1">
+          <OpenDreamCard dream={dream} labels={labels} />
+          {canManage && <FeatureIdeaButton slug={slug} projectId={dream.id} featured={!!dream.challengeFeaturedAt} />}
         </div>
       ))}
     </div>

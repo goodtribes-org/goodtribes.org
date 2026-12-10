@@ -78,6 +78,6 @@ export const CHALLENGE_CARD_SELECT = {
   closesAt: true,
   publishedAt: true,
   organisation: { select: { name: true, slug: true } },
-  // Answers: the older ideas and, since #619, open dreams (projects).
-  _count: { select: { ideas: { where: { hiddenAt: null, status: { not: "draft" } } }, projects: { where: PUBLIC_PROJECT_WHERE } } },
+  // Answers: open dreams and what they became (#619, #620).
+  _count: { select: { projects: { where: PUBLIC_PROJECT_WHERE } } },
 } satisfies Prisma.ChallengeSelect;

@@ -16,8 +16,7 @@ const json = async (r: Response) => ({ status: r.status, body: await r.json() })
 
 describe("the public API (integration)", () => {
   let ownerId = "";
-  const slugs = { pub: `pub-${s}`, draft: `draft-${s}`, hidden: `hidden-${s}`, removed: `removed-${s}` };
-  const ideaIds: string[] = [];
+  const slugs = { pub: `pub-${s}`, draft: `draft-${s}`, hidden: `hidden-${s}`, removed: `removed-${s}`, openDream: `opendream-${s}`, draftDream: `draftdream-${s}` };
 
   beforeAll(async () => {
     const owner = await prisma.user.create({ data: { email: `owner-${s}@test.goodtribes.org`, name: "Hemlig Person" } });
@@ -34,14 +33,12 @@ describe("the public API (integration)", () => {
         { projectId: pub.id, sdgGoals: [4], metricDescription: `overifierad-${s}`, metricValue: 99, createdById: ownerId },
       ],
     });
-    for (const status of ["open", "draft"] as const) {
-      const idea = await prisma.idea.create({ data: { title: `idé-${status}-${s}`, authorId: ownerId, status, sdgGoals: [], tags: [] } });
-      ideaIds.push(idea.id);
-    }
+    // /ideas lists open dreams since #620: an open one, and one still a draft.
+    await prisma.project.create({ data: { ...base, slug: slugs.openDream, title: `idé-open-${s}`, publishedAt: now, openForHelpAt: now } });
+    await prisma.project.create({ data: { ...base, slug: slugs.draftDream, title: `idé-draft-${s}`, openForHelpAt: now } });
   });
 
   afterAll(async () => {
-    await prisma.idea.deleteMany({ where: { id: { in: ideaIds } } });
     await prisma.project.deleteMany({ where: { slug: { in: Object.values(slugs) } } });
     await prisma.user.delete({ where: { id: ownerId } }).catch(() => {});
   });
@@ -67,7 +64,7 @@ describe("the public API (integration)", () => {
     expect(body.items.map((r: { description: string }) => r.description)).toEqual([`verifierad-${s}`]);
   });
 
-  it("never shows a draft idea, and no answer carries personal data", async () => {
+  it("never shows a draft dream, and no answer carries personal data", async () => {
     const ideas = await json(await listIdeas(req("/api/v1/ideas?limit=50")));
     const titles = ideas.body.items.map((i: { title: string }) => i.title);
     expect(titles).toContain(`idé-open-${s}`);

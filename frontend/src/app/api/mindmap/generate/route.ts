@@ -22,55 +22,34 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const { source, sourceId } = (await req.json()) as { source?: "room" | "idea"; sourceId?: string };
-  if (!source || !sourceId || (source !== "room" && source !== "idea")) {
+  // Idéverkstaden's threads only: the idea feed's maps went with the ideas (#620).
+  const { source, sourceId } = (await req.json()) as { source?: "room"; sourceId?: string };
+  if (!sourceId || source !== "room") {
     return NextResponse.json({ error: "source och sourceId krävs" }, { status: 400 });
   }
 
-  let title: string;
-  let contentText: string;
-  // A project-scoped idea thread follows the project's AI mode.
-  let projectId: string | null = null;
-
-  if (source === "room") {
-    const room = await prisma.room.findUnique({
-      where: { id: sourceId },
-      include: { participants: { where: { userId: session.user.id } } },
-    });
-    if (!room) return NextResponse.json({ error: "Tråden hittades inte" }, { status: 404 });
-    if (room.participants.length === 0) {
-      return NextResponse.json({ error: "Ej behörig" }, { status: 403 });
-    }
-
-    const history = await prisma.message.findMany({
-      where: { roomId: room.id, hiddenAt: null },
-      orderBy: { createdAt: "asc" },
-      include: { author: { select: { name: true } } },
-    });
-    if (history.length === 0) {
-      return NextResponse.json({ error: "Tråden har inga meddelanden än" }, { status: 400 });
-    }
-
-    projectId = room.projectId;
-    title = room.name ?? "Idéverkstad";
-    contentText = history.map((m) => `${m.author.name ?? "Någon"}: ${stripHtml(m.body)}`).join("\n");
-  } else {
-    const idea = await prisma.idea.findUnique({ where: { id: sourceId } });
-    if (!idea) return NextResponse.json({ error: "Idén hittades inte" }, { status: 404 });
-    if (idea.authorId !== session.user.id) {
-      return NextResponse.json({ error: "Ej behörig" }, { status: 403 });
-    }
-
-    title = idea.title;
-    contentText = [
-      `Titel: ${idea.title}`,
-      idea.description ? `Beskrivning: ${idea.description}` : null,
-      idea.problem ? `Problem: ${idea.problem}` : null,
-      idea.solution ? `Lösning: ${idea.solution}` : null,
-    ]
-      .filter(Boolean)
-      .join("\n");
+  const room = await prisma.room.findUnique({
+    where: { id: sourceId },
+    include: { participants: { where: { userId: session.user.id } } },
+  });
+  if (!room) return NextResponse.json({ error: "Tråden hittades inte" }, { status: 404 });
+  if (room.participants.length === 0) {
+    return NextResponse.json({ error: "Ej behörig" }, { status: 403 });
   }
+
+  const history = await prisma.message.findMany({
+    where: { roomId: room.id, hiddenAt: null },
+    orderBy: { createdAt: "asc" },
+    include: { author: { select: { name: true } } },
+  });
+  if (history.length === 0) {
+    return NextResponse.json({ error: "Tråden har inga meddelanden än" }, { status: 400 });
+  }
+
+  // A project-scoped idea thread follows the project's AI mode.
+  const projectId: string | null = room.projectId;
+  const title = room.name ?? "Idéverkstad";
+  const contentText = history.map((m) => `${m.author.name ?? "Någon"}: ${stripHtml(m.body)}`).join("\n");
 
   // Generated on request as a structuring aid — "assist".
   const gate = await getAiClientFor({ task: "mindmap.generate", initiator: "USER", kind: "assist", userId: session.user.id, projectId });
@@ -112,10 +91,9 @@ export async function POST(req: Request) {
   const edgesJson = edges as unknown as Prisma.InputJsonValue;
 
   const mindMap = await prisma.mindMap.upsert({
-    where: source === "room" ? { roomId: sourceId } : { ideaId: sourceId },
+    where: { roomId: sourceId },
     create: {
-      roomId: source === "room" ? sourceId : null,
-      ideaId: source === "idea" ? sourceId : null,
+      roomId: sourceId,
       title,
       nodes: nodesJson,
       edges: edgesJson,

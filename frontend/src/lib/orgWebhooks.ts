@@ -7,7 +7,7 @@ import { enqueueOutboxEvent, registerOutboxHandler } from "@/lib/outbox";
 import { createNotification } from "@/lib/notify";
 import { logger } from "@/lib/logger";
 import { PUBLIC_PROJECT_WHERE } from "@/lib/projectVisibility";
-import { CHALLENGE_SELECT, CHALLENGE_WHERE, challengeJson, IDEA_SELECT, ideaJson, PROJECT_SELECT, projectJson } from "@/lib/publicApi";
+import { CHALLENGE_SELECT, CHALLENGE_WHERE, challengeJson, PROJECT_SELECT, projectJson } from "@/lib/publicApi";
 import {
   afterDelivery,
   checkWebhookUrl,
@@ -32,7 +32,7 @@ export * from "@/lib/orgWebhookRules";
 
 const OUTBOX_TYPE = "org-webhook.deliver";
 
-type Refs = { challengeId?: string; ideaId?: string; projectId?: string };
+type Refs = { challengeId?: string; projectId?: string };
 type DeliverPayload = { webhookId: string; event: OrgWebhookEvent; deliveryId: string; refs: Refs; at: string };
 
 // ─── Managing ───────────────────────────────────────────────────────────────
@@ -103,21 +103,11 @@ async function queue(webhookId: string, event: OrgWebhookEvent, refs: Refs): Pro
 export async function eventData(event: OrgWebhookEvent, refs: Refs): Promise<Record<string, unknown> | null> {
   if (event === "webhook.test") return { message: "Det här är ett test från GoodTribes.org." };
   const challenge = refs.challengeId ? await prisma.challenge.findFirst({ where: { id: refs.challengeId, ...CHALLENGE_WHERE }, select: CHALLENGE_SELECT }) : null;
-  const idea = refs.ideaId ? await prisma.idea.findFirst({ where: { id: refs.ideaId, hiddenAt: null, status: { not: "draft" } }, select: IDEA_SELECT }) : null;
-  if (!challenge) return null;
-  // Since #619 a dream shared to a challenge is an open project, not an
-  // idea: the same event, with idea null and the project.
-  if (!idea) {
-    if (event !== "challenge.idea_shared" || !refs.projectId) return null;
-    const project = await prisma.project.findFirst({ where: { id: refs.projectId, ...PUBLIC_PROJECT_WHERE }, select: PROJECT_SELECT });
-    return project ? { challenge: challengeJson(challenge), idea: null, project: projectJson(project) } : null;
-  }
-  const data: Record<string, unknown> = { challenge: challengeJson(challenge), idea: ideaJson(idea) };
-  if (event === "challenge.idea_driven") {
-    const project = refs.projectId ? await prisma.project.findFirst({ where: { id: refs.projectId, ...PUBLIC_PROJECT_WHERE }, select: PROJECT_SELECT }) : null;
-    data.project = project ? projectJson(project) : null;
-  }
-  return data;
+  if (!challenge || !refs.projectId) return null;
+  // Since #619/#620 an answer is a project (an open dream): idea stays in the
+  // body as null, so receivers built for the older shape keep working.
+  const project = await prisma.project.findFirst({ where: { id: refs.projectId, ...PUBLIC_PROJECT_WHERE }, select: PROJECT_SELECT });
+  return project ? { challenge: challengeJson(challenge), idea: null, project: projectJson(project) } : null;
 }
 
 // Resolves the name and refuses private addresses, inside the connection

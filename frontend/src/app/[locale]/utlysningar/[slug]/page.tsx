@@ -7,18 +7,16 @@ import { getTranslations } from "next-intl/server";
 import type { Locale } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { prisma } from "@/lib/prisma";
-import { routing } from "@/i18n/routing";
 import { buildMetadata } from "@/lib/metadata";
 import { toProxyUrl } from "@/lib/storageUrl";
 import { daysLeft } from "@/lib/challenges";
-import { resolveIdeaContent } from "@/lib/contentTranslation";
-import { PUBLIC_PROJECT_WHERE } from "@/lib/projectVisibility";
 import { amountLabel } from "@/lib/fundingCalls/public";
 import { SdgIcon } from "@/components/SdgIcon";
-import IdeaCard from "@/components/ny-startsida/IdeaCard";
+import OpenDreamCard from "@/components/OpenDreamCard";
+import { listCallDreams } from "@/lib/openDreams";
 
-// Published calls only. A closed one stays readable (ideas and projects
-// may point at it), but takes no new ideas.
+// Published calls only. A closed one stays readable (dreams and projects
+// may point at it), but takes no new dreams.
 const loadCall = cache((slug: string) =>
   prisma.fundingCall.findFirst({
     where: { slug, status: { in: ["PUBLISHED", "CLOSED"] }, publishedAt: { not: null } },
@@ -36,8 +34,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: L
 // Utlysningar (#344): one call — what it's for, who can apply, how much and
 // what the application needs, as GoodTribes summarised it, with a link to the
 // funder's own page (the source's full text is never copied here). Then the
-// open idea phase: ideas for what an application could contain, shared from
-// Din dröm, which anyone can drive.
+// dreams shared to it (#620): open dreams anyone can help with, and from
+// which whoever wants to apply starts their own private application project.
 export default async function FundingCallPage({ params }: { params: Promise<{ locale: Locale; slug: string }> }) {
   const { locale, slug } = await params;
   const call = await loadCall(slug);
@@ -48,24 +46,14 @@ export default async function FundingCallPage({ params }: { params: Promise<{ lo
   const dateFmt = new Intl.DateTimeFormat(locale === "sv" ? "sv-SE" : "en-GB", { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Stockholm" });
   const amount = amountLabel(call.amountMinSek, call.amountMaxSek, { upTo: t("upTo"), from: t("from") });
 
-  const ideas = await prisma.idea.findMany({
-    where: { fundingCallId: call.id, hiddenAt: null, status: { not: "draft" } },
-    orderBy: [{ votes: { _count: "desc" } }, { createdAt: "desc" }],
-    include: {
-      author: { select: { name: true } },
-      _count: { select: { votes: true, comments: true, basedProjects: { where: PUBLIC_PROJECT_WHERE } } },
-      translations: locale !== routing.defaultLocale ? { where: { locale } } : false,
-    },
-  });
+  const dreams = await listCallDreams(call.id);
+  const tOpen = await getTranslations({ locale, namespace: "OpenDream" });
   const labels = {
-    label: tHome("ideas.label"),
-    byAuthor: (name: string) => tHome("ideas.byAuthor", { name }),
+    badge: tOpen("badge"),
+    byAuthor: (name: string) => tOpen("byAuthor", { name }),
     unknownAuthor: tHome("ideas.unknownAuthor"),
-    votes: tHome("ideas.votes"),
-    comments: tHome("ideas.comments"),
+    interested: (count: number) => tOpen("interested", { count }),
     noDescription: tHome("ideas.noDescription"),
-    drivenBy: (count: number) => tHome("ideas.drivenBy", { count }),
-    waiting: tHome("ideas.waitingBadge"),
   };
 
   const fact = (label: string, value: React.ReactNode) =>
@@ -90,7 +78,7 @@ export default async function FundingCallPage({ params }: { params: Promise<{ lo
                 {call.rolling ? t("rolling") : !open ? t("closed") : `⏳ ${t("daysLeftLong", { days: daysLeft(call.deadline!) })}`}
               </span>
               {amount && <span className="rounded-full bg-white/15 px-3 py-1">💰 {amount}</span>}
-              <span className="rounded-full bg-white/15 px-3 py-1">💡 {t("ideaCount", { count: ideas.length })}</span>
+              <span className="rounded-full bg-white/15 px-3 py-1">💡 {t("ideaCount", { count: dreams.length })}</span>
             </div>
           </div>
         </div>
@@ -153,20 +141,13 @@ export default async function FundingCallPage({ params }: { params: Promise<{ lo
       <section className="mt-8">
         <h2 className="text-lg font-bold text-dark-slate">{t("ideasHeading")}</h2>
         <p className="text-xs text-dark-slate/55">{t("ideasIntro")}</p>
-        {ideas.length === 0 ? (
+        {dreams.length === 0 ? (
           <p className="mt-3 text-sm text-dark-slate/50">{open ? t("noIdeasYet") : t("noIdeas")}</p>
         ) : (
           <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {ideas.map((idea) => {
-              const content = resolveIdeaContent(idea, idea.translations, locale);
-              return (
-                <IdeaCard
-                  key={idea.id}
-                  labels={labels}
-                  idea={{ id: idea.id, title: content.title, description: content.description, authorName: idea.author.name, votes: idea._count.votes, comments: idea._count.comments, drivenBy: idea._count.basedProjects }}
-                />
-              );
-            })}
+            {dreams.map((d) => (
+              <OpenDreamCard key={d.id} dream={d} labels={labels} />
+            ))}
           </div>
         )}
       </section>

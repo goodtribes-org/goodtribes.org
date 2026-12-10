@@ -1,10 +1,10 @@
 import { PUBLIC_PROJECT_WHERE } from "@/lib/projectVisibility";
 import { unstable_cache, revalidateTag } from "next/cache"
-import type { Prisma, ProjectPhase, IdeaStatus } from "@prisma/client"
+import type { Prisma, ProjectPhase } from "@prisma/client"
 import { prisma } from "@/lib/prisma"
 import { countByCountry } from "@/lib/geo"
 import { computeTaskProgressByProject } from "@/lib/taskProgress"
-import { resolveProjectContent, resolveIdeaContent } from "@/lib/contentTranslation"
+import { resolveProjectContent } from "@/lib/contentTranslation"
 import { routing } from "@/i18n/routing"
 import type { Locale } from "next-intl"
 
@@ -17,7 +17,6 @@ import type { Locale } from "next-intl"
 // hide/moderate, membership join/leave) — see CLAUDE.md. Missing a less
 // common site degrades to "up to 60s stale", not a permanent staleness bug.
 export const PROJECTS_LIST_TAG = "projects-list"
-export const IDEAS_LIST_TAG = "ideas-list"
 export const MEMBERS_LIST_TAG = "members-list"
 const LIST_REVALIDATE_SECONDS = 60
 
@@ -35,7 +34,6 @@ export function invalidateListCache(tag: string) {
 }
 
 const PROJECTS_PAGE_SIZE = 15;
-const IDEAS_PAGE_SIZE = 15;
 const MEMBERS_PAGE_SIZE = 24;
 
 export const getCachedProjectsPage = unstable_cache(
@@ -111,57 +109,6 @@ export const getCachedProjectsPage = unstable_cache(
   },
   ["projects-list-page"],
   { tags: [PROJECTS_LIST_TAG], revalidate: LIST_REVALIDATE_SECONDS }
-);
-
-export const getCachedIdeasPage = unstable_cache(
-  async (
-    sort: "top" | "trending" | "new" | "waiting",
-    status: IdeaStatus | undefined,
-    category: string | undefined,
-    sdgNum: number | undefined,
-    region: string | undefined,
-    page: number,
-    locale: Locale,
-  ) => {
-    const where: Prisma.IdeaWhereInput = {
-      hiddenAt: null,
-      ...(status ? { status } : { status: { not: "draft" } }),
-      ...(category ? { category } : {}),
-      ...(sdgNum !== undefined && !isNaN(sdgNum) ? { sdgGoals: { has: sdgNum } } : {}),
-      ...(region ? { targetRegion: region } : {}),
-    };
-
-    // "waiting" (#237): ideas nobody drives yet first, newest first among them.
-    const orderBy: Prisma.IdeaOrderByWithRelationInput[] =
-      sort === "top" ? [{ votes: { _count: "desc" } }]
-      : sort === "trending" ? [{ updatedAt: "desc" }]
-      : sort === "waiting" ? [{ basedProjects: { _count: "asc" } }, { createdAt: "desc" }]
-      : [{ createdAt: "desc" }];
-
-    const [total, ideas] = await Promise.all([
-      prisma.idea.count({ where }),
-      prisma.idea.findMany({
-        where,
-        orderBy,
-        skip: (page - 1) * IDEAS_PAGE_SIZE,
-        take: IDEAS_PAGE_SIZE,
-        include: {
-          author: { select: { name: true } },
-          _count: { select: { votes: true, comments: true, endorsements: true, followers: true, basedProjects: { where: PUBLIC_PROJECT_WHERE } } },
-          translations: locale !== routing.defaultLocale ? { where: { locale } } : false,
-        },
-      }),
-    ]);
-
-    const ideasWithContent = ideas.map((idea) => ({
-      ...idea,
-      ...resolveIdeaContent(idea, idea.translations, locale),
-    }));
-
-    return { total, ideas: ideasWithContent };
-  },
-  ["ideas-list-page"],
-  { tags: [IDEAS_LIST_TAG], revalidate: LIST_REVALIDATE_SECONDS }
 );
 
 export const getCachedMembersPage = unstable_cache(

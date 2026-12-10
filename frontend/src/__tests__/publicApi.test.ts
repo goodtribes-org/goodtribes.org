@@ -3,8 +3,8 @@ import path from "path";
 jest.mock("../lib/prisma", () => ({ prisma: {} }));
 jest.mock("../lib/redis", () => ({}));
 import {
-  CALL_SELECT, CHALLENGE_SELECT, IDEA_SELECT, PAGE_MAX, PROJECT_SELECT, REPORT_SELECT,
-  callJson, ideaWhere, paged, parsePage, projectWhere, reportJson,
+  CALL_SELECT, CHALLENGE_SELECT, PAGE_MAX, PROJECT_SELECT, REPORT_SELECT,
+  callJson, openDreamWhere, paged, parsePage, projectWhere, reportJson,
 } from "../lib/publicApi";
 import { PUBLIC_PROJECT_WHERE } from "../lib/projectVisibility";
 
@@ -22,7 +22,7 @@ function keysDeep(select: Record<string, unknown>, prefix = ""): string[] {
 
 describe("the public API", () => {
   it("selects no personal data", () => {
-    for (const select of [PROJECT_SELECT, REPORT_SELECT, IDEA_SELECT, CHALLENGE_SELECT, CALL_SELECT]) {
+    for (const select of [PROJECT_SELECT, REPORT_SELECT, CHALLENGE_SELECT, CALL_SELECT]) {
       const personal = keysDeep(select as Record<string, unknown>).filter((k) => PERSONAL.test(k.split(".").pop()!) && !/^(organisation|fundingSource)\.name$/.test(k));
       expect(personal).toEqual([]);
     }
@@ -41,10 +41,10 @@ describe("the public API", () => {
     expect(projectWhere(new URLSearchParams("phase=idea"))).toMatchObject({ phase: { in: ["IDEA", "SPRINT"] } });
   });
 
-  it("ideas are never drafts or hidden", () => {
-    expect(ideaWhere(new URLSearchParams(""))).toMatchObject({ hiddenAt: null, status: { not: "draft" } });
-    expect(ideaWhere(new URLSearchParams("status=draft"))).toMatchObject({ hiddenAt: null, status: { not: "draft" } });
-    expect(ideaWhere(new URLSearchParams("status=open"))).toMatchObject({ hiddenAt: null, status: "open" });
+  it("ideas are open dreams that pass the public filter (#620)", () => {
+    for (const q of ["", "sdg=3", "status=draft"]) {
+      expect(openDreamWhere(new URLSearchParams(q))).toMatchObject({ ...PUBLIC_PROJECT_WHERE, openForHelpAt: { not: null } });
+    }
   });
 
   it("impact reports keep their qualifiers and never link anything but http(s)", () => {
@@ -70,7 +70,7 @@ describe("the public API", () => {
       const src = readFileSync(f, "utf8");
       expect([f, /publicApi\(request/.test(src)]).toEqual([f, true]);
       for (const m of src.matchAll(/prisma\.\w+\.find\w+\(\{([\s\S]*?)\n?\s*\}\)/g)) {
-        expect([f, /where: (projectWhere|ideaWhere|CHALLENGE_WHERE|\{ \.\.\.callWhere|\{ \.\.\.VERIFIED_REPORT_WHERE|\{ slug, \.\.\.PUBLIC_PROJECT_WHERE)/.test(m[1])]).toEqual([f, true]);
+        expect([f, /where: (projectWhere|openDreamWhere|CHALLENGE_WHERE|\{ \.\.\.callWhere|\{ \.\.\.VERIFIED_REPORT_WHERE|\{ slug, \.\.\.PUBLIC_PROJECT_WHERE)/.test(m[1])]).toEqual([f, true]);
       }
     }
   });

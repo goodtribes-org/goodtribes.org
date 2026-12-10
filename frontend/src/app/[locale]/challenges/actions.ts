@@ -112,13 +112,14 @@ export async function publishChallenge(slug: string): Promise<Result> {
   return { ok: true, slug };
 }
 
-// Lift an idea out as one of the challenge's best, or put it back. A
-// pointer for the reader, never a gate: every idea can still be driven.
-export async function setIdeaFeatured(slug: string, ideaId: string, featured: boolean): Promise<Result> {
+// Lift an answer (an open dream, or the project it became) out as one of
+// the challenge's best, or put it back. A pointer for the reader, never a
+// gate: anyone can still take any answer on.
+export async function setAnswerFeatured(slug: string, projectId: string, featured: boolean): Promise<Result> {
   const m = await managed(slug);
   if (!m) return { error: "not_allowed" };
-  const updated = await prisma.idea.updateMany({
-    where: { id: ideaId, challengeId: m.challenge.id },
+  const updated = await prisma.project.updateMany({
+    where: { id: projectId, challengeId: m.challenge.id },
     data: { challengeFeaturedAt: featured ? new Date() : null },
   });
   if (updated.count === 0) return { error: "not_found" };

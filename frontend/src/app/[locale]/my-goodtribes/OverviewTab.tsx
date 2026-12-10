@@ -11,7 +11,7 @@ import { todoKey } from "@/lib/remindLaterRules";
 
 // Översikt: each of your projects with where it is on its journey (the six
 // phase bars) and its next step — the idea borrowed from IdeaBuddy — next to
-// what's waiting for you and your ideas.
+// what's waiting for you and the dreams you shared.
 const MAX_PROJECTS = 8;
 
 export default async function OverviewTab({ userId, locale }: { userId: string; locale: string }) {
@@ -22,11 +22,13 @@ export default async function OverviewTab({ userId, locale }: { userId: string; 
 
   const [tribe, ideas] = await Promise.all([
     getYourTribe(userId),
-    prisma.idea.findMany({
-      where: { authorId: userId },
+    // Dreams you shared for others to help with (#619, #620): open for
+    // help, or taken on by someone else since.
+    prisma.project.findMany({
+      where: { initiatorId: userId, removedAt: null, OR: [{ openForHelpAt: { not: null } }, { ownerId: { not: userId } }] },
       orderBy: { createdAt: "desc" },
       take: 5,
-      select: { id: true, title: true, _count: { select: { votes: true, comments: true } } },
+      select: { id: true, slug: true, title: true, ownerId: true, openForHelpAt: true, owner: { select: { name: true } } },
     }),
   ]);
   const projects = await Promise.all(
@@ -121,7 +123,13 @@ export default async function OverviewTab({ userId, locale }: { userId: string; 
           ) : (
             <ul className="m-0 flex list-none flex-col gap-1 p-0">
               {ideas.map((i) => (
-                <Row key={i.id} href={`/ideas/${i.id}`} title={i.title} meta={t("ideaMeta", { votes: i._count.votes, comments: i._count.comments })} dot="#E8531F" />
+                <Row
+                  key={i.id}
+                  href={`/projects/${i.slug}`}
+                  title={i.title}
+                  meta={i.ownerId !== userId ? t("dreamDrivenBy", { name: i.owner.name ?? tTribe("someone") }) : i.openForHelpAt ? t("dreamOpen") : t("dreamClosed")}
+                  dot="#E8531F"
+                />
               ))}
             </ul>
           )}

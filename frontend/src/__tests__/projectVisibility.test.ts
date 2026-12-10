@@ -37,7 +37,8 @@ const PUBLIC_SURFACES = [
   "src/app/api/meili-sync/route.ts",
   // The start page loads its data here.
   "src/components/ny-startsida/homeData.ts",
-  "src/app/[locale]/ideas/[id]/page.tsx",
+  // Open dreams (/ideas, challenges, funding calls, #619/#620).
+  "src/lib/openDreams.ts",
   "src/app/[locale]/members/[id]/page.tsx",
   "src/app/[locale]/org/[slug]/page.tsx",
   "src/app/[locale]/skill/[slug]/page.tsx",
