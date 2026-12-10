@@ -63,6 +63,15 @@ describe("agent roles (steg 14)", () => {
     expect(new Set(AGENT_ROLE_KEYS.map((r) => AGENT_ROLES[r].email)).size).toBe(AGENT_ROLE_KEYS.length);
   });
 
+  it("every agent account has its own picture, and the file is there (#643)", () => {
+    const images = [...AGENT_ROLE_KEYS.map((r) => AGENT_ROLES[r].image), STEWARD.image];
+    expect(new Set(images).size).toBe(images.length);
+    for (const img of images) {
+      expect(img).toMatch(/^\/agents\/[a-z]+\.svg$/);
+      expect(statSync(path.join(__dirname, "..", "..", "public", img)).isFile()).toBe(true);
+    }
+  });
+
   it("knows every agent account, the old AI participant included", () => {
     expect(isAgentEmail(STEWARD.email)).toBe(true);
     expect(isAgentEmail(LEGACY_AI_EMAIL)).toBe(true);
