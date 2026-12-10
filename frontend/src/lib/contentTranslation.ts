@@ -31,31 +31,3 @@ export function resolveProjectContent<T extends ProjectBase>(
     ? { title: t.title, summary: t.summary, description: t.description }
     : { title: project.title, summary: project.summary, description: project.description };
 }
-
-interface IdeaBase {
-  title: string;
-  description: string | null;
-  problem: string | null;
-  solution: string | null;
-}
-interface IdeaTranslationRow {
-  locale: string;
-  title: string;
-  description: string | null;
-  problem: string | null;
-  solution: string | null;
-}
-
-export function resolveIdeaContent<T extends IdeaBase>(
-  idea: T,
-  translations: IdeaTranslationRow[] | undefined | false,
-  locale: Locale
-): IdeaBase {
-  if (locale === routing.defaultLocale || !translations || translations.length === 0) {
-    return { title: idea.title, description: idea.description, problem: idea.problem, solution: idea.solution };
-  }
-  const t = translations.find((t: IdeaTranslationRow) => t.locale === locale);
-  return t
-    ? { title: t.title, description: t.description, problem: t.problem, solution: t.solution }
-    : { title: idea.title, description: idea.description, problem: idea.problem, solution: idea.solution };
-}

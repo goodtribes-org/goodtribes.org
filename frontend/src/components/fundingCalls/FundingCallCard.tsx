@@ -63,7 +63,7 @@ export default function FundingCallCard({ call }: { call: CallCardData }) {
             <p className="truncate text-[10px] leading-tight text-dark-slate/50">{t("whoCanApply")}</p>
           </div>
           <div className="min-w-0 px-1">
-            <p className="text-xs font-semibold text-dark-slate">{call._count.ideas}</p>
+            <p className="text-xs font-semibold text-dark-slate">{call._count.dreams}</p>
             <p className="truncate text-[10px] leading-tight text-dark-slate/50">{t("ideas")}</p>
           </div>
         </div>

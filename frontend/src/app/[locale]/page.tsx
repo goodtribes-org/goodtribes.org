@@ -13,7 +13,7 @@ import MonthProgress from "@/components/ny-startsida/MonthProgress";
 import FoundingCard from "@/components/ny-startsida/FoundingCard";
 import DreamHero from "@/components/ny-startsida/DreamHero";
 import FirstTasksSection from "@/components/ny-startsida/FirstTasksSection";
-import IdeaCard from "@/components/ny-startsida/IdeaCard";
+import OpenDreamCard from "@/components/OpenDreamCard";
 import DiscoverTabs from "@/components/ny-startsida/DiscoverTabs";
 import { getHomePageData } from "@/components/ny-startsida/homeData";
 import {
@@ -98,9 +98,9 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                 allLink: { href: "/ideas", label: t("ideas.allLink") },
                 content: (
                   <div className={`${SWIPE_ROW} ${ACCENT_CARDS} sm:grid-cols-2 lg:grid-cols-5`} style={accentStyle(ACCENTS.ideas)}>
-                    {ideas.map((idea) => (
-                      <div key={idea.id} className={`flex ${SWIPE_ITEM}`}>
-                        <IdeaCard idea={idea} labels={ideaLabels} />
+                    {ideas.map((dream) => (
+                      <div key={dream.id} className={`flex ${SWIPE_ITEM}`}>
+                        <OpenDreamCard dream={dream} labels={ideaLabels} />
                       </div>
                     ))}
                   </div>

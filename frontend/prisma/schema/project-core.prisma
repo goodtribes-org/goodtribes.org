@@ -98,6 +98,14 @@ model Project {
   // project-side twin of Idea.challengeId.
   challengeId String?
   challenge   Challenge? @relation("ChallengeProjects", fields: [challengeId], references: [id], onDelete: SetNull)
+  // An answer the challenge's organisation lifted out (#620, was
+  // Idea.challengeFeaturedAt). A pointer, never a gate.
+  challengeFeaturedAt DateTime?
+  // The funding call an open dream was shared to (#620). Not fundingCallId:
+  // that one makes a private application project; this dream stays public,
+  // and whoever wants to apply starts their own application from it.
+  dreamFundingCallId String?
+  dreamFundingCall   FundingCall? @relation("FundingCallDreams", fields: [dreamFundingCallId], references: [id], onDelete: SetNull)
   hiddenAt    DateTime?
   hiddenById  String?
   hiddenReason ContentHideReason?
@@ -189,10 +197,6 @@ model Project {
   sprints            Sprint[]             @relation("ProjectSprints")
   impactMetrics      ImpactMetric[]       @relation("ProjectImpactMetrics")
   impactReports      ImpactReport[]       @relation("ProjectImpactReports")
-  // Deprecated (#233): the old one-idea-one-project link, no longer
-  // written. basedOnIdea below replaces it; the column stays until a later
-  // cleanup drops it.
-  promotedFromIdea   Idea?                @relation("IdeaPromotedToProject")
   maturity           ProjectMaturity?     @relation("ProjectMaturity")
   githubBoard        ProjectGithubBoard?  @relation("ProjectGithubBoard")
   leanCanvas         LeanCanvas?          @relation("ProjectLeanCanvas")
@@ -276,14 +280,11 @@ model Project {
   forkTokenGrantsGiven        ForkTokenGrant[]            @relation("ForkTokenGrantForkedProject")
   ownershipInterests          ProjectOwnershipInterest[]
   translations                ProjectTranslation[]
-  // The shared idea this project drives (#233). Anyone can drive any open
-  // idea, so one idea can have many projects; the idea stays open.
-  basedOnIdeaId               String?
-  basedOnIdea                 Idea?                       @relation("ProjectBasedOnIdea", fields: [basedOnIdeaId], references: [id], onDelete: SetNull)
+  legacyIdeaRedirects         LegacyIdeaRedirect[]        @relation("LegacyIdeaRedirects")
 
-  @@index([basedOnIdeaId])
   @@index([fundingCallId])
   @@index([challengeId])
+  @@index([dreamFundingCallId])
   @@index([openForHelpAt])
   @@index([publishedAt])
   // AI-krediter (#370)

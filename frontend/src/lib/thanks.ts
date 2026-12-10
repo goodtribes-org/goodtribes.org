@@ -8,7 +8,7 @@ import { prisma } from "@/lib/prisma";
 // Everything here works from the item and resolves the person and context
 // server-side, so a client can never choose who gets thanked.
 
-export const THANKABLE_TYPES = ["project", "idea", "milestone", "blogPost", "activityEvent", "phaseGate"] as const;
+export const THANKABLE_TYPES = ["project", "milestone", "blogPost", "activityEvent", "phaseGate"] as const;
 export type ThankableType = (typeof THANKABLE_TYPES)[number];
 
 export function isThankableType(t: string): t is ThankableType {
@@ -21,7 +21,7 @@ export type ThanksTarget = {
   recipientId: string;
   href: string;
   projectId: string | null;
-  kind: "startedProject" | "sharedIdea" | "reachedMilestone" | "wroteBlogPost" | "completedTask" | "joinedProject" | "contributed" | "passedPhase";
+  kind: "startedProject" | "reachedMilestone" | "wroteBlogPost" | "completedTask" | "joinedProject" | "contributed" | "passedPhase";
   project?: string;
   title?: string;
 };
@@ -31,10 +31,6 @@ export async function resolveThanksTarget(targetType: ThankableType, targetId: s
     case "project": {
       const p = await prisma.project.findFirst({ where: { id: targetId, ...PUBLIC_PROJECT_WHERE }, select: { id: true, ownerId: true, slug: true, title: true } });
       return p && { recipientId: p.ownerId, href: `/projects/${p.slug}`, projectId: p.id, kind: "startedProject", project: p.title };
-    }
-    case "idea": {
-      const i = await prisma.idea.findUnique({ where: { id: targetId }, select: { authorId: true, title: true } });
-      return i && { recipientId: i.authorId, href: `/ideas/${targetId}`, projectId: null, kind: "sharedIdea", title: i.title };
     }
     case "milestone": {
       const m = await prisma.milestone.findUnique({

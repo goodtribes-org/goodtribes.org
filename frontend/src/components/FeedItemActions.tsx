@@ -8,14 +8,13 @@ type JoinCta = { projectId: string; slug: string; existingStatus: string | null 
 
 // The feed mixes several underlying models behind one loose targetType
 // vocabulary — only map the ones that actually have a hiddenAt/ContentFlag
-// target type; everything else (blogPost, milestone, project, idea,
+// target type; everything else (blogPost, milestone, project,
 // activityEvent) isn't flaggable here.
 function itemModelTargetType(itemTargetType: string): FlagContentTargetType | null {
   switch (itemTargetType) {
     case "feedPost": return "FeedPost";
     case "channelMessage": return "Message";
     case "kanbanCardComment": return "KanbanCardComment";
-    case "ideaComment": return "IdeaComment";
     default: return null;
   }
 }

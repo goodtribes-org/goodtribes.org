@@ -8,8 +8,6 @@ type Reason = "SPAM" | "HARASSMENT" | "OFFENSIVE" | "OFF_TOPIC" | "FRAUD" | "ETH
 export type FlagContentTargetType =
   | "FeedPost"
   | "FeedComment"
-  | "IdeaComment"
-  | "IdeaArgument"
   | "Message"
   | "DreamWallPost"
   | "KanbanCardComment"
@@ -18,8 +16,7 @@ export type FlagContentTargetType =
   | "Organisation"
   | "WikiPage"
   | "AcademyGuide"
-  | "User"
-  | "Idea";
+  | "User";
 
 export default function FlagContentButton({
   targetType,
@@ -48,7 +45,6 @@ export default function FlagContentButton({
     WikiPage: t("flagWikiPage"),
     AcademyGuide: t("flagAcademyGuide"),
     User: t("flagUser"),
-    Idea: t("flagIdea"),
   };
 
   const buttonLabel = label ?? DEFAULT_LABELS[targetType] ?? t("flagDefault");

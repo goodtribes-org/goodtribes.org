@@ -1,13 +1,11 @@
 import { prisma } from "@/lib/prisma";
 import { deleteDocument, indexMessage } from "@/lib/meili";
-import { PROJECTS_LIST_TAG, IDEAS_LIST_TAG, invalidateListCache } from "@/lib/listCache";
+import { PROJECTS_LIST_TAG, invalidateListCache } from "@/lib/listCache";
 import type { ContentHideReason } from "@prisma/client";
 
 export const TARGET_TYPES = [
   "FeedPost",
   "FeedComment",
-  "IdeaComment",
-  "IdeaArgument",
   "Message",
   "DreamWallPost",
   "KanbanCardComment",
@@ -17,7 +15,6 @@ export const TARGET_TYPES = [
   "WikiPage",
   "AcademyGuide",
   "User",
-  "Idea",
 ] as const;
 
 export type ContentTargetType = (typeof TARGET_TYPES)[number];
@@ -41,10 +38,6 @@ export async function targetExists(targetType: ContentTargetType, targetId: stri
       return (await prisma.feedPost.findUnique({ where: { id: targetId }, select: { id: true } })) !== null;
     case "FeedComment":
       return (await prisma.feedComment.findUnique({ where: { id: targetId }, select: { id: true } })) !== null;
-    case "IdeaComment":
-      return (await prisma.ideaComment.findUnique({ where: { id: targetId }, select: { id: true } })) !== null;
-    case "IdeaArgument":
-      return (await prisma.ideaArgument.findUnique({ where: { id: targetId }, select: { id: true } })) !== null;
     case "Message":
       return (await prisma.message.findUnique({ where: { id: targetId }, select: { id: true } })) !== null;
     case "DreamWallPost":
@@ -63,8 +56,6 @@ export async function targetExists(targetType: ContentTargetType, targetId: stri
       return (await prisma.academyGuide.findUnique({ where: { id: targetId }, select: { id: true } })) !== null;
     case "User":
       return (await prisma.user.findUnique({ where: { id: targetId }, select: { id: true } })) !== null;
-    case "Idea":
-      return (await prisma.idea.findUnique({ where: { id: targetId }, select: { id: true } })) !== null;
   }
 }
 
@@ -102,12 +93,6 @@ export async function hideTarget(
     case "FeedComment":
       await prisma.feedComment.update({ where: { id: targetId }, data });
       return;
-    case "IdeaComment":
-      await prisma.ideaComment.update({ where: { id: targetId }, data });
-      return;
-    case "IdeaArgument":
-      await prisma.ideaArgument.update({ where: { id: targetId }, data });
-      return;
     case "Message":
       await prisma.message.update({ where: { id: targetId }, data });
       // Moderator-hidden messages must not remain searchable — see
@@ -134,10 +119,6 @@ export async function hideTarget(
     case "AcademyGuide":
       await prisma.academyGuide.update({ where: { id: targetId }, data });
       return;
-    case "Idea":
-      await prisma.idea.update({ where: { id: targetId }, data });
-      invalidateListCache(IDEAS_LIST_TAG);
-      return;
   }
 }
 
@@ -155,12 +136,6 @@ export async function unhideTarget(targetType: ContentTargetType, targetId: stri
       return;
     case "FeedComment":
       await prisma.feedComment.update({ where: { id: targetId }, data });
-      return;
-    case "IdeaComment":
-      await prisma.ideaComment.update({ where: { id: targetId }, data });
-      return;
-    case "IdeaArgument":
-      await prisma.ideaArgument.update({ where: { id: targetId }, data });
       return;
     case "Message": {
       const message = await prisma.message.update({
@@ -196,10 +171,6 @@ export async function unhideTarget(targetType: ContentTargetType, targetId: stri
     case "AcademyGuide":
       await prisma.academyGuide.update({ where: { id: targetId }, data });
       return;
-    case "Idea":
-      await prisma.idea.update({ where: { id: targetId }, data });
-      invalidateListCache(IDEAS_LIST_TAG);
-      return;
   }
 }
 
@@ -213,14 +184,6 @@ export async function getTargetPreview(targetType: ContentTargetType, targetId: 
     case "FeedComment": {
       const row = await prisma.feedComment.findUnique({ where: { id: targetId }, select: { body: true } });
       return row?.body ?? null;
-    }
-    case "IdeaComment": {
-      const row = await prisma.ideaComment.findUnique({ where: { id: targetId }, select: { content: true } });
-      return row?.content ?? null;
-    }
-    case "IdeaArgument": {
-      const row = await prisma.ideaArgument.findUnique({ where: { id: targetId }, select: { text: true } });
-      return row?.text ?? null;
     }
     case "Message": {
       const row = await prisma.message.findUnique({ where: { id: targetId }, select: { body: true } });
@@ -258,10 +221,6 @@ export async function getTargetPreview(targetType: ContentTargetType, targetId: 
       const row = await prisma.user.findUnique({ where: { id: targetId }, select: { name: true, bio: true } });
       return row ? `${row.name ?? "Okänd"}${row.bio ? ` — ${row.bio}` : ""}` : null;
     }
-    case "Idea": {
-      const row = await prisma.idea.findUnique({ where: { id: targetId }, select: { title: true, problem: true } });
-      return row ? `${row.title}${row.problem ? ` — ${row.problem}` : ""}` : null;
-    }
   }
 }
 
@@ -275,10 +234,6 @@ export async function isTargetHidden(targetType: ContentTargetType, targetId: st
       return (await prisma.feedPost.findUnique({ where: { id: targetId }, select: { hiddenAt: true } }))?.hiddenAt != null;
     case "FeedComment":
       return (await prisma.feedComment.findUnique({ where: { id: targetId }, select: { hiddenAt: true } }))?.hiddenAt != null;
-    case "IdeaComment":
-      return (await prisma.ideaComment.findUnique({ where: { id: targetId }, select: { hiddenAt: true } }))?.hiddenAt != null;
-    case "IdeaArgument":
-      return (await prisma.ideaArgument.findUnique({ where: { id: targetId }, select: { hiddenAt: true } }))?.hiddenAt != null;
     case "Message":
       return (await prisma.message.findUnique({ where: { id: targetId }, select: { hiddenAt: true } }))?.hiddenAt != null;
     case "DreamWallPost":
@@ -293,8 +248,6 @@ export async function isTargetHidden(targetType: ContentTargetType, targetId: st
       return (await prisma.wikiPage.findUnique({ where: { id: targetId }, select: { hiddenAt: true } }))?.hiddenAt != null;
     case "AcademyGuide":
       return (await prisma.academyGuide.findUnique({ where: { id: targetId }, select: { hiddenAt: true } }))?.hiddenAt != null;
-    case "Idea":
-      return (await prisma.idea.findUnique({ where: { id: targetId }, select: { hiddenAt: true } }))?.hiddenAt != null;
   }
 }
 

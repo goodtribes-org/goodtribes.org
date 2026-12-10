@@ -45,13 +45,11 @@ export default async function Community({
   const isLoggedIn = !!viewerId;
   const t = await getTranslations({ locale, namespace: "NewHomePage.community" });
   const tFeed = await getTranslations({ locale, namespace: "ActivityFeed" });
-  const ideaPrefix = prefixOf(tFeed("newIdea", { title: "\u0000" }));
   const milestonePrefix = prefixOf(tFeed("milestoneCompleted", { title: "\u0000" }));
   const strip = (text: string, prefix: string) => (text.startsWith(prefix) ? text.slice(prefix.length) : text);
 
   const sentence = (a: PulseItem) => {
     if (a.targetType === "project") return t("startedProject", { project: a.projectName });
-    if (a.targetType === "idea") return t("sharedIdea", { title: strip(a.action, ideaPrefix) });
     if (a.targetType === "milestone") return t("reachedMilestone", { project: a.projectName, title: strip(a.action, milestonePrefix) });
     return t("inProject", { action: a.action, project: a.projectName });
   };

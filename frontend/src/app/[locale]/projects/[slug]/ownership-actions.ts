@@ -8,6 +8,7 @@ import { createNotification } from "@/lib/notify";
 import { logStewardship } from "@/lib/stewardship";
 import { checkTransfer } from "@/lib/stewardshipRules";
 import { cleanReason } from "@/lib/projectRemovalRules";
+import { announceDreamTakenOver } from "@/lib/openDreamAnnounce";
 
 async function isProjectFounder(projectId: string, userId: string) {
   return hasProjectRole(projectId, userId, PROJECT_LEAD_ROLES);
@@ -146,6 +147,9 @@ export async function transferOwnership(slug: string, newOwnerUserId: string, re
       url: `/projects/${slug}/tidslinje`,
     });
   }
+
+  // An answer to a challenge got a new driver: the organisation hears it.
+  void announceDreamTakenOver(project.id, newOwnerUserId);
 
   revalidatePath(`/projects/${slug}`);
   return { ok: true };

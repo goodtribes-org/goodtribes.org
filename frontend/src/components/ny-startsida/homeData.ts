@@ -4,7 +4,8 @@ import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { routing } from "@/i18n/routing";
 import { fetchActivityItems, type PulseItem } from "@/lib/activityFeed";
-import { resolveIdeaContent, resolveProjectContent } from "@/lib/contentTranslation";
+import { resolveProjectContent } from "@/lib/contentTranslation";
+import { listOpenDreams } from "@/lib/openDreams";
 import { computeTaskProgressByProject } from "@/lib/taskProgress";
 import { getThanksState } from "@/lib/thanks";
 import { DISPLAY_PHASES, toDisplayPhase } from "@/lib/projectPhase";
@@ -22,9 +23,9 @@ const PROJECT_CARDS = 10;
 const IDEA_CARDS = 10;
 
 // What a visitor cares about in the live strip and the community list: new
-// projects, ideas, milestones, blog posts, people joining and finished tasks
+// projects (open dreams too), milestones, blog posts, people joining and finished tasks
 // — not card shuffling, chat messages or comments.
-const MEANINGFUL_TYPES = new Set(["project", "idea", "milestone", "blogPost"]);
+const MEANINGFUL_TYPES = new Set(["project", "milestone", "blogPost"]);
 const MEANINGFUL_ACTIVITIES = new Set(["member_joined", "task_completed", "todo_completed"]);
 function isMeaningful(a: PulseItem) {
   return MEANINGFUL_TYPES.has(a.targetType) || (a.targetType === "activityEvent" && MEANINGFUL_ACTIVITIES.has(a.activityType ?? ""));
@@ -46,7 +47,7 @@ export async function getHomePageData(locale: Locale) {
 
   const [
     activity, allProjects, projectsBeyondIdea, ideaPhaseProjects,
-    pledgeSum, tokenSum, completedCards, completedSubtasks, memberCount, newMembers, latestIdeas, openChallenges, firstTasks, openCalls,
+    pledgeSum, tokenSum, completedCards, completedSubtasks, memberCount, newMembers, ideas, openChallenges, firstTasks, openCalls,
   ] = await Promise.all([
     fetchActivityItems(15),
     prisma.project.findMany({ where: live, select: { phase: true, title: true, slug: true }, orderBy: { updatedAt: "desc" } }),
@@ -75,18 +76,9 @@ export async function getHomePageData(locale: Locale) {
       take: 24,
       select: { id: true, name: true, image: true },
     }),
-    // The newest open ideas, counted the same way as /ideas.
-    prisma.idea.findMany({
-      where: { hiddenAt: null, status: "open" },
-      orderBy: { createdAt: "desc" },
-      take: IDEA_CARDS,
-      include: {
-        author: { select: { name: true } },
-        _count: { select: { votes: true, comments: true, basedProjects: { where: PUBLIC_PROJECT_WHERE } } },
-        translations,
-      },
-    }),
-    // Utmaningar (#228) still open for ideas, closing soonest first.
+    // The newest open dreams (#619, #620), the same list as /ideas.
+    listOpenDreams({ take: IDEA_CARDS }),
+    // Utmaningar (#228) still open for dreams, closing soonest first.
     prisma.challenge.findMany({
       where: { ...PUBLIC_CHALLENGE_WHERE, closesAt: { gt: new Date() } },
       orderBy: { closesAt: "asc" },
@@ -125,27 +117,13 @@ export async function getHomePageData(locale: Locale) {
     // Whoever started it first (green ring on the card), then the rest.
     people: [p.owner, ...p.members.map((m) => m.user).filter((u) => u.id !== p.owner.id)],
   }));
-  const ideas = latestIdeas.map((idea) => {
-    const content = resolveIdeaContent(idea, idea.translations, locale);
-    return {
-      id: idea.id,
-      title: content.title,
-      description: content.description,
-      authorName: idea.author.name,
-      votes: idea._count.votes,
-      comments: idea._count.comments,
-      drivenBy: idea._count.basedProjects,
-    };
-  });
+  const tOpen = await getTranslations({ locale, namespace: "OpenDream" });
   const ideaLabels = {
-    label: t("ideas.label"),
-    byAuthor: (name: string) => t("ideas.byAuthor", { name }),
+    badge: tOpen("badge"),
+    byAuthor: (name: string) => tOpen("byAuthor", { name }),
     unknownAuthor: t("ideas.unknownAuthor"),
-    votes: t("ideas.votes"),
-    comments: t("ideas.comments"),
+    interested: (count: number) => tOpen("interested", { count }),
     noDescription: t("ideas.noDescription"),
-    drivenBy: (count: number) => t("ideas.drivenBy", { count }),
-    waiting: t("ideas.waitingBadge"),
   };
   const events = activity.filter(isMeaningful);
   const communityEvents = events.slice(0, 6);

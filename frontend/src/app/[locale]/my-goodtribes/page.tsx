@@ -157,7 +157,8 @@ async function ActivityTab({ userId, t }: { userId: string; t: T }) {
     }),
     prisma.activityEvent.findMany({ where: { userId, projectId: { not: null } }, select: { projectId: true }, distinct: ["projectId"] }),
     prisma.activityEvent.count({ where: { userId, createdAt: { gte: monthStart } } }),
-    prisma.idea.count({ where: { authorId: userId } }),
+    // Dreams you shared for others to help with (#620).
+    prisma.project.count({ where: { initiatorId: userId, removedAt: null, OR: [{ openForHelpAt: { not: null } }, { ownerId: { not: userId } }] } }),
   ]);
   const activityEvents = events.map((e) => ({ ...e, project: e.project! }));
   const ORDER: DateGroupKey[] = ["today", "yesterday", "thisWeek", "earlier"];

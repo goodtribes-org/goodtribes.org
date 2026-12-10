@@ -14,7 +14,6 @@ import { getAiClientFor, aiGateMessage, resolveAiMode } from "@/lib/aiMode";
 import { createProjectRecord } from "@/lib/createProject";
 import { applyProjectModel } from "@/lib/projectModels";
 import { DraftLimitError, MAX_DRAFTS, countOwnDrafts } from "@/lib/projectVisibility";
-import { ideaFundingCallId, linkProjectToIdea } from "@/lib/promoteIdea";
 import { getFieldProvenance, recordAiWrite } from "@/lib/fieldProvenance";
 import { decideAiPlacement } from "@/lib/aiSuggestions";
 import { buildTranscript, generateBasics, initialFillStatus, runIdeaFill, statusFor } from "@/lib/ideaFill";
@@ -133,15 +132,12 @@ export async function createProjectFromDream(roomId: string) {
   const userId = await requireUser();
   if (!(await isAiProjectStartAvailable(userId))) redirect(await localized("/projects/new?manual=1"));
   const dream = await requireOwnDream(roomId, userId);
-  // Din dröm on a shared idea (#233) is published at once (#226); anything
-  // else is a draft and must fit under the draft limit — checked before any
-  // AI is spent.
-  const basedOnIdeaId = (dream.state as { basedOnIdeaId?: unknown } | null)?.basedOnIdeaId;
-  const fromIdea = typeof basedOnIdeaId === "string";
+  // An open dream (#619) is published at once; anything else is a draft
+  // and must fit under the draft limit — checked before any AI is spent.
   // Öppen för hjälp (#619): shared from Drömguiden for someone else to drive.
   const openDream = parseOpenDream(dream.state);
   if (!dream.projectId && openDream) await assertOpenDreamRoom(userId);
-  else if (!dream.projectId && !fromIdea && (await countOwnDrafts(userId)) >= MAX_DRAFTS) {
+  else if (!dream.projectId && (await countOwnDrafts(userId)) >= MAX_DRAFTS) {
     throw new DraftLimitError();
   }
 
@@ -209,14 +205,9 @@ export async function createProjectFromDream(roomId: string) {
         tags: (value("tags") as string[] | undefined) ?? [],
         sdgGoals: (value("sdgGoals") as number[] | undefined) ?? [],
         dreamFounderId: userId,
-        publish: fromIdea,
-        // An idea for a funding call: a private application project (#345).
-        fundingCallId: fromIdea ? await ideaFundingCallId(basedOnIdeaId) : null,
         openDream: openDream ?? undefined,
       });
       if (openDream) await announceOpenDream(project.id, userId);
-      // Din dröm on a shared idea (#233): link back and tell its author.
-      if (fromIdea) await linkProjectToIdea(basedOnIdeaId, project.id, userId);
       // Förebild (#481): the project chosen as a starting point, if any.
       const modelSlug = (dream.state as { modelSlug?: unknown } | null)?.modelSlug;
       if (typeof modelSlug === "string") await applyProjectModel({ projectId: project.id, projectSlug: project.slug, ownerId: userId, modelSlug });

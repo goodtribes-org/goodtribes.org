@@ -437,7 +437,9 @@ async function main() {
     { projectId: projects.samtalsjouren.id, title: "300 aktiva samtalspar", description: "Utöka från 200 till 300 aktiva samtalspar per vecka.", status: "pending", createdById: u.ingrid.id },
   ] });
 
-  console.log("Skapar idéer...");
+  // The ideas are open dreams since #620: public projects in the Dröm phase,
+  // open for help and looking for someone to take them on.
+  console.log("Skapar öppna drömmar...");
   const ideaDefs = [
     { key: "secondhand", title: "Karta över second-hand-butiker", author: u.nadia, category: "Economy",
       problem: "Det är svårt att hitta second-hand-butiker och bytesmarknader i sin egen stad.",
@@ -476,33 +478,18 @@ async function main() {
       solution: "Ett internt bytesnätverk (tidsbank) där föreningar kan låna ut och låna in kompetens av varandra utan pengar inblandade.",
       sdgGoals: [17], tags: ["föreningsliv", "tidsbank"] },
   ];
-  const ideas = {};
+  const esc = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   for (const i of ideaDefs) {
-    ideas[i.key] = await prisma.idea.create({ data: {
-      title: i.title, problem: i.problem, solution: i.solution, category: i.category, sdgGoals: i.sdgGoals, tags: i.tags,
-      authorId: i.author.id, status: "open",
+    const now = new Date();
+    await prisma.project.create({ data: {
+      slug: `drom-${i.key}`, title: i.title, summary: i.problem.slice(0, 300),
+      description: `<h3>Utmaningen</h3><p>${esc(i.problem)}</p><h3>Idén</h3><p>${esc(i.solution)}</p>`,
+      category: i.category, sdgGoals: i.sdgGoals, tags: i.tags, aiMode: "MANUAL",
+      ownerId: i.author.id, initiatorId: i.author.id,
+      publishedAt: now, openForHelpAt: now, abandonedAt: now,
+      members: { create: { userId: i.author.id, role: "FOUNDER" } },
     } });
   }
-  await prisma.ideaVote.createMany({ data: [
-    { ideaId: ideas.secondhand.id, userId: u.elin.id }, { ideaId: ideas.secondhand.id, userId: u.marcus.id },
-    { ideaId: ideas.klimatbudget.id, userId: u.sara.id }, { ideaId: ideas.klimatbudget.id, userId: u.erik.id },
-    { ideaId: ideas.verktygslada.id, userId: u.johan.id },
-    { ideaId: ideas.mikroinvest.id, userId: u.viktor.id }, { ideaId: ideas.mikroinvest.id, userId: u.noor.id },
-    { ideaId: ideas.bokaenvolontar.id, userId: u.fatima.id },
-    { ideaId: ideas.reparationsabonnemang.id, userId: u.marcus.id },
-  ] });
-  await prisma.ideaEndorsement.createMany({ data: [
-    { ideaId: ideas.klimatbudget.id, userId: u.marcus.id },
-    { ideaId: ideas.mentorsnatverk.id, userId: u.fatima.id },
-    { ideaId: ideas.mikroinvest.id, userId: u.erik.id },
-    { ideaId: ideas.hallbarhetsranking.id, userId: u.johan.id },
-  ] });
-  await prisma.ideaComment.createMany({ data: [
-    { ideaId: ideas.secondhand.id, authorId: u.johan.id, content: "Bra idé! Skulle vara najs med filter per stad." },
-    { ideaId: ideas.klimatbudget.id, authorId: u.sara.id, content: "Skulle gärna testa detta som volontär om ni behöver UX-hjälp." },
-    { ideaId: ideas.mikroinvest.id, authorId: u.oskar.id, content: "Intressant modell, undrar hur ni tänkt kring risk för investerarna." },
-    { ideaId: ideas.bokaenvolontar.id, authorId: u.linnea.id, content: "Vi hade nytta av något liknande i vårt eget projekt, gärna dela erfarenheter!" },
-  ] });
 
   console.log("Skapar finansieringskampanjer...");
   const renkustCampaign = await prisma.fundingCampaign.create({ data: {

@@ -61,7 +61,7 @@ export async function verifyImpactReport(reportId: string, note: string) {
   if (report.kind === "DELIVERED") {
     await notifyIdeaAuthor(report.projectId, {
       type: "idea_project_result",
-      title: (p, idea) => `${p}, som driver din idé "${idea}", har fått ett resultat verifierat`,
+      title: (p) => `Din dröm ${p} har fått ett resultat verifierat`,
       body: report.metricDescription,
     });
   }

@@ -196,7 +196,7 @@ export interface SearchResult {
 // multiSearch() can filter by it. Settings apply retroactively and PATCHing
 // is idempotent, so this is safe to call on every sync rather than gating it
 // behind a one-time setup step like the messages index below.
-export function ensureLocaleFilterable(index: "projects" | "ideas"): Promise<void> {
+export function ensureLocaleFilterable(index: "projects"): Promise<void> {
   return enqueue(index, { kind: "localeFilterable" });
 }
 
@@ -333,11 +333,11 @@ export async function multiSearch(query: string, locale: string = "sv"): Promise
   // leaking into a Swedish search), since a missing filter means "no
   // locale restriction at all", not "sv only".
   const localeFilter = locale === "sv" ? `locale = "sv"` : `locale IN ["sv", "${locale}"]`;
-  const [projectHits, ideaHits, orgHits, memberHits] = await Promise.all([
+  // The ideas index is no longer searched: the ideas are open dreams (projects) since #620.
+  const [projectHits, orgHits, memberHits] = await Promise.all([
     searchIndex("projects", query, { limit: 8, filter: localeFilter }),
-    searchIndex("ideas", query, { limit: 6, filter: localeFilter }),
     searchIndex("orgs", query, { limit: 3 }),
     searchIndex("members", query, { limit: 3 }),
   ]);
-  return dedupeByLocale([...projectHits, ...ideaHits, ...orgHits, ...memberHits], locale);
+  return dedupeByLocale([...projectHits, ...orgHits, ...memberHits], locale);
 }

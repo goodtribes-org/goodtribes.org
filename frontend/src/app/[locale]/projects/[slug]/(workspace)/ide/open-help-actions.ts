@@ -5,7 +5,7 @@ import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { hasProjectRole, isSiteAdmin, PROJECT_LEAD_ROLES } from "@/lib/authz";
 import { checkOpenForHelp } from "@/lib/openDreamRules";
-import { IDEAS_LIST_TAG, invalidateListCache } from "@/lib/listCache";
+import { PROJECTS_LIST_TAG, invalidateListCache } from "@/lib/listCache";
 
 // "Öppen för hjälp" (#619) on or off, from the Idé page: leads and site admins.
 export async function setOpenForHelpAction(slug: string, open: boolean): Promise<{ ok: true } | { error: string }> {
@@ -22,7 +22,7 @@ export async function setOpenForHelpAction(slug: string, open: boolean): Promise
   if (open !== !!project.openForHelpAt) {
     await prisma.project.update({ where: { id: project.id }, data: { openForHelpAt: open ? new Date() : null } });
   }
-  invalidateListCache(IDEAS_LIST_TAG);
+  invalidateListCache(PROJECTS_LIST_TAG);
   revalidatePath(`/projects/${slug}`, "layout");
   revalidatePath("/ideas");
   return { ok: true };

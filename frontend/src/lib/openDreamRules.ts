@@ -2,9 +2,8 @@ import type { ProjectPhase } from "@prisma/client";
 
 // Öppen för hjälp (#619, epic #621), the pure part. A dream shared with
 // "Någon annan får driva det" is a project in the Dröm phase that anyone can
-// see, comment on and offer to take over. It replaces sharing a dream as an
-// Idea in Idéflödet (only funding-call shares still make an Idea, see
-// guide-actions.ts).
+// see, comment on and offer to take over. It replaced Idéflödet's Idea
+// (#620).
 
 // Open dreams nobody else has joined, per person (Niklas, 2026-12-10). They
 // don't count against MAX_DRAFTS; this keeps someone from filling the feed.
@@ -51,9 +50,10 @@ export function checkOpenForHelp(input: {
 
 // The open-dream mark Drömguiden leaves in a DreamConversation's state, so
 // Drömsamtalet's chain (createProjectFromDream) makes the project open too.
-export function parseOpenDream(state: unknown): { challengeId: string | null } | null {
+export function parseOpenDream(state: unknown): { challengeId: string | null; fundingCallId: string | null } | null {
   const raw = (state as { openDream?: unknown } | null)?.openDream;
   if (!raw || typeof raw !== "object") return null;
-  const challengeId = (raw as { challengeId?: unknown }).challengeId;
-  return { challengeId: typeof challengeId === "string" ? challengeId : null };
+  const str = (v: unknown) => (typeof v === "string" ? v : null);
+  const r = raw as { challengeId?: unknown; fundingCallId?: unknown };
+  return { challengeId: str(r.challengeId), fundingCallId: str(r.fundingCallId) };
 }

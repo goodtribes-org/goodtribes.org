@@ -1,11 +1,10 @@
 // Utmaningar (#228). An organisation asks a concrete question with a
 // deadline ("Hur minskar vi ensamheten bland äldre i Gottsunda?"), people
-// share ideas as answers, and anyone can drive one of them — the ideas are
-// ordinary Idea rows (Idea.challengeId), so everything the idea feed does
-// (driving, "Jag vill hjälpa till", för/emot, liknande idéer) applies.
+// share dreams as answers, and anyone can help with or take on one of them —
+// the answers are open dreams (Project.challengeId, #619/#620).
 //
 // No status column: where a challenge is comes from its dates and whether
-// the organisation has featured any ideas (lib/challenges.ts's
+// the organisation has featured any answers (lib/challenges.ts's
 // challengeStage), so it can't drift out of step with them.
 model Challenge {
   id             String       @id @default(cuid())
@@ -30,7 +29,6 @@ model Challenge {
   createdAt      DateTime     @default(now())
   updatedAt      DateTime     @updatedAt
 
-  ideas          Idea[]       @relation("ChallengeIdeas")
   projects       Project[]    @relation("ChallengeProjects")
 
   @@index([organisationId])

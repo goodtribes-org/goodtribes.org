@@ -34,15 +34,21 @@ export default async function NewProjectPage({
     auth(),
     getTranslations({ locale, namespace: "NewProjectPage" }),
   ]);
-  const { from: ideaId, fromThread, title: titleParam, manual, ai, guide, challenge: challengeParam, utlysning: callParam, forebild: modelParam } = await searchParams;
+  const { from: oldIdeaId, fromThread, title: titleParam, manual, ai, guide, challenge: challengeParam, utlysning: callParam, forebild: modelParam } = await searchParams;
   const userId = session?.user?.id;
 
-  // Din dröm (#214, #234): a plain "Nytt projekt", the start page's dream
-  // box and "Jag vill driva den här" on an idea (?from=, #233) start here.
-  // No login until "Skapa mitt projekt". Promoting a thread, and
-  // Snabbstart (?manual=1), still use the form below.
+  // "Jag vill driva den här" on an old idea (?from=, #233): the idea is a
+  // project since #620, so the link goes to it.
+  if (oldIdeaId) {
+    const moved = await prisma.legacyIdeaRedirect.findUnique({ where: { ideaId: oldIdeaId }, select: { project: { select: { slug: true } } } });
+    if (moved) redirect(`/${locale}/projects/${moved.project.slug}`);
+  }
+
+  // Din dröm (#214, #234): a plain "Nytt projekt" and the start page's dream
+  // box start here. No login until "Skapa mitt projekt". Promoting a thread,
+  // and Snabbstart (?manual=1), still use the form below.
   if (!fromThread && !manual) {
-    const [aiAvailable, inProgress, tg, stashed, idea, ownDrafts, me] = await Promise.all([
+    const [aiAvailable, inProgress, tg, stashed, ownDrafts, me] = await Promise.all([
       userId ? isAiProjectStartAvailable(userId) : Promise.resolve(false),
       userId
         ? resumableDream(userId)
@@ -50,16 +56,6 @@ export default async function NewProjectPage({
       getTranslations({ locale, namespace: "DreamGuide" }),
       // Back from logging in (?guide=<id>): the answers kept on the server.
       isStashId(guide) ? readStashedGuideInput(guide) : Promise.resolve(null),
-      // The open idea being driven: its texts fill the answers.
-      ideaId
-        ? prisma.idea.findFirst({
-            where: { id: ideaId, status: "open", hiddenAt: null },
-            select: {
-              id: true, title: true, description: true, problem: true, solution: true, author: { select: { name: true } },
-              fundingCall: { select: { title: true, status: true, fundingSource: { select: { name: true } } } },
-            },
-          })
-        : Promise.resolve(null),
       // The draft limit (#226) shown on the summary.
       userId ? listOwnDrafts(userId) : Promise.resolve(null),
       // #269: an account without a name is asked for one on the summary.
@@ -70,8 +66,8 @@ export default async function NewProjectPage({
     // "Dela en idé till utlysningen" (#344), the same way.
     const forCall = await openCallBySlug(callParam ?? stashed?.callSlug);
     // Förebild (#481): "Starta ett eget med det här som förebild", and the
-    // list to pick from on the summary. Not for an idea, challenge or call.
-    const [model, models] = idea || challenge || forCall
+    // list to pick from on the summary. Not for a challenge or call.
+    const [model, models] = challenge || forCall
       ? [null, []]
       : await Promise.all([usableModelBySlug(modelParam ?? stashed?.modelSlug), listProjectModels()]);
     return (
@@ -94,20 +90,6 @@ export default async function NewProjectPage({
           withoutAi={ai === "off"}
           stashed={stashed}
           stashId={stashed ? guide : undefined}
-          fromIdea={
-            idea
-              ? {
-                  id: idea.id,
-                  title: idea.title,
-                  author: idea.author.name ?? "",
-                  dream: idea.description || idea.title,
-                  problem: idea.problem ?? "",
-                  idea: idea.solution ?? "",
-                  // An idea for a funding call (#345): the project becomes its private application project.
-                  call: idea.fundingCall?.status === "PUBLISHED" ? { title: idea.fundingCall.title, funder: idea.fundingCall.fundingSource.name } : null,
-                }
-              : null
-          }
           ownDrafts={ownDrafts}
           challenge={challenge ? { slug: challenge.slug, title: challenge.title, organisation: challenge.organisation.name } : null}
           forCall={forCall ? { slug: forCall.slug!, title: forCall.title, funder: forCall.fundingSource.name } : null}
@@ -120,7 +102,7 @@ export default async function NewProjectPage({
 
   if (!userId) {
     const back = `/${locale}/projects/new?${new URLSearchParams(
-      Object.entries({ from: ideaId, fromThread, title: titleParam, manual }).filter((e): e is [string, string] => !!e[1]),
+      Object.entries({ fromThread, title: titleParam, manual }).filter((e): e is [string, string] => !!e[1]),
     )}`;
     redirect(`/${locale}/login?callbackUrl=${encodeURIComponent(back)}`);
   }
@@ -130,23 +112,7 @@ export default async function NewProjectPage({
 
   let initial: { title?: string; description?: string; sdgGoals?: number[]; category?: string; tags?: string[]; imageUrl?: string } = {};
 
-  if (ideaId) {
-    const idea = await prisma.idea.findUnique({
-      where: { id: ideaId },
-      select: { title: true, description: true, problem: true, solution: true, sdgGoals: true, category: true, tags: true, imageUrl: true },
-    });
-    if (idea) {
-      const descParts = [idea.description, idea.problem, idea.solution].filter(Boolean);
-      initial = {
-        title: titleParam ?? idea.title,
-        description: descParts.join("\n\n") || undefined,
-        sdgGoals: idea.sdgGoals,
-        category: idea.category ?? undefined,
-        tags: idea.tags,
-        imageUrl: idea.imageUrl ?? undefined,
-      };
-    }
-  } else if (fromThread) {
+  if (fromThread) {
     const [room, firstMessage] = await Promise.all([
       prisma.room.findFirst({ where: { id: fromThread, type: "IDEA_THREAD" }, select: { name: true } }),
       prisma.message.findFirst({ where: { roomId: fromThread }, orderBy: { createdAt: "asc" }, select: { body: true } }),
@@ -163,23 +129,15 @@ export default async function NewProjectPage({
     initial = { title: titleParam };
   }
 
-  const fromIdea = !!ideaId;
-  const fromThreadValid = !ideaId && !!fromThread;
+  const fromThreadValid = !!fromThread;
 
   return (
     <div>
       <NewProjectGuide
         initial={initial}
-        ideaId={ideaId}
         fromThread={fromThreadValid ? fromThread : undefined}
         withoutAi={withoutAi}
-        contextNote={
-          fromIdea
-            ? t("fromIdeaNote")
-            : fromThreadValid
-              ? t("fromThreadNote")
-              : undefined
-        }
+        contextNote={fromThreadValid ? t("fromThreadNote") : undefined}
       />
     </div>
   );

@@ -1,9 +1,10 @@
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { slugify } from "@/lib/slugify";
+import { PUBLIC_PROJECT_WHERE } from "@/lib/projectVisibility";
 
 // Utlysningar (#344): what the public sees — published calls that are still
-// open (or take applications continuously), and the ideas shared to them.
+// open (or take applications continuously), and the dreams shared to them.
 
 export function publicCallWhere(now = new Date()) {
   return {
@@ -26,7 +27,8 @@ export const CALL_CARD_SELECT = {
   applicantTypes: true,
   sdgGoals: true,
   fundingSource: { select: { name: true } },
-  _count: { select: { ideas: { where: { hiddenAt: null, status: { not: "draft" } } } } },
+  // Public dreams shared to the call (#620); application projects are private.
+  _count: { select: { dreams: { where: PUBLIC_PROJECT_WHERE } } },
 } satisfies Prisma.FundingCallSelect;
 
 export type CallCardData = Prisma.FundingCallGetPayload<{ select: typeof CALL_CARD_SELECT }>;
@@ -43,8 +45,8 @@ export async function uniqueCallSlug(title: string): Promise<string> {
   return `${base}-${Date.now().toString(36)}`;
 }
 
-// The open call a shared idea is for, or null when it's closed or unknown —
-// then the idea is just an idea.
+// The open call a shared dream is for, or null when it's closed or unknown —
+// then the dream is just a dream.
 export async function openCallBySlug(slug: string | undefined | null) {
   if (!slug) return null;
   return prisma.fundingCall.findFirst({

@@ -44,8 +44,6 @@ model Room {
   createdAt      DateTime          @default(now())
   lastMessageAt  DateTime          @default(now())
 
-  convertedToIdeaId    String?  @unique
-  convertedToIdea      Idea?    @relation("RoomConvertedToIdea", fields: [convertedToIdeaId], references: [id], onDelete: SetNull)
   convertedToProjectId String?  @unique
   convertedToProject   Project? @relation("RoomConvertedToProject", fields: [convertedToProjectId], references: [id], onDelete: SetNull)
 

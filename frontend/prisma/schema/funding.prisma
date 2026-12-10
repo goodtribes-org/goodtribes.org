@@ -364,7 +364,8 @@ model FundingCall {
   createdAt           DateTime               @default(now())
   updatedAt           DateTime               @updatedAt
 
-  ideas               Idea[]                 @relation("FundingCallIdeas")
+  // Open dreams shared to the call (#620): public, unlike projects above.
+  dreams              Project[]              @relation("FundingCallDreams")
   projects            Project[]              @relation("FundingCallProjects")
   applications        FundingApplication[]
   matches             FundingCallMatch[]

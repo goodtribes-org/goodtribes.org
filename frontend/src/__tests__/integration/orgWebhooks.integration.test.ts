@@ -17,7 +17,7 @@ import {
 const s = `${process.pid}-hooks`;
 
 describe("org webhooks (integration)", () => {
-  let userId = "", orgId = "", challengeId = "", ideaId = "", hiddenIdeaId = "";
+  let userId = "", orgId = "", challengeId = "", projectId = "", hiddenProjectId = "";
   const sent: { url: string; headers: Record<string, string>; body: string }[] = [];
   const answer = (r: Partial<PostResult>) => async (url: string, headers: Record<string, string>, body: string): Promise<PostResult> => {
     sent.push({ url, headers, body });
@@ -32,13 +32,15 @@ describe("org webhooks (integration)", () => {
     orgId = org.id;
     const ch = await prisma.challenge.create({ data: { slug: `ch-${s}`, organisationId: orgId, title: "Utmaningen", closesAt: new Date(Date.now() + 864e5), publishedAt: new Date(), createdById: userId } });
     challengeId = ch.id;
-    ideaId = (await prisma.idea.create({ data: { title: `Svar ${s}`, authorId: userId, status: "open", sdgGoals: [], tags: [], challengeId } })).id;
-    hiddenIdeaId = (await prisma.idea.create({ data: { title: `Dold ${s}`, authorId: userId, status: "open", sdgGoals: [], tags: [], challengeId, hiddenAt: new Date() } })).id;
+    // Answers are open dreams (projects) since #619/#620.
+    const open = { ownerId: userId, tags: [], sdgGoals: [], challengeId, publishedAt: new Date(), openForHelpAt: new Date() };
+    projectId = (await prisma.project.create({ data: { ...open, slug: `svar-${s}`, title: `Svar ${s}` } })).id;
+    hiddenProjectId = (await prisma.project.create({ data: { ...open, slug: `dold-${s}`, title: `Dold ${s}`, hiddenAt: new Date() } })).id;
   });
 
   afterAll(async () => {
     await prisma.outboxEvent.deleteMany({ where: { type: "org-webhook.deliver", payload: { path: ["refs", "challengeId"], equals: challengeId } } });
-    await prisma.idea.deleteMany({ where: { challengeId } });
+    await prisma.project.deleteMany({ where: { challengeId } });
     await prisma.challenge.deleteMany({ where: { id: challengeId } });
     await prisma.organisation.delete({ where: { id: orgId } }).catch(() => {});
     await prisma.notification.deleteMany({ where: { userId } });
@@ -60,36 +62,36 @@ describe("org webhooks (integration)", () => {
     const made = await createOrgWebhook(orgId, userId, "https://hooks.example.invalid/gt", ["challenge.idea_shared"]);
     if (!made.ok) throw new Error(made.reason);
     sent.length = 0;
-    await deliverOrgWebhook({ webhookId: made.id, event: "challenge.idea_shared", deliveryId: "d-1", refs: { challengeId, ideaId }, at: new Date().toISOString() }, answer({}));
+    await deliverOrgWebhook({ webhookId: made.id, event: "challenge.idea_shared", deliveryId: "d-1", refs: { challengeId, projectId }, at: new Date().toISOString() }, answer({}));
     expect(sent).toHaveLength(1);
     const { headers, body } = sent[0];
     expect(headers["X-GoodTribes-Event"]).toBe("challenge.idea_shared");
     expect(verifyDelivery(made.secret, Number(headers["X-GoodTribes-Timestamp"]), body, headers["X-GoodTribes-Signature"])).toBe(true);
     const parsed = JSON.parse(body);
-    expect(parsed).toMatchObject({ id: "d-1", event: "challenge.idea_shared", organisation: { slug: `org-${s}` }, data: { challenge: { slug: `ch-${s}` }, idea: { title: `Svar ${s}` } } });
+    expect(parsed).toMatchObject({ id: "d-1", event: "challenge.idea_shared", organisation: { slug: `org-${s}` }, data: { challenge: { slug: `ch-${s}` }, idea: null, project: { title: `Svar ${s}` } } });
     for (const secretish of ["Hemlig Ledare", `lead-${s}`, userId, made.secret]) expect(body).not.toContain(secretish);
     const row = await prisma.orgWebhookDelivery.findFirst({ where: { webhookId: made.id }, select: { ok: true, httpStatus: true } });
     expect(row).toEqual({ ok: true, httpStatus: 200 });
   });
 
-  it("never sends a hidden idea", async () => {
+  it("never sends a hidden answer", async () => {
     const hook = await prisma.orgWebhook.findFirstOrThrow({ where: { organisationId: orgId } });
     sent.length = 0;
-    await deliverOrgWebhook({ webhookId: hook.id, event: "challenge.idea_shared", deliveryId: "d-2", refs: { challengeId, ideaId: hiddenIdeaId }, at: new Date().toISOString() }, answer({}));
+    await deliverOrgWebhook({ webhookId: hook.id, event: "challenge.idea_shared", deliveryId: "d-2", refs: { challengeId, projectId: hiddenProjectId }, at: new Date().toISOString() }, answer({}));
     expect(sent).toHaveLength(0);
   });
 
   it("emits one outbox event per listening webhook", async () => {
     const before = await prisma.outboxEvent.count({ where: { type: "org-webhook.deliver" } });
-    expect(await emitOrgWebhookEvent(orgId, "challenge.idea_shared", { challengeId, ideaId })).toBe(1);
-    expect(await emitOrgWebhookEvent(orgId, "challenge.idea_driven", { challengeId, ideaId })).toBe(0);
+    expect(await emitOrgWebhookEvent(orgId, "challenge.idea_shared", { challengeId, projectId })).toBe(1);
+    expect(await emitOrgWebhookEvent(orgId, "challenge.idea_driven", { challengeId, projectId })).toBe(0);
     expect(await prisma.outboxEvent.count({ where: { type: "org-webhook.deliver" } })).toBe(before + 1);
   });
 
   it("counts failures, retries through the outbox, and switches off at the limit", async () => {
     const hook = await prisma.orgWebhook.findFirstOrThrow({ where: { organisationId: orgId } });
     await prisma.orgWebhook.update({ where: { id: hook.id }, data: { failuresInRow: WEBHOOK_FAILURE_LIMIT - 2 } });
-    const p = { webhookId: hook.id, event: "challenge.idea_shared" as const, deliveryId: "d-3", refs: { challengeId, ideaId }, at: new Date().toISOString() };
+    const p = { webhookId: hook.id, event: "challenge.idea_shared" as const, deliveryId: "d-3", refs: { challengeId, projectId }, at: new Date().toISOString() };
     await expect(deliverOrgWebhook(p, answer({ ok: false, httpStatus: 500 }))).rejects.toThrow(/failed/);
     // The last failure switches it off instead of asking for a retry, and tells the leads.
     await expect(deliverOrgWebhook(p, answer({ ok: false, httpStatus: 500 }))).resolves.toBeUndefined();

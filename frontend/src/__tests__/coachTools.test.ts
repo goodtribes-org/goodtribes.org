@@ -17,7 +17,6 @@ const mockDb = {
   projectResourceNeed: { findMany: jest.fn() },
   impactReport: { findMany: jest.fn() },
   fundingCampaign: { findUnique: jest.fn() },
-  idea: { findUnique: jest.fn() },
   user: { findUnique: jest.fn() },
 };
 jest.mock("../lib/prisma", () => ({ get prisma() { return mockDb; } }));
@@ -51,7 +50,8 @@ beforeEach(() => {
 describe("parsePagePath", () => {
   it("reads the kinds of pages the coach can read", () => {
     expect(parsePagePath("/sv/projects/lunch/stod")).toEqual({ kind: "project", id: "lunch" });
-    expect(parsePagePath("/en/ideas/abc?x=1")).toEqual({ kind: "idea", id: "abc" });
+    // The old idea pages redirect to projects since #620: nothing to read there.
+    expect(parsePagePath("/en/ideas/abc?x=1")).toBeNull();
     expect(parsePagePath("/utlysningar/vinnova-1")).toEqual({ kind: "call", id: "vinnova-1" });
     expect(parsePagePath("/sv/about")).toEqual({ kind: "sitePage", id: "about" });
     expect(parsePagePath("/sv/messages/room1")).toBeNull();
@@ -92,11 +92,6 @@ describe("read_project follows the page's rules", () => {
 });
 
 describe("read_page", () => {
-  it("someone else's draft idea is not found", async () => {
-    mockDb.idea.findUnique.mockResolvedValue({ title: "Hemlig", description: "x", status: "draft", hiddenAt: null, authorId: "other", createdAt: new Date(), sdgGoals: [], author: { name: "A" }, _count: { votes: 0 } });
-    expect(await readPage("/sv/ideas/i1", visitor)).toMatch(/Hittades inte/);
-  });
-
   it("a hidden profile is not found", async () => {
     mockDb.user.findUnique.mockResolvedValue({ name: "B", bio: "hemligt", country: null, showProfile: false, skills: [] });
     expect(await readPage("/sv/members/u2", visitor)).toMatch(/Hittades inte/);

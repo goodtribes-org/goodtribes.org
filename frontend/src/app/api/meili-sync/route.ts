@@ -6,7 +6,7 @@ import { indexDocuments, ensureLocaleFilterable } from "@/lib/meili";
 import { isSiteAdmin } from "@/lib/authz";
 
 
-// Full reindex of every project/idea/member — expensive (unpaginated
+// Full reindex of every project/member (the ideas are projects since #620) — expensive (unpaginated
 // findMany over all three tables) and previously gated on nothing but being
 // logged in, which meant any authenticated user could trigger it on demand.
 // Restricted to site admins, or an automated caller presenting CRON_SECRET
@@ -23,17 +23,10 @@ export async function POST(request: Request) {
     }
   }
 
-  const [projects, ideas, users] = await Promise.all([
+  const [projects, users] = await Promise.all([
     prisma.project.findMany({
       where: PUBLIC_PROJECT_WHERE,
       include: { owner: { select: { name: true } }, translations: true },
-    }),
-    prisma.idea.findMany({
-      include: {
-        author: { select: { name: true } },
-        _count: { select: { votes: true } },
-        translations: true,
-      },
     }),
     prisma.user.findMany({
       where: { showProfile: true },
@@ -42,7 +35,6 @@ export async function POST(request: Request) {
 
   await Promise.all([
     ensureLocaleFilterable("projects"),
-    ensureLocaleFilterable("ideas"),
     indexDocuments(
       "projects",
       projects.flatMap((p) => {
@@ -64,25 +56,6 @@ export async function POST(request: Request) {
       })
     ),
     indexDocuments(
-      "ideas",
-      ideas.flatMap((i) => {
-        const base = {
-          id: `idea-${i.id}`,
-          type: "idea",
-          title: i.title,
-          description: i.description ?? "",
-          url: `/ideas/${i.id}`,
-          authorName: i.author.name ?? "",
-          votes: i._count.votes,
-          locale: "sv",
-        };
-        const en = i.translations.find((t) => t.locale === "en");
-        return en
-          ? [base, { ...base, id: `idea-${i.id}__en`, title: en.title, description: en.description ?? "", locale: "en" }]
-          : [base];
-      })
-    ),
-    indexDocuments(
       "members",
       users.map((u) => ({
         id: `member-${u.id}`,
@@ -97,7 +70,6 @@ export async function POST(request: Request) {
   return NextResponse.json({
     synced: {
       projects: projects.length,
-      ideas: ideas.length,
       members: users.length,
     },
   });

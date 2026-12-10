@@ -48,17 +48,57 @@ export const OPEN_DREAM_CARD_SELECT = {
   sdgGoals: true,
   openForHelpAt: true,
   abandonedAt: true,
+  challengeFeaturedAt: true,
   owner: { select: { name: true } },
   _count: { select: { ownershipInterests: true } },
 } satisfies Prisma.ProjectSelect;
 
 export type OpenDreamCardData = Prisma.ProjectGetPayload<{ select: typeof OPEN_DREAM_CARD_SELECT }>;
 
-export async function listOpenDreams(opts: { take?: number; challengeId?: string } = {}): Promise<OpenDreamCardData[]> {
+type ListOpts = { take?: number; skip?: number; challengeId?: string; fundingCallId?: string; sdg?: number };
+
+function listWhere(opts: ListOpts): Prisma.ProjectWhereInput {
+  return {
+    ...OPEN_DREAM_WHERE,
+    ...(opts.challengeId ? { challengeId: opts.challengeId } : {}),
+    ...(opts.fundingCallId ? { dreamFundingCallId: opts.fundingCallId } : {}),
+    ...(opts.sdg ? { sdgGoals: { has: opts.sdg } } : {}),
+  };
+}
+
+// Newest first; on a challenge the organisation's featured answers lead.
+export async function listOpenDreams(opts: ListOpts = {}): Promise<OpenDreamCardData[]> {
   return prisma.project.findMany({
-    where: { ...OPEN_DREAM_WHERE, ...(opts.challengeId ? { challengeId: opts.challengeId } : {}) },
-    orderBy: { openForHelpAt: "desc" },
+    where: listWhere(opts),
+    orderBy: opts.challengeId ? [{ challengeFeaturedAt: { sort: "desc", nulls: "last" } }, { openForHelpAt: "desc" }] : { openForHelpAt: "desc" },
     take: opts.take ?? 24,
+    skip: opts.skip ?? 0,
+    select: OPEN_DREAM_CARD_SELECT,
+  });
+}
+
+export async function countOpenDreams(opts: ListOpts = {}): Promise<number> {
+  return prisma.project.count({ where: listWhere(opts) });
+}
+
+// Every public answer to a challenge (#620): the open dreams and the ones
+// someone has taken on or closed since. The organisation's featured first.
+export async function listChallengeAnswers(challengeId: string, take = 100): Promise<OpenDreamCardData[]> {
+  return prisma.project.findMany({
+    where: { ...PUBLIC_PROJECT_WHERE, challengeId },
+    orderBy: [{ challengeFeaturedAt: { sort: "desc", nulls: "last" } }, { createdAt: "desc" }],
+    take,
+    select: OPEN_DREAM_CARD_SELECT,
+  });
+}
+
+// The public dreams shared to a funding call (#620), open or taken on since.
+// Application projects (Project.fundingCallId) are private drafts and never here.
+export async function listCallDreams(fundingCallId: string, take = 100): Promise<OpenDreamCardData[]> {
+  return prisma.project.findMany({
+    where: { ...PUBLIC_PROJECT_WHERE, dreamFundingCallId: fundingCallId },
+    orderBy: { createdAt: "desc" },
+    take,
     select: OPEN_DREAM_CARD_SELECT,
   });
 }

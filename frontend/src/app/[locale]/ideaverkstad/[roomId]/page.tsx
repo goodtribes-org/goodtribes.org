@@ -39,7 +39,7 @@ export default async function IdeaThreadPage({
   const [room, messages, participants, mentionables] = await Promise.all([
     prisma.room.findUnique({
       where: { id: roomId },
-      select: { convertedToIdeaId: true, convertedToProjectId: true, aiProjectPlan: { select: { status: true } } },
+      select: { convertedToProjectId: true, aiProjectPlan: { select: { status: true } } },
     }),
     prisma.message.findMany({
       where: { roomId, hiddenAt: null },
@@ -59,7 +59,7 @@ export default async function IdeaThreadPage({
     getRoomMentionables(access.room, userId),
   ]);
 
-  const alreadyConverted = !!room?.convertedToIdeaId || !!room?.convertedToProjectId;
+  const alreadyConverted = !!room?.convertedToProjectId;
 
   return (
     <div className="max-w-3xl mx-auto">
@@ -70,12 +70,6 @@ export default async function IdeaThreadPage({
         <div className="flex gap-2">
           {!alreadyConverted && !isAiIntake && (
             <>
-              <Link
-                href={`/ideas/new?fromThread=${roomId}`}
-                className="px-3 py-1.5 text-xs font-medium rounded border border-muted-teal text-dark-slate/70 hover:border-seagrass hover:text-seagrass transition-colors"
-              >
-                {t("saveToIdeaFeed")}
-              </Link>
               <Link
                 href={`/projects/new?fromThread=${roomId}`}
                 className="px-3 py-1.5 text-xs font-medium rounded bg-coral text-white hover:bg-watermelon transition-colors"
