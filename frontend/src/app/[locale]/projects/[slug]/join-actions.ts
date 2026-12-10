@@ -7,7 +7,8 @@ import { redirect } from "next/navigation";
 import { createNotification } from "@/lib/notify";
 import { logActivity } from "@/lib/activity";
 import { sendEmail } from "@/lib/email";
-import { hasProjectRole, PROJECT_LEAD_ROLES, isExcludedFromProject } from "@/lib/authz";
+import { hasProjectRole, isSiteAdmin, PROJECT_LEAD_ROLES, isExcludedFromProject } from "@/lib/authz";
+import { joinRequestRecipients } from "@/lib/joinRequestRecipients";
 import { PROJECTS_LIST_TAG, invalidateListCache } from "@/lib/listCache";
 
 
@@ -35,10 +36,13 @@ export async function requestToJoin(projectId: string, slug: string, message: st
       select: { name: true },
     });
 
+    // The leads, or the site admins when only agents lead it (#645).
+    const recipientIds = await joinRequestRecipients(project.members.map((m) => m.userId));
+
     await Promise.all(
-      project.members.map((m) =>
+      recipientIds.map((userId) =>
         createNotification({
-          userId: m.userId,
+          userId,
           type: "join_request",
           title: `${requester?.name ?? "Someone"} wants to join ${project.title}`,
           body: message || undefined,
@@ -47,9 +51,8 @@ export async function requestToJoin(projectId: string, slug: string, message: st
       )
     );
 
-    const owners = project.members.filter((m) => PROJECT_LEAD_ROLES.includes(m.role as typeof PROJECT_LEAD_ROLES[number]));
     const ownerUsers = await prisma.user.findMany({
-      where: { id: { in: owners.map((m) => m.userId) } },
+      where: { id: { in: recipientIds } },
       select: { email: true, name: true },
     });
     const base = process.env.NEXTAUTH_URL ?? "https://goodtribes.org";
@@ -82,7 +85,9 @@ export async function respondToJoinRequest(
     select: { projectId: true, userId: true },
   });
   if (!pending) return;
-  if (!(await hasProjectRole(pending.projectId, session.user.id, PROJECT_LEAD_ROLES))) return;
+  // A lead, or a site admin (the members page shows them the buttons, and
+  // they answer for projects only agents lead, #645).
+  if (!(await hasProjectRole(pending.projectId, session.user.id, PROJECT_LEAD_ROLES)) && !(await isSiteAdmin(session.user.id))) return;
 
   // A Granskningsrådet project_ban overrides an approval decision — the
   // requester is excluded from this specific project regardless of what

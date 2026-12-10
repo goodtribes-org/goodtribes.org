@@ -12,8 +12,10 @@ import type { AgentRole } from "@/lib/aiAgents";
 // list below, and __tests__/adminOps.test.ts keeps it that way.
 // ownership.set (#641) is a site admin's transfer from the project's
 // settings, with "Startat av" too, and like it always needs a reason.
+// membership.leave (#645) is the "Lämna projektet" button for the caller's
+// own membership only: it never removes anyone else.
 
-export const ADMIN_OPS = ["status", "canvas.set-block", "market-scan", "gate.brief", "ownership.set"] as const;
+export const ADMIN_OPS = ["status", "canvas.set-block", "market-scan", "gate.brief", "ownership.set", "membership.leave"] as const;
 export type AdminOp = (typeof ADMIN_OPS)[number];
 
 /** Ops that call the AI run as background jobs (AiJob), one per project. */

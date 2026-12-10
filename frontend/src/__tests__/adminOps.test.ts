@@ -8,7 +8,7 @@ const base = { projects: ["plantera"], actingAs: "Admin@Example.org", requestedB
 
 describe("admin API rules", () => {
   it("only the listed ops exist, and only the AI ones run as jobs", () => {
-    expect([...ADMIN_OPS]).toEqual(["status", "canvas.set-block", "market-scan", "gate.brief", "ownership.set"]);
+    expect([...ADMIN_OPS]).toEqual(["status", "canvas.set-block", "market-scan", "gate.brief", "ownership.set", "membership.leave"]);
     expect([...BACKGROUND_OPS]).toEqual(["market-scan", "gate.brief"]);
   });
 
@@ -42,6 +42,13 @@ describe("admin API rules", () => {
     expect(parseAdminOpRequest({ ...base, action: "ownership.set", to: "agent:idea-developer" }).ok).toBe(false);
     expect(parseAdminOpRequest({ ...base, action: "ownership.set", to: "agent:idea-developer", reason: "x".repeat(501) }).ok).toBe(false);
     expect(parseAdminOpRequest({ ...base, action: "ownership.set", reason: "x" }).ok).toBe(false);
+  });
+
+  it("membership.leave takes only the projects: it is always the caller who leaves", () => {
+    const ok = parseAdminOpRequest({ ...base, action: "membership.leave", projects: ["plantera", "golf"], to: "someone@else.se" });
+    expect(ok.ok && ok.req).toEqual({ action: "membership.leave", projects: ["plantera", "golf"], actingAs: "admin@example.org", requestedBy: "claude-code" });
+    const src = fs.readFileSync(path.join(__dirname, "..", "lib/adminOps.ts"), "utf8");
+    expect(src).toMatch(/leaveProjectMembership\(\{ id: p\.id, ownerId: p\.ownerId \}, actor\.id\)/);
   });
 
   it("canvas.set-block takes one project and known, non-empty blocks", () => {
