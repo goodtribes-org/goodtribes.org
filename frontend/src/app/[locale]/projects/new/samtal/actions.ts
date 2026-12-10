@@ -23,6 +23,9 @@ import { markChecklistDone } from "@/app/[locale]/projects/[slug]/guide/actions"
 import { creditAiForStep } from "@/lib/ideaStepCards";
 import { requestContentLocale } from "@/lib/aiLanguage";
 import { deleteDocument } from "@/lib/meili";
+import { assertOpenDreamRoom } from "@/lib/openDreams";
+import { parseOpenDream } from "@/lib/openDreamRules";
+import { announceOpenDream } from "@/lib/openDreamAnnounce";
 
 // A fixed opener, not an AI call — the first model call happens on the
 // user's first reply (see triggerDreamReply).
@@ -135,7 +138,10 @@ export async function createProjectFromDream(roomId: string) {
   // AI is spent.
   const basedOnIdeaId = (dream.state as { basedOnIdeaId?: unknown } | null)?.basedOnIdeaId;
   const fromIdea = typeof basedOnIdeaId === "string";
-  if (!dream.projectId && !fromIdea && (await countOwnDrafts(userId)) >= MAX_DRAFTS) {
+  // Öppen för hjälp (#619): shared from Drömguiden for someone else to drive.
+  const openDream = parseOpenDream(dream.state);
+  if (!dream.projectId && openDream) await assertOpenDreamRoom(userId);
+  else if (!dream.projectId && !fromIdea && (await countOwnDrafts(userId)) >= MAX_DRAFTS) {
     throw new DraftLimitError();
   }
 
@@ -206,7 +212,9 @@ export async function createProjectFromDream(roomId: string) {
         publish: fromIdea,
         // An idea for a funding call: a private application project (#345).
         fundingCallId: fromIdea ? await ideaFundingCallId(basedOnIdeaId) : null,
+        openDream: openDream ?? undefined,
       });
+      if (openDream) await announceOpenDream(project.id, userId);
       // Din dröm on a shared idea (#233): link back and tell its author.
       if (fromIdea) await linkProjectToIdea(basedOnIdeaId, project.id, userId);
       // Förebild (#481): the project chosen as a starting point, if any.

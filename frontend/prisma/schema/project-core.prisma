@@ -89,6 +89,15 @@ model Project {
   // express interest in taking over; a founder/site-admin then picks one to
   // transfer ownership to via transferOwnership (see ownership-actions.ts).
   abandonedAt DateTime?
+  // Öppen för hjälp (#619): a dream shared so that anyone may help or take
+  // it on. Published at once, listed on /ideas while it's in the Dröm phase,
+  // and any logged-in person may comment on its Dröm documents. Doesn't count
+  // against MAX_DRAFTS; MAX_OPEN_DREAMS caps those nobody else has joined.
+  openForHelpAt DateTime?
+  // The organisation's challenge (#228) this dream answers (#619), the
+  // project-side twin of Idea.challengeId.
+  challengeId String?
+  challenge   Challenge? @relation("ChallengeProjects", fields: [challengeId], references: [id], onDelete: SetNull)
   hiddenAt    DateTime?
   hiddenById  String?
   hiddenReason ContentHideReason?
@@ -274,6 +283,8 @@ model Project {
 
   @@index([basedOnIdeaId])
   @@index([fundingCallId])
+  @@index([challengeId])
+  @@index([openForHelpAt])
   @@index([publishedAt])
   // AI-krediter (#370)
   aiCreditEntries  AiCreditEntry[]

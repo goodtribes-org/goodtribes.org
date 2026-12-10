@@ -8,6 +8,8 @@ import { normalizeContentLocale, requestContentLocale } from "@/lib/aiLanguage";
 import { createIdeaStepCards } from "@/lib/ideaStepCards";
 import { DraftLimitError, MAX_DRAFTS, countOwnDrafts } from "@/lib/projectVisibility";
 import { logEventAction } from "@/lib/events";
+import { assertOpenDreamRoom } from "@/lib/openDreams";
+import { logStewardship } from "@/lib/stewardship";
 
 export type CreateProjectParams = {
   title: string;
@@ -42,6 +44,11 @@ export type CreateProjectParams = {
   // Utlysningar (#345): started for this funding call. Always a private
   // draft (applicants compete), and outside the MAX_DRAFTS limit.
   fundingCallId?: string | null;
+  // Öppen för hjälp (#619): "Någon annan får driva det" in Drömguiden. The
+  // project is published at once, open for help, and looking for someone to
+  // take it on (abandonedAt, #618); optionally an answer to a challenge.
+  // Outside MAX_DRAFTS, but capped by MAX_OPEN_DREAMS (OpenDreamLimitError).
+  openDream?: { challengeId?: string | null };
 };
 
 // Shared core of project creation — slug-retry, the Project row itself, the
@@ -58,8 +65,10 @@ export async function createProjectRecord(params: CreateProjectParams) {
     tags = [], sdgGoals = [], orgId = null,
     skillIds = [], aiMode = null, ideaStepCards = true, dreamFounderId, fundingCallId = null,
   } = params;
-  const publish = !fundingCallId && (params.publish ?? false);
-  if (!publish && !fundingCallId && (await countOwnDrafts(ownerId)) >= MAX_DRAFTS) throw new DraftLimitError();
+  const openDream = !fundingCallId ? params.openDream : undefined;
+  const publish = !fundingCallId && (!!openDream || (params.publish ?? false));
+  if (openDream) await assertOpenDreamRoom(ownerId);
+  else if (!publish && !fundingCallId && (await countOwnDrafts(ownerId)) >= MAX_DRAFTS) throw new DraftLimitError();
   const legalType = params.legalType && isCreatableLegalType(params.legalType) ? params.legalType : "NONPROFIT_UMBRELLA";
 
   const contentLocale = params.contentLocale ? normalizeContentLocale(params.contentLocale) : await requestContentLocale();
@@ -77,9 +86,14 @@ export async function createProjectRecord(params: CreateProjectParams) {
           ...(orgId ? { orgId } : {}),
           ...(aiMode ? { aiMode } : {}),
           ...(fundingCallId ? { fundingCallId } : {}),
+          ...(openDream
+            ? { openForHelpAt: new Date(), abandonedAt: new Date(), ...(openDream.challengeId ? { challengeId: openDream.challengeId } : {}) }
+            : {}),
         },
       });
       await prisma.projectMember.create({ data: { projectId: project.id, userId: ownerId, role: "FOUNDER" } });
+      // Shared for someone else to drive: the same trace as "Släpp drömmen".
+      if (openDream) await logStewardship({ project, kind: "ABANDONED", actorId: ownerId, fromUserId: ownerId, reason: "Delad som öppen dröm" });
       await prisma.phaseTransition.create({
         data: { projectId: project.id, fromPhase: null, toPhase: project.phase, changedById: ownerId },
       });
