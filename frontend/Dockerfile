@@ -37,7 +37,17 @@ ENV NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=$NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY
 ARG GIT_SHA=unknown
 ENV NEXT_DEPLOYMENT_ID=$GIT_SHA
 RUN npx prisma generate
-RUN npm run build
+# A fixed Server Actions key (#613): Next otherwise makes a new random key per
+# build, so a tab left open across a deploy sends bound arguments the new build
+# can't decrypt (a 500 instead of the action). CI derives the key from an
+# existing repo secret and hands it in as a BuildKit secret, so it never lands
+# in an image layer or the build history. Without it (local builds, PRs that
+# get no secrets) the file is missing and Next makes its own random key.
+RUN --mount=type=secret,id=server_actions_key \
+    if [ -s /run/secrets/server_actions_key ]; then \
+      export NEXT_SERVER_ACTIONS_ENCRYPTION_KEY="$(cat /run/secrets/server_actions_key)"; \
+    fi; \
+    npm run build
 
 # Runner
 FROM base AS runner
