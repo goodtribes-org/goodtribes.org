@@ -59,7 +59,8 @@ describe("public surfaces filter out drafts", () => {
   const projectDir = path.join(__dirname, "..", "app", "[locale]", "projects", "[slug]");
 
   it("every project page goes through the draft gate in the shared layout", () => {
-    expect(fs.readFileSync(path.join(projectDir, "layout.tsx"), "utf8")).toContain("notFoundUnlessVisible(slug)");
+    // The guest link (#617) lets a guest through here; the pages keep them out.
+    expect(fs.readFileSync(path.join(projectDir, "layout.tsx"), "utf8")).toContain("notFoundUnlessVisible(slug, \"dreamGuest\")");
   });
 
   // A page's generateMetadata runs even when the layout 404s, so it must
@@ -75,6 +76,6 @@ describe("public surfaces filter out drafts", () => {
   });
 
   it.each(withSlugMetadata.map((f) => [path.relative(projectDir, f)]))("%s checks the draft gate in generateMetadata", (rel) => {
-    expect(fs.readFileSync(path.join(projectDir, rel), "utf8")).toContain("await notFoundUnlessVisible(slug)");
+    expect(fs.readFileSync(path.join(projectDir, rel), "utf8")).toMatch(/await notFoundUnlessVisible\(slug(, "dreamGuest")?\)/);
   });
 });

@@ -4543,7 +4543,8 @@
     "createdWithoutSuggestions": "Förslagen kunde inte tas fram just nu, så projektet skapades utan dem. Dina svar står i beskrivningen, och allt annat fungerar som vanligt.",
     "createdWithoutSuggestionsLimit": "Du har bett om många förslag den senaste timmen, så projektet skapades utan dem. Dina svar står i beskrivningen, och allt annat fungerar som vanligt.",
     "tagline": "Från dröm till verksamhetsidé",
-    "interviewAnswerAnon": "Svar via formuläret"
+    "interviewAnswerAnon": "Svar via formuläret",
+    "guestUnnamed": "En gäst"
   },
   "PhaseGate": {
     "intro": "Drömfasen är klar när ni vet tillräckligt för att börja testa lösningen. Här ser ni vad som är gjort, vad underlaget säger — och ni fattar beslutet. Ni kan gå vidare även om något saknas; det noteras bara.",
@@ -7768,5 +7769,36 @@
     "manage": "Ta bort svar",
     "remove": "Ta bort",
     "removeConfirm": "Ta bort svaret? Det går inte att ångra."
+  },
+  "ProjectGuest": {
+    "bannerHeading": "Du är gäst i den här drömmen",
+    "bannerBody": "Du kan läsa Drömfasens sidor och kommentera canvasen. Teamet bestämmer, redigerar och tar hand om allt annat.",
+    "navLabel": "Drömfasens sidor",
+    "navDream": "Drömfasen",
+    "navCanvas": "Social Lean Canvas",
+    "navCustomerModel": "Kundmodell",
+    "navMarketScan": "Omvärldsbevakning",
+    "boxHeading": "Bjud in gäster att läsa och kommentera",
+    "summaryNone": "Ingen gästlänk",
+    "summaryOpen": "Länken är öppen · {count, plural, =0 {inga gäster än} one {# gäst} other {# gäster}}",
+    "boxIntro": "Dela länken med dem du vill ha synpunkter från. Den som öppnar den och loggar in kan läsa Drömfasens sidor och kommentera canvasen, även medan projektet är ett utkast. Gäster kan inte redigera, rösta eller se tavlan, chatten eller intervjuerna.",
+    "linkLabel": "Gästlänk",
+    "copy": "Kopiera",
+    "copied": "Kopierad",
+    "create": "Skapa en gästlänk",
+    "close": "Stäng länken",
+    "confirmClose": "Stänga länken? Alla som kommit in med den förlorar åtkomsten.",
+    "guestList": "Gäster: {names}",
+    "noGuests": "Ingen har använt länken än.",
+    "error": "Det gick inte. Försök igen.",
+    "pageEyebrow": "Gästlänk till en dröm",
+    "pageBody": "Du är inbjuden att läsa drömmen och kommentera den. Dina kommentarer hjälper teamet att utveckla idén.",
+    "pageLimits": "Som gäst ser du Drömfasens sidor. Du kan kommentera, men inte redigera, rösta eller se teamets tavla.",
+    "accept": "Öppna drömmen",
+    "loginFirst": "Logga in först, så vet teamet vem som kommenterar.",
+    "login": "Logga in",
+    "closedHeading": "Länken är stängd",
+    "closedBody": "Teamet har stängt den här gästlänken. Be dem om en ny om du vill fortsätta.",
+    "home": "Till startsidan"
   }
 }

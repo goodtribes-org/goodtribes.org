@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { hasProjectRole, isSiteAdmin, PROJECT_LEAD_ROLES } from "@/lib/authz";
 import { canCommentOnFields } from "@/lib/fieldComments";
+import type { ProposableEntity } from "@/lib/proposableFields";
 import { agentUserIds } from "@/lib/aiAgents";
 import { countByField, type PendingCount } from "@/lib/pendingWorkRules";
 
@@ -18,7 +19,7 @@ export async function loadPendingWork(
   const [isLead, admin, seesComments] = await Promise.all([
     hasProjectRole(projectId, viewerId, PROJECT_LEAD_ROLES),
     isSiteAdmin(viewerId),
-    canCommentOnFields(projectId, viewerId),
+    canCommentOnFields(projectId, viewerId, entity as ProposableEntity | undefined),
   ]);
   const seeAll = isLead || admin;
   const fieldWhere = entity ? { field: { startsWith: `${entity}.` } } : {};

@@ -53,6 +53,9 @@ import { IMPACT_MODEL_FIELDS } from "../impact-model/fields";
 import InterviewSynthesisPanel from "./InterviewSynthesisPanel";
 import InterviewQuickLog from "./InterviewQuickLog";
 import PhaseGateSection from "./PhaseGateSection";
+import DocumentComments from "@/components/DocumentComments";
+import GuestLinkBox from "./GuestLinkBox";
+import { isOnlyGuest, loadGuestLinkState } from "@/lib/projectGuests";
 import { ideaGateCriteria, type GateBrief } from "@/lib/phaseGate";
 import { currentAssumptions, latestInsight, type CritiqueContent, type SynthesisContent } from "@/lib/ideaInsights";
 import { isAiProjectStartAvailable } from "@/lib/aiProjectStart";
@@ -85,7 +88,7 @@ export default async function IdeaOverviewPage({
   searchParams: Promise<{ view?: string; skapad?: string; utanForslag?: string; step?: string }>;
 }) {
   const { locale, slug } = await params;
-  await notFoundUnlessVisible(slug);
+  await notFoundUnlessVisible(slug, "dreamGuest");
   const { view, skapad, utanForslag, step } = await searchParams;
   const session = await auth();
   if (!session?.user?.id) redirect("/login");
@@ -138,9 +141,12 @@ export default async function IdeaOverviewPage({
   // Content (texts, canvas, scan, guide, drafts): leads and site admins (#581).
   // Decisions, step "Klar", cards and invitations: leads only (isLead).
   const canEdit = isLead || (await isSiteAdmin(session.user.id));
+  // Here through the guest link (#617): the phase's texts and comments, but
+  // not the team's cards behind them.
+  const onlyGuest = await isOnlyGuest(project.id, session.user.id);
   const inIdeaPhase = project.phase === "IDEA" || project.phase === "SPRINT";
   const criterionLabel = (key: string) => tCheck(key as Parameters<typeof tCheck>[0]);
-  const work = await getPhaseWork(slug, "IDEA");
+  const work = onlyGuest ? null : await getPhaseWork(slug, "IDEA");
   const decisionDate = (d: Date) => d.toLocaleDateString(locale === "sv" ? "sv-SE" : "en-GB", { day: "numeric", month: "short", year: "numeric" });
   // The interview form (#616): its answers count with the log.
   const interviewForm = await getInterviewForm(project.id);
@@ -168,7 +174,7 @@ export default async function IdeaOverviewPage({
   const doneKeys = new Set([...checked.map((c) => c.itemKey), ...autoDone]);
   // The kanban cards for each step (KanbanCard.phase/stepKey), for the
   // step's "☐ n uppgifter" in its title row.
-  const stepCardRows = await prisma.kanbanCard.findMany({
+  const stepCardRows = onlyGuest ? [] : await prisma.kanbanCard.findMany({
     where: { projectSlug: slug, phase: { in: ["IDEA", "SPRINT"] }, stepKey: { not: null } },
     orderBy: [{ column: "asc" }, { order: "asc" }],
     select: { id: true, title: true, column: true, stepKey: true, assigneeId: true },
@@ -281,6 +287,10 @@ export default async function IdeaOverviewPage({
   const showCreatedPrompt = skapad === "1" && isLead
     && (await prisma.kanbanCard.count({ where: { projectSlug: slug, openToPublic: true, column: { not: "DONE" } } })) === 0;
   const canvasRowForScan = (project.leanCanvas ?? {}) as Record<string, string | null>;
+  const guestBoxState = async () => {
+    const { link, guests } = await loadGuestLinkState(project.id);
+    return { url: link ? `${APP_URL.replace(/\/$/, "")}/${locale}/gast/${link.token}` : null, guests: guests.map((g) => g.name ?? t("guestUnnamed")) };
+  };
 
   return (
     <div data-phase-page className="flex flex-col gap-5 pt-3 pb-6">
@@ -295,6 +305,12 @@ export default async function IdeaOverviewPage({
         <FillJobBar inProgress={isFillInProgress(fill)} job={fillJob} canCancel={canEdit || siteAdmin} path={`/projects/${slug}/ide`} />
         <PhasePendingNote projectId={project.id} slug={slug} phase="IDEA" />
       </div>
+      {/* Share the phase with guests (#617): leads and site admins. */}
+      {canEdit && (
+        <div data-keep>
+          <GuestLinkBox slug={slug} state={await guestBoxState()} />
+        </div>
+      )}
       {/* Drömguiden made the project without suggestions because they were paused (steg 12, #524). */}
       {/* "grans": the person's own hourly limit, not a pause (#571). */}
       {skapad === "1" && (utanForslag === "1" || utanForslag === "grans") && canEdit && (
@@ -411,7 +427,10 @@ export default async function IdeaOverviewPage({
             suggestions={leanCanvasAi.suggestions}
           />
         </CanvasIterateProvider>
-      </OverviewSection>      </div>
+      </OverviewSection>
+      {/* Comments on the canvas's fields (#595), for the team and guests (#617). */}
+      <DocumentComments slug={slug} entity="leanCanvas" />
+      </div>
 
       <div data-step="ai_reviewed" className="flex flex-col gap-5">
       <OverviewSection id="mal" introKey="sdg" after={<>{canEdit && aiAvailable && sdgAiMode !== "MANUAL" && <SdgAiButton slug={slug} />}<StepActions>{stepDone("ai_reviewed")}</StepActions></>} title={t("sdgHeading")} fill={fill.about} writingLabel={writing} folded={fold(t("foldedSdg", { count: project.sdgGoals.length }))}>
@@ -547,7 +566,7 @@ export default async function IdeaOverviewPage({
                 : null
             }
             fieldLabels={fieldLabels}
-            work={gateWork(work, criterionLabel)}
+            work={work ? gateWork(work, criterionLabel) : undefined}
             canEdit={canEdit}
             canDecide={isLead}
             isFounder={isFounder}

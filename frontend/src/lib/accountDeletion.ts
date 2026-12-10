@@ -58,6 +58,7 @@ export async function deleteAccountFor(userId: string): Promise<{ transferred: n
     prisma.session.deleteMany({ where: { userId } }),
     prisma.account.deleteMany({ where: { userId } }),
     prisma.projectMember.deleteMany({ where: { userId } }),
+    prisma.projectGuest.deleteMany({ where: { userId } }),
     prisma.projectOwnershipInterest.deleteMany({ where: { userId } }),
     prisma.notification.deleteMany({ where: { userId } }),
     // Their own assistants (#590) and admin API keys (#588) stop at once.

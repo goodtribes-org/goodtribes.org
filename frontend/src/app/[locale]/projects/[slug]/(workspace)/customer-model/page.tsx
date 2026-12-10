@@ -24,7 +24,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  await notFoundUnlessVisible(slug);
+  await notFoundUnlessVisible(slug, "dreamGuest");
   const project = await prisma.project.findUnique({ where: { slug }, select: { title: true } });
   if (!project) return {};
   return { title: `${project.title} — Kundmodell` };
@@ -36,7 +36,7 @@ export default async function CustomerModelPage({
   params: Promise<{ locale: Locale; slug: string }>;
 }) {
   const { locale, slug } = await params;
-  await notFoundUnlessVisible(slug);
+  await notFoundUnlessVisible(slug, "dreamGuest");
   const [session, t, tCanvas] = await Promise.all([
     auth(),
     getTranslations({ locale, namespace: "CustomerModelPage" }),

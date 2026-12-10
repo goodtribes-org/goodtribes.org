@@ -235,6 +235,8 @@ model Project {
   aiJobs             AiJob[]
   pageReviews        PageReview[]
   fieldComments      FieldComment[]
+  guestLinks         ProjectGuestLink[]
+  guests             ProjectGuest[]
   phaseFills         PhaseFill[]
   roleNeeds          ProjectRoleNeed[]
   dreamConversation  DreamConversation?

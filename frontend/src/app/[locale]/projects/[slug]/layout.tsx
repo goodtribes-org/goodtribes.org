@@ -5,6 +5,8 @@ import { publishMissing } from "@/lib/projectVisibility";
 import { notFoundUnlessVisible } from "@/lib/projectDraftGate";
 import DraftBanner from "./DraftBanner";
 import RemovedBanner from "./RemovedBanner";
+import GuestBanner from "./GuestBanner";
+import { isOnlyGuest } from "@/lib/projectGuests";
 import { canRestoreProject } from "@/lib/projectRemoval";
 
 // Every page of a project goes through here, so this is where a draft
@@ -25,7 +27,7 @@ export default async function ProjectLayout({
   // A missing project is the page's own notFound(), as before.
   if (!project || (project.publishedAt && !project.removedAt)) return <>{children}</>;
 
-  await notFoundUnlessVisible(slug);
+  await notFoundUnlessVisible(slug, "dreamGuest");
   const userId = (await auth())?.user?.id;
 
   // Taken away (steg 15, #563): its members and site admins still see it,
@@ -38,6 +40,17 @@ export default async function ProjectLayout({
           canRestore={await canRestoreProject(project, userId!)}
           reason={project.removedReason}
         />
+        {children}
+      </>
+    );
+  }
+
+  // Here only through the guest link (#617): no publish or delete, just
+  // what a guest can do.
+  if (await isOnlyGuest(project.id, userId)) {
+    return (
+      <>
+        <GuestBanner />
         {children}
       </>
     );

@@ -15,7 +15,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  await notFoundUnlessVisible(slug);
+  await notFoundUnlessVisible(slug, "dreamGuest");
   const project = await prisma.project.findUnique({ where: { slug }, select: { title: true } });
   if (!project) return {};
   return { title: `${project.title} — Omvärldsbevakning` };
@@ -27,7 +27,7 @@ export default async function MarketScanPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  await notFoundUnlessVisible(slug);
+  await notFoundUnlessVisible(slug, "dreamGuest");
   const session = await auth();
 
   const project = await prisma.project.findUnique({ where: { slug }, select: { id: true } });
