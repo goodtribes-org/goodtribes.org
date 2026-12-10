@@ -38,6 +38,13 @@ export function visibleProposal(r: { authorId: string; proposedValue: string }, 
 
 export const ASSISTANT_TOOLS: ToolDef[] = [
   {
+    name: "agent_projects",
+    description:
+      "Projekten agenten får arbeta i: publicerade projekt vars team inte har stängt av AI (inte borttagna, dolda eller arkiverade). Senast ändrade först, högst 50. Sök på titeln med query.",
+    scope: "READ",
+    inputSchema: { type: "object", properties: { query: { type: "string", description: "Del av projektets titel (valfritt)." } }, additionalProperties: false },
+  },
+  {
     name: "my_projects",
     description: "Projekten jag är med i: slug, titel, fas, min roll och länk.",
     scope: "READ",
@@ -213,8 +220,17 @@ export const ASSISTANT_TOOLS: ToolDef[] = [
 
 export const WRITE_TOOLS = new Set(ASSISTANT_TOOLS.filter((t) => t.scope === "SUGGEST").map((t) => t.name));
 
-export function toolsFor(scope: AssistantScopeName): ToolDef[] {
-  return ASSISTANT_TOOLS.filter((t) => scope === "SUGGEST" || t.scope === "READ");
+// Who is calling (#635): a member's own assistant, or an agent key working as
+// one of the agent roles. An agent has no projects or to-do list of its own,
+// and never moves a card toward payment; a member has no use for the list of
+// projects open to agents.
+export type McpCallerKind = "member" | "agent";
+export const MEMBER_ONLY_TOOLS: ReadonlySet<string> = new Set(["my_projects", "my_todo", "submit_card_for_review"]);
+export const AGENT_ONLY_TOOLS: ReadonlySet<string> = new Set(["agent_projects"]);
+
+export function toolsFor(scope: AssistantScopeName, kind: McpCallerKind = "member"): ToolDef[] {
+  const hidden = kind === "agent" ? MEMBER_ONLY_TOOLS : AGENT_ONLY_TOOLS;
+  return ASSISTANT_TOOLS.filter((t) => !hidden.has(t.name) && (scope === "SUGGEST" || t.scope === "READ"));
 }
 
 export const MARKET_SCAN_TYPES = { competitor: "COMPETITOR", trend: "TREND", partner: "PARTNER_PROSPECT", regulation: "REGULATION" } as const;

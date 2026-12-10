@@ -59,7 +59,9 @@ export async function loadFieldThreads(projectId: string, entity?: string): Prom
 
 type Project = { id: string; slug: string; title: string; contentLocale?: string | null };
 
-export async function addFieldComment(input: { project: Project; field: string; body: unknown; authorId: string; parentId?: string | null; viaAssistant?: boolean }) {
+// accessChecked: the caller has already decided the author may comment here
+// (an agent key, #635, in a project open to agents); anyone else is checked.
+export async function addFieldComment(input: { project: Project; field: string; body: unknown; authorId: string; parentId?: string | null; viaAssistant?: boolean; accessChecked?: boolean }) {
   const { project, authorId } = input;
   const target = parseProposableField(input.field);
   // The documents' fields; the project's own texts have their comments elsewhere.
@@ -67,7 +69,7 @@ export async function addFieldComment(input: { project: Project; field: string; 
   const field = fieldKey(target);
   const check = checkCommentBody(input.body);
   if (!check.ok) throw new FieldCommentError(check.error);
-  if (!(await canCommentOnFields(project.id, authorId, target.entity))) throw new FieldCommentError("not_allowed");
+  if (!input.accessChecked && !(await canCommentOnFields(project.id, authorId, target.entity))) throw new FieldCommentError("not_allowed");
 
   let parentId: string | null = null;
   if (input.parentId) {

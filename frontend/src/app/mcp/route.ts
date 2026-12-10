@@ -1,5 +1,6 @@
 import { CORS_HEADERS, json, preflight, requestOrigin } from "@/lib/assistantHttp";
 import { authenticateAssistant } from "@/lib/assistantOAuth";
+import { actorRef, authenticateAgentKey } from "@/lib/agentKeys";
 import { bearerToken } from "@/lib/apiKeyRules";
 import { WRITE_TOOLS } from "@/lib/assistantToolRules";
 import { runAssistantTool } from "@/lib/assistantTools";
@@ -8,7 +9,8 @@ import { checkRateLimit } from "@/lib/rateLimit";
 
 // /mcp (#590): the MCP server a member adds to their own assistant.
 // Streamable HTTP, stateless: every POST carries a bearer token from
-// /api/oauth/token and is answered with JSON. No server-sent stream.
+// /api/oauth/token (a member's assistant) or an agent key from
+// /site-admin/api-keys (#635), and is answered with JSON. No server-sent stream.
 
 const CALLS_PER_10_MIN = 120;
 const WRITES_PER_HOUR = 40;
@@ -21,9 +23,11 @@ function unauthorized(origin: string) {
 
 export async function POST(req: Request) {
   const origin = requestOrigin(req);
-  const actor = await authenticateAssistant(bearerToken(req.headers.get("authorization")));
+  const token = bearerToken(req.headers.get("authorization"));
+  const actor = (await authenticateAssistant(token)) ?? (await authenticateAgentKey(token));
   if (!actor) return unauthorized(origin);
-  if (!(await checkRateLimit(`mcp:${actor.connectionId}`, CALLS_PER_10_MIN, 600))) {
+  const { rateKey } = actorRef(actor);
+  if (!(await checkRateLimit(`mcp:${rateKey}`, CALLS_PER_10_MIN, 600))) {
     return json({ jsonrpc: "2.0", id: null, error: { code: -32000, message: "För många anrop. Vänta en stund." } }, 429);
   }
   const body = await req.json().catch(() => undefined);
@@ -33,8 +37,9 @@ export async function POST(req: Request) {
   for (const msg of messages) {
     const res = await handleRpc(msg, {
       scope: actor.scope,
+      kind: actor.kind,
       run: async (name, args) => {
-        if (WRITE_TOOLS.has(name) && !(await checkRateLimit(`mcp-write:${actor.connectionId}`, WRITES_PER_HOUR, 3600))) {
+        if (WRITE_TOOLS.has(name) && !(await checkRateLimit(`mcp-write:${rateKey}`, WRITES_PER_HOUR, 3600))) {
           return { text: "För många ändringar den senaste timmen. Vänta en stund.", isError: true };
         }
         return runAssistantTool({ actor, origin }, name, args);

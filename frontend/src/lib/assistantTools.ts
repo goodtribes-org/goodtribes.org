@@ -19,9 +19,11 @@ import { snapshotImpactModel } from "@/lib/impactModelVersions";
 import { VALUE_PROPOSITION_FIELDS } from "@/app/[locale]/projects/[slug]/(workspace)/value-proposition/fields";
 import { revisionFieldLabels } from "@/lib/projectRevisionLabels";
 import { addFieldComment, FieldCommentError, loadFieldThreads } from "@/lib/fieldComments";
-import type { AssistantActor } from "@/lib/assistantOAuth";
+import { actorRef, type McpActor } from "@/lib/agentKeys";
+import { AGENT_CARD_COLUMN, AGENT_PROJECT_WHERE, agentMayWorkIn } from "@/lib/agentKeyRules";
+import { proposeAsAgent } from "@/lib/agentRevisions";
 import { LEAN_CANVAS_FIELDS, LEAN_CANVAS_STORED_FIELDS } from "@/app/[locale]/projects/[slug]/(workspace)/lean-canvas/fields";
-import { MARKET_SCAN_TYPES, MATERIAL_NOTE, ToolInputError, WRITE_TOOLS, parseReadableDocument, str, visibleProposal } from "@/lib/assistantToolRules";
+import { MARKET_SCAN_TYPES, MATERIAL_NOTE, ToolInputError, WRITE_TOOLS, parseReadableDocument, str, toolsFor, visibleProposal } from "@/lib/assistantToolRules";
 import { CUSTOMER_MODEL_BLOCKS, LEGACY_LEAN_CANVAS_FIELDS } from "@/app/[locale]/projects/[slug]/(workspace)/lean-canvas/fields";
 import { htmlToText } from "@/lib/htmlToText";
 import { agentUserIds } from "@/lib/aiAgents";
@@ -32,35 +34,67 @@ import { getTranslations } from "next-intl/server";
 // writes go through the same paths as the pages and are logged in
 // AssistantAction. Nothing here starts GoodTribes' own AI, mints tokens or
 // moves a card to Done.
+//
+// An agent key (#635) runs the same tools as one of the agent roles: it may
+// work in any project agentMayWorkIn allows instead of the member's own, and
+// writes the way the platform's agents do (proposals that replace the agents'
+// older ones, cards in the wishlist, no "via assistant" marking, since the
+// author is the agent itself).
 
-type Ctx = { actor: AssistantActor; origin: string };
+type Ctx = { actor: McpActor; origin: string };
+
+const isAgent = (ctx: Ctx) => ctx.actor.kind === "agent";
+
 
 const OPEN_COLUMNS = ["BACKLOG", "TODO", "DOING", "REVIEW"];
 
-async function memberProject(slug: string, userId: string) {
+const AGENT_GATE = { publishedAt: true, removedAt: true, hiddenAt: true, archivedAt: true, aiMode: true } as const;
+
+async function memberProject(slug: string, ctx: Ctx) {
   const project = await prisma.project.findUnique({
     where: { slug },
-    select: { id: true, slug: true, title: true, summary: true, description: true, phase: true, publishedAt: true, removedAt: true, hiddenAt: true, contentLocale: true },
+    select: { id: true, slug: true, title: true, summary: true, description: true, phase: true, contentLocale: true, ...AGENT_GATE },
   });
-  if (!project || project.removedAt || !(await isRealMember(project.id, userId))) throw new ToolInputError("Projektet finns inte, eller så är du inte medlem i det.");
+  if (isAgent(ctx)) {
+    if (!project || !agentMayWorkIn(project)) throw new ToolInputError("Projektet finns inte, eller så får agenter inte arbeta i det. Se agent_projects.");
+    return project;
+  }
+  if (!project || project.removedAt || !(await isRealMember(project.id, ctx.actor.userId))) throw new ToolInputError("Projektet finns inte, eller så är du inte medlem i det.");
   return project;
 }
 
-async function memberCard(cardId: string, userId: string) {
+async function memberCard(cardId: string, ctx: Ctx) {
   const card = await prisma.kanbanCard.findUnique({
     where: { id: cardId },
-    select: { id: true, title: true, column: true, assigneeId: true, source: true, projectSlug: true, project: { select: { id: true, removedAt: true } } },
+    select: { id: true, title: true, column: true, assigneeId: true, source: true, projectSlug: true, project: { select: { id: true, ...AGENT_GATE } } },
   });
-  if (!card || card.project.removedAt || !(await isRealMember(card.project.id, userId))) throw new ToolInputError("Kortet finns inte, eller så är du inte medlem i projektet.");
+  if (isAgent(ctx)) {
+    if (!card || !agentMayWorkIn(card.project)) throw new ToolInputError("Kortet finns inte, eller så får agenter inte arbeta i projektet.");
+    return card;
+  }
+  if (!card || card.project.removedAt || !(await isRealMember(card.project.id, ctx.actor.userId))) throw new ToolInputError("Kortet finns inte, eller så är du inte medlem i projektet.");
   return card;
 }
 
 async function logAction(ctx: Ctx, tool: string, projectId: string | null, targetId: string | null) {
-  await prisma.assistantAction.create({ data: { connectionId: ctx.actor.connectionId, userId: ctx.actor.userId, projectId, tool, targetId } });
-  logger.info("assistant action", { tool, connectionId: ctx.actor.connectionId, userId: ctx.actor.userId, projectId, targetId });
+  const { connectionId, apiKeyId } = actorRef(ctx.actor);
+  await prisma.assistantAction.create({ data: { connectionId, apiKeyId, userId: ctx.actor.userId, projectId, tool, targetId } });
+  logger.info("assistant action", { tool, connectionId, apiKeyId, agentRole: ctx.actor.kind === "agent" ? ctx.actor.role : null, userId: ctx.actor.userId, projectId, targetId });
 }
 
 const projectUrl = (ctx: Ctx, slug: string, path = "") => `${ctx.origin}/projects/${slug}${path}`;
+
+// The projects an agent key may work in (#635), latest activity first.
+async function agentProjects(ctx: Ctx, args: Record<string, unknown>) {
+  const query = str(args, "query", 100, false);
+  const rows = await prisma.project.findMany({
+    where: { ...AGENT_PROJECT_WHERE, ...(query ? { title: { contains: query, mode: "insensitive" as const } } : {}) },
+    orderBy: { updatedAt: "desc" },
+    take: 50,
+    select: { slug: true, title: true, phase: true, summary: true },
+  });
+  return rows.map((r) => ({ ...r, url: projectUrl(ctx, r.slug) }));
+}
 
 async function myProjects(ctx: Ctx) {
   const rows = await prisma.projectMember.findMany({
@@ -77,7 +111,7 @@ async function myTodo(ctx: Ctx) {
 }
 
 async function readProject(ctx: Ctx, args: Record<string, unknown>) {
-  const p = await memberProject(str(args, "project", 200)!, ctx.actor.userId);
+  const p = await memberProject(str(args, "project", 200)!, ctx);
   const [canvas, provenance, labels, scan, cards] = await Promise.all([
     prisma.leanCanvas.findUnique({ where: { projectSlug: p.slug } }),
     getFieldProvenance(p.id, "leanCanvas"),
@@ -149,7 +183,7 @@ const statusOf = (value: string, author: string | undefined) => (!value.trim() ?
 // assistant doesn't propose the same thing twice. Only for real members, as
 // on the site; a proposal's text only where /changes would show it.
 async function readDocument(ctx: Ctx, args: Record<string, unknown>) {
-  const p = await memberProject(str(args, "project", 200)!, ctx.actor.userId);
+  const p = await memberProject(str(args, "project", 200)!, ctx);
   const document = parseReadableDocument(args.document);
   if (!document) throw new ToolInputError("Okänt dokument. Välj ett av dem i verktygets beskrivning.");
   const locale = p.contentLocale ?? "sv";
@@ -233,28 +267,30 @@ async function readDocument(ctx: Ctx, args: Record<string, unknown>) {
 }
 
 async function createCard(ctx: Ctx, args: Record<string, unknown>) {
-  const p = await memberProject(str(args, "project", 200)!, ctx.actor.userId);
+  const p = await memberProject(str(args, "project", 200)!, ctx);
   const title = str(args, "title", 200)!;
   const description = str(args, "description", 4000, false);
-  const max = await prisma.kanbanCard.aggregate({ where: { projectSlug: p.slug, column: "TODO" }, _max: { order: true } });
+  // A member's assistant puts it in Att göra; an agent's waits in the wishlist.
+  const column = isAgent(ctx) ? AGENT_CARD_COLUMN : "TODO";
+  const max = await prisma.kanbanCard.aggregate({ where: { projectSlug: p.slug, column }, _max: { order: true } });
   const card = await prisma.kanbanCard.create({
     data: {
-      projectSlug: p.slug, title, description: description ?? null, column: "TODO", order: (max._max.order ?? -1) + 1,
-      createdById: ctx.actor.userId, category: CATEGORY_ORDER[0], phase: cardPhaseFor(p.phase), viaAssistantUserId: ctx.actor.userId,
+      projectSlug: p.slug, title, description: description ?? null, column, order: (max._max.order ?? -1) + 1,
+      createdById: ctx.actor.userId, category: CATEGORY_ORDER[0], phase: cardPhaseFor(p.phase), viaAssistantUserId: isAgent(ctx) ? null : ctx.actor.userId,
     },
   });
-  await logActivity(p.id, ctx.actor.userId, "task_created", { title: card.title, cardId: card.id, description: card.description, viaAssistant: true });
+  await logActivity(p.id, ctx.actor.userId, "task_created", { title: card.title, cardId: card.id, description: card.description, viaAssistant: !isAgent(ctx) });
   await logAction(ctx, "create_card", p.id, card.id);
   const broadcastCard = await prisma.kanbanCard.findUnique({
     where: { id: card.id },
     include: { assignee: { select: { id: true, name: true, image: true } }, createdBy: { select: { name: true, image: true } }, subtasks: { orderBy: { order: "asc" } } },
   });
   publishToKanban(p.slug, { action: "created", card: broadcastCard });
-  return { created: { id: card.id, title: card.title, column: "TODO", url: projectUrl(ctx, p.slug, `/tasks?card=${card.id}`) } };
+  return { created: { id: card.id, title: card.title, column, url: projectUrl(ctx, p.slug, `/tasks?card=${card.id}`) } };
 }
 
 async function submitCardForReview(ctx: Ctx, args: Record<string, unknown>) {
-  const card = await memberCard(str(args, "card_id", 100)!, ctx.actor.userId);
+  const card = await memberCard(str(args, "card_id", 100)!, ctx);
   if (card.assigneeId !== ctx.actor.userId) throw new ToolInputError("Du kan bara skicka kort du själv är ansvarig för till Granska.");
   if (card.column === "REVIEW" || card.column === "DONE") throw new ToolInputError(`Kortet ligger redan i ${card.column === "DONE" ? "Klar" : "Granska"}.`);
   // Marked first, so whoever is moving it can't approve their own
@@ -267,9 +303,9 @@ async function submitCardForReview(ctx: Ctx, args: Record<string, unknown>) {
 }
 
 async function commentOnCard(ctx: Ctx, args: Record<string, unknown>) {
-  const card = await memberCard(str(args, "card_id", 100)!, ctx.actor.userId);
+  const card = await memberCard(str(args, "card_id", 100)!, ctx);
   const text = str(args, "text", 4000)!;
-  const comment = await prisma.kanbanCardComment.create({ data: { cardId: card.id, authorId: ctx.actor.userId, body: text, viaAssistant: true } });
+  const comment = await prisma.kanbanCardComment.create({ data: { cardId: card.id, authorId: ctx.actor.userId, body: text, viaAssistant: !isAgent(ctx) } });
   await logAction(ctx, "comment_on_card", card.project.id, comment.id);
   return { commented: { cardId: card.id, commentId: comment.id } };
 }
@@ -278,13 +314,13 @@ async function commentOnCard(ctx: Ctx, args: Record<string, unknown>) {
 // (canvas, value proposition, impact model): Antagande until the team edits
 // it. Text the team has written is never touched (#590, #594).
 async function writeDraft(ctx: Ctx, args: Record<string, unknown>, fieldArg?: string) {
-  const p = await memberProject(str(args, "project", 200)!, ctx.actor.userId);
+  const p = await memberProject(str(args, "project", 200)!, ctx);
   const target = parseProposableField(fieldArg ?? str(args, "field", 80)!);
   if (!target || !(DRAFTABLE_ENTITIES as readonly string[]).includes(target.entity)) {
     throw new ToolInputError("Utkast går att skriva i canvasen, värdeerbjudandet och impactmodellen. Använd suggest_change för andra fält.");
   }
   const entity = target.entity as (typeof DRAFTABLE_ENTITIES)[number];
-  if (!(await canEditProjectContent(p.id, ctx.actor.userId))) throw new ToolInputError("Du får inte ändra det här dokumentet i projektet.");
+  if (!isAgent(ctx) && !(await canEditProjectContent(p.id, ctx.actor.userId))) throw new ToolInputError("Du får inte ändra det här dokumentet i projektet.");
   const text = str(args, "text", 4000)!;
   if (text.length > maxLengthFor(target)) throw new ToolInputError(`Texten är för lång (högst ${maxLengthFor(target)} tecken).`);
   const field = fieldKey(target);
@@ -314,7 +350,7 @@ async function writeDraft(ctx: Ctx, args: Record<string, unknown>, fieldArg?: st
 const ASSISTANT_PENDING_PER_PROJECT = 10;
 
 async function suggestChange(ctx: Ctx, args: Record<string, unknown>, fieldArg?: string) {
-  const p = await memberProject(str(args, "project", 200)!, ctx.actor.userId);
+  const p = await memberProject(str(args, "project", 200)!, ctx);
   const target = parseProposableField(fieldArg ?? str(args, "field", 80)!);
   if (!target || (target.entity === "project" && target.key === "description")) throw new ToolInputError("Okänt fält. Se documents i read_project.");
   const field = fieldKey(target);
@@ -322,6 +358,12 @@ async function suggestChange(ctx: Ctx, args: Record<string, unknown>, fieldArg?:
   const check = checkProposal(target, str(args, "text", 20_000)!, current);
   if (!check.ok) throw new ToolInputError(check.error === "unchanged" ? "Förslaget är samma som texten som redan står där." : check.error === "too_long" ? `Texten är för lång (högst ${maxLengthFor(target)} tecken).` : "Texten är tom.");
   const reason = str(args, "reason", 1000)!;
+  if (isAgent(ctx)) {
+    // As the platform's own agents (#596): replaces the agents' older proposal.
+    const revision = await proposeAsAgent({ projectId: p.id, field, authorId: ctx.actor.userId, baseValue: current, proposedValue: check.value, reason });
+    await logAction(ctx, "suggest_change", p.id, revision.id);
+    return { suggested: field, note: "Fältet är oförändrat. En ledare använder eller avvisar förslaget i rutan vid fältet eller på /changes.", url: projectUrl(ctx, p.slug, `/changes#r-${revision.id}`) };
+  }
   const open = await prisma.projectRevision.findMany({ where: { projectId: p.id, authorId: ctx.actor.userId, status: "PENDING" }, select: { field: true } });
   if (open.some((r) => r.field === field)) throw new ToolInputError("Det finns redan ett öppet förslag från dig för det här fältet. Vänta tills en ledare har svarat på det.");
   if (open.length >= ASSISTANT_PENDING_PER_PROJECT) throw new ToolInputError(`Du har redan ${open.length} öppna förslag i projektet. Vänta tills ledarna har svarat på några.`);
@@ -350,9 +392,9 @@ async function suggestChange(ctx: Ctx, args: Record<string, unknown>, fieldArg?:
 
 // A comment on a field (#595), marked viaAssistant: never a change to the text.
 async function commentOnField(ctx: Ctx, args: Record<string, unknown>) {
-  const p = await memberProject(str(args, "project", 200)!, ctx.actor.userId);
+  const p = await memberProject(str(args, "project", 200)!, ctx);
   try {
-    const comment = await addFieldComment({ project: p, field: str(args, "field", 80)!, body: str(args, "text", 4000)!, authorId: ctx.actor.userId, parentId: str(args, "reply_to", 100, false) ?? null, viaAssistant: true });
+    const comment = await addFieldComment({ project: p, field: str(args, "field", 80)!, body: str(args, "text", 4000)!, authorId: ctx.actor.userId, parentId: str(args, "reply_to", 100, false) ?? null, viaAssistant: !isAgent(ctx), accessChecked: isAgent(ctx) });
     await logAction(ctx, "comment_on_field", p.id, comment.id);
     const thread = comment.parentId ?? comment.id;
     return { commented: comment.field, thread, url: projectUrl(ctx, p.slug, `${documentPage(parseProposableField(comment.field)?.entity ?? "project")}#c-${thread}`) };
@@ -365,8 +407,8 @@ async function commentOnField(ctx: Ctx, args: Record<string, unknown>) {
 const canvasField = (args: Record<string, unknown>) => `leanCanvas.${str(args, "block", 60)!}`;
 
 async function saveMarketScanFindings(ctx: Ctx, args: Record<string, unknown>) {
-  const p = await memberProject(str(args, "project", 200)!, ctx.actor.userId);
-  if (!(await canEditProjectContent(p.id, ctx.actor.userId))) throw new ToolInputError("Du får inte ändra omvärldsbevakningen i det här projektet.");
+  const p = await memberProject(str(args, "project", 200)!, ctx);
+  if (!isAgent(ctx) && !(await canEditProjectContent(p.id, ctx.actor.userId))) throw new ToolInputError("Du får inte ändra omvärldsbevakningen i det här projektet.");
   const list = args.findings;
   if (!Array.isArray(list) || list.length === 0 || list.length > 10) throw new ToolInputError("findings ska vara 1–10 fynd.");
   const fields = new Set(MARKET_SCAN_FIELD_KEYS);
@@ -381,7 +423,7 @@ async function saveMarketScanFindings(ctx: Ctx, args: Record<string, unknown>) {
     return {
       projectSlug: p.slug, type, name: str(f, "name", 200)!, description: str(f, "description", 2000)!,
       relevanceNote: str(f, "relevance", 1000, false) ?? null, sourceUrl: url, linkedField,
-      createdById: ctx.actor.userId, viaAssistant: true,
+      createdById: ctx.actor.userId, viaAssistant: !isAgent(ctx),
     };
   });
   await prisma.marketScanEntry.createMany({ data: rows });
@@ -390,6 +432,7 @@ async function saveMarketScanFindings(ctx: Ctx, args: Record<string, unknown>) {
 }
 
 const HANDLERS: Record<string, (ctx: Ctx, args: Record<string, unknown>) => Promise<unknown>> = {
+  agent_projects: agentProjects,
   my_projects: (ctx) => myProjects(ctx),
   my_todo: (ctx) => myTodo(ctx),
   read_project: readProject,
@@ -408,13 +451,13 @@ const HANDLERS: Record<string, (ctx: Ctx, args: Record<string, unknown>) => Prom
 
 export async function runAssistantTool(ctx: Ctx, name: string, args: Record<string, unknown>): Promise<{ text: string; isError?: boolean }> {
   const handler = HANDLERS[name];
-  if (!handler) return { text: `Okänt verktyg: ${name}`, isError: true };
+  if (!handler || !toolsFor("SUGGEST", ctx.actor.kind).some((t) => t.name === name)) return { text: `Okänt verktyg: ${name}`, isError: true };
   if (WRITE_TOOLS.has(name) && ctx.actor.scope !== "SUGGEST") return { text: "Kopplingen får bara läsa. Medlemmen kan ändra det under Mitt GoodTribes → Kopplingar.", isError: true };
   try {
     return { text: JSON.stringify(await handler(ctx, args)) };
   } catch (e) {
     if (e instanceof ToolInputError) return { text: e.message, isError: true };
-    logger.error("assistant tool failed", { tool: name, connectionId: ctx.actor.connectionId, error: e instanceof Error ? e.message : String(e) });
+    logger.error("assistant tool failed", { tool: name, ...actorRef(ctx.actor), error: e instanceof Error ? e.message : String(e) });
     return { text: "Något gick fel hos GoodTribes. Försök igen senare.", isError: true };
   }
 }

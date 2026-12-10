@@ -7388,7 +7388,7 @@
   },
   "ApiKeysAdminPage": {
     "heading": "API keys",
-    "intro": "Your keys for the admin API (/api/admin/ops), for example for Claude Code. A key does what you can do as a site admin on project pages, but it can never publish, delete, move tokens or decide a gate. You only see your own keys.",
+    "intro": "Your keys for the admin API (/api/admin/ops) and agent keys for /mcp, for example for Claude Code. An admin key does what you can do as a site admin on project pages, but it can never publish, delete, move tokens or decide a gate. An agent key works as one of GoodTribes' agents in published projects that haven't switched AI off, and everything it writes becomes a suggestion in the agent's name. You only see your own keys.",
     "createHeading": "Create a key",
     "nameLabel": "Name",
     "namePlaceholder": "E.g. Claude Code, my laptop",
@@ -7412,7 +7412,12 @@
     "stateActive": "Active",
     "stateRevoked": "Revoked",
     "stateExpired": "Expired",
-    "errorName": "Give the key a name."
+    "errorName": "Give the key a name.",
+    "kindLabel": "Used for",
+    "kindAdmin": "The admin API",
+    "kindAgent": "Agent: {role}",
+    "colKind": "Used for",
+    "agentHelp": "Use the key as a bearer token against https://goodtribes.org/mcp. The assistant then works as {role}. You answer for the key, and it stops working if you are no longer a site admin."
   },
   "AssistantConnect": {
     "tabHeading": "Work in your projects from your own assistant",

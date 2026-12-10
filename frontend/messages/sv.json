@@ -7388,7 +7388,7 @@
   },
   "ApiKeysAdminPage": {
     "heading": "API-nycklar",
-    "intro": "Dina nycklar för admin-API:t (/api/admin/ops), till exempel för Claude Code. En nyckel gör samma saker som du kan göra som site-admin på projektens sidor, men den kan aldrig publicera, radera, flytta tokens eller fatta grindbeslut. Du ser bara dina egna nycklar.",
+    "intro": "Dina nycklar för admin-API:t (/api/admin/ops) och agentnycklar för /mcp, till exempel för Claude Code. En admin-nyckel gör samma saker som du kan göra som site-admin på projektens sidor, men den kan aldrig publicera, radera, flytta tokens eller fatta grindbeslut. En agentnyckel arbetar som en av GoodTribes agenter i publicerade projekt som inte har stängt av AI, och allt den skriver blir förslag i agentens namn. Du ser bara dina egna nycklar.",
     "createHeading": "Skapa en nyckel",
     "nameLabel": "Namn",
     "namePlaceholder": "T.ex. Claude Code, min dator",
@@ -7412,7 +7412,12 @@
     "stateActive": "Aktiv",
     "stateRevoked": "Återkallad",
     "stateExpired": "Utgången",
-    "errorName": "Ge nyckeln ett namn."
+    "errorName": "Ge nyckeln ett namn.",
+    "kindLabel": "Används till",
+    "kindAdmin": "Admin-API:t",
+    "kindAgent": "Agent: {role}",
+    "colKind": "Används till",
+    "agentHelp": "Lägg nyckeln som bearer-token mot https://goodtribes.org/mcp. Assistenten arbetar då som {role}. Du är ansvarig för nyckeln, och den slutar fungera om du inte längre är site-admin."
   },
   "AssistantConnect": {
     "tabHeading": "Arbeta i dina projekt från din egen assistent",
