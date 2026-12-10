@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GoodTribes – så hänger det ihop</title>
+<meta name="claude:search" content="En översiktsskiss av en webbplats: vägar in, ett projekt med faser och arbetsyta, sidorna runt omkring och de gemensamma tjänsterna under. Numrerade röda markeringar visar dubbletter och brutna kopplingar, och en lista under bilden säger vad som behöver göras i vilken ordning. Liknar en systemkarta eller arkitekturskiss.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: saklig arkitektskiss som ett styrdokument
+   IDEA: en ritning över ett hus: entréer, rummen i mitten, installationerna i källaren
+   PICTURE: skissen själv, med röda siffror där något behöver göras
+   COLOUR and TYPE: stål, svart, vitt och larmrött; Inter Tight 600 + Inter
+   LAYOUT: rubrik, skissen över hela bredden, sedan listan som hör till siffrorna */
+:root{color-scheme:light dark;--bg:light-dark(#d5dbe0,#16191c);--panel:light-dark(#eef1f3,#1f2327);--ink:light-dark(#0c0d0e,#eef1f3);--mute:light-dark(#4f5961,#9aa5ad);--line:light-dark(#9ea8b0,#3d444a);--chip:light-dark(#fff,#2a2f34);--red:#e8251a;--redink:light-dark(#b8160d,#ff6a5f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;font-weight:600;line-height:1.1;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,4.6vw,46px)}h2{font-size:28px;margin-bottom:6px}h3{font-size:18px}
+.band{padding:clamp(24px,4vw,52px) max(4vw,14px)}.wrap{max-width:1280px;margin:0 auto}
+.lede{color:var(--mute);max-width:72ch;margin:10px 0 0}
+figure{margin:22px 0 0;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+.scroll{overflow-x:auto}.scroll svg{display:block;width:100%;min-width:900px;height:auto;color:var(--ink)}
+figcaption{font-size:14px;color:var(--mute);margin-top:10px}
+svg .b{fill:var(--chip);stroke:var(--line);stroke-width:1.2}svg .b.soft{fill:var(--panel)}
+svg .b.dark{fill:var(--ink);stroke:var(--ink)}svg .b.bad{fill:var(--chip);stroke:var(--red);stroke-width:1.6;stroke-dasharray:5 3}
+svg .fr{fill:none;stroke:var(--ink);stroke-width:1.4}
+svg .t{fill:var(--ink);font-family:Inter,sans-serif}svg .s{fill:var(--mute);font:12px Inter,sans-serif}
+svg .bw{fill:var(--bg)}svg .rd{fill:var(--redink)}
+svg .h{fill:var(--ink);font:700 16px "Inter Tight",sans-serif}
+svg .ar{fill:none;stroke:currentColor;stroke-width:1.2;opacity:.75}svg .ar.bad{stroke:var(--red);stroke-dasharray:5 3;opacity:1;stroke-width:1.8}
+svg .lb{fill:var(--ink);font:500 12px Inter,sans-serif;paint-order:stroke;stroke:var(--panel);stroke-width:4px}
+svg .nm{fill:var(--red)}svg .nt{fill:#fff;font:700 13px Inter,sans-serif}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mute);margin-top:10px}
+.key i{display:inline-block;width:22px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:6px;border:1.2px solid var(--line);background:var(--chip)}
+.key .k2{border:1.6px dashed var(--red)}.key .k3{background:var(--ink);border-color:var(--ink)}.key .k4{border:0;background:var(--red);border-radius:50%;width:14px;height:14px}
+.todo{display:grid;gap:0;margin-top:18px}
+.row{display:grid;grid-template-columns:44px minmax(0,1fr) 190px;gap:16px;padding:18px 0;border-top:1px solid var(--line);align-items:start}
+.n{width:34px;height:34px;border-radius:50%;background:var(--red);color:#fff;font:700 16px/34px Inter,sans-serif;text-align:center}
+.n.z{background:var(--ink);color:var(--bg)}
+.row p{margin:4px 0 0;color:var(--mute);max-width:72ch}.row p b{color:var(--ink);font-weight:600}
+.tag{font-size:13px;line-height:1.4;border-left:3px solid var(--ink);padding-left:10px}.tag b{display:block;font-size:14px}
+.tag.full{border-color:var(--red)}
+.dark{background:var(--ink);color:var(--bg)}.dark p,.dark li{color:color-mix(in srgb,var(--bg) 78%,transparent)}.dark a{color:var(--bg)}
+.gaps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px 28px;margin-top:16px}
+.gaps h3{font-size:16px;color:var(--bg)}.gaps p{margin:4px 0 0;font-size:14px}
+svg .hit{cursor:pointer}svg .hit:hover>rect,svg .hit:focus-visible>rect{stroke:var(--red);stroke-width:2.4}svg .hit:focus{outline:none}
+svg .hit.lit>rect{stroke:var(--red);stroke-width:3;stroke-dasharray:none}svg .hit.dim{opacity:.35}
+svg .cnt{fill:var(--mute);font:600 11px Inter,sans-serif}svg .cnt.bw{fill:var(--bg);opacity:.75}
+.hint{display:inline-flex;gap:8px;align-items:center;background:var(--ink);color:var(--bg);border-radius:6px;padding:8px 12px;font-size:14px;margin-top:16px}
+.dups{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:12px;margin-top:16px}
+.dc{text-align:left;font:inherit;color:inherit;background:var(--chip);border:1.5px dashed var(--red);border-radius:10px;padding:14px;cursor:pointer;min-height:44px}
+.dc:hover,.dc:focus-visible{border-style:solid;outline:none}.dc h3{font-size:16px}.dc p{margin:6px 0 0;font-size:14px;color:var(--mute)}
+.dc .ms{display:flex;flex-wrap:wrap;gap:4px;margin-top:10px}.dc code,.pp{font:500 12px ui-monospace,monospace;background:var(--panel);border-radius:4px;padding:2px 6px}
+.go{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.btn{font:500 14px Inter,sans-serif;min-height:40px;padding:0 12px;border:1.5px solid var(--ink);border-radius:6px;background:var(--chip);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn.r{border-color:var(--red);color:var(--redink)}.btn:hover{background:var(--ink);color:var(--bg)}
+#dr{position:fixed;top:0;right:0;bottom:0;width:min(480px,100vw);background:var(--chip);color:var(--ink);border-left:2px solid var(--ink);box-shadow:-20px 0 50px rgba(0,0,0,.25);transform:translateX(105%);transition:transform .2s ease;z-index:10;overflow:auto;padding:22px 20px 40px}
+#dr.on{transform:none}
+.x{position:sticky;top:0;float:right;width:44px;height:44px;border:0;border-radius:6px;background:var(--panel);color:var(--ink);font-size:22px;cursor:pointer;margin:-6px -6px 0 8px}
+#dr h2{font-size:24px;padding-right:50px}#dr .ab{color:var(--mute);margin:6px 0 14px}
+.it{border-top:1px solid var(--line);padding:12px 0}.it h3{font-size:16px;display:flex;flex-wrap:wrap;gap:6px;align-items:baseline}
+.it .pp{display:inline-block;margin-top:4px;overflow-wrap:anywhere}.it p{margin:6px 0 0;font-size:14px;color:var(--mute)}.it p b{color:var(--ink);font-weight:600}
+.tg{font:600 11px Inter,sans-serif;border-radius:4px;padding:2px 6px;background:var(--red);color:#fff}.tg.o{background:var(--ink);color:var(--bg)}.tg.g{background:var(--line);color:var(--ink)}
+#cm{position:fixed;inset:0;background:rgba(10,12,14,.55);z-index:20;display:none;padding:max(2vw,8px);overflow:auto}#cm.on{display:block}
+#cm .in{background:var(--bg);color:var(--ink);border-radius:12px;max-width:1280px;margin:0 auto;padding:22px;border:2px solid var(--ink)}
+#cm .sm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}#cm .sm div{background:var(--panel);border-radius:8px;padding:12px;font-size:15px}#cm .sm b{display:block;font-size:13px;color:var(--mute);font-weight:600}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
+.col{background:var(--chip);border:1.5px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:6px}.col.old{border:1.5px dashed var(--red)}
+.col .wh{font-size:12px;color:var(--mute)}.col h3{font-size:17px}.col p{margin:0;font-size:14px;color:var(--mute)}.col p b{color:var(--ink)}
+@media(prefers-reduced-motion:reduce){#dr{transition:none}}
+@media(max-width:700px){#cm .sm{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.row{grid-template-columns:40px minmax(0,1fr)}.row .tag{grid-column:2}}
+</style>
+</head>
+<body>
+<section class="band"><div class="wrap">
+<h1>Ett projekt i mitten, men för många vägar in och dubbla sidor runt det</h1>
+<p class="lede">Grunden är tydlig: allt leder till ett projekt, projektet går genom sex faser, arbetet sker på arbetsytan och sex gemensamma motorer bär allt. Röriga blir kanterna. Det finns fler vägar in än det behövs, äldre sidor visar samma sak som fassidorna, uppgifter finns i fyra modeller, och GT-ekonomin saknar inkomst. De röda siffrorna visar vad som behöver göras.</p>
+<div class="hint">Klicka på en del i skissen för att se dess sidor. ⧉ betyder att någon sida där gör samma sak som en annan.</div>
+<figure>
+<div class="scroll">__SVG__</div>
+<div class="key"><span><i></i>fungerar, behåll</span><span><i class="k3"></i>huvudspåret</span><span><i class="k2"></i>dubblett eller bruten koppling</span><span><i class="k4"></i>uppgift i listan nedan</span></div>
+<figcaption>Skissen gäller main den 10 december. Pilarna visar hur en person rör sig och vart datan går. Detaljlistan över alla 232 delar finns i översynskartan.</figcaption>
+</figure>
+</div></section>
+
+<section class="band"><div class="wrap" style="padding-top:0">
+<h2>Sidor som gör samma sak</h2>
+<p class="lede">Klicka för att se dem bredvid varandra: var de ligger, vad de gör, vilken data de använder och var de nås från. Markeringen syns också i skissen.</p>
+<div class="dups" id="dups"></div>
+</div></section>
+<section class="band" style="background:var(--panel)"><div class="wrap">
+<h2>Vad som behöver göras, i ordning</h2>
+<p class="lede">Siffrorna stämmer med skissen. Det första kan göras direkt. Resten behöver ditt beslut, och sedan görs det i den ordningen, ett område i taget.</p>
+<div class="todo">
+<div class="row"><div class="n z">0</div><div><h3>Ta bort död kod</h3><p>14 komponenter, två lib-filer och en serveråtgärd som ingenting använder. Det syns inte i skissen och ändrar inget för någon.</p></div><div class="tag"><b>Småfix</b>Inget beslut behövs</div></div>
+<div class="row"><div class="n">1</div><div><h3>Färre vägar in</h3><p>I dag finns nio ingångar. Fyra leder redan till Drömguiden: startsidan, Idéflödet, Utmaningar och Utlysningar. <b>Idéverkstaden, Drömväggen och /feed</b> är fler ställen att skriva drömmar på, och var och en behöver moderering. Förslaget är att de går upp i Idéflödet.</p><div class="go"><button class="btn r" data-g="skriva">Jämför: __T_skriva__</button><button class="btn r" data-g="brainstorm">Jämför: __T_brainstorm__</button><button class="btn r" data-g="flode">Jämför: __T_flode__</button></div></div><div class="tag full"><b>Ditt beslut</b>Vilka vägar in behålls?</div></div>
+<div class="row"><div class="n">2</div><div><h3>En sida per fas</h3><p>Varje fas har redan en fassida. Projektplanen, lanseringsplanen, pilotutvärderingen, etableringsplanen, skalningsplanen, impactuppföljningen och gamla guiden är <b>samma innehåll på en andra plats</b>, och de ligger kvar i projektmenyn. De flyttas in i sin fassida och de gamla adresserna skickar vidare.</p><div class="go"><button class="btn r" data-g="plan-uppstart">Jämför: __T_plan-uppstart__</button><button class="btn r" data-g="plan-lansering">Jämför: __T_plan-lansering__</button><button class="btn r" data-g="plan-etablera">Jämför: __T_plan-etablera__</button><button class="btn r" data-g="plan-skala">Jämför: __T_plan-skala__</button><button class="btn r" data-g="plan-impact">Jämför: __T_plan-impact__</button><button class="btn r" data-g="guide">Jämför: __T_guide__</button></div></div><div class="tag full"><b>Full väg</b>Störst vinst för användaren</div></div>
+<div class="row"><div class="n">3</div><div><h3>Ett sätt att hålla reda på uppgifter</h3><p>Tavlans kort är det som ger tokens och syns i tidslinjen. Vid sidan om finns <b>sprintar (sju modeller), roadmap, organisationernas /work-uppgifter och personliga att göra-listor</b>. Förslaget är att kortet blir den enda modellen och att roadmap och sprintar går upp i tidslinjen.</p><div class="go"><button class="btn r" data-g="planering">Jämför: __T_planering__</button><button class="btn r" data-g="attgora">Jämför: __T_attgora__</button></div></div><div class="tag full"><b>Ditt beslut</b>Ska sprintarna bort?</div></div>
+<div class="row"><div class="n">4</div><div><h3>GT-ekonomin: stäng av eller ge den inkomst</h3><p>Sedan #527 tjänas ingen GoodTribes Token. <b>Butiken, Impact-fonden och Hall of Impact</b> visar alltså en ekonomi som ingen kan delta i. Antingen göms de tills det är bestämt hur GT tjänas, eller så bestäms det först.</p><div class="go"><button class="btn" data-k="gt">Visa GT-sidorna</button></div></div><div class="tag full"><b>Ditt beslut</b>Hör ihop med plattformens styrning</div></div>
+<div class="row"><div class="n">5</div><div><h3>Verktyg utanför projekt</h3><p>Canvas, värdeerbjudande och whiteboard finns också som fristående utkast som inte hör till något projekt. De är dubbletter av verktygen i fassidorna.</p><div class="go"><button class="btn r" data-g="canvas">Jämför: __T_canvas__</button><button class="btn r" data-g="vp">Jämför: __T_vp__</button></div></div><div class="tag"><b>Göm först</b>Data kvar tills vidare</div></div>
+<div class="row"><div class="n">6</div><div><h3>En organisationsyta</h3><p><b>/org</b> är organisationssidan med utmaningar och webhooks. <b>/work</b> är en äldre arbetsyta för samma organisation, med egna uppgifter och egen admin. De slås ihop till /org.</p><div class="go"><button class="btn r" data-g="org">Jämför: __T_org__</button></div></div><div class="tag full"><b>Full väg</b>Efter punkt 3</div></div>
+</div>
+</div></section>
+
+<section class="band dark"><div class="wrap">
+<h2>Det som saknas i skissen</h2>
+<p>Det här är inga dubbletter. Det är kopplingar som inte finns än, och utan dem är det svårt att avgöra resten.</p>
+<div class="gaps">
+<div><h3>Mätning av vad som används</h3><p>Ingen sida räknar besök. En anonym räknare per sida och dag skulle visa på två veckor vilka sidor ingen öppnar. Det gör punkt 1–6 lättare att besluta.</p></div>
+<div><h3>Pengar in</h3><p>Stripe saknas i produktionen (ops#9). Insamlingar sköts för hand och AI-krediter går inte att köpa.</p></div>
+<div><h3>Jobben som är avstängda</h3><p>Bara outboxen går. Veckobrevet, påminnelser, utlysningsimporten och deadlinekollen är byggda men avstängda.</p></div>
+<div><h3>Hur GT tjänas</h3><p>Det här avgör punkt 4 och Granskningsrådets val.</p></div>
+</div>
+<p style="margin-top:22px">Detaljerna per sida, med dina val, finns i översynskartan: <a href="https://claude.ai/artifact/LdCj8VGuvopjpvxpCXNPnR">GoodTribes översyn</a>.</p>
+</div></section>
+<aside id="dr" aria-labelledby="drT" role="dialog"><button class="x" id="drX" aria-label="Stäng">×</button><h2 id="drT"></h2><p class="ab" id="drA"></p><div id="drL"></div></aside>
+<div id="cm" role="dialog" aria-modal="true" aria-labelledby="cmT"><div class="in"><button class="x" id="cmX" aria-label="Stäng">×</button><h2 id="cmT"></h2><div class="sm"><div><b>Vad de har gemensamt</b><span id="cmS"></span></div><div><b>Förslag</b><span id="cmP"></span></div></div><div class="cols" id="cmC"></div></div></div>
+<script type="application/json" id="D">__DATA__</script>
+<script>
+{
+const D=JSON.parse(document.getElementById('D').textContent);
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TAG={dup:['Dubblett',''],old:['Äldre dubblett',''],redir:['Skickar vidare','g'],gone:['Föreslås bort','']};
+const hits=[...document.querySelectorAll('svg .hit')];
+let last=null;
+function light(keys){hits.forEach(h=>{h.classList.toggle('lit',!!keys&&keys.includes(h.dataset.k));h.classList.toggle('dim',!!keys&&!keys.includes(h.dataset.k));});}
+function item(x,withCmp){const t=TAG[x.s];const g=x.dup&&D.dup[x.dup];
+ return `<div class="it"><h3>${esc(x.n)}${t?`<span class="tg">${t[0]}</span>`:''}</h3>${x.p&&x.p!==x.n?`<span class="pp">${esc(x.p)}</span>`:''}
+ ${x.d?`<p>${esc(x.d)}</p>`:''}${x.m?`<p><b>Data:</b> ${esc(x.m)}</p>`:''}${x.f&&x.f.length?`<p><b>Nås från:</b> ${esc(x.f.join(', '))}</p>`:''}
+ <div class="go">${x.u?`<a class="btn" href="${esc(x.u)}" target="_blank" rel="noopener">Öppna på sajten ↗</a>`:''}${withCmp&&g?`<button class="btn r" data-g="${esc(x.dup)}">Jämför: ${esc(g.t)}</button>`:''}</div></div>`;}
+function openBox(k,from){const b=D.box[k];if(!b)return;last=from||null;
+ $('#drT').textContent=b.t;$('#drA').textContent=b.a;
+ const its=[...b.i].sort((a,c)=>(a.s==='ok'?1:0)-(c.s==='ok'?1:0));
+ $('#drL').innerHTML=its.map(x=>item(x,true)).join('');
+ $('#dr').classList.add('on');light([k]);$('#drX').focus();}
+function closeBox(){$('#dr').classList.remove('on');light(null);if(last)last.focus();}
+function openCmp(g,from){const d=D.dup[g];if(!d)return;
+ $('#cmT').textContent=d.t;$('#cmS').textContent=d.same;$('#cmP').textContent=d.prop;
+ $('#cmC').innerHTML=d.m.map(x=>`<div class="col${x.s!=='ok'?' old':''}"><span class="wh">I skissen: ${esc(x.bt)}</span><h3>${esc(x.n)}</h3>${TAG[x.s]?`<span><span class="tg">${TAG[x.s][0]}</span></span>`:''}<span class="pp">${esc(x.p)}</span>${x.d?`<p>${esc(x.d)}</p>`:''}${x.m?`<p><b>Data:</b> ${esc(x.m)}</p>`:''}<p><b>Nås från:</b> ${esc(x.f.length?x.f.join(', '):'ingen annan sida')}</p><div class="go">${x.u?`<a class="btn" href="${esc(x.u)}" target="_blank" rel="noopener">Öppna ↗</a>`:'<span class="wh">Ingen direktlänk (behöver ett id)</span>'}</div></div>`).join('');
+ cmpFrom=from||null;$('#cm').classList.add('on');light([...new Set(d.m.map(x=>x.box))]);$('#cmX').focus();}
+let cmpFrom=null;
+function closeCmp(){$('#cm').classList.remove('on');if(!$('#dr').classList.contains('on'))light(null);else light([...hits].filter(h=>h.classList.contains('lit')).map(h=>h.dataset.k));if(cmpFrom)cmpFrom.focus();}
+$('#dups').innerHTML=Object.entries(D.dup).map(([g,d])=>`<button class="dc" data-g="${esc(g)}"><h3>${esc(d.t)}</h3><p>${esc(d.same)}</p><span class="ms">${d.m.map(x=>`<code>${esc(x.p.replace('/projects/[slug]','…'))}</code>`).join('')}</span></button>`).join('');
+document.querySelectorAll('.btn[data-g]').forEach(b=>{const d=D.dup[b.dataset.g];if(d&&b.textContent.includes('__T_'))b.textContent='Jämför: '+d.t;});
+document.addEventListener('click',e=>{const h=e.target.closest('svg .hit');if(h){openBox(h.dataset.k,h);return;}
+ const g=e.target.closest('[data-g]');if(g){openCmp(g.dataset.g,g);return;}
+ const k=e.target.closest('button[data-k]');if(k){openBox(k.dataset.k,k);return;}
+ if(e.target.id==='cm')closeCmp();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#cm').classList.contains('on'))closeCmp();else closeBox();}
+ const h=e.target.closest&&e.target.closest('svg .hit');if(h&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openBox(h.dataset.k,h);}});
+$('#drX').addEventListener('click',closeBox);$('#cmX').addEventListener('click',closeCmp);
+document.querySelectorAll('.dc').forEach(c=>{c.addEventListener('mouseenter',()=>{if(!$('#dr').classList.contains('on'))light([...new Set(D.dup[c.dataset.g].m.map(x=>x.box))]);});c.addEventListener('mouseleave',()=>{if(!$('#dr').classList.contains('on')&&!$('#cm').classList.contains('on'))light(null);});});
+}
+</script>
+</body>
+</html>

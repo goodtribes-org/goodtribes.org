@@ -1,0 +1,333 @@
+<svg viewBox="0 0 1256 812" role="img" aria-label="Åtta vägar leder in i ett projekt, de flesta via Drömguiden. Projektet har sex fassidor, äldre sidor för samma sak, och en arbetsyta. Runt omkring finns personliga sidor, gemenskap, granskningsrådet, admin och GT-ekonomin, som saknar inkomst. Under allt ligger sex gemensamma motorer." xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker>
+<marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#e8251a"/></marker></defs>
+<text class="h" x="16" y="48">Vägar in</text>
+<g class="hit" data-k="in-start" tabindex="0" role="button" aria-label="Startsidan: visa 8 delar">
+<rect class="b" x="16" y="62" width="212" height="38" rx="6"/>
+<text class="t" x="26" y="85.5" style="font-size:13px;font-weight:600">Startsidan, drömrutan</text>
+<text class="cnt" x="220" y="78" text-anchor="end">8</text>
+</g>
+<path class="ar" d="M228,81 L262,262" marker-end="url(#ah)"/>
+<g class="hit" data-k="in-ideas" tabindex="0" role="button" aria-label="Idéflödet: visa 3 delar">
+<rect class="b" x="16" y="110" width="212" height="38" rx="6"/>
+<text class="t" x="26" y="133.5" style="font-size:13px;font-weight:600">Idéflödet</text>
+<text class="cnt" x="220" y="126" text-anchor="end">3 ⧉</text>
+</g>
+<path class="ar" d="M228,129 L262,262" marker-end="url(#ah)"/>
+<g class="hit" data-k="in-challenges" tabindex="0" role="button" aria-label="Utmaningar: visa 4 delar">
+<rect class="b" x="16" y="158" width="212" height="38" rx="6"/>
+<text class="t" x="26" y="181.5" style="font-size:13px;font-weight:600">Utmaningar (organisationer)</text>
+<text class="cnt" x="220" y="174" text-anchor="end">4</text>
+</g>
+<path class="ar" d="M228,177 L262,262" marker-end="url(#ah)"/>
+<g class="hit" data-k="in-utlys" tabindex="0" role="button" aria-label="Utlysningar: visa 2 delar">
+<rect class="b" x="16" y="206" width="212" height="38" rx="6"/>
+<text class="t" x="26" y="229.5" style="font-size:13px;font-weight:600">Utlysningar (finansiärer)</text>
+<text class="cnt" x="220" y="222" text-anchor="end">2</text>
+</g>
+<path class="ar" d="M228,225 L262,262" marker-end="url(#ah)"/>
+<g class="hit" data-k="in-ideaverkstad" tabindex="0" role="button" aria-label="Idéverkstaden: visa 4 delar">
+<rect class="b bad" x="16" y="254" width="212" height="38" rx="6"/>
+<text class="t rd" x="26" y="277.5" style="font-size:13px;font-weight:600">Idéverkstaden</text>
+<text class="cnt" x="220" y="270" text-anchor="end">4 ⧉</text>
+</g>
+<path class="ar" d="M228,273 L262,262" marker-end="url(#ah)"/>
+<g class="hit" data-k="in-dreamwall" tabindex="0" role="button" aria-label="Drömväggen: visa 1 delar">
+<rect class="b bad" x="16" y="302" width="212" height="38" rx="6"/>
+<text class="t rd" x="26" y="325.5" style="font-size:13px;font-weight:600">Drömväggen</text>
+<text class="cnt" x="220" y="318" text-anchor="end">1 ⧉</text>
+</g>
+<path class="ar" d="M228,321 L262,262" marker-end="url(#ah)"/>
+<g class="hit" data-k="in-feed" tabindex="0" role="button" aria-label="Flödet /feed: visa 1 delar">
+<rect class="b bad" x="16" y="350" width="212" height="38" rx="6"/>
+<text class="t rd" x="26" y="373.5" style="font-size:13px;font-weight:600">Flödet /feed</text>
+<text class="cnt" x="220" y="366" text-anchor="end">1 ⧉</text>
+</g>
+<path class="ar" d="M228,369 L262,262" marker-end="url(#ah)"/>
+<g class="hit" data-k="in-find" tabindex="0" role="button" aria-label="Hitta projekt och småuppgifter: visa 2 delar">
+<rect class="b soft" x="16" y="398" width="212" height="38" rx="6"/>
+<text class="t" x="26" y="421.5" style="font-size:13px;font-weight:600">Hitta projekt, småuppgifter</text>
+<text class="cnt" x="220" y="414" text-anchor="end">2</text>
+</g>
+<g class="hit" data-k="in-event" tabindex="0" role="button" aria-label="Event med QR-kod: visa 2 delar">
+<rect class="b soft" x="16" y="446" width="212" height="38" rx="6"/>
+<text class="t" x="26" y="469.5" style="font-size:13px;font-weight:600">Event med QR-kod</text>
+<text class="cnt" x="220" y="462" text-anchor="end">2</text>
+</g>
+<circle class="nm" cx="16" cy="256" r="11"/><text class="nt" x="16" y="260.5" text-anchor="middle">1</text>
+<g class="hit" data-k="dream" tabindex="0" role="button" aria-label="Drömguiden: visa 3 delar">
+<rect class="b dark" x="268" y="232" width="136" height="62" rx="6"/>
+<text class="t bw" x="278" y="250" style="font-size:13px;font-weight:600">Drömguiden</text>
+<text class="s bw" x="278" y="266">5 frågor, med eller</text>
+<text class="s bw" x="278" y="284">utan AI-utkast</text>
+<text class="cnt bw" x="396" y="248" text-anchor="end">3</text>
+</g>
+<text class="s" x="268" y="224">startar ett projekt</text>
+<path class="ar" d="M404,263 L436,263" marker-end="url(#ah)"/>
+<path class="ar" d="M228,417 L436,417" marker-end="url(#ah)"/>
+<text class="lb" x="332" y="410" text-anchor="middle">går med</text>
+<path class="ar" d="M228,465 L330,465 L330,430" marker-end="url(#ah)"/>
+<g class="hit" data-k="outside" tabindex="0" role="button" aria-label="Verktyg utanför projekt: visa 9 delar">
+<rect class="b bad" x="268" y="318" width="136" height="70" rx="6"/>
+<text class="t rd" x="278" y="336" style="font-size:13px;font-weight:600">Utanför projekt</text>
+<text class="s" x="278" y="354">canvas, värdeerbj.,</text>
+<text class="s" x="278" y="370">whiteboard</text>
+<text class="cnt" x="396" y="334" text-anchor="end">9 ⧉</text>
+</g>
+<circle class="nm" cx="404" cy="318" r="11"/><text class="nt" x="404" y="322.5" text-anchor="middle">5</text>
+<rect class="fr" x="436" y="30" width="600" height="600" rx="6"/>
+<text class="t" x="446" y="334.5" style="font-size:13px;font-weight:600"></text>
+<text class="t" x="452" y="54" style="font-size:17px;font-weight:700">Ett projekt</text>
+<text class="s" x="562" y="54">utkast tills det publiceras, sedan sex faser med en grind mellan varje</text>
+<g class="hit" data-k="ph-1" tabindex="0" role="button" aria-label="Fas: Dröm (Idé): visa 2 delar">
+<rect class="b dark" x="452" y="70" width="86" height="36" rx="6"/>
+<text class="t bw" x="462" y="92.5" style="font-size:13px;font-weight:600">Dröm</text>
+<text class="cnt bw" x="530" y="86" text-anchor="end">2</text>
+</g>
+<path class="ar" d="M538,88 L548,88" marker-end="url(#ah)"/>
+<g class="hit" data-k="ph-2" tabindex="0" role="button" aria-label="Fas: Uppstart: visa 1 delar">
+<rect class="b dark" x="548" y="70" width="86" height="36" rx="6"/>
+<text class="t bw" x="558" y="92.5" style="font-size:13px;font-weight:600">Uppstart</text>
+<text class="cnt bw" x="626" y="86" text-anchor="end">1</text>
+</g>
+<path class="ar" d="M634,88 L644,88" marker-end="url(#ah)"/>
+<g class="hit" data-k="ph-3" tabindex="0" role="button" aria-label="Fas: Lansering: visa 1 delar">
+<rect class="b dark" x="644" y="70" width="86" height="36" rx="6"/>
+<text class="t bw" x="654" y="92.5" style="font-size:13px;font-weight:600">Lansering</text>
+<text class="cnt bw" x="722" y="86" text-anchor="end">1</text>
+</g>
+<path class="ar" d="M730,88 L740,88" marker-end="url(#ah)"/>
+<g class="hit" data-k="ph-4" tabindex="0" role="button" aria-label="Fas: Etablera: visa 1 delar">
+<rect class="b dark" x="740" y="70" width="86" height="36" rx="6"/>
+<text class="t bw" x="750" y="92.5" style="font-size:13px;font-weight:600">Etablera</text>
+<text class="cnt bw" x="818" y="86" text-anchor="end">1</text>
+</g>
+<path class="ar" d="M826,88 L836,88" marker-end="url(#ah)"/>
+<g class="hit" data-k="ph-5" tabindex="0" role="button" aria-label="Fas: Skala: visa 1 delar">
+<rect class="b dark" x="836" y="70" width="86" height="36" rx="6"/>
+<text class="t bw" x="846" y="92.5" style="font-size:13px;font-weight:600">Skala</text>
+<text class="cnt bw" x="914" y="86" text-anchor="end">1</text>
+</g>
+<path class="ar" d="M922,88 L932,88" marker-end="url(#ah)"/>
+<g class="hit" data-k="ph-6" tabindex="0" role="button" aria-label="Fas: Impact: visa 2 delar">
+<rect class="b dark" x="932" y="70" width="86" height="36" rx="6"/>
+<text class="t bw" x="942" y="92.5" style="font-size:13px;font-weight:600">Impact</text>
+<text class="cnt bw" x="1010" y="86" text-anchor="end">2</text>
+</g>
+<text class="s" x="452" y="124">Fassidorna: stegen, AI-utkast, grindbeslut och fasbonus</text>
+<g class="hit" data-k="tools" tabindex="0" role="button" aria-label="Verktyg i fasen: visa 8 delar">
+<rect class="b" x="452" y="134" width="278" height="44" rx="6"/>
+<text class="t" x="462" y="152" style="font-size:12px;font-weight:600">Verktyg i fasen</text>
+<text class="s" x="462" y="170">canvas, intervjuer, omvärld, värdeerbj., impactmodell</text>
+<text class="cnt" x="722" y="150" text-anchor="end">8 ⧉</text>
+</g>
+<g class="hit" data-k="proposals" tabindex="0" role="button" aria-label="Förslag och kommentarer: visa 1 delar">
+<rect class="b" x="740" y="134" width="280" height="44" rx="6"/>
+<text class="t" x="750" y="152" style="font-size:12px;font-weight:600">Förslag och kommentarer</text>
+<text class="s" x="750" y="170">på varje fält, ledare godkänner</text>
+<text class="cnt" x="1012" y="150" text-anchor="end">1</text>
+</g>
+<text class="s rd" x="452" y="198">Äldre sidor som visar samma sak som fassidorna</text>
+<g class="hit" data-k="old-1" tabindex="0" role="button" aria-label="Gamla guiden och sprintar: visa 3 delar">
+<rect class="b bad" x="452" y="206" width="86" height="46" rx="6"/>
+<text class="t rd" x="462" y="224" style="font-size:12px;font-weight:600">Guide</text>
+<text class="s" x="462" y="242">sprintar</text>
+<text class="cnt" x="530" y="222" text-anchor="end">3 ⧉</text>
+</g>
+<g class="hit" data-k="old-2" tabindex="0" role="button" aria-label="Projektplan: visa 1 delar">
+<rect class="b bad" x="548" y="206" width="86" height="46" rx="6"/>
+<text class="t rd" x="558" y="224" style="font-size:12px;font-weight:600">Projekt-</text>
+<text class="s" x="558" y="242">plan</text>
+<text class="cnt" x="626" y="222" text-anchor="end">1 ⧉</text>
+</g>
+<g class="hit" data-k="old-3" tabindex="0" role="button" aria-label="Lanseringsplan och pilot: visa 2 delar">
+<rect class="b bad" x="644" y="206" width="86" height="46" rx="6"/>
+<text class="t rd" x="654" y="224" style="font-size:12px;font-weight:600">Lanserings-</text>
+<text class="s" x="654" y="242">plan, pilot</text>
+<text class="cnt" x="722" y="222" text-anchor="end">2 ⧉</text>
+</g>
+<g class="hit" data-k="old-4" tabindex="0" role="button" aria-label="Etableringsplan och granskning: visa 2 delar">
+<rect class="b bad" x="740" y="206" width="86" height="46" rx="6"/>
+<text class="t rd" x="750" y="224" style="font-size:12px;font-weight:600">Etablerings-</text>
+<text class="s" x="750" y="242">plan, granskn.</text>
+<text class="cnt" x="818" y="222" text-anchor="end">2 ⧉</text>
+</g>
+<g class="hit" data-k="old-5" tabindex="0" role="button" aria-label="Skalningsplan och instanser: visa 2 delar">
+<rect class="b bad" x="836" y="206" width="86" height="46" rx="6"/>
+<text class="t rd" x="846" y="224" style="font-size:12px;font-weight:600">Skalnings-</text>
+<text class="s" x="846" y="242">plan, instanser</text>
+<text class="cnt" x="914" y="222" text-anchor="end">2 ⧉</text>
+</g>
+<g class="hit" data-k="old-6" tabindex="0" role="button" aria-label="Impactuppföljning: visa 1 delar">
+<rect class="b bad" x="932" y="206" width="86" height="46" rx="6"/>
+<text class="t rd" x="942" y="224" style="font-size:12px;font-weight:600">Impact-</text>
+<text class="s" x="942" y="242">uppföljning</text>
+<text class="cnt" x="1010" y="222" text-anchor="end">1 ⧉</text>
+</g>
+<circle class="nm" cx="1036" cy="229" r="11"/><text class="nt" x="1036" y="233.5" text-anchor="middle">2</text>
+<path class="ar" d="M736,252 L736,288" marker-end="url(#ah)"/>
+<text class="lb" x="744" y="276" text-anchor="start">stegen blir kort</text>
+<rect class="fr" x="452" y="290" width="568" height="212" rx="6"/>
+<text class="t" x="462" y="400.5" style="font-size:13px;font-weight:600"></text>
+<g class="hit" data-k="arbetsyta" tabindex="0" role="button" aria-label="Arbetsytan: visa 2 delar">
+<rect class="b soft" x="460" y="298" width="552" height="22" rx="6"/>
+<text class="t" x="470" y="313.5" style="font-size:12px;font-weight:600">Arbetsytan · navet: vägen, agenternas förslag, nästa steg</text>
+<text class="cnt" x="1004" y="314" text-anchor="end">2 ⧉</text>
+</g>
+<g class="hit" data-k="hub-work" tabindex="0" role="button" aria-label="Att göra: visa 7 delar">
+<rect class="b" x="464" y="328" width="102" height="162" rx="6"/>
+<text class="t" x="474" y="346" style="font-size:12px;font-weight:600">Att göra</text>
+<text class="s" x="474" y="364">Tavla (kort)</text>
+<text class="s" x="474" y="380">Tidslinje</text>
+<text class="s" x="474" y="396">Möten</text>
+<text class="s" x="474" y="412">Kalender</text>
+<text class="s" x="474" y="428">Roadmap</text>
+<text class="cnt" x="558" y="344" text-anchor="end">7 ⧉</text>
+</g>
+<g class="hit" data-k="hub-docs" tabindex="0" role="button" aria-label="Dokument: visa 6 delar">
+<rect class="b" x="574" y="328" width="102" height="162" rx="6"/>
+<text class="t" x="584" y="346" style="font-size:12px;font-weight:600">Dokument</text>
+<text class="s" x="584" y="364">Wiki</text>
+<text class="s" x="584" y="380">Filer</text>
+<text class="s" x="584" y="396">Uppdateringar</text>
+<text class="s" x="584" y="412">Formulär</text>
+<text class="cnt" x="668" y="344" text-anchor="end">6</text>
+</g>
+<g class="hit" data-k="hub-money" tabindex="0" role="button" aria-label="Pengar och beslut: visa 6 delar">
+<rect class="b" x="684" y="328" width="102" height="162" rx="6"/>
+<text class="t" x="694" y="346" style="font-size:12px;font-weight:600">Pengar, beslut</text>
+<text class="s" x="694" y="364">Omröstningar</text>
+<text class="s" x="694" y="380">Insamling</text>
+<text class="s" x="694" y="396">Ansökningar</text>
+<text class="s" x="694" y="412">Tribe Tokens</text>
+<text class="s" x="694" y="428">Vinstfördeln.</text>
+<text class="cnt" x="778" y="344" text-anchor="end">6</text>
+</g>
+<g class="hit" data-k="hub-chat" tabindex="0" role="button" aria-label="Chatt och inkorg: visa 5 delar">
+<rect class="b" x="794" y="328" width="102" height="162" rx="6"/>
+<text class="t" x="804" y="346" style="font-size:12px;font-weight:600">Chatt, inkorg</text>
+<text class="s" x="804" y="364">Kanaler</text>
+<text class="s" x="804" y="380">Meddelanden</text>
+<text class="s" x="804" y="396">Inkorg (ledare)</text>
+<text class="cnt" x="888" y="344" text-anchor="end">5 ⧉</text>
+</g>
+<g class="hit" data-k="hub-settings" tabindex="0" role="button" aria-label="Inställningar: visa 6 delar">
+<rect class="b" x="904" y="328" width="102" height="162" rx="6"/>
+<text class="t" x="914" y="346" style="font-size:12px;font-weight:600">Inställningar</text>
+<text class="s" x="914" y="364">Medlemmar</text>
+<text class="s" x="914" y="380">Partnerskap</text>
+<text class="s" x="914" y="396">Juridisk form</text>
+<text class="s" x="914" y="412">AI-krediter</text>
+<text class="cnt" x="998" y="344" text-anchor="end">6</text>
+</g>
+<circle class="nm" cx="464" cy="328" r="11"/><text class="nt" x="464" y="332.5" text-anchor="middle">3</text>
+<g class="hit" data-k="public" tabindex="0" role="button" aria-label="Publika sidan: visa 9 delar">
+<rect class="b soft" x="452" y="516" width="568" height="52" rx="6"/>
+<text class="t" x="462" y="534" style="font-size:13px;font-weight:600">Publika sidan</text>
+<text class="s" x="462" y="552">projektet, teamet, uppdateringar, stöd, FAQ, kommentarer, formulär</text>
+<text class="cnt" x="1012" y="532" text-anchor="end">9</text>
+</g>
+<text class="s" x="452" y="590">Allt AI skriver blir utkast, förslag eller kort i Granska. Människor beslutar.</text>
+<text class="s" x="452" y="608">Klart kort ger Tribe Tokens = röst i projektet och vinstandel.</text>
+<text class="h" x="1060" y="48">Runt projekten</text>
+<g class="hit" data-k="personal" tabindex="0" role="button" aria-label="Personligt: visa 16 delar">
+<rect class="b" x="1060" y="62" width="180" height="104" rx="6"/>
+<text class="t" x="1070" y="80" style="font-size:12px;font-weight:600">Personligt</text>
+<text class="s" x="1070" y="98">Mitt GoodTribes, Att göra</text>
+<text class="s" x="1070" y="114">Notiser, Meddelanden</text>
+<text class="s" x="1070" y="130">Profil, personliga raden</text>
+<text class="s" x="1070" y="146">Coachen i hörnet</text>
+<text class="cnt" x="1232" y="78" text-anchor="end">16 ⧉</text>
+</g>
+<g class="hit" data-k="community" tabindex="0" role="button" aria-label="Gemenskap: visa 19 delar">
+<rect class="b" x="1060" y="176" width="180" height="104" rx="6"/>
+<text class="t" x="1070" y="194" style="font-size:12px;font-weight:600">Gemenskap</text>
+<text class="s" x="1070" y="212">Projekt, Medlemmar</text>
+<text class="s" x="1070" y="228">Mentorer, Kompetenser</text>
+<text class="s" x="1070" y="244">Organisationer /org</text>
+<text class="s" x="1070" y="260">och /work (två ytor)</text>
+<text class="cnt" x="1232" y="192" text-anchor="end">19 ⧉</text>
+</g>
+<circle class="nm" cx="1240" cy="176" r="11"/><text class="nt" x="1240" y="180.5" text-anchor="middle">6</text>
+<g class="hit" data-k="council" tabindex="0" role="button" aria-label="Granskningsrådet: visa 7 delar">
+<rect class="b" x="1060" y="290" width="180" height="62" rx="6"/>
+<text class="t" x="1070" y="308" style="font-size:12px;font-weight:600">Granskningsrådet</text>
+<text class="s" x="1070" y="326">anmälan, ärenden, etik</text>
+<text class="cnt" x="1232" y="306" text-anchor="end">7</text>
+</g>
+<g class="hit" data-k="admin" tabindex="0" role="button" aria-label="Site-admin: visa 25 delar">
+<rect class="b" x="1060" y="362" width="180" height="62" rx="6"/>
+<text class="t" x="1070" y="380" style="font-size:12px;font-weight:600">Site-admin</text>
+<text class="s" x="1070" y="398">25 sidor</text>
+<text class="cnt" x="1232" y="378" text-anchor="end">25</text>
+</g>
+<g class="hit" data-k="gt" tabindex="0" role="button" aria-label="GT-ekonomin: visa 6 delar">
+<rect class="b bad" x="1060" y="434" width="180" height="130" rx="6"/>
+<text class="t rd" x="1070" y="452" style="font-size:12px;font-weight:600">GT-ekonomin</text>
+<text class="s" x="1070" y="470">Butik</text>
+<text class="s" x="1070" y="486">Impact-fonden</text>
+<text class="s" x="1070" y="502">Hall of Impact</text>
+<text class="s" x="1070" y="518">Rådets val (GT-vikt)</text>
+<text class="s" x="1070" y="534">GoodTribes Token</text>
+<text class="cnt" x="1232" y="450" text-anchor="end">6</text>
+</g>
+<circle class="nm" cx="1240" cy="434" r="11"/><text class="nt" x="1240" y="438.5" text-anchor="middle">4</text>
+<path class="ar" d="M1036,140 L1060,140" marker-end="url(#ah)"/>
+<g class="hit" data-k="external" tabindex="0" role="button" aria-label="Kopplingar utåt: visa 4 delar">
+<rect class="b" x="16" y="520" width="388" height="78" rx="6"/>
+<text class="t" x="26" y="538" style="font-size:12px;font-weight:600">Kopplingar utåt</text>
+<text class="s" x="26" y="556">egen assistent (MCP), publikt API, admin-API, webhooks:</text>
+<text class="s" x="26" y="572">läser och föreslår, som en medlem</text>
+<text class="cnt" x="396" y="536" text-anchor="end">4</text>
+</g>
+<path class="ar" d="M404,551 L436,551" marker-end="url(#ah)"/>
+<rect class="fr" x="16" y="650" width="1224" height="128" rx="6"/>
+<text class="t" x="26" y="718.5" style="font-size:13px;font-weight:600"></text>
+<text class="t" x="30" y="672" style="font-weight:700">Gemensamma motorer som alla sidor använder</text>
+<g class="hit" data-k="e-ai" tabindex="0" role="button" aria-label="AI-motorn: visa 6 delar">
+<rect class="b" x="30" y="684" width="190" height="80" rx="6"/>
+<text class="t" x="40" y="702" style="font-size:13px;font-weight:600">AI-motorn</text>
+<text class="s" x="40" y="720">grind, krediter, tak</text>
+<text class="s" x="40" y="736">agenter, coach, jobb</text>
+<text class="cnt" x="212" y="700" text-anchor="end">6</text>
+</g>
+<g class="hit" data-k="e-prop" tabindex="0" role="button" aria-label="Förslagsmotorn: visa 3 delar">
+<rect class="b" x="232" y="684" width="190" height="80" rx="6"/>
+<text class="t" x="242" y="702" style="font-size:13px;font-weight:600">Förslagsmotorn</text>
+<text class="s" x="242" y="720">ändringar och kommentarer</text>
+<text class="s" x="242" y="736">per fält, ledare godkänner</text>
+<text class="cnt" x="414" y="700" text-anchor="end">3</text>
+</g>
+<g class="hit" data-k="e-out" tabindex="0" role="button" aria-label="Notiser och outbox: visa 3 delar">
+<rect class="b" x="434" y="684" width="190" height="80" rx="6"/>
+<text class="t" x="444" y="702" style="font-size:13px;font-weight:600">Notiser, outbox</text>
+<text class="s" x="444" y="720">notiser, webhooks, jobb</text>
+<text class="s" x="444" y="736">enda cron som är på</text>
+<text class="cnt" x="616" y="700" text-anchor="end">3</text>
+</g>
+<g class="hit" data-k="e-search" tabindex="0" role="button" aria-label="Sök: visa 2 delar">
+<rect class="b" x="636" y="684" width="190" height="80" rx="6"/>
+<text class="t" x="646" y="702" style="font-size:13px;font-weight:600">Sök</text>
+<text class="s" x="646" y="720">Meilisearch, kö i Redis</text>
+<text class="cnt" x="818" y="700" text-anchor="end">2</text>
+</g>
+<g class="hit" data-k="e-mod" tabindex="0" role="button" aria-label="Moderering: visa 2 delar">
+<rect class="b" x="838" y="684" width="190" height="80" rx="6"/>
+<text class="t" x="848" y="702" style="font-size:13px;font-weight:600">Moderering</text>
+<text class="s" x="848" y="720">flaggor, dolt innehåll</text>
+<text class="cnt" x="1020" y="700" text-anchor="end">2</text>
+</g>
+<g class="hit" data-k="e-tok" tabindex="0" role="button" aria-label="Tokens: visa 4 delar">
+<rect class="b" x="1040" y="684" width="190" height="80" rx="6"/>
+<text class="t" x="1050" y="702" style="font-size:13px;font-weight:600">Tokens</text>
+<text class="s" x="1050" y="720">Tribe Tokens: tjänas</text>
+<text class="s" x="1050" y="736">GT: tjänas inte sedan #527</text>
+<text class="cnt" x="1222" y="700" text-anchor="end">4</text>
+</g>
+<path class="ar" d="M736,630 L736,684" marker-end="url(#ah)"/>
+<text class="lb" x="746" y="644" text-anchor="start">AI fyller, kort ger tokens, allt loggas</text>
+<path class="ar bad" d="M1150,684 L1150,564" marker-end="url(#ah2)"/>
+<text class="lb rd" x="1144" y="630" text-anchor="end">bruten länk</text>
+<line class="ar bad" x1="1140" y1="600" x2="1160" y2="620"/><line class="ar bad" x1="1160" y1="600" x2="1140" y2="620"/>
+<text class="s" x="16" y="800">Under allt: Postgres, Redis, Meilisearch, MinIO och Claude API, i Mattias kluster. Push till main rullar ut via ArgoCD.</text>
+</svg>

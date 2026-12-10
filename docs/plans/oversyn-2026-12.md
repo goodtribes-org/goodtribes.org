@@ -2,7 +2,7 @@
 
 **Läge: förslag, inte beslutat.** Gjord 2026-12-08 (#550) på Niklas begäran: "Känns som jag utvecklat en väldig massa funktioner och tjänster men behöver nu styra upp och rensa upp för att skapa ett mer effektivt flöde genom hela processen."
 
-Ritningen och flödesschemat finns i [`docs/arkitektur/`](../arkitektur/README.md). Den här filen är inventeringen och förslagen. Underlaget är koden på `main` den 8 december, genomläst med sökningar, inte med körningar. Hur mycket varje sida används vet vi inte än.
+Ritningen och flödesschemat finns i [`docs/arkitektur/`](../arkitektur/README.md). Den här filen är inventeringen och förslagen. **Nästa steg efter den här (2026-12-10):** en klickbar skiss över hur allt hänger ihop och ett förslag till målbild, i [`malbild-2026-12.md`](malbild-2026-12.md). Underlaget är koden på `main` den 8 december, genomläst med sökningar, inte med körningar. Hur mycket varje sida används vet vi inte än.
 
 Alla Claude-konton kan arbeta härifrån. Ändra märkningen här när Niklas har beslutat något, och skriv beslutet och datumet i loggen längst ner.
 
