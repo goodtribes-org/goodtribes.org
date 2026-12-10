@@ -21,6 +21,8 @@ export type AgentDefinition = {
   tone: string;
   // What the role may write, in words (the approval paths above).
   writesThrough: string[];
+  // Its profile picture, a static file under public/agents/ (#643).
+  image: string;
 };
 
 export const AGENT_ROLES: Record<AgentRole, AgentDefinition> = {
@@ -29,36 +31,42 @@ export const AGENT_ROLES: Record<AgentRole, AgentDefinition> = {
     name: { sv: "Coachen", en: "The coach" },
     tone: "Varm och rak, ställer en fråga i taget och lämnar besluten till människorna.",
     writesThrough: ["svar i samtal", "utkast som en människa sparar"],
+    image: "/agents/coachen.svg",
   },
   strategist: {
     email: "strategen@agent.invalid",
     name: { sv: "Strategen", en: "The strategist" },
     tone: "Saklig och framåtblickande, skiljer på det teamet vet och det som är antaganden.",
     writesThrough: ["fasernas utkast", "underlag inför grindarna", "kort i Review"],
+    image: "/agents/strategen.svg",
   },
   "project-lead": {
     email: "projektledaren@agent.invalid",
     name: { sv: "Projektledaren", en: "The project lead" },
     tone: "Konkret och kortfattad, bryter ner arbetet i nästa steg.",
     writesThrough: ["förslag på uppgifter", "kort i Review"],
+    image: "/agents/projektledaren.svg",
   },
   "idea-developer": {
     email: "ideutvecklaren@agent.invalid",
     name: { sv: "Idéutvecklaren", en: "The idea developer" },
     tone: "Nyfiken och öppen, bygger vidare på det människorna har sagt.",
     writesThrough: ["inlägg i Idéverkstaden", "utkast i drömfasen", "kort i Review"],
+    image: "/agents/ideutvecklaren.svg",
   },
   analyst: {
     email: "analytikern@agent.invalid",
     name: { sv: "Analytikern", en: "The analyst" },
     tone: "Noggrann och ärlig, anger källor och säger när underlaget är tunt.",
     writesThrough: ["omvärldsbevakning", "granskningar och sammanställningar"],
+    image: "/agents/analytikern.svg",
   },
   communications: {
     email: "kommunikatoren@agent.invalid",
     name: { sv: "Kommunikatören", en: "The communicator" },
     tone: "Tydlig och mänsklig, skriver så att någon utanför projektet förstår.",
     writesThrough: ["utkast till uppdateringar, översättningar och ansökningar"],
+    image: "/agents/kommunikatoren.svg",
   },
 };
 
@@ -67,6 +75,7 @@ export const AGENT_ROLE_KEYS = Object.keys(AGENT_ROLES) as AgentRole[];
 export const STEWARD = {
   email: "stiftelsen@agent.invalid",
   name: "Stiftelsen GoodTribes",
+  image: "/agents/stiftelsen.svg",
 } as const;
 
 // The AI participant from before steg 14 (lib/aiParticipant.ts). It still
@@ -88,13 +97,15 @@ type AgentUser = { id: string; name: string | null };
 const cache = new Map<string, AgentUser>();
 
 // Found or created lazily and cached in-process, like the AI participant.
-async function ensureUser(email: string, name: string): Promise<AgentUser> {
+// The picture is set on every first use in a process, so an account made
+// before it had one (or with an older one) gets the current one.
+async function ensureUser(email: string, name: string, image: string): Promise<AgentUser> {
   const hit = cache.get(email);
   if (hit) return hit;
   const user = await prisma.user.upsert({
     where: { email },
-    create: { email, name, showProfile: false },
-    update: {},
+    create: { email, name, image, showProfile: false },
+    update: { image },
     select: { id: true, name: true },
   });
   cache.set(email, user);
@@ -105,12 +116,12 @@ async function ensureUser(email: string, name: string): Promise<AgentUser> {
 /** The user a role writes as. */
 export function getAgentUser(role: AgentRole, lang: "sv" | "en" = "sv"): Promise<AgentUser> {
   const def = AGENT_ROLES[role];
-  return ensureUser(def.email, def.name[lang]);
+  return ensureUser(def.email, def.name[lang], def.image);
 }
 
 /** The stewardship account that holds the Tribe Tokens AI work earns. */
 export function getStewardUser(): Promise<AgentUser> {
-  return ensureUser(STEWARD.email, STEWARD.name);
+  return ensureUser(STEWARD.email, STEWARD.name, STEWARD.image);
 }
 
 let agentIds: { ids: Set<string>; at: number } | null = null;
