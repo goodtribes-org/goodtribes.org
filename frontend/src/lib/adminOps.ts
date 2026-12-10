@@ -9,6 +9,7 @@ import { ADMIN_OP_SECTIONS } from "@/lib/adminOpsJobs";
 import { blocksToWrite, gateBriefAllowed, type AdminOpRequest, type OwnerTarget } from "@/lib/adminOpsRules";
 import { getAgentUser } from "@/lib/aiAgents";
 import { applyOwnershipTransfer } from "@/lib/ownershipTransfer";
+import { leaveProjectMembership } from "@/lib/projectMembership";
 
 // Runs what /api/admin/ops lets through (#584). Every op goes through the
 // function the project's own page uses; the AI ones start a background job
@@ -95,6 +96,12 @@ async function runOne(req: AdminOpRequest, p: ProjectRow, actor: Actor, newOwner
       return startJob("admin-market-scan", p, actor, req.requestedBy);
     case "ownership.set":
       return setOwnership(req, p, actor, newOwner!);
+    case "membership.leave": {
+      // The caller leaves; nobody else is ever removed here.
+      const outcome = await leaveProjectMembership({ id: p.id, ownerId: p.ownerId }, actor.id);
+      if (outcome === "left") revalidatePath(`/projects/${p.slug}`, "layout");
+      return outcome === "left" ? { left: true } : { error: outcome };
+    }
   }
 }
 
