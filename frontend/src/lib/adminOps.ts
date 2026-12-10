@@ -6,7 +6,9 @@ import { startAiJob } from "@/lib/aiJobs";
 import { saveLeanCanvasField } from "@/lib/projectTextSave";
 import { LEAN_CANVAS_BLOCKS } from "@/app/[locale]/projects/[slug]/(workspace)/lean-canvas/fields";
 import { ADMIN_OP_SECTIONS } from "@/lib/adminOpsJobs";
-import { blocksToWrite, gateBriefAllowed, type AdminOpRequest } from "@/lib/adminOpsRules";
+import { blocksToWrite, gateBriefAllowed, type AdminOpRequest, type OwnerTarget } from "@/lib/adminOpsRules";
+import { getAgentUser } from "@/lib/aiAgents";
+import { applyOwnershipTransfer } from "@/lib/ownershipTransfer";
 
 // Runs what /api/admin/ops lets through (#584). Every op goes through the
 // function the project's own page uses; the AI ones start a background job
@@ -24,12 +26,32 @@ export async function resolveActor(idOrEmail: string): Promise<Actor | null> {
   return { id: user.id };
 }
 
-const PROJECT_SELECT = { id: true, slug: true, title: true, phase: true, aiMode: true, publishedAt: true, removedAt: true } as const;
+const PROJECT_SELECT = {
+  id: true, slug: true, title: true, phase: true, aiMode: true, publishedAt: true, removedAt: true, ownerId: true, initiatorId: true,
+  owner: { select: { name: true } },
+  initiator: { select: { name: true } },
+} as const;
+
+type Person = { id: string; name: string | null };
+
+/** Who ownership.set gives the projects to: an agent's own account, or a person who still has one. */
+async function resolveOwner(target: OwnerTarget): Promise<Person | null> {
+  if (target.kind === "agent") return getAgentUser(target.role);
+  const where = target.idOrEmail.includes("@") ? { email: target.idOrEmail } : { id: target.idOrEmail };
+  const user = await prisma.user.findUnique({ where, select: { id: true, name: true, deletedAt: true } });
+  return user && !user.deletedAt ? { id: user.id, name: user.name } : null;
+}
 
 export async function runAdminOp(req: AdminOpRequest, actor: Actor): Promise<AdminOpResult[]> {
   const rows = await prisma.project.findMany({ where: { slug: { in: req.projects } }, select: PROJECT_SELECT });
   const bySlug = new Map(rows.map((r) => [r.slug, r]));
   logger.info("admin op", { action: req.action, projects: req.projects.length, actingAs: actor.id, requestedBy: req.requestedBy });
+
+  let newOwner: Person | null = null;
+  if (req.action === "ownership.set") {
+    newOwner = req.owner ? await resolveOwner(req.owner) : null;
+    if (!newOwner) return req.projects.map((project) => ({ project, error: "owner_not_found" }));
+  }
 
   const results: AdminOpResult[] = [];
   for (const slug of req.projects) {
@@ -39,7 +61,7 @@ export async function runAdminOp(req: AdminOpRequest, actor: Actor): Promise<Adm
       continue;
     }
     try {
-      results.push({ project: slug, ...(await runOne(req, p, actor)) });
+      results.push({ project: slug, ...(await runOne(req, p, actor, newOwner)) });
     } catch (err) {
       logger.error("admin op failed", { action: req.action, project: slug, err: String(err) });
       results.push({ project: slug, error: "failed" });
@@ -48,9 +70,12 @@ export async function runAdminOp(req: AdminOpRequest, actor: Actor): Promise<Adm
   return results;
 }
 
-type ProjectRow = { id: string; slug: string; title: string; phase: string; aiMode: string | null; publishedAt: Date | null };
+type ProjectRow = {
+  id: string; slug: string; title: string; phase: string; aiMode: string | null; publishedAt: Date | null;
+  ownerId: string; initiatorId: string | null; owner: { name: string | null }; initiator: { name: string | null } | null;
+};
 
-async function runOne(req: AdminOpRequest, p: ProjectRow, actor: Actor): Promise<Record<string, unknown>> {
+async function runOne(req: AdminOpRequest, p: ProjectRow, actor: Actor, newOwner: Person | null): Promise<Record<string, unknown>> {
   switch (req.action) {
     case "status":
       return projectStatus(p);
@@ -68,7 +93,28 @@ async function runOne(req: AdminOpRequest, p: ProjectRow, actor: Actor): Promise
       return startJob("admin-gate-brief", p, actor, req.requestedBy);
     case "market-scan":
       return startJob("admin-market-scan", p, actor, req.requestedBy);
+    case "ownership.set":
+      return setOwnership(req, p, actor, newOwner!);
   }
+}
+
+// A site admin's transfer, as on the project's settings, with "Startat av"
+// too unless initiator is false. The dry run only says what would change.
+async function setOwnership(req: AdminOpRequest, p: ProjectRow, actor: Actor, to: Person) {
+  const before = { owner: p.owner.name, initiator: p.initiator?.name ?? null };
+  const setInitiator = req.initiator !== false;
+  const wouldChange = { owner: p.ownerId !== to.id, initiator: setInitiator && p.initiatorId !== to.id };
+  if (req.dryRun) return { dryRun: true, before, to: to.name, wouldChange };
+  const done = await applyOwnershipTransfer({
+    project: { id: p.id, slug: p.slug, title: p.title, ownerId: p.ownerId, initiatorId: p.initiatorId },
+    toUserId: to.id,
+    actorId: actor.id,
+    reason: req.reason ?? null,
+    byAdmin: true,
+    setInitiator,
+  });
+  if (done.ownerChanged || done.initiatorChanged) revalidatePath(`/projects/${p.slug}`, "layout");
+  return { before, to: to.name, changed: { owner: done.ownerChanged, initiator: done.initiatorChanged } };
 }
 
 async function startJob(kind: "admin-gate-brief" | "admin-market-scan", p: ProjectRow, actor: Actor, requestedBy: string) {
@@ -95,6 +141,8 @@ async function projectStatus(p: ProjectRow) {
   const { interviewCount } = await ideaGateCriteria(p.id, p.slug);
   return {
     title: p.title,
+    owner: p.owner.name,
+    initiator: p.initiator?.name ?? null,
     phase: p.phase,
     aiMode: p.aiMode ?? "default",
     published: !!p.publishedAt,

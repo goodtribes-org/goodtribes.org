@@ -1,5 +1,7 @@
 import { timingSafeEqual } from "crypto";
 import { LEAN_CANVAS_FIELDS, type LeanCanvasField } from "@/app/[locale]/projects/[slug]/(workspace)/lean-canvas/fields";
+import { isAgentRole } from "@/lib/agentKeyRules";
+import type { AgentRole } from "@/lib/aiAgents";
 
 // The admin API's rules (#584), pure so they can be unit-tested. The route is
 // /api/admin/ops; lib/adminOps.ts runs what these rules let through.
@@ -8,8 +10,10 @@ import { LEAN_CANVAS_FIELDS, type LeanCanvasField } from "@/app/[locale]/project
 // pages, through the same functions. It never publishes, invites, moves
 // tokens or money, deletes, votes or decides a gate: none of that is on the
 // list below, and __tests__/adminOps.test.ts keeps it that way.
+// ownership.set (#641) is a site admin's transfer from the project's
+// settings, with "Startat av" too, and like it always needs a reason.
 
-export const ADMIN_OPS = ["status", "canvas.set-block", "market-scan", "gate.brief"] as const;
+export const ADMIN_OPS = ["status", "canvas.set-block", "market-scan", "gate.brief", "ownership.set"] as const;
 export type AdminOp = (typeof ADMIN_OPS)[number];
 
 /** Ops that call the AI run as background jobs (AiJob), one per project. */
@@ -32,7 +36,31 @@ export type AdminOpRequest = {
   // overwrite is true, the same "never overwrite" rule the AI fills follow.
   blocks?: Partial<Record<LeanCanvasField, string>>;
   overwrite?: boolean;
+  // ownership.set: who gets the projects, why, whether they're also recorded
+  // as the one who started them (default yes), and a dry run that only says
+  // what would change.
+  owner?: OwnerTarget;
+  reason?: string;
+  initiator?: boolean;
+  dryRun?: boolean;
 };
+
+/** A person (user id or email) or one of the agent roles ("agent:idea-developer"). */
+export type OwnerTarget = { kind: "user"; idOrEmail: string } | { kind: "agent"; role: AgentRole };
+
+const MAX_REASON_LENGTH = 500;
+
+export function parseOwnerTarget(v: unknown): OwnerTarget | null {
+  if (typeof v !== "string") return null;
+  const t = v.trim();
+  if (t.startsWith("agent:")) {
+    const role = t.slice(6);
+    return isAgentRole(role) ? { kind: "agent", role } : null;
+  }
+  if (/^[^\s@]+@[^\s@]+$/.test(t)) return { kind: "user", idOrEmail: t.toLowerCase() };
+  if (/^[a-z0-9]{10,40}$/i.test(t)) return { kind: "user", idOrEmail: t };
+  return null;
+}
 
 const isOp = (v: unknown): v is AdminOp => typeof v === "string" && (ADMIN_OPS as readonly string[]).includes(v);
 const SLUG = /^[a-z0-9][a-z0-9-]{0,120}$/;
@@ -64,6 +92,17 @@ export function parseAdminOpRequest(body: unknown): { ok: true; req: AdminOpRequ
     if (!Object.keys(blocks).length) return { ok: false, error: "blocks: at least one block is required" };
     req.blocks = blocks;
     req.overwrite = o.overwrite === true;
+  }
+  if (o.action === "ownership.set") {
+    const owner = parseOwnerTarget(o.to);
+    if (!owner) return { ok: false, error: "to: a user id, an email or agent:<role>" };
+    const reason = typeof o.reason === "string" ? o.reason.trim() : "";
+    if (!reason) return { ok: false, error: "reason is required" };
+    if (reason.length > MAX_REASON_LENGTH) return { ok: false, error: `reason: at most ${MAX_REASON_LENGTH} characters` };
+    req.owner = owner;
+    req.reason = reason;
+    req.initiator = o.initiator !== false;
+    req.dryRun = o.dryRun === true;
   }
   return { ok: true, req };
 }

@@ -33,6 +33,7 @@ const WRITES_AS_AGENT: Record<string, string> = {
   "app/[locale]/projects/[slug]/(workspace)/lansering/actions.ts": "cards from the Lansering gate decision",
   "app/[locale]/projects/[slug]/arbetsyta/agent-actions.ts": "a channel summary a member chose to post (steg 14b)",
   "lib/agentKeys.ts": "an agent key's work on /mcp (#635): proposals, drafts in empty fields, comments, unconfirmed findings and wishlist cards",
+  "lib/adminOps.ts": "a site admin makes an agent a project's owner and initiator through the admin API (ownership.set, #641)",
 };
 
 function files(dir: string): string[] {

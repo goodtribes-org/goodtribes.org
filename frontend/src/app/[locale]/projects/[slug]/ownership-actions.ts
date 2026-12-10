@@ -8,7 +8,7 @@ import { createNotification } from "@/lib/notify";
 import { logStewardship } from "@/lib/stewardship";
 import { checkTransfer } from "@/lib/stewardshipRules";
 import { cleanReason } from "@/lib/projectRemovalRules";
-import { announceDreamTakenOver } from "@/lib/openDreamAnnounce";
+import { applyOwnershipTransfer } from "@/lib/ownershipTransfer";
 
 async function isProjectFounder(projectId: string, userId: string) {
   return hasProjectRole(projectId, userId, PROJECT_LEAD_ROLES);
@@ -121,35 +121,7 @@ export async function transferOwnership(slug: string, newOwnerUserId: string, re
   });
   if (!check.ok) return { error: check.error };
 
-  await prisma.$transaction(async (tx) => {
-    await tx.project.update({ where: { slug }, data: { ownerId: newOwnerUserId, abandonedAt: null } });
-    await tx.projectMember.upsert({
-      where: { projectId_userId: { projectId: project.id, userId: newOwnerUserId } },
-      create: { projectId: project.id, userId: newOwnerUserId, role: "FOUNDER" },
-      update: { role: "FOUNDER" },
-    });
-    await tx.projectOwnershipInterest.deleteMany({ where: { projectId: project.id } });
-    await logStewardship({ project, kind: "TRANSFERRED", actorId: session.user!.id, fromUserId: project.ownerId, toUserId: newOwnerUserId, reason: why, byAdmin: check.byAdmin }, tx);
-  });
-
-  await createNotification({
-    userId: newOwnerUserId,
-    type: "ownership_transferred",
-    title: `Du är nu ägare av ${project.title}`,
-    url: `/projects/${slug}`,
-  });
-  if (project.ownerId !== session.user.id) {
-    await createNotification({
-      userId: project.ownerId,
-      type: "ownership_transferred_away",
-      title: `Du är inte längre ägare av ${project.title}`,
-      body: why ? `Skäl: ${why}` : undefined,
-      url: `/projects/${slug}/tidslinje`,
-    });
-  }
-
-  // An answer to a challenge got a new driver: the organisation hears it.
-  void announceDreamTakenOver(project.id, newOwnerUserId);
+  await applyOwnershipTransfer({ project, toUserId: newOwnerUserId, actorId: session.user.id, reason: why, byAdmin: check.byAdmin });
 
   revalidatePath(`/projects/${slug}`);
   return { ok: true };

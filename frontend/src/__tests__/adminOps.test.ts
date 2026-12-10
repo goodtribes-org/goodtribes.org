@@ -1,6 +1,6 @@
 import fs from "fs";
 import path from "path";
-import { ADMIN_OPS, BACKGROUND_OPS, blocksToWrite, checkBearer, gateBriefAllowed, parseAdminOpRequest } from "@/lib/adminOpsRules";
+import { ADMIN_OPS, BACKGROUND_OPS, blocksToWrite, checkBearer, gateBriefAllowed, parseAdminOpRequest, parseOwnerTarget } from "@/lib/adminOpsRules";
 
 // The admin API (#584): what it accepts, and what it can never do.
 
@@ -8,7 +8,7 @@ const base = { projects: ["plantera"], actingAs: "Admin@Example.org", requestedB
 
 describe("admin API rules", () => {
   it("only the listed ops exist, and only the AI ones run as jobs", () => {
-    expect([...ADMIN_OPS]).toEqual(["status", "canvas.set-block", "market-scan", "gate.brief"]);
+    expect([...ADMIN_OPS]).toEqual(["status", "canvas.set-block", "market-scan", "gate.brief", "ownership.set"]);
     expect([...BACKGROUND_OPS]).toEqual(["market-scan", "gate.brief"]);
   });
 
@@ -26,6 +26,22 @@ describe("admin API rules", () => {
     expect(parseAdminOpRequest({ ...base, action: "status", actingAs: "cmabc123def456" }).ok).toBe(true);
     expect(parseAdminOpRequest({ ...base, action: "status", actingAs: "not an id" }).ok).toBe(false);
     expect(parseAdminOpRequest({ ...base, action: "status", requestedBy: " " }).ok).toBe(false);
+  });
+
+  it("ownership.set needs a person or an agent role, and a reason", () => {
+    expect(parseOwnerTarget("agent:idea-developer")).toEqual({ kind: "agent", role: "idea-developer" });
+    expect(parseOwnerTarget("agent:boss")).toBeNull();
+    expect(parseOwnerTarget(" Mattias@Example.org ")).toEqual({ kind: "user", idOrEmail: "mattias@example.org" });
+    expect(parseOwnerTarget("cmabc123def456")).toEqual({ kind: "user", idOrEmail: "cmabc123def456" });
+    expect(parseOwnerTarget("not an id")).toBeNull();
+
+    const ok = parseAdminOpRequest({ ...base, action: "ownership.set", projects: ["plantera", "golf"], to: "agent:idea-developer", reason: " Demoprojekt " });
+    expect(ok.ok && ok.req).toMatchObject({ owner: { kind: "agent", role: "idea-developer" }, reason: "Demoprojekt", initiator: true, dryRun: false });
+    const dry = parseAdminOpRequest({ ...base, action: "ownership.set", to: "a@b.se", reason: "x", initiator: false, dryRun: true });
+    expect(dry.ok && dry.req).toMatchObject({ initiator: false, dryRun: true });
+    expect(parseAdminOpRequest({ ...base, action: "ownership.set", to: "agent:idea-developer" }).ok).toBe(false);
+    expect(parseAdminOpRequest({ ...base, action: "ownership.set", to: "agent:idea-developer", reason: "x".repeat(501) }).ok).toBe(false);
+    expect(parseAdminOpRequest({ ...base, action: "ownership.set", reason: "x" }).ok).toBe(false);
   });
 
   it("canvas.set-block takes one project and known, non-empty blocks", () => {
