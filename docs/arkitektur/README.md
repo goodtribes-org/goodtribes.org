@@ -67,3 +67,23 @@ Det som avgör förslaget är Niklas beslut:
 - om det som tas bort ska gömmas en tid eller försvinna direkt
 
 Uppdatera bilderna när flödet ändras. De är vanliga SVG-filer och kan redigeras direkt.
+
+## Skissen och målbilden (2026-12-10)
+
+Två klickbara sidor. Öppna dem i en webbläsare: de är fristående HTML-filer utan beroenden utom typsnitt.
+
+- [`sa-hanger-det-ihop.html`](sa-hanger-det-ihop.html) visar hur sajten hänger ihop i dag. Den har 44 klickbara delar med sina sidor, funktioner och tjänster, och 16 grupper av sidor som gör samma sak, som kan visas sida vid sida.
+- [`malbild.html`](malbild.html) är förslaget till hur sajten bör se ut. Varje rum visar vilka av dagens sidor som hamnar där. Texten och tabellen över alla sidor finns i [`docs/plans/malbild-2026-12.md`](../plans/malbild-2026-12.md).
+
+Båda byggs från skripten i [`skiss/`](skiss/):
+
+```bash
+cd docs/arkitektur/skiss
+python3 data.py && python3 gen.py && python3 malbild.py && python3 gen_malbild.py && python3 bygg.py
+```
+
+- `data.py` säger vilka sidor som hör till vilken del av skissen och vilka som är dubbletter. Det är där man ändrar när en sida tillkommer eller försvinner.
+- `links.json` säger vilka filer som länkar till varje sida. Den togs fram med en sökning i `frontend/src` den 10 december.
+- `malbild.py` säger var varje sida hamnar i målbilden och vad som händer med den.
+- `gen.py` och `gen_malbild.py` ritar bilderna.
+- `mall.html` och `mall_malbild.html` är sidorna som bilderna och datan läggs in i.
