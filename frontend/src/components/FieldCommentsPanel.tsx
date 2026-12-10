@@ -12,7 +12,8 @@ export type PanelThread = { field: string; label: string; resolved: boolean; roo
 // Kommentarer på varje fält (#595): threads per field of a document, a reply
 // in each, "Markera som löst" / "Öppna igen", and a new comment on a chosen
 // field. Resolved threads fold away under their own heading.
-export default function FieldCommentsPanel({ slug, fields, threads, currentUserId }: { slug: string; fields: { field: string; label: string }[]; threads: PanelThread[]; currentUserId: string }) {
+// canResolve: guests (#617) comment and reply, but resolving is the team's.
+export default function FieldCommentsPanel({ slug, fields, threads, currentUserId, canResolve = true }: { slug: string; fields: { field: string; label: string }[]; threads: PanelThread[]; currentUserId: string; canResolve?: boolean }) {
   const t = useTranslations("FieldComments");
   const tShared = useTranslations("KanbanShared");
   const router = useRouter();
@@ -70,9 +71,11 @@ export default function FieldCommentsPanel({ slug, fields, threads, currentUserI
       ) : (
         <div className="mt-2 flex gap-4 text-xs font-medium">
           {!th.resolved && <button type="button" onClick={() => { setReplyTo(th.root.id); setReply(""); }} className="text-coral hover:underline">{t("reply")}</button>}
-          <button type="button" disabled={pending} onClick={() => act(() => resolveFieldThread(slug, th.root.id, !th.resolved))} className="text-dark-slate/60 hover:text-dark-slate">
-            {th.resolved ? t("reopen") : t("resolve")}
-          </button>
+          {canResolve && (
+            <button type="button" disabled={pending} onClick={() => act(() => resolveFieldThread(slug, th.root.id, !th.resolved))} className="text-dark-slate/60 hover:text-dark-slate">
+              {th.resolved ? t("reopen") : t("resolve")}
+            </button>
+          )}
         </div>
       )}
     </li>

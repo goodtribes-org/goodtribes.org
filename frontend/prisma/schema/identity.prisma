@@ -100,6 +100,7 @@ model User {
   pageReviewsOwned        PageReview[]              @relation("PageReviewsOwned")
   pageReviewsDone         PageReview[]              @relation("PageReviewsDone")
   fieldComments           FieldComment[]            @relation("FieldCommentAuthor")
+  projectGuestships       ProjectGuest[]            @relation("ProjectGuests")
   decisionReactions       DecisionReaction[]        @relation("DecisionReactions")
   sprintsCreated          Sprint[]                  @relation("SprintsCreated")
   sprintContributions     SprintContribution[]

@@ -1,0 +1,37 @@
+// Gästlänken till Drömfasen (#617, epic #621). A lead shares one link; whoever
+// opens it and logs in becomes a guest of the project: they may read the
+// Dröm phase's pages (/ide and its documents) and comment on those fields,
+// even while the project is a draft. A guest gets no vote, no tokens, no
+// editing and no proposals, and never sees the board, the chat or the money.
+// Access lasts while the link a guest came through is open: closing it shuts
+// out everyone who used it. A new link is a new row (and a new token).
+model ProjectGuestLink {
+  id          String         @id @default(cuid())
+  projectId   String
+  project     Project        @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  // Shared openly (social media, email), so stored as is, like a form's slug.
+  token       String         @unique
+  createdById String
+  createdAt   DateTime       @default(now())
+  closedAt    DateTime?
+  closedById  String?
+  guests      ProjectGuest[]
+
+  @@index([projectId])
+}
+
+model ProjectGuest {
+  id        String           @id @default(cuid())
+  projectId String
+  project   Project          @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User             @relation("ProjectGuests", fields: [userId], references: [id], onDelete: Cascade)
+  // The link that let them in; reopening access means coming through an open one.
+  linkId    String
+  link      ProjectGuestLink @relation(fields: [linkId], references: [id], onDelete: Cascade)
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+
+  @@unique([projectId, userId])
+  @@index([linkId])
+}

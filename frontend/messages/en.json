@@ -4543,7 +4543,8 @@
     "createdWithoutSuggestions": "Suggestions couldn't be made just now, so the project was made without them. Your answers are in the description, and everything else works as usual.",
     "createdWithoutSuggestionsLimit": "You've asked for a lot of suggestions in the last hour, so the project was made without them. Your answers are in the description, and everything else works as usual.",
     "tagline": "From dream to business idea",
-    "interviewAnswerAnon": "Answer via the form"
+    "interviewAnswerAnon": "Answer via the form",
+    "guestUnnamed": "A guest"
   },
   "PhaseGate": {
     "intro": "The Dream phase is done when you know enough to start testing the solution. Here you see what's done, what the evidence says — and you make the call. You can move on even if something is missing; it's just noted.",
@@ -7768,5 +7769,36 @@
     "manage": "Remove answers",
     "remove": "Remove",
     "removeConfirm": "Remove the answer? This can't be undone."
+  },
+  "ProjectGuest": {
+    "bannerHeading": "You're a guest in this dream",
+    "bannerBody": "You can read the Dream phase's pages and comment on the canvas. The team decides, edits and takes care of everything else.",
+    "navLabel": "The Dream phase's pages",
+    "navDream": "Dream phase",
+    "navCanvas": "Social Lean Canvas",
+    "navCustomerModel": "Customer model",
+    "navMarketScan": "Market scan",
+    "boxHeading": "Invite guests to read and comment",
+    "summaryNone": "No guest link",
+    "summaryOpen": "The link is open · {count, plural, =0 {no guests yet} one {# guest} other {# guests}}",
+    "boxIntro": "Share the link with people whose views you want. Whoever opens it and logs in can read the Dream phase's pages and comment on the canvas, even while the project is a draft. Guests can't edit, vote or see the board, the chat or the interviews.",
+    "linkLabel": "Guest link",
+    "copy": "Copy",
+    "copied": "Copied",
+    "create": "Create a guest link",
+    "close": "Close the link",
+    "confirmClose": "Close the link? Everyone who came in through it loses access.",
+    "guestList": "Guests: {names}",
+    "noGuests": "Nobody has used the link yet.",
+    "error": "That didn't work. Try again.",
+    "pageEyebrow": "Guest link to a dream",
+    "pageBody": "You're invited to read this dream and comment on it. Your comments help the team develop the idea.",
+    "pageLimits": "As a guest you see the Dream phase's pages. You can comment, but not edit, vote or see the team's board.",
+    "accept": "Open the dream",
+    "loginFirst": "Log in first, so the team knows who is commenting.",
+    "login": "Log in",
+    "closedHeading": "The link is closed",
+    "closedBody": "The team has closed this guest link. Ask them for a new one if you want to continue.",
+    "home": "To the start page"
   }
 }

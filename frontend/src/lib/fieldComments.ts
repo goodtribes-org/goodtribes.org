@@ -2,13 +2,17 @@ import { getTranslations } from "next-intl/server";
 import { prisma } from "@/lib/prisma";
 import { createNotification } from "@/lib/notify";
 import { isRealMember, isSiteAdmin, PROJECT_LEAD_ROLES } from "@/lib/authz";
-import { documentPage, fieldKey, parseProposableField } from "@/lib/proposableFields";
+import { documentPage, fieldKey, parseProposableField, type ProposableEntity } from "@/lib/proposableFields";
 import { revisionFieldLabels } from "@/lib/projectRevisionLabels";
+import { isDreamGuest } from "@/lib/projectGuests";
+import { isDreamDocument } from "@/lib/projectGuestRules";
 import { buildThreads, checkCommentBody, commentRecipients, reviewTargetFor, type Thread } from "@/lib/fieldCommentRules";
 
 // Kommentarer på varje fält (#595): comments on a field of a project's
 // documents, threaded, resolvable. Real members (and site admins) comment;
 // whether others may on published projects is still open (epic #599).
+// Guests through the guest link (#617) comment on the Dröm phase's documents
+// only, and never resolve a thread.
 
 export class FieldCommentError extends Error {
   constructor(public code: "invalid" | "empty" | "too_long" | "not_allowed" | "not_found") {
@@ -16,8 +20,16 @@ export class FieldCommentError extends Error {
   }
 }
 
-export async function canCommentOnFields(projectId: string, userId: string): Promise<boolean> {
+// Resolving, and commenting anywhere: real members and site admins.
+export async function canResolveFieldThreads(projectId: string, userId: string): Promise<boolean> {
   return (await isRealMember(projectId, userId)) || (await isSiteAdmin(userId));
+}
+
+// entity given: may comment on that document's fields (a guest only on the
+// Dröm phase's). Without it: on the project's documents in general.
+export async function canCommentOnFields(projectId: string, userId: string, entity?: ProposableEntity): Promise<boolean> {
+  if (await canResolveFieldThreads(projectId, userId)) return true;
+  return !!entity && isDreamDocument(entity) && (await isDreamGuest(projectId, userId));
 }
 
 const authorSelect = { author: { select: { id: true, name: true, image: true } } } as const;
@@ -47,7 +59,7 @@ export async function addFieldComment(input: { project: Project; field: string; 
   const field = fieldKey(target);
   const check = checkCommentBody(input.body);
   if (!check.ok) throw new FieldCommentError(check.error);
-  if (!(await canCommentOnFields(project.id, authorId))) throw new FieldCommentError("not_allowed");
+  if (!(await canCommentOnFields(project.id, authorId, target.entity))) throw new FieldCommentError("not_allowed");
 
   let parentId: string | null = null;
   if (input.parentId) {
@@ -90,7 +102,7 @@ export async function addFieldComment(input: { project: Project; field: string; 
 export async function setFieldThreadResolved(commentId: string, userId: string, resolved: boolean) {
   const comment = await prisma.fieldComment.findUnique({ where: { id: commentId }, select: { id: true, parentId: true, projectId: true } });
   if (!comment) throw new FieldCommentError("not_found");
-  if (!(await canCommentOnFields(comment.projectId, userId))) throw new FieldCommentError("not_allowed");
+  if (!(await canResolveFieldThreads(comment.projectId, userId))) throw new FieldCommentError("not_allowed");
   const rootId = comment.parentId ?? comment.id;
   await prisma.fieldComment.update({
     where: { id: rootId },

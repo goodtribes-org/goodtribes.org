@@ -9,6 +9,8 @@ import PhaseProgressStrip from "../PhaseProgressStrip";
 import { hasProjectRole, PROJECT_LEAD_ROLES } from "@/lib/authz";
 import { isCommercialLegalType } from "@/lib/legalType";
 import { countProjectInbox } from "@/lib/projectInbox";
+import { isOnlyGuest } from "@/lib/projectGuests";
+import GuestNav from "../GuestNav";
 
 export default async function WorkspaceLayout({
   children,
@@ -18,12 +20,23 @@ export default async function WorkspaceLayout({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  await notFoundUnlessVisible(slug);
+  await notFoundUnlessVisible(slug, "dreamGuest");
   const [session, project] = await Promise.all([
     auth(),
-    prisma.project.findUnique({ where: { slug }, select: { id: true, title: true, legalType: true, phase: true, logoUrl: true } }),
+    prisma.project.findUnique({ where: { slug }, select: { id: true, title: true, legalType: true, phase: true, logoUrl: true, publishedAt: true } }),
   ]);
   if (!project) notFound();
+
+  // A guest on a draft (#617) gets only the Dröm phase's pages in the menu;
+  // the rest of the workspace is closed to them.
+  if (!project.publishedAt && (await isOnlyGuest(project.id, session?.user?.id))) {
+    return (
+      <div className="px-6">
+        <GuestNav slug={slug} title={project.title} />
+        {children}
+      </div>
+    );
+  }
 
   const [isOwner, checklistItems] = await Promise.all([
     session?.user?.id
