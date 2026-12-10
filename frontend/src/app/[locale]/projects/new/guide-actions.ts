@@ -20,6 +20,7 @@ import { escapeHtml } from "@/lib/renderBody";
 import { markChecklistDone } from "@/app/[locale]/projects/[slug]/guide/actions";
 import { createProjectFromDream } from "./samtal/actions";
 import { checkRateLimit } from "@/lib/rateLimit";
+import { announceOpenDream } from "@/lib/openDreamAnnounce";
 import { dropStashedGuideInput, stashGuideInput } from "@/lib/dreamGuideStash";
 import { indexDocuments } from "@/lib/meili";
 import { guardSocialAction } from "@/lib/socialActionGuard";
@@ -27,6 +28,8 @@ import { runProactiveModeration } from "@/lib/proactiveModeration";
 import { IDEAS_LIST_TAG, invalidateListCache } from "@/lib/listCache";
 import { ideaFundingCallId, linkProjectToIdea } from "@/lib/promoteIdea";
 import { findSimilarIdeas, type SimilarIdea } from "@/lib/similarIdeas";
+import { countLonelyOpenDreams } from "@/lib/openDreams";
+import { MAX_OPEN_DREAMS } from "@/lib/openDreamRules";
 import {
   GUIDE_AREAS,
   MAX_ANSWER_LENGTH,
@@ -126,7 +129,7 @@ export async function similarIdeasForGuide(text: string): Promise<SimilarIdea[]>
 
 // "Skapa mitt projekt". Login happens here, not before the questions: the
 // guide keeps the answers through the login round trip and calls this again.
-export async function createProjectFromGuide(raw: unknown, stashId?: string): Promise<{ draftLimit: OwnDraft[] } | void> {
+export async function createProjectFromGuide(raw: unknown, stashId?: string): Promise<{ draftLimit: OwnDraft[] } | { openDreamLimit: number } | void> {
   const session = await auth();
   const userId = session?.user?.id;
   if (!userId) redirect(await localized(`/login?callbackUrl=${encodeURIComponent(await localized("/projects/new"))}`));
@@ -141,6 +144,18 @@ export async function createProjectFromGuide(raw: unknown, stashId?: string): Pr
     const drafts = await listOwnDrafts(userId);
     if (drafts.length >= MAX_DRAFTS) return { draftLimit: drafts };
   }
+  // "Någon annan får driva det" (#619): an open dream, a project in the Dröm
+  // phase anyone can help with. Only a share to an open funding call is still
+  // an Idea: a call's project is a private application draft (#345), which an
+  // open dream can't be.
+  const call = input.share ? await openCallBySlug(input.callSlug) : null;
+  const openDream = input.share && !call && !input.basedOnIdeaId;
+  if (openDream) {
+    // Outside MAX_DRAFTS, but at most MAX_OPEN_DREAMS nobody has joined.
+    if ((await countLonelyOpenDreams(userId)) >= MAX_OPEN_DREAMS) return { openDreamLimit: MAX_OPEN_DREAMS };
+    const guard = await guardSocialAction(userId, "post");
+    if (!guard.ok) throw new Error(guard.error);
+  }
   // #269: a name for an account that has none, so the project shows who has
   // the dream instead of "?" or "Okänd". Never overwrites a name.
   if (input.founderName) {
@@ -151,7 +166,8 @@ export async function createProjectFromGuide(raw: unknown, stashId?: string): Pr
   // The project is being made from these answers: don't offer them again.
   if (stashId) await dropStashedGuideInput(stashId);
 
-  if (input.share) await shareAsIdea(input, userId, openQuestions, t);
+  if (call) await shareAsIdea(input, userId, openQuestions, t);
+  const dreamOpts: CreateOpts = openDream ? { openDream: { challengeId: (await openChallengeBySlug(input.challengeSlug))?.id ?? null } } : {};
 
   if (input.withAi && (await isAiProjectStartAvailable(userId))) {
     // Steg 12 (#524): nobody has to try twice to get started. If the gate
@@ -161,19 +177,20 @@ export async function createProjectFromGuide(raw: unknown, stashId?: string): Pr
     // call is made until the gate lets one through, and the question doesn't
     // take a place in the hourly limit (#571) — the real call asks again.
     const gate = await getAiClientFor({ task: "dream.create-project", initiator: "USER", kind: "assist", userId, projectId: null, probe: true });
-    if (gate.ok) await createWithAi(input, userId, openQuestions, t);
+    if (gate.ok) await createWithAi(input, userId, openQuestions, t, dreamOpts);
     // The page says why: the person's own hourly limit, or a pause.
-    await createWithoutAi(input, userId, t, { withoutSuggestions: !gate.ok && gate.reason === "rate_limited" ? "limit" : "paused" });
+    await createWithoutAi(input, userId, t, { ...dreamOpts, withoutSuggestions: !gate.ok && gate.reason === "rate_limited" ? "limit" : "paused" });
   }
-  await createWithoutAi(input, userId, t);
+  await createWithoutAi(input, userId, t, dreamOpts);
 }
 
 type T = Awaited<ReturnType<typeof getTranslations<"DreamGuide">>>;
+type CreateOpts = { openDream?: { challengeId: string | null } };
 
 // With AI: the answers become a Drömsamtal transcript, and Drömsamtalet's
 // own "Skapa mitt projekt" takes it from there — name and texts, SDG, cards,
 // the Idé fill. One chain for both ways in, nothing duplicated.
-async function createWithAi(input: GuideInput, userId: string, openQuestions: string[], t: T) {
+async function createWithAi(input: GuideInput, userId: string, openQuestions: string[], t: T, opts: CreateOpts = {}) {
   const aiUser = await getAgentUser("coach");
   const room = await prisma.room.create({ data: { type: "AI_INTAKE" } });
   await prisma.roomParticipant.create({ data: { roomId: room.id, userId } });
@@ -213,6 +230,8 @@ async function createWithAi(input: GuideInput, userId: string, openQuestions: st
         ...(input.basedOnIdeaId ? { basedOnIdeaId: input.basedOnIdeaId } : {}),
         // Förebild (#481): createProjectFromDream copies its shape.
         ...(input.modelSlug ? { modelSlug: input.modelSlug } : {}),
+        // Öppen för hjälp (#619): createProjectFromDream makes it an open dream.
+        ...(opts.openDream ? { openDream: opts.openDream } : {}),
       },
       openQuestions,
     },
@@ -254,7 +273,7 @@ const OPEN_QUESTION_STEP: Record<GuideArea, string> = {
   idea: "market_scan_partners",
 };
 
-async function createWithoutAi(input: GuideInput, userId: string, t: T, opts: { withoutSuggestions?: "paused" | "limit" } = {}) {
+async function createWithoutAi(input: GuideInput, userId: string, t: T, opts: CreateOpts & { withoutSuggestions?: "paused" | "limit" } = {}) {
   const sections = GUIDE_AREAS.filter((a) => input.answers[a]).map((a) => {
     const f = input.followUps[a];
     return `<h3>${escapeHtml(t(`questions.${a}.area`))}</h3>${paragraphs(input.answers[a]!)}${f ? paragraphs(f.answer) : ""}`;
@@ -269,6 +288,7 @@ async function createWithoutAi(input: GuideInput, userId: string, t: T, opts: { 
     // idea is for a funding call: then a private application project (#345).
     publish: !!input.basedOnIdeaId,
     fundingCallId: await ideaFundingCallId(input.basedOnIdeaId),
+    openDream: opts.openDream,
   });
 
   const { time, team, ambition } = input.conditions;
@@ -299,6 +319,7 @@ async function createWithoutAi(input: GuideInput, userId: string, t: T, opts: { 
     });
   }
   if (input.basedOnIdeaId) await linkProjectToIdea(input.basedOnIdeaId, project.id, userId);
+  if (opts.openDream) await announceOpenDream(project.id, userId);
   // Förebild (#481): the cards' and wiki's shape from the chosen project.
   if (input.modelSlug) await applyProjectModel({ projectId: project.id, projectSlug: project.slug, ownerId: userId, modelSlug: input.modelSlug });
   await markChecklistDone(project.id, "dream_defined", userId);
@@ -306,8 +327,10 @@ async function createWithoutAi(input: GuideInput, userId: string, t: T, opts: { 
   redirect(await localized(`/projects/${project.slug}/ide?skapad=1${opts.withoutSuggestions === "limit" ? "&utanForslag=grans" : opts.withoutSuggestions ? "&utanForslag=1" : ""}`));
 }
 
-// "Någon annan får driva det" (#234): the answers become an Idea in
-// Idéflödet, word for word and without AI, so anyone can take it forward.
+// A dream shared to an open funding call (#344): the answers become an Idea
+// in Idéflödet, word for word and without AI, so anyone can take it forward
+// as a private application project. Every other share is an open dream
+// (#619) since Idéflödet went up in the Dröm phase.
 // The dream is the card text (description). The idea page shows only
 // problem and solution, so problem carries every area under its own label
 // (the dream first) and solution the idea.
@@ -340,6 +363,7 @@ async function shareAsIdea(input: GuideInput, userId: string, openQuestions: str
   const challenge = await openChallengeBySlug(input.challengeSlug);
   // An idea for a funding call's application (#344) — only while it's open.
   const call = await openCallBySlug(input.callSlug);
+  if (!call) throw new Error("Utlysningen är inte öppen längre.");
   const idea = await prisma.idea.create({
     // sdgGoals is NOT NULL without a default in the table; tags as the
     // idea form leaves them. SDGs can be picked on the idea afterwards.

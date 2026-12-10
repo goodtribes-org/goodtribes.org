@@ -12,6 +12,8 @@ import { getCachedIdeasPage } from "@/lib/listCache";
 import { buildMetadata } from "@/lib/metadata";
 import type { Locale } from "next-intl";
 import type { IdeaStatus } from "@prisma/client";
+import { listOpenDreams } from "@/lib/openDreams";
+import OpenDreamCard from "@/components/OpenDreamCard";
 
 // Since #233 a listed idea is always open (no approval step, drafts aren't
 // listed), so there are no status tabs. An old ?status= link is validated
@@ -43,12 +45,23 @@ export default async function IdeasPage({
 
   const locale = (await getLocale()) as Locale;
 
-  const [session, t, tCard, { total, ideas }] = await Promise.all([
+  const [session, t, tCard, tOpen, { total, ideas }, dreams] = await Promise.all([
     auth(),
     getTranslations("IdeasPage"),
     getTranslations("ProjectCard"),
+    getTranslations("OpenDream"),
     getCachedIdeasPage(sort, statusFilter, category, sdgNum, region, page, locale),
+    // Öppna drömmar (#619): Idéflödet went up in the Dröm phase. Shown on the
+    // first page; the older ideas follow below until #620 moves them over.
+    page === 1 ? listOpenDreams({ take: 15 }) : Promise.resolve([]),
   ]);
+  const dreamLabels = {
+    badge: tOpen("badge"),
+    byAuthor: (name: string) => tOpen("byAuthor", { name }),
+    unknownAuthor: t("unknownAuthor"),
+    interested: (count: number) => tOpen("interested", { count }),
+    noDescription: t("noDescriptionYet"),
+  };
 
   // #237: whether anyone drives the idea yet, instead of a status.
   function driveBadge(count: number) {
@@ -80,6 +93,19 @@ export default async function IdeasPage({
           </Link>
         )}
       </div>
+
+      {dreams.length > 0 && (
+        <section className="mb-10">
+          <h2 className="text-lg font-bold text-dark-slate">{tOpen("listHeading")}</h2>
+          <p className="mb-3 text-sm text-dark-slate/60">{tOpen("listIntro")}</p>
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+            {dreams.map((d) => (
+              <OpenDreamCard key={d.id} dream={d} labels={dreamLabels} />
+            ))}
+          </div>
+          <h2 className="mt-10 text-lg font-bold text-dark-slate">{tOpen("olderIdeasHeading")}</h2>
+        </section>
+      )}
 
       <IdeasFilters sort={sort} category={category} region={region} sdg={sdg} status={status} total={total} />
 

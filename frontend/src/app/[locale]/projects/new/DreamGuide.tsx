@@ -99,6 +99,10 @@ export default function DreamGuide({
   const [basedOnIdeaId, setBasedOnIdeaId] = useState<string | undefined>(fromIdea?.id);
   const [draftLimit, setDraftLimit] = useState<OwnDraft[] | null>(ownDrafts && ownDrafts.length >= MAX_DRAFTS ? ownDrafts : null);
   const atDraftLimit = !!draftLimit && !share && !basedOnIdeaId;
+  // Shared to a funding call: still an idea, without AI (#344). Every other
+  // share is an open dream (#619), filled in like any dream.
+  const shareAsIdea = share && !!callSlug;
+  const [openDreamLimit, setOpenDreamLimit] = useState<number | null>(null);
   const [similar, setSimilar] = useState<{ id: string; title: string }[]>([]);
   const [backFromLogin, setBackFromLogin] = useState(false);
   const [thinking, setThinking] = useState(false);
@@ -193,8 +197,8 @@ export default function DreamGuide({
 
   function create(ai: boolean) {
     setError(false);
-    // A shared idea never uses AI.
-    const data = { ...input(), withAi: share ? false : ai };
+    // An idea shared to a funding call never uses AI; an open dream does (#619).
+    const data = { ...input(), withAi: shareAsIdea ? false : ai };
     if (!isLoggedIn) {
       try {
         localStorage.setItem(GUIDE_KEY, JSON.stringify({ ...data, toLogin: true, at: Date.now() }));
@@ -212,6 +216,7 @@ export default function DreamGuide({
       try {
         const res = await createProjectFromGuide(data, stashId);
         if (res && "draftLimit" in res) setDraftLimit(res.draftLimit);
+        if (res && "openDreamLimit" in res) setOpenDreamLimit(res.openDreamLimit);
       } catch (e) {
         // A redirect (to the new project) is thrown on purpose.
         if (e && typeof e === "object" && "digest" in e && String((e as { digest: unknown }).digest).startsWith("NEXT_REDIRECT")) throw e;
@@ -528,8 +533,8 @@ export default function DreamGuide({
             )}
 
             <div className="mt-5 rounded-2xl border border-dark-slate/10 p-4">
-              <p className="text-sm font-semibold text-dark-slate">{share ? t("summary.whatHappensShare") : t("summary.whatHappens")}</p>
-              {share ? null : isLoggedIn && !aiAvailable ? (
+              <p className="text-sm font-semibold text-dark-slate">{shareAsIdea ? t("summary.whatHappensShare") : share ? t("summary.whatHappensShareDream") : t("summary.whatHappens")}</p>
+              {shareAsIdea ? null : isLoggedIn && !aiAvailable ? (
                 <p className="mt-2 text-xs text-dark-slate/55">{t("summary.aiUnavailable")}</p>
               ) : (
                 <div className="mt-2 flex gap-2 text-xs">
@@ -542,11 +547,18 @@ export default function DreamGuide({
                 </div>
               )}
               <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-dark-slate/75">
-                {share ? (
+                {shareAsIdea ? (
                   <>
                     <li>{t("summary.share1")}</li>
                     <li>{t("summary.share2")}</li>
                     <li>{t("summary.share3")}</li>
+                  </>
+                ) : share ? (
+                  <>
+                    <li>{t("summary.shareDream1")}</li>
+                    <li>{t("summary.shareDream2")}</li>
+                    {withAi && (!isLoggedIn || aiAvailable) && <li>{t("summary.shareDreamAi")}</li>}
+                    <li>{t("summary.shareDream3")}</li>
                   </>
                 ) : withAi ? (
                   <>
@@ -559,10 +571,16 @@ export default function DreamGuide({
                     <li>{t("summary.manual2")}</li>
                   </>
                 )}
-                <li>{share ? t("summary.shareOpenQuestions") : t("summary.openQuestions")}</li>
+                <li>{shareAsIdea ? t("summary.shareOpenQuestions") : t("summary.openQuestions")}</li>
                 {!share && !basedOnIdeaId && <li>{t("summary.draftNote")}</li>}
               </ul>
             </div>
+
+            {share && openDreamLimit && (
+              <div className="mt-4 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+                {t("summary.openDreamLimit", { max: openDreamLimit })}
+              </div>
+            )}
 
             {error && (
               <div className="mt-4 rounded-xl border border-coral/40 bg-coral/5 p-3 text-sm text-dark-slate/80">
@@ -585,7 +603,7 @@ export default function DreamGuide({
                 disabled={creating || !answeredAny || atDraftLimit}
                 className="rounded-full bg-seagrass px-6 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-seagrass/90 disabled:opacity-60"
               >
-                {share ? (creating ? t("summary.sharing") : t("summary.share")) : creating ? t("summary.creating") : t("summary.create")}
+                {share ? (creating ? t("summary.sharing") : shareAsIdea ? t("summary.share") : t("summary.shareDreamButton")) : creating ? t("summary.creating") : t("summary.create")}
               </button>
             </div>
             {!isLoggedIn && <p className="mt-3 text-right text-xs text-dark-slate/50">{share ? t("summary.loginNoteShare") : t("summary.loginNote")}</p>}

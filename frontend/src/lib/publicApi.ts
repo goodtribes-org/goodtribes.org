@@ -224,7 +224,8 @@ export const CHALLENGE_SELECT = {
   publishedAt: true,
   createdAt: true,
   organisation: { select: { name: true, slug: true } },
-  _count: { select: { ideas: { where: { hiddenAt: null, status: { not: "draft" } } } } },
+  // Answers: ideas and, since #619, open dreams (public projects).
+  _count: { select: { ideas: { where: { hiddenAt: null, status: { not: "draft" } } }, projects: { where: PUBLIC_PROJECT_WHERE } } },
 } satisfies Prisma.ChallengeSelect;
 export type PublicChallengeRow = Prisma.ChallengeGetPayload<{ select: typeof CHALLENGE_SELECT }>;
 
@@ -239,6 +240,7 @@ export function challengeJson(c: PublicChallengeRow, now = new Date()) {
     closesAt: iso(c.closesAt),
     open: c.closesAt > now,
     ideas: c._count.ideas,
+    dreams: c._count.projects,
     publishedAt: iso(c.publishedAt),
   };
 }

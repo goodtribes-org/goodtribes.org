@@ -6,13 +6,15 @@ import { documentPage, fieldKey, parseProposableField, type ProposableEntity } f
 import { revisionFieldLabels } from "@/lib/projectRevisionLabels";
 import { isDreamGuest } from "@/lib/projectGuests";
 import { isDreamDocument } from "@/lib/projectGuestRules";
+import { isOpenDream } from "@/lib/openDreamRules";
 import { buildThreads, checkCommentBody, commentRecipients, reviewTargetFor, type Thread } from "@/lib/fieldCommentRules";
 
 // Kommentarer på varje fält (#595): comments on a field of a project's
 // documents, threaded, resolvable. Real members (and site admins) comment;
 // whether others may on published projects is still open (epic #599).
 // Guests through the guest link (#617) comment on the Dröm phase's documents
-// only, and never resolve a thread.
+// only, and never resolve a thread. So does anyone logged in on an open
+// dream (#619): that's what "Öppen för hjälp" means.
 
 export class FieldCommentError extends Error {
   constructor(public code: "invalid" | "empty" | "too_long" | "not_allowed" | "not_found") {
@@ -29,7 +31,13 @@ export async function canResolveFieldThreads(projectId: string, userId: string):
 // Dröm phase's). Without it: on the project's documents in general.
 export async function canCommentOnFields(projectId: string, userId: string, entity?: ProposableEntity): Promise<boolean> {
   if (await canResolveFieldThreads(projectId, userId)) return true;
-  return !!entity && isDreamDocument(entity) && (await isDreamGuest(projectId, userId));
+  if (!entity || !isDreamDocument(entity)) return false;
+  if (await isDreamGuest(projectId, userId)) return true;
+  const project = await prisma.project.findUnique({
+    where: { id: projectId },
+    select: { openForHelpAt: true, publishedAt: true, removedAt: true, hiddenAt: true, phase: true },
+  });
+  return !!project && isOpenDream(project);
 }
 
 const authorSelect = { author: { select: { id: true, name: true, image: true } } } as const;

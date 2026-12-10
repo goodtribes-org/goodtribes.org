@@ -31,6 +31,7 @@ model Challenge {
   updatedAt      DateTime     @updatedAt
 
   ideas          Idea[]       @relation("ChallengeIdeas")
+  projects       Project[]    @relation("ChallengeProjects")
 
   @@index([organisationId])
   @@index([publishedAt, closesAt])

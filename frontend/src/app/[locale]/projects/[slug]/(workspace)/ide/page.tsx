@@ -55,6 +55,8 @@ import InterviewQuickLog from "./InterviewQuickLog";
 import PhaseGateSection from "./PhaseGateSection";
 import DocumentComments from "@/components/DocumentComments";
 import GuestLinkBox from "./GuestLinkBox";
+import OpenForHelpBox from "./OpenForHelpBox";
+import { isOpenDream } from "@/lib/openDreamRules";
 import ReleaseDream from "./ReleaseDream";
 import { daysUntilAdminMayPick } from "@/lib/releaseDreamRules";
 import { isOnlyGuest, loadGuestLinkState } from "@/lib/projectGuests";
@@ -98,7 +100,7 @@ export default async function IdeaOverviewPage({
     prisma.project.findUnique({
     where: { slug },
     select: {
-      id: true, phase: true, title: true, publishedAt: true, abandonedAt: true, summary: true, description: true, imageUrl: true, inviteQuestionDismissedAt: true, category: true, tags: true, sdgGoals: true,
+      id: true, phase: true, title: true, publishedAt: true, abandonedAt: true, openForHelpAt: true, removedAt: true, hiddenAt: true, summary: true, description: true, imageUrl: true, inviteQuestionDismissedAt: true, category: true, tags: true, sdgGoals: true,
       leanCanvas: true, valueProposition: true, impactModel: true,
       dreamConversation: { select: { fillStatus: true, openQuestions: true, updatedAt: true } },
     },
@@ -164,7 +166,8 @@ export default async function IdeaOverviewPage({
   // Who was interviewed is for the team only (#276); the count and what was learned are open.
   const canSeeNotes = await canSeeInterviewNotes(project.id, session.user.id);
   // Every real member may log an interview, as on the interviews page.
-  const canLogInterviews = isLead || (await isRealMember(project.id, session.user.id));
+  const isRealMemberHere = isLead || (await isRealMember(project.id, session.user.id));
+  const canLogInterviews = isRealMemberHere;
 
   // The steps of the phase, in #201's order, each with where it stands: done
   // (ticked, or detected from the data), an AI draft waiting for review,
@@ -242,6 +245,7 @@ export default async function IdeaOverviewPage({
   );
 
   const tSteps = await getTranslations({ locale, namespace: "ProjectPhaseChecklist" });
+  const tOpen = await getTranslations({ locale, namespace: "OpenDream" });
   const canvasRow = (e: string) => canvases.find((c) => c.entity === e)!;
   const steps: PhaseStep[] = ([
     { key: "dream_defined", anchor: "om", status: stepStatus("dream_defined", !!project.summary || !!project.description, hasGuess(projectProv)) },
@@ -309,9 +313,18 @@ export default async function IdeaOverviewPage({
       </div>
       {/* Share the phase with guests (#617): leads and site admins. */}
       {canEdit && (
-        <div data-keep>
+        <div data-keep className="flex flex-col gap-3">
+          {/* Öppen för hjälp (#619): only a published dream can be. */}
+          {project.publishedAt && !project.removedAt && <OpenForHelpBox slug={slug} open={!!project.openForHelpAt} />}
           <GuestLinkBox slug={slug} state={await guestBoxState()} />
         </div>
+      )}
+      {/* Someone outside the team on an open dream: what they may do here. */}
+      {!canEdit && !isRealMemberHere && isOpenDream(project) && (
+        <p data-keep className="rounded-2xl border border-seagrass/40 bg-seagrass/5 px-4 py-3 text-sm text-dark-slate/80">
+          {tOpen("visitorNote")}{" "}
+          <Link href={`/projects/${slug}`} className="font-medium text-seagrass hover:underline">{tOpen("visitorLink")}</Link>
+        </p>
       )}
       {/* Drömguiden made the project without suggestions because they were paused (steg 12, #524). */}
       {/* "grans": the person's own hourly limit, not a pause (#571). */}

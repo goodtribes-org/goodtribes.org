@@ -17,6 +17,8 @@ import { resolveIdeaContent } from "@/lib/contentTranslation";
 import { PUBLIC_PROJECT_WHERE } from "@/lib/projectVisibility";
 import { canManageChallenges, challengeStage, daysLeft, isOpenForIdeas } from "@/lib/challenges";
 import IdeaCard from "@/components/ny-startsida/IdeaCard";
+import OpenDreamCard from "@/components/OpenDreamCard";
+import { listOpenDreams } from "@/lib/openDreams";
 import ChallengeAdminBar from "./ChallengeAdminBar";
 import FeatureIdeaButton from "./FeatureIdeaButton";
 import { formatDate } from "@/lib/formatDate";
@@ -66,6 +68,16 @@ export default async function ChallengePage({ params }: { params: Promise<{ loca
       translations: locale !== routing.defaultLocale ? { where: { locale } } : false,
     },
   });
+  // Answers shared since #619 are open dreams (projects), the older ones ideas.
+  const dreams = await listOpenDreams({ challengeId: challenge.id, take: 100 });
+  const tOpen = await getTranslations({ locale, namespace: "OpenDream" });
+  const dreamLabels = {
+    badge: tOpen("badge"),
+    byAuthor: (name: string) => tOpen("byAuthor", { name }),
+    unknownAuthor: tHome("ideas.unknownAuthor"),
+    interested: (count: number) => tOpen("interested", { count }),
+    noDescription: tHome("ideas.noDescription"),
+  };
   const featured = ideas.filter((i) => i.challengeFeaturedAt);
   const stage = challengeStage(challenge, featured.length);
   const open = isOpenForIdeas(challenge);
@@ -120,7 +132,7 @@ export default async function ChallengePage({ params }: { params: Promise<{ loca
                 {!challenge.publishedAt ? t("draft") : open ? `⏳ ${t("daysLeftLong", { days: daysLeft(challenge.closesAt) })}` : t("closedOn", { date: formatDate(challenge.closesAt, locale === "sv" ? "sv-SE" : "en-GB") })}
               </span>
               {challenge.supportText && <span className="rounded-full bg-white/15 px-3 py-1">💰 {t("hasSupport")}</span>}
-              <span className="rounded-full bg-white/15 px-3 py-1">💡 {t("ideaCount", { count: ideas.length })}</span>
+              <span className="rounded-full bg-white/15 px-3 py-1">💡 {t("ideaCount", { count: ideas.length + dreams.length })}</span>
             </div>
           </div>
         </div>
@@ -182,10 +194,19 @@ export default async function ChallengePage({ params }: { params: Promise<{ loca
 
       <section className="mt-8">
         <h2 className="text-lg font-bold text-dark-slate">{t("ideasHeading")}</h2>
-        {cards.length === 0 ? (
+        {cards.length === 0 && dreams.length === 0 ? (
           <p className="mt-2 text-sm text-dark-slate/50">{open ? t("noIdeasYet") : t("noIdeas")}</p>
         ) : (
-          <IdeaGrid items={cards.filter((c) => !c.featured)} labels={labels} slug={slug} canManage={canManage} />
+          <>
+            {dreams.length > 0 && (
+              <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                {dreams.map((d) => (
+                  <OpenDreamCard key={d.id} dream={d} labels={dreamLabels} />
+                ))}
+              </div>
+            )}
+            <IdeaGrid items={cards.filter((c) => !c.featured)} labels={labels} slug={slug} canManage={canManage} />
+          </>
         )}
       </section>
     </div>

@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { isSiteAdmin } from "@/lib/authz";
 import { hasOrgRole, ORG_LEAD_ROLES } from "@/lib/org-authz";
 import { slugify } from "@/lib/slugify";
+import { PUBLIC_PROJECT_WHERE } from "@/lib/projectVisibility";
 
 // Utmaningar (#228). An organisation's question with a deadline; ideas
 // shared as answers are ordinary ideas that anyone can drive.
@@ -77,5 +78,6 @@ export const CHALLENGE_CARD_SELECT = {
   closesAt: true,
   publishedAt: true,
   organisation: { select: { name: true, slug: true } },
-  _count: { select: { ideas: { where: { hiddenAt: null, status: { not: "draft" } } } } },
+  // Answers: the older ideas and, since #619, open dreams (projects).
+  _count: { select: { ideas: { where: { hiddenAt: null, status: { not: "draft" } } }, projects: { where: PUBLIC_PROJECT_WHERE } } },
 } satisfies Prisma.ChallengeSelect;

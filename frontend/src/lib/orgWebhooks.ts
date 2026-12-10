@@ -104,7 +104,14 @@ export async function eventData(event: OrgWebhookEvent, refs: Refs): Promise<Rec
   if (event === "webhook.test") return { message: "Det här är ett test från GoodTribes.org." };
   const challenge = refs.challengeId ? await prisma.challenge.findFirst({ where: { id: refs.challengeId, ...CHALLENGE_WHERE }, select: CHALLENGE_SELECT }) : null;
   const idea = refs.ideaId ? await prisma.idea.findFirst({ where: { id: refs.ideaId, hiddenAt: null, status: { not: "draft" } }, select: IDEA_SELECT }) : null;
-  if (!challenge || !idea) return null;
+  if (!challenge) return null;
+  // Since #619 a dream shared to a challenge is an open project, not an
+  // idea: the same event, with idea null and the project.
+  if (!idea) {
+    if (event !== "challenge.idea_shared" || !refs.projectId) return null;
+    const project = await prisma.project.findFirst({ where: { id: refs.projectId, ...PUBLIC_PROJECT_WHERE }, select: PROJECT_SELECT });
+    return project ? { challenge: challengeJson(challenge), idea: null, project: projectJson(project) } : null;
+  }
   const data: Record<string, unknown> = { challenge: challengeJson(challenge), idea: ideaJson(idea) };
   if (event === "challenge.idea_driven") {
     const project = refs.projectId ? await prisma.project.findFirst({ where: { id: refs.projectId, ...PUBLIC_PROJECT_WHERE }, select: PROJECT_SELECT }) : null;
