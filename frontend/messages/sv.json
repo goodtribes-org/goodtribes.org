@@ -2146,7 +2146,10 @@
     "messagePlaceholder": "Berätta kort varför du vill ta över (valfritt)",
     "cancelButton": "Avbryt",
     "sendingLabel": "Skickar…",
-    "submitButton": "Skicka intresseanmälan"
+    "submitButton": "Skicka intresseanmälan",
+    "dreamTitle": "🏳️ Drömmen söker någon som driver den",
+    "dreamDescription": "Den som startade drömmen har släppt den. Anmäl intresse för att ta över, eller kopiera drömmen och starta ett eget projekt.",
+    "dreamCopyLink": "Kopiera drömmen och starta ett eget projekt →"
   },
   "PostComposer": {
     "projectPlaceholder": "Vad har hänt i projektet?",
@@ -7800,5 +7803,36 @@
     "closedHeading": "Länken är stängd",
     "closedBody": "Teamet har stängt den här gästlänken. Be dem om en ny om du vill fortsätta.",
     "home": "Till startsidan"
+  },
+  "ReleaseDream": {
+    "heading": "Eller: släpp drömmen",
+    "intro": "Vill du inte driva drömmen vidare själv? Släpp den, så kan någon annan ta över den eller kopiera den och starta ett eget projekt.",
+    "open": "Jag släpper drömmen",
+    "pointPublic": "Drömmen visas som \"Söker någon som driver den\", och vem som helst kan anmäla intresse eller kopiera den.",
+    "pointChoose": "Du väljer vem som tar över. Om du inte har valt efter 30 dagar får en site-admin välja bland de intresserade.",
+    "pointCredit": "Det du och teamet har gjort ligger kvar, och era tokens för arbetet behåller ni.",
+    "pointPublish": "Drömmen är ett utkast. Den publiceras först, så att andra kan se den.",
+    "noteLabel": "Vill du skriva något till den som tar över? (valfritt)",
+    "confirm": "Släpp drömmen",
+    "confirmPublish": "Publicera och släpp drömmen",
+    "working": "Släpper…",
+    "cancel": "Avbryt",
+    "error": "Det gick inte. Försök igen.",
+    "errorMissing": "Drömmen behöver en titel och en kort text innan den kan publiceras.",
+    "releasedHeading": "Du har släppt drömmen",
+    "releasedBody": "Drömmen söker någon som driver den sedan {since}.",
+    "interested": "{count, plural, =0 {Ingen har anmält intresse än.} one {# person har anmält intresse.} other {# personer har anmält intresse.}}",
+    "chooseLink": "Välj vem som tar över →",
+    "adminLater": "Om du inte har valt om {days, plural, one {# dag} other {# dagar}} får en site-admin välja.",
+    "adminNow": "Det har gått 30 dagar, så en site-admin får nu också välja bland de intresserade.",
+    "takeBack": "Ta tillbaka drömmen",
+    "confirmTakeBack": "Ta tillbaka drömmen? Intresseanmälningarna tas bort.",
+    "adminHeading": "Släppt dröm",
+    "adminWait": "Skaparen väljer först. Site-admin får välja om {days, plural, one {# dag} other {# dagar}}.",
+    "adminMayPick": "Det har gått 30 dagar utan att skaparen valt. Du får ge drömmen till någon av de intresserade.",
+    "adminGive": "Ge drömmen till den här personen",
+    "adminConfirm": "Ge drömmen till {name}? Personen blir ägare och grundare.",
+    "adminReason": "Släppt dröm: skaparen valde ingen på {days} dagar",
+    "someone": "Någon"
   }
 }

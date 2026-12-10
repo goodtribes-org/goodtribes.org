@@ -2146,7 +2146,10 @@
     "messagePlaceholder": "Briefly explain why you want to take over (optional)",
     "cancelButton": "Cancel",
     "sendingLabel": "Sending…",
-    "submitButton": "Submit expression of interest"
+    "submitButton": "Submit expression of interest",
+    "dreamTitle": "🏳️ This dream is looking for someone to drive it",
+    "dreamDescription": "The person who started the dream has let it go. Ask to take it over, or copy the dream and start your own project.",
+    "dreamCopyLink": "Copy the dream and start your own project →"
   },
   "PostComposer": {
     "projectPlaceholder": "What has happened in the project?",
@@ -7800,5 +7803,36 @@
     "closedHeading": "The link is closed",
     "closedBody": "The team has closed this guest link. Ask them for a new one if you want to continue.",
     "home": "To the start page"
+  },
+  "ReleaseDream": {
+    "heading": "Or: let the dream go",
+    "intro": "Don't want to drive the dream on yourself? Let it go, so someone else can take it over or copy it and start their own project.",
+    "open": "I'm letting the dream go",
+    "pointPublic": "The dream shows as \"Looking for someone to drive it\", and anyone can ask to take it over or copy it.",
+    "pointChoose": "You choose who takes over. If you haven't chosen after 30 days, a site admin may choose among those who asked.",
+    "pointCredit": "What you and the team have done stays, and you keep your tokens for the work.",
+    "pointPublish": "The dream is a draft. It is published first, so others can see it.",
+    "noteLabel": "Anything to say to whoever takes over? (optional)",
+    "confirm": "Let the dream go",
+    "confirmPublish": "Publish and let the dream go",
+    "working": "Letting go…",
+    "cancel": "Cancel",
+    "error": "That didn't work. Try again.",
+    "errorMissing": "The dream needs a title and a short text before it can be published.",
+    "releasedHeading": "You have let the dream go",
+    "releasedBody": "The dream has been looking for someone to drive it since {since}.",
+    "interested": "{count, plural, =0 {Nobody has asked yet.} one {# person has asked to take over.} other {# people have asked to take over.}}",
+    "chooseLink": "Choose who takes over →",
+    "adminLater": "If you haven't chosen in {days, plural, one {# day} other {# days}}, a site admin may choose.",
+    "adminNow": "30 days have passed, so a site admin may now also choose among those who asked.",
+    "takeBack": "Take the dream back",
+    "confirmTakeBack": "Take the dream back? The requests to take over are removed.",
+    "adminHeading": "Released dream",
+    "adminWait": "The founder chooses first. A site admin may choose in {days, plural, one {# day} other {# days}}.",
+    "adminMayPick": "30 days have passed without the founder choosing. You may give the dream to one of those who asked.",
+    "adminGive": "Give the dream to this person",
+    "adminConfirm": "Give the dream to {name}? They become owner and founder.",
+    "adminReason": "Released dream: the founder chose nobody in {days} days",
+    "someone": "Someone"
   }
 }

@@ -5,6 +5,8 @@ import { getTranslations } from "next-intl/server";
 import type { Locale } from "next-intl";
 import OwnerTransferPanel from "./OwnerTransferPanel";
 import StewardshipHistory from "@/components/StewardshipHistory";
+import ReleasedDreamPanel from "./ReleasedDreamPanel";
+import { daysUntilAdminMayPick } from "@/lib/releaseDreamRules";
 
 // Site-admin never needs project membership to reach this page — the
 // site-admin/layout.tsx guard already requires isSiteAdmin, and
@@ -25,9 +27,13 @@ export default async function AdminProjectDetailPage({
       slug: true,
       title: true,
       owner: { select: { id: true, name: true, email: true, image: true } },
+      phase: true,
+      abandonedAt: true,
+      ownershipInterests: { orderBy: { createdAt: "asc" }, select: { userId: true, message: true, createdAt: true, user: { select: { name: true } } } },
     },
   });
   if (!project) notFound();
+  const fmt = (d: Date) => d.toLocaleDateString(locale === "sv" ? "sv-SE" : "en-GB", { day: "numeric", month: "short", year: "numeric" });
 
   return (
     <div className="max-w-2xl mx-auto py-10 px-4">
@@ -41,6 +47,15 @@ export default async function AdminProjectDetailPage({
         </Link>
       </div>
 
+      {/* A released dream (#618): the founder picks; after 30 days a site admin may. */}
+      {project.abandonedAt && (project.phase === "IDEA" || project.phase === "SPRINT") && (
+        <ReleasedDreamPanel
+          slug={project.slug}
+          since={fmt(project.abandonedAt)}
+          adminInDays={daysUntilAdminMayPick(project.abandonedAt)}
+          interested={project.ownershipInterests.map((i) => ({ userId: i.userId, name: i.user.name, message: i.message, at: fmt(i.createdAt) }))}
+        />
+      )}
       <OwnerTransferPanel slug={project.slug} currentOwner={project.owner} />
       <StewardshipHistory projectId={project.id} locale={locale} />
     </div>

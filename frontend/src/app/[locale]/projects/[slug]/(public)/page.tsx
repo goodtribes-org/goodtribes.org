@@ -307,7 +307,7 @@ export default async function ProjectDetailPage({
       <div className="mx-auto w-full max-w-[1012px] px-4 pb-12 pt-6 sm:max-w-[1044px] sm:px-8">
         {project.abandonedAt && (
           <div className="mb-6">
-            <OwnershipBanner slug={slug} isFounder={!!isOwnerOrAdmin} userId={userId ?? null} alreadyExpressedInterest={!!myOwnershipInterest} />
+            <OwnershipBanner slug={slug} isFounder={!!isOwnerOrAdmin} userId={userId ?? null} alreadyExpressedInterest={!!myOwnershipInterest} dream={project.phase === "IDEA" || project.phase === "SPRINT"} />
           </div>
         )}
         {isOwnerOrAdmin && project.joinRequests.length > 0 && (
