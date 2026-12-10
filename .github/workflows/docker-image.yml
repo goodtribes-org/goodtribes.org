@@ -182,6 +182,24 @@ jobs:
         with:
           images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}/frontend
 
+      # A fixed key for Next's Server Actions (#613), so a tab open across a
+      # deploy can still run its actions. Derived one-way (SHA-256) from the
+      # existing DEPLOY_KEY secret, so no new secret has to be added and the
+      # deploy key itself can't be recovered from it. It only changes if
+      # DEPLOY_KEY is rotated (then old tabs reload once, as before #613).
+      # Empty when the run gets no secrets (Dependabot): Next then makes its own.
+      - name: Derive Server Actions key
+        env:
+          KEY_SOURCE: ${{ secrets.DEPLOY_KEY }}
+        run: |
+          umask 077
+          if [ -n "$KEY_SOURCE" ]; then
+            printf '%s' "goodtribes/next-server-actions/v1:$KEY_SOURCE" \
+              | openssl dgst -sha256 -binary | base64 > "$RUNNER_TEMP/server_actions_key"
+          else
+            : > "$RUNNER_TEMP/server_actions_key"
+          fi
+
       - name: Build and push Docker image
         id: build-and-push
         uses: docker/build-push-action@v7
@@ -195,6 +213,8 @@ jobs:
           build-args: |
             NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=${{ secrets.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY }}
             GIT_SHA=${{ github.sha }}
+          secret-files: |
+            server_actions_key=${{ runner.temp }}/server_actions_key
 
       # Report-only for now (exit-code 0): this repo has never been
       # vulnerability-scanned before, so the current baseline is unknown —
