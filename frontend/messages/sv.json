@@ -5632,8 +5632,8 @@
     "notMoved": "Kunde inte flytta: {titles}. Gör klart deluppgifterna först, eller flytta dem på tavlan."
   },
   "StartTogether": {
-    "question": "Startar du projektet tillsammans med någon?",
-    "why": "Bjud in dem nu, så kan ni jobba med idén tillsammans från början. Du kan också vänta — knappen Bjud in finns alltid vid projektets namn.",
+    "question": "Vill du driva projektet tillsammans med någon?",
+    "why": "Det är frivilligt. Du kan komma långt på egen hand och bjuda in någon när du vill. Knappen Bjud in finns alltid vid projektets namn.",
     "invite": "Bjud in",
     "notNow": "Inte nu"
   },
@@ -5896,7 +5896,7 @@
       "similarHelp": "Bidra till den i stället",
       "choiceHeading": "Vad vill du göra med drömmen?",
       "driveTitle": "Jag vill driva det här",
-      "driveBody": "Du startar ett projekt, blir dess ägare och bjuder in andra att hjälpa till.",
+      "driveBody": "Du startar ett projekt och blir dess ägare. Du kan driva det själv och bjuda in andra när du vill.",
       "shareTitle": "Någon annan får driva det",
       "shareBody": "Din dröm blir öppen för hjälp: vem som helst kan se den, kommentera och erbjuda sig att driva den. Du står som den som drömde den.",
       "conditionsDriveOnly": "Behövs bara om du driver själv",
@@ -6006,8 +6006,8 @@
     "recordThanked": "tackad {count, plural, one {en gång} other {# gånger}}",
     "chosenDone": "{name} gör uppgiften. De andra som anmälde sig har fått ett tack.",
     "noName": "Utan namn",
-    "promptHeading": "Vad är en sak någon annan kan hjälpa dig med den här veckan?",
-    "promptIntro": "En liten, konkret första uppgift är det enklaste sättet för nya att komma in i projektet. Den syns på projektsidan och under Första uppgifter.",
+    "promptHeading": "Finns det något någon annan skulle kunna hjälpa dig med?",
+    "promptIntro": "Om du vill kan du öppna en liten, konkret uppgift som vem som helst kan ta. Den syns på projektsidan och under Första uppgifter. Du kan lika gärna fortsätta på egen hand.",
     "promptDraftNote": "Projektet är ett utkast. Uppgiften syns för andra först när du publicerar det.",
     "suggest": "Föreslå några",
     "suggestAgain": "Föreslå andra",
@@ -6808,7 +6808,7 @@
   "CoachOffers": {
     "offer_STEP_DRAFT": "Jag kan göra ett utkast till {subject} av det {solo, select, true {du} other {ni}} redan skrivit. Det jag gissar märks som Antagande.",
     "offer_EMAIL": "Det här kan bara en människa: träffa folk i {subject}. Jag kan skriva mejlet som bokar mötet, du skickar det själv.",
-    "offer_CALL_FOR_HELP": "Du är ensam i projektet. Jag kan skriva en efterlysning så att fler hittar hit. Du publicerar den själv.",
+    "offer_CALL_FOR_HELP": "Om du vill att fler hittar hit kan jag skriva en efterlysning. Du bestämmer om den publiceras.",
     "offer_SCHEDULE": "{count, plural, one {Ett beslut} other {# beslut}} saknar datum. Jag kan föreslå en tidsplan, och den gäller först när {solo, select, true {du} other {ni}} godkänt den.",
     "offer_DECISION_BRIEF": "Jag kan förbereda underlaget till \"{subject}\", så att det är klart när det är dags.",
     "action_STEP_DRAFT": "Gör ett utkast",
@@ -7742,5 +7742,19 @@
     "applyLogin": "Logga in för att söka",
     "applyClosed": "Utlysningen är stängd.",
     "applyError": "Det gick inte att starta ansökan. Försök igen."
+  },
+  "NextStepBox": {
+    "created": "Din dröm är skapad 🎉",
+    "goalHeading": "Det här vill du åstadkomma",
+    "noGoal": "Beskriv med en mening vad du vill åstadkomma.",
+    "writeGoal": "Skriv det",
+    "nextHeading": "Ditt nästa steg",
+    "allDone": "Alla steg i Drömfasen är gjorda. Nu kan du besluta om du vill gå vidare.",
+    "ownWay": "Du kan göra det på egen hand. I varje steg finns förslag att utgå från, och du bestämmer vad som gäller.",
+    "ownWayManual": "Du kan göra det på egen hand, i din egen takt."
+  },
+  "OptionalHelp": {
+    "summary": "Vill du ha hjälp av andra?",
+    "choice": "Det väljer du själv, nu eller senare."
   }
 }

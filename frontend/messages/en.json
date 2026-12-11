@@ -5632,8 +5632,8 @@
     "notMoved": "Couldn't move: {titles}. Finish their subtasks first, or move them on the board."
   },
   "StartTogether": {
-    "question": "Are you starting the project together with someone?",
-    "why": "Invite them now, so you can work on the idea together from the start. Or wait — the Invite button is always by the project's name.",
+    "question": "Do you want to run the project together with someone?",
+    "why": "It's optional. You can get far on your own and invite someone whenever you like. The Invite button is always by the project's name.",
     "invite": "Invite",
     "notNow": "Not now"
   },
@@ -5896,7 +5896,7 @@
       "similarHelp": "Help with it instead",
       "choiceHeading": "What do you want to do with your dream?",
       "driveTitle": "I want to run this",
-      "driveBody": "You start a project, become its owner and invite others to help.",
+      "driveBody": "You start a project and become its owner. You can run it yourself and invite others whenever you like.",
       "shareTitle": "Someone else can run it",
       "shareBody": "Your dream becomes open for help: anyone can see it, comment and offer to drive it. You're credited as the one who dreamt it.",
       "conditionsDriveOnly": "Only needed if you run it yourself",
@@ -6006,8 +6006,8 @@
     "recordThanked": "thanked {count, plural, one {once} other {# times}}",
     "chosenDone": "{name} is doing the task. The others who signed up have been thanked.",
     "noName": "No name",
-    "promptHeading": "What's one thing someone else could help you with this week?",
-    "promptIntro": "A small, concrete first task is the easiest way for new people to join the project. It shows on the project page and under First tasks.",
+    "promptHeading": "Is there something someone else could help you with?",
+    "promptIntro": "If you like, open a small, concrete task anyone can take. It shows on the project page and under First tasks. You can just as well carry on on your own.",
     "promptDraftNote": "The project is a draft. Others see the task once you publish it.",
     "suggest": "Suggest some",
     "suggestAgain": "Suggest others",
@@ -6808,7 +6808,7 @@
   "CoachOffers": {
     "offer_STEP_DRAFT": "I can draft {subject} from what you have already written. What I guess is marked as an Assumption.",
     "offer_EMAIL": "Only a person can do this: meet people for {subject}. I can write the email that books the meeting, and you send it yourself.",
-    "offer_CALL_FOR_HELP": "You're alone in the project. I can write a call for help so more people find it. You publish it yourself.",
+    "offer_CALL_FOR_HELP": "If you'd like more people to find the project, I can write a call for help. You decide whether it's published.",
     "offer_SCHEDULE": "{count, plural, one {One decision has} other {# decisions have}} no date. I can propose a schedule, and it holds once it has been approved.",
     "offer_DECISION_BRIEF": "I can prepare the groundwork for \"{subject}\", so it's ready when the time comes.",
     "action_STEP_DRAFT": "Make a draft",
@@ -7742,5 +7742,19 @@
     "applyLogin": "Log in to apply",
     "applyClosed": "The funding call is closed.",
     "applyError": "Couldn't start the application. Try again."
+  },
+  "NextStepBox": {
+    "created": "Your dream is created 🎉",
+    "goalHeading": "What you want to achieve",
+    "noGoal": "Describe in one sentence what you want to achieve.",
+    "writeGoal": "Write it",
+    "nextHeading": "Your next step",
+    "allDone": "Every step of the Dream phase is done. Now you can decide whether to move on.",
+    "ownWay": "You can do it on your own. Every step has suggestions to start from, and you decide what holds.",
+    "ownWayManual": "You can do it on your own, at your own pace."
+  },
+  "OptionalHelp": {
+    "summary": "Want help from others?",
+    "choice": "It's your choice, now or later."
   }
 }
