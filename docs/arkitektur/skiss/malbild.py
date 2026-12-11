@@ -9,7 +9,7 @@ T = {
  "t-start": ("Startsidan", "Ingen meny utan där de flesta kommer in. Drömrutan leder till Drömguiden, och Infos visas som exemplet på ett projekt som gjort skillnad. Om, villkor och hur det fungerar ligger här."),
  "t-upptack": ("Upptäck", "Dörren för den som vill hjälpa till eller hitta något. En sida med flikar: projekt, uppgifter, idéer, utmaningar, utlysningar och avslutade projekt. Projektens behov och öppna mikrouppgifter syns här, med en förklaring till varför de passar dig."),
  "t-forv": ("Förverkliga", "Dörren för den som vill skapa något: starta en dröm, svara på en organisations utmaning eller driva en idé vidare. Alla vägar går genom Drömguiden."),
- "t-later": ("Senare, när team finns", "Bra idéer från granskningen som får vänta tills mätningen visar projekt med två eller fler aktiva. Före det har de inget att verka på."),
+ "t-later": ("Senare, när det behövs", "Bra idéer från granskningen som får vänta tills mätningen visar projekt som kommit förbi Drömfasen. Före det har de inget att verka på."),
  "t-org": ("Organisationer och finansiärer", "En organisationssida (/org) där en organisation ställer utmaningar, följer svaren och kopplar webhooks. /work går upp här."),
  "t-invite": ("Inbjudningar, event och länkar", "Sådant man når via en länk någon skickat: inbjudan, QR på event, formulär, gästlänk, partnerbekräftelse."),
  "t-dream": ("Drömguiden", "Tröskeln. Allt som startar något går hit: från startsidan, en idé, en utmaning eller en utlysning. Att dela som idé blir ett val i sammanfattningen. Guiden slutar på projektets Hem, inte på en fassida."),
@@ -32,7 +32,7 @@ T = {
  "t-ext": ("Kopplingar utåt", "Som i dag."),
  "t-e-ai": ("AI-motorn", ""), "t-e-prop": ("Förslagsmotorn", ""), "t-e-out": ("Notiser och outbox", "Som i dag, plus veckobrevet med uppgifter som passar dig."),
  "t-e-search": ("Sök", ""), "t-e-mod": ("Moderering", ""), "t-e-tok": ("Tokens", ""),
- "t-e-mat": ("Mätning", "Ny. Anonym räkning av besök per sida och dag, utan cookies, och dagar från skapat projekt till andra människan. Avgör vad som används och var folk faller bort."),
+ "t-e-mat": ("Mätning", "Ny. Anonym räkning av besök per sida och dag, utan cookies, dagar från skapat projekt ut ur Drömfasen och dagar till första verifierade levererade resultat. Avgör vad som används och var folk faller bort."),
  "t-e-pay": ("Betalning", "Ny i produktionen. Stripe för insamlingar och AI-krediter (ops#9)."),
 }
 
@@ -115,12 +115,12 @@ for bk, b in D["box"].items():
 NEW = {
  "t-upptack": [("Upptäck-sidan", "En sida med flikarna Projekt, Uppgifter, Idéer, Utmaningar, Utlysningar och Avslutade. De nuvarande listorna blir flikar."),
                ("Varför den passar dig", "Varje förslag säger varför: Du har markerat utbildning. Samma regelmönster som utlysningarnas matchning.")],
- "t-org": [("En riktig utmaning till eventet", "Funktionen finns men ingen utmaning är publicerad. En organisation som publicerar tar med sina medlemmar. Inte kod.")],
+ "t-org": [("En riktig utmaning till eventet", "Funktionen finns men ingen utmaning är publicerad. Stiftelsen GoodTribes ställer den första (beslut 10). Inte kod.")],
  "t-hem": [("Landningen efter Drömguiden", "Den som just skapat ett projekt möts av: Din beskrivning är klar. Stämmer den? Ett godkännande bockar av första steget. Ingen token, AI:n gjorde texten."),
-           ("Vem vill du bolla med?", "Nästa ruta bjuder in en vän med länk eller mejl. Inbjudan finns i dag, rutan är ny."),
+           ("Vill du bolla med någon?", "Nästa ruta erbjuder att bjuda in en vän med länk eller mejl. Den går att hoppa över. Inbjudan finns i dag, rutan är ny."),
            ("Nästa steg överst", "Hem svarar alltid först på frågan vad jag ska göra nu.")],
- "t-arbete": [("En öppen mikrouppgift i varje nytt projekt", "Till exempel: 15 min, läs och tyck till om målgruppen. Öppen för alla (openToPublic finns), syns i Upptäck. Där möts den som drömmer och den som vill hjälpa."),
-              ("Behöver hjälp når mentorerna", "Markeringen på kortet finns och meddelar ledarna. Den ska också nå mentorer och synas i Upptäck. Ingen schemaändring.")],
+ "t-arbete": [("En öppen mikrouppgift i varje nytt projekt", "Drömguiden föreslår den och projektet kan välja bort den (beslut 8). Till exempel: 15 min, läs och tyck till om målgruppen. Öppen för alla (openToPublic finns), syns i Upptäck."),
+              ("Behöver hjälp når mentorerna", "Markeringen på kortet finns och meddelar ledarna. Den som markerar kan välja att också fråga mentorer med matchande kompetens (beslut 9).")],
  "t-team": [("Behov med form och tid", "neededSkills byggs ut till behov som Ekonom, 2 tim/mån. Visas på projektkortet i Upptäck och på publika sidan. Ingen marknadsplats än.")],
  "t-forv": [("Förverkliga i menyn", "Ersätter dörren Inbjudningar och länkar i menyn. Länkar och event är vägar in, inte en meny.")],
  "t-gemenskap": [("Mentorer får hjälpsignalen", "När någon räcker upp handen på ett kort.")],
@@ -135,7 +135,7 @@ NEW = {
  "t-ph6": [("Bevis vid grinden", "Grinden visar verifierade impactrapporter.")],
  "t-mitt": [("En Att göra", "Allt som väntar på dig, i alla projekt, med ledarvyn från inkorgen.")],
  "t-e-mat": [("Besök per sida och dag", "Ingen cookie, inga personuppgifter. En tabell, en rad per sida och dag."),
-             ("Dagar till andra människan", "Från skapat projekt till andra aktiva medlemmen. Räknas ur data som finns. Mätetalet som alla förslag ska flytta.")],
+             ("Från dröm till förverkligat", "Dagar från skapat projekt ut ur Drömfasen, och dagar till första verifierade levererade resultat. Räknas ur data som finns. Mätetalen som alla förslag ska flytta.")],
  "t-e-pay": [("Stripe i produktionen", "Insamlingar och köp av AI-krediter. Hemligheterna läggs in av Mattias (ops#9).")],
 }
 for k, l in NEW.items():

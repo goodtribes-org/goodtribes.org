@@ -1,6 +1,6 @@
 # Vad vi tar från ChatGPT:s och Googles granskning av målbilden
 
-**Läge: förslag, inte beslutat.** Gjord 2026-12-11 på Niklas begäran: gå igenom ChatGPT:s brief ("Målbild 2.0") och Googles feedback på [`malbild-2026-12.md`](malbild-2026-12.md), och se vad som är rimligt att använda. Bedömningen är gjord med en verksamhetsutvecklares, IT-arkitekts och grundares ögon, och varje påstående om koden är kontrollerat mot repot.
+**Läge: beslutad 2026-12-11.** Niklas beslut står i beslutsloggen i [`malbild-2026-12.md`](malbild-2026-12.md). Viktigast: beslut 6 sa nej till kärnan nedan. Kärnan är i stället från dröm till förverkligat, ensam, med andra eller med AI, och mätetalen är dagar ut ur Drömfasen och dagar till första levererade resultat. Gjord 2026-12-11 på Niklas begäran: gå igenom ChatGPT:s brief ("Målbild 2.0") och Googles feedback på [`malbild-2026-12.md`](malbild-2026-12.md), och se vad som är rimligt att använda. Bedömningen är gjord med en verksamhetsutvecklares, IT-arkitekts och grundares ögon, och varje påstående om koden är kontrollerat mot repot.
 
 ## Kort sagt
 
