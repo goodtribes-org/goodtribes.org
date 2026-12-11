@@ -79,6 +79,7 @@ export default function KanbanBoard({
   const [columns, setColumns] = useState<Columns>(initialColumns);
   const [activeCard, setActiveCard] = useState<Card | null>(null);
   const [editingCard, setEditingCard] = useState<Card | null>(null);
+  const [moveError, setMoveError] = useState<string | null>(null);
   const [pendingDonePayout, setPendingDonePayout] = useState<{ cardId: string; sourceCol: string; card: Card } | null>(null);
   const [isNewCard, setIsNewCard] = useState(false);
   const [runningAI, setRunningAI] = useState<Set<string>>(new Set());
@@ -336,9 +337,16 @@ export default function KanbanBoard({
           body: JSON.stringify({ cardId, newColumn: targetCol, overrides }),
           keepalive: true,
         });
-        if (!res.ok) throw new Error("move failed");
-      } catch {
+        if (!res.ok) {
+          const body = await res.json().catch(() => null);
+          throw new Error(typeof body?.error === "string" ? body.error : "");
+        }
+      } catch (e) {
         if (previousColumns) setColumns(previousColumns);
+        // Say why instead of a silent jump back (e.g. open subtasks).
+        // A network failure (TypeError from fetch) has no reason worth showing.
+        const reason = e instanceof Error && !(e instanceof TypeError) ? e.message : "";
+        setMoveError(reason ? t("moveFailed", { reason }) : t("moveFailedUnknown"));
       }
     })();
   }
@@ -439,6 +447,12 @@ export default function KanbanBoard({
 
   return (
     <div>
+      {moveError && (
+        <div role="alert" className="mb-2 flex items-start justify-between gap-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-dark-slate">
+          <span>{moveError}</span>
+          <button type="button" onClick={() => setMoveError(null)} className="shrink-0 text-dark-slate/60 hover:text-dark-slate">{t("dismiss")}</button>
+        </div>
+      )}
       {/* Toolbar: title+help, add button, filters centered, view toggle */}
       <div className="flex items-center gap-3 mb-2 flex-wrap">
         {leading}

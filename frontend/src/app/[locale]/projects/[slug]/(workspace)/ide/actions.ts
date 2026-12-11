@@ -8,7 +8,7 @@ import { prisma } from "@/lib/prisma";
 import { cardPhaseAfterGate, countOpenPhaseTasks } from "@/lib/phaseWork";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { canEditProjectContent, hasProjectRole, PROJECT_LEAD_ROLES } from "@/lib/authz";
+import { canEditProjectContent, hasProjectRole, isRealMember, PROJECT_LEAD_ROLES } from "@/lib/authz";
 import { isAiProjectStartAvailable } from "@/lib/aiProjectStart";
 import { buildTranscript, runIdeaFill, type FillSection } from "@/lib/ideaFill";
 import { InsightError, runCritique, runInterviewSynthesis } from "@/lib/ideaInsights";
@@ -233,6 +233,31 @@ export async function createStepCard(projectSlug: string, stepKey: string, title
   const text = title.trim();
   if (!text) return { error: "Skriv vad uppgiften är." };
   return createCard(projectSlug, text, "TODO", undefined, undefined, undefined, undefined, undefined, undefined, CATEGORY_ORDER[0], { phase: "IDEA", stepKey });
+}
+
+// "Jag börjar" in a step's card list: a real member takes an open card
+// (unassigned or already theirs) and moves it to Doing. The move goes
+// through moveKanbanCard like every other, so the board's rules hold.
+export async function startStepCard(projectSlug: string, cardId: string): Promise<{ ok: true } | { error: string }> {
+  const session = await auth();
+  if (!session?.user?.id) return { error: "Inte inloggad" };
+  const userId = session.user.id;
+  const card = await prisma.kanbanCard.findUnique({ where: { id: cardId }, select: { projectSlug: true, column: true, assigneeId: true } });
+  if (!card || card.projectSlug !== projectSlug) return { error: "Uppgiften finns inte." };
+  const project = await prisma.project.findUnique({ where: { slug: projectSlug }, select: { id: true } });
+  if (!project || !(await isRealMember(project.id, userId))) return { error: "Bara projektets medlemmar kan ta uppgiften." };
+  if (card.assigneeId && card.assigneeId !== userId) return { error: "Någon annan har redan uppgiften." };
+  if (card.column !== "TODO" && card.column !== "BACKLOG") return { error: "Uppgiften är redan påbörjad." };
+  const { moveKanbanCard } = await import("@/lib/kanbanMove");
+  if (!card.assigneeId) await prisma.kanbanCard.update({ where: { id: cardId }, data: { assigneeId: userId } });
+  const moved = await moveKanbanCard(cardId, "DOING", userId);
+  if ("error" in moved && moved.error) {
+    // Don't leave the card assigned when the move itself was refused.
+    if (!card.assigneeId) await prisma.kanbanCard.update({ where: { id: cardId }, data: { assigneeId: null } });
+    return { error: moved.error };
+  }
+  revalidatePath(`/projects/${projectSlug}`, "layout");
+  return { ok: true };
 }
 
 // "Låt AI:n välja": globala mål picked by the AI from the project's

@@ -4,16 +4,18 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { createStepCard } from "./actions";
+import { createStepCard, startStepCard } from "./actions";
 
-export type StepCard = { id: string; title: string; column: string; assignee: { name: string | null; image: string | null } | null };
+export type StepCard = { id: string; title: string; column: string; assigneeId: string | null; assignee: { name: string | null; image: string | null } | null };
 
 // The step's kanban cards, behind one small marker in the step's title row
 // — "☐ 2 uppgifter", "✓ Alla klara" or "+ Uppgift" —
 // so the work behind the document is a click away without taking the
 // canvas's room. The list links each card to the board, and "+ Ny uppgift
-// för steget" makes a card already tied to the phase and step.
-export default function StepCards({ slug, stepKey, cards, canEdit }: { slug: string; stepKey: string; cards: StepCard[]; canEdit: boolean }) {
+// för steget" makes a card already tied to the phase and step. "Jag börjar"
+// lets a real member take an open card and start it from here, so a founder
+// working alone goes from the plan to the work in one click (2026-12-11).
+export default function StepCards({ slug, stepKey, cards, canEdit, me }: { slug: string; stepKey: string; cards: StepCard[]; canEdit: boolean; me: string | null }) {
   const t = useTranslations("StepCards");
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -51,6 +53,19 @@ export default function StepCards({ slug, stepKey, cards, canEdit }: { slug: str
     });
   }
 
+  function startCard(cardId: string) {
+    setError(null);
+    start(async () => {
+      const res = await startStepCard(slug, cardId);
+      if ("error" in res) {
+        setError(res.error);
+        return;
+      }
+      router.refresh();
+    });
+  }
+  const canStart = (c: StepCard) => !!me && (c.column === "TODO" || c.column === "BACKLOG") && (!c.assigneeId || c.assigneeId === me);
+
   if (cards.length === 0 && !canEdit) return null;
 
   return (
@@ -74,8 +89,8 @@ export default function StepCards({ slug, stepKey, cards, canEdit }: { slug: str
           ) : (
             <ul className="m-0 flex list-none flex-col gap-1 p-0">
               {cards.map((c) => (
-                <li key={c.id}>
-                  <Link href={`/projects/${slug}/tasks?card=${c.id}`} className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm hover:bg-dry-sage/20">
+                <li key={c.id} className="flex items-center gap-1">
+                  <Link href={`/projects/${slug}/tasks?card=${c.id}`} className="flex min-w-0 flex-1 items-center gap-2 rounded-lg px-2 py-1.5 text-sm hover:bg-dry-sage/20">
                     <span className={`min-w-0 flex-1 truncate ${c.column === "DONE" ? "text-dark-slate/50 line-through" : "text-dark-slate"}`}>{c.title}</span>
                     {c.assignee &&
                       (c.assignee.image ? (
@@ -87,6 +102,16 @@ export default function StepCards({ slug, stepKey, cards, canEdit }: { slug: str
                       ))}
                     <span className="shrink-0 text-[11px] text-dark-slate/50">{t(`columns.${c.column}` as never)}</span>
                   </Link>
+                  {canStart(c) && (
+                    <button
+                      type="button"
+                      onClick={() => startCard(c.id)}
+                      disabled={pending}
+                      className="shrink-0 rounded-full border border-seagrass/50 px-2 py-0.5 text-[11px] font-semibold text-seagrass hover:bg-seagrass/10 disabled:opacity-40"
+                    >
+                      {t("start")}
+                    </button>
+                  )}
                 </li>
               ))}
             </ul>

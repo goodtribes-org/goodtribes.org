@@ -192,7 +192,7 @@ export default async function IdeaOverviewPage({
   const cardsByStep: Record<string, StepCard[]> = {};
   for (const c of stepCardRows) {
     const a = assignees.find((u) => u.id === c.assigneeId);
-    (cardsByStep[c.stepKey!] ??= []).push({ id: c.id, title: c.title, column: c.column, assignee: a ? { name: a.name, image: a.image } : null });
+    (cardsByStep[c.stepKey!] ??= []).push({ id: c.id, title: c.title, column: c.column, assigneeId: c.assigneeId, assignee: a ? { name: a.name, image: a.image } : null });
   }
   const hasGuess = (prov: Record<string, { author?: string | null; status?: string | null } | undefined>) =>
     Object.values(prov).some((p) => p?.author === "AI" && p.status !== "VET");
@@ -628,7 +628,7 @@ export default async function IdeaOverviewPage({
         )
       )}
       </div>
-      <PhaseSteps steps={steps} initialView={view === "all" ? "all" : "steps"} slug={slug} cardsByStep={cardsByStep} canEdit={isLead} />
+      <PhaseSteps steps={steps} initialView={view === "all" ? "all" : "steps"} slug={slug} cardsByStep={cardsByStep} canEdit={isLead} me={isRealMemberHere ? session.user.id : null} />
     </div>
   );
 }
