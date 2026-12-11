@@ -7,6 +7,8 @@ Tre sidor hör ihop:
 - [`docs/arkitektur/malbild.html`](../arkitektur/malbild.html): målbilden. Varje rum visar vilka av dagens sidor som hamnar där. Den publicerade kopian är https://claude.ai/artifact/HRkAKq9VkdNdqMGBHE5woC.
 - Översynskartan med alla 232 delar och Niklas sparade val: https://claude.ai/artifact/LdCj8VGuvopjpvxpCXNPnR. Valen läses med `db_list` på slug `9eeba30b-1aa9-4b96-bebe-797f112368aa`, samlingarna `beslut`, `fragor` och `saknas`.
 
+**Granskning 2026-12-11:** ChatGPT:s och Googles förslag är genomgångna i [`malbild-granskning-2026-12.md`](malbild-granskning-2026-12.md). Den viktigaste slutsatsen är att vägen från en person till två ska bli målbildens kärna.
+
 Sidorna byggs från skripten i [`docs/arkitektur/skiss/`](../arkitektur/skiss/). Se README där.
 
 ## Kärnan
