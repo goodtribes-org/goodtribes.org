@@ -5635,12 +5635,6 @@
     "moved": "{count, plural, one {# uppgift flyttades} other {# uppgifter flyttades}} till Klart på tavlan.",
     "notMoved": "Kunde inte flytta: {titles}. Gör klart deluppgifterna först, eller flytta dem på tavlan."
   },
-  "StartTogether": {
-    "question": "Vill du driva projektet tillsammans med någon?",
-    "why": "Det är frivilligt. Du kan komma långt på egen hand och bjuda in någon när du vill. Knappen Bjud in finns alltid vid projektets namn.",
-    "invite": "Bjud in",
-    "notNow": "Inte nu"
-  },
   "MarketScanTemplate": {
     "recommended": "Rekommenderat",
     "aiHeading": "Gör en första omvärldsbevakning",
@@ -7337,7 +7331,15 @@
     "help": "Markera om du har kört fast. Kortet stannar där det är, och projektets ledare får veta.",
     "markedHelp": "Markerat. Ta bort bocken när hjälpen har kommit.",
     "notePlaceholder": "Vad behöver du hjälp med? (valfritt)",
-    "error": "Det gick inte att spara. Försök igen."
+    "error": "Det gick inte att spara. Försök igen.",
+    "askMentor": "Fråga också en mentor",
+    "mentorArea": "Område",
+    "mentorSend": "Skicka",
+    "mentorCancel": "Avbryt",
+    "mentorHint": "Upp till tre mentorer inom området får kortets titel och din anteckning och kan höra av sig.",
+    "mentorSent": "{count, plural, one {En mentor har fått frågan.} other {# mentorer har fått frågan.}}",
+    "mentorNone": "Det finns ingen mentor inom området just nu.",
+    "mentorDraft": "Mentorer kan svara först när projektet är publicerat."
   },
   "AgentSuggestions": {
     "title": "Förslag från agenterna",
@@ -7759,6 +7761,8 @@
   },
   "OptionalHelp": {
     "summary": "Vill du ha hjälp av andra?",
-    "choice": "Det väljer du själv, nu eller senare."
+    "choice": "Det väljer du själv, nu eller senare.",
+    "invite": "Bjud in någon att driva projektet med dig.",
+    "inviteNote": "Knappen Bjud in finns också alltid vid projektets namn."
   }
 }

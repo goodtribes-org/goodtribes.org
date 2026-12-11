@@ -1,26 +1,14 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { MENTOR_AREAS } from "@/lib/mentorAreas";
 import { useTranslations } from "next-intl";
 import { applyAsMentor } from "../actions";
 
 // value is the canonical stored category name (kept in Swedish so mentor
 // records stay consistent regardless of the applicant's locale); key is the
 // translation key used only for the displayed label.
-const CATEGORIES = [
-  { value: "Teknik", key: "categoryTeknik" },
-  { value: "Produktutveckling", key: "categoryProduktutveckling" },
-  { value: "Design & UX", key: "categoryDesignUx" },
-  { value: "Affärsutveckling", key: "categoryAffarsutveckling" },
-  { value: "Fundraising", key: "categoryFundraising" },
-  { value: "Kommunikation", key: "categoryKommunikation" },
-  { value: "Juridik", key: "categoryJuridik" },
-  { value: "Hälsa", key: "categoryHalsa" },
-  { value: "Utbildning", key: "categoryUtbildning" },
-  { value: "Miljö & Klimat", key: "categoryMiljoKlimat" },
-  { value: "Samhälle", key: "categorySamhalle" },
-  { value: "Data & AI", key: "categoryDataAi" },
-] as const;
+const CATEGORIES = MENTOR_AREAS;
 
 export default function ApplyForm() {
   const t = useTranslations("ApplyForm");
