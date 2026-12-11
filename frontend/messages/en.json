@@ -5635,12 +5635,6 @@
     "moved": "{count, plural, one {# task was} other {# tasks were}} moved to Done on the board.",
     "notMoved": "Couldn't move: {titles}. Finish their subtasks first, or move them on the board."
   },
-  "StartTogether": {
-    "question": "Do you want to run the project together with someone?",
-    "why": "It's optional. You can get far on your own and invite someone whenever you like. The Invite button is always by the project's name.",
-    "invite": "Invite",
-    "notNow": "Not now"
-  },
   "MarketScanTemplate": {
     "recommended": "Recommended",
     "aiHeading": "Do a first market scan",
@@ -7337,7 +7331,15 @@
     "help": "Tick if you're stuck. The card stays where it is, and the project's leads are told.",
     "markedHelp": "Marked. Untick it once help has arrived.",
     "notePlaceholder": "What do you need help with? (optional)",
-    "error": "Couldn't save. Try again."
+    "error": "Couldn't save. Try again.",
+    "askMentor": "Ask a mentor too",
+    "mentorArea": "Area",
+    "mentorSend": "Send",
+    "mentorCancel": "Cancel",
+    "mentorHint": "Up to three mentors in the area get the card's title and your note, and can get in touch.",
+    "mentorSent": "{count, plural, one {A mentor has been asked.} other {# mentors have been asked.}}",
+    "mentorNone": "There's no mentor in this area right now.",
+    "mentorDraft": "Mentors can answer once the project is published."
   },
   "AgentSuggestions": {
     "title": "Suggestions from the agents",
@@ -7759,6 +7761,8 @@
   },
   "OptionalHelp": {
     "summary": "Want help from others?",
-    "choice": "It's your choice, now or later."
+    "choice": "It's your choice, now or later.",
+    "invite": "Invite someone to drive the project with you.",
+    "inviteNote": "The Invite button is also always next to the project's name."
   }
 }

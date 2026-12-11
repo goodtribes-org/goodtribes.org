@@ -33,7 +33,6 @@ import AboutSection from "./AboutSection";
 import SdgSection, { SdgAiButton } from "./SdgSection";
 import AboutAiDraft from "./AboutAiDraft";
 import StepDone, { StepActions } from "./StepDone";
-import StartTogetherQuestion from "./StartTogetherQuestion";
 import MarketScanTemplate from "./MarketScanTemplate";
 import InterviewTemplate from "./InterviewTemplate";
 import InterviewSharing from "./InterviewSharing";
@@ -101,7 +100,7 @@ export default async function IdeaOverviewPage({
     prisma.project.findUnique({
     where: { slug },
     select: {
-      id: true, phase: true, title: true, publishedAt: true, abandonedAt: true, openForHelpAt: true, removedAt: true, hiddenAt: true, summary: true, description: true, imageUrl: true, inviteQuestionDismissedAt: true, category: true, tags: true, sdgGoals: true,
+      id: true, phase: true, title: true, publishedAt: true, abandonedAt: true, openForHelpAt: true, removedAt: true, hiddenAt: true, summary: true, description: true, imageUrl: true, category: true, tags: true, sdgGoals: true,
       leanCanvas: true, valueProposition: true, impactModel: true,
       dreamConversation: { select: { fillStatus: true, openQuestions: true, updatedAt: true } },
     },
@@ -265,11 +264,6 @@ export default async function IdeaOverviewPage({
   }
   if (inIdeaPhase) steps.push({ key: "gate", anchor: "fasgrind", status: lastDecision ? "done" : "empty", label: t("gateHeading") });
 
-  const askStartTogether =
-    isLead &&
-    !project.inviteQuestionDismissedAt &&
-    (await prisma.projectMember.count({ where: { projectId: project.id, role: { not: "FOLLOWER" } } })) <= 1;
-
   // "Klar" under each step, for the team.
   const stepDone = (key: string) =>
     isLead ? (
@@ -419,11 +413,6 @@ export default async function IdeaOverviewPage({
           }}
         />
       </OverviewSection>
-      {/* "Startar du projektet tillsammans med någon?" until a lead alone in
-          the project has answered it (#201): only in this first step, under
-          its own work, so it never takes the focus from the canvases. "Bjud
-          in" by the project title is always there. */}
-      {askStartTogether && <StartTogetherQuestion slug={slug} />}
       </div>
 
       <div data-step="lean_canvas_created" data-wide className="flex flex-col gap-5">
