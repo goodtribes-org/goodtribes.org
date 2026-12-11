@@ -1709,7 +1709,10 @@
     "uncategorized": "Okategoriserat",
     "noCardsMatchFilters": "Inga kort matchar filtren.",
     "aiAgentFailedAlert": "Det gick inte att göra utkastet just nu. Försök igen om en stund.",
-    "needsHelpFilter": "{count, plural, one {# kort behöver hjälp} other {# kort behöver hjälp}}"
+    "needsHelpFilter": "{count, plural, one {# kort behöver hjälp} other {# kort behöver hjälp}}",
+    "moveFailed": "Kortet kunde inte flyttas: {reason}",
+    "moveFailedUnknown": "Kortet kunde inte flyttas. Försök igen.",
+    "dismiss": "Stäng"
   },
   "KanbanCardModal": {
     "newCardBadge": "Nytt kort",
@@ -5620,7 +5623,8 @@
       "DOING": "Pågår",
       "REVIEW": "Granskas",
       "DONE": "Klar"
-    }
+    },
+    "start": "Jag börjar"
   },
   "StepDone": {
     "markDone": "Klar",

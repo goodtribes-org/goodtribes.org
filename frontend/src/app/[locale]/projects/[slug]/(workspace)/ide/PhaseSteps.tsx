@@ -29,12 +29,15 @@ export default function PhaseSteps({
   slug,
   cardsByStep,
   canEdit,
+  me,
 }: {
   steps: PhaseStep[];
   initialView: "all" | "steps";
   slug: string;
   cardsByStep: Record<string, StepCard[]>;
   canEdit: boolean;
+  // The signed-in real member, who may start an open card (null otherwise).
+  me?: string | null;
 }) {
   const t = useTranslations("PhaseSteps");
   const searchParams = useSearchParams();
@@ -187,7 +190,7 @@ export default function PhaseSteps({
       {slots && createPortal(arrow(prevStep, "prev"), slots.prev)}
       {slots && createPortal(arrow(nextStep, "next"), slots.next)}
       {slots?.cards && step && step.key !== "gate" &&
-        createPortal(<StepCards slug={slug} stepKey={step.key} cards={cardsByStep[step.key] ?? []} canEdit={canEdit} />, slots.cards)}
+        createPortal(<StepCards slug={slug} stepKey={step.key} cards={cardsByStep[step.key] ?? []} canEdit={canEdit} me={me ?? null} />, slots.cards)}
     </>
   );
 }

@@ -16,16 +16,18 @@ import { normalizeContentLocale } from "@/lib/aiLanguage";
 // creditAiForStep makes GoodTribes the assignee and parks the card in Review,
 // so the work share goes to GoodTribes — but only once a lead approves it.
 
-type StepCardSpec = { stepKey: string; title: { sv: string; en: string } };
+// `how`: how to do the card on your own (2026-12-11: a founder can get far
+// alone, so every suggested task must be doable without other members).
+type StepCardSpec = { stepKey: string; title: { sv: string; en: string }; how: { sv: string; en: string } };
 
 export const IDEA_STEP_CARDS: StepCardSpec[] = [
-  { stepKey: "dream_defined", title: { sv: "Beskriv projektet", en: "Describe the project" } },
-  { stepKey: "lean_canvas_created", title: { sv: "Fyll i Social Lean Canvas", en: "Fill in the Social Lean Canvas" } },
-  { stepKey: "ai_reviewed", title: { sv: "Välj globala mål", en: "Choose global goals" } },
-  { stepKey: "target_audience_interviews", title: { sv: "Boka 3–5 målgruppsintervjuer", en: "Book 3–5 target-audience interviews" } },
-  { stepKey: "target_audience_interviews", title: { sv: "Genomför intervju 1–2", en: "Do interviews 1–2" } },
-  { stepKey: "target_audience_interviews", title: { sv: "Genomför intervju 3–5", en: "Do interviews 3–5" } },
-  { stepKey: "market_scan_partners", title: { sv: "Gör en första omvärldsbevakning", en: "Do a first market scan" } },
+  { stepKey: "dream_defined", title: { sv: "Beskriv projektet", en: "Describe the project" } , how: { sv: "Skriv med några meningar vad du vill åstadkomma och för vem. Det gör du i stegets text, där du också kan få förslag att utgå från.", en: "Write a few sentences on what you want to achieve and for whom. You do it in the step's text, where you can also get suggestions to start from." }},
+  { stepKey: "lean_canvas_created", title: { sv: "Fyll i Social Lean Canvas", en: "Fill in the Social Lean Canvas" } , how: { sv: "Fyll i blocken ett i taget, gärna Syfte och Kundsegment först. Det du inte vet än skriver du som ett antagande och prövar i intervjuerna.", en: "Fill in the blocks one at a time, Purpose and Customer segments first. What you don't know yet you write as an assumption and test in the interviews." }},
+  { stepKey: "ai_reviewed", title: { sv: "Välj globala mål", en: "Choose global goals" } , how: { sv: "Välj ett eller några av FN:s globala mål som projektet bidrar till. Det tar några minuter.", en: "Pick one or a few of the UN's global goals the project contributes to. It takes a few minutes." }},
+  { stepKey: "target_audience_interviews", title: { sv: "Boka 3–5 målgruppsintervjuer", en: "Book 3–5 target-audience interviews" } , how: { sv: "Hitta 3–5 personer i målgruppen och boka korta samtal. Intervjuguiden i steget ger dig frågorna, och formulärets länk kan du dela direkt.", en: "Find 3–5 people in your target audience and book short talks. The step's interview guide gives you the questions, and you can share the form's link right away." }},
+  { stepKey: "target_audience_interviews", title: { sv: "Genomför intervju 1–2", en: "Do interviews 1–2" } , how: { sv: "Ställ frågorna i guiden och skriv in svaren direkt efter samtalet. Det räcker att du gör det själv.", en: "Ask the guide's questions and enter the answers right after the talk. Doing it on your own is enough." }},
+  { stepKey: "target_audience_interviews", title: { sv: "Genomför intervju 3–5", en: "Do interviews 3–5" } , how: { sv: "Fortsätt med samma frågor. Efter fem samtal brukar det synas vilka antaganden som håller.", en: "Keep to the same questions. After five talks it usually shows which assumptions hold." }},
+  { stepKey: "market_scan_partners", title: { sv: "Gör en första omvärldsbevakning", en: "Do a first market scan" } , how: { sv: "Sök efter liknande initiativ, möjliga partner och vad som redan finns. Skriv in fynden i steget, där du också kan få förslag på var du kan leta.", en: "Look for similar initiatives, possible partners and what already exists. Enter the findings in the step, where you can also get suggestions on where to look." }},
 ];
 
 // The Drömsamtal card's two parts: the founder told the dream, GoodTribes
@@ -46,6 +48,7 @@ export async function createIdeaStepCards(
       data: {
         projectSlug: params.projectSlug,
         title: spec.title[lang],
+        description: `<p>${spec.how[lang]}</p><p><a href="/${lang}/projects/${params.projectSlug}/ide?step=${spec.stepKey}">${lang === "en" ? "Open the step" : "Öppna steget"}</a></p>`,
         column: "TODO",
         order: i,
         priority: "normal",

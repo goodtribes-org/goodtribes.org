@@ -1709,7 +1709,10 @@
     "uncategorized": "Uncategorized",
     "noCardsMatchFilters": "No cards match the filters.",
     "aiAgentFailedAlert": "The draft couldn't be made right now. Try again in a while.",
-    "needsHelpFilter": "{count, plural, one {# card needs help} other {# cards need help}}"
+    "needsHelpFilter": "{count, plural, one {# card needs help} other {# cards need help}}",
+    "moveFailed": "The card couldn't be moved: {reason}",
+    "moveFailedUnknown": "The card couldn't be moved. Try again.",
+    "dismiss": "Close"
   },
   "KanbanCardModal": {
     "newCardBadge": "New card",
@@ -5620,7 +5623,8 @@
       "DOING": "Doing",
       "REVIEW": "In review",
       "DONE": "Done"
-    }
+    },
+    "start": "I'll start"
   },
   "StepDone": {
     "markDone": "Done",
