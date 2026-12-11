@@ -3,7 +3,8 @@ export const dynamic = "force-dynamic";
 import PhasePendingNote from "@/components/PhasePendingNote";
 import { notFoundUnlessVisible } from "@/lib/projectDraftGate";
 import { decidedSince, lastRestartAt } from "@/lib/phaseRestart";
-import FirstTaskPrompt from "../../FirstTaskPrompt";
+import OptionalHelp from "../../OptionalHelp";
+import NextStepBox from "./NextStepBox";
 import { canSeeInterviewNotes } from "@/lib/interviewAccess";
 import { notFound, redirect } from "next/navigation";
 import { STEP_PAGES } from "@/lib/phaseProgress";
@@ -288,10 +289,12 @@ export default async function IdeaOverviewPage({
   const marketScanConclusion = await prisma.marketScanConclusion.findUnique({ where: { projectSlug: slug } });
   // The gate's AI brief, like every AI button, only where the project uses AI (#310).
   const gateAiMode = aiAvailable ? (await resolveAiMode({ projectId: project.id, feature: "critique", phase: "IDEA" })).mode : "MANUAL";
-  // Right after Drömguiden (#284, ?skapad=1): "Din dröm är skapad" and the
-  // first-task question, for a lead whose project has no open first task yet.
-  const showCreatedPrompt = skapad === "1" && isLead
+  // A lead's first view (Niklas, 2026-12-11): what you want to achieve and the
+  // next step first. Asking others for help (#284) is offered, folded, only
+  // while the project has no open first task.
+  const offerHelp = isLead && inIdeaPhase
     && (await prisma.kanbanCard.count({ where: { projectSlug: slug, openToPublic: true, column: { not: "DONE" } } })) === 0;
+  const nextOpen = steps.find((st) => st.status !== "done");
   const canvasRowForScan = (project.leanCanvas ?? {}) as Record<string, string | null>;
   const guestBoxState = async () => {
     const { link, guests } = await loadGuestLinkState(project.id);
@@ -333,9 +336,17 @@ export default async function IdeaOverviewPage({
           {t(utanForslag === "grans" ? "createdWithoutSuggestionsLimit" : "createdWithoutSuggestions")}
         </p>
       )}
-      {showCreatedPrompt && (
-        <div data-keep>
-          <FirstTaskPrompt projectId={project.id} slug={slug} published={!!project.publishedAt} aiAvailable={aiAvailable} created />
+      {canEdit && inIdeaPhase && !project.removedAt && (
+        <div data-keep className="flex flex-col gap-3">
+          <NextStepBox
+            locale={locale}
+            slug={slug}
+            summary={project.summary}
+            created={skapad === "1"}
+            aiAvailable={aiAvailable}
+            next={nextOpen ? { key: nextOpen.key, label: nextOpen.label } : null}
+          />
+          {offerHelp && <OptionalHelp projectId={project.id} slug={slug} published={!!project.publishedAt} aiAvailable={aiAvailable} />}
         </div>
       )}
 

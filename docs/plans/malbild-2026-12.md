@@ -85,6 +85,24 @@ Fassidorna sparar redan samma tabeller som plansidorna: `uppstart`, `lansering`,
 - **Mätning:** Besök per sida och dag. Ingen cookie, inga personuppgifter. En tabell, en rad per sida och dag.
 - **Betalning:** Stripe i produktionen. Insamlingar och köp av AI-krediter. Hemligheterna läggs in av Mattias (ops#9).
 
+## Steg A, justerat 2026-12-11
+
+Niklas förtydligade grundidén: GoodTribes hjälper människor att förverkliga goda idéer på egen hand, tillsammans med andra eller med AI. Att få med en andra person är inget mål, ingen obligatorisk aktivitet och inget mått på framgång. Resan är dröm, utforska, planera, förverkliga, hitta medskapare (när man vill) och skapa impact.
+
+**Prioritering i steg A** (inga schemaändringar, inga nya modeller, bara det som finns återanvänds):
+1. **Dröm till konkret plan.** Hem visar vad du vill åstadkomma och ditt nästa steg. AI hjälper till att ta fram planen.
+2. **Från plan till handling.** Uppgifterna går att göra på egen hand, och AI hjälper till under arbetet.
+3. **Möjlighet att få hjälp.** Att bjuda in, öppna en uppgift för alla eller fråga mentorer är frivilligt och hopfällt. Projektstartaren väljer hur förfrågan syns.
+4. **Upptäck och bidra.** Det är en egen ingång, inte ett sätt att fylla projekt med folk.
+
+**Kontroll av det som var planerat:**
+- *Byggde på en andra person:* "Vem vill du bolla med?" direkt efter Drömguiden; frågan om en första uppgift för andra överst; "Startar du projektet tillsammans med någon?"; coachens "Du är ensam i projektet"; North Star (projekt med minst två aktiva) i `/site-admin/metrics`; mognadspoängen, där antal medlemmar ger upp till 20 av 100.
+- *Ändras så att man kommer långt själv:* Hem visar mål och nästa steg först (leverans 1, #653). Uppgifterna i Idé är gjorda för en person; intervjuerna kräver samtal med målgruppen, inte medlemmar.
+- *Upptäck och bidra hålls tydligt:* Första uppgifter, Upptäck och "Öppen för hjälp" (#619) finns kvar oförändrade.
+- *Projektstartaren väljer:* "Öppen för hjälp", gästlänken och frågan om en uppgift för andra är alla projektstartarens val. Mentorerna i beslut 9 blir ett kryss när man markerar "Behöver hjälp".
+
+**Redovisas separat (större än steg A):** byt North Star i `lib/funnelMetrics.ts` mot de beslutade mätetalen, och ta bort eller vikta om medlemspoängen i `lib/projectMaturity.ts`.
+
 ## Beslut som behövs
 
 1. Ska varje projekt ha fem rum: Hem, Resan, Arbetet, Teamet samt Pengar och beslut?
