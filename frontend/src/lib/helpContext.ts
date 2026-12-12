@@ -84,7 +84,6 @@ export const GUIDES = [
   { key: "startProject", href: "/projects/new" },
   { key: "findProject", href: "/projects" },
   { key: "myGoodTribes", href: "/my-goodtribes" },
-  { key: "academy", href: "/academy" },
   { key: "codeOfConduct", href: "/code-of-conduct" },
 ] as const;
 
@@ -97,7 +96,6 @@ const GUIDE_FOR_PATH: [prefix: string, guide: GuideKey][] = [
   ["/dashboard", "findProject"],
   ["/my-goodtribes", "myGoodTribes"],
   ["/workplace", "myGoodTribes"],
-  ["/academy", "academy"],
   ["/code-of-conduct", "codeOfConduct"],
   ["/how-it-works", "gettingStarted"],
   ["/about", "gettingStarted"],

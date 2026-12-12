@@ -62,19 +62,12 @@ export default async function ValuePropositionPage({
     ? await getCanvasAiContext(project.id, "valueProposition")
     : null;
 
-  const helpGuide = await prisma.academyGuide.findFirst({
-    where: { title: "Så använder du Värdeerbjudande-canvas", published: true },
-    select: { id: true },
-  });
-  const helpHref = helpGuide ? `/academy/${helpGuide.id}` : "/academy?category=Projektledning";
 
   return (
     <div>
       <WorkspacePageHeader
         title={t("heading")}
         help={t("helpText")}
-        helpMoreHref={helpHref}
-        helpMoreLabel={t("helpGuideLink")}
         action={<ValuePropositionHistory projectSlug={slug} />}
       />
       <SectionIntro introKey="valuePropositionPage" />

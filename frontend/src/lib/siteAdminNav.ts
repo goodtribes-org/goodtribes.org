@@ -41,14 +41,13 @@ export const SITE_ADMIN_GROUPS: AdminNavGroup[] = [
   },
   {
     title: "Pengar och beslut",
+    // Impactfonden and Shop are parked with the GT economy (målbilden, beslut 4).
     items: [
       { href: "/site-admin/profit-distribution", label: "Vinstfördelning", count: "profitDistribution" },
-      { href: "/site-admin/impact-fund", label: "Impactfonden" },
       { href: "/site-admin/funding-sources", label: "Fondkatalog" },
       { href: "/site-admin/funding-calls", label: "Utlysningar", count: "fundingCalls" },
       { href: "/site-admin/applications", label: "Ansökningar att granska", short: "Granska ansökningar", count: "applications" },
       { href: "/site-admin/entities", label: "GoodTribes-enheter" },
-      { href: "/site-admin/shop", label: "Shop" },
       { href: "/site-admin/token-backfill", label: "Token-bakfyllning" },
     ],
   },

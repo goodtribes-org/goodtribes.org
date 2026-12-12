@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 import withSerwistInit from "@serwist/next";
 import createNextIntlPlugin from "next-intl/plugin";
+import { parkedRedirects } from "./src/lib/parkedRoutes";
 
 const withNextIntl = createNextIntlPlugin();
 
@@ -18,6 +19,8 @@ const nextConfig: NextConfig = {
     return [
       { source: "/sandbox", destination: "/", permanent: true },
       { source: "/:locale(sv|en)/sandbox", destination: "/:locale", permanent: true },
+      // Parked pages (målbilden, beslut 2 and 4): src/lib/parkedRoutes.ts.
+      ...parkedRedirects(),
     ];
   },
   images: {
