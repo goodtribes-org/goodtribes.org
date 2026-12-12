@@ -4,6 +4,7 @@ import { processAiBatches } from "@/lib/aiBatchSweep";
 import { logger } from "@/lib/logger";
 import { settleDuePhaseBonuses } from "@/lib/phaseBonus";
 import { advanceDreamHandovers } from "@/lib/dreamHandover";
+import { autoPublishImportedCalls } from "@/lib/fundingCalls/autoPublish";
 import { processPendingOutboxEvents } from "@/lib/outbox";
 // Side-effect import: registers every outbox handler this app knows about
 // (see outboxHandlers.ts) before the sweep below runs. Without this, a
@@ -61,6 +62,13 @@ export async function POST(request: Request) {
   after(async () => {
     const r = await advanceDreamHandovers().catch((err) => (logger.error("dream handover: sweep failed", { err: String(err) }), null));
     if (r && (r.asked || r.given || r.failed)) logger.info("dream handover: sweep", r);
+  });
+
+  // Imported funding calls, filled in by AI and published when complete
+  // (beslut 10, #681). Off unless the flag funding-calls-autopublish is on.
+  after(async () => {
+    const r = await autoPublishImportedCalls().catch((err) => (logger.error("funding calls: auto-publish failed", { err: String(err) }), null));
+    if (r && r.tried) logger.info("funding calls: auto-publish", r);
   });
 
   return NextResponse.json({ ok: true, processed, failed });

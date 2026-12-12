@@ -10,9 +10,8 @@ import { aiGateMessage } from "@/lib/aiMode";
 import { importFundingCalls, type SourceResult } from "@/lib/fundingCalls/import";
 import { APPLICANT_TYPES, suggestCallFields } from "@/lib/fundingCalls/analyze";
 import { safeExternalUrl } from "@/lib/impactReports";
-import { uniqueCallSlug } from "@/lib/fundingCalls/public";
-import { enqueueCallPublishedMatch } from "@/lib/fundingCalls/matching";
 import { toProxyUrl } from "@/lib/storageUrl";
+import { missingForPublish, publishCallRecord } from "@/lib/fundingCalls/publish";
 
 // Utlysningar (#343), the site admin's side: which sources are fetched and
 // how, "Hämta nu", hand-added calls (Arvsfonden), checking and correcting
@@ -115,21 +114,17 @@ export async function saveCall(id: string, f: CallFields): Promise<{ error?: str
   return done(id);
 }
 
-// What a call needs before anyone sees it.
+// What a call needs before anyone sees it (lib/fundingCalls/publish.ts, shared
+// with the automatic publishing of imported calls, #681).
 export async function publishCall(id: string): Promise<{ error?: string }> {
   const userId = await requireAdminSession();
-  const call = await prisma.fundingCall.findUnique({ where: { id }, select: { title: true, slug: true, summary: true, url: true, deadline: true, rolling: true } });
+  const call = await prisma.fundingCall.findUnique({ where: { id }, select: { title: true, summary: true, url: true, deadline: true, rolling: true } });
   if (!call) return { error: "Utlysningen hittades inte" };
-  const missing = [!call.summary?.trim() && "sammanfattning", !call.url && "länk till finansiären", !call.deadline && !call.rolling && "deadline"].filter(Boolean);
-  if (missing.length) return { error: `Saknas: ${missing.join(", ")}` };
-  if (call.deadline && call.deadline.getTime() < Date.now()) return { error: "Deadline har redan passerat" };
-  // The public address is set once and kept, so shared links don't break.
-  const slug = call.slug ?? (await uniqueCallSlug(call.title));
-  await prisma.fundingCall.update({ where: { id }, data: { status: "PUBLISHED", slug, publishedAt: new Date(), publishedById: userId, changedAt: null } });
+  const missing = missingForPublish(call);
+  if (missing.length) return { error: missing.includes("deadline i framtiden") ? "Deadline har redan passerat" : `Saknas: ${missing.join(", ")}` };
+  const { slug } = await publishCallRecord(id, userId);
   revalidatePath("/utlysningar");
   revalidatePath(`/utlysningar/${slug}`);
-  // Projects it fits hear about it (#345).
-  await enqueueCallPublishedMatch(id);
   return done(id);
 }
 
@@ -149,7 +144,7 @@ export async function acknowledgeChange(id: string): Promise<{ error?: string }>
 export async function suggestWithAi(id: string): Promise<{ error?: string; filled?: number }> {
   const userId = await requireAdminSession();
   if (!(await isFeatureEnabled("funding-calls-ai", userId))) return { error: "AI-förslag är avstängda (funktionsflaggan funding-calls-ai)" };
-  const res = await suggestCallFields(id, userId);
+  const res = await suggestCallFields(id, { userId, initiator: "USER" });
   if (!res.ok) return { error: res.reason === "empty" ? "Utlysningen har ingen text att läsa" : res.reason === "not_found" ? "Utlysningen hittades inte" : aiGateMessage(res.reason) };
   done(id);
   return { filled: res.filled };

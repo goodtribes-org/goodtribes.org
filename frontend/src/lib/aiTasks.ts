@@ -131,7 +131,7 @@ export const AI_TASKS = {
   "coach.write-offer": { feature: "coach-offers", category: "documentation", tier: "standard", payer: "project", initiators: USER, agentRole: "coach" },
 
   // ─── Platform ─────────────────────────────────────────────────────────────
-  "funding-call.suggest-fields": { feature: "funding-calls", category: "platform", tier: "standard", payer: "platform-pool", initiators: USER, agentRole: null },
+  "funding-call.suggest-fields": { feature: "funding-calls", category: "platform", tier: "standard", payer: "platform-pool", initiators: USER_OR_BACKGROUND, agentRole: null },
 } as const satisfies Record<string, AiTask>;
 
 export type AiTaskKey = keyof typeof AI_TASKS;
