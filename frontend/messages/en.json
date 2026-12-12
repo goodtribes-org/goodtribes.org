@@ -5369,7 +5369,9 @@
     "reviewDueMeta": "You're responsible · six months since the last review",
     "reviewDocWiki": "“{title}”",
     "reviewDocCanvas": "the canvas",
-    "reviewDocImpact": "the impact model"
+    "reviewDocImpact": "the impact model",
+    "inboxWaiting": "{count, plural, one {# answer waits} other {# answers wait}} in the inbox of {project}",
+    "inboxWaitingMeta": "You lead it · sign-ups, questions and form answers"
   },
   "MyGoodTribes": {
     "projectsTitle": "Your projects – where they are and what's next",

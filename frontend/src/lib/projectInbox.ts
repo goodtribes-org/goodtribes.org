@@ -106,6 +106,19 @@ export async function loadProjectInbox(project: { id: string; slug: string }, vi
 }
 
 // The number on the menu entry: the same sources, counted only.
+// What the inbox holds beyond what Att göra already lists on its own rows
+// (join requests and proposals): sign-ups on first tasks, open questions and
+// objections, and form answers to handle. Att göra shows it as one row per
+// project (målbilden, steg B, #687), leading here.
+export async function countInboxBeyondTodos(project: { id: string; slug: string }, viewerId: string): Promise<number> {
+  const counts = await Promise.all([
+    prisma.taskOffer.count({ where: openOffersWhere(project.slug) }),
+    prisma.decisionReaction.count({ where: openReactionsWhere(project.id, viewerId) }),
+    prisma.projectFormResponse.count({ where: openContactResponsesWhere(project.id) }),
+  ]);
+  return counts.reduce((a, b) => a + b, 0);
+}
+
 export async function countProjectInbox(project: { id: string; slug: string }, viewerId: string): Promise<number> {
   const counts = await Promise.all([
     prisma.projectJoinRequest.count({ where: { projectId: project.id, status: "pending" } }),

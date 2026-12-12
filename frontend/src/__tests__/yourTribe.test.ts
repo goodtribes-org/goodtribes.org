@@ -32,6 +32,10 @@ jest.mock("../lib/prisma", () => ({
     pageReview: { findMany: (a: unknown) => reviewFindMany(a) },
     wikiPage: { findMany: (a: unknown) => wikiFindMany(a) },
     projectRevision: { groupBy: (a: unknown) => revisionGroupBy(a) },
+    // En Att göra (#687): the rest of the project inbox, empty here.
+    taskOffer: { count: async () => 0 },
+    decisionReaction: { count: async () => 0 },
+    projectFormResponse: { count: async () => 0 },
   },
 }));
 jest.mock("../lib/projectSignals", () => ({ getAutoDoneKeys: (...a: unknown[]) => getAutoDoneKeys(...a) }));

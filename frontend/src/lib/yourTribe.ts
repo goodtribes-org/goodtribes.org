@@ -6,6 +6,7 @@ import { PULSE_PHASES, pulseDue, pulseLookback } from "@/lib/impactPulse";
 import { daysSince, updateDue } from "@/lib/projectUpdates";
 import { todoKey } from "@/lib/remindLaterRules";
 import { parseReviewTarget, reviewDue } from "@/lib/pageReviewRules";
+import { countInboxBeyondTodos } from "@/lib/projectInbox";
 
 // A logged-in member's own view, answering two questions — what should I do
 // ("Att göra"), and are my projects moving or standing still (the pulse). Used
@@ -38,7 +39,9 @@ export type TodoItem =
   // doc: "wiki" (title = the page's title), "leanCanvas" or "impactModel".
   | { kind: "pageReview"; id: string; project: string; href: string; doc: "wiki" | "leanCanvas" | "impactModel"; title: string | null }
   // Förslag som väntar (#597): leads, how many proposed changes wait in a project.
-  | { kind: "proposals"; id: string; project: string; href: string; count: number };
+  | { kind: "proposals"; id: string; project: string; href: string; count: number }
+  // En Att göra (steg B, #687): the rest of a lead's project inbox, one row per project.
+  | { kind: "inbox"; id: string; project: string; href: string; count: number };
 
 // How long a draft waits before "Att göra" nudges its leads to publish it.
 export const DRAFT_NUDGE_DAYS = 7;
@@ -72,7 +75,7 @@ function todoRank(t: TodoItem, now: number): number {
     if (t.due && t.due.getTime() - now <= 3 * DAY) return 1;
     return 5;
   }
-  if (t.kind === "joinRequest" || t.kind === "draft" || t.kind === "impactPulse" || t.kind === "projectUpdate" || t.kind === "proposals") return 2;
+  if (t.kind === "joinRequest" || t.kind === "draft" || t.kind === "impactPulse" || t.kind === "projectUpdate" || t.kind === "proposals" || t.kind === "inbox") return 2;
   if (t.kind === "pageReview") return 4;
   return t.projectStill ? 3 : 4;
 }
@@ -220,6 +223,19 @@ export async function getYourTribe(userId: string, now = Date.now(), { lastEvent
     return p ? [{ kind: "proposals", id: `proposals-${p.id}`, project: p.title, href: `/projects/${p.slug}/changes`, count: r._count._all }] : [];
   });
 
+  // En Att göra (steg B, #687): what else waits in each led project's inbox
+  // (sign-ups on first tasks, questions and objections, form answers).
+  const inboxTodos = (
+    await Promise.all(
+      projects
+        .filter((p) => p.isLead)
+        .map(async (p): Promise<TodoItem | null> => {
+          const count = await countInboxBeyondTodos({ id: p.id, slug: p.slug }, userId);
+          return count > 0 ? { kind: "inbox", id: `inbox-${p.id}`, project: p.title, href: `/projects/${p.slug}/inkorg`, count } : null;
+        }),
+    )
+  ).filter((t): t is TodoItem => !!t);
+
   // Påminn senare (#485): rows this person pushed are hidden until then.
   const snoozed = new Set(
     (await prisma.todoSnooze.findMany({ where: { userId, until: { gt: new Date(now) } }, select: { key: true } })).map((r) => r.key),
@@ -233,6 +249,7 @@ export async function getYourTribe(userId: string, now = Date.now(), { lastEvent
     ...joinRequests.map((r): TodoItem => ({ kind: "joinRequest", id: r.id, name: r.user.name, project: r.project.title, href: `/projects/${r.project.slug}/members` })),
     // Like join requests, they wait for a lead's answer (#597).
     ...proposalTodos,
+    ...inboxTodos,
     ...steps.filter((s): s is TodoItem => !!s),
     ...projects
       .filter((p) => p.isLead && !p.publishedAt && now - p.createdAt.getTime() >= DRAFT_NUDGE_DAYS * DAY)
