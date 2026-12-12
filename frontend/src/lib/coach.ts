@@ -8,6 +8,7 @@ import { getYourTribe } from "@/lib/yourTribe";
 import { getPhaseWork } from "@/lib/phaseWork";
 import { wrapUntrusted } from "@/lib/untrusted";
 import { logger } from "@/lib/logger";
+import { safeCardId } from "@/lib/openCard";
 import { coachSystemPrompt, COACH_TOOL } from "@/lib/prompts/coach";
 import { COACH_READ_TOOLS, coachViewer, runCoachTool } from "@/lib/coachTools";
 import type AnthropicSdk from "@anthropic-ai/sdk";
@@ -179,7 +180,7 @@ async function coachChargeFor(userId: string, page: string | null): Promise<Coac
 // One turn: the person said something (text), or opened the panel and the
 // coach takes the initiative (text = null, only if it's been a while).
 // `path` is the page the person is on, so the coach can talk about it.
-export async function coachTurn(userId: string, text: string | null, locale: string, path: string | null = null): Promise<CoachTurnResult> {
+export async function coachTurn(userId: string, text: string | null, locale: string, path: string | null = null, cardId: string | null = null): Promise<CoachTurnResult> {
   if (!(await isCoachAvailable(userId))) return { ok: false, reason: "unavailable" };
   const user = await prisma.user.findUnique({ where: { id: userId }, select: { coachLevel: true } });
   const level = user?.coachLevel ?? "CALM";
@@ -221,7 +222,8 @@ export async function coachTurn(userId: string, text: string | null, locale: str
     if (prev && prev.role === role) prev.content = `${prev.content}\n\n${m.body}`;
     else messages.push({ role, content: m.body });
   }
-  const situation = `${await context(userId, now, locale)}${page ? `\n\nPersonen står på sidan ${page}.` : ""}\n\n${text === null ? "Personen har just öppnat GoodTribes. Ta initiativet." : "Svara på personens senaste meddelande."}`;
+  const card = await openCardLine(userId, cardId, projectSlugFromPath(page));
+  const situation = `${await context(userId, now, locale)}${page ? `\n\nPersonen står på sidan ${page}.` : ""}${card ? `\n\n${card}` : ""}\n\n${text === null ? "Personen har just öppnat GoodTribes. Ta initiativet." : "Svara på personens senaste meddelande."}`;
   // Merge into one user message at the end (the API wants alternating roles).
   if (messages.length && messages[messages.length - 1].role === "user") {
     messages[messages.length - 1] = { role: "user", content: `${situation}\n\nPersonen skrev: ${messages[messages.length - 1].content}` };
@@ -291,6 +293,23 @@ export async function coachTurn(userId: string, text: string | null, locale: str
     ...(done.length ? [prisma.coachPromise.updateMany({ where: { userId, id: { in: done }, doneAt: null }, data: { doneAt: new Date(now) } })] : []),
   ]);
   return { ok: true, state: await getCoachState(userId) };
+}
+
+// The card open in a dialog on the page (lib/openCard.ts). Told to the coach
+// only when it belongs to the page's project and the person may work on it
+// or it is open to everyone; its title is the member's text, so it is
+// wrapped as material, never instructions.
+async function openCardLine(userId: string, cardId: string | null, pageProjectSlug: string | null): Promise<string | null> {
+  const id = safeCardId(cardId);
+  if (!id || !pageProjectSlug) return null;
+  const card = await prisma.kanbanCard.findUnique({
+    where: { id },
+    select: { id: true, title: true, column: true, projectSlug: true, assigneeId: true, openToPublic: true, project: { select: { id: true } } },
+  });
+  if (!card || card.projectSlug !== pageProjectSlug || !card.project) return null;
+  const allowed = card.openToPublic || card.assigneeId === userId || (await isRealMember(card.project.id, userId));
+  if (!allowed) return null;
+  return `Personen har kortet med id ${card.id} öppet (kolumn ${card.column}):\n${wrapUntrusted("card-title", card.title)}`;
 }
 
 // Only a plain site path goes into the prompt (it comes from the client).

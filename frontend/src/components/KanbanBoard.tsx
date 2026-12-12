@@ -1,5 +1,6 @@
 "use client";
 
+import { setOpenCard } from "@/lib/openCard";
 import { useState, useTransition, useEffect, useMemo, useCallback, type ReactNode } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -79,6 +80,11 @@ export default function KanbanBoard({
   const [columns, setColumns] = useState<Columns>(initialColumns);
   const [activeCard, setActiveCard] = useState<Card | null>(null);
   const [editingCard, setEditingCard] = useState<Card | null>(null);
+  // Tell the coach which card is open (lib/openCard.ts).
+  useEffect(() => {
+    setOpenCard(editingCard?.id ?? null);
+    return () => setOpenCard(null);
+  }, [editingCard?.id]);
   const [moveError, setMoveError] = useState<string | null>(null);
   const [pendingDonePayout, setPendingDonePayout] = useState<{ cardId: string; sourceCol: string; card: Card } | null>(null);
   const [isNewCard, setIsNewCard] = useState(false);

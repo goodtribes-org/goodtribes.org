@@ -3404,6 +3404,8 @@
     "activityUpdatePosted": "Posted an update in {project}",
     "activityMilestoneAdded": "Added a milestone to {project}",
     "activityMilestoneCompleted": "Completed a milestone in {project}",
+    "timeJustNow": "just now",
+    "timeMinutesAgo": "{minutes, plural, one {# minute ago} other {# minutes ago}}",
     "timeHoursAgo": "{hours, plural, one {# hour ago} other {# hours ago}}",
     "timeDaysAgo": "{days, plural, one {# day ago} other {# days ago}}",
     "groupToday": "Today",

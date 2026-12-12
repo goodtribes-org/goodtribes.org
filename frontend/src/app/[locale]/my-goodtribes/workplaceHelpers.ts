@@ -83,8 +83,12 @@ export function activityDescription(t: T, type: string, projectTitle: string): s
 
 export function relativeTime(t: T, date: Date): string {
   const diffMs = Date.now() - new Date(date).getTime();
+  // Under an hour used to read "1 timme sedan" even for something just made.
+  const diffMin = Math.floor(diffMs / 60000);
+  if (diffMin < 1) return t("timeJustNow");
+  if (diffMin < 60) return t("timeMinutesAgo", { minutes: diffMin });
   const diffH = Math.floor(diffMs / 3600000);
-  if (diffH < 24) return t("timeHoursAgo", { hours: diffH <= 1 ? 1 : diffH });
+  if (diffH < 24) return t("timeHoursAgo", { hours: diffH });
   const diffD = Math.floor(diffMs / 86400000);
   return t("timeDaysAgo", { days: diffD === 0 ? 1 : diffD });
 }

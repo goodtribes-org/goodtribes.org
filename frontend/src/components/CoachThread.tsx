@@ -6,6 +6,7 @@
 // prata med en människa" is always there and takes you to your people in the
 // conversation panel — never "call us".
 
+import { getOpenCard } from "@/lib/openCard";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
@@ -90,7 +91,7 @@ export default function CoachThread({
     setText("");
     // Show your words right away; the coach's answer follows.
     onState({ ...state, messages: [...state.messages, { id: `local-${Date.now()}`, role: "USER", body: value, quickReplies: [], draft: null, actions: [], createdAt: new Date().toISOString() }] });
-    startTransition(async () => handle(await sendToCoach(value, locale, pathname)));
+    startTransition(async () => handle(await sendToCoach(value, locale, pathname, getOpenCard())));
   }
 
   // A button under the coach's reply (#385): it only does something when
