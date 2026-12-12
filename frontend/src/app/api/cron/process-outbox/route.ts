@@ -3,6 +3,7 @@ import { resumeAiJobs } from "@/lib/aiJobs";
 import { processAiBatches } from "@/lib/aiBatchSweep";
 import { logger } from "@/lib/logger";
 import { settleDuePhaseBonuses } from "@/lib/phaseBonus";
+import { advanceDreamHandovers } from "@/lib/dreamHandover";
 import { processPendingOutboxEvents } from "@/lib/outbox";
 // Side-effect import: registers every outbox handler this app knows about
 // (see outboxHandlers.ts) before the sweep below runs. Without this, a
@@ -53,6 +54,13 @@ export async function POST(request: Request) {
   after(async () => {
     const r = await settleDuePhaseBonuses().catch((err) => (logger.error("phase bonus: sweep failed", { err: String(err) }), null));
     if (r && (r.settled || r.failed)) logger.info("phase bonus: sweep", r);
+  });
+
+  // Released dreams (#667): ask the next one in turn, or give it to the first
+  // who asked to take it over.
+  after(async () => {
+    const r = await advanceDreamHandovers().catch((err) => (logger.error("dream handover: sweep failed", { err: String(err) }), null));
+    if (r && (r.asked || r.given || r.failed)) logger.info("dream handover: sweep", r);
   });
 
   return NextResponse.json({ ok: true, processed, failed });

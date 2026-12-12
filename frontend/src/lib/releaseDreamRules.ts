@@ -5,9 +5,9 @@ import type { ProjectPhase } from "@prisma/client";
 // as looking for someone to drive it (Project.abandonedAt, the same marker as
 // "söker ny ägare"), and anyone can ask to take it over or copy it (fork).
 
-// Who picks among those who asked (Niklas, 2026-12-10): the founder, as long
-// as they're there; after this many days a site admin may pick instead.
-export const RELEASE_ADMIN_WAIT_DAYS = 30;
+// Who takes over is decided by lib/dreamHandoverRules.ts (#667, Niklas
+// 2026-12-12): the founder first, then the token holders in turn, then the
+// first who asked. It replaced "a site admin may pick after 30 days".
 
 export type ReleaseCheck = { ok: true } | { ok: false; error: "not_founder" | "not_dream_phase" | "not_published" | "already_released" | "removed" };
 
@@ -25,12 +25,6 @@ export function checkRelease(p: {
   // Nobody can ask to take over a draft they can't see.
   if (!p.published) return { ok: false, error: "not_published" };
   return { ok: true };
-}
-
-// Days left before a site admin may pick; 0 once they may.
-export function daysUntilAdminMayPick(releasedAt: Date, now: Date = new Date()): number {
-  const ms = releasedAt.getTime() + RELEASE_ADMIN_WAIT_DAYS * 86_400_000 - now.getTime();
-  return ms <= 0 ? 0 : Math.ceil(ms / 86_400_000);
 }
 
 // The note in the ownership history.

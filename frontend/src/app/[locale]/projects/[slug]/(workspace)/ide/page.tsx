@@ -58,7 +58,7 @@ import GuestLinkBox from "./GuestLinkBox";
 import OpenForHelpBox from "./OpenForHelpBox";
 import { isOpenDream } from "@/lib/openDreamRules";
 import ReleaseDream from "./ReleaseDream";
-import { daysUntilAdminMayPick } from "@/lib/releaseDreamRules";
+import { getHandoverStatus } from "@/lib/dreamHandover";
 import { isOnlyGuest, loadGuestLinkState } from "@/lib/projectGuests";
 import { ideaGateCriteria, type GateBrief } from "@/lib/phaseGate";
 import { currentAssumptions, latestInsight, type CritiqueContent, type SynthesisContent } from "@/lib/ideaInsights";
@@ -595,11 +595,20 @@ export default async function IdeaOverviewPage({
                 published={!!project.publishedAt}
                 released={
                   project.abandonedAt
-                    ? {
-                        since: decisionDate(project.abandonedAt),
-                        interested: await prisma.projectOwnershipInterest.count({ where: { projectId: project.id } }),
-                        adminInDays: daysUntilAdminMayPick(project.abandonedAt),
-                      }
+                    ? await (async () => {
+                        const [interested, status] = await Promise.all([
+                          prisma.projectOwnershipInterest.count({ where: { projectId: project.id } }),
+                          getHandoverStatus(project.id),
+                        ]);
+                        return {
+                          since: decisionDate(project.abandonedAt!),
+                          interested,
+                          open: status?.open ? { ...status.open, until: decisionDate(status.open.until) } : null,
+                          founderUntil: status?.founderUntil ? decisionDate(status.founderUntil) : null,
+                          waitingForInterest: !!status?.waitingForInterest,
+                          targets: status?.targets ?? [],
+                        };
+                      })()
                     : null
                 }
               />

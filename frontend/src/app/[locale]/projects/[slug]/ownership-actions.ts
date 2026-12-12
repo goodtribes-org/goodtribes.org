@@ -3,12 +3,14 @@
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { hasProjectRole, isSiteAdmin, PROJECT_LEAD_ROLES } from "@/lib/authz";
 import { createNotification } from "@/lib/notify";
 import { logStewardship } from "@/lib/stewardship";
 import { checkTransfer } from "@/lib/stewardshipRules";
 import { cleanReason } from "@/lib/projectRemovalRules";
 import { applyOwnershipTransfer } from "@/lib/ownershipTransfer";
+import { advanceDreamHandover, answerHandoverAsk, clearHandoverAsks, founderAsk } from "@/lib/dreamHandover";
 
 async function isProjectFounder(projectId: string, userId: string) {
   return hasProjectRole(projectId, userId, PROJECT_LEAD_ROLES);
@@ -40,6 +42,7 @@ export async function unmarkProjectAbandoned(slug: string) {
     prisma.project.update({ where: { slug }, data: { abandonedAt: null } }),
     prisma.projectOwnershipInterest.deleteMany({ where: { projectId: project.id } }),
   ]);
+  await clearHandoverAsks(project.id);
   await logStewardship({ project, kind: "UNABANDONED", actorId: session.user.id });
   revalidatePath(`/projects/${slug}`);
   return { ok: true };
@@ -73,6 +76,9 @@ export async function expressOwnershipInterest(slug: string, message: string) {
       })
     )
   );
+  // Everyone in the project may already have been asked (#667): then the
+  // first who asks to take it over gets it.
+  after(() => advanceDreamHandover(project.id).catch(() => null));
 
   revalidatePath(`/projects/${slug}`);
   return { ok: true };
@@ -125,4 +131,24 @@ export async function transferOwnership(slug: string, newOwnerUserId: string, re
 
   revalidatePath(`/projects/${slug}`);
   return { ok: true };
+}
+
+// #667: the founder asks someone to drive the dream on.
+export async function askToTakeOver(slug: string, userId: string) {
+  const session = await auth();
+  if (!session?.user?.id) return { error: "Not logged in" };
+  const res = await founderAsk(slug, session.user.id, userId);
+  if (!res.ok) return { error: res.error };
+  revalidatePath(`/projects/${slug}`);
+  return { ok: true };
+}
+
+// #667: the person asked says yes (and becomes owner) or no.
+export async function answerTakeOver(slug: string, accept: boolean) {
+  const session = await auth();
+  if (!session?.user?.id) return { error: "Not logged in" };
+  const res = await answerHandoverAsk(slug, session.user.id, accept);
+  if (!res.ok) return { error: res.error };
+  revalidatePath(`/projects/${slug}`);
+  return { ok: true, accepted: res.accepted };
 }

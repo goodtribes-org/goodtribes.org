@@ -5,12 +5,14 @@ import { useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/navigation";
 import { releaseDreamAction } from "./release-actions";
 import { publishProject } from "../../publish-actions";
-import { unmarkProjectAbandoned } from "../../ownership-actions";
+import { askToTakeOver, unmarkProjectAbandoned } from "../../ownership-actions";
 
 // "Släpp drömmen" vid Drömfasens grind (#618), for the founder: next to the
 // gate's decision, not one of its outcomes. A released dream stays public,
 // marked as looking for someone to drive it; others ask to take it over or
-// copy it, and the founder picks (a site admin may after 30 days).
+// copy it. The founder picks or asks someone; if they ask nobody within a
+// week, the token holders are asked in turn, then the first who asked gets it
+// (#667, lib/dreamHandoverRules.ts).
 export default function ReleaseDream({
   slug,
   published,
@@ -18,7 +20,14 @@ export default function ReleaseDream({
 }: {
   slug: string;
   published: boolean;
-  released: { since: string; interested: number; adminInDays: number } | null;
+  released: {
+    since: string;
+    interested: number;
+    open: { name: string | null; askedBy: "FOUNDER" | "TOKENS"; until: string } | null;
+    founderUntil: string | null;
+    waitingForInterest: boolean;
+    targets: { userId: string; name: string | null; interested: boolean }[];
+  } | null;
 }) {
   const t = useTranslations("ReleaseDream");
   const router = useRouter();
@@ -26,6 +35,20 @@ export default function ReleaseDream({
   const [note, setNote] = useState("");
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
+  const [target, setTarget] = useState("");
+
+  function ask() {
+    if (!target) return;
+    setError(null);
+    start(async () => {
+      const res = await askToTakeOver(slug, target);
+      if ("error" in res) setError(t("error"));
+      else {
+        setTarget("");
+        router.refresh();
+      }
+    });
+  }
 
   function release() {
     setError(null);
@@ -69,9 +92,36 @@ export default function ReleaseDream({
             </Link>
           )}
         </p>
-        <p className="mt-1 text-xs text-dark-slate/55">
-          {released.adminInDays > 0 ? t("adminLater", { days: released.adminInDays }) : t("adminNow")}
+        <p className="mt-1 text-xs text-dark-slate/65">
+          {released.open
+            ? t(released.open.askedBy === "FOUNDER" ? "statusOpenFounder" : "statusOpenTokens", { name: released.open.name ?? t("someone"), until: released.open.until })
+            : released.founderUntil
+              ? t("statusFounder", { until: released.founderUntil })
+              : released.waitingForInterest
+                ? t("statusWaiting")
+                : t("statusNext")}
         </p>
+        <div className="mt-3">
+          <p className="text-xs font-medium text-dark-slate/75">{t("askLabel")}</p>
+          {released.targets.length === 0 ? (
+            <p className="mt-1 text-xs text-dark-slate/55">{t("askNobody")}</p>
+          ) : (
+            <div className="mt-1 flex flex-wrap items-center gap-2">
+              <select value={target} onChange={(e) => setTarget(e.target.value)} className="rounded-md border border-muted-teal bg-white px-2 py-1 text-sm">
+                <option value="">{t("askChoose")}</option>
+                {released.targets.map((p) => (
+                  <option key={p.userId} value={p.userId}>
+                    {p.interested ? t("askInterested", { name: p.name ?? t("someone") }) : p.name ?? t("someone")}
+                  </option>
+                ))}
+              </select>
+              <button type="button" disabled={pending || !target} onClick={ask} className="rounded-full bg-coral px-3 py-1 text-xs font-semibold text-white hover:bg-watermelon disabled:opacity-50">
+                {t("askButton")}
+              </button>
+            </div>
+          )}
+          {released.open && released.targets.length > 0 && <p className="mt-1 text-xs text-dark-slate/50">{t("askReplaces")}</p>}
+        </div>
         <button type="button" disabled={pending} onClick={takeBack} className="mt-3 rounded-full border border-dark-slate/20 px-3 py-1 text-xs font-medium text-dark-slate/70 hover:border-coral hover:text-coral disabled:opacity-50">
           {t("takeBack")}
         </button>
