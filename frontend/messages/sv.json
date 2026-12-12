@@ -8,7 +8,7 @@
     "createNewProject": "Nytt projekt",
     "createNewIdea": "Ny idé",
     "yourDream": "Din dröm",
-    "discover": "Utforska",
+    "discover": "Upptäck",
     "discoverProjects": "Projekt",
     "discoverIdeaverkstad": "Idéverkstaden",
     "discoverOrgs": "Organisationer",
@@ -28,7 +28,17 @@
     "siteAdmin": "Webbplatsadmin",
     "greeting": "Hej {name}! 👋",
     "howItWorks": "Så fungerar det",
-    "discoverChallenges": "Utmaningar"
+    "discoverChallenges": "Utmaningar",
+    "discoverFundingCalls": "Utlysningar",
+    "realize": "Förverkliga",
+    "orgs": "Organisationer",
+    "orgsAll": "Alla organisationer",
+    "orgsNew": "Starta en organisation",
+    "myGoodTribes": "Mitt GoodTribes",
+    "myOverview": "Översikt",
+    "myNotifications": "Notiser",
+    "myProfile": "Min profil",
+    "mySettings": "Inställningar"
   },
   "Account": {
     "profile": "Profil",
