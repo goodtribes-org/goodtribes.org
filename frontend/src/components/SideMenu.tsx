@@ -3,14 +3,16 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslations } from "next-intl";
+import { useSession } from "next-auth/react";
 import { Link, usePathname } from "@/i18n/navigation";
 import {
   Menu,
   X,
   Home,
-  Lightbulb,
-  Plus,
   Compass,
+  Sprout,
+  Building2,
+  UserRound,
   FolderKanban,
   Pin,
   PinOff,
@@ -75,18 +77,12 @@ export default function SideMenu() {
   const projectContext = useProjectMenuContext();
   const pinned = useProjectMenuPinned();
 
-  const create: Section = {
-    key: "create",
-    title: t("create"),
-    icon: Plus,
-    items: [
-      // One way in (#234): Din dröm asks first and lets you choose at the
-      // end whether to run it yourself or share it as an idea.
-      { href: "/projects/new", label: t("yourDream") },
-      // No standalone canvases or whiteboards (2026-10-03): the tools are
-      // tried inside a project, where they have a team, phases and AI.
-    ],
-  };
+  const { data: session } = useSession();
+  const loggedIn = !!session?.user;
+
+  // Menyn efter avsikt (målbilden, beslut 7, Niklas 2026-12-11): Upptäck,
+  // Förverkliga, Organisationer och Mitt GoodTribes. Parked pages aren't
+  // here (lib/parkedRoutes.ts).
   const discover: Section = {
     key: "discover",
     title: t("discover"),
@@ -95,35 +91,60 @@ export default function SideMenu() {
       { href: "/projects", label: t("discoverProjects") },
       { href: "/ideas", label: t("discoverIdeas") },
       { href: "/challenges", label: t("discoverChallenges") },
-      // Idéverkstaden is parked (målbilden, beslut 2): Drömguiden is the way in.
-      { href: "/org", label: t("discoverOrgs") },
+      { href: "/utlysningar", label: t("discoverFundingCalls") },
       { href: "/micro-tasks", label: t("discoverMicroTasks") },
-      { href: "/skill", label: t("discoverSkills") },
       { href: "/mentors", label: t("discoverMentors") },
+      { href: "/skill", label: t("discoverSkills") },
     ],
   };
+  const realize: Section = {
+    key: "realize",
+    title: t("realize"),
+    icon: Sprout,
+    items: [
+      // One way in (#214): Drömguiden, for every project.
+      { href: "/projects/new", label: t("yourDream") },
+      { href: "/how-it-works", label: t("howItWorks") },
+    ],
+  };
+  const orgs: Section = {
+    key: "orgs",
+    title: t("orgs"),
+    icon: Building2,
+    items: [
+      { href: "/org", label: t("orgsAll") },
+      ...(loggedIn ? [{ href: "/org/new", label: t("orgsNew") }] : []),
+    ],
+  };
+  const mine: Section | null = loggedIn
+    ? {
+        key: "mine",
+        title: t("myGoodTribes"),
+        icon: UserRound,
+        items: [
+          { href: "/my-goodtribes", label: t("myOverview") },
+          { href: "/notifications", label: t("myNotifications") },
+          { href: "/profile", label: t("myProfile") },
+          { href: "/settings", label: t("mySettings") },
+        ],
+      }
+    : null;
   const slug = projectSlugFrom(pathname);
+  // Without the project's own context (it publishes it when its page has
+  // loaded), the same five rooms with what the address tells.
   const project: Section | null = slug
     ? {
         key: "project",
         title: t("thisProject"),
         icon: FolderKanban,
-        items: [
-          { href: `/projects/${slug}`, label: tProject("navHome") },
-          { href: `/projects/${slug}/tasks`, label: tProject("navTasks") },
-          { href: `/projects/${slug}/calendar`, label: tProject("navCalendar") },
-          { href: `/messages?project=${slug}`, label: tProject("navChat") },
-          { href: `/projects/${slug}/wiki`, label: tProject("navWiki") },
-          { href: `/projects/${slug}/files`, label: tProject("navFiles") },
-          { href: `/projects/${slug}/polls`, label: tProject("navPolls") },
-        ],
+        items: buildSimpleProjectNav(tProject as unknown as (k: string, v?: Record<string, string>) => string, { slug }).map((e) => ({ href: e.href, label: e.label })),
       }
     : null;
 
   // Context section first: whatever area the user is in right now.
   const context: Section | null = project;
 
-  const rest = [create, discover].filter(
+  const rest = [discover, realize, orgs, mine].filter(
     (s): s is Section => !!s && s !== context,
   );
 
@@ -165,16 +186,6 @@ export default function SideMenu() {
             <Home className="w-4 h-4" />
             {t("home")}
           </Link>
-          <Link
-            href="/how-it-works"
-            className={`flex items-center gap-3 mx-2 px-3 py-2 rounded-lg ${
-              pathname === "/how-it-works" ? "bg-seagrass/10 text-seagrass font-semibold" : "text-dark-slate/80 hover:bg-dry-sage/20"
-            }`}
-          >
-            <Lightbulb className="w-4 h-4" />
-            {t("howItWorks")}
-          </Link>
-
           {projectContext && projectContext.slug === slug ? (
             <ProjectTools
               ctx={projectContext}

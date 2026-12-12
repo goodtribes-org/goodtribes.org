@@ -28,7 +28,17 @@
     "siteAdmin": "Site admin",
     "greeting": "Hi {name}! 👋",
     "howItWorks": "How it works",
-    "discoverChallenges": "Challenges"
+    "discoverChallenges": "Challenges",
+    "discoverFundingCalls": "Funding calls",
+    "realize": "Make it happen",
+    "orgs": "Organisations",
+    "orgsAll": "All organisations",
+    "orgsNew": "Start an organisation",
+    "myGoodTribes": "My GoodTribes",
+    "myOverview": "Overview",
+    "myNotifications": "Notifications",
+    "myProfile": "My profile",
+    "mySettings": "Settings"
   },
   "Account": {
     "profile": "Profile",
