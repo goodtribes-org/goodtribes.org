@@ -68,6 +68,9 @@ export async function GET(request: Request) {
       if (i.kind === "proposals") {
         return { id: i.id, icon: "✎", title: tTribe("proposalsWaiting", { count: i.count, project: i.project }), meta: tTribe("proposalsWaitingMeta"), href: i.href };
       }
+      if (i.kind === "inbox") {
+        return { id: i.id, icon: "📥", title: tTribe("inboxWaiting", { count: i.count, project: i.project }), meta: tTribe("inboxWaitingMeta"), href: i.href };
+      }
       if (i.kind === "joinRequest") {
         return { id: `join-${i.id}`, icon: "👋", title: t("joinRequest", { name: i.name ?? tTribe("someone"), project: i.project }), meta: tTribe("waitingForAnswer"), href: i.href };
       }

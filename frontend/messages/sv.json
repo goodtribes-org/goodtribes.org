@@ -5369,7 +5369,9 @@
     "reviewDueMeta": "Du är ansvarig · ett halvår sedan senaste granskningen",
     "reviewDocWiki": "”{title}”",
     "reviewDocCanvas": "canvasen",
-    "reviewDocImpact": "impactmodellen"
+    "reviewDocImpact": "impactmodellen",
+    "inboxWaiting": "{count, plural, one {# svar väntar} other {# svar väntar}} i inkorgen i {project}",
+    "inboxWaitingMeta": "Du är ledare · anmälningar, frågor och formulärsvar"
   },
   "MyGoodTribes": {
     "projectsTitle": "Dina projekt – var de är och vad som är nästa steg",

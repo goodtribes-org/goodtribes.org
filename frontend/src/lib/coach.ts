@@ -99,6 +99,8 @@ async function context(userId: string, now: number, locale: string): Promise<str
     : t.kind === "nextStep" ? `- Nästa steg i ${t.project}: ${tStep.has(t.step) ? tStep(t.step) : t.step}`
     : t.kind === "joinRequest" ? `- ${t.name ?? "Någon"} vill gå med i ${t.project}`
     : t.kind === "draft" ? `- ${t.project} är ett opublicerat utkast sedan ${t.days} dagar`
+    : t.kind === "proposals" ? `- ${t.count} förslag väntar på svar i ${t.project}`
+    : t.kind === "inbox" ? `- ${t.count} svar väntar i inkorgen i ${t.project} (anmälningar, frågor, invändningar eller formulärsvar)`
     : `- Impactpuls väntar i ${t.project}`,
   );
   const focus = await focusProject(tribe.pulse.find((p) => p.isLead) ?? tribe.pulse[0], (k) => (tStep.has(k) ? tStep(k) : k));
