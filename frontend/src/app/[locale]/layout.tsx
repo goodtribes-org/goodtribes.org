@@ -280,14 +280,13 @@ export default async function LocaleLayout({
                       {canEditFooter && (
                         <FooterPageManager
                           pages={footerPages}
-                          lockedLabels={[t("hallOfImpact"), t("academy"), t("dreamWall"), t("contact"), t("suggestions")]}
+                          lockedLabels={[t("hallOfImpact"), t("contact"), t("suggestions")]}
                           locale={locale as Locale}
                         />
                       )}
                     </div>
                     <Link href="/hall-of-impact" className="py-2 sm:py-1 hover:text-seagrass transition-colors">{t("hallOfImpact")}</Link>
-                    <Link href="/academy" className="py-2 sm:py-1 hover:text-seagrass transition-colors">{t("academy")}</Link>
-                    <Link href="/dream-wall" className="py-2 sm:py-1 hover:text-seagrass transition-colors">{t("dreamWall")}</Link>
+                    {/* Academy and Drömväggen are parked (målbilden, beslut 2): src/lib/parkedRoutes.ts. */}
                     {customFooterPages.map((p) => (
                       <Link key={p.slug} href={p.href} className="py-2 sm:py-1 hover:text-seagrass transition-colors">{p.title}</Link>
                     ))}

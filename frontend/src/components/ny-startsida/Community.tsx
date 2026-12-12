@@ -4,7 +4,7 @@ import type { Locale } from "next-intl";
 import type { PulseItem } from "@/lib/activityFeed";
 import { toProxyUrl } from "@/lib/storageUrl";
 import ThankButton from "@/components/ThankButton";
-import { INK, LINK, MUTED, SUBTLE, SectionHeader, card, wrap } from "./Sections";
+import { INK, MUTED, SUBTLE, SectionHeader, card, wrap } from "./Sections";
 import { newHomeDisplayFont } from "./fonts";
 
 // "Vi är N eldsjälar": the people behind the platform, high up on the start
@@ -73,7 +73,6 @@ export default async function Community({
     <div className={`${card} flex flex-col p-2 sm:p-3`}>
       <div className="flex items-center justify-between gap-4 px-4 pt-4 pb-2">
         <p className={`${newHomeDisplayFont.className} m-0 text-xl font-bold`} style={{ color: INK }}>{t("recentTitle")}</p>
-        <Link href="/feed" className="text-xs font-semibold hover:underline" style={{ color: LINK }}>{t("seeAllLink")}</Link>
       </div>
       <ul className="m-0 flex list-none flex-col p-0">
         {events.map((a) => (

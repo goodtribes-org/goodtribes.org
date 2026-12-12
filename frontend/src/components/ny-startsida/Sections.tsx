@@ -135,9 +135,6 @@ export async function LiveStrip({ locale, items }: { locale: Locale; items: { pr
             ))}
           </div>
         </div>
-        <Link href="/feed" className="hidden shrink-0 font-semibold no-underline sm:inline" style={{ color: LINK }}>
-          {t("allLink")}
-        </Link>
       </div>
     </div>
   );

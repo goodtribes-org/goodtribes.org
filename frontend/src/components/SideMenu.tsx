@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { useSession } from "next-auth/react";
 import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
 import {
@@ -49,7 +48,6 @@ export default function SideMenu() {
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const pathname = usePathname();
-  const { data: session } = useSession();
   const t = useTranslations("Nav");
   const tProject = useTranslations("ProjectSideNav");
 
@@ -72,7 +70,6 @@ export default function SideMenu() {
     };
   }, [open]);
 
-  const loggedIn = !!session?.user;
   // PROTOTYPE: the project page publishes its context (projectMenuStore), so
   // the drawer can hold that project's full, phase-aware tool menu.
   const projectContext = useProjectMenuContext();
@@ -98,8 +95,7 @@ export default function SideMenu() {
       { href: "/projects", label: t("discoverProjects") },
       { href: "/ideas", label: t("discoverIdeas") },
       { href: "/challenges", label: t("discoverChallenges") },
-      // Idéverkstaden redirects guests to /login — don't show a dead-end link.
-      ...(loggedIn ? [{ href: "/ideaverkstad", label: t("discoverIdeaverkstad") }] : []),
+      // Idéverkstaden is parked (målbilden, beslut 2): Drömguiden is the way in.
       { href: "/org", label: t("discoverOrgs") },
       { href: "/micro-tasks", label: t("discoverMicroTasks") },
       { href: "/skill", label: t("discoverSkills") },

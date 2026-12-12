@@ -60,7 +60,6 @@ export default function TasksPage({
   members,
   milestones,
   openCardId,
-  helpHref,
 }: {
   projectSlug: string;
   initialColumns: Columns;
@@ -71,7 +70,6 @@ export default function TasksPage({
   members: Member[];
   milestones: Milestone[];
   openCardId?: string | null;
-  helpHref: string;
 }) {
   const t = useTranslations("TasksPage");
   const storageKey = `tasks-view-${projectSlug}`;
@@ -130,7 +128,7 @@ export default function TasksPage({
   const titleAndHelp = (
     <div className="flex items-center gap-2 shrink-0">
       <h1 className="text-xl font-bold text-dark-slate">{t("pageHeading")}</h1>
-      <HelpButton text={t("helpText")} moreHref={helpHref} moreLabel={t("helpGuideLink")} />
+      <HelpButton text={t("helpText")} />
     </div>
   );
 
@@ -143,8 +141,6 @@ export default function TasksPage({
         <WorkspacePageHeader
           title={t("pageHeading")}
           help={t("helpText")}
-          helpMoreHref={helpHref}
-          helpMoreLabel={t("helpGuideLink")}
           action={viewToggle}
         />
       )}

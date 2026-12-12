@@ -88,13 +88,6 @@ export default async function LeanCanvasPage({
   const legacy = canvas ? LEGACY_LEAN_CANVAS_BLOCKS.filter((b) => canvas[b.field]?.trim()) : [];
   const tField = await getTranslations({ locale, namespace: "LeanCanvasHistory" });
 
-  const helpGuide = await prisma.academyGuide.findFirst({
-    // Old title kept until the production guide has been renamed.
-    where: { title: { in: ["Så använder du Social Lean Canvas", "Så använder du Lean Canvas"] }, published: true },
-    orderBy: { updatedAt: "desc" },
-    select: { id: true },
-  });
-  const helpHref = helpGuide ? `/academy/${helpGuide.id}` : "/academy?category=Projektledning";
 
   const comments = await prisma.leanCanvasComment.findMany({
     where: { projectSlug: slug, hiddenAt: null },
@@ -107,8 +100,6 @@ export default async function LeanCanvasPage({
       <WorkspacePageHeader
         title={t("pageHeading")}
         help={t("helpText")}
-        helpMoreHref={helpHref}
-        helpMoreLabel={t("helpGuideLink")}
         action={<LeanCanvasHistory projectSlug={slug} />}
       />
       <SectionIntro introKey="leanCanvasPage" />

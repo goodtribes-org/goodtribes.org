@@ -129,11 +129,6 @@ export default async function TasksRoutePage({
     select: { id: true, title: true, dueDate: true, status: true },
   });
 
-  const helpGuide = await prisma.academyGuide.findFirst({
-    where: { title: "Så använder du Kanban", published: true },
-    select: { id: true },
-  });
-  const helpHref = helpGuide ? `/academy/${helpGuide.id}` : "/academy?category=Projektledning";
 
   return (
     <TasksPage
@@ -146,7 +141,6 @@ export default async function TasksRoutePage({
       members={members}
       milestones={milestones}
       openCardId={openCardId ?? null}
-      helpHref={helpHref}
     />
   );
 }
