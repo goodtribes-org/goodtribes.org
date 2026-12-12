@@ -36,11 +36,9 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Projektet är inte öppet för replikering" }, { status: 403 });
   }
 
-  // Check maturity score
-  const maturity = await prisma.projectMaturity.findUnique({ where: { projectSlug: parentSlug } });
-  if (!maturity || maturity.score < 70) {
-    return NextResponse.json({ error: "Projektet har inte tillräcklig mognad" }, { status: 403 });
-  }
+  // No maturity score any more (målbilden, #691): the leads open the project
+  // for local groups themselves (openForReplication, above), and the phase
+  // gates are where readiness is judged.
 
   // Generate a unique slug for the child project
   const baseSlug = slugify(projectTitle);

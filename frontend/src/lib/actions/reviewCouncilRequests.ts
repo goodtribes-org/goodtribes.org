@@ -35,7 +35,7 @@ export async function requestCouncilReview(projectSlug: string, note: string | n
   });
 
   await logActivity(project.id, userId, "review_council_requested");
-  revalidatePath(`/projects/${projectSlug}/review-request`);
+  revalidatePath(`/projects/${projectSlug}/etablera`);
 }
 
 export async function assignReviewRequest(requestId: string) {
@@ -71,7 +71,7 @@ export async function completeReviewRequest(requestId: string, outcomeNote: stri
     userId: request.requestedById,
     type: "review_council_completed",
     title: `Granskningsrådet har slutfört granskningen av ${request.project.title}`,
-    url: `/projects/${request.project.slug}/review-request`,
+    url: `/projects/${request.project.slug}/etablera?step=gate`,
   });
 
   revalidatePath("/granskningsradet/forfragningar");
@@ -97,7 +97,7 @@ export async function declineReviewRequest(requestId: string, outcomeNote: strin
     userId: request.requestedById,
     type: "review_council_declined",
     title: `Granskningsrådet kunde inte genomföra granskningen av ${request.project.title}`,
-    url: `/projects/${request.project.slug}/review-request`,
+    url: `/projects/${request.project.slug}/etablera?step=gate`,
   });
 
   revalidatePath("/granskningsradet/forfragningar");

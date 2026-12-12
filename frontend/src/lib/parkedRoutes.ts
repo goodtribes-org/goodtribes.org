@@ -30,6 +30,10 @@ export const PARKED_ROUTES: ParkedRoute[] = [
   { source: "/projects/:slug/project-plan", destination: "/projects/:slug/uppstart", why: "Projektplanen finns i Uppstart" },
   { source: "/projects/:slug/launch-plan", destination: "/projects/:slug/lansering", why: "Lanseringsplanen finns i Lansering" },
   { source: "/projects/:slug/pilot-evaluation", destination: "/projects/:slug/lansering", why: "Pilotutvärderingen finns i Lansering" },
+  // Instances live in Skala (#691); the maturity score that gated /scale is gone.
+  { source: "/projects/:slug/scale", destination: "/projects/:slug/skala", why: "Instanserna finns i Skala" },
+  // The Granskningsråd request is a step at Etablera's gate (#691).
+  { source: "/projects/:slug/review-request", destination: "/projects/:slug/etablera?step=gate", why: "Granskningsbegäran finns vid Etableras grind" },
   { source: "/projects/:slug/establishment-plan", destination: "/projects/:slug/etablera", why: "Etableringsplanen finns i Etablera" },
   { source: "/projects/:slug/scaling-plan", destination: "/projects/:slug/skala", why: "Skalningsplanen finns i Skala" },
   { source: "/projects/:slug/impact-followup", destination: "/projects/:slug/impactfasen", why: "Impactuppföljningen finns i Impact" },
