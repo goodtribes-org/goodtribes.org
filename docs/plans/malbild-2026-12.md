@@ -322,4 +322,5 @@ Genererad från `docs/arkitektur/skiss/malbild.json`.
 | 2026-12-11 | Niklas | 8. Ja, som val: Drömguiden föreslår en öppen mikrouppgift, och projektet kan välja bort den. |
 | 2026-12-11 | Niklas | 9. Ja, om projektet vill: den som markerar "Behöver hjälp" kan välja att också fråga mentorer med matchande kompetens. |
 | 2026-12-11 | Niklas | 10. Importerade utlysningar ska publiceras automatiskt av AI. Stiftelsen GoodTribes ställer utmaningen till eventet. |
+| 2026-12-12 | Niklas | Organisationer är med genom projekt, utmaningar och partnerskap (spår 1). GoodTribes regler (tokens, röst, vinstandel i kommersiella projekt) gäller i projekten, aldrig i organisationen själv. Organisationernas egen uppgiftslista parkeras och `/work` går upp i `/org`. "Uppdrag åt organisation" utan tokens byggs inte nu. |
 | | | Öppet, beslutas senare: ska impact vara fas 6, en tråd genom alla faser, eller båda? |

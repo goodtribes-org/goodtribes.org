@@ -121,6 +121,9 @@ export default async function OrgDetailPage({
       : null;
 
   const isMemberOrOwner = isOwner || isMember;
+  // Join requests: the owner and the organisation's admins (as on /work
+  // before it went into this page, målbilden steg B).
+  const canAnswerJoins = isOwner || org.members.some((m) => m.userId === userId && m.role === "ADMIN");
 
   // Utmaningar (#228): leads also see their drafts and can start a new one.
   const canStartChallenge = await canManageChallenges(org, userId);
@@ -133,7 +136,7 @@ export default async function OrgDetailPage({
   const tChallenges = await getTranslations({ locale, namespace: "Challenges" });
 
   const [pendingJoinRequests, orgProjects, reviewAgg, recentReviews, orgFiles, orgActivity] = await Promise.all([
-    isOwner
+    canAnswerJoins
       ? prisma.organisationJoinRequest.findMany({
           where: { organisationId: org.id, status: "pending" },
           include: { user: { select: { id: true, name: true, image: true } } },
@@ -333,7 +336,7 @@ export default async function OrgDetailPage({
             )}
             {isMemberOrOwner && (
               <Link
-                href={`/work/${slug}`}
+                href={`/messages?org=${slug}`}
                 data-tour="org-workspace"
                 className="px-3 py-1.5 rounded border border-muted-teal text-xs font-medium text-dark-slate/70 hover:text-dark-slate hover:border-dark-slate/40 transition-colors"
               >

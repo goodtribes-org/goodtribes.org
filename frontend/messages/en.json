@@ -1053,7 +1053,7 @@
     "requestToJoinButton": "Request to join",
     "loginToJoinButton": "Log in to join",
     "editButton": "Edit",
-    "workspaceButton": "Workspace",
+    "workspaceButton": "Chat",
     "partnershipsButton": "Partnerships",
     "reviewsHeading": "Reviews",
     "anonymousAuthor": "Anonymous",
@@ -2142,8 +2142,8 @@
     "projectsBody": "Projects are where the real collaboration happens — create one and link it to the organisation.",
     "resourcesTitle": "Resources and activity",
     "resourcesBody": "Share files with members and keep track of what's happening in the organisation.",
-    "workspaceTitle": "Workspace",
-    "workspaceBody": "An internal space for tasks and membership applications, visible only to members."
+    "workspaceTitle": "Chat",
+    "workspaceBody": "The organisation's chat for its members. You answer requests to join here on this page, and the work happens in the organisation's projects."
   },
   "FooterPageManager": {
     "manageTitle": "Manage pages",

@@ -33,6 +33,11 @@ export const PARKED_ROUTES: ParkedRoute[] = [
   { source: "/projects/:slug/establishment-plan", destination: "/projects/:slug/etablera", why: "Etableringsplanen finns i Etablera" },
   { source: "/projects/:slug/scaling-plan", destination: "/projects/:slug/skala", why: "Skalningsplanen finns i Skala" },
   { source: "/projects/:slug/impact-followup", destination: "/projects/:slug/impactfasen", why: "Impactuppföljningen finns i Impact" },
+  // /work went into /org (målbilden steg B, beslut 2026-12-12: organisations
+  // take part through projects, challenges and partnerships; their own task
+  // list is parked, its data kept). The chat lives on in /messages?org=.
+  { source: "/work", destination: "/org", why: "Organisationens sida är dess enda sida" },
+  { source: "/work/:slug/:path*", destination: "/org/:slug", why: "Organisationens sida är dess enda sida" },
   // The GT economy, until it's decided how GT is earned (beslut 4).
   { source: "/shop", destination: "/", why: "GT-ekonomin är gömd" },
   { source: "/impact-fond/:path*", destination: "/", why: "GT-ekonomin är gömd" },
