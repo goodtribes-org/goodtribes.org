@@ -17,6 +17,7 @@ import HeaderMine from "@/components/HeaderMine";
 import ConversationsPanel from "@/components/ConversationsPanel";
 import CoachDock from "@/components/CoachDock";
 import PresenceHeartbeat from "@/components/PresenceHeartbeat";
+import PageVisitBeacon from "@/components/PageVisitBeacon";
 import UserEventsProvider from "@/components/UserEventsProvider";
 import SideMenu from "@/components/SideMenu";
 import FooterPageManager from "@/components/FooterPageManager";
@@ -152,6 +153,8 @@ export default async function LocaleLayout({
         <NextIntlClientProvider>
           <StaleVersionReload version={process.env.APP_VERSION ?? null} />
           <SessionProvider session={session}>
+            {/* Besök per sida och dag (#683): the page pattern only, no cookie. */}
+            <PageVisitBeacon />
           <UserEventsProvider enabled={!!session?.user}>
             <ConsentGate needsAgreementConsent={!!session?.user?.needsAgreementConsent} />
             <SiteHeader>

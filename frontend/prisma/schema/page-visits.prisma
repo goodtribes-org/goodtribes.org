@@ -1,0 +1,12 @@
+// Besök per sida och dag (målbilden, beslut 5, #683). One row per route
+// pattern (/projects/[slug]/tasks) and Swedish day, with a count. Never an
+// address, a person, an IP or a cookie. Written by /api/visit, read on
+// /site-admin/metrics. Rules in lib/pageVisitRules.ts.
+model PageVisit {
+  day   DateTime @db.Date
+  page  String
+  count Int      @default(0)
+
+  @@id([day, page])
+  @@index([page])
+}
