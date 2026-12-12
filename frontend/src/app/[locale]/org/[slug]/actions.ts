@@ -84,7 +84,12 @@ export async function respondToOrgJoinRequest(
       user: { select: { id: true, email: true, name: true } },
     },
   });
-  if (!req || req.organisation.ownerId !== session.user.id) return;
+  if (!req) return;
+  // The owner and the organisation's admins answer (målbilden steg B: /work went into /org).
+  const isOrgAdmin =
+    req.organisation.ownerId === session.user.id ||
+    (await prisma.organisationMember.findFirst({ where: { organisationId: req.organisationId, userId: session.user.id, role: "ADMIN" }, select: { id: true } })) !== null;
+  if (!isOrgAdmin) return;
 
   await prisma.organisationJoinRequest.update({
     where: { id: requestId },

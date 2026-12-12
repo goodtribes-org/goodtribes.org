@@ -1053,7 +1053,7 @@
     "requestToJoinButton": "Begär att gå med",
     "loginToJoinButton": "Logga in för att gå med",
     "editButton": "Redigera",
-    "workspaceButton": "Arbetsyta",
+    "workspaceButton": "Chatt",
     "partnershipsButton": "Partnerskap",
     "reviewsHeading": "Recensioner",
     "anonymousAuthor": "Anonym",
@@ -2142,8 +2142,8 @@
     "projectsBody": "Projekt är där det verkliga samarbetet händer — skapa ett och koppla det till organisationen.",
     "resourcesTitle": "Resurser och aktivitet",
     "resourcesBody": "Dela filer med medlemmarna och håll koll på vad som händer i organisationen.",
-    "workspaceTitle": "Workspace",
-    "workspaceBody": "En intern yta för uppgifter och medlemsansökningar, bara synlig för medlemmar."
+    "workspaceTitle": "Chatt",
+    "workspaceBody": "Organisationens chatt för medlemmarna. Förfrågningar om att gå med svarar du på här på sidan, och arbetet görs i organisationens projekt."
   },
   "FooterPageManager": {
     "manageTitle": "Hantera sidor",
