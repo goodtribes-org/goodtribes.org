@@ -29,6 +29,8 @@ import { saveSupporterNotes } from "./actions";
 import EtableraAiHelp from "./EtableraAiHelp";
 import { DraftCta, FocusBox, GateClosed, WikiHtml } from "../_overview/parts";
 import PhaseProgressStrip from "../../PhaseProgressStrip";
+import DocumentProposals from "@/components/DocumentProposals";
+import DocumentComments from "@/components/DocumentComments";
 
 // Which section of this page each Etablera step lives in (#329).
 const STEP_ANCHOR: Record<EtableraStep, string> = {
@@ -209,6 +211,8 @@ export default async function EtableraOverviewPage({
         <PhaseProgressStrip projectId={project.id} slug={slug} viewing="ESTABLISH" />
         <FillJobBar inProgress={isEtableraFillInProgress(fill)} job={fillJob} canCancel={canEdit || siteAdmin} path={`/projects/${slug}/etablera`} />
         <PhasePendingNote projectId={project.id} slug={slug} phase="ESTABLISH" />
+        {/* Proposals from those who can't edit, and waiting ones for leads (#592); the old plan pages', now here. */}
+        <DocumentProposals slug={slug} entity="establishmentPlan" />
       </div>
       {notYet && (
         <p data-keep className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
@@ -381,6 +385,10 @@ export default async function EtableraOverviewPage({
           </div>
         )
       )}
+      {/* Comments on the plan's fields (#595). */}
+      <div data-keep>
+        <DocumentComments slug={slug} entity="establishmentPlan" />
+      </div>
       <PhaseSteps steps={steps} initialView={view === "all" ? "all" : "steps"} slug={slug} cardsByStep={{}} canEdit={false} />
     </div>
   );
