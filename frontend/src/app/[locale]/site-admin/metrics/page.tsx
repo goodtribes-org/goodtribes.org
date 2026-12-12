@@ -1,5 +1,6 @@
 import { Link } from "@/i18n/navigation";
 import { DREAM_GATE_DAYS, getMetrics, type FunnelRow } from "@/lib/funnelMetrics";
+import { pageVisitReport } from "@/lib/pageVisits";
 
 export const dynamic = "force-dynamic";
 
@@ -18,7 +19,10 @@ const STEPS: { key: keyof Omit<FunnelRow, "week">; label: string }[] = [
 // and how many projects have several people active. Counted from the
 // database, nothing tracked in the browser.
 export default async function MetricsPage() {
-  const { weeks, funnel, dreamToReality: d2r, twoActive, events } = await getMetrics();
+  const [{ weeks, funnel, dreamToReality: d2r, twoActive, events }, visits] = await Promise.all([getMetrics(), pageVisitReport(30)]);
+  const visited = visits.rows.filter((r) => r.total > 0);
+  const unvisited = visits.rows.filter((r) => r.total === 0);
+  const maxVisits = Math.max(1, ...visited.map((r) => r.total));
   const now = twoActive[twoActive.length - 1];
   const before = twoActive[twoActive.length - 2];
   const max = Math.max(1, ...twoActive);
@@ -156,6 +160,53 @@ export default async function MetricsPage() {
           </ul>
         ) : (
           <p className="mt-2 text-sm text-dark-slate/60">Inga event än. Lägg upp ett under <Link href="/site-admin/events" className="underline">Event</Link>.</p>
+        )}
+      </section>
+
+      {/* Besök per sida och dag (beslut 5, #683): page patterns, no cookies or personal data. */}
+      <section className="rounded-xl border border-muted-teal/30 bg-white p-5">
+        <h2 className="text-sm font-semibold uppercase tracking-wide text-dark-slate/50">Besök per sida, senaste 30 dagarna</h2>
+        <p className="mt-1 text-xs text-dark-slate/60">
+          Räknat per sidmönster och dag sedan {fmtWeek(visits.since)}, utan cookies och utan personuppgifter. Botar räknas inte. {visits.total} besök på {visited.length} sidor.
+        </p>
+        {visited.length ? (
+          <div className="mt-3 overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="text-left text-xs text-dark-slate/50">
+                  <th className="py-1 pr-3 font-medium">Sida</th>
+                  <th className="py-1 pr-3 font-medium">Besök</th>
+                  <th className="py-1 pr-3 font-medium">Dagar med besök</th>
+                  <th className="py-1 font-medium">Senast</th>
+                </tr>
+              </thead>
+              <tbody>
+                {visited.map((r) => (
+                  <tr key={r.page} className="border-t border-muted-teal/20">
+                    <td className="py-1.5 pr-3 font-mono text-xs text-dark-slate/80">{r.page}</td>
+                    <td className="py-1.5 pr-3">
+                      <span className="inline-flex items-center gap-2">
+                        <span className="inline-block h-2 rounded bg-seagrass/60" style={{ width: `${Math.max(4, Math.round((r.total / maxVisits) * 120))}px` }} aria-hidden />
+                        {r.total}
+                      </span>
+                    </td>
+                    <td className="py-1.5 pr-3">{r.days}</td>
+                    <td className="py-1.5 text-dark-slate/60">{r.last ? fmtWeek(r.last) : "–"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <p className="mt-2 text-sm text-dark-slate/60">Inga besök räknade än.</p>
+        )}
+        {unvisited.length > 0 && (
+          <details className="mt-4">
+            <summary className="cursor-pointer text-sm font-semibold text-dark-slate">{unvisited.length} sidor utan besök</summary>
+            <ul className="mt-2 columns-2 gap-6 text-xs text-dark-slate/70 sm:columns-3">
+              {unvisited.map((r) => <li key={r.page} className="font-mono">{r.page}</li>)}
+            </ul>
+          </details>
         )}
       </section>
     </div>
