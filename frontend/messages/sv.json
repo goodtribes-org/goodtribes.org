@@ -7800,5 +7800,16 @@
     "choice": "Det väljer du själv, nu eller senare.",
     "invite": "Bjud in någon att driva projektet med dig.",
     "inviteNote": "Knappen Bjud in finns också alltid vid projektets namn."
+  },
+  "DiscoverTabs": {
+    "heading": "Upptäck",
+    "searchLabel": "Sök på GoodTribes",
+    "searchPlaceholder": "Sök projekt, drömmar, uppgifter …",
+    "projects": "Projekt",
+    "tasks": "Uppgifter",
+    "dreams": "Öppna drömmar",
+    "challenges": "Utmaningar",
+    "calls": "Utlysningar",
+    "finished": "Avslutade"
   }
 }

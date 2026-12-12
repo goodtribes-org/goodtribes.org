@@ -11,6 +11,7 @@ import { getTranslations } from "next-intl/server";
 import { resolveProjectContent } from "@/lib/contentTranslation";
 import { routing } from "@/i18n/routing";
 import type { Locale } from "next-intl";
+import DiscoverTabs from "@/components/DiscoverTabs";
 
 export async function generateMetadata({
   params,
@@ -52,6 +53,7 @@ export default async function HallOfImpactPage({
 
   return (
     <div className="max-w-5xl space-y-10">
+      <DiscoverTabs />
       {/* Hero */}
       <div className="text-center py-8">
         <h1 className="text-3xl font-bold text-dark-slate mb-2">{t("heading")}</h1>

@@ -10,6 +10,7 @@ import FirstTaskCard from "@/components/FirstTaskCard";
 import { firstTaskSdgs, parseFirstTaskFilters, searchFirstTasks } from "@/lib/firstTasks";
 import { SDG_LABELS_EN, SDG_LABELS_SV } from "@/lib/sdg";
 import FirstTaskFilters from "@/components/FirstTaskFilters";
+import DiscoverTabs from "@/components/DiscoverTabs";
 
 // Första uppgifter (#279): every open first task across published projects,
 // with search and filters (global goal, nonprofit/commercial, phase, time,
@@ -50,6 +51,7 @@ export default async function FirstTasksPage({
 
   return (
     <div className="flex flex-col gap-6">
+      <DiscoverTabs />
       <div>
         <p className="text-sm font-bold uppercase tracking-[.12em] text-[#C2410C]">{t("eyebrow")}</p>
         <h1 className="mt-2 text-3xl font-bold tracking-tight text-[#1B1F1D] sm:text-4xl">{t("heading")}</h1>

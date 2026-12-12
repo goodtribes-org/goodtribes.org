@@ -10,6 +10,7 @@ import OpenDreamCard from "@/components/OpenDreamCard";
 import { SdgIcon } from "@/components/SdgIcon";
 import { buildMetadata } from "@/lib/metadata";
 import { countOpenDreams, listOpenDreams } from "@/lib/openDreams";
+import DiscoverTabs from "@/components/DiscoverTabs";
 
 // Idéflödet went up in the Dröm phase (#619, #620): this page lists the open
 // dreams — projects anyone may help with or take on. The old ideas are
@@ -46,6 +47,7 @@ export default async function OpenDreamsPage({ searchParams }: { searchParams: P
 
   return (
     <div>
+      <DiscoverTabs />
       <div className="mb-6 flex items-start justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold text-dark-slate">{t("listHeading")}</h1>

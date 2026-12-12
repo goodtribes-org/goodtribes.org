@@ -181,6 +181,7 @@ export const ROUTE_PATTERNS: readonly string[] = [
   "/skill/[slug]",
   "/suggestions",
   "/terms",
+  "/upptack",
   "/utlysningar",
   "/utlysningar/[slug]",
   "/value-proposition",
