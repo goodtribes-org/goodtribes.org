@@ -5950,7 +5950,9 @@
       "shareDream3": "Den räknas inte mot dina tre utkast.",
       "shareDreamAi": "Du får förslag på canvas, omvärldsbevakning och intervjufrågor, precis som för ett eget projekt.",
       "shareDreamButton": "Dela drömmen",
-      "openDreamLimit": "Du har redan {max} delade drömmar som ingen annan har gått med i. Vänta tills någon hakar på en av dem, eller driv den här själv."
+      "openDreamLimit": "Du har redan {max} delade drömmar som ingen annan har gått med i. Vänta tills någon hakar på en av dem, eller driv den här själv.",
+      "microTaskLabel": "Öppna en liten uppgift som vem som helst kan ta",
+      "microTaskHint": "”Läs drömmen och säg vad du tycker”, 15 minuter. Den syns för andra när drömmen är publicerad, och du kan ta bort den på tavlan."
     },
     "resume": "Du har ett påbörjat Drömsamtal: <link>fortsätt det</link>",
     "formInstead": "Hellre ett formulär? <link>Snabbstart</link>",

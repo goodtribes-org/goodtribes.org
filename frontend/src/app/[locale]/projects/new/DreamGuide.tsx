@@ -90,6 +90,8 @@ export default function DreamGuide({
   // "Någon annan får driva det" (#234): share the answers as an idea.
   // Answering a challenge (#228) means sharing, unless you pick otherwise.
   const [share, setShare] = useState(!!challenge || !!forCall);
+  // Beslut 8: an open micro task anyone can take, ticked from the start.
+  const [microTask, setMicroTask] = useState(true);
   const [challengeSlug, setChallengeSlug] = useState<string | undefined>(challenge?.slug);
   const [callSlug, setCallSlug] = useState<string | undefined>(forCall?.slug);
   const [modelSlug, setModelSlug] = useState<string | undefined>(model?.slug);
@@ -114,6 +116,7 @@ export default function DreamGuide({
       setName(typeof g.name === "string" ? g.name : "");
       setWithAi(g.withAi !== false && (aiAvailable || !isLoggedIn));
       setShare(g.share === true);
+      setMicroTask(g.microTask !== false);
       setChallengeSlug(g.challengeSlug ?? challenge?.slug);
       setCallSlug(g.callSlug ?? forCall?.slug);
       setModelSlug(g.modelSlug ?? model?.slug);
@@ -150,7 +153,7 @@ export default function DreamGuide({
   }, [step, summaryStep, searchText]);
 
   const area: GuideArea | undefined = GUIDE_AREAS[step];
-  const input = (): GuideInput => ({ answers, followUps, unknown, conditions, name, withAi, share, challengeSlug, callSlug, modelSlug: share ? undefined : modelSlug, ...(askName && founderName.trim() ? { founderName: founderName.trim() } : {}) });
+  const input = (): GuideInput => ({ answers, followUps, unknown, conditions, name, withAi, share, microTask, challengeSlug, callSlug, modelSlug: share ? undefined : modelSlug, ...(askName && founderName.trim() ? { founderName: founderName.trim() } : {}) });
   const go = (s: number) => {
     setStep(s);
     window.scrollTo({ top: 0 });
@@ -452,6 +455,14 @@ export default function DreamGuide({
               <ChoiceCard active={!share} onClick={() => setShare(false)} title={t("summary.driveTitle")} body={t("summary.driveBody")} />
               <ChoiceCard active={share} onClick={() => setShare(true)} title={t("summary.shareTitle")} body={t("summary.shareBody")} />
             </div>
+
+            <label className="mt-4 flex items-start gap-3 rounded-xl border border-dark-slate/10 bg-white p-3 text-sm text-dark-slate/80">
+              <input type="checkbox" checked={microTask} onChange={(e) => setMicroTask(e.target.checked)} className="mt-0.5 h-4 w-4 accent-seagrass" />
+              <span>
+                <span className="block font-semibold text-dark-slate">{t("summary.microTaskLabel")}</span>
+                <span className="mt-0.5 block text-xs text-dark-slate/60">{t("summary.microTaskHint")}</span>
+              </span>
+            </label>
 
             {/* Förebild (#481): only for a project of your own. */}
             {!share && (models.length > 0 || model) && (

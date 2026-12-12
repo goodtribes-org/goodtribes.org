@@ -230,6 +230,8 @@ async function createWithAi(input: GuideInput, userId: string, openQuestions: st
         ...(input.modelSlug ? { modelSlug: input.modelSlug } : {}),
         // Öppen för hjälp (#619): createProjectFromDream makes it an open dream.
         ...(opts.openDream ? { openDream: opts.openDream } : {}),
+        // Beslut 8: createProjectFromDream opens the micro task.
+        ...(input.microTask ? { microTask: true } : {}),
       },
       openQuestions,
     },
@@ -283,6 +285,7 @@ async function createWithoutAi(input: GuideInput, userId: string, t: T, opts: Cr
     description: sections.join(""),
     aiMode: "MANUAL",
     openDream: opts.openDream,
+    microTask: input.microTask,
   });
 
   const { time, team, ambition } = input.conditions;

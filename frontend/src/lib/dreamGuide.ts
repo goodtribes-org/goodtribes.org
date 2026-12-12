@@ -35,6 +35,9 @@ export type GuideInput = {
   // "Någon annan får driva det" (#234): the answers become an Idea instead
   // of a project.
   share?: boolean;
+  // Beslut 8: open a micro task anyone can take (lib/microTask.ts). On
+  // unless the founder unticks it.
+  microTask: boolean;
   // "Dela en idé till utmaningen" (#228): a shared idea answers this
   // challenge (slug). Checked again on the server when the idea is created.
   challengeSlug?: string;
@@ -101,6 +104,7 @@ export function parseGuideInput(raw: unknown): GuideInput {
     name: str(r.name, MAX_NAME_LENGTH),
     withAi: r.withAi !== false,
     share: r.share === true,
+    microTask: r.microTask !== false,
     challengeSlug: str(r.challengeSlug, 120) || undefined,
     callSlug: str(r.callSlug, 120) || undefined,
     modelSlug: str(r.modelSlug, 120) || undefined,
