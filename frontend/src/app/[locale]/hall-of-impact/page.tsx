@@ -39,12 +39,12 @@ export default async function HallOfImpactPage({
         orderBy: { currentValue: "desc" },
         take: 2,
       },
-      maturity: { select: { score: true } },
       _count: { select: { members: true } },
       translations: locale !== routing.defaultLocale ? { where: { locale } } : false,
     },
+    // Most recently finished first (målbilden: no maturity score, no ranking).
     orderBy: [
-      { maturity: { score: "desc" } },
+      { archivedAt: { sort: "desc", nulls: "last" } },
       { createdAt: "desc" },
     ],
   });
@@ -110,12 +110,6 @@ export default async function HallOfImpactPage({
                   />
                 ) : (
                   <span className="text-3xl">🌍</span>
-                )}
-                {/* Maturity badge */}
-                {project.maturity && (
-                  <div className="absolute top-2 right-2 bg-white/90 text-xs font-bold px-2 py-0.5 rounded-full text-seagrass border border-seagrass/30">
-                    {project.maturity.score}/100
-                  </div>
                 )}
               </div>
 
