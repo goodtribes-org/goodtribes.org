@@ -15,7 +15,8 @@ export type OwnershipProject = { id: string; slug: string; title: string; ownerI
 export async function applyOwnershipTransfer(p: {
   project: OwnershipProject;
   toUserId: string;
-  actorId: string;
+  // null when the platform passed it on by its own rule (#667).
+  actorId: string | null;
   reason: string | null;
   byAdmin: boolean;
   // Also record them as the one who started it ("Startat av").
@@ -38,6 +39,8 @@ export async function applyOwnershipTransfer(p: {
     });
     if (ownerChanged) {
       await tx.projectOwnershipInterest.deleteMany({ where: { projectId: project.id } });
+      // The release is over: its questions go too (#667).
+      await tx.dreamHandoverAsk.deleteMany({ where: { projectId: project.id } });
       await logStewardship({ project, kind: "TRANSFERRED", actorId, fromUserId: project.ownerId, toUserId, reason: p.reason, byAdmin: p.byAdmin }, tx);
     }
   });

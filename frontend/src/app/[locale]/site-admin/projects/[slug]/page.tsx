@@ -6,7 +6,7 @@ import type { Locale } from "next-intl";
 import OwnerTransferPanel from "./OwnerTransferPanel";
 import StewardshipHistory from "@/components/StewardshipHistory";
 import ReleasedDreamPanel from "./ReleasedDreamPanel";
-import { daysUntilAdminMayPick } from "@/lib/releaseDreamRules";
+import { getHandoverStatus } from "@/lib/dreamHandover";
 
 // Site-admin never needs project membership to reach this page — the
 // site-admin/layout.tsx guard already requires isSiteAdmin, and
@@ -33,6 +33,7 @@ export default async function AdminProjectDetailPage({
     },
   });
   if (!project) notFound();
+  const handover = project.abandonedAt ? await getHandoverStatus(project.id) : null;
   const fmt = (d: Date) => d.toLocaleDateString(locale === "sv" ? "sv-SE" : "en-GB", { day: "numeric", month: "short", year: "numeric" });
 
   return (
@@ -47,12 +48,15 @@ export default async function AdminProjectDetailPage({
         </Link>
       </div>
 
-      {/* A released dream (#618): the founder picks; after 30 days a site admin may. */}
-      {project.abandonedAt && (project.phase === "IDEA" || project.phase === "SPRINT") && (
+      {/* A released dream (#618) and where its handover stands (#667). */}
+      {project.abandonedAt && handover && (
         <ReleasedDreamPanel
-          slug={project.slug}
           since={fmt(project.abandonedAt)}
-          adminInDays={daysUntilAdminMayPick(project.abandonedAt)}
+          status={{
+            open: handover.open ? { ...handover.open, until: fmt(handover.open.until) } : null,
+            founderUntil: handover.founderUntil ? fmt(handover.founderUntil) : null,
+            waitingForInterest: handover.waitingForInterest,
+          }}
           interested={project.ownershipInterests.map((i) => ({ userId: i.userId, name: i.user.name, message: i.message, at: fmt(i.createdAt) }))}
         />
       )}

@@ -279,6 +279,7 @@ model Project {
   forkProfitSharesGiven       ForkProfitShare[]           @relation("ForkProfitShareForkedProject")
   forkTokenGrantsGiven        ForkTokenGrant[]            @relation("ForkTokenGrantForkedProject")
   ownershipInterests          ProjectOwnershipInterest[]
+  handoverAsks                DreamHandoverAsk[]
   translations                ProjectTranslation[]
   legacyIdeaRedirects         LegacyIdeaRedirect[]        @relation("LegacyIdeaRedirects")
 
@@ -327,6 +328,44 @@ model ProjectOwnershipInterest {
 
   @@unique([projectId, userId])
   @@index([projectId])
+}
+
+// Who takes over a released dream (#667, Niklas 2026-12-12): the founder
+// picks or asks someone; if they ask nobody within a week, the holders of the
+// project's Tribe Tokens are asked one at a time, most tokens first, each
+// with a week to answer; when everyone has been asked, the first who asked to
+// take it over gets it. One row per question; at most one OPEN per project
+// (a partial unique index in the migration). Rules in lib/dreamHandoverRules.ts.
+// The rows of a release are removed when the project is taken back or passed on.
+enum DreamHandoverAskBy {
+  FOUNDER
+  TOKENS
+}
+
+enum DreamHandoverAskStatus {
+  OPEN
+  ACCEPTED
+  DECLINED
+  EXPIRED
+  CANCELLED
+}
+
+model DreamHandoverAsk {
+  id         String                 @id @default(cuid())
+  projectId  String
+  project    Project                @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  // The person asked. A plain column: users are never deleted (steg 16).
+  userId     String
+  askedBy    DreamHandoverAskBy
+  // The founder who asked; null when the platform asked.
+  askedById  String?
+  status     DreamHandoverAskStatus @default(OPEN)
+  expiresAt  DateTime
+  answeredAt DateTime?
+  createdAt  DateTime               @default(now())
+
+  @@index([projectId, status])
+  @@index([userId, status])
 }
 
 model ProjectSkill {

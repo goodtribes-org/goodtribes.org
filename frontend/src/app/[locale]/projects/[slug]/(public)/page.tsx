@@ -24,6 +24,8 @@ import { getOpenFirstTasks } from "@/lib/firstTasks";
 import { newHomeDisplayFont } from "@/components/ny-startsida/fonts";
 import { getAutoDoneKeys } from "@/lib/projectSignals";
 import OwnershipBanner from "@/components/OwnershipBanner";
+import { after } from "next/server";
+import { advanceDreamHandover, myHandoverAsk } from "@/lib/dreamHandover";
 import { isLeadRole, isSiteAdmin } from "@/lib/authz";
 import { canWriteUpdateRole } from "@/lib/projectUpdates";
 import { buildMetadata, APP_URL } from "@/lib/metadata";
@@ -152,6 +154,10 @@ export default async function ProjectDetailPage({
   // established precedent, see requireProjectRole's allowSiteAdmin default.
   const isOwnerOrAdmin = isLeadRole(userMembership?.role) || (!!userId && (await isSiteAdmin(userId)));
   const isMember = !!userMembership;
+  // A released dream (#667): the viewer's own question, and the next step of
+  // the handover if one is due (the outbox sweep does it too).
+  const myHandover = project.abandonedAt && userId ? await myHandoverAsk(project.id, userId) : null;
+  if (project.abandonedAt) after(() => advanceDreamHandover(project.id).catch(() => null));
   // Föreslå en ändring (#290): leads see what waits, everyone else logged in can propose.
   const canPropose = !!userId && !isOwnerOrAdmin && !!project.publishedAt && !project.hiddenAt;
   const pendingRevisions = isOwnerOrAdmin ? await prisma.projectRevision.count({ where: { projectId: project.id, status: "PENDING" } }) : 0;
@@ -316,7 +322,14 @@ export default async function ProjectDetailPage({
       <div className="mx-auto w-full max-w-[1012px] px-4 pb-12 pt-6 sm:max-w-[1044px] sm:px-8">
         {project.abandonedAt && (
           <div className="mb-6">
-            <OwnershipBanner slug={slug} isFounder={!!isOwnerOrAdmin} userId={userId ?? null} alreadyExpressedInterest={!!myOwnershipInterest} dream={project.phase === "IDEA" || project.phase === "SPRINT"} />
+            <OwnershipBanner
+              slug={slug}
+              isFounder={!!isOwnerOrAdmin}
+              userId={userId ?? null}
+              alreadyExpressedInterest={!!myOwnershipInterest}
+              dream={project.phase === "IDEA" || project.phase === "SPRINT"}
+              ask={myHandover ? { askedBy: myHandover.askedBy, until: myHandover.until.toLocaleDateString(locale === "sv" ? "sv-SE" : "en-GB", { day: "numeric", month: "short" }) } : null}
+            />
           </div>
         )}
         {callOpenForApplications && sharedToCall && (

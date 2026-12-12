@@ -9,7 +9,7 @@ import { checkRelease, releaseReason, type ReleaseCheck } from "@/lib/releaseDre
 // it's marked as looking for someone to drive it (abandonedAt, which shows the
 // banner where others ask to take over or copy it), the ownership history
 // gets a row, and the rest of the team hears of it. Nothing else changes: the
-// founder stays owner until they (or, after 30 days, a site admin) pass it on,
+// founder stays owner until someone takes it over (lib/dreamHandover.ts, #667),
 // and every token already earned stays where it is.
 export async function releaseDream(slug: string, userId: string, note?: string | null): Promise<ReleaseCheck> {
   const project = await prisma.project.findUnique({
