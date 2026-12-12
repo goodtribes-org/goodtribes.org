@@ -297,7 +297,7 @@ export async function toggleChecklistItem(slug: string, phase: ProjectPhaseValue
 
   revalidatePath(`/projects/${slug}`);
   revalidatePath(`/projects/${slug}/edit`);
-  revalidatePath(`/projects/${slug}/roadmap`);
+  revalidatePath(`/projects/${slug}/tidslinje`);
 }
 
 export async function upsertChecklistItemDates(
@@ -324,7 +324,7 @@ export async function upsertChecklistItemDates(
     update: { startDate, dueDate },
   });
 
-  revalidatePath(`/projects/${slug}/roadmap`);
+  revalidatePath(`/projects/${slug}/tidslinje`);
 }
 
 // Starta om från en tidigare fas (#313): the one exception to "phases only go

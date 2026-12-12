@@ -8,10 +8,12 @@
 import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/navigation";
-import type { Timeline, TimelineCard, TimelineDecision, TimelinePerson, TimelinePhase } from "@/lib/projectTimeline";
+import type { Timeline, TimelineCard, TimelineDecision, TimelineMilestone, TimelinePerson, TimelinePhase } from "@/lib/projectTimeline";
 import type { DecisionTarget } from "@/lib/decisions";
 import DecisionDialog from "./DecisionDialog";
 import { newDecision } from "./decision-actions";
+import { createMilestone, toggleMilestone } from "../milestones/actions";
+import { upsertPhaseTarget } from "../roadmap/actions";
 
 const ACCENT = "#E8531F";
 const GREEN = "#2F6B35";
@@ -22,6 +24,8 @@ export default function TimelineView({
   timeline,
   commercial,
   isMember,
+  isLead,
+  projectId,
   currentSteps,
   initialTarget,
 }: {
@@ -29,6 +33,9 @@ export default function TimelineView({
   timeline: Timeline;
   commercial: boolean;
   isMember: boolean;
+  /** Leads set phase dates and milestones (was Färdplanen, #697). */
+  isLead: boolean;
+  projectId: string;
   /** The current phase's step keys, for "Nytt beslut". */
   currentSteps: string[];
   /** Opened from a link (?beslut= / ?grind=), e.g. a notification. */
@@ -60,6 +67,8 @@ export default function TimelineView({
         </div>
       )}
 
+      <Milestones milestones={timeline.milestones} isLead={isLead} projectId={projectId} slug={slug} />
+
       {nothing && (
         <p className="mt-6 text-sm text-dark-slate/60">
           {t("empty")}{" "}
@@ -71,7 +80,7 @@ export default function TimelineView({
 
       <ol className="m-0 mt-6 list-none space-y-4 p-0">
         {timeline.phases.map((p) => (
-          <Phase key={p.phase} phase={p} slug={slug} onOpen={setTarget} />
+          <Phase key={p.phase} phase={p} slug={slug} onOpen={setTarget} isLead={isLead} projectId={projectId} />
         ))}
       </ol>
 
@@ -92,7 +101,7 @@ export default function TimelineView({
   );
 }
 
-function Phase({ phase: p, slug, onOpen }: { phase: TimelinePhase; slug: string; onOpen: (t: DecisionTarget) => void }) {
+function Phase({ phase: p, slug, onOpen, isLead, projectId }: { phase: TimelinePhase; slug: string; onOpen: (t: DecisionTarget) => void; isLead: boolean; projectId: string }) {
   const t = useTranslations("ProjectTimeline");
   const tPhase = useTranslations("ProjectPhase");
   const tStep = useTranslations("ProjectPhaseChecklist");
@@ -113,7 +122,9 @@ function Phase({ phase: p, slug, onOpen }: { phase: TimelinePhase; slug: string;
         >
           {t(`status.${p.status}`)}
         </span>
+        {p.late && <span className="rounded-full bg-[#FDE8E8] px-2 py-0.5 text-[11px] font-bold text-[#B42318]">{t("late")}</span>}
         <span className="ml-auto text-right text-xs text-dark-slate/60">
+          {p.target && <>{t("targetDate", { date: p.target })} · </>}
           {t("phaseDetail", { done: doneSteps, steps: p.steps.length })}
           {p.worth > 0 && <> · {t("earnedOf", { earned: Math.round(p.earned), worth: Math.round(p.worth) })}</>}
         </span>
@@ -122,6 +133,7 @@ function Phase({ phase: p, slug, onOpen }: { phase: TimelinePhase; slug: string;
 
       {open && (
         <ol className="m-0 ml-[11px] mt-2 list-none border-l-2 p-0 pl-4" style={{ borderColor: p.status === "current" ? "#F4C6B3" : "#E4E4DF" }}>
+          {isLead && p.status !== "done" && <PhaseDates phase={p} projectId={projectId} slug={slug} />}
           {p.steps.map((s) => {
             const status = s.done ? "done" : s.here || s.cards.some((c) => !c.done) ? "active" : "todo";
             const earned = s.cards.reduce((n, c) => n + c.earned.reduce((m, e) => m + e.tokens, 0), 0);
@@ -346,5 +358,119 @@ function Face({ person }: { person: TimelinePerson }) {
     <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#12486C] text-[10px] font-bold text-white ring-2 ring-white" title={person.name ?? ""}>
       {(person.name?.trim()[0] ?? "?").toUpperCase()}
     </span>
+  );
+}
+
+// The phase's planned dates (was Färdplanen, #697): leads set them here, the
+// same PhaseTarget the roadmap used. The first dates also schedule the
+// phase's steps, as before.
+function PhaseDates({ phase: p, projectId, slug }: { phase: TimelinePhase; projectId: string; slug: string }) {
+  const t = useTranslations("ProjectTimeline");
+  const router = useRouter();
+  const [start, setStart] = useState(p.start ?? "");
+  const [target, setTarget] = useState(p.target ?? "");
+  const [pending, run] = useTransition();
+  const changed = start !== (p.start ?? "") || target !== (p.target ?? "");
+  return (
+    <li className="flex flex-wrap items-center gap-2 py-1 text-xs text-dark-slate/70">
+      <label className="flex items-center gap-1">
+        {t("startLabel")}
+        <input type="date" value={start} onChange={(e) => setStart(e.target.value)} className="rounded-md border border-[#E4E4DF] px-1.5 py-0.5" />
+      </label>
+      <label className="flex items-center gap-1">
+        {t("targetLabel")}
+        <input type="date" value={target} onChange={(e) => setTarget(e.target.value)} className="rounded-md border border-[#E4E4DF] px-1.5 py-0.5" />
+      </label>
+      {changed && (
+        <button
+          type="button"
+          disabled={pending}
+          onClick={() =>
+            run(async () => {
+              await upsertPhaseTarget(projectId, slug, p.phase, start || null, target || null);
+              router.refresh();
+            })
+          }
+          className="rounded-full bg-[#E8531F] px-3 py-0.5 font-semibold text-white disabled:opacity-40"
+        >
+          {t("saveDates")}
+        </button>
+      )}
+    </li>
+  );
+}
+
+// Milestones (was on Färdplanen, #697): everyone sees them, leads tick them
+// off and add new ones. The calendar shows the same rows.
+function Milestones({ milestones, isLead, projectId, slug }: { milestones: TimelineMilestone[]; isLead: boolean; projectId: string; slug: string }) {
+  const t = useTranslations("ProjectTimeline");
+  const router = useRouter();
+  const [pending, run] = useTransition();
+  const [adding, setAdding] = useState(false);
+  if (milestones.length === 0 && !isLead) return null;
+  return (
+    <section className="mt-6 rounded-xl border border-[#E4E4DF] px-4 py-3">
+      <div className="flex items-center gap-2">
+        <h2 className="m-0 text-sm font-bold">{t("milestones")}</h2>
+        {isLead && !adding && (
+          <button type="button" onClick={() => setAdding(true)} className="ml-auto text-xs font-semibold text-[#C2410C] hover:underline">
+            + {t("newMilestone")}
+          </button>
+        )}
+      </div>
+      {milestones.length === 0 && !adding && <p className="m-0 mt-1 text-xs text-dark-slate/60">{t("noMilestones")}</p>}
+      {milestones.length > 0 && (
+        <ul className="m-0 mt-2 list-none space-y-1 p-0">
+          {milestones.map((m) => (
+            <li key={m.id} className="flex items-center gap-2 text-sm">
+              {isLead ? (
+                <input
+                  type="checkbox"
+                  checked={m.status === "done"}
+                  disabled={pending}
+                  aria-label={m.title}
+                  onChange={() =>
+                    run(async () => {
+                      await toggleMilestone(m.id, slug);
+                      router.refresh();
+                    })
+                  }
+                  className="h-4 w-4 accent-[#2F6B35]"
+                />
+              ) : (
+                <span className="flex h-4 w-4 items-center justify-center rounded-full text-[9px] font-bold text-white" style={{ background: m.status === "done" ? GREEN : m.status === "overdue" ? "#B42318" : GREY }} aria-hidden="true">
+                  {m.status === "done" ? "✓" : ""}
+                </span>
+              )}
+              <span className={`min-w-0 flex-1 ${m.status === "done" ? "text-dark-slate/50 line-through" : ""}`}>{m.title}</span>
+              {m.due && <span className={`shrink-0 text-[11px] ${m.status === "overdue" ? "font-bold text-[#B42318]" : "text-dark-slate/60"}`}>{m.status === "overdue" ? t("overdue", { date: m.due }) : m.due}</span>}
+            </li>
+          ))}
+        </ul>
+      )}
+      {adding && (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            const data = new FormData(e.currentTarget);
+            run(async () => {
+              await createMilestone(projectId, slug, data);
+              setAdding(false);
+              router.refresh();
+            });
+          }}
+          className="mt-2 flex flex-wrap items-center gap-2"
+        >
+          <input name="title" required maxLength={200} placeholder={t("milestonePlaceholder")} className="min-w-0 flex-1 rounded-lg border border-[#E4E4DF] px-3 py-1.5 text-sm outline-none focus:border-[#E8531F]" />
+          <input name="dueDate" type="date" className="rounded-lg border border-[#E4E4DF] px-2 py-1.5 text-sm" />
+          <button type="submit" disabled={pending} className="rounded-full bg-[#E8531F] px-3 py-1.5 text-sm font-semibold text-white disabled:opacity-40">
+            {t("addMilestone")}
+          </button>
+          <button type="button" onClick={() => setAdding(false)} className="text-xs text-dark-slate/60 hover:underline">
+            {t("cancel")}
+          </button>
+        </form>
+      )}
+    </section>
   );
 }

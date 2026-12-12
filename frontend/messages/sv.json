@@ -707,7 +707,7 @@
     "gateOutcome_PAUSE": "Pausa",
     "followHint": "Få nyheter när något händer.",
     "sinceDate": "sedan {date}",
-    "seeRoadmapLink": "Se färdplan →",
+    "seeRoadmapLink": "Se tidslinjen →",
     "defaultProjectDescription": "Ett projekt på GoodTribes.org",
     "justNow": "Just nu",
     "minutesAgo": "{minutes} min sedan",
@@ -6469,7 +6469,19 @@
     "close": "Stäng",
     "decision": "Beslut",
     "openReactions": "{count, plural, one {# väntar på svar} other {# väntar på svar}}",
-    "objectionsAnswered": "{count, plural, one {# invändning besvarad} other {# invändningar besvarade}}"
+    "objectionsAnswered": "{count, plural, one {# invändning besvarad} other {# invändningar besvarade}}",
+    "late": "Ligger efter",
+    "targetDate": "mål {date}",
+    "startLabel": "Start",
+    "targetLabel": "Mål",
+    "saveDates": "Spara datum",
+    "milestones": "Milstolpar",
+    "newMilestone": "Ny milstolpe",
+    "noMilestones": "Inga milstolpar än.",
+    "overdue": "Försenad, {date}",
+    "milestonePlaceholder": "Vad ska vara klart?",
+    "addMilestone": "Lägg till",
+    "cancel": "Avbryt"
   },
   "Decisions": {
     "bonus": {

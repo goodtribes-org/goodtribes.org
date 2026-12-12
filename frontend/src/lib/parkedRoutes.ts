@@ -37,6 +37,8 @@ export const PARKED_ROUTES: ParkedRoute[] = [
   { source: "/projects/:slug/establishment-plan", destination: "/projects/:slug/etablera", why: "Etableringsplanen finns i Etablera" },
   { source: "/projects/:slug/scaling-plan", destination: "/projects/:slug/skala", why: "Skalningsplanen finns i Skala" },
   { source: "/projects/:slug/impact-followup", destination: "/projects/:slug/impactfasen", why: "Impactuppföljningen finns i Impact" },
+  // Färdplanen went into the timeline (#697): phase dates and milestones.
+  { source: "/projects/:slug/roadmap", destination: "/projects/:slug/tidslinje", why: "Fasernas datum och milstolparna finns i tidslinjen" },
   // /work went into /org (målbilden steg B, beslut 2026-12-12: organisations
   // take part through projects, challenges and partnerships; their own task
   // list is parked, its data kept). The chat lives on in /messages?org=.
