@@ -12,9 +12,9 @@ export const PROPOSABLE_DOCUMENTS = {
   leanCanvas: { fields: LEAN_CANVAS_FIELDS, page: "/lean-canvas", phase: "IDEA", maxLength: 2_000 },
   valueProposition: { fields: VALUE_PROPOSITION_FIELDS, page: "/value-proposition", phase: "PILOT", maxLength: 2_000 },
   impactModel: { fields: IMPACT_MODEL_FIELDS, page: "/impact-model", phase: "PILOT", maxLength: 2_000 },
-  launchPlan: { fields: ["targetAudience", "howToReach", "positioning", "budgetOverview", "whoPays", "successMetrics"], page: "/launch-plan", phase: "PRODUCTION", maxLength: 4_000 },
-  pilotEvaluation: { fields: ["successCriteria", "executionNotes", "resultsSummary"], page: "/pilot-evaluation", phase: "PRODUCTION", maxLength: 4_000 },
-  establishmentPlan: { fields: ["scaledProcessNotes", "supporterBaseNotes"], page: "/establishment-plan", phase: "ESTABLISH", maxLength: 4_000 },
+  launchPlan: { fields: ["targetAudience", "howToReach", "positioning", "budgetOverview", "whoPays", "successMetrics"], page: "/lansering", phase: "PRODUCTION", maxLength: 4_000 },
+  pilotEvaluation: { fields: ["successCriteria", "executionNotes", "resultsSummary"], page: "/lansering", phase: "PRODUCTION", maxLength: 4_000 },
+  establishmentPlan: { fields: ["scaledProcessNotes", "supporterBaseNotes"], page: "/etablera", phase: "ESTABLISH", maxLength: 4_000 },
   scalingPlan: { fields: ["goals", "geographies", "capitalPlan", "teamOrLicenseModel", "coreFixed", "coreAdaptable"], page: "/skala", phase: "SCALE", maxLength: 4_000 },
   impactFollowup: { fields: ["story", "voiceQuote", "voiceWho", "externalVerificationNotes", "celebrationNotes"], page: "/impactfasen", phase: "IMPACT", maxLength: 4_000 },
 } as const satisfies Record<string, { fields: readonly string[]; page: string; phase: string | null; maxLength: number }>;

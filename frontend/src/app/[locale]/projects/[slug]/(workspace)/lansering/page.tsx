@@ -26,6 +26,8 @@ import PhaseGateSection from "../ide/PhaseGateSection";
 import PhaseProgressStrip from "../../PhaseProgressStrip";
 import { saveResultsSummary, savePlanForward } from "./actions";
 import { CriteriaMetrics, CriteriaOutcomes, LanseringAiHelp, MetricReports, PilotLog, PilotStartDate, type CriterionView, type MetricView } from "./LanseringSteps";
+import DocumentProposals from "@/components/DocumentProposals";
+import DocumentComments from "@/components/DocumentComments";
 
 // Which section of this page each Lansering step lives in (#327).
 const STEP_ANCHOR: Record<LanseringStep, string> = {
@@ -196,6 +198,9 @@ export default async function LanseringOverviewPage({
         <PhaseProgressStrip projectId={project.id} slug={slug} viewing="PRODUCTION" />
         <FillJobBar inProgress={isLanseringFillInProgress(fill)} job={fillJob} canCancel={canEdit || siteAdmin} path={`/projects/${slug}/lansering`} />
         <PhasePendingNote projectId={project.id} slug={slug} phase="PRODUCTION" />
+        {/* Proposals from those who can't edit, and waiting ones for leads (#592); the old plan pages', now here. */}
+        <DocumentProposals slug={slug} entity="launchPlan" />
+        <DocumentProposals slug={slug} entity="pilotEvaluation" />
       </div>
       {notYet && (
         <p data-keep className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
@@ -349,6 +354,11 @@ export default async function LanseringOverviewPage({
           </div>
         )
       )}
+      {/* Comments on the plan's fields (#595). */}
+      <div data-keep>
+        <DocumentComments slug={slug} entity="launchPlan" />
+        <DocumentComments slug={slug} entity="pilotEvaluation" />
+      </div>
       <PhaseSteps steps={steps} initialView={view === "all" ? "all" : "steps"} slug={slug} cardsByStep={{}} canEdit={false} />
     </div>
   );

@@ -24,8 +24,13 @@ export const PARKED_ROUTES: ParkedRoute[] = [
   { source: "/whiteboard/:path*", destination: "/projects/new", why: "Verktygen finns i projekten" },
   // Academy: help lives in the coach's "Hjälp och guider".
   { source: "/academy/:path*", destination: "/how-it-works", why: "Hjälpen finns hos coachen" },
-  // Old plan pages whose phase page now holds every field, the proposals
-  // and the comments (#675). The rest wait for a field-by-field match.
+  // Old plan pages: their phase pages hold the fields, the proposals and the
+  // comments (#675). The older fields that only the old pages edited were
+  // empty in the projects worth keeping (Niklas, 2026-12-12), so nothing moves.
+  { source: "/projects/:slug/project-plan", destination: "/projects/:slug/uppstart", why: "Projektplanen finns i Uppstart" },
+  { source: "/projects/:slug/launch-plan", destination: "/projects/:slug/lansering", why: "Lanseringsplanen finns i Lansering" },
+  { source: "/projects/:slug/pilot-evaluation", destination: "/projects/:slug/lansering", why: "Pilotutvärderingen finns i Lansering" },
+  { source: "/projects/:slug/establishment-plan", destination: "/projects/:slug/etablera", why: "Etableringsplanen finns i Etablera" },
   { source: "/projects/:slug/scaling-plan", destination: "/projects/:slug/skala", why: "Skalningsplanen finns i Skala" },
   { source: "/projects/:slug/impact-followup", destination: "/projects/:slug/impactfasen", why: "Impactuppföljningen finns i Impact" },
   // The GT economy, until it's decided how GT is earned (beslut 4).
