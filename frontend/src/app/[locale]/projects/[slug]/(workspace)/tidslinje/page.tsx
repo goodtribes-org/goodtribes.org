@@ -9,7 +9,7 @@ import { notFoundUnlessVisible } from "@/lib/projectDraftGate";
 import { isCommercialLegalType } from "@/lib/legalType";
 import { getProjectTimeline } from "@/lib/projectTimeline";
 import { settlePhaseBonuses } from "@/lib/phaseBonus";
-import { getProjectRole } from "@/lib/authz";
+import { getProjectRole, isLeadRole } from "@/lib/authz";
 import { stepKeysFor } from "@/lib/phaseWork";
 import WorkspacePageHeader from "@/components/WorkspacePageHeader";
 import TimelineView from "./TimelineView";
@@ -60,6 +60,8 @@ export default async function TimelinePage({
         timeline={timeline}
         commercial={isCommercialLegalType(project.legalType)}
         isMember={!!role && role !== "FOLLOWER"}
+        isLead={isLeadRole(role)}
+        projectId={project.id}
         currentSteps={stepKeysFor(project.phase)}
         initialTarget={initialTarget}
       />

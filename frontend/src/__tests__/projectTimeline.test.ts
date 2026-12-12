@@ -109,4 +109,30 @@ describe("project timeline (#379)", () => {
     expect(idea.looseDecisions.map((x) => x.id)).toEqual(["d2", "d3"]);
     expect(idea.steps[0].decisions[0] ?? null).toBeNull();
   });
+  it("phase dates come from PhaseTarget, and only the current phase can be late (#697)", () => {
+    const tl = buildTimeline({
+      currentPhase: "PILOT",
+      doneKeys: new Set(),
+      gates: [],
+      cards: [],
+      targets: [{ phase: "SPRINT", startDate: new Date("2026-01-01"), targetDate: new Date("2026-02-01") }],
+      now: new Date("2026-12-01"),
+    });
+    const idea = tl.phases.find((p) => p.phase === "IDEA")!;
+    expect(idea.start).toBe("2026-01-01");
+    expect(idea.target).toBe("2026-02-01");
+  });
+
+  it("the current phase past its target is late", () => {
+    const tl = buildTimeline({
+      currentPhase: "IDEA",
+      doneKeys: new Set(),
+      gates: [],
+      cards: [],
+      targets: [{ phase: "IDEA", startDate: null, targetDate: new Date("2026-11-01") }],
+      now: new Date("2026-12-01"),
+    });
+    expect(tl.phases.find((p) => p.phase === "IDEA")!.late).toBe(true);
+    expect(tl.phases.find((p) => p.phase !== "IDEA")!.late).toBe(false);
+  });
 });

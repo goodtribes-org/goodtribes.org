@@ -71,6 +71,6 @@ export async function upsertPhaseTarget(
     await seedChecklistItemDatesFromPhase(projectId, phase, startDate, targetDate);
   }
 
-  revalidatePath(`/projects/${slug}/roadmap`);
+  revalidatePath(`/projects/${slug}/tidslinje`);
   revalidatePath(`/projects/${slug}`);
 }

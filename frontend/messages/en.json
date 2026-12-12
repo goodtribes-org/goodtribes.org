@@ -707,7 +707,7 @@
     "gateOutcome_PAUSE": "Pause",
     "followHint": "Get news when something happens.",
     "sinceDate": "since {date}",
-    "seeRoadmapLink": "See roadmap →",
+    "seeRoadmapLink": "See the timeline →",
     "defaultProjectDescription": "A project on GoodTribes.org",
     "justNow": "Just now",
     "minutesAgo": "{minutes} min ago",
@@ -6469,7 +6469,19 @@
     "close": "Close",
     "decision": "Decision",
     "openReactions": "{count, plural, one {# waiting for an answer} other {# waiting for an answer}}",
-    "objectionsAnswered": "{count, plural, one {# objection answered} other {# objections answered}}"
+    "objectionsAnswered": "{count, plural, one {# objection answered} other {# objections answered}}",
+    "late": "Behind",
+    "targetDate": "target {date}",
+    "startLabel": "Start",
+    "targetLabel": "Target",
+    "saveDates": "Save dates",
+    "milestones": "Milestones",
+    "newMilestone": "New milestone",
+    "noMilestones": "No milestones yet.",
+    "overdue": "Overdue, {date}",
+    "milestonePlaceholder": "What should be done?",
+    "addMilestone": "Add",
+    "cancel": "Cancel"
   },
   "Decisions": {
     "bonus": {

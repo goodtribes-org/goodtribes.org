@@ -386,7 +386,6 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
   const moreTools = [
     ...notShown.map((k) => toolInfo[k]),
     { href: `${base}/polls`, label: t("toolPolls") },
-    { href: `${base}/roadmap`, label: t("toolRoadmap") },
     { href: `${base}/tokens`, label: t("toolTokens") },
   ];
   const removeAction = (k: WorkspaceTool) => (isRealMember || isLead ? <RemoveToolButton slug={slug} toolKey={k} label={toolInfo[k].label} /> : undefined);

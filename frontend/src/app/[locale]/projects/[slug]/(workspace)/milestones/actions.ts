@@ -26,6 +26,7 @@ export async function createMilestone(projectId: string, slug: string, formData:
   await logActivity(projectId, session.user.id, "milestone_added", { title: milestone.title });
   revalidatePath(`/projects/${slug}/milestones`);
   revalidatePath(`/projects/${slug}/calendar`);
+  revalidatePath(`/projects/${slug}/tidslinje`);
 }
 
 export async function toggleMilestone(id: string, slug: string): Promise<void> {
@@ -47,6 +48,7 @@ export async function toggleMilestone(id: string, slug: string): Promise<void> {
   }
   revalidatePath(`/projects/${slug}/milestones`);
   revalidatePath(`/projects/${slug}/calendar`);
+  revalidatePath(`/projects/${slug}/tidslinje`);
 }
 
 export async function deleteMilestone(id: string, slug: string): Promise<void> {
@@ -60,4 +62,5 @@ export async function deleteMilestone(id: string, slug: string): Promise<void> {
   await prisma.milestone.delete({ where: { id } });
   revalidatePath(`/projects/${slug}/milestones`);
   revalidatePath(`/projects/${slug}/calendar`);
+  revalidatePath(`/projects/${slug}/tidslinje`);
 }

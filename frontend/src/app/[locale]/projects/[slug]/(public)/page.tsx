@@ -602,7 +602,7 @@ export default async function ProjectDetailPage({
                 canEdit={isOwnerOrAdmin}
                 lastDecision={lastDecisionLabel}
               />
-              <Link href={`/projects/${slug}/roadmap`} className="mt-2 block text-sm font-semibold text-seagrass hover:underline">{t("seeRoadmapLink")}</Link>
+              <Link href={`/projects/${slug}/tidslinje`} className="mt-2 block text-sm font-semibold text-seagrass hover:underline">{t("seeRoadmapLink")}</Link>
             </div>
 
             {/* Coming up (was the month calendar) */}

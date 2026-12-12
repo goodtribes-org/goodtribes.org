@@ -4,6 +4,7 @@ import { DISPLAY_PHASES, getChecklistForPhase, phaseIndex } from "@/lib/projectP
 import { cardPhaseFor, type CardPhase } from "@/lib/phaseWork";
 import { getPriorityTokenValue } from "@/lib/priorityTokens";
 import { getAutoDoneKeys } from "@/lib/projectSignals";
+import { getMilestoneTimelineStatus } from "@/lib/roadmap";
 
 // The project timeline (#379): the board's own cards, sorted by phase and
 // step instead of by column. No data of its own — a card's phase/stepKey,
@@ -34,6 +35,11 @@ export type TimelineGateBonus = { status: "PENDING" | "PAID" | "CANCELLED"; dueA
 export type TimelinePhase = {
   phase: CardPhase;
   status: "done" | "current" | "coming";
+  /** The phase's planned dates (PhaseTarget, was Färdplanen, #697). */
+  start: string | null;
+  target: string | null;
+  /** The current phase has passed its target date. */
+  late: boolean;
   steps: TimelineStep[];
   /** Cards tagged with the phase but with no (or an unknown) step. */
   loose: TimelineCard[];
@@ -42,7 +48,15 @@ export type TimelinePhase = {
   worth: number;
   earned: number;
 };
-export type Timeline = { phases: TimelinePhase[]; untagged: TimelineCard[]; wishlist: number; share: { mine: number; total: number } };
+/** A milestone (was on Färdplanen, #697): created and ticked by leads. */
+export type TimelineMilestone = { id: string; title: string; due: string | null; status: "done" | "overdue" | "upcoming" };
+export type Timeline = {
+  phases: TimelinePhase[];
+  untagged: TimelineCard[];
+  wishlist: number;
+  share: { mine: number; total: number };
+  milestones: TimelineMilestone[];
+};
 
 // What a card is worth: a locked value, or its priority's.
 export function cardWorth(card: { lockedTokenValue: number | null; priority: string }): number {
@@ -99,7 +113,11 @@ export function buildTimeline(input: {
   doneKeys: Set<string>;
   gates: (Omit<TimelineGate, "date"> & { fromPhase: ProjectPhase; createdAt: Date })[];
   decisions?: (TimelineDecision & { phase: ProjectPhase | null; stepKey: string | null })[];
-}): Omit<Timeline, "wishlist" | "share"> {
+  targets?: { phase: ProjectPhase; startDate: Date | null; targetDate: Date | null }[];
+  now?: Date;
+}): Omit<Timeline, "wishlist" | "share" | "milestones"> {
+  const now = input.now ?? new Date();
+  const day = (d: Date | null | undefined) => (d ? d.toISOString().slice(0, 10) : null);
   const current = cardPhaseFor(input.currentPhase);
   const committed = input.cards.filter((c) => c.column !== "BACKLOG").map((c) => ({ raw: c, card: toCard(c) }));
 
@@ -125,7 +143,10 @@ export function buildTimeline(input: {
       .filter((g) => cardPhaseFor(g.fromPhase) === phase)
       .map(({ fromPhase: _f, createdAt, ...g }) => ({ ...g, date: createdAt.toISOString().slice(0, 10) }));
     const looseDecisions = myDecisions.filter((d) => !d.stepKey || !keys.includes(d.stepKey)).map(strip);
-    return { phase, status, steps, loose, looseDecisions, gates, worth: sum(all, (c) => c.worth), earned: sum(all, earnedOf) };
+    // SPRINT is merged into IDEA; a target stored on either counts.
+    const target = (input.targets ?? []).find((t) => cardPhaseFor(t.phase) === phase);
+    const late = status === "current" && !!target?.targetDate && target.targetDate < now;
+    return { phase, status, start: day(target?.startDate), target: day(target?.targetDate), late, steps, loose, looseDecisions, gates, worth: sum(all, (c) => c.worth), earned: sum(all, earnedOf) };
   });
 
   const untagged = committed.filter((x) => !x.raw.phase).map((x) => x.card);
@@ -142,7 +163,7 @@ export function countReactions(rs: { kind: string; answeredAt: Date | null }[]):
 
 export async function getProjectTimeline(project: { id: string; slug: string; phase: ProjectPhase }, userId: string | null): Promise<Timeline> {
   const reactionCounts = { select: { kind: true, answeredAt: true } } as const;
-  const [cards, wishlist, checklist, autoDone, gates, holdings, decisions] = await Promise.all([
+  const [cards, wishlist, checklist, autoDone, gates, holdings, decisions, targets, milestones] = await Promise.all([
     prisma.kanbanCard.findMany({
       where: { projectSlug: project.slug, source: { not: "github" }, column: { not: "BACKLOG" } },
       orderBy: [{ createdAt: "asc" }],
@@ -169,6 +190,12 @@ export async function getProjectTimeline(project: { id: string; slug: string; ph
       orderBy: { createdAt: "asc" },
       select: { id: true, title: true, why: true, phase: true, stepKey: true, createdAt: true, decidedBy: { select: { name: true } }, reactions: reactionCounts },
     }),
+    prisma.phaseTarget.findMany({ where: { projectId: project.id }, select: { phase: true, startDate: true, targetDate: true } }),
+    prisma.milestone.findMany({
+      where: { projectId: project.id },
+      orderBy: [{ dueDate: { sort: "asc", nulls: "last" } }, { createdAt: "asc" }],
+      select: { id: true, title: true, dueDate: true, status: true },
+    }),
   ]);
   const deciders = gates.length
     ? new Map((await prisma.user.findMany({ where: { id: { in: [...new Set(gates.map((g) => g.decidedById))] } }, select: { id: true, name: true } })).map((u) => [u.id, u.name]))
@@ -180,8 +207,14 @@ export async function getProjectTimeline(project: { id: string; slug: string; ph
     doneKeys: new Set([...checklist.map((c) => c.itemKey), ...autoDone]),
     gates: gates.map((g) => ({ id: g.id, outcome: g.outcome, note: g.note, by: deciders.get(g.decidedById) ?? null, openTaskCount: g.openTaskCount, fromPhase: g.fromPhase, createdAt: g.createdAt, bonus: g.phaseBonus ? { status: g.phaseBonus.status, dueAt: g.phaseBonus.dueAt.toISOString().slice(0, 10), total: g.phaseBonus.totalTokens } : null, ...countReactions(g.reactions) })),
     decisions: decisions.map((d) => ({ id: d.id, title: d.title, why: d.why, phase: d.phase, stepKey: d.stepKey, by: d.decidedBy.name, date: d.createdAt.toISOString().slice(0, 10), ...countReactions(d.reactions) })),
+    targets,
   });
   const total = holdings.reduce((n, h) => n + Math.max(0, h._sum.tokens ?? 0), 0);
   const mine = userId ? Math.max(0, holdings.find((h) => h.userId === userId)?._sum.tokens ?? 0) : 0;
-  return { ...built, wishlist, share: { mine, total } };
+  return {
+    ...built,
+    wishlist,
+    share: { mine, total },
+    milestones: milestones.map((m) => ({ id: m.id, title: m.title, due: m.dueDate ? m.dueDate.toISOString().slice(0, 10) : null, status: getMilestoneTimelineStatus(m.dueDate, m.status) })),
+  };
 }

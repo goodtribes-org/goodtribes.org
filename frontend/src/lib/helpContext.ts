@@ -32,7 +32,6 @@ export const PROJECT_PAGE_HELP: Record<string, string> = {
   "legal-type": "LegalTypePage",
   funding: "FundingPage",
   partnerships: "PartnershipsPage",
-  roadmap: "RoadmapPage",
   alumni: "AlumniPage",
   updates: "UpdatesPage",
   "ai-review": "AIReviewPage",
