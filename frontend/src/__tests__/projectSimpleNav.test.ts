@@ -33,7 +33,7 @@ describe("the project's five rooms", () => {
     expect(room("/impact-model")).toBe("journey");
     expect(room("/scaling-plan")).toBe("journey");
     expect(room("/tidslinje")).toBe("work");
-    expect(room("/sprints/abc")).toBe("work");
+    expect(room("/moten")).toBe("work");
     expect(room("/wiki/start")).toBe("team");
     expect(room("/members")).toBe("team");
     expect(room("/tokens")).toBe("money");
