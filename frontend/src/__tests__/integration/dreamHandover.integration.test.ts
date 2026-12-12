@@ -22,6 +22,13 @@ describe("dream handover (integration)", () => {
   const slugs: string[] = [];
 
   beforeAll(async () => {
+    // The one-open-question index lives only in the migration (Prisma can't
+    // express a partial index). When CI falls back to `db push` (see
+    // integration/README.md) it's missing, so make it here with the
+    // migration's exact definition.
+    await prisma.$executeRawUnsafe(
+      `CREATE UNIQUE INDEX IF NOT EXISTS "DreamHandoverAsk_one_open_per_project" ON "DreamHandoverAsk"("projectId") WHERE "status" = 'OPEN'`,
+    );
     for (const k of ["anna", "bo", "cia", "dan", "eva"]) {
       const u = await prisma.user.create({ data: { email: `${k}-${s}@test.goodtribes.org`, name: k[0].toUpperCase() + k.slice(1) } });
       ids[k] = u.id;
