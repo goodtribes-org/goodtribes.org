@@ -43,7 +43,7 @@ describe("orderedGuides", () => {
     expect(keys("/projects")[0]).toBe("findProject");
     expect(keys("/projects/new")[0]).toBe("startProject");
     expect(keys("/my-goodtribes")[0]).toBe("myGoodTribes");
-    expect(keys("/academy/abc")[0]).toBe("academy");
+    expect(keys("/code-of-conduct")[0]).toBe("codeOfConduct");
   });
 
   it("keeps the default order elsewhere and inside projects", () => {
