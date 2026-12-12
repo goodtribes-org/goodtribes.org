@@ -28,16 +28,16 @@ export async function loadCoach(): Promise<CoachState | null> {
 }
 
 /** The coach opened: it may take the initiative if it's been a while (never on Av). */
-export async function openCoach(locale: string, path?: string | null): Promise<CoachTurnResult> {
+export async function openCoach(locale: string, path?: string | null, cardId?: string | null): Promise<CoachTurnResult> {
   const userId = await me();
   if (!userId) return { ok: false, reason: "unavailable" };
-  return coachTurn(userId, null, loc(locale), path ?? null);
+  return coachTurn(userId, null, loc(locale), path ?? null, cardId ?? null);
 }
 
-export async function sendToCoach(text: string, locale: string, path?: string | null): Promise<CoachTurnResult> {
+export async function sendToCoach(text: string, locale: string, path?: string | null, cardId?: string | null): Promise<CoachTurnResult> {
   const userId = await me();
   if (!userId || typeof text !== "string") return { ok: false, reason: "unavailable" };
-  return coachTurn(userId, text, loc(locale), path ?? null);
+  return coachTurn(userId, text, loc(locale), path ?? null, cardId ?? null);
 }
 
 /** The person pressed a button under the coach's reply (#385). Runs through

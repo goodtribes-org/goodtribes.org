@@ -3404,6 +3404,8 @@
     "activityUpdatePosted": "Publicerade en uppdatering i {project}",
     "activityMilestoneAdded": "Lade till en milstolpe i {project}",
     "activityMilestoneCompleted": "Slutförde en milstolpe i {project}",
+    "timeJustNow": "just nu",
+    "timeMinutesAgo": "{minutes, plural, one {# minut sedan} other {# minuter sedan}}",
     "timeHoursAgo": "{hours, plural, one {# timme sedan} other {# timmar sedan}}",
     "timeDaysAgo": "{days, plural, one {# dag sedan} other {# dagar sedan}}",
     "groupToday": "Idag",

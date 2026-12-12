@@ -23,6 +23,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import type { CoachState } from "@/lib/coach";
 import { loadCoach, loadCoachCorner, openCoach, sendToCoach, type CoachCorner } from "@/app/coach-actions";
+import { getOpenCard } from "@/lib/openCard";
 import CoachThread, { CoachMark } from "./CoachThread";
 import HelpPanel from "./HelpPanel";
 import { openConversations } from "./ConversationsPanel";
@@ -192,7 +193,7 @@ export default function CoachDock() {
         if (ask) {
           setCoach({ ...s, messages: [...s.messages, { id: `local-${Date.now()}`, role: "USER", body: ask, quickReplies: [], draft: null, actions: [], createdAt: new Date().toISOString() }] });
           setThinking(true);
-          sendToCoach(ask, locale, pathname)
+          sendToCoach(ask, locale, pathname, getOpenCard())
             .then((res) => res.ok && setCoach(res.state))
             .catch(() => {})
             .finally(() => setThinking(false));
@@ -201,7 +202,7 @@ export default function CoachDock() {
         if (s.level === "OFF") return;
         // The coach may open the conversation itself if it's been a while.
         setThinking(true);
-        openCoach(locale, pathname)
+        openCoach(locale, pathname, getOpenCard())
           .then((res) => res.ok && setCoach(res.state))
           .catch(() => {})
           .finally(() => setThinking(false));
