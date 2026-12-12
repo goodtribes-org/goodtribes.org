@@ -47,7 +47,6 @@ export const PROJECT_HUBS: Hub[] = [
       // Möten (#483): notes that become decisions and cards.
       { key: "meetings", href: "/moten", labelKey: "navMeetings" },
       { key: "calendar", href: "/calendar", labelKey: "navCalendar" },
-      { key: "sprints", href: "/sprints", labelKey: "navDesignSprints" },
     ],
   },
   {
