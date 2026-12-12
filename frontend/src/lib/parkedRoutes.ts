@@ -24,6 +24,10 @@ export const PARKED_ROUTES: ParkedRoute[] = [
   { source: "/whiteboard/:path*", destination: "/projects/new", why: "Verktygen finns i projekten" },
   // Academy: help lives in the coach's "Hjälp och guider".
   { source: "/academy/:path*", destination: "/how-it-works", why: "Hjälpen finns hos coachen" },
+  // Old plan pages whose phase page now holds every field, the proposals
+  // and the comments (#675). The rest wait for a field-by-field match.
+  { source: "/projects/:slug/scaling-plan", destination: "/projects/:slug/skala", why: "Skalningsplanen finns i Skala" },
+  { source: "/projects/:slug/impact-followup", destination: "/projects/:slug/impactfasen", why: "Impactuppföljningen finns i Impact" },
   // The GT economy, until it's decided how GT is earned (beslut 4).
   { source: "/shop", destination: "/", why: "GT-ekonomin är gömd" },
   { source: "/impact-fond/:path*", destination: "/", why: "GT-ekonomin är gömd" },

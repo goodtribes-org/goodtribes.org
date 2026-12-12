@@ -15,8 +15,8 @@ export const PROPOSABLE_DOCUMENTS = {
   launchPlan: { fields: ["targetAudience", "howToReach", "positioning", "budgetOverview", "whoPays", "successMetrics"], page: "/launch-plan", phase: "PRODUCTION", maxLength: 4_000 },
   pilotEvaluation: { fields: ["successCriteria", "executionNotes", "resultsSummary"], page: "/pilot-evaluation", phase: "PRODUCTION", maxLength: 4_000 },
   establishmentPlan: { fields: ["scaledProcessNotes", "supporterBaseNotes"], page: "/establishment-plan", phase: "ESTABLISH", maxLength: 4_000 },
-  scalingPlan: { fields: ["goals", "geographies", "capitalPlan", "teamOrLicenseModel", "coreFixed", "coreAdaptable"], page: "/scaling-plan", phase: "SCALE", maxLength: 4_000 },
-  impactFollowup: { fields: ["story", "voiceQuote", "voiceWho", "externalVerificationNotes", "celebrationNotes"], page: "/impact-followup", phase: "IMPACT", maxLength: 4_000 },
+  scalingPlan: { fields: ["goals", "geographies", "capitalPlan", "teamOrLicenseModel", "coreFixed", "coreAdaptable"], page: "/skala", phase: "SCALE", maxLength: 4_000 },
+  impactFollowup: { fields: ["story", "voiceQuote", "voiceWho", "externalVerificationNotes", "celebrationNotes"], page: "/impactfasen", phase: "IMPACT", maxLength: 4_000 },
 } as const satisfies Record<string, { fields: readonly string[]; page: string; phase: string | null; maxLength: number }>;
 
 export type ProposableEntity = keyof typeof PROPOSABLE_DOCUMENTS;
