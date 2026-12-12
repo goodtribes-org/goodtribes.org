@@ -6,6 +6,7 @@ import { multiSearch, SearchResult } from "@/lib/meili";
 import { getLocale, getTranslations } from "next-intl/server";
 import { buildMetadata } from "@/lib/metadata";
 import type { Locale } from "next-intl";
+import DiscoverTabs from "@/components/DiscoverTabs";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -56,6 +57,7 @@ export default async function SearchPage({
 
   return (
     <div className="max-w-2xl">
+      <DiscoverTabs search={false} />
       {/* Search bar */}
       <form method="get" action="/search" className="flex gap-2 mb-8">
         <input

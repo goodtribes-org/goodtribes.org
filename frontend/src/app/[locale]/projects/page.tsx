@@ -14,6 +14,7 @@ import { getCachedProjectsPage } from "@/lib/listCache";
 import { buildMetadata } from "@/lib/metadata";
 import type { Locale } from "next-intl";
 import type { ProjectPhase } from "@prisma/client";
+import DiscoverTabs from "@/components/DiscoverTabs";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -47,6 +48,7 @@ export default async function ProjectsPage({
 
   return (
     <div>
+      <DiscoverTabs query={q ?? ""} />
       <div className="flex items-center justify-between mb-4">
         <h1 className="text-2xl font-bold text-dark-slate">
           {t("heading")}{" "}

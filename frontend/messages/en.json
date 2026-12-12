@@ -7800,5 +7800,16 @@
     "choice": "It's your choice, now or later.",
     "invite": "Invite someone to drive the project with you.",
     "inviteNote": "The Invite button is also always next to the project's name."
+  },
+  "DiscoverTabs": {
+    "heading": "Discover",
+    "searchLabel": "Search GoodTribes",
+    "searchPlaceholder": "Search projects, dreams, tasks …",
+    "projects": "Projects",
+    "tasks": "Tasks",
+    "dreams": "Open dreams",
+    "challenges": "Challenges",
+    "calls": "Funding calls",
+    "finished": "Finished"
   }
 }
