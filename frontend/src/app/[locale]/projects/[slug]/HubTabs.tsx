@@ -2,11 +2,11 @@
 
 import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
-import { hubForPath, visibleTabs } from "@/lib/projectSimpleNav";
+import { hubForPath, tabHref, visibleTabs } from "@/lib/projectSimpleNav";
 
-// PROTOTYPE: tabs at the top of every page that belongs to one of the
-// merged menu entries (Att göra · Kalender · Färdplan, Wiki · Filer ·
-// Uppdateringar, …), so seven menu rows still reach all the old tools.
+// The tabs at the top of every page in one of the project's rooms (Hem,
+// Arbetet, Teamet, Pengar och beslut — lib/projectSimpleNav.ts), so five
+// menu entries still reach every page.
 export default function HubTabs({ slug, isCommercial, isLead }: { slug: string; isCommercial?: boolean; isLead?: boolean }) {
   const pathname = usePathname();
   const t = useTranslations("ProjectSideNav");
@@ -14,11 +14,12 @@ export default function HubTabs({ slug, isCommercial, isLead }: { slug: string; 
   const hub = hubForPath(pathname, base);
   if (!hub) return null;
   return (
-    <div className="mx-auto mt-4 flex max-w-6xl flex-wrap items-center gap-1 border-b border-muted-teal/30" role="tablist" aria-label={hub.label}>
-      <span className="mr-2 text-xs font-semibold uppercase tracking-widest text-dark-slate/40">{hub.label}</span>
+    <div className="mx-auto mt-4 flex max-w-6xl flex-wrap items-center gap-1 border-b border-muted-teal/30" role="tablist" aria-label={t(hub.labelKey as Parameters<typeof t>[0])}>
+      <span className="mr-2 text-xs font-semibold uppercase tracking-widest text-dark-slate/40">{t(hub.labelKey as Parameters<typeof t>[0])}</span>
       {visibleTabs(hub, isCommercial, isLead).map((tab) => {
-        const href = `${base}${tab.href}`;
-        const active = pathname === href || pathname.startsWith(`${href}/`);
+        const href = tabHref(tab, slug);
+        const own = `${base}${tab.href}`;
+        const active = tab.external ? pathname.startsWith("/messages") : pathname === own || pathname.startsWith(`${own}/`);
         return (
           <Link
             key={tab.key}
