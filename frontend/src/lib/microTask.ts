@@ -1,0 +1,40 @@
+import type { Prisma, PrismaClient } from "@prisma/client";
+
+// En öppen mikrouppgift i varje nytt projekt (målbilden, beslut 8, Niklas
+// 2026-12-11): Drömguiden suggests one, ticked from the start, and the
+// founder may untick it. It is an ordinary first task (#284): open to anyone
+// (openToPublic), 15 minutes, on the board in the Dröm phase. A draft's task
+// is seen by others once the dream is published, like any first task.
+
+type Db = PrismaClient | Prisma.TransactionClient;
+
+const MICRO_TASK = {
+  sv: {
+    title: "Läs drömmen och säg vad du tycker",
+    why: "En blick utifrån visar om det går fram vem drömmen är till för och varför den behövs. Ett par meningar räcker.",
+  },
+  en: {
+    title: "Read the dream and say what you think",
+    why: "A fresh pair of eyes shows whether it comes across who the dream is for and why it is needed. A couple of sentences is enough.",
+  },
+} as const;
+
+export function microTaskText(locale: string | null | undefined) {
+  return locale === "en" ? MICRO_TASK.en : MICRO_TASK.sv;
+}
+
+export async function createMicroTask(db: Db, p: { projectSlug: string; ownerId: string; contentLocale?: string | null }) {
+  const text = microTaskText(p.contentLocale);
+  return db.kanbanCard.create({
+    data: {
+      projectSlug: p.projectSlug,
+      title: text.title,
+      column: "TODO",
+      createdById: p.ownerId,
+      phase: "IDEA",
+      openToPublic: true,
+      firstTaskWhy: text.why,
+      firstTaskTime: "MIN15",
+    },
+  });
+}

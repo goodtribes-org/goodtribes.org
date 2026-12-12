@@ -5950,7 +5950,9 @@
       "shareDream3": "It doesn't count against your three drafts.",
       "shareDreamAi": "You get suggestions for the canvas, market scan and interview questions, just like for a project of your own.",
       "shareDreamButton": "Share the dream",
-      "openDreamLimit": "You already have {max} shared dreams nobody else has joined. Wait until someone joins one of them, or drive this one yourself."
+      "openDreamLimit": "You already have {max} shared dreams nobody else has joined. Wait until someone joins one of them, or drive this one yourself.",
+      "microTaskLabel": "Open a small task anyone can take",
+      "microTaskHint": "\"Read the dream and say what you think\", 15 minutes. Others see it once the dream is published, and you can remove it on the board."
     },
     "resume": "You have a Dream conversation in progress: <link>continue it</link>",
     "formInstead": "Prefer a form? <link>Quick start</link>",

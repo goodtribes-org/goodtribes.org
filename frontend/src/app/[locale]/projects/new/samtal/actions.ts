@@ -206,6 +206,8 @@ export async function createProjectFromDream(roomId: string) {
         sdgGoals: (value("sdgGoals") as number[] | undefined) ?? [],
         dreamFounderId: userId,
         openDream: openDream ?? undefined,
+        // Beslut 8: Drömguiden's micro task, if the founder kept it ticked.
+        microTask: (dream.state as { microTask?: unknown } | null)?.microTask === true,
       });
       if (openDream) await announceOpenDream(project.id, userId);
       // Förebild (#481): the project chosen as a starting point, if any.

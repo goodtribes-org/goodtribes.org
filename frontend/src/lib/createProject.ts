@@ -10,6 +10,7 @@ import { DraftLimitError, MAX_DRAFTS, countOwnDrafts } from "@/lib/projectVisibi
 import { logEventAction } from "@/lib/events";
 import { assertOpenDreamRoom } from "@/lib/openDreams";
 import { logStewardship } from "@/lib/stewardship";
+import { createMicroTask } from "@/lib/microTask";
 
 export type CreateProjectParams = {
   title: string;
@@ -50,6 +51,9 @@ export type CreateProjectParams = {
   // shared to a funding call (dreamFundingCallId, #620).
   // Outside MAX_DRAFTS, but capped by MAX_OPEN_DREAMS (OpenDreamLimitError).
   openDream?: { challengeId?: string | null; fundingCallId?: string | null };
+  // Beslut 8 (målbilden): an open micro task for anyone, from Drömguiden
+  // (ticked from the start, the founder may untick it). lib/microTask.ts.
+  microTask?: boolean;
 };
 
 // Shared core of project creation — slug-retry, the Project row itself, the
@@ -134,6 +138,7 @@ export async function createProjectRecord(params: CreateProjectParams) {
       }
 
       if (ideaStepCards) await createIdeaStepCards(prisma, { projectSlug: project.slug, contentLocale, dreamFounderId });
+      if (params.microTask) await createMicroTask(prisma, { projectSlug: project.slug, ownerId, contentLocale });
       // Eventläge (#281): a dream written during an evening counts for it.
       await logEventAction("DREAM", ownerId, { projectId: project.id });
       return project;

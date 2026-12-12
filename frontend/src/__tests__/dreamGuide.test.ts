@@ -1,6 +1,12 @@
 import { fallbackTitle, isVagueAnswer, parseGuideInput } from "../lib/dreamGuide";
 
 describe("parseGuideInput", () => {
+  it("keeps the open micro task unless the founder unticked it (beslut 8)", () => {
+    expect(parseGuideInput({}).microTask).toBe(true);
+    expect(parseGuideInput({ microTask: true }).microTask).toBe(true);
+    expect(parseGuideInput({ microTask: false }).microTask).toBe(false);
+  });
+
   it("keeps the founder's name trimmed, collapsed and capped, or leaves it out (#269)", () => {
     expect(parseGuideInput({ founderName: "  Anna   Lind " }).founderName).toBe("Anna Lind");
     expect(parseGuideInput({ founderName: "   " }).founderName).toBeUndefined();
