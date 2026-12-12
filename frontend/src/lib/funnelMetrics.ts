@@ -2,11 +2,15 @@ import { prisma } from "@/lib/prisma";
 import { agentUserIds } from "@/lib/aiAgents";
 import { PUBLIC_PROJECT_WHERE } from "@/lib/projectVisibility";
 
-// The funnel and the North Star for site admins (#292). The funnel follows
-// the 3 December evening's three steps: an account → a dream → a first task
-// opened in it → helped someone else → still active after 30 days. The North
-// Star is how many published projects had at least two people active in a
-// week. Everything is counted from tables that already exist; nothing about
+// The metrics for site admins (#292, #659). Headline: beslut 6's two
+// measures of going from a dream to something real, alone, with others or
+// with AI — days from a new project to the Dröm gate's "continue", and days
+// to its first verified report of delivered impact. Below them the funnel,
+// following the 3 December evening's three steps: an account → a dream → a
+// first task opened in it → helped someone else → still active after 30
+// days, and how many published projects had at least two people active in a
+// week (the Etablera/Skala measure; it stopped being the North Star in
+// #659). Everything is counted from tables that already exist; nothing about
 // visitors without an account (that would need a cookie/analytics decision).
 // The AI participant user is left out everywhere — it is in every project.
 
@@ -71,9 +75,63 @@ export function cohortFunnel(
   });
 }
 
+// From a dream to something real (beslut 6, #659). Per project, the days
+// from creation to its first "continue" out of the Dröm phase, and to its
+// first verified report of delivered impact. The share within
+// DREAM_GATE_DAYS only counts projects old enough for it to be known.
+export const DREAM_GATE_DAYS = 60;
+
+export type DreamToReality = {
+  projects: number;
+  gate: { reached: number; medianDays: number | null; knowable: number; withinDays: number };
+  impact: { reached: number; medianDays: number | null };
+};
+
+export function median(values: number[]): number | null {
+  if (!values.length) return null;
+  const sorted = [...values].sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+}
+
+function daysToFirst(projects: { id: string; createdAt: Date }[], events: { projectId: string; at: Date }[]): Map<string, number> {
+  const created = new Map(projects.map((p) => [p.id, p.createdAt.getTime()]));
+  const first = new Map<string, number>();
+  for (const e of events) {
+    const c = created.get(e.projectId);
+    if (c === undefined) continue;
+    const days = Math.max(0, (e.at.getTime() - c) / DAY_MS);
+    const prev = first.get(e.projectId);
+    if (prev === undefined || days < prev) first.set(e.projectId, days);
+  }
+  return first;
+}
+
+export function dreamToReality(
+  projects: { id: string; createdAt: Date }[],
+  gateContinues: { projectId: string; at: Date }[],
+  verifiedDelivered: { projectId: string; at: Date }[],
+  now: Date,
+): DreamToReality {
+  const gate = daysToFirst(projects, gateContinues);
+  const impact = daysToFirst(projects, verifiedDelivered);
+  const knowable = projects.filter((p) => p.createdAt.getTime() + DREAM_GATE_DAYS * DAY_MS <= now.getTime());
+  const round = (n: number | null) => (n === null ? null : Math.round(n));
+  return {
+    projects: projects.length,
+    gate: {
+      reached: gate.size,
+      medianDays: round(median([...gate.values()])),
+      knowable: knowable.length,
+      withinDays: knowable.filter((p) => (gate.get(p.id) ?? Infinity) <= DREAM_GATE_DAYS).length,
+    },
+    impact: { reached: impact.size, medianDays: round(median([...impact.values()])) },
+  };
+}
+
 // Published projects with at least `minPeople` different people active in
 // them, per week.
-export function northStarByWeek(activity: Activity[], publishedIds: Set<string>, weeks: Date[], minPeople = 2): number[] {
+export function activeProjectsByWeek(activity: Activity[], publishedIds: Set<string>, weeks: Date[], minPeople = 2): number[] {
   return weeks.map((week) => {
     const end = week.getTime() + WEEK_MS;
     const people = new Map<string, Set<string>>();
@@ -113,7 +171,9 @@ export type EventSummary = { code: string; title: string; startsAt: Date | null;
 export type Metrics = {
   weeks: Date[];
   funnel: FunnelRow[];
-  northStar: number[];
+  dreamToReality: DreamToReality;
+  // Published projects with at least two people active, per week.
+  twoActive: number[];
   events: EventSummary[];
 };
 
@@ -125,7 +185,7 @@ export async function getMetrics(now = new Date()): Promise<Metrics> {
   const users = await prisma.user.findMany({ where: { createdAt: { gte: start }, id: { notIn: agents } }, select: { id: true, createdAt: true } });
   const ids = users.map((u) => u.id);
 
-  const [ownedProjects, offers, claimed, cohortActivity, recentActivity, published, events] = await Promise.all([
+  const [ownedProjects, offers, claimed, cohortActivity, recentActivity, published, events, allProjects, gateContinues, verifiedDelivered] = await Promise.all([
     prisma.project.findMany({
       where: { ownerId: { in: ids } },
       select: { ownerId: true, kanbanCards: { where: { openToPublic: true }, select: { id: true }, take: 1 } },
@@ -143,6 +203,10 @@ export async function getMetrics(now = new Date()): Promise<Metrics> {
       take: 5,
       select: { code: true, title: true, startsAt: true, actions: { select: { userId: true, type: true } } },
     }),
+    // Every project that isn't removed or GoodTribes' own (agents).
+    prisma.project.findMany({ where: { removedAt: null, ownerId: { notIn: agents } }, select: { id: true, createdAt: true } }),
+    prisma.phaseGateDecision.findMany({ where: { fromPhase: { in: ["IDEA", "SPRINT"] }, outcome: "CONTINUE" }, select: { projectId: true, createdAt: true } }),
+    prisma.impactReport.findMany({ where: { kind: "DELIVERED", verifiedAt: { not: null }, rejectedAt: null }, select: { projectId: true, verifiedAt: true } }),
   ]);
 
   const dreamed = new Set(ownedProjects.map((p) => p.ownerId));
@@ -156,7 +220,13 @@ export async function getMetrics(now = new Date()): Promise<Metrics> {
   return {
     weeks,
     funnel: cohortFunnel(users, { dreamed, openedTask, helped }, cohortActivity, weeks, now),
-    northStar: northStarByWeek(recentActivity, new Set(published.map((p) => p.id)), weeks),
+    dreamToReality: dreamToReality(
+      allProjects,
+      gateContinues.map((g) => ({ projectId: g.projectId, at: g.createdAt })),
+      verifiedDelivered.map((r) => ({ projectId: r.projectId, at: r.verifiedAt! })),
+      now,
+    ),
+    twoActive: activeProjectsByWeek(recentActivity, new Set(published.map((p) => p.id)), weeks),
     events: events.map((e) => {
       const distinct = (types: string[]) => new Set(e.actions.filter((a) => types.includes(a.type)).map((a) => a.userId)).size;
       return {

@@ -1,5 +1,5 @@
 import { Link } from "@/i18n/navigation";
-import { getMetrics, type FunnelRow } from "@/lib/funnelMetrics";
+import { DREAM_GATE_DAYS, getMetrics, type FunnelRow } from "@/lib/funnelMetrics";
 
 export const dynamic = "force-dynamic";
 
@@ -14,14 +14,15 @@ const STEPS: { key: keyof Omit<FunnelRow, "week">; label: string }[] = [
   { key: "active30", label: "Aktiv efter 30 dagar" },
 ];
 
-// The funnel and the North Star (#292): are visitors becoming medskapare,
-// and are projects coming alive? Counted from the database, nothing tracked
-// in the browser.
+// From a dream to something real (beslut 6, #659), then the funnel (#292)
+// and how many projects have several people active. Counted from the
+// database, nothing tracked in the browser.
 export default async function MetricsPage() {
-  const { weeks, funnel, northStar, events } = await getMetrics();
-  const now = northStar[northStar.length - 1];
-  const before = northStar[northStar.length - 2];
-  const max = Math.max(1, ...northStar);
+  const { weeks, funnel, dreamToReality: d2r, twoActive, events } = await getMetrics();
+  const now = twoActive[twoActive.length - 1];
+  const before = twoActive[twoActive.length - 2];
+  const max = Math.max(1, ...twoActive);
+  const days = (n: number | null) => (n === null ? "–" : `${n} ${n === 1 ? "dag" : "dagar"}`);
 
   // Cohorts don't overlap, so the eight weeks add up. "Aktiv efter 30
   // dagar" only over the weeks where it can be known yet.
@@ -38,25 +39,47 @@ export default async function MetricsPage() {
   return (
     <div className="max-w-4xl space-y-8">
       <div>
-        <h1 className="text-2xl font-bold text-dark-slate">Tratt och North Star</h1>
+        <h1 className="text-2xl font-bold text-dark-slate">Mätetal</h1>
         <p className="mt-1 text-sm text-dark-slate/60">
-          Blir besökare medskapare, och får projekten liv? Räknat ur databasen, de senaste {weeks.length} veckorna (måndag–söndag, UTC). GoodTribes AI-användare räknas inte.
+          Går drömmar att förverkliga här, ensam, med andra eller med AI? Räknat ur databasen. GoodTribes egna konton och borttagna projekt räknas inte.
         </p>
       </div>
 
       <section className="rounded-xl border border-muted-teal/30 bg-white p-5">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-dark-slate/50">North Star</h2>
-        <p className="mt-1 text-sm text-dark-slate/70">Publicerade projekt där minst två personer var aktiva under veckan (aktivitetsloggen, projektchatten, anmälningar till första uppgifter).</p>
+        <h2 className="text-sm font-semibold uppercase tracking-wide text-dark-slate/50">Från dröm till verklighet</h2>
+        <p className="mt-1 text-sm text-dark-slate/70">Räknat från att projektet skapades, över {d2r.projects} projekt.</p>
+        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          <div className="rounded-lg bg-muted-teal/10 p-4">
+            <p className="text-xs font-medium text-dark-slate/60">Till &quot;fortsätt&quot; vid Drömfasens grind</p>
+            <p className="mt-1 text-4xl font-bold text-coral">{days(d2r.gate.medianDays)}</p>
+            <p className="mt-1 text-xs text-dark-slate/60">
+              median · {d2r.gate.reached} projekt har kommit dit ·{" "}
+              {d2r.gate.knowable
+                ? <>{pct(d2r.gate.withinDays, d2r.gate.knowable)} inom {DREAM_GATE_DAYS} dagar ({d2r.gate.withinDays} av {d2r.gate.knowable} som är minst {DREAM_GATE_DAYS} dagar gamla)</>
+                : <>andelen inom {DREAM_GATE_DAYS} dagar syns när projekten är {DREAM_GATE_DAYS} dagar gamla</>}
+            </p>
+          </div>
+          <div className="rounded-lg bg-muted-teal/10 p-4">
+            <p className="text-xs font-medium text-dark-slate/60">Till första verifierade rapporten om levererad impact</p>
+            <p className="mt-1 text-4xl font-bold text-coral">{days(d2r.impact.medianDays)}</p>
+            <p className="mt-1 text-xs text-dark-slate/60">median · {d2r.impact.reached} projekt har en verifierad rapport</p>
+          </div>
+        </div>
+      </section>
+
+      <section className="rounded-xl border border-muted-teal/30 bg-white p-5">
+        <h2 className="text-sm font-semibold uppercase tracking-wide text-dark-slate/50">Projekt med flera aktiva</h2>
+        <p className="mt-1 text-sm text-dark-slate/70">Publicerade projekt där minst två personer var aktiva under veckan (aktivitetsloggen, projektchatten, anmälningar till första uppgifter), de senaste {weeks.length} veckorna (måndag–söndag, UTC). Ett mått för Etablera och Skala, inte ett mål för varje projekt.</p>
         <div className="mt-4 flex items-end gap-6">
           <div>
             <p className="text-5xl font-bold text-coral">{now}</p>
             <p className="text-xs text-dark-slate/60">den här veckan · förra veckan {before}</p>
           </div>
-          <div className="flex h-24 flex-1 items-end gap-2" aria-label="North Star per vecka">
-            {northStar.map((n, i) => (
+          <div className="flex h-24 flex-1 items-end gap-2" aria-label="Projekt med flera aktiva per vecka">
+            {twoActive.map((n, i) => (
               <div key={i} className="flex flex-1 flex-col items-center gap-1">
                 <span className="text-xs font-semibold text-dark-slate/70">{n}</span>
-                <div className={`w-full rounded-t ${i === northStar.length - 1 ? "bg-coral" : "bg-dark-slate/25"}`} style={{ height: `${Math.max(4, (n / max) * 64)}px` }} />
+                <div className={`w-full rounded-t ${i === twoActive.length - 1 ? "bg-coral" : "bg-dark-slate/25"}`} style={{ height: `${Math.max(4, (n / max) * 64)}px` }} />
                 <span className="text-[10px] text-dark-slate/50">{fmtWeek(weeks[i])}</span>
               </div>
             ))}
