@@ -250,9 +250,11 @@ export default function CoachDock() {
   return (
     <>
       {/* Closed: the sentence and the button in the corner (on a phone, the
-          button is the bottom bar's last tab, so only the sentence shows) */}
+          button is the bottom bar's last tab, so only the sentence shows).
+          Above a dialog's backdrop (z-50), so it can be pressed with a card
+          open and the coach is told about that card (#663); below the panel. */}
       {!open && (
-        <div className="coach-dock-corner pointer-events-none fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom,0px))] right-3 z-40 flex flex-col items-end gap-2 md:bottom-4 md:right-4">
+        <div className="coach-dock-corner pointer-events-none fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom,0px))] right-3 z-[55] flex flex-col items-end gap-2 md:bottom-4 md:right-4">
           {nudge && (
             <div role="status" className="pointer-events-auto w-[min(300px,calc(100vw-24px))] rounded-2xl rounded-br-sm border border-[#E4E4DF] bg-white p-3.5 text-dark-slate shadow-[0_12px_32px_-12px_rgba(37,51,49,.25)]">
               <div className="flex items-start gap-2">
