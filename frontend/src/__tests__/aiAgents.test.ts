@@ -13,6 +13,7 @@ import { AGENT_ROLES, AGENT_ROLE_KEYS, STEWARD, LEGACY_AI_EMAIL, isAgentEmail, t
 const SRC = path.join(__dirname, "..");
 
 const WRITES_AS_AGENT: Record<string, string> = {
+  "lib/fundingCalls/autoPublish.ts": "imported funding calls published automatically by Stiftelsen GoodTribes (beslut 10, #681)",
   "lib/aiThreadReply.ts": "the idea developer's posts in Idéverkstaden",
   "lib/dreamReply.ts": "the coach's turns in Drömsamtalet",
   "lib/coachOfferRun.ts": "a wiki draft the person asked the coach for",

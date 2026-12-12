@@ -21,6 +21,13 @@ export const FEATURE_FLAGS = {
       "Knappen \"Föreslå med AI\" på /site-admin/funding-calls: AI läser utlysningens texter och föreslår sammanfattning, vem som får söka, belopp och krav, med ett citat som källa per fält. Utan flaggan fyller administratören i fälten själv.",
     requiresAi: true,
   },
+  // Beslut 10 (#681): lib/fundingCalls/autoPublish.ts, run by the outbox sweep.
+  "funding-calls-autopublish": {
+    label: "Utlysningar publiceras automatiskt",
+    description:
+      "Importerade utkast som aldrig publicerats fylls i av AI (samma regler som \"Föreslå med AI\": citat ur källan, bara tomma fält) och publiceras av Stiftelsen GoodTribes när de har sammanfattning, länk och deadline. Annars ligger de kvar som utkast för en admin. Högst 5 per svep var femte minut, betalas av GoodTribes egen pott. Nödbromsen stoppar det också.",
+    requiresAi: true,
+  },
   coach: {
     label: "Coachen",
     description:

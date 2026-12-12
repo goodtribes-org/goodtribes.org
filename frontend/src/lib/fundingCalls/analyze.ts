@@ -6,7 +6,8 @@ import { shortQuote, type Provenance } from "./types";
 import { TASK_MODEL } from "@/lib/aiModels";
 
 // Utlysningar (#343): "Föreslå med AI" on an imported call, pressed by a
-// site admin — never run automatically, so the cost follows real use. The
+// site admin, or run in the background for an imported draft when automatic
+// publishing is on (beslut 10, #681, lib/fundingCalls/autoPublish.ts). The
 // AI reads only the source's own short texts and suggests our fields, each
 // with the quote it rests on. A suggestion is kept only if its quote really
 // is in the source text (grounded, like Kritikern's names), and only for
@@ -90,12 +91,18 @@ export function acceptSuggestion(
   return { data, provenance };
 }
 
-export async function suggestCallFields(callId: string, userId: string): Promise<{ ok: true; filled: number } | { ok: false; reason: AiGateBlockReason | "empty" | "not_found" }> {
+// Who asked: a site admin pressing the button, or the background sweep.
+export type SuggestActor = { userId: string; initiator: "USER" } | { userId: null; initiator: "BACKGROUND"; jobId: string };
+
+export async function suggestCallFields(callId: string, actor: SuggestActor): Promise<{ ok: true; filled: number } | { ok: false; reason: AiGateBlockReason | "empty" | "not_found" }> {
   const call = await prisma.fundingCall.findUnique({ where: { id: callId }, include: { fundingSource: { select: { name: true } } } });
   if (!call) return { ok: false, reason: "not_found" };
   const source = [call.title, call.sourceDescription, call.eligibilityText, call.amountText].filter(Boolean).join("\n\n");
   if (!source.trim()) return { ok: false, reason: "empty" };
-  const gate = await getAiClientFor({ task: "funding-call.suggest-fields", initiator: "USER", kind: "assist", userId, projectId: null });
+  const gate =
+    actor.initiator === "USER"
+      ? await getAiClientFor({ task: "funding-call.suggest-fields", initiator: "USER", kind: "assist", userId: actor.userId, projectId: null })
+      : await getAiClientFor({ task: "funding-call.suggest-fields", initiator: "BACKGROUND", jobId: actor.jobId, kind: "assist", userId: null, projectId: null });
   if (!gate.ok) return { ok: false, reason: gate.reason };
   const response = await gate.client.messages.create(
     {
