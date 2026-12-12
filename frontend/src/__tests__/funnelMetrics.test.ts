@@ -2,7 +2,7 @@ jest.mock("../lib/prisma", () => ({ prisma: {} }));
 jest.mock("../lib/aiParticipant", () => ({ getAiParticipantUser: jest.fn() }));
 jest.mock("../lib/projectVisibility", () => ({ PUBLIC_PROJECT_WHERE: {} }));
 
-import { cohortFunnel, northStarByWeek, recentWeeks, weekStart } from "../lib/funnelMetrics";
+import { activeProjectsByWeek, cohortFunnel, DREAM_GATE_DAYS, dreamToReality, median, recentWeeks, weekStart } from "../lib/funnelMetrics";
 
 const d = (s: string) => new Date(`${s}T12:00:00Z`);
 
@@ -46,7 +46,7 @@ describe("cohortFunnel", () => {
   });
 });
 
-describe("northStarByWeek", () => {
+describe("activeProjectsByWeek", () => {
   const weeks = recentWeeks(d("2026-10-07"), 2);
   it("counts published projects with two or more people active that week", () => {
     const activity = [
@@ -59,6 +59,44 @@ describe("northStarByWeek", () => {
       { userId: "a", projectId: "p1", at: d("2026-10-06") },
       { userId: "c", projectId: "p1", at: d("2026-10-07") },
     ];
-    expect(northStarByWeek(activity, new Set(["p1", "p2"]), weeks)).toEqual([1, 1]);
+    expect(activeProjectsByWeek(activity, new Set(["p1", "p2"]), weeks)).toEqual([1, 1]);
+  });
+});
+
+describe("dreamToReality (beslut 6, #659)", () => {
+  const now = d("2026-12-12");
+  const projects = [
+    { id: "old-fast", createdAt: d("2026-09-01") }, // continue after 10 days
+    { id: "old-slow", createdAt: d("2026-09-01") }, // continue after 91 days
+    { id: "old-none", createdAt: d("2026-09-01") }, // never
+    { id: "young", createdAt: d("2026-12-01") }, // continue after 4 days, too young for the share
+  ];
+  const gates = [
+    { projectId: "old-fast", at: d("2026-09-11") },
+    { projectId: "old-fast", at: d("2026-11-01") }, // a later one doesn't count
+    { projectId: "old-slow", at: d("2026-12-01") },
+    { projectId: "young", at: d("2026-12-05") },
+    { projectId: "unknown", at: d("2026-12-05") }, // removed or an agent's project
+  ];
+  const reports = [{ projectId: "old-fast", at: d("2026-11-30") }];
+
+  it("measures days to the first continue out of Dröm, and the share within 60 days of old enough projects", () => {
+    const r = dreamToReality(projects, gates, reports, now);
+    expect(r.projects).toBe(4);
+    expect(r.gate.reached).toBe(3);
+    expect(r.gate.medianDays).toBe(10); // 4, 10, 91
+    expect(r.gate.knowable).toBe(3);
+    expect(r.gate.withinDays).toBe(1);
+    expect(DREAM_GATE_DAYS).toBe(60);
+  });
+
+  it("measures days to the first verified delivered impact", () => {
+    const r = dreamToReality(projects, gates, reports, now);
+    expect(r.impact).toEqual({ reached: 1, medianDays: 90 });
+  });
+
+  it("has no median without data", () => {
+    expect(dreamToReality(projects, [], [], now).gate.medianDays).toBeNull();
+    expect(median([2, 4])).toBe(3);
   });
 });
