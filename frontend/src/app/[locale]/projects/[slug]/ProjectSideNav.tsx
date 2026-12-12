@@ -33,16 +33,12 @@ export default function ProjectSideNav({
 }) {
   const pathname = usePathname();
   const t = useTranslations("ProjectSideNav");
-  const tMenu = useTranslations("PhaseMenuBar");
-  const tPhase = useTranslations("ProjectPhase");
   const pinned = useProjectMenuPinned();
   const iconOnly = useProjectMenuIconOnly();
   if (!pinned) return null;
 
   const entries = buildSimpleProjectNav(
     t as unknown as (k: string, v?: Record<string, string>) => string,
-    tMenu as unknown as (k: string, v?: Record<string, string>) => string,
-    (ph) => tPhase(ph as Parameters<typeof tPhase>[0]),
     { slug, phase, isOwner, inboxCount },
   );
 

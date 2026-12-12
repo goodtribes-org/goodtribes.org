@@ -862,7 +862,16 @@
     "invite": "+ Bjud in",
     "navTimeline": "Tidslinje",
     "navForms": "Formulär",
-    "navMeetings": "Möten"
+    "navMeetings": "Möten",
+    "roomHome": "Hem",
+    "roomJourney": "Resan",
+    "roomWork": "Arbetet",
+    "roomTeam": "Teamet",
+    "roomMoney": "Pengar och beslut",
+    "navOverview": "Översikt",
+    "navChanges": "Förslag",
+    "navActivity": "Flöde",
+    "navPulse": "Impactpuls"
   },
   "MembersManager": {
     "pageTitle": "Projektmedlemmar",

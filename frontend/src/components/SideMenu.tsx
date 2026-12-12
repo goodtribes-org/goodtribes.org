@@ -283,13 +283,9 @@ function MenuSection({
 function ProjectTools({ ctx, pinned, onPin }: { ctx: ProjectMenuContext; pinned: boolean; onPin: () => void }) {
   const t = useTranslations("Nav");
   const tProject = useTranslations("ProjectSideNav");
-  const tMenu = useTranslations("PhaseMenuBar");
-  const tPhase = useTranslations("ProjectPhase");
   const pathname = usePathname();
   const entries = buildSimpleProjectNav(
     tProject as unknown as (k: string, v?: Record<string, string>) => string,
-    tMenu as unknown as (k: string, v?: Record<string, string>) => string,
-    (ph) => tPhase(ph as Parameters<typeof tPhase>[0]),
     ctx,
   );
 

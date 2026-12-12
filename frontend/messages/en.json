@@ -862,7 +862,16 @@
     "invite": "+ Invite",
     "navTimeline": "Timeline",
     "navForms": "Forms",
-    "navMeetings": "Meetings"
+    "navMeetings": "Meetings",
+    "roomHome": "Home",
+    "roomJourney": "Journey",
+    "roomWork": "Work",
+    "roomTeam": "Team",
+    "roomMoney": "Money and decisions",
+    "navOverview": "Overview",
+    "navChanges": "Proposals",
+    "navActivity": "Activity",
+    "navPulse": "Impact pulse"
   },
   "MembersManager": {
     "pageTitle": "Project members",
