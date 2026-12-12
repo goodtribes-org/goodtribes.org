@@ -31,6 +31,7 @@ import { DraftCta, FocusBox, GateClosed, WikiHtml } from "../_overview/parts";
 import PhaseProgressStrip from "../../PhaseProgressStrip";
 import DocumentProposals from "@/components/DocumentProposals";
 import DocumentComments from "@/components/DocumentComments";
+import RequestReviewForm from "../review-request/RequestReviewForm";
 
 // Which section of this page each Etablera step lives in (#329).
 const STEP_ANCHOR: Record<EtableraStep, string> = {
@@ -362,7 +363,12 @@ export default async function EtableraOverviewPage({
                 </p>
                 {review?.outcomeNote && <p className="mt-1 whitespace-pre-line text-dark-slate/70">{review.outcomeNote}</p>}
               </div>
-              {toolLink("review-request", review ? t("open") : t("reviewRequest"))}
+              {/* The request itself is made here (#691, was /review-request). */}
+              {canEdit && review?.status !== "pending" && review?.status !== "in_review" && (
+                <div className="w-full">
+                  <RequestReviewForm projectSlug={slug} />
+                </div>
+              )}
             </div>
             <PhaseGateSection
               gate="etablera"

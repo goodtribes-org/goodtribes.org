@@ -30,6 +30,11 @@ import { DraftCta, FocusBox, GateClosed, WikiHtml } from "../_overview/parts";
 import PhaseProgressStrip from "../../PhaseProgressStrip";
 import DocumentProposals from "@/components/DocumentProposals";
 import DocumentComments from "@/components/DocumentComments";
+import ReplicationToggle from "../scale/ReplicationToggle";
+import StartInstanceForm from "../scale/StartInstanceForm";
+import InstanceReviewPanel from "../scale/InstanceReviewPanel";
+import NetworkDashboard from "../scale/NetworkDashboard";
+import { getNetworkStats } from "@/lib/networkStats";
 
 // Which section of this page each Skala step lives in (#331).
 const STEP_ANCHOR: Record<SkalaStep, string> = {
@@ -124,6 +129,15 @@ export default async function SkalaOverviewPage({
 
   const path = plan?.growthPath ?? null;
   const othersStart = path === "OTHERS" || path === "OPEN";
+  // Instanserna (#691): what /scale used to load.
+  const [tScale, pendingInstances, myInstance, networkStats] = await Promise.all([
+    getTranslations({ locale, namespace: "ScalePage" }),
+    canEdit
+      ? prisma.projectInstance.findMany({ where: { parentSlug: slug, status: "pending" }, include: { child: { select: { title: true, slug: true } } }, orderBy: { createdAt: "desc" } })
+      : Promise.resolve([]),
+    prisma.projectInstance.findFirst({ where: { parentSlug: slug, child: { ownerId: session.user.id } }, select: { status: true } }),
+    canEdit && instances.some((i) => i.status === "approved") ? getNetworkStats(slug) : Promise.resolve(null),
+  ]);
   const approvedInstances = instances.filter((i) => i.status === "approved").length;
   const shown = skalaStepsDone({ plan, replicationOpened: project.openForReplication || instances.length > 0, approvedInstance: approvedInstances > 0 });
   const steps: PhaseStep[] = SKALA_STEPS.map((key) => {
@@ -352,8 +366,32 @@ export default async function SkalaOverviewPage({
               ) : (
                 <p className="mb-3 text-sm text-dark-slate/50">{t("noInstances")}</p>
               )}
-              {toolLink("scale", t("groupsManage"))}
             </>
+          )}
+          {/* Instanserna (#691, was /scale): leads open the project for local
+              groups and approve them; others start one. No maturity score:
+              the gate does that job. */}
+          {canEdit && (
+            <div className="mb-3 flex flex-col gap-3">
+              <div className="rounded-lg border border-muted-teal/30 px-3 py-3">
+                <p className="mb-2 text-sm font-semibold text-dark-slate">{tScale("replicationSettingsHeading")}</p>
+                <ReplicationToggle projectId={project.id} openForReplication={project.openForReplication} />
+              </div>
+              {pendingInstances.length > 0 && <InstanceReviewPanel instances={pendingInstances} />}
+              {networkStats && <NetworkDashboard stats={networkStats} parentSlug={slug} isOwnerOrAdmin />}
+            </div>
+          )}
+          {!canEdit && project.openForReplication && !myInstance && (
+            <div className="mb-3 rounded-lg border border-muted-teal/30 px-3 py-3">
+              <p className="text-sm font-semibold text-dark-slate">{tScale("startLocalInstanceHeading")}</p>
+              <p className="mb-3 mt-1 text-xs text-dark-slate/60">{tScale("startLocalInstanceDescription")}</p>
+              <StartInstanceForm parentSlug={slug} />
+            </div>
+          )}
+          {myInstance && (
+            <p className="mb-3 text-sm text-dark-slate/60">
+              {tScale("existingInstanceStatusLabel")} <span className="font-medium text-dark-slate">{t(`instance_${myInstance.status}`)}</span>
+            </p>
           )}
           {(instances.length > 0 || forkCount > 0) && (
             <p className="mt-5 rounded-xl border border-seagrass/30 bg-seagrass/5 px-4 py-3 text-sm text-dark-slate/80">
