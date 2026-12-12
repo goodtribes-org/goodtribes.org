@@ -4551,7 +4551,10 @@
       "outcomeDesc_PAUSE": "Lägg projektet vilande. Det kan tas upp igen senare.",
       "confirm_CONTINUE": "Bekräfta: gå vidare till Etablera",
       "logOf": "{count} av {min} rader i loggen",
-      "criteriaVerdicts": "Framgångskriterierna"
+      "criteriaVerdicts": "Framgångskriterierna",
+      "evidenceEmpty": "Inga framgångskriterier än. De sätts i Uppstart och bedöms här.",
+      "evidenceMetric": "{label}: {value} av {target} {unit}",
+      "evidenceNotAssessed": "Inte bedömt än"
     },
     "etablera": {
       "intro": "Etablera är klar när verksamheten rullar utan att hänga på en person: det finns ett dokument om hur ni gör, pengar som räcker, samarbeten och människor runt projektet. Här bestämmer ni om ni går vidare till Skala. Ni kan gå vidare även om något saknas; det noteras bara.",
@@ -4591,7 +4594,20 @@
     "workWishlist": "{count, plural, one {# uppgift ligger på önskelistan.} other {# uppgifter ligger på önskelistan.}}",
     "workUntagged": "{count, plural, one {# öppen uppgift är inte kopplad till någon fas — välj fas på kortet.} other {# öppna uppgifter är inte kopplade till någon fas — välj fas på korten.}}",
     "wentWithOpenTasks": "{count, plural, one {# uppgift var inte klar.} other {# uppgifter var inte klara.}}",
-    "openTasksWarning": "{count, plural, one {# uppgift i fasen är inte klar. Den ligger kvar på tavlan och noteras med beslutet.} other {# uppgifter i fasen är inte klara. De ligger kvar på tavlan och noteras med beslutet.}}"
+    "openTasksWarning": "{count, plural, one {# uppgift i fasen är inte klar. Den ligger kvar på tavlan och noteras med beslutet.} other {# uppgifter i fasen är inte klara. De ligger kvar på tavlan och noteras med beslutet.}}",
+    "evidenceHeading": "Bevis",
+    "evidenceIntro": "Det ni har tagit reda på. Det är underlag för beslutet, inget krav.",
+    "evidenceEmpty": "Inga intervjuer med prövade antaganden än. Bevisen här kommer från intervjuerna.",
+    "evidenceTests": "Prövar: {assumption}",
+    "evidenceVerdict_CONFIRMED": "{count} stämde",
+    "evidenceVerdict_REFUTED": "{count} stämde inte",
+    "evidenceVerdict_UNCLEAR": "{count} oklart",
+    "evidenceAnswers": "{count, plural, one {# svar} other {# svar}}",
+    "evidenceSummary": "Sammanfattningen om {field}",
+    "evidenceSummary_confirmed": "Stämmer",
+    "evidenceSummary_refuted": "Stämmer inte",
+    "evidenceSummary_unclear": "Oklart",
+    "evidenceUntested": "{count, plural, one {# antagande är inte prövat än} other {# antaganden är inte prövade än}}: {fields}"
   },
   "UppstartOverview": {
     "heading": "Uppstart",

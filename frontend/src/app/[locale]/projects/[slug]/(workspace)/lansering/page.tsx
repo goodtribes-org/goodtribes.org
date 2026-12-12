@@ -28,6 +28,7 @@ import { saveResultsSummary, savePlanForward } from "./actions";
 import { CriteriaMetrics, CriteriaOutcomes, LanseringAiHelp, MetricReports, PilotLog, PilotStartDate, type CriterionView, type MetricView } from "./LanseringSteps";
 import DocumentProposals from "@/components/DocumentProposals";
 import DocumentComments from "@/components/DocumentComments";
+import GateEvidence from "@/components/GateEvidence";
 
 // Which section of this page each Lansering step lives in (#327).
 const STEP_ANCHOR: Record<LanseringStep, string> = {
@@ -333,6 +334,24 @@ export default async function LanseringOverviewPage({
               slug={slug}
               criteria={gate.criteria.map((c) => ({ ...c, label: criterionLabel(c.key) }))}
               countNote={{ key: "pilot_executed_documented", text: tGate("lansering.logOf", { count: gate.logCount, min: MIN_LOG_ENTRIES }) }}
+              evidence={
+                <GateEvidence
+                  heading={tGate("evidenceHeading")}
+                  intro={tGate("evidenceIntro")}
+                  empty={tGate("lansering.evidenceEmpty")}
+                  rows={criteria.map((c, i) => ({
+                    key: `c${i}`,
+                    title: c.criterion,
+                    detail: [
+                      c.metric && c.metric.currentValue !== null
+                        ? tGate("lansering.evidenceMetric", { label: c.metric.label, value: c.metric.currentValue, target: c.metric.targetValue ?? "–", unit: c.metric.unit ?? "" })
+                        : null,
+                      c.outcome ? `${OUTCOME_ICON[c.outcome]} ${t(`outcome_${c.outcome}`)}${c.note ? ` — ${c.note}` : ""}` : tGate("lansering.evidenceNotAssessed"),
+                    ].filter(Boolean).join(" · "),
+                    tone: c.outcome === "MET" ? "good" : c.outcome === "NOT_MET" ? "bad" : c.outcome === "PARTLY" ? "open" : "plain",
+                  }))}
+                />
+              }
               brief={gateBrief?.content ?? null}
               lastDecision={
                 gateDecision

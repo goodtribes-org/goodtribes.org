@@ -32,6 +32,7 @@ import PhaseProgressStrip from "../../PhaseProgressStrip";
 import { formatDate } from "@/lib/formatDate";
 import DocumentProposals from "@/components/DocumentProposals";
 import DocumentComments from "@/components/DocumentComments";
+import { VerifiedImpactPanel } from "@/components/VerifiedImpactPanel";
 
 // Which section of this page each Impact step lives in (#334).
 const STEP_ANCHOR: Record<ImpactStep, string> = {
@@ -377,6 +378,10 @@ export default async function ImpactOverviewPage({
 
       <div data-step="next_step_decided" className="flex flex-col gap-5">
         <OverviewSection id="nasta-steg" introKey="whatNow" title={criterionLabel("next_step_decided")} writingLabel={writing}>
+          {/* Bevis inför beslutet (#689): only verified reports, never summed. */}
+          <div className="mb-4">
+            <VerifiedImpactPanel projectId={project.id} locale={locale} />
+          </div>
           {notYet ? (
             <p className="text-sm text-dark-slate/60">{t("notYet")}</p>
           ) : (

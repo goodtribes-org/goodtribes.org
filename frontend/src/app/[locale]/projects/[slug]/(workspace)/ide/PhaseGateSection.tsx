@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import type React from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import type { GateBrief } from "@/lib/phaseGate";
@@ -43,6 +44,7 @@ export default function PhaseGateSection({
   slug,
   criteria,
   countNote,
+  evidence,
   brief,
   lastDecision,
   work,
@@ -57,6 +59,9 @@ export default function PhaseGateSection({
   criteria: { key: string; label: string; met: boolean }[];
   // A count shown after one criterion, e.g. "(3 av 3)" for interviews.
   countNote?: { key: string; text: string };
+  // Bevis vid grinden (#689): what the team found, from the phase page
+  // (components/GateEvidence.tsx). Shown, never required.
+  evidence?: React.ReactNode;
   brief: GateBrief | null;
   lastDecision: { outcome: Outcome; date: string; missing: string[]; openTaskCount?: number | null } | null;
   // The phase's kanban cards — the work behind the documents above.
@@ -127,6 +132,8 @@ export default function PhaseGateSection({
           </li>
         ))}
       </ul>
+
+      {evidence}
 
       {work && <PhaseWorkSummary slug={slug} work={work} />}
 

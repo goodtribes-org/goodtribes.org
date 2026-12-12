@@ -64,6 +64,7 @@ import { ideaGateCriteria, type GateBrief } from "@/lib/phaseGate";
 import { currentAssumptions, latestInsight, type CritiqueContent, type SynthesisContent } from "@/lib/ideaInsights";
 import { isAiProjectStartAvailable } from "@/lib/aiProjectStart";
 import PhaseProgressStrip from "../../PhaseProgressStrip";
+import { ideaGateEvidence } from "@/lib/gateEvidence";
 
 // The Idé phase on one page, top to bottom — what the AI produced after
 // Drömsamtalet (in AGENT mode), shown as plain content with vet/antar and an
@@ -160,6 +161,9 @@ export default async function IdeaOverviewPage({
       : Promise.resolve([]),
     interviewForm ? Promise.resolve(parseQuestions(interviewForm.questions)) : guideQuestions(slug),
   ]);
+  // Bevis vid grinden (#689): which assumptions the interviews tested and how
+  // they came out, the summary's verdicts, and what's still untested.
+  const gateEvidence = inIdeaPhase ? await ideaGateEvidence(project.id, synthesis?.content ?? null, assumptions, fieldLabels, tGate) : null;
   const answerCounts = { LINK: 0, EMAIL: 0, DIRECT: 0 };
   for (const a of answerRows) answerCounts[a.source]++;
   const interviewCount = interviews.length + answerRows.length;
@@ -574,6 +578,7 @@ export default async function IdeaOverviewPage({
             slug={slug}
             criteria={gate.criteria.map((c) => ({ ...c, label: criterionLabel(c.key) }))}
             countNote={{ key: "target_audience_interviews", text: tGate("interviewsOf", { count: gate.interviewCount }) }}
+            evidence={gateEvidence}
             brief={gateBrief?.content ?? null}
             lastDecision={
               lastDecision

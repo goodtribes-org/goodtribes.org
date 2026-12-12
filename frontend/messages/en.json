@@ -4551,7 +4551,10 @@
       "outcomeDesc_PAUSE": "Put the project on hold. It can be picked up again later.",
       "confirm_CONTINUE": "Confirm: move on to Establish",
       "logOf": "{count} of {min} lines in the log",
-      "criteriaVerdicts": "The success criteria"
+      "criteriaVerdicts": "The success criteria",
+      "evidenceEmpty": "No success criteria yet. They are set in Uppstart and assessed here.",
+      "evidenceMetric": "{label}: {value} of {target} {unit}",
+      "evidenceNotAssessed": "Not assessed yet"
     },
     "etablera": {
       "intro": "Establish is done when the work runs without depending on one person: there's a document about how you do it, money that lasts, partnerships and people around the project. Here you decide whether to move on to Scale. You can move on even if something is missing; it's just noted.",
@@ -4591,7 +4594,20 @@
     "workWishlist": "{count, plural, one {# task is on the wishlist.} other {# tasks are on the wishlist.}}",
     "workUntagged": "{count, plural, one {# open task isn't tied to a phase — pick one on the card.} other {# open tasks aren't tied to a phase — pick one on the cards.}}",
     "wentWithOpenTasks": "{count, plural, one {# task wasn't done.} other {# tasks weren't done.}}",
-    "openTasksWarning": "{count, plural, one {# task in this phase isn't done. It stays on the board and is noted with the decision.} other {# tasks in this phase aren't done. They stay on the board and are noted with the decision.}}"
+    "openTasksWarning": "{count, plural, one {# task in this phase isn't done. It stays on the board and is noted with the decision.} other {# tasks in this phase aren't done. They stay on the board and are noted with the decision.}}",
+    "evidenceHeading": "Evidence",
+    "evidenceIntro": "What you have found out. It informs the decision; it isn't required.",
+    "evidenceEmpty": "No interviews testing assumptions yet. The evidence here comes from the interviews.",
+    "evidenceTests": "Tests: {assumption}",
+    "evidenceVerdict_CONFIRMED": "{count} held",
+    "evidenceVerdict_REFUTED": "{count} didn't hold",
+    "evidenceVerdict_UNCLEAR": "{count} unclear",
+    "evidenceAnswers": "{count, plural, one {# answer} other {# answers}}",
+    "evidenceSummary": "The summary on {field}",
+    "evidenceSummary_confirmed": "Holds",
+    "evidenceSummary_refuted": "Doesn't hold",
+    "evidenceSummary_unclear": "Unclear",
+    "evidenceUntested": "{count, plural, one {# assumption is untested} other {# assumptions are untested}}: {fields}"
   },
   "UppstartOverview": {
     "heading": "Start-up",
