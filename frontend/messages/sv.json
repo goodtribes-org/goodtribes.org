@@ -7823,7 +7823,11 @@
     "nextHeading": "Ditt nästa steg",
     "allDone": "Alla steg i Drömfasen är gjorda. Nu kan du besluta om du vill gå vidare.",
     "ownWay": "Du kan göra det på egen hand. I varje steg finns förslag att utgå från, och du bestämmer vad som gäller.",
-    "ownWayManual": "Du kan göra det på egen hand, i din egen takt."
+    "ownWayManual": "Du kan göra det på egen hand, i din egen takt.",
+    "confirmQuestion": "Din beskrivning är klar. Stämmer den?",
+    "confirmYes": "Ja, det stämmer",
+    "confirming": "Sparar…",
+    "confirmEdit": "Ändra beskrivningen"
   },
   "OptionalHelp": {
     "summary": "Vill du ha hjälp av andra?",

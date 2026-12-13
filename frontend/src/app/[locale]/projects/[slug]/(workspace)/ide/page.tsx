@@ -343,6 +343,7 @@ export default async function IdeaOverviewPage({
             created={skapad === "1"}
             aiAvailable={aiAvailable}
             next={nextOpen ? { key: nextOpen.key, label: nextOpen.label } : null}
+            confirmDescription={!checked.some((c) => c.itemKey === "dream_defined") && !!(project.summary?.trim() || project.description?.trim())}
           />
           {offerHelp && <OptionalHelp projectId={project.id} slug={slug} published={!!project.publishedAt} aiAvailable={aiAvailable} />}
         </div>
