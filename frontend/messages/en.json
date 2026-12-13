@@ -306,6 +306,9 @@
   "Filters": {
     "allStages": "All stages",
     "allCategories": "All categories",
+    "needsLabel": "Needs",
+    "allNeeds": "All, any needs",
+    "needAny": "Looking for help",
     "allSdgGoals": "All SDG goals",
     "allSkillsSought": "All skills sought",
     "allRegions": "All regions",
@@ -7814,6 +7817,28 @@
     "applyLogin": "Log in to apply",
     "applyClosed": "The funding call is closed.",
     "applyError": "Couldn't start the application. Try again."
+  },
+  "ProjectNeeds": {
+    "heading": "Who we're looking for",
+    "intro": "Say in what form and for how long you need each skill, and add a line about it if you like. It shows on the project's page, so the right person gets in touch.",
+    "empty": "The project isn't looking for any skills yet.",
+    "addSkills": "Add skills",
+    "changeSkills": "Add or remove skills",
+    "formLabel": "In what form",
+    "formAny": "Form: not decided",
+    "form_ADVICE": "Advice or a mentor",
+    "form_COCREATOR": "Co-creator",
+    "form_TASK": "A defined task",
+    "durationLabel": "For how long",
+    "durationAny": "Time: not decided",
+    "duration_ONCE": "Once",
+    "duration_WEEKS": "A few weeks",
+    "duration_ONGOING": "Ongoing",
+    "noteLabel": "A line about the need",
+    "notePlaceholder": "For example: someone who can build a simple website",
+    "save": "Save",
+    "saving": "Saving…",
+    "saved": "Saved"
   },
   "NextStepBox": {
     "created": "Your dream is created 🎉",

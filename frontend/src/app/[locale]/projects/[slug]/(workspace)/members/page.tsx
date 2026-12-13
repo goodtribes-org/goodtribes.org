@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { auth } from "@/auth";
 import MembersManager from "./MembersManager";
 import HelpersToInvite from "./HelpersToInvite";
+import NeedsEditor from "./NeedsEditor";
 import { getHelpersToInvite } from "@/lib/firstTasks";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
@@ -37,6 +38,10 @@ export default async function MembersPage({ params, searchParams }: { params: Pr
         include: { user: { select: { id: true, name: true, image: true, email: true } } },
         orderBy: { joinedAt: "asc" },
       },
+      neededSkills: {
+        select: { skillId: true, form: true, duration: true, note: true, skill: { select: { name: true } } },
+        orderBy: { addedAt: "asc" },
+      },
       joinRequests: {
         where: { status: "pending" },
         include: { user: { select: { id: true, name: true, image: true } } },
@@ -54,6 +59,10 @@ export default async function MembersPage({ params, searchParams }: { params: Pr
 
   return (
     <>
+      <NeedsEditor
+        slug={slug}
+        needs={project.neededSkills.map((n) => ({ skillId: n.skillId, name: n.skill.name, form: n.form, duration: n.duration, note: n.note }))}
+      />
       <HelpersToInvite projectId={project.id} helpers={helpers} highlight={helper ?? null} />
       <MembersManager
         project={{ id: project.id, slug, title: project.title }}

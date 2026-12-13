@@ -1,5 +1,6 @@
 import { PUBLIC_PROJECT_WHERE } from "@/lib/projectVisibility";
 import { unstable_cache, revalidateTag } from "next/cache"
+import type { NeedFilter } from "@/lib/projectNeedRules";
 import type { Prisma, ProjectPhase } from "@prisma/client"
 import { prisma } from "@/lib/prisma"
 import { countByCountry } from "@/lib/geo"
@@ -45,6 +46,7 @@ export const getCachedProjectsPage = unstable_cache(
     sdgNum: number | undefined,
     page: number,
     locale: Locale,
+    need?: NeedFilter,
   ) => {
     const where: Prisma.ProjectWhereInput = {
       ...PUBLIC_PROJECT_WHERE,
@@ -55,6 +57,8 @@ export const getCachedProjectsPage = unstable_cache(
       ...(phase ? { phase } : {}),
       ...(category ? { category } : {}),
       ...(sdgNum !== undefined && !isNaN(sdgNum) ? { sdgGoals: { has: sdgNum } } : {}),
+      // Behov (#708): looking for anyone, or for one form of help.
+      ...(need === "any" ? { neededSkills: { some: {} } } : need ? { neededSkills: { some: { form: need } } } : {}),
     };
 
     const orderBy =

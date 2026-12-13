@@ -373,11 +373,31 @@ model ProjectSkill {
   projectId String
   skillId   String
   addedAt   DateTime @default(now())
+  // Behov med form och tid (#708, målbildens steg B): what kind of help the
+  // project wants for this skill, for how long, and a line about it. Null
+  // means the project hasn't said; the skill is still sought.
+  form      NeedForm?
+  duration  NeedDuration?
+  note      String?       @db.VarChar(200)
 
   project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
   skill   Skill   @relation(fields: [skillId], references: [id], onDelete: Cascade)
 
   @@unique([projectId, skillId])
+}
+
+// The form a sought skill is wanted in (#708).
+enum NeedForm {
+  ADVICE    // råd, en mentor
+  COCREATOR // en medskapare som driver med
+  TASK      // en avgränsad uppgift
+}
+
+// How long a sought skill is wanted (#708).
+enum NeedDuration {
+  ONCE    // en gång
+  WEEKS   // några veckor
+  ONGOING // löpande
 }
 
 model ProjectMember {

@@ -1,6 +1,7 @@
 "use server";
 
 import { auth } from "@/auth";
+import { diffSkills } from "@/lib/projectNeedRules";
 import { findOrCreateSkill, normalizeSkillNames, MAX_NEW_SKILLS_PER_SAVE } from "@/lib/skills";
 import { prisma } from "@/lib/prisma"
 import { recordHumanEdits } from "@/lib/fieldProvenance";
@@ -163,11 +164,14 @@ export async function updateProject(slug: string, formData: FormData) {
   );
   const allSkillIds = [...new Set([...skillIds, ...createdSkills.map((s) => s.id)])];
 
+  // Only what changed (#708): a skill that stays keeps its form, time and note.
+  const current = await prisma.projectSkill.findMany({ where: { projectId: project.id }, select: { skillId: true } });
+  const { add, remove } = diffSkills(current.map((s) => s.skillId), allSkillIds);
   await prisma.$transaction([
-    prisma.projectSkill.deleteMany({ where: { projectId: project.id } }),
-    ...(allSkillIds.length > 0
+    ...(remove.length > 0 ? [prisma.projectSkill.deleteMany({ where: { projectId: project.id, skillId: { in: remove } } })] : []),
+    ...(add.length > 0
       ? [prisma.projectSkill.createMany({
-          data: allSkillIds.map((skillId) => ({ projectId: project.id, skillId })),
+          data: add.map((skillId) => ({ projectId: project.id, skillId })),
           skipDuplicates: true,
         })]
       : []),

@@ -6,6 +6,7 @@ import Link from "next/link";
 import { getTranslations, getLocale } from "next-intl/server";
 import { auth } from "@/auth";
 import ProjectFilters from "@/components/ProjectFiltersContainer";
+import { parseNeedFilter } from "@/lib/projectNeedRules";
 import Pagination from "@/components/Pagination";
 import ProjectCard from "@/components/ProjectCard";
 import CountryMap from "@/components/CountryMap";
@@ -27,9 +28,10 @@ const PAGE_SIZE = 15;
 export default async function ProjectsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ sort?: string; q?: string; phase?: string; category?: string; sdg?: string; page?: string }>;
+  searchParams: Promise<{ sort?: string; q?: string; phase?: string; category?: string; sdg?: string; behov?: string; page?: string }>;
 }) {
-  const { sort: sortParam, q, phase, category, sdg, page: pageStr } = await searchParams;
+  const { sort: sortParam, q, phase, category, sdg, behov, page: pageStr } = await searchParams;
+  const need = parseNeedFilter(behov);
   const sort = sortParam === "top" ? "top" : sortParam === "trending" ? "trending" : "new";
   const sdgNum = sdg ? parseInt(sdg) : undefined;
   const page = Math.max(1, parseInt(pageStr ?? "1") || 1);
@@ -41,10 +43,10 @@ export default async function ProjectsPage({
     auth(),
     getTranslations("ProjectsPage"),
     getTranslations("Filters"),
-    getCachedProjectsPage(sort, q, validPhase, category, sdgNum, page, locale),
+    getCachedProjectsPage(sort, q, validPhase, category, sdgNum, page, locale, need),
   ]);
 
-  const rawParams = { sort: sortParam, q, phase, category, sdg, page: pageStr };
+  const rawParams = { sort: sortParam, q, phase, category, sdg, behov: need, page: pageStr };
 
   return (
     <div>
@@ -70,7 +72,7 @@ export default async function ProjectsPage({
         </div>
       )}
 
-      <ProjectFilters sort={sort} q={q} phase={phase} category={category} sdg={sdg} />
+      <ProjectFilters sort={sort} q={q} phase={phase} category={category} sdg={sdg} behov={need} />
 
       {projectsWithLikes.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-24 text-center">

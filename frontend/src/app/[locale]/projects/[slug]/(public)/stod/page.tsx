@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
+import ProjectNeedList from "@/components/ProjectNeedList";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { notFoundUnlessVisible } from "@/lib/projectDraftGate";
@@ -37,7 +38,7 @@ export default async function SupportPage({ params }: { params: Promise<{ slug: 
     select: {
       id: true,
       title: true,
-      neededSkills: { select: { skill: { select: { id: true, name: true, slug: true } } }, orderBy: { addedAt: "asc" } },
+      neededSkills: { select: { form: true, duration: true, note: true, skill: { select: { id: true, name: true, slug: true } } }, orderBy: { addedAt: "asc" } },
       resourceNeeds: {
         orderBy: [{ order: "asc" }, { createdAt: "asc" }],
         select: {
@@ -103,11 +104,7 @@ export default async function SupportPage({ params }: { params: Promise<{ slug: 
             {project.neededSkills.length > 0 && (
               <div className={box}>
                 <p className="text-xs font-bold uppercase tracking-[0.08em] text-dark-slate/55">{t("skillsHeading")}</p>
-                <div className="mt-2 flex flex-wrap gap-1.5">
-                  {project.neededSkills.map(({ skill }) => (
-                    <Link key={skill.id} href={`/skill/${skill.slug}`} className="rounded-full bg-dry-sage px-3 py-1 text-xs text-dark-slate hover:bg-muted-teal/30">{skill.name}</Link>
-                  ))}
-                </div>
+                <ProjectNeedList needs={project.neededSkills} />
               </div>
             )}
           </div>
