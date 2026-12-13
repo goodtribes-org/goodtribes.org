@@ -23,6 +23,7 @@ export default async function ProfileSetupPage({ params }: { params: Promise<{ l
       country: true,
       socialLinks: true,
       showProfile: true,
+      weeklyTasksOptIn: true,
       image: true,
       availability: true,
       interests: true,
@@ -53,6 +54,7 @@ export default async function ProfileSetupPage({ params }: { params: Promise<{ l
         country={user?.country ?? ""}
         social={social}
         showProfile={user?.showProfile ?? false}
+        weeklyTasksOptIn={user?.weeklyTasksOptIn ?? false}
         image={user?.image ?? null}
         isOnboarded={session.user?.onboardingDone ?? false}
         allSkills={allSkills}

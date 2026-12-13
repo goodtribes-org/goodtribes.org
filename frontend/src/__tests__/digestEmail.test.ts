@@ -1,4 +1,4 @@
-import { buildDigestEmail } from "@/lib/digestEmail";
+import { buildDigestEmail, reasonText } from "@/lib/digestEmail";
 
 const base = "https://goodtribes.org";
 
@@ -23,5 +23,25 @@ describe("buildDigestEmail", () => {
     expect(html).not.toContain("<b>Eve");
     expect(html).not.toContain("javascript:");
     expect(html).toContain("&quot;citat&quot;");
+  });
+});
+
+describe("weekly tasks in the digest (#709)", () => {
+  const base = "https://goodtribes.org";
+  const task = { title: "Läs drömmen", projectTitle: "Cykellånet", url: "/projects/cykel?take=c1#forsta-uppgifter", reason: { kind: "skill" as const, skill: "Utbildning" } };
+  it("can be a mail of tasks alone, with why each fits", () => {
+    const m = buildDigestEmail({ name: "Anna", notifications: [], tasks: [task], base });
+    expect(m.subject).toBe("En uppgift som passar dig på GoodTribes");
+    expect(m.html).toContain("Du har markerat Utbildning.");
+    expect(m.html).toContain(`href="${base}/projects/cykel?take=c1#forsta-uppgifter"`);
+    expect(m.html).not.toContain("Se alla notiser");
+  });
+  it("names a global goal by its Swedish label", () => {
+    expect(reasonText({ kind: "sdg", goal: 4 })).toMatch(/^Du har markerat mål 4, .+\.$/);
+  });
+  it("escapes what members wrote", () => {
+    const m = buildDigestEmail({ name: null, notifications: [], tasks: [{ ...task, title: "<img src=x>", projectTitle: "<b>X" }], base });
+    expect(m.html).not.toContain("<img");
+    expect(m.html).not.toContain("<b>X");
   });
 });

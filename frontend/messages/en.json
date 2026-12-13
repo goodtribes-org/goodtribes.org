@@ -3684,6 +3684,8 @@
     "fromThreadDescriptionSuffix": "(From a discussion in the Idea Workshop.)"
   },
   "ProfileSetupPage": {
+    "weeklyTasksQuestion": "Would you like tasks that fit you, once a week?",
+    "weeklyTasksHint": "Up to three open tasks that fit your skills and goals, by email. You can change it any time in settings.",
     "editHeading": "Edit profile",
     "welcomeHeading": "Welcome!",
     "editIntro": "Update your details below.",
@@ -6098,6 +6100,8 @@
     "eyebrow": "Become part of something bigger",
     "homeEyebrow": "Tasks",
     "homeHeading": "Want to help out",
+    "fitsSkill": "Fits you: you marked {skill}",
+    "fitsGoal": "Fits you: you marked goal {goal}, {label}",
     "heading": "First tasks in dreams under way",
     "intro": "Small, concrete tasks that bring a dream one step closer. Each task makes you a co-creator, and Tribe Tokens give you a voice in the project's decisions.",
     "seeAll": "See all tasks →",
@@ -6722,6 +6726,8 @@
     "stewardTokens": "The GoodTribes Foundation holds {tokens} ✦ for work GoodTribes has done in the project. The account has no vote and no profit share."
   },
   "SettingsForm": {
+    "weeklyTasksTitle": "Tasks that fit you",
+    "weeklyTasksText": "Once a week, in the weekly mail: up to three open tasks that fit what you marked in your profile, and why.",
     "emailHeading": "Email",
     "digestTitle": "Weekly digest",
     "digestText": "A weekly summary of your unread notifications and new matching projects.",

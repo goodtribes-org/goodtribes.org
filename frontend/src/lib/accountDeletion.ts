@@ -80,6 +80,7 @@ export async function deleteAccountFor(userId: string): Promise<{ transferred: n
         availability: null,
         showProfile: false,
         digestOptIn: false,
+        weeklyTasksOptIn: false,
         siteRole: "USER",
         deletedAt: new Date(),
       },

@@ -3684,6 +3684,8 @@
     "fromThreadDescriptionSuffix": "(Från en diskussion i Idéverkstaden.)"
   },
   "ProfileSetupPage": {
+    "weeklyTasksQuestion": "Vill du få uppgifter som passar dig, en gång i veckan?",
+    "weeklyTasksHint": "Upp till tre öppna uppgifter som passar dina kompetenser och mål, med e-post. Du kan ändra det när du vill i inställningarna.",
     "editHeading": "Redigera profil",
     "welcomeHeading": "Välkommen!",
     "editIntro": "Uppdatera dina uppgifter nedan.",
@@ -6098,6 +6100,8 @@
     "eyebrow": "Bli en del av något större",
     "homeEyebrow": "Uppgifter",
     "homeHeading": "Vill du hjälpa till",
+    "fitsSkill": "Passar dig: du har markerat {skill}",
+    "fitsGoal": "Passar dig: du har markerat mål {goal}, {label}",
     "heading": "Första uppgifter i drömmar som pågår",
     "intro": "Små, konkreta uppgifter som för en dröm ett steg närmare. Varje uppgift gör dig till medskapare, och Tribe Tokens ger dig en röst i projektets beslut.",
     "seeAll": "Se alla uppgifter →",
@@ -6722,6 +6726,8 @@
     "stewardTokens": "Stiftelsen GoodTribes förvaltar {tokens} ✦ för arbete som GoodTribes har gjort i projektet. Kontot har ingen röst och ingen vinstandel."
   },
   "SettingsForm": {
+    "weeklyTasksTitle": "Uppgifter som passar dig",
+    "weeklyTasksText": "En gång i veckan, i veckobrevet: upp till tre öppna uppgifter som passar det du har markerat i din profil, och varför.",
     "emailHeading": "E-post",
     "digestTitle": "Veckobrev",
     "digestText": "En sammanfattning varje vecka av dina olästa notiser och nya projekt som passar dig.",

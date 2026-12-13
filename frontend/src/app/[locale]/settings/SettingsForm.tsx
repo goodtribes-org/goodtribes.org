@@ -2,14 +2,16 @@
 
 import { useTransition } from "react";
 import { useTranslations } from "next-intl";
-import { updateNotifSettings, deleteAccount } from "./actions";
+import { updateNotifSettings, updateWeeklyTasks, deleteAccount } from "./actions";
 
 export default function SettingsForm({
   email,
   digestOptIn,
+  weeklyTasksOptIn,
 }: {
   email: string;
   digestOptIn: boolean;
+  weeklyTasksOptIn: boolean;
 }) {
   const t = useTranslations("SettingsForm");
   const [isPending, startTransition] = useTransition();
@@ -57,6 +59,27 @@ export default function SettingsForm({
               <div className="w-10 h-5 bg-muted-teal/40 rounded-full peer peer-checked:bg-seagrass transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-4 after:h-4 after:bg-white after:rounded-full after:transition-all peer-checked:after:translate-x-5" />
             </label>
           </form>
+          <div className="p-4 flex items-center justify-between gap-4">
+            <div>
+              <p className="text-sm font-medium text-dark-slate">{t("weeklyTasksTitle")}</p>
+              <p className="text-xs text-dark-slate/50 mt-0.5">{t("weeklyTasksText")}</p>
+            </div>
+            <label className="relative inline-flex items-center cursor-pointer flex-shrink-0">
+              <input
+                type="checkbox"
+                defaultChecked={weeklyTasksOptIn}
+                aria-label={t("weeklyTasksTitle")}
+                className="sr-only peer"
+                onChange={(e) => {
+                  const on = e.currentTarget.checked;
+                  startTransition(async () => {
+                    await updateWeeklyTasks(on);
+                  });
+                }}
+              />
+              <div className="w-10 h-5 bg-muted-teal/40 rounded-full peer peer-checked:bg-seagrass transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-4 after:h-4 after:bg-white after:rounded-full after:transition-all peer-checked:after:translate-x-5" />
+            </label>
+          </div>
         </div>
         <p className="text-xs text-dark-slate/40 mt-2">
           {t.rich("loggedInAs", { email, strong: (c) => <span className="font-medium">{c}</span> })}
