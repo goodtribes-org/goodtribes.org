@@ -6,6 +6,7 @@ import LatestUpdateBox from "./LatestUpdateBox";
 import { notFound } from "next/navigation";
 import ReactMarkdown from "react-markdown";
 import { getTranslations } from "next-intl/server";
+import ProjectNeedList from "@/components/ProjectNeedList";
 import type { useTranslations } from "next-intl";
 import { sanitizeHtml } from "@/lib/sanitizeHtml";
 import { prisma } from "@/lib/prisma";
@@ -543,11 +544,7 @@ export default async function ProjectDetailPage({
               {project.neededSkills.length > 0 && (
                 <div className="mt-3">
                   <p className={boxHead}>{t("skillsNeededHeading")}</p>
-                  <div className="mt-2 flex flex-wrap gap-1.5">
-                    {project.neededSkills.map(({ skill }) => (
-                      <Link key={skill.id} href={`/skill/${skill.slug}`} className="rounded-full bg-dry-sage px-3 py-1 text-xs text-dark-slate transition-colors hover:bg-muted-teal/30">{skill.name}</Link>
-                    ))}
-                  </div>
+                  <ProjectNeedList needs={project.neededSkills} />
                 </div>
               )}
               {kanbanCards.length > 0 && (

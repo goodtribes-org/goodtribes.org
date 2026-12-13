@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import SortToggle from "./SortToggle";
 import { DISPLAY_PHASES as STAGES } from "@/lib/projectPhase";
 import { CATEGORIES, CATEGORY_KEYS } from "@/lib/categories";
+import { NEED_FORMS } from "@/lib/projectNeedRules";
 
 interface Props {
   sort: string;
@@ -12,21 +13,23 @@ interface Props {
   phase?: string;
   category?: string;
   sdg?: string;
+  behov?: string;
   basePath?: string;
   /** Called with the built URL instead of navigating directly, so this component has no router/Link dependency. */
   onNavigate: (url: string) => void;
 }
 
-export default function ProjectFilters({ sort, q, phase, category, sdg, basePath, onNavigate }: Props) {
+export default function ProjectFilters({ sort, q, phase, category, sdg, behov, basePath, onNavigate }: Props) {
   const t = useTranslations("Filters");
   const tSdg = useTranslations("Sdg");
   const tCategories = useTranslations("Categories");
   const tPhase = useTranslations("ProjectPhase");
+  const tNeeds = useTranslations("ProjectNeeds");
   const [query, setQuery] = useState(q ?? "");
 
   function buildUrl(overrides: Record<string, string | undefined>) {
     const params = new URLSearchParams();
-    const current: Record<string, string | undefined> = { sort, q, phase, category, sdg };
+    const current: Record<string, string | undefined> = { sort, q, phase, category, sdg, behov };
     const merged = { ...current, ...overrides };
     for (const [k, v] of Object.entries(merged)) {
       if (v) params.set(k, v);
@@ -40,12 +43,12 @@ export default function ProjectFilters({ sort, q, phase, category, sdg, basePath
     onNavigate(buildUrl({ q: query.trim() || undefined, page: undefined }));
   }
 
-  const clearFiltersHref = buildUrl({ phase: undefined, category: undefined, sdg: undefined, page: undefined });
+  const clearFiltersHref = buildUrl({ phase: undefined, category: undefined, sdg: undefined, behov: undefined, page: undefined });
 
   return (
     <div className="flex flex-wrap items-center gap-3 mb-6">
       {/* Sort */}
-      <SortToggle sort={sort} q={q} phase={phase} category={category} sdg={sdg} basePath={basePath} onNavigate={onNavigate} />
+      <SortToggle sort={sort} q={q} phase={phase} category={category} sdg={sdg} behov={behov} basePath={basePath} onNavigate={onNavigate} />
 
       {/* Stage */}
       <select
@@ -79,6 +82,18 @@ export default function ProjectFilters({ sort, q, phase, category, sdg, basePath
         ))}
       </select>
 
+      {/* Behov (#708): projects looking for help, or for one form of it */}
+      <select
+        value={behov ?? ""}
+        onChange={(e) => onNavigate(buildUrl({ behov: e.target.value || undefined, page: undefined }))}
+        aria-label={t("needsLabel")}
+        className="text-xs border border-muted-teal rounded-lg px-3 py-1.5 bg-white text-dark-slate focus:outline-none focus:ring-2 focus:ring-coral"
+      >
+        <option value="">{t("allNeeds")}</option>
+        <option value="any">{t("needAny")}</option>
+        {NEED_FORMS.map((f) => <option key={f} value={f}>{tNeeds(`form_${f}`)}</option>)}
+      </select>
+
       {/* Search */}
       <form onSubmit={submitSearch} className="flex gap-2">
         <input
@@ -96,7 +111,7 @@ export default function ProjectFilters({ sort, q, phase, category, sdg, basePath
         </button>
       </form>
 
-      {(phase || category || sdg) && (
+      {(phase || category || sdg || behov) && (
         <a
           href={clearFiltersHref}
           onClick={(e) => {

@@ -8,12 +8,13 @@ interface Props {
   phase?: string;
   category?: string;
   sdg?: string;
+  behov?: string;
   basePath?: string;
   /** Called with the built URL instead of navigating directly, so this component has no router/Link dependency. */
   onNavigate: (url: string) => void;
 }
 
-export default function SortToggle({ sort, q, phase, category, sdg, basePath, onNavigate }: Props) {
+export default function SortToggle({ sort, q, phase, category, sdg, behov, basePath, onNavigate }: Props) {
   const t = useTranslations("Filters");
   const SORT_OPTIONS = [
     { value: "new", label: t("sortNew") },
@@ -23,7 +24,7 @@ export default function SortToggle({ sort, q, phase, category, sdg, basePath, on
 
   function buildUrl(newSort: string) {
     const params = new URLSearchParams();
-    const current: Record<string, string | undefined> = { sort: newSort, q, phase, category, sdg };
+    const current: Record<string, string | undefined> = { sort: newSort, q, phase, category, sdg, behov };
     for (const [k, v] of Object.entries(current)) {
       if (v) params.set(k, v);
     }

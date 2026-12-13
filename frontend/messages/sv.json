@@ -306,6 +306,9 @@
   "Filters": {
     "allStages": "Alla faser",
     "allCategories": "Alla kategorier",
+    "needsLabel": "Behov",
+    "allNeeds": "Alla, oavsett behov",
+    "needAny": "Söker hjälp",
     "allSdgGoals": "Alla globala mål",
     "allSkillsSought": "Alla efterfrågade kompetenser",
     "allRegions": "Alla regioner",
@@ -7814,6 +7817,28 @@
     "applyLogin": "Logga in för att söka",
     "applyClosed": "Utlysningen är stängd.",
     "applyError": "Det gick inte att starta ansökan. Försök igen."
+  },
+  "ProjectNeeds": {
+    "heading": "Vem vi söker",
+    "intro": "Säg i vilken form och hur länge ni behöver varje kompetens, och skriv gärna en rad om vad det gäller. Det syns på projektets sida, så att rätt person hör av sig.",
+    "empty": "Projektet söker inga kompetenser än.",
+    "addSkills": "Lägg till kompetenser",
+    "changeSkills": "Lägg till eller ta bort kompetenser",
+    "formLabel": "I vilken form",
+    "formAny": "Form: inte bestämt",
+    "form_ADVICE": "Råd eller mentor",
+    "form_COCREATOR": "Medskapare",
+    "form_TASK": "En avgränsad uppgift",
+    "durationLabel": "Hur länge",
+    "durationAny": "Tid: inte bestämt",
+    "duration_ONCE": "En gång",
+    "duration_WEEKS": "Några veckor",
+    "duration_ONGOING": "Löpande",
+    "noteLabel": "En rad om behovet",
+    "notePlaceholder": "Till exempel: någon som kan bygga en enkel webbsida",
+    "save": "Spara",
+    "saving": "Sparar…",
+    "saved": "Sparat"
   },
   "NextStepBox": {
     "created": "Din dröm är skapad 🎉",

@@ -9,6 +9,7 @@ interface Props {
   phase?: string;
   category?: string;
   sdg?: string;
+  behov?: string;
   basePath?: string;
 }
 
