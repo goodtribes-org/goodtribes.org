@@ -300,7 +300,7 @@ async function submitCardForReview(ctx: Ctx, args: Record<string, unknown>) {
   const res = await moveKanbanCard(card.id, "REVIEW", ctx.actor.userId);
   if (res && "error" in res && res.error) throw new ToolInputError(String(res.error));
   await logAction(ctx, "submit_card_for_review", card.project.id, card.id);
-  return { submitted: { id: card.id, title: card.title, column: "REVIEW", note: "En annan ledare godkänner kortet. Först då betalas tokens." } };
+  return { submitted: { id: card.id, title: card.title, column: "REVIEW", note: "En annan ledare godkänner kortet, eller du själv om du leder projektet ensam. Först då betalas tokens." } };
 }
 
 async function commentOnCard(ctx: Ctx, args: Record<string, unknown>) {

@@ -8,6 +8,8 @@ import { getPriorityTokenValue } from "@/lib/priorityTokens";
 import { mintCardCompletion, reverseCardTokens } from "@/lib/tokens";
 import { createNotification } from "@/lib/notify";
 import { GITHUB_CARD_LOCKED_MESSAGE } from "@/lib/githubSync";
+import { agentUserIds } from "@/lib/aiAgents";
+import { anotherLeadMustApprove } from "@/lib/assistantApprovalRules";
 
 async function updateStreak(userId: string, projectSlug: string) {
   const project = await prisma.project.findUnique({
@@ -90,10 +92,17 @@ export async function moveKanbanCard(cardId: string, newColumn: string, userId: 
   }
   // Work a member's own assistant did (#590) counts only once another
   // person approves it: the member can't take it to Done themselves, even
-  // as a lead (Niklas, 2026-12-09).
+  // as a lead (Niklas, 2026-12-09) — unless they lead the project alone,
+  // when nobody else could (Niklas, 2026-12-13, #710).
   if (targetColumn === "DONE" && card.column !== "DONE" && card.viaAssistantUserId === userId) {
-    if (card.column === "REVIEW") return { error: SELF_APPROVAL_MESSAGE };
-    targetColumn = "REVIEW";
+    const [otherLeads, agents] = await Promise.all([
+      prisma.projectMember.findMany({ where: { projectId: project.id, role: { in: PROJECT_LEAD_ROLES }, userId: { not: userId } }, select: { userId: true } }),
+      agentUserIds(),
+    ]);
+    if (anotherLeadMustApprove(otherLeads.map((m) => m.userId), agents)) {
+      if (card.column === "REVIEW") return { error: SELF_APPROVAL_MESSAGE };
+      targetColumn = "REVIEW";
+    }
   }
 
   const maxOrder = await prisma.kanbanCard.aggregate({
