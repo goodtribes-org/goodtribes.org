@@ -1,6 +1,6 @@
 # Agenterna som medarbetare: mandat per roll
 
-Förslag 2026-12-12, issue #701. Status: **väntar på Niklas beslut**, och Mattias ska se det innan något byggs.
+Förslag 2026-12-12, issue #701. Status: **godkänd av Niklas 2026-12-13** (se Beslut nedan). Steg 1 är byggt (#703, PR #704). Mattias ska läsa planen innan steg 2–4 byggs.
 
 ## Varför
 
@@ -74,9 +74,9 @@ Tabellen är en startpunkt. Varje rad är en inställning, inte kod, så den kan
 
 Steg 1 är litet och kan göras direkt efter ja. Steg 2–4 är full väg, eftersom de ändrar vad agenterna får göra i produktionen, och Mattias ska se dem.
 
-## Öppna frågor till Niklas
+## Beslut (Niklas, 2026-12-13)
 
-1. Är tre nivåer och "fråga först"-listan rätt?
-2. Ska ångra-fönstret vara 7 dagar?
-3. Ska någon annan än Niklas vara ansvarig för någon roll, till exempel Mattias för plattformens drift?
-4. Får agenter verifiera organisationer någon gång, eller ska det alltid vara en människa?
+1. **Nivåerna och fråga först-listan** gäller som de står ovan.
+2. **Ångra** fungerar i 7 dagar.
+3. **Niklas ansvarar för alla roller** till en början. Fler ansvariga kan läggas till senare.
+4. **Verifiering av organisationer är fråga först.** En agent får ta fram underlaget, men en människa godkänner med ett klick. Agenten verifierar aldrig på egen hand.
