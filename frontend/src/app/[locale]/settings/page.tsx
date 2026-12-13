@@ -33,6 +33,7 @@ export default async function SettingsPage({ params }: { params: Promise<{ local
       bio: true,
       image: true,
       digestOptIn: true,
+      weeklyTasksOptIn: true,
       _count: { select: { skills: true } },
     },
   });
@@ -72,7 +73,7 @@ export default async function SettingsPage({ params }: { params: Promise<{ local
         </div>
       </section>
 
-      <SettingsForm email={user.email ?? ""} digestOptIn={user.digestOptIn} />
+      <SettingsForm email={user.email ?? ""} digestOptIn={user.digestOptIn} weeklyTasksOptIn={user.weeklyTasksOptIn} />
     </div>
   );
 }

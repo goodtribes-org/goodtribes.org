@@ -21,6 +21,15 @@ export async function updateNotifSettings(formData: FormData) {
   revalidatePath("/settings");
 }
 
+// Veckobrevet med uppgifter (#709): its own yes, separate from the digest
+// toggle above, so changing one never changes the other.
+export async function updateWeeklyTasks(optIn: boolean) {
+  const session = await auth();
+  if (!session?.user?.id) redirect("/login");
+  await prisma.user.update({ where: { id: session.user.id }, data: { weeklyTasksOptIn: optIn } });
+  revalidatePath("/settings");
+}
+
 // Steg 16 (#569): owned projects are passed on first and the person's data
 // is wiped; the row stays as "Raderat konto" (lib/accountDeletion.ts).
 export async function deleteAccount() {

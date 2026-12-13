@@ -1,13 +1,15 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import type { FirstTaskListItem } from "@/lib/firstTasks";
-import { SDG_COLORS, SDG_LABELS_SV } from "@/lib/sdg";
+import { SDG_COLORS, SDG_LABELS_EN, SDG_LABELS_SV } from "@/lib/sdg";
+import type { MatchReason } from "@/lib/taskMatchRules";
 
 // One första uppgift in a list across projects (#279): which dream,
 // the task, why it matters, tokens, time, place, form and global goals.
 // "Jag tar den" opens it on the project's page (?take=), where it's taken or
 // signed up for — the same sheet as on the project itself.
-export default async function FirstTaskCard({ task }: { task: FirstTaskListItem }) {
+// `reason`: why it fits the signed-in person (#709), from what they marked themselves.
+export default async function FirstTaskCard({ task, reason, locale = "sv" }: { task: FirstTaskListItem; reason?: MatchReason | null; locale?: string }) {
   const t = await getTranslations("FirstTasksDiscover");
   const tTask = await getTranslations("FirstTasks");
   return (
@@ -17,6 +19,13 @@ export default async function FirstTaskCard({ task }: { task: FirstTaskListItem 
       </div>
       <p className="text-base font-bold leading-snug text-[#1B1F1D]">{task.title}</p>
       {task.why && <p className="text-sm leading-relaxed text-[#4A514D] line-clamp-3">{task.why}</p>}
+      {reason && (
+        <p className="rounded-lg bg-seagrass/10 px-2.5 py-1.5 text-xs font-semibold text-seagrass">
+          {reason.kind === "skill"
+            ? t("fitsSkill", { skill: reason.skill })
+            : t("fitsGoal", { goal: reason.goal, label: (locale === "sv" ? SDG_LABELS_SV : SDG_LABELS_EN)[reason.goal] ?? "" })}
+        </p>
+      )}
       <div className="mt-auto flex flex-wrap items-center gap-1.5 pt-1">
         <span className="rounded-full bg-[#FFF1C2] px-2.5 py-1 text-xs font-bold text-[#8A5A00]">{tTask("tokens", { count: task.tokens })}</span>
         {task.time && <span className="rounded-full bg-[#F3F1EC] px-2.5 py-1 text-xs font-semibold text-[#4A514D]">⏱ {tTask(`time_${task.time}`)}</span>}

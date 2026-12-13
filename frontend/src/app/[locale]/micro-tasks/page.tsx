@@ -11,6 +11,8 @@ import { firstTaskSdgs, parseFirstTaskFilters, searchFirstTasks } from "@/lib/fi
 import { SDG_LABELS_EN, SDG_LABELS_SV } from "@/lib/sdg";
 import FirstTaskFilters from "@/components/FirstTaskFilters";
 import DiscoverTabs from "@/components/DiscoverTabs";
+import { auth } from "@/auth";
+import { matchProfile, reasonFor } from "@/lib/taskMatch";
 
 // Första uppgifter (#279): every open first task across published projects,
 // with search and filters (global goal, nonprofit/commercial, phase, time,
@@ -41,9 +43,12 @@ export default async function FirstTasksPage({
   const t = await getTranslations({ locale, namespace: "FirstTasksDiscover" });
   const f = parseFirstTaskFilters(sp);
   const page = Math.max(1, parseInt(typeof sp.page === "string" ? sp.page : "1") || 1);
-  const [{ total, items }, sdgs] = await Promise.all([
+  const session = await auth();
+  const userId = session?.user?.id ?? null;
+  const [{ total, items }, sdgs, profile] = await Promise.all([
     searchFirstTasks(f, { take: PAGE_SIZE, skip: (page - 1) * PAGE_SIZE }),
     firstTaskSdgs(),
+    userId ? matchProfile(userId) : Promise.resolve(null),
   ]);
   const anyFilter = KEYS.some((k) => f[k] !== null);
   const sdgLabels = locale === "sv" ? SDG_LABELS_SV : SDG_LABELS_EN;
@@ -71,7 +76,7 @@ export default async function FirstTasksPage({
         </div>
       ) : (
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
-          {items.map((task) => <FirstTaskCard key={task.id} task={task} />)}
+          {items.map((task) => <FirstTaskCard key={task.id} task={task} reason={reasonFor(profile, task, userId)} locale={locale} />)}
         </div>
       )}
 

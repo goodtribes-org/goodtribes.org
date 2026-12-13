@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import FileUpload from "@/components/FileUpload";
 import { saveProfile } from "./actions";
 import { SdgIcon } from "@/components/SdgIcon";
@@ -14,6 +15,7 @@ type Props = {
   country: string;
   social: Record<string, string>;
   showProfile: boolean;
+  weeklyTasksOptIn: boolean;
   image: string | null;
   isOnboarded: boolean;
   allSkills: Skill[];
@@ -28,6 +30,7 @@ export default function ProfileSetupForm({
   country,
   social,
   showProfile,
+  weeklyTasksOptIn,
   image,
   isOnboarded,
   allSkills,
@@ -35,6 +38,7 @@ export default function ProfileSetupForm({
   availability,
   currentInterests,
 }: Props) {
+  const t = useTranslations("ProfileSetupPage");
   const imageInputRef = useRef<HTMLInputElement>(null);
   const [selectedSdgs, setSelectedSdgs] = useState<number[]>(currentInterests);
 
@@ -202,6 +206,21 @@ export default function ProfileSetupForm({
         />
         <label htmlFor="showProfile" className="text-sm text-dark-slate">
           Show my profile on the members page
+        </label>
+      </div>
+
+      {/* Veckobrevet med uppgifter (#709): a question, unticked until the person says yes. */}
+      <div className="flex items-start gap-3 rounded-lg border border-muted-teal/30 bg-dry-sage/10 p-3">
+        <input
+          id="weeklyTasksOptIn"
+          name="weeklyTasksOptIn"
+          type="checkbox"
+          defaultChecked={weeklyTasksOptIn}
+          className="mt-0.5 w-4 h-4 accent-coral"
+        />
+        <label htmlFor="weeklyTasksOptIn" className="text-sm text-dark-slate">
+          <span className="font-medium">{t("weeklyTasksQuestion")}</span>
+          <span className="mt-0.5 block text-xs text-dark-slate/60">{t("weeklyTasksHint")}</span>
         </label>
       </div>
 

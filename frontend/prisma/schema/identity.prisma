@@ -34,6 +34,9 @@ model User {
   availability  String?
   showProfile   Boolean   @default(false)
   digestOptIn   Boolean   @default(true)
+  // Veckobrevet med uppgifter som passar (#709): asked at profile setup,
+  // off until the person says yes (Niklas, 2026-12-13).
+  weeklyTasksOptIn Boolean   @default(false)
   siteRole      SiteRole  @default(USER)
   suspendedAt   DateTime?
   // "Radera mitt konto" (steg 16, #569): the person's data is wiped and the

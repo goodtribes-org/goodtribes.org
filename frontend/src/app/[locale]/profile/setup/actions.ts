@@ -23,6 +23,8 @@ export async function saveProfile(formData: FormData) {
   }
 
   const showProfile = formData.get("showProfile") === "on";
+  // Asked here (#709): a weekly mail with tasks that fit, only on a yes.
+  const weeklyTasksOptIn = formData.get("weeklyTasksOptIn") === "on";
   const skillIds = formData.getAll("skillIds") as string[];
 
   const interestsRaw = formData.get("interests") as string | null;
@@ -47,6 +49,7 @@ export async function saveProfile(formData: FormData) {
       country,
       socialLinks,
       showProfile,
+      weeklyTasksOptIn,
       interests,
       availability,
       ...(image ? { image } : {}),
