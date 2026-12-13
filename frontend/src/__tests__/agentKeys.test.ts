@@ -38,7 +38,8 @@ describe("agent keys", () => {
     expect(agent).toContain("agent_projects");
     for (const n of ["my_projects", "my_todo", "submit_card_for_review"]) expect(agent).not.toContain(n);
     expect(toolsFor("SUGGEST", "member").map((t) => t.name)).not.toContain("agent_projects");
-    expect(agent).toHaveLength(ASSISTANT_TOOLS.length - 3);
+    // minus the member-only three and the two only the communicator gets (#703)
+    expect(agent).toHaveLength(ASSISTANT_TOOLS.length - 5);
   });
 
   it("tells the assistant it works as an agent, and refuses member-only tools", async () => {
@@ -68,6 +69,6 @@ describe("agent keys", () => {
     expect(keys).toMatch(/verifyApiKey\(token, "AGENT"\)/);
     const tools = readFileSync(path.join(__dirname, "..", "lib/assistantTools.ts"), "utf8");
     expect(tools).toMatch(/assistantAction\.create\(\{ data: \{ connectionId, apiKeyId,/);
-    expect(tools).toMatch(/!toolsFor\("SUGGEST", ctx\.actor\.kind\)\.some/);
+    expect(tools).toMatch(/!toolsFor\("SUGGEST", ctx\.actor\.kind, ctx\.actor\.kind === "agent" \? ctx\.actor\.role : undefined\)\.some/);
   });
 });

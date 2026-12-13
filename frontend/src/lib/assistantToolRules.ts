@@ -1,5 +1,6 @@
 import type { AssistantScopeName } from "@/lib/assistantOAuthRules";
 import { PROPOSABLE_ENTITIES, type ProposableEntity } from "@/lib/proposableFields";
+import type { AgentRole } from "@/lib/aiAgents";
 
 // The tools a member's own assistant gets over MCP (#590), and the pure
 // checks of their input. What they do is in lib/assistantTools.ts.
@@ -17,6 +18,9 @@ export type ToolDef = {
   // What an agent (#635) is told instead, where the member's wording
   // ("jag är med i", "via min assistent", Att göra) isn't true for it.
   agentDescription?: string;
+  // Only agent keys with one of these roles get the tool (agentmandat steg 1,
+  // #703). A member's assistant never does.
+  roles?: AgentRole[];
 };
 
 const projectArg = { project: { type: "string", description: "Projektets slug, från my_projects." } };
@@ -225,6 +229,44 @@ export const ASSISTANT_TOOLS: ToolDef[] = [
       additionalProperties: false,
     },
   },
+  // Agentmandat steg 1 (#703, docs/plans/agentmandat.md): the communicator
+  // drafts organisations and challenges. Nothing is published or verified
+  // here; a person does that on the site. lib/agentPlatformTools.ts.
+  {
+    name: "create_organisation",
+    description:
+      "Skapar en organisation som utkast: overifierad och inte synlig i listan över organisationer. Ägaren blir den människa som ansvarar för din nyckel, och hen verifierar och gör den synlig. Finns en organisation med samma namn redan får du tillbaka den.",
+    scope: "SUGGEST",
+    roles: ["communications"],
+    inputSchema: {
+      type: "object",
+      properties: {
+        name: { type: "string", maxLength: 120 },
+        description: { type: "string", maxLength: 2000, description: "Kort om organisationen (valfritt)." },
+      },
+      required: ["name"],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "create_challenge",
+    description:
+      "Skapar en utmaning som utkast i en organisation. Utkastet syns bara för organisationens ledare och site-admins tills en människa publicerar det. Sista dagen är när drömmar kan delas till utmaningen.",
+    scope: "SUGGEST",
+    roles: ["communications"],
+    inputSchema: {
+      type: "object",
+      properties: {
+        organisation: { type: "string", description: "Organisationens slug, från create_organisation." },
+        title: { type: "string", minLength: 5, maxLength: 200, description: "Frågan, t.ex. \"Vad är din dröm?\"" },
+        description: { type: "string", maxLength: 5000, description: "Vad utmaningen handlar om (valfritt)." },
+        support_text: { type: "string", maxLength: 1000, description: "Vilket stöd organisationen ger (valfritt). Lova bara det organisationen har bestämt." },
+        closes_on: { type: "string", description: "Sista dag, ÅÅÅÅ-MM-DD." },
+      },
+      required: ["organisation", "title", "closes_on"],
+      additionalProperties: false,
+    },
+  },
 ];
 
 export const WRITE_TOOLS = new Set(ASSISTANT_TOOLS.filter((t) => t.scope === "SUGGEST").map((t) => t.name));
@@ -237,9 +279,10 @@ export type McpCallerKind = "member" | "agent";
 export const MEMBER_ONLY_TOOLS: ReadonlySet<string> = new Set(["my_projects", "my_todo", "submit_card_for_review"]);
 export const AGENT_ONLY_TOOLS: ReadonlySet<string> = new Set(["agent_projects"]);
 
-export function toolsFor(scope: AssistantScopeName, kind: McpCallerKind = "member"): ToolDef[] {
+export function toolsFor(scope: AssistantScopeName, kind: McpCallerKind = "member", role?: AgentRole): ToolDef[] {
   const hidden = kind === "agent" ? MEMBER_ONLY_TOOLS : AGENT_ONLY_TOOLS;
-  const tools = ASSISTANT_TOOLS.filter((t) => !hidden.has(t.name) && (scope === "SUGGEST" || t.scope === "READ"));
+  const roleOk = (t: ToolDef) => !t.roles || (kind === "agent" && !!role && t.roles.includes(role));
+  const tools = ASSISTANT_TOOLS.filter((t) => !hidden.has(t.name) && roleOk(t) && (scope === "SUGGEST" || t.scope === "READ"));
   return kind === "agent" ? tools.map(forAgent) : tools;
 }
 
