@@ -1,6 +1,8 @@
 import { prisma } from "@/lib/prisma";
 import { agentUserIds } from "@/lib/aiAgents";
 import { PUBLIC_PROJECT_WHERE } from "@/lib/projectVisibility";
+import { VISIT_EVENTS, stockholmDay } from "@/lib/pageVisitRules";
+import { parseCriteria, resultsFor } from "@/lib/pilot";
 
 // The metrics for site admins (#292, #659). Headline: beslut 6's two
 // measures of going from a dream to something real, alone, with others or
@@ -166,6 +168,46 @@ async function loadActivity(since: Date, agentIds: string[], userIds?: string[])
   ].filter((a) => !agentIds.includes(a.userId));
 }
 
+// The doors (#707): per week, how often the start page was shown, how often
+// someone started on a dream in its dream box, opened Drömguiden, or looked
+// at the open tasks. Page views, not people: nothing tells two visits by
+// the same person apart, by design (beslut 5).
+export const DOOR_PAGES = {
+  start: "/",
+  dreamBox: VISIT_EVENTS["dream-box-started"],
+  guide: "/projects/new",
+  tasks: "/micro-tasks",
+} as const;
+
+export type DoorRow = { week: Date } & Record<keyof typeof DOOR_PAGES, number>;
+
+export function doorsByWeek(visits: { day: Date; page: string; count: number }[], weeks: Date[]): DoorRow[] {
+  const keys = Object.keys(DOOR_PAGES) as (keyof typeof DOOR_PAGES)[];
+  const rows = weeks.map((week) => ({ week, ...Object.fromEntries(keys.map((k) => [k, 0])) }) as DoorRow);
+  const byWeek = new Map(rows.map((r) => [r.week.getTime(), r]));
+  for (const v of visits) {
+    const row = byWeek.get(weekStart(v.day).getTime());
+    if (!row) continue;
+    for (const k of keys) if (DOOR_PAGES[k] === v.page) row[k] += v.count;
+  }
+  return rows;
+}
+
+// Pilot data at the Lansering gate (#707): of the projects that have taken
+// the gate (any outcome), how many have at least one success criterion with
+// an outcome. Read from the evaluation as it is now; nothing stores what it
+// looked like on the day of the decision.
+export function pilotDataAtGate(
+  decidedSlugs: Iterable<string>,
+  evaluations: { projectSlug: string; successCriteria: string | null; criteriaResults: unknown }[],
+): { decided: number; withData: number } {
+  const decided = new Set(decidedSlugs);
+  const withData = evaluations.filter(
+    (e) => decided.has(e.projectSlug) && resultsFor(parseCriteria(e.successCriteria), e.criteriaResults).some((r) => r.outcome !== null),
+  ).length;
+  return { decided: decided.size, withData };
+}
+
 export type EventSummary = { code: string; title: string; startsAt: Date | null; people: number; dreams: number; firstTasks: number; helped: number };
 
 export type Metrics = {
@@ -174,6 +216,8 @@ export type Metrics = {
   dreamToReality: DreamToReality;
   // Published projects with at least two people active, per week.
   twoActive: number[];
+  doors: DoorRow[];
+  pilotGate: { decided: number; withData: number };
   events: EventSummary[];
 };
 
@@ -208,6 +252,20 @@ export async function getMetrics(now = new Date()): Promise<Metrics> {
     prisma.phaseGateDecision.findMany({ where: { fromPhase: { in: ["IDEA", "SPRINT"] }, outcome: "CONTINUE" }, select: { projectId: true, createdAt: true } }),
     prisma.impactReport.findMany({ where: { kind: "DELIVERED", verifiedAt: { not: null }, rejectedAt: null }, select: { projectId: true, verifiedAt: true } }),
   ]);
+  const [doorVisits, launchGates] = await Promise.all([
+    prisma.pageVisit.findMany({
+      where: { day: { gte: stockholmDay(start) }, page: { in: Object.values(DOOR_PAGES) } },
+      select: { day: true, page: true, count: true },
+    }),
+    prisma.phaseGateDecision.findMany({
+      where: { fromPhase: "PRODUCTION", project: { removedAt: null, ownerId: { notIn: agents } } },
+      select: { project: { select: { slug: true } } },
+    }),
+  ]);
+  const launchSlugs = [...new Set(launchGates.map((g) => g.project.slug))];
+  const evaluations = launchSlugs.length
+    ? await prisma.pilotEvaluation.findMany({ where: { projectSlug: { in: launchSlugs } }, select: { projectSlug: true, successCriteria: true, criteriaResults: true } })
+    : [];
 
   const dreamed = new Set(ownedProjects.map((p) => p.ownerId));
   const openedTask = new Set(ownedProjects.filter((p) => p.kanbanCards.length > 0).map((p) => p.ownerId));
@@ -227,6 +285,8 @@ export async function getMetrics(now = new Date()): Promise<Metrics> {
       now,
     ),
     twoActive: activeProjectsByWeek(recentActivity, new Set(published.map((p) => p.id)), weeks),
+    doors: doorsByWeek(doorVisits, weeks),
+    pilotGate: pilotDataAtGate(launchSlugs, evaluations),
     events: events.map((e) => {
       const distinct = (types: string[]) => new Set(e.actions.filter((a) => types.includes(a.type)).map((a) => a.userId)).size;
       return {

@@ -1,12 +1,21 @@
 import { prisma } from "@/lib/prisma";
 import { ROUTE_PATTERNS } from "@/lib/routePatterns.generated";
-import { routePattern, stockholmDay } from "@/lib/pageVisitRules";
+import { routePattern, stockholmDay, visitEventPage } from "@/lib/pageVisitRules";
 
 // Besök per sida och dag (målbilden, beslut 5, #683): counting and reading.
 
 /** Counts one visit to a page address under its route pattern. */
 export async function recordPageVisit(pathname: string, now = new Date()): Promise<string> {
-  const page = routePattern(pathname, ROUTE_PATTERNS);
+  return countPage(routePattern(pathname, ROUTE_PATTERNS), now);
+}
+
+/** Counts one event (VISIT_EVENTS), or nothing for an unknown key. */
+export async function recordVisitEvent(event: unknown, now = new Date()): Promise<string | null> {
+  const page = visitEventPage(event);
+  return page ? countPage(page, now) : null;
+}
+
+async function countPage(page: string, now: Date): Promise<string> {
   const day = stockholmDay(now);
   // One statement, so two visits at the same moment both count.
   await prisma.$executeRaw`INSERT INTO "PageVisit" ("day", "page", "count") VALUES (${day}::date, ${page}, 1)

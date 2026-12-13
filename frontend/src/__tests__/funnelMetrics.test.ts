@@ -2,7 +2,7 @@ jest.mock("../lib/prisma", () => ({ prisma: {} }));
 jest.mock("../lib/aiParticipant", () => ({ getAiParticipantUser: jest.fn() }));
 jest.mock("../lib/projectVisibility", () => ({ PUBLIC_PROJECT_WHERE: {} }));
 
-import { activeProjectsByWeek, cohortFunnel, DREAM_GATE_DAYS, dreamToReality, median, recentWeeks, weekStart } from "../lib/funnelMetrics";
+import { activeProjectsByWeek, cohortFunnel, DOOR_PAGES, doorsByWeek, DREAM_GATE_DAYS, dreamToReality, median, pilotDataAtGate, recentWeeks, weekStart } from "../lib/funnelMetrics";
 
 const d = (s: string) => new Date(`${s}T12:00:00Z`);
 
@@ -98,5 +98,45 @@ describe("dreamToReality (beslut 6, #659)", () => {
   it("has no median without data", () => {
     expect(dreamToReality(projects, [], [], now).gate.medianDays).toBeNull();
     expect(median([2, 4])).toBe(3);
+  });
+});
+
+describe("doorsByWeek (#707)", () => {
+  it("sums page views per week and door, and ignores other pages and weeks", () => {
+    const weeks = [new Date("2026-12-07T00:00:00Z"), new Date("2026-12-14T00:00:00Z")];
+    const rows = doorsByWeek(
+      [
+        { day: new Date("2026-12-08T00:00:00Z"), page: DOOR_PAGES.start, count: 10 },
+        { day: new Date("2026-12-13T00:00:00Z"), page: DOOR_PAGES.start, count: 5 },
+        { day: new Date("2026-12-09T00:00:00Z"), page: DOOR_PAGES.dreamBox, count: 3 },
+        { day: new Date("2026-12-14T00:00:00Z"), page: DOOR_PAGES.guide, count: 2 },
+        { day: new Date("2026-12-15T00:00:00Z"), page: DOOR_PAGES.tasks, count: 4 },
+        { day: new Date("2026-12-15T00:00:00Z"), page: "/projects", count: 99 },
+        { day: new Date("2026-11-30T00:00:00Z"), page: DOOR_PAGES.start, count: 99 },
+      ],
+      weeks,
+    );
+    expect(rows.map(({ start, dreamBox, guide, tasks }) => ({ start, dreamBox, guide, tasks }))).toEqual([
+      { start: 15, dreamBox: 3, guide: 0, tasks: 0 },
+      { start: 0, dreamBox: 0, guide: 2, tasks: 4 },
+    ]);
+  });
+});
+
+describe("pilotDataAtGate (#707)", () => {
+  const evaluation = (projectSlug: string, results: unknown) => ({ projectSlug, successCriteria: "Tio lån i månaden\nNöjda användare", criteriaResults: results });
+  it("counts decided projects with at least one criterion that has an outcome", () => {
+    const r = pilotDataAtGate(
+      ["a", "b", "c", "a"],
+      [
+        evaluation("a", [{ criterion: "Tio lån i månaden", outcome: "MET" }]),
+        evaluation("b", [{ criterion: "Tio lån i månaden" }]),
+        evaluation("d", [{ criterion: "Nöjda användare", outcome: "PARTLY" }]),
+      ],
+    );
+    expect(r).toEqual({ decided: 3, withData: 1 });
+  });
+  it("ignores an outcome for a criterion no longer in the text", () => {
+    expect(pilotDataAtGate(["a"], [evaluation("a", [{ criterion: "Något annat", outcome: "MET" }])])).toEqual({ decided: 1, withData: 0 });
   });
 });
