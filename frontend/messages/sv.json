@@ -7876,5 +7876,32 @@
     "challenges": "Utmaningar",
     "calls": "Utlysningar",
     "finished": "Avslutade"
+  },
+  "AgentActionsAdminPage": {
+    "heading": "Agenternas logg",
+    "intro": "Det agenterna har gjort med sina nycklar de senaste 30 dagarna. Det de har publicerat kan du ångra i {days} dagar.",
+    "empty": "Agenterna har inte gjort något de senaste 30 dagarna.",
+    "colWhen": "När",
+    "colWho": "Agent",
+    "colWhat": "Vad",
+    "colTarget": "Vad det gäller",
+    "undone": "Ångrat",
+    "expired": "Kan inte ångras längre",
+    "confirmUndo": "{label}?",
+    "undoFailed": "Det gick inte att ångra.",
+    "tool": {
+      "create_organisation": "Skapade en organisation (utkast)",
+      "create_challenge": "Skrev en utmaning (utkast)",
+      "make_organisation_visible": "Gjorde en organisation synlig",
+      "publish_challenge": "Publicerade en utmaning",
+      "undo_make_organisation_visible": "Ångrat: organisationen dold igen",
+      "undo_publish_challenge": "Ångrat: utmaningen avpublicerad",
+      "create_card": "Lade ett kort i Önskelistan",
+      "comment_on_card": "Kommenterade ett kort",
+      "comment_on_field": "Kommenterade ett fält",
+      "suggest_change": "Föreslog en ändring",
+      "write_draft": "Skrev ett utkast",
+      "save_market_scan_findings": "Sparade fynd i omvärldsbevakningen"
+    }
   }
 }

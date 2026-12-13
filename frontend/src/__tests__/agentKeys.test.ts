@@ -38,8 +38,8 @@ describe("agent keys", () => {
     expect(agent).toContain("agent_projects");
     for (const n of ["my_projects", "my_todo", "submit_card_for_review"]) expect(agent).not.toContain(n);
     expect(toolsFor("SUGGEST", "member").map((t) => t.name)).not.toContain("agent_projects");
-    // minus the member-only three and the two only the communicator gets (#703)
-    expect(agent).toHaveLength(ASSISTANT_TOOLS.length - 5);
+    // minus the member-only three and the tools bound to a role (#703, #705)
+    expect(agent).toHaveLength(ASSISTANT_TOOLS.length - 3 - ASSISTANT_TOOLS.filter((t) => t.roles).length);
   });
 
   it("tells the assistant it works as an agent, and refuses member-only tools", async () => {

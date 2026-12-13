@@ -149,6 +149,7 @@ export const ROUTE_PATTERNS: readonly string[] = [
   "/signup",
   "/site-admin",
   "/site-admin/about-pillars",
+  "/site-admin/agent-actions",
   "/site-admin/ai-credits",
   "/site-admin/api-keys",
   "/site-admin/applications",
