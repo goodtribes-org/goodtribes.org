@@ -19,7 +19,7 @@ const STEPS: { key: keyof Omit<FunnelRow, "week">; label: string }[] = [
 // and how many projects have several people active. Counted from the
 // database, nothing tracked in the browser.
 export default async function MetricsPage() {
-  const [{ weeks, funnel, dreamToReality: d2r, twoActive, events }, visits] = await Promise.all([getMetrics(), pageVisitReport(30)]);
+  const [{ weeks, funnel, dreamToReality: d2r, twoActive, doors, pilotGate, events }, visits] = await Promise.all([getMetrics(), pageVisitReport(30)]);
   const visited = visits.rows.filter((r) => r.total > 0);
   const unvisited = visits.rows.filter((r) => r.total === 0);
   const maxVisits = Math.max(1, ...visited.map((r) => r.total));
@@ -69,6 +69,53 @@ export default async function MetricsPage() {
             <p className="mt-1 text-xs text-dark-slate/60">median · {d2r.impact.reached} projekt har en verifierad rapport</p>
           </div>
         </div>
+      </section>
+
+      {/* Dörrarna (#707): page views per week, not people (beslut 5). */}
+      <section className="rounded-xl border border-muted-teal/30 bg-white p-5">
+        <h2 className="text-sm font-semibold uppercase tracking-wide text-dark-slate/50">Dörrarna</h2>
+        <p className="mt-1 text-sm text-dark-slate/70">
+          Hittar folk in? Per vecka: hur ofta startsidan visades, och hur ofta någon började på en dröm i drömrutan, öppnade Drömguiden eller tittade på de öppna uppgifterna. Procent av startsidans visningar. Det är visningar, inte personer: utan cookies går två besök av samma person inte att skilja åt. Räknas sedan besöksräkningen startade.
+        </p>
+        <div className="mt-4 overflow-x-auto">
+          <table className="w-full min-w-[560px] text-sm">
+            <thead>
+              <tr className="text-left text-xs text-dark-slate/50">
+                <th className="py-2 pr-3 font-medium">Vecka</th>
+                <th className="py-2 pr-3 font-medium">Startsidan</th>
+                <th className="py-2 pr-3 font-medium">Började i drömrutan</th>
+                <th className="py-2 pr-3 font-medium">Drömguiden</th>
+                <th className="py-2 pr-3 font-medium">Öppna uppgifter</th>
+              </tr>
+            </thead>
+            <tbody>
+              {[...doors].reverse().map((r) => (
+                <tr key={r.week.toISOString()} className="border-t border-muted-teal/20">
+                  <td className="py-2 pr-3 text-dark-slate/70">{fmtWeek(r.week)}</td>
+                  <td className="py-2 pr-3 font-semibold text-dark-slate">{r.start}</td>
+                  {(["dreamBox", "guide", "tasks"] as const).map((k) => (
+                    <td key={k} className="py-2 pr-3">
+                      <span className="font-semibold text-dark-slate">{r[k]}</span>
+                      <span className="ml-1 text-xs text-dark-slate/50">{pct(r[k], r.start)}</span>
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      {/* Uppstart och Lansering: does the solution work? (#707) */}
+      <section className="rounded-xl border border-muted-teal/30 bg-white p-5">
+        <h2 className="text-sm font-semibold uppercase tracking-wide text-dark-slate/50">Pilotdata vid Lanseringsgrinden</h2>
+        <p className="mt-1 text-sm text-dark-slate/70">
+          Fungerar lösningen? Av projekten som har fattat ett beslut vid Lanseringsgrinden: hur många som har minst ett framgångskriterium med utfall. Läst ur pilotutvärderingen som den ser ut nu.
+        </p>
+        <p className="mt-3 text-4xl font-bold text-coral">{pilotGate.decided ? pct(pilotGate.withData, pilotGate.decided) : "–"}</p>
+        <p className="mt-1 text-xs text-dark-slate/60">
+          {pilotGate.decided ? <>{pilotGate.withData} av {pilotGate.decided} projekt</> : <>Inget projekt har fattat beslut vid Lanseringsgrinden än.</>}
+        </p>
       </section>
 
       <section className="rounded-xl border border-muted-teal/30 bg-white p-5">

@@ -3,6 +3,17 @@
 // its address: no project, person or id ever reaches the table.
 
 export const UNKNOWN_PAGE = "(okänd)";
+
+// What happens without a page change but is a door into the site (#707):
+// counted in the same table under a name that can't be a route pattern
+// (it doesn't start with "/"). Only these keys are accepted.
+export const VISIT_EVENTS = { "dream-box-started": "(händelse) drömrutan påbörjad" } as const;
+export type VisitEvent = keyof typeof VISIT_EVENTS;
+
+/** The table name for an event key from the browser, or null if it isn't one. Pure. */
+export function visitEventPage(key: unknown): string | null {
+  return typeof key === "string" && Object.prototype.hasOwnProperty.call(VISIT_EVENTS, key) ? VISIT_EVENTS[key as VisitEvent] : null;
+}
 const LOCALES = new Set(["sv", "en"]);
 
 type Seg = { kind: "static"; value: string } | { kind: "param" } | { kind: "catchAll"; optional: boolean };

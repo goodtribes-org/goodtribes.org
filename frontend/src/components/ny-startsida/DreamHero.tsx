@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
+import { countVisitEvent } from "@/components/PageVisitBeacon";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import { newHomeDisplayFont } from "./fonts";
@@ -94,6 +95,7 @@ export default function DreamHero() {
   const router = useRouter();
 
   const [step, setStep] = useState(0);
+  const countedStart = useRef(false);
   const [answers, setAnswers] = useState<Partial<Record<GuideArea, string>>>({});
   const [followUps, setFollowUps] = useState<Partial<Record<GuideArea, FollowUp>>>({});
   // On a vague answer the box asks one follow-up before moving on, the
@@ -109,6 +111,11 @@ export default function DreamHero() {
 
   function go(s: number) {
     setAsking(false);
+    // Past the first question: someone has started on a dream (#707). Once.
+    if (s === 1 && !countedStart.current) {
+      countedStart.current = true;
+      countVisitEvent("dream-box-started");
+    }
     setStep(s);
   }
 

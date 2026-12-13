@@ -1,4 +1,4 @@
-import { isBot, routePattern, stockholmDay, UNKNOWN_PAGE } from "../lib/pageVisitRules";
+import { isBot, routePattern, stockholmDay, UNKNOWN_PAGE, VISIT_EVENTS, visitEventPage } from "../lib/pageVisitRules";
 import { ROUTE_PATTERNS } from "../lib/routePatterns.generated";
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const gen = require("../../scripts/gen-route-patterns.mjs");
@@ -39,5 +39,15 @@ describe("page visits", () => {
 
   it("has every page of the app in the generated list (run scripts/gen-route-patterns.mjs)", () => {
     expect([...ROUTE_PATTERNS]).toEqual(gen.routePatternsFromFiles(gen.trackedPageFiles()));
+  });
+});
+
+describe("visit events (#707)", () => {
+  it("accepts only the listed keys, and never a name that looks like a page", () => {
+    expect(visitEventPage("dream-box-started")).toBe(VISIT_EVENTS["dream-box-started"]);
+    expect(visitEventPage("toString")).toBeNull();
+    expect(visitEventPage("/projects")).toBeNull();
+    expect(visitEventPage(42)).toBeNull();
+    for (const page of Object.values(VISIT_EVENTS)) expect(page.startsWith("/")).toBe(false);
   });
 });
