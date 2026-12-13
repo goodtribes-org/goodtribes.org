@@ -7823,7 +7823,11 @@
     "nextHeading": "Your next step",
     "allDone": "Every step of the Dream phase is done. Now you can decide whether to move on.",
     "ownWay": "You can do it on your own. Every step has suggestions to start from, and you decide what holds.",
-    "ownWayManual": "You can do it on your own, at your own pace."
+    "ownWayManual": "You can do it on your own, at your own pace.",
+    "confirmQuestion": "Your description is ready. Does it hold?",
+    "confirmYes": "Yes, it does",
+    "confirming": "Saving…",
+    "confirmEdit": "Edit the description"
   },
   "OptionalHelp": {
     "summary": "Want help from others?",

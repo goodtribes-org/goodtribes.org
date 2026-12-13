@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
+import ConfirmDescription from "./ConfirmDescription";
 
 // The top of the Idé page for a lead (Niklas, 2026-12-11): what you want to
 // achieve and your next step, before anything about other people. The next
@@ -11,6 +12,7 @@ export default async function NextStepBox({
   created,
   aiAvailable,
   next,
+  confirmDescription = false,
 }: {
   locale: string;
   slug: string;
@@ -18,6 +20,10 @@ export default async function NextStepBox({
   created: boolean;
   aiAvailable: boolean;
   next: { key: string; label: string } | null;
+  // The description exists but no lead has said it holds yet (#706). The
+  // step can count as done on its own (summary + description), so this asks
+  // until someone ticks it themselves.
+  confirmDescription?: boolean;
 }) {
   const t = await getTranslations({ locale, namespace: "NextStepBox" });
   const goal = summary?.trim() ?? "";
@@ -38,7 +44,9 @@ export default async function NextStepBox({
         </div>
         <div>
           <h2 className="text-xs font-semibold uppercase tracking-wide text-seagrass">{t("nextHeading")}</h2>
-          {next ? (
+          {confirmDescription ? (
+            <ConfirmDescription slug={slug} />
+          ) : next ? (
             <Link href={`/projects/${slug}/ide?step=${next.key}`} className="mt-1 inline-flex items-center gap-1 font-semibold text-dark-slate hover:text-seagrass">
               {next.label} <span aria-hidden>→</span>
             </Link>
