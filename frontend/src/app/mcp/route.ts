@@ -38,6 +38,7 @@ export async function POST(req: Request) {
     const res = await handleRpc(msg, {
       scope: actor.scope,
       kind: actor.kind,
+      role: actor.kind === "agent" ? actor.role : undefined,
       run: async (name, args) => {
         if (WRITE_TOOLS.has(name) && !(await checkRateLimit(`mcp-write:${rateKey}`, WRITES_PER_HOUR, 3600))) {
           return { text: "För många ändringar den senaste timmen. Vänta en stund.", isError: true };

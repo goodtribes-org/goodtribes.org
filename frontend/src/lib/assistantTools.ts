@@ -28,6 +28,7 @@ import { CUSTOMER_MODEL_BLOCKS, LEGACY_LEAN_CANVAS_FIELDS } from "@/app/[locale]
 import { htmlToText } from "@/lib/htmlToText";
 import { agentUserIds } from "@/lib/aiAgents";
 import { getTranslations } from "next-intl/server";
+import { createChallengeDraft, createOrganisationDraft } from "@/lib/agentPlatformTools";
 
 // What the tools of a member's own assistant do (#590). Every tool acts as
 // the member and checks the member's rights exactly as the site does; the
@@ -447,11 +448,14 @@ const HANDLERS: Record<string, (ctx: Ctx, args: Record<string, unknown>) => Prom
   write_canvas_block: (ctx, args) => writeDraft(ctx, args, canvasField(args)),
   suggest_canvas_change: (ctx, args) => suggestChange(ctx, args, canvasField(args)),
   save_market_scan_findings: saveMarketScanFindings,
+  // Agentmandat steg 1 (#703): only the communicator's key gets these.
+  create_organisation: (ctx, args) => createOrganisationDraft(ctx, args, logAction),
+  create_challenge: (ctx, args) => createChallengeDraft(ctx, args, logAction),
 };
 
 export async function runAssistantTool(ctx: Ctx, name: string, args: Record<string, unknown>): Promise<{ text: string; isError?: boolean }> {
   const handler = HANDLERS[name];
-  if (!handler || !toolsFor("SUGGEST", ctx.actor.kind).some((t) => t.name === name)) return { text: `Okänt verktyg: ${name}`, isError: true };
+  if (!handler || !toolsFor("SUGGEST", ctx.actor.kind, ctx.actor.kind === "agent" ? ctx.actor.role : undefined).some((t) => t.name === name)) return { text: `Okänt verktyg: ${name}`, isError: true };
   if (WRITE_TOOLS.has(name) && ctx.actor.scope !== "SUGGEST") return { text: "Kopplingen får bara läsa. Medlemmen kan ändra det under Mitt GoodTribes → Kopplingar.", isError: true };
   try {
     return { text: JSON.stringify(await handler(ctx, args)) };
