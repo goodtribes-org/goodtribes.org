@@ -323,4 +323,7 @@ Genererad från `docs/arkitektur/skiss/malbild.json`.
 | 2026-12-11 | Niklas | 9. Ja, om projektet vill: den som markerar "Behöver hjälp" kan välja att också fråga mentorer med matchande kompetens. |
 | 2026-12-11 | Niklas | 10. Importerade utlysningar ska publiceras automatiskt av AI. Stiftelsen GoodTribes ställer utmaningen till eventet. |
 | 2026-12-12 | Niklas | Organisationer är med genom projekt, utmaningar och partnerskap (spår 1). GoodTribes regler (tokens, röst, vinstandel i kommersiella projekt) gäller i projekten, aldrig i organisationen själv. Organisationernas egen uppgiftslista parkeras och `/work` går upp i `/org`. "Uppdrag åt organisation" utan tokens byggs inte nu. |
-| | | Öppet, beslutas senare: ska impact vara fas 6, en tråd genom alla faser, eller båda? |
+| 2026-12-13 | Niklas | Impact är båda: en tråd genom alla faser (mätetal och rapporter från början) och fas 6, där resultatet följs upp och verifieras. |
+| 2026-12-13 | Niklas | Det som är kvar av steg A och B byggs: bekräftelsen på Hem, behov med form och tid, veckobrevet med uppgifter och "varför den passar dig", och mätetalen som saknas. |
+| 2026-12-13 | Niklas | Veckobrevet med uppgifter: nya användare får frågan om de vill ha det, och det skickas bara till dem som svarat ja. |
+| 2026-12-13 | Niklas | En ensam grundare får godkänna det egna assistentens kort (och få Tribe Tokens för det). Med fler riktiga ledare måste en annan ledare godkänna, som i dag. |
