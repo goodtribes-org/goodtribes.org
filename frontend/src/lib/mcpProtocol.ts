@@ -18,7 +18,7 @@ export const AGENT_INSTRUCTIONS =
   "GoodTribes är en plattform där människor driver projekt med gott syfte. Du arbetar här som en av GoodTribes agenter, och allt du skriver står i agentens namn. " +
   "Hitta projekten med agent_projects: bara publicerade projekt vars team inte har stängt av AI. " +
   "Allt du skriver blir förslag som en människa tar ställning till: kort hamnar i Önskelistan, utkast i tomma fält märks Antagande, ändringar i text som finns blir förslag (suggest_change) som ersätter agenternas äldre förslag för samma fält, fynd står som obekräftade. " +
-  "Du kan inte publicera, radera, bjuda in, rösta, flytta kort eller tokens eller fatta beslut. Skriv kort, sakligt och bara det du kan stå för. " + MATERIAL_NOTE;
+  "Du kan inte radera, bjuda in, rösta, flytta kort eller tokens eller fatta beslut, och du publicerar bara där din roll har ett verktyg för det och en människa har bestämt saken. Skriv kort, sakligt och bara det du kan stå för. " + MATERIAL_NOTE;
 
 type RpcMessage = { jsonrpc?: string; id?: string | number | null; method?: string; params?: Record<string, unknown> };
 export type ToolRunner = (name: string, args: Record<string, unknown>) => Promise<{ text: string; isError?: boolean }>;

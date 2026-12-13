@@ -7876,5 +7876,32 @@
     "challenges": "Challenges",
     "calls": "Funding calls",
     "finished": "Finished"
+  },
+  "AgentActionsAdminPage": {
+    "heading": "The agents' log",
+    "intro": "What the agents did with their keys in the last 30 days. You can undo what they published for {days} days.",
+    "empty": "The agents haven't done anything in the last 30 days.",
+    "colWhen": "When",
+    "colWho": "Agent",
+    "colWhat": "What",
+    "colTarget": "About",
+    "undone": "Undone",
+    "expired": "Can no longer be undone",
+    "confirmUndo": "{label}?",
+    "undoFailed": "It couldn't be undone.",
+    "tool": {
+      "create_organisation": "Created an organisation (draft)",
+      "create_challenge": "Wrote a challenge (draft)",
+      "make_organisation_visible": "Made an organisation visible",
+      "publish_challenge": "Published a challenge",
+      "undo_make_organisation_visible": "Undone: organisation hidden again",
+      "undo_publish_challenge": "Undone: challenge unpublished",
+      "create_card": "Added a card to the wishlist",
+      "comment_on_card": "Commented on a card",
+      "comment_on_field": "Commented on a field",
+      "suggest_change": "Suggested a change",
+      "write_draft": "Wrote a draft",
+      "save_market_scan_findings": "Saved market scan findings"
+    }
   }
 }

@@ -103,8 +103,8 @@ describe("MCP protocol", () => {
 
 describe("assistant tools", () => {
   it("every write tool needs the suggest scope", () => {
-    expect([...WRITE_TOOLS].sort()).toEqual(["comment_on_card", "comment_on_field", "create_card", "create_challenge", "create_organisation", "save_market_scan_findings", "submit_card_for_review", "suggest_canvas_change", "suggest_change", "write_canvas_block", "write_draft"]);
-    expect(toolsFor("SUGGEST").map((t) => t.name)).toEqual(ASSISTANT_TOOLS.map((t) => t.name).filter((n) => n !== "agent_projects" && n !== "create_organisation" && n !== "create_challenge"));
+    expect([...WRITE_TOOLS].sort()).toEqual(["comment_on_card", "comment_on_field", "create_card", "create_challenge", "create_organisation", "make_organisation_visible", "publish_challenge", "save_market_scan_findings", "submit_card_for_review", "suggest_canvas_change", "suggest_change", "write_canvas_block", "write_draft"]);
+    expect(toolsFor("SUGGEST").map((t) => t.name)).toEqual(ASSISTANT_TOOLS.map((t) => t.name).filter((n) => n !== "agent_projects" && !ASSISTANT_TOOLS.find((t) => t.name === n)?.roles));
   });
 
   it("checks text input", () => {

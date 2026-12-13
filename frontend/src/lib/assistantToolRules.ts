@@ -267,6 +267,34 @@ export const ASSISTANT_TOOLS: ToolDef[] = [
       additionalProperties: false,
     },
   },
+  // Agentmandat steg 3 (#705), "gör och meddela": published at once, the
+  // key's owner is told and can undo it for 7 days. lib/agentPublishTools.ts.
+  {
+    name: "make_organisation_visible",
+    description:
+      "Gör en organisation som nyckelns ägare äger synlig i listan över organisationer. Gör det bara när en människa har bestämt att organisationen ska finnas. Nyckelns ägare får en notis och kan ångra det i 7 dagar. Verifiering gör alltid en människa.",
+    scope: "SUGGEST",
+    roles: ["communications"],
+    inputSchema: {
+      type: "object",
+      properties: { organisation: { type: "string", description: "Organisationens slug." } },
+      required: ["organisation"],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "publish_challenge",
+    description:
+      "Publicerar ett utkast till utmaning, så att alla kan dela drömmar till den. Gör det bara när en människa har bestämt utmaningen i sak (frågan och sista dagen). Nyckelns ägare får en notis och kan ångra det i 7 dagar. Utmaningen syns först när organisationen är synlig.",
+    scope: "SUGGEST",
+    roles: ["communications"],
+    inputSchema: {
+      type: "object",
+      properties: { challenge: { type: "string", description: "Utmaningens slug, från create_challenge." } },
+      required: ["challenge"],
+      additionalProperties: false,
+    },
+  },
 ];
 
 export const WRITE_TOOLS = new Set(ASSISTANT_TOOLS.filter((t) => t.scope === "SUGGEST").map((t) => t.name));

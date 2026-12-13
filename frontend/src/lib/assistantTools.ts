@@ -29,6 +29,7 @@ import { htmlToText } from "@/lib/htmlToText";
 import { agentUserIds } from "@/lib/aiAgents";
 import { getTranslations } from "next-intl/server";
 import { createChallengeDraft, createOrganisationDraft } from "@/lib/agentPlatformTools";
+import { makeOrganisationVisible, publishChallengeAsAgent } from "@/lib/agentPublishTools";
 
 // What the tools of a member's own assistant do (#590). Every tool acts as
 // the member and checks the member's rights exactly as the site does; the
@@ -451,6 +452,9 @@ const HANDLERS: Record<string, (ctx: Ctx, args: Record<string, unknown>) => Prom
   // Agentmandat steg 1 (#703): only the communicator's key gets these.
   create_organisation: (ctx, args) => createOrganisationDraft(ctx, args, logAction),
   create_challenge: (ctx, args) => createChallengeDraft(ctx, args, logAction),
+  // Steg 3 (#705): published at once, undoable on /site-admin/agent-actions.
+  make_organisation_visible: (ctx, args) => makeOrganisationVisible(ctx, args, logAction),
+  publish_challenge: (ctx, args) => publishChallengeAsAgent(ctx, args, logAction),
 };
 
 export async function runAssistantTool(ctx: Ctx, name: string, args: Record<string, unknown>): Promise<{ text: string; isError?: boolean }> {

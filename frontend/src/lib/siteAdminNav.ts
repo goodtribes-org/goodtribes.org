@@ -60,6 +60,7 @@ export const SITE_ADMIN_GROUPS: AdminNavGroup[] = [
       { href: "/site-admin/events", label: "Event (QR-kväll)", short: "Event" },
       { href: "/site-admin/feature-flags", label: "Funktionsflaggor" },
       { href: "/site-admin/api-keys", label: "API-nycklar" },
+      { href: "/site-admin/agent-actions", label: "Agenternas logg" },
     ],
   },
 ];
