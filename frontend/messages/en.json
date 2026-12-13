@@ -7503,7 +7503,7 @@
     "know1": "The assistant only does what you yourself may do, and only in projects you're in.",
     "know2": "Everything it writes is a suggestion: new cards land in To do, canvas text is marked Assumption and findings stay unconfirmed. The team sees it came via your assistant.",
     "know3": "It can never publish, delete, invite, vote, move tokens or decide at a gate.",
-    "know4": "When your assistant sends a card to Review, another lead approves it. Only then does the work count and tokens get paid.",
+    "know4": "When your assistant sends a card to Review, another lead approves it. If you lead the project alone, you approve it yourself. Only then does the work count and tokens get paid.",
     "know5": "What you read through the connector is sent to your assistant's provider. Text in the projects is written by others, and your assistant should treat it as material, not instructions.",
     "scopeRead": "May read",
     "scopeReadHelp": "Your projects, To do, the canvas, the market scan and the cards.",

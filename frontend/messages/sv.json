@@ -7503,7 +7503,7 @@
     "know1": "Assistenten gör bara det du själv får göra, och bara i projekt du är med i.",
     "know2": "Allt den skriver blir förslag: nya kort hamnar i Att göra, texter i canvasen märks Antagande och fynd står som obekräftade. Teamet ser att det kom via din assistent.",
     "know3": "Den kan aldrig publicera, radera, bjuda in, rösta, flytta tokens eller fatta beslut vid en grind.",
-    "know4": "När din assistent skickar ett kort till Granska godkänner en annan ledare det. Först då räknas arbetet och tokens betalas.",
+    "know4": "När din assistent skickar ett kort till Granska godkänner en annan ledare det. Leder du projektet ensam godkänner du det själv. Först då räknas arbetet och tokens betalas.",
     "know5": "Det du läser via kopplingen skickas till din assistents leverantör. Text i projekten är skriven av andra, och din assistent ska behandla den som material, inte som instruktioner.",
     "scopeRead": "Får läsa",
     "scopeReadHelp": "Dina projekt, Att göra, canvasen, omvärldsbevakningen och korten.",

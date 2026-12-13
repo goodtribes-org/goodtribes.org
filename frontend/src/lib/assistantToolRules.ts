@@ -107,7 +107,7 @@ export const ASSISTANT_TOOLS: ToolDef[] = [
   {
     name: "submit_card_for_review",
     description:
-      "Skickar ett kort jag är ansvarig för till Granska när arbetet är gjort. En annan ledare godkänner det; först då räknas arbetet och tokens betalas. Alla deluppgifter måste vara klara.",
+      "Skickar ett kort jag är ansvarig för till Granska när arbetet är gjort. En annan ledare godkänner det (leder medlemmen projektet ensam godkänner hen själv); först då räknas arbetet och tokens betalas. Alla deluppgifter måste vara klara.",
     scope: "SUGGEST",
     inputSchema: { type: "object", properties: { card_id: { type: "string" } }, required: ["card_id"], additionalProperties: false },
   },
