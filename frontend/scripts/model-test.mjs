@@ -47,7 +47,7 @@ const client = new Anthropic({ apiKey, maxRetries: 2, timeout: 600_000 });
 const BASE = "claude-sonnet-5-5"; // the chain's material comes from today's model
 const MODELS = (process.env.MODELS ?? "claude-haiku-5-5,claude-sonnet-5-5,claude-opus-5-5").split(",");
 const only = process.env.PROJECTS?.split(",");
-const projects = JSON.parse(fs.readFileSync(FE + "/scripts/model-test/projects.json", "utf8")).filter((p) => !only || only.includes(p.id));
+const projects = JSON.parse(fs.readFileSync(path.resolve(FE, process.env.PROJECTS_FILE ?? "scripts/model-test/projects.json"), "utf8")).filter((p) => !only || only.includes(p.id));
 
 const TASKS = [
   { key: "basics", label: "Grunden", system: P.BASICS_SYSTEM_PROMPT, tool: P.BASICS_TOOL },
@@ -138,8 +138,17 @@ async function call(model, task, content) {
 // ─── The run ────────────────────────────────────────────────────────────────
 
 const results = []; // { project, task, model, ...call }
-await Promise.all(
-  projects.map(async (p) => {
+// At most CONCURRENCY projects at a time (default 3): the organisation's limit on
+// concurrent requests is shared with production, so a test must leave room.
+const CONCURRENCY = Number(process.env.CONCURRENCY ?? 3);
+async function eachLimited(items, fn) {
+  let next = 0;
+  await Promise.all(Array.from({ length: Math.min(CONCURRENCY, items.length) }, async () => {
+    while (next < items.length) await fn(items[next++]);
+  }));
+}
+await eachLimited(
+  projects, async (p) => {
     const answers = {}; // Sonnet's chain: the material every model gets
     for (const t of TASKS) {
       const content = material(t.key, p, answers);
@@ -148,7 +157,7 @@ await Promise.all(
       answers[t.key] = runs.find((x) => x.m === BASE)?.r.input ?? runs.find((x) => x.r.input)?.r.input ?? null;
       console.log(p.id, t.key, runs.map(({ m, r }) => `${m.replace("claude-", "")}:${r.error ? "FEL" : Math.round(r.ms / 100) / 10 + "s"}`).join(" "));
     }
-  }),
+  },
 );
 fs.writeFileSync(path.join(outDir, "results.json"), JSON.stringify(results, null, 2));
 

@@ -48,7 +48,7 @@ const MODELS = (process.env.MODELS ?? "claude-haiku-5-5,claude-sonnet-5-5,claude
 const REPEAT = Number(process.env.REPEAT ?? 1);
 const onlyProjects = process.env.PROJECTS?.split(",");
 const onlyPhases = process.env.PHASES?.split(",");
-const projects = JSON.parse(fs.readFileSync(FE + "/scripts/model-test/projects.json", "utf8")).filter((p) => !onlyProjects || onlyProjects.includes(p.id));
+const projects = JSON.parse(fs.readFileSync(path.resolve(FE, process.env.PROJECTS_FILE ?? "scripts/model-test/projects.json"), "utf8")).filter((p) => !onlyProjects || onlyProjects.includes(p.id));
 
 const T = (phase, key, label, system, tool) => ({ phase, key: `${phase}.${key}`, label: `${phase}: ${label}`, system, tool });
 const ALL_TASKS = [
@@ -129,8 +129,17 @@ async function basics(p) {
 
 const results = [];
 let chainCost = 0;
-await Promise.all(
-  projects.map(async (p) => {
+// At most CONCURRENCY projects at a time (default 3): the organisation's limit on
+// concurrent requests is shared with production, so a test must leave room.
+const CONCURRENCY = Number(process.env.CONCURRENCY ?? 3);
+async function eachLimited(items, fn) {
+  let next = 0;
+  await Promise.all(Array.from({ length: Math.min(CONCURRENCY, items.length) }, async () => {
+    while (next < items.length) await fn(items[next++]);
+  }));
+}
+await eachLimited(
+  projects, async (p) => {
     const b = await basics(p);
     chainCost += b.cost;
     const chain = { idea: b.input };
@@ -142,7 +151,7 @@ await Promise.all(
       chain[t.key] = runs.find((x) => x.m === BASE && x.r.input)?.r.input ?? runs.find((x) => x.r.input)?.r.input ?? null;
       console.log(p.id, t.key, runs.map(({ m, r }) => `${m.replace("claude-", "")}:${r.error ? "FEL" : Math.round(r.ms / 100) / 10 + "s"}`).join(" "));
     }
-  }),
+  },
 );
 fs.writeFileSync(path.join(outDir, "results.json"), JSON.stringify(results, null, 2));
 
