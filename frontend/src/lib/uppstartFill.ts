@@ -28,10 +28,17 @@ import { fillImpactModel, fillValueProposition } from "@/lib/ideaFill";
 import { resolveAiMode } from "@/lib/aiMode";
 import { composeHypothesis, MVP_TYPES, type HypothesisWords } from "@/lib/mvp";
 import type { MvpType } from "@prisma/client";
+import { isAiProjectStartAvailable } from "@/lib/aiProjectStart";
+import {
+  UPPSTART_PREFILL_SECTIONS,
+  UPPSTART_SECTION_KEYS,
+  shouldPrefillUppstart,
+  uppstartSectionsAtGate,
+} from "@/lib/uppstartPrefillRules";
 
 // ─── Fill status (drives the Uppstart page's placeholders) ─────────────────
 
-export const UPPSTART_SECTIONS = ["valueProposition", "mvp", "impactModel", "tasks", "plan"] as const;
+export const UPPSTART_SECTIONS = UPPSTART_SECTION_KEYS;
 export type UppstartSection = (typeof UPPSTART_SECTIONS)[number];
 export type UppstartFillState = PhaseFillState;
 export type UppstartFillStatus = Partial<Record<UppstartSection, UppstartFillState>>;
@@ -217,4 +224,30 @@ export async function startUppstartFill(p: UppstartFillParams): Promise<void> {
       },
     },
   });
+}
+
+// ─── Straight from the dream (#723) ─────────────────────────────────────────
+
+// When the first Idé fill is done, the AI goes on into Uppstart: the value
+// proposition, the impact model, the MVP and the pilot plan, all marked as
+// assumptions for the team to go through. Returns whether it started.
+export async function prefillUppstartFromIdea(p: { projectId: string; projectSlug: string; userId: string; ideaMode: string; retry: boolean }): Promise<boolean> {
+  const [project, fillRow] = await Promise.all([
+    prisma.project.findUnique({ where: { id: p.projectId }, select: { phase: true } }),
+    prisma.phaseFill.findUnique({ where: { projectId_phase: { projectId: p.projectId, phase: "PILOT" } }, select: { projectId: true } }),
+  ]);
+  if (!project) return false;
+  if (!(await isAiProjectStartAvailable(p.userId))) return false;
+  const { mode } = await resolveAiMode({ projectId: p.projectId, feature: "project-plan", phase: "PILOT" });
+  const go = shouldPrefillUppstart({ ideaMode: p.ideaMode, retry: p.retry, phase: project.phase, uppstartMode: mode, uppstartFillExists: !!fillRow });
+  if (!go) return false;
+  await startUppstartFill({ projectId: p.projectId, projectSlug: p.projectSlug, userId: p.userId, only: [...UPPSTART_PREFILL_SECTIONS] });
+  return true;
+}
+
+// The gate into Uppstart: what's left, plus the tasks (uppstartSectionsAtGate).
+export async function startUppstartFillAtGate(p: { projectId: string; projectSlug: string; userId: string }): Promise<void> {
+  const row = await prisma.phaseFill.findUnique({ where: { projectId_phase: { projectId: p.projectId, phase: "PILOT" } }, select: { status: true } });
+  const status = row ? parseUppstartStatus(row.status) : {};
+  await startUppstartFill({ ...p, only: uppstartSectionsAtGate(status) });
 }

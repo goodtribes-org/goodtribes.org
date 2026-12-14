@@ -469,6 +469,9 @@ export type IdeaFillParams = {
   userId: string;
   // Retry: run only these sections (default: all four).
   only?: FillSection[];
+  // Set by runIdeaFill when it was asked for some sections only (a retry).
+  // The job runner always passes `only`, so this is what tells a retry apart.
+  retry?: boolean;
 };
 
 // Runs after the project exists, in the background (fire-and-forget from
@@ -483,7 +486,7 @@ export async function runIdeaFill(p: IdeaFillParams): Promise<void> {
   // Runs as a job (steg 9, #552): survives a restart, has a cap and can be
   // cancelled. The job stores these params and calls runIdeaFillJob.
   const sections: FillSection[] = p.only ?? IDEA_FILL_DEFAULT_SECTIONS;
-  const started = await startAiJob({ kind: "idea", params: { ...p, sections } });
+  const started = await startAiJob({ kind: "idea", params: { ...p, sections, retry: !!p.only } });
   if (!started.ok) await Promise.all(sections.map((s) => setFillState(p.dreamId, s, "failed")));
 }
 
@@ -586,5 +589,15 @@ export async function runIdeaFillJob(p: IdeaFillParams, jobId: string): Promise<
   if (wanted("critique")) {
     if (agent) await run("critique", async () => void (await runCritique(p.projectId, null, jobId)));
     else await setFillState(p.dreamId, "critique", "skipped");
+  }
+
+  // Then on into Uppstart, from what Idé just drafted (#723). Its own job,
+  // so a failure there never marks Idé as failed. Imported here, not at the
+  // top: uppstartFill imports this module.
+  try {
+    const { prefillUppstartFromIdea } = await import("@/lib/uppstartFill");
+    await prefillUppstartFromIdea({ projectId: p.projectId, projectSlug: p.projectSlug, userId: p.userId, ideaMode: p.mode, retry: p.retry !== false });
+  } catch (err) {
+    logger.error("idea-fill: could not start the Uppstart prefill", { projectId: p.projectId, err: String(err) });
   }
 }
