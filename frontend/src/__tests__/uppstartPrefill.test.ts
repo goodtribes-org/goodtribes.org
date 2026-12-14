@@ -1,4 +1,4 @@
-import { shouldPrefillUppstart, uppstartSectionsAtGate, UPPSTART_PREFILL_SECTIONS, UPPSTART_SECTION_KEYS as UPPSTART_SECTIONS } from "@/lib/uppstartPrefillRules";
+import { prefillBlocker, shouldPrefillUppstart, uppstartSectionsAtGate, UPPSTART_PREFILL_SECTIONS, UPPSTART_SECTION_KEYS as UPPSTART_SECTIONS } from "@/lib/uppstartPrefillRules";
 
 // #723: AI fills Idé and Uppstart straight from the dream.
 describe("shouldPrefillUppstart", () => {
@@ -22,6 +22,18 @@ describe("shouldPrefillUppstart", () => {
   it("not once the project has left Idé, or Uppstart has been filled before", () => {
     expect(shouldPrefillUppstart({ ...base, phase: "PILOT" })).toBe(false);
     expect(shouldPrefillUppstart({ ...base, uppstartFillExists: true })).toBe(false);
+  });
+});
+
+describe("prefillBlocker says why (#725)", () => {
+  const base = { ideaMode: "AGENT", retry: false, phase: "IDEA", uppstartMode: "AGENT", uppstartFillExists: false };
+  it("one reason per rule, null when it should start", () => {
+    expect(prefillBlocker(base)).toBeNull();
+    expect(prefillBlocker({ ...base, retry: true })).toBe("retry");
+    expect(prefillBlocker({ ...base, phase: "PILOT" })).toBe("phase");
+    expect(prefillBlocker({ ...base, ideaMode: "MANUAL" })).toBe("idea_mode");
+    expect(prefillBlocker({ ...base, uppstartMode: "ASSIST" })).toBe("uppstart_mode");
+    expect(prefillBlocker({ ...base, uppstartFillExists: true })).toBe("already_filled");
   });
 });
 

@@ -14,8 +14,11 @@ import type { AgentRole } from "@/lib/aiAgents";
 // settings, with "Startat av" too, and like it always needs a reason.
 // membership.leave (#645) is the "Lämna projektet" button for the caller's
 // own membership only: it never removes anyone else.
+// uppstart.prefill (#725) starts the Uppstart fill a new project gets straight
+// from the dream (#723), for a project already in Idé: drafts marked as
+// assumptions, never over anything written.
 
-export const ADMIN_OPS = ["status", "canvas.set-block", "market-scan", "gate.brief", "ownership.set", "membership.leave"] as const;
+export const ADMIN_OPS = ["status", "canvas.set-block", "market-scan", "gate.brief", "ownership.set", "membership.leave", "uppstart.prefill"] as const;
 export type AdminOp = (typeof ADMIN_OPS)[number];
 
 /** Ops that call the AI run as background jobs (AiJob), one per project. */
