@@ -333,7 +333,10 @@ export async function researchMarket(
   for (let i = 0; i < 2; i++) {
     const response = await client.messages.create({
       model: MODEL,
-      max_tokens: 4000,
+      // After three searches the reply used to hit 4000 tokens before the
+      // report was done, and the report came back empty: no finds saved,
+      // the call still paid for (#730, measured 2026-12-14).
+      max_tokens: 16000,
       system: MARKET_SCAN_SYSTEM_PROMPT,
       tools,
       messages,
