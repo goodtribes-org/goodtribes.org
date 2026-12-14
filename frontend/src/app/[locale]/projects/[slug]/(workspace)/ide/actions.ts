@@ -13,7 +13,7 @@ import { isAiProjectStartAvailable } from "@/lib/aiProjectStart";
 import { buildTranscript, runIdeaFill, type FillSection } from "@/lib/ideaFill";
 import { InsightError, runCritique, runInterviewSynthesis } from "@/lib/ideaInsights";
 import { aiGateMessage, resolveAiMode, type AiGateBlockReason } from "@/lib/aiMode";
-import { startUppstartFill } from "@/lib/uppstartFill";
+import { startUppstartFillAtGate } from "@/lib/uppstartFill";
 import { markChecklistDone } from "../../guide/actions";
 import { logger } from "@/lib/logger";
 import type { PhaseGateOutcome } from "@prisma/client";
@@ -220,7 +220,8 @@ export async function decideIdeaGate(projectSlug: string, outcome: string, note:
   // right away; otherwise the page offers to (or the team does it by hand).
   if (!(await isAiProjectStartAvailable(userId))) return {};
   const { mode } = await resolveAiMode({ projectId: project.id, feature: "project-plan", phase: "PILOT" });
-  if (mode === "AGENT") await startUppstartFill({ projectId: project.id, projectSlug: project.slug, userId });
+  // What the prefill from the dream already wrote isn't run again (#723).
+  if (mode === "AGENT") await startUppstartFillAtGate({ projectId: project.id, projectSlug: project.slug, userId });
   return { next: `/projects/${project.slug}/uppstart` };
 }
 
