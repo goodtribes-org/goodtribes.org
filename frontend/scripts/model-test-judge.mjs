@@ -5,6 +5,10 @@
 //
 //   node scripts/model-test-judge.mjs <dir with results.json and key.json>
 //   JUDGE=claude-opus-5-5 CONCURRENCY=3 node scripts/model-test-judge.mjs /tmp/mt
+//   PROJECTS_FILE=scripts/model-test/projects-25.json JUDGE=claude-sonnet-5-5 …
+//
+// A judge may favour its own model's answers. Judging Sonnet against Opus
+// with Sonnet as the judge is the conservative way round for Opus.
 //
 // A model judging is not a person judging: use it to find where the models
 // differ, then read those answers yourself. Writes judged.json and judged.md.
@@ -27,6 +31,8 @@ const L = await load("lib/prompts/lanseringFill.ts");
 const E = await load("lib/prompts/etableraFill.ts");
 const S = await load("lib/prompts/skalaFill.ts");
 const IM = await load("lib/prompts/impactPhaseFill.ts");
+const P = await load("lib/prompts/ideaFill.ts");
+const I = await load("lib/prompts/ideaInsights.ts");
 
 const dir = path.resolve(process.argv[2]);
 const apiKey =
@@ -37,6 +43,9 @@ const JUDGE = process.env.JUDGE ?? "claude-opus-5-5";
 const CONCURRENCY = Number(process.env.CONCURRENCY ?? 3);
 
 const SYSTEMS = {
+  // Idé (model-test.mjs): the task keys have no phase prefix.
+  basics: P.BASICS_SYSTEM_PROMPT, canvas: P.LEAN_CANVAS_SYSTEM_PROMPT, valueProposition: P.VALUE_PROPOSITION_SYSTEM_PROMPT,
+  impactModel: P.IMPACT_MODEL_SYSTEM_PROMPT, critique: I.CRITIQUE_SYSTEM_PROMPT, interviewGuide: P.INTERVIEW_GUIDE_SYSTEM_PROMPT, gateBrief: I.PHASE_GATE_SYSTEM_PROMPT,
   "uppstart.hypothesis": U.HYPOTHESIS_SYSTEM_PROMPT, "uppstart.mvp": U.MVP_SYSTEM_PROMPT, "uppstart.mvpOptions": U.MVP_OPTIONS_SYSTEM_PROMPT,
   "uppstart.testScript": U.TEST_SCRIPT_SYSTEM_PROMPT, "uppstart.pilotPlan": U.PILOT_PLAN_SYSTEM_PROMPT,
   "lansering.impactMetrics": L.IMPACT_METRICS_SYSTEM_PROMPT, "lansering.launchPlan": L.LAUNCH_PLAN_SYSTEM_PROMPT, "lansering.workflows": L.WORKFLOWS_SYSTEM_PROMPT,
@@ -45,11 +54,13 @@ const SYSTEMS = {
   "skala.core": S.CORE_SYSTEM_PROMPT, "skala.scaleChoice": S.SCALE_CHOICE_SYSTEM_PROMPT, "skala.scalingPlan": S.SCALING_PLAN_SYSTEM_PROMPT,
   "impact.summary": IM.IMPACT_SUMMARY_SYSTEM_PROMPT, "impact.story": IM.STORY_SYSTEM_PROMPT, "impact.lessons": IM.LESSONS_SYSTEM_PROMPT, "impact.nextStep": IM.NEXT_STEP_SYSTEM_PROMPT,
 };
-const ORDER = Object.keys(SYSTEMS);
+const ORDER_ALL = Object.keys(SYSTEMS);
 
-const results = JSON.parse(fs.readFileSync(path.join(dir, "results.json"), "utf8"));
+// model-test.mjs runs each task once and has no rep field.
+const results = JSON.parse(fs.readFileSync(path.join(dir, "results.json"), "utf8")).map((r) => ({ ...r, rep: r.rep ?? 0 }));
+const ORDER = ORDER_ALL.filter((t) => results.some((r) => r.task === t));
 const key = JSON.parse(fs.readFileSync(path.join(dir, "key.json"), "utf8"));
-const projects = JSON.parse(fs.readFileSync(FE + "/scripts/model-test/projects.json", "utf8"));
+const projects = JSON.parse(fs.readFileSync(path.resolve(FE, process.env.PROJECTS_FILE ?? "scripts/model-test/projects.json"), "utf8"));
 
 const TOOL = {
   name: "bedomning",
@@ -126,11 +137,20 @@ async function judge({ p, t }) {
   }
 }
 
-let i = 0;
-await Promise.all(Array.from({ length: CONCURRENCY }, async () => {
-  while (i < jobs.length) await judge(jobs[i++]);
-}));
-fs.writeFileSync(path.join(dir, "judged.json"), JSON.stringify(out, null, 2));
+// SUMMARY_ONLY=1 rebuilds judged.md from an earlier judged.json, with no calls.
+if (process.env.SUMMARY_ONLY) out.push(...JSON.parse(fs.readFileSync(path.join(dir, "judged.json"), "utf8")));
+else {
+  let i = 0;
+  await Promise.all(Array.from({ length: CONCURRENCY }, async () => {
+    while (i < jobs.length) await judge(jobs[i++]);
+  }));
+  fs.writeFileSync(path.join(dir, "judged.json"), JSON.stringify(out, null, 2));
+}
+// A judge sometimes returns the scores list as a JSON string.
+const scoresOf = (o) => {
+  const v = typeof o.scores === "string" ? (() => { try { return JSON.parse(o.scores); } catch { return []; } })() : o.scores;
+  return Array.isArray(v) ? v : [];
+};
 
 // Per task and model: average scores over answers that exist, unusable count, best/worst picks.
 const models = [...new Set(results.map((r) => r.model))];
@@ -139,7 +159,7 @@ for (const t of ORDER) for (const m of models) {
   const rows = out.filter((o) => o.task === t).map((o) => {
     const letter = Object.entries(o.letters).find(([, mm]) => mm === m)?.[0];
     if (!letter || o.missing.includes(letter)) return null;
-    const s = (o.scores ?? []).find((x) => x.letter === letter);
+    const s = scoresOf(o).find((x) => x.letter === letter);
     return s ? { ...s, best: o.best === letter, worst: o.worst === letter } : null;
   }).filter(Boolean);
   if (!rows.length) continue;
