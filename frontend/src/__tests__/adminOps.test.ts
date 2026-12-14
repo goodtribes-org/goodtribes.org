@@ -8,7 +8,7 @@ const base = { projects: ["plantera"], actingAs: "Admin@Example.org", requestedB
 
 describe("admin API rules", () => {
   it("only the listed ops exist, and only the AI ones run as jobs", () => {
-    expect([...ADMIN_OPS]).toEqual(["status", "canvas.set-block", "market-scan", "gate.brief", "ownership.set", "membership.leave"]);
+    expect([...ADMIN_OPS]).toEqual(["status", "canvas.set-block", "market-scan", "gate.brief", "ownership.set", "membership.leave", "uppstart.prefill"]);
     expect([...BACKGROUND_OPS]).toEqual(["market-scan", "gate.brief"]);
   });
 
@@ -66,6 +66,13 @@ describe("admin API rules", () => {
     expect(blocksToWrite(existing, { purpose: "Nytt", impact: "Ny impact" }, false)).toEqual({ write: [["impact", "Ny impact"]], kept: ["purpose"] });
     expect(blocksToWrite(existing, { purpose: "Nytt" }, true)).toEqual({ write: [["purpose", "Nytt"]], kept: [] });
     expect(blocksToWrite(null, { purpose: "Nytt" }, false).write).toHaveLength(1);
+  });
+
+  it("uppstart.prefill takes only the projects, and goes through the same start as a new project (#725)", () => {
+    const ok = parseAdminOpRequest({ ...base, action: "uppstart.prefill", projects: ["plantera", "golf"] });
+    expect(ok.ok && ok.req).toEqual({ action: "uppstart.prefill", projects: ["plantera", "golf"], actingAs: "admin@example.org", requestedBy: "claude-code" });
+    const src = fs.readFileSync(path.join(__dirname, "..", "lib/adminOps.ts"), "utf8");
+    expect(src).toMatch(/prefillUppstartForExisting\(\{ projectId: p\.id, projectSlug: p\.slug, userId: actor\.id \}\)/);
   });
 
   it("the gate brief is the Idé phase's only", () => {

@@ -32,8 +32,9 @@ import { isAiProjectStartAvailable } from "@/lib/aiProjectStart";
 import {
   UPPSTART_PREFILL_SECTIONS,
   UPPSTART_SECTION_KEYS,
-  shouldPrefillUppstart,
+  prefillBlocker,
   uppstartSectionsAtGate,
+  type PrefillBlocker,
 } from "@/lib/uppstartPrefillRules";
 
 // ─── Fill status (drives the Uppstart page's placeholders) ─────────────────
@@ -232,17 +233,28 @@ export async function startUppstartFill(p: UppstartFillParams): Promise<void> {
 // proposition, the impact model, the MVP and the pilot plan, all marked as
 // assumptions for the team to go through. Returns whether it started.
 export async function prefillUppstartFromIdea(p: { projectId: string; projectSlug: string; userId: string; ideaMode: string; retry: boolean }): Promise<boolean> {
+  return (await startUppstartPrefill(p)) === "started";
+}
+
+// The same for a project that already has its Idé content (the admin API,
+// #725): the Idé mode is the project's own.
+export async function prefillUppstartForExisting(p: { projectId: string; projectSlug: string; userId: string }): Promise<"started" | PrefillBlocker | "ai_unavailable" | "not_found"> {
+  const { mode } = await resolveAiMode({ projectId: p.projectId, feature: "project-plan", phase: "IDEA" });
+  return startUppstartPrefill({ ...p, ideaMode: mode, retry: false });
+}
+
+async function startUppstartPrefill(p: { projectId: string; projectSlug: string; userId: string; ideaMode: string; retry: boolean }): Promise<"started" | PrefillBlocker | "ai_unavailable" | "not_found"> {
   const [project, fillRow] = await Promise.all([
     prisma.project.findUnique({ where: { id: p.projectId }, select: { phase: true } }),
     prisma.phaseFill.findUnique({ where: { projectId_phase: { projectId: p.projectId, phase: "PILOT" } }, select: { projectId: true } }),
   ]);
-  if (!project) return false;
-  if (!(await isAiProjectStartAvailable(p.userId))) return false;
+  if (!project) return "not_found";
+  if (!(await isAiProjectStartAvailable(p.userId))) return "ai_unavailable";
   const { mode } = await resolveAiMode({ projectId: p.projectId, feature: "project-plan", phase: "PILOT" });
-  const go = shouldPrefillUppstart({ ideaMode: p.ideaMode, retry: p.retry, phase: project.phase, uppstartMode: mode, uppstartFillExists: !!fillRow });
-  if (!go) return false;
+  const blocker = prefillBlocker({ ideaMode: p.ideaMode, retry: p.retry, phase: project.phase, uppstartMode: mode, uppstartFillExists: !!fillRow });
+  if (blocker) return blocker;
   await startUppstartFill({ projectId: p.projectId, projectSlug: p.projectSlug, userId: p.userId, only: [...UPPSTART_PREFILL_SECTIONS] });
-  return true;
+  return "started";
 }
 
 // The gate into Uppstart: what's left, plus the tasks (uppstartSectionsAtGate).

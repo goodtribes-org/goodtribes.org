@@ -9,24 +9,30 @@ type Section = (typeof UPPSTART_SECTION_KEYS)[number];
 // team is still in Idé.
 export const UPPSTART_PREFILL_SECTIONS: readonly Section[] = ["valueProposition", "impactModel", "mvp", "plan"];
 
-// Whether a finished Idé fill should start Uppstart: only the first full
-// fill (not a retry of one section), only when the AI does the work itself
-// (AGENT) in both phases, only while the project is still in Idé, and only
-// once (no Uppstart fill has run yet).
-export function shouldPrefillUppstart(p: {
+// Why a prefill shouldn't start, or null when it should: only the first
+// full fill (not a retry of one section), only when the AI does the work
+// itself (AGENT) in both phases, only while the project is still in Idé, and
+// only once (no Uppstart fill has run yet). The admin API (#725) returns the
+// reason as is.
+export type PrefillBlocker = "retry" | "phase" | "idea_mode" | "uppstart_mode" | "already_filled";
+
+export function prefillBlocker(p: {
   ideaMode: string;
   retry: boolean;
   phase: string;
   uppstartMode: string;
   uppstartFillExists: boolean;
-}): boolean {
-  return (
-    !p.retry &&
-    p.ideaMode === "AGENT" &&
-    p.uppstartMode === "AGENT" &&
-    (p.phase === "IDEA" || p.phase === "SPRINT") &&
-    !p.uppstartFillExists
-  );
+}): PrefillBlocker | null {
+  if (p.retry) return "retry";
+  if (p.phase !== "IDEA" && p.phase !== "SPRINT") return "phase";
+  if (p.ideaMode !== "AGENT") return "idea_mode";
+  if (p.uppstartMode !== "AGENT") return "uppstart_mode";
+  if (p.uppstartFillExists) return "already_filled";
+  return null;
+}
+
+export function shouldPrefillUppstart(p: Parameters<typeof prefillBlocker>[0]): boolean {
+  return prefillBlocker(p) === null;
 }
 
 // At the gate into Uppstart: the sections not already done (the prefill may

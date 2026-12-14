@@ -96,6 +96,13 @@ async function runOne(req: AdminOpRequest, p: ProjectRow, actor: Actor, newOwner
       return startJob("admin-market-scan", p, actor, req.requestedBy);
     case "ownership.set":
       return setOwnership(req, p, actor, newOwner!);
+    case "uppstart.prefill": {
+      // The same start a new project gets from the dream (#723); it runs as
+      // the project's own Uppstart fill job and says why when it doesn't.
+      const { prefillUppstartForExisting } = await import("@/lib/uppstartFill");
+      const outcome = await prefillUppstartForExisting({ projectId: p.id, projectSlug: p.slug, userId: actor.id });
+      return outcome === "started" ? { started: true } : { error: outcome };
+    }
     case "membership.leave": {
       // The caller leaves; nobody else is ever removed here.
       const outcome = await leaveProjectMembership({ id: p.id, ownerId: p.ownerId }, actor.id);
@@ -134,11 +141,12 @@ async function startJob(kind: "admin-gate-brief" | "admin-market-scan", p: Proje
 
 // What a site admin would read off the Idé page, without any AI.
 async function projectStatus(p: ProjectRow) {
-  const [canvas, scanEntries, brief, decisions] = await Promise.all([
+  const [canvas, scanEntries, brief, decisions, uppstartFill] = await Promise.all([
     prisma.leanCanvas.findUnique({ where: { projectSlug: p.slug } }),
     prisma.marketScanEntry.count({ where: { projectSlug: p.slug } }),
     prisma.aiInsight.findFirst({ where: { projectId: p.id, kind: "PHASE_GATE" }, orderBy: { createdAt: "desc" }, select: { content: true, createdAt: true } }),
     prisma.phaseGateDecision.count({ where: { projectId: p.id } }),
+    prisma.phaseFill.findUnique({ where: { projectId_phase: { projectId: p.id, phase: "PILOT" } }, select: { status: true } }),
   ]);
   const emptyBlocks = LEAN_CANVAS_BLOCKS.map((b) => b.field).filter((f) => {
     const v = (canvas as Record<string, unknown> | null)?.[f];
@@ -158,6 +166,8 @@ async function projectStatus(p: ProjectRow) {
     interviews: interviewCount,
     gateBrief: brief ? { recommendation: (brief.content as { recommendation?: string }).recommendation ?? null, at: brief.createdAt } : null,
     gateDecisions: decisions,
+    // Uppstart's fill per section (#725), or null if it never ran.
+    uppstartFill: uppstartFill?.status ?? null,
   };
 }
 
