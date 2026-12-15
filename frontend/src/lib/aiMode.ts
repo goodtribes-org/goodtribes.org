@@ -26,6 +26,7 @@ import { checkAiLimits, type AiLimitReason } from "@/lib/aiLimits";
 import { isScopedTask, withScopeClient, withScopeRule } from "@/lib/aiScope";
 import { withRule } from "@/lib/untrusted";
 import { isBackgroundPaused, withJobGuard } from "@/lib/aiJobs";
+import { AZURE_PROVIDER, azureRouteFor, withAzureFallback } from "@/lib/aiAzure";
 
 // ─── What a call site is ────────────────────────────────────────────────────
 
@@ -248,8 +249,13 @@ async function gate(req: AiGateRequest): Promise<AiGateResult> {
   if (!pass.ok) return pass;
   const { mode, target, tier } = pass;
   const { feature } = getAiTask(req.task);
-  const rawClient = await createAnthropicClient();
-  if (!rawClient) return { ok: false, reason: "not_configured" };
+  const claudeClient = await createAnthropicClient();
+  if (!claudeClient) return { ok: false, reason: "not_configured" };
+  // A task listed for Azure (#732) goes there while Azure's caps allow it,
+  // with Claude as the fallback for every call Azure can't or won't take.
+  // Inside the metering, so whichever answered is charged and logged.
+  const azure = await azureRouteFor(req.task);
+  const rawClient = azure ? withAzureFallback(azure, claudeClient) : claudeClient;
   // The purpose rule for open conversations (steg 7) wraps outside the metering.
   const metered = withScopeClient(withSpendMetering(rawClient, { projectId: req.projectId, feature, task: req.task, initiator: req.initiator, jobId: req.jobId, userId: req.userId, chargeTarget: target }), req.task);
   // A job's cap, cancel and lease are checked before each of its calls (steg 9).
@@ -395,19 +401,25 @@ export function withSpendMetering(client: AnthropicSdk, ctx: AiCallContext): Ant
           (res) => {
             const usage = (res as { usage?: AnthropicSdk.Usage } | null)?.usage;
             const latencyMs = Date.now() - started;
+            // An Azure answer (#732) names its own model ("azure:<deployment>").
+            const answeredBy = (res as { model?: unknown } | null)?.model;
+            const fromAzure = typeof answeredBy === "string" && answeredBy.startsWith("azure:");
+            const model = fromAzure ? (answeredBy as string) : params.model;
+            const provider = fromAzure ? AZURE_PROVIDER : undefined;
             if (!usage) {
-              void recordAiCall(logTarget, { outcome: "OK", model: params.model, latencyMs, chargedTo: null });
+              void recordAiCall(logTarget, { outcome: "OK", model, latencyMs, chargedTo: null, provider });
               return;
             }
-            const cost = costMicroUsd(params.model, usage);
+            const cost = costMicroUsd(model, usage);
             logger.info("ai call", {
-              task: ctx.task, initiator: ctx.initiator, jobId: ctx.jobId, feature, projectId, userId: ctx.userId, model: params.model,
-              inputTokens: usage.input_tokens, outputTokens: usage.output_tokens, costMicroUsd: cost,
+              task: ctx.task, initiator: ctx.initiator, jobId: ctx.jobId, feature, projectId, userId: ctx.userId, model,
+              inputTokens: usage.input_tokens, outputTokens: usage.output_tokens, costMicroUsd: cost, provider,
             });
-            void recordAiSiteSpend(cost);
+            // Azure has its own caps; the site's cap is the Claude money.
+            if (!fromAzure) void recordAiSiteSpend(cost);
             // The log row first, so the account's SPEND row can point at it.
             // A failed log write still charges the account (the budget holds).
-            void recordAiCall(logTarget, { outcome: "OK", model: params.model, usage, costMicroUsd: cost, latencyMs, chargedTo }).then((aiCallId) => {
+            void recordAiCall(logTarget, { outcome: "OK", model, usage, costMicroUsd: cost, latencyMs, chargedTo, provider }).then((aiCallId) => {
               if (target) return recordCreditSpend(target, cost, feature, aiCallId);
             });
           },
