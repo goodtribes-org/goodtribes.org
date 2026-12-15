@@ -3,19 +3,23 @@ import { prisma } from "@/lib/prisma";
 import { logger } from "@/lib/logger";
 import { createNotification } from "@/lib/notify";
 import { aiSiteMonthlyBudgetMicroUsd, getAiSiteSpend } from "@/lib/anthropic";
-import { AZURE_PROVIDER } from "@/lib/aiAzure";
-import { isBackgroundPaused } from "@/lib/aiJobs";
+import { AZURE_PROVIDER, isAzureStopped, resetAzureStopCache } from "@/lib/aiAzure";
+import { isBackgroundPaused, resetBackgroundBrakeCache } from "@/lib/aiJobs";
+import { getAgentUser } from "@/lib/aiAgents";
+import { setFeatureFlagState } from "@/lib/featureFlags";
 import { AZURE_DEFAULTS, azureMonthStart } from "@/lib/aiAzureRules";
 import {
   alertNotification,
   assessCostWatch,
   buildChecks,
   daysBetween,
+  flagsToSwitchOn,
   newAlerts,
   parseAnthropicCostReport,
   parseAzureQuery,
   watchWindow,
   type CostProvider,
+  type CostWatchActionKey,
   type CostWatchResult,
   type ProviderInput,
   type ProviderSetup,
@@ -25,8 +29,10 @@ import {
 // Analytikern agent. Asks Anthropic and Azure what they really charged,
 // compares with the AiCall log, forecasts the month and tells the site admins
 // when something is off. The rules are in lib/costWatchRules.ts. No AI calls,
-// so it costs no credits; it never changes anything but its own row and the
-// notifications, and it never throws — a provider that isn't set up shows as
+// so it costs no credits. On danger it switches a stop ON itself (#736): the
+// background brake for Claude, ai-azure-stop for Azure, as Analytikern. It
+// never switches one off and changes nothing else but its own row and the
+// notifications. It never throws — a provider that isn't set up shows as
 // "inte uppsatt".
 //
 // Secrets (goodtribes-secret, all optional; see docs/azure/README.md):
@@ -159,6 +165,35 @@ function azureMonthlyCapMicroUsd(): number {
 
 const errText = (err: unknown) => (err instanceof Error ? err.message : String(err)).slice(0, 120);
 
+// ─── The stops (#736) ───────────────────────────────────────────────────────
+
+/** Switches each suggested stop ON, as Analytikern. Never off. */
+async function switchStopsOn(suggestions: CostWatchResult["suggestions"]): Promise<{ taken: CostWatchActionKey[]; failed: CostWatchActionKey[] }> {
+  const taken: CostWatchActionKey[] = [];
+  const failed: CostWatchActionKey[] = [];
+  const todo = flagsToSwitchOn(suggestions);
+  if (!todo.length) return { taken, failed };
+  let analystId: string | null = null;
+  try {
+    analystId = (await getAgentUser("analyst")).id;
+  } catch (err) {
+    logger.warn("ai cost watch: no analyst user, stops set without an author", { err: errText(err) });
+  }
+  for (const a of todo) {
+    try {
+      await setFeatureFlagState(a.flag, a.state, analystId);
+      taken.push(a.key);
+      logger.warn("ai cost watch: switched a stop on", { agentRole: "analyst", flag: a.flag });
+    } catch (err) {
+      failed.push(a.key);
+      logger.error("ai cost watch: could not switch a stop on", { flag: a.flag, err: errText(err) });
+    }
+  }
+  resetBackgroundBrakeCache();
+  resetAzureStopCache();
+  return { taken, failed };
+}
+
 // ─── The run ────────────────────────────────────────────────────────────────
 
 /** Runs the watch once: fetch, compare, store, notify. Never throws. */
@@ -167,7 +202,15 @@ export async function runCostWatch(now = new Date()): Promise<{ ok: boolean; ale
     const { from, to } = watchWindow(now);
     const days = daysBetween(from, to);
     const setup = costWatchSetup();
-    const [logged, siteSpend, azureMonth, brake] = await Promise.all([loggedByDay(from, to), getAiSiteSpend(), azureMonthLogged(now), isBackgroundPaused()]);
+    resetBackgroundBrakeCache();
+    resetAzureStopCache();
+    const [logged, siteSpend, azureMonth, brake, azureStopped] = await Promise.all([
+      loggedByDay(from, to),
+      getAiSiteSpend(),
+      azureMonthLogged(now),
+      isBackgroundPaused(),
+      isAzureStopped(),
+    ]);
 
     const ask = async <T,>(provider: CostProvider, fetcher: () => Promise<T>): Promise<{ data: T | null; error: string | null }> => {
       if (!setup[provider].configured) return { data: null, error: null };
@@ -199,11 +242,13 @@ export async function runCostWatch(now = new Date()): Promise<{ ok: boolean; ale
         capMicroUsd: azureMonthlyCapMicroUsd(),
       },
     ];
-    const result = assessCostWatch({ now, providers, brakeOn: brake });
+    const assessed = assessCostWatch({ now, providers, brakeOn: brake, azureStopped });
+    const done = await switchStopsOn(assessed.suggestions);
+    const result: CostWatchResult = { ...assessed, actionsTaken: done.taken, actionsFailed: done.failed };
 
     const previous = await prisma.aiCostWatchRun.findFirst({ orderBy: { ranAt: "desc" }, select: { alertKeys: true } });
     const fresh = newAlerts(result.alerts, new Set(previous?.alertKeys ?? []));
-    const note = alertNotification(fresh, result.suggestions);
+    const note = alertNotification(fresh, result.suggestions, done);
     let notified = 0;
     if (note) {
       const admins = await prisma.user.findMany({ where: { siteRole: { in: ["ADMIN", "OWNER"] }, deletedAt: null }, select: { id: true } });
@@ -215,7 +260,7 @@ export async function runCostWatch(now = new Date()): Promise<{ ok: boolean; ale
     await prisma.aiCostWatchRun.create({
       data: { ranAt: now, result: result as unknown as Prisma.InputJsonValue, alertKeys: result.alerts.map((a) => a.key), notified },
     });
-    logger.info("ai cost watch: ran", { agentRole: "analyst", alerts: result.alerts.length, fresh: fresh.length, notified });
+    logger.info("ai cost watch: ran", { agentRole: "analyst", alerts: result.alerts.length, fresh: fresh.length, notified, taken: done.taken, failed: done.failed });
     return { ok: true, alerts: result.alerts.length, notified };
   } catch (err) {
     logger.error("ai cost watch: run failed", { err: errText(err) });

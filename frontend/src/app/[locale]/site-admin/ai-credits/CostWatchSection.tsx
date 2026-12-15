@@ -1,11 +1,17 @@
+import { Link } from "@/i18n/navigation";
 import { latestCostWatch, costWatchSetup } from "@/lib/aiCostWatch";
-import { usd, type CostProvider, type DayCheck, type ProviderResult } from "@/lib/costWatchRules";
+import { COST_WATCH_ACTION_FLAG, usd, type CostProvider, type CostWatchActionKey, type DayCheck, type ProviderResult } from "@/lib/costWatchRules";
 import { runCostWatchNow } from "./actions";
 
 // Kostnadsvakten (#734): the latest run of the daily check of what Anthropic
 // and Azure really charged against the AiCall log. Admin-only, hardcoded
 // Swedish like the rest of site-admin. In dollars, unlike the rest of the
 // page, because this compares the providers' invoices, which are in dollars.
+
+const ACTION: Record<CostWatchActionKey, string> = {
+  "background-brake": "Nödbromsen för bakgrunds-AI",
+  "azure-off": "Stoppet för Azure",
+};
 
 const NAME: Record<CostProvider, string> = { anthropic: "Claude API (Anthropic)", azure: "Azure (Microsofts kredit)" };
 const CAP: Record<CostProvider, string> = { anthropic: "Claude-taket", azure: "Azures månadstak" };
@@ -82,7 +88,7 @@ export default async function CostWatchSection() {
         </form>
       </div>
       <p className="mt-1 text-xs text-dark-slate/50">
-        Analytikern jämför en gång om dygnet vad Anthropic och Azure verkligen tagit betalt med vad vår logg räknat fram, och meddelar site-admins vid mer än 15 % skillnad, kostnad vi inte loggat eller en prognos över taket. Vakten föreslår bara åtgärder, den gör inget själv och gör inga AI-anrop. Leverantörerna visar en dag först när den är slut, ibland med ett dygns fördröjning. I dollar här, eftersom fakturorna är i dollar.
+        Analytikern jämför en gång om dygnet vad Anthropic och Azure verkligen tagit betalt med vad vår logg räknat fram, och meddelar site-admins vid mer än 15 % skillnad, kostnad vi inte loggat eller en prognos över taket. Vid fara slår vakten själv på ett stopp: nödbromsen för bakgrunds-AI (Claude) eller stoppet för Azure (allt går då till Claude). Den slår aldrig av något, det gör en site-admin under Feature flags. Vakten gör inga AI-anrop. Leverantörerna visar en dag först när den är slut, ibland med ett dygns fördröjning. I dollar här, eftersom fakturorna är i dollar.
       </p>
       {!run ? (
         <p className="mt-3 text-sm text-dark-slate/40">
@@ -99,9 +105,30 @@ export default async function CostWatchSection() {
               <ul className="list-disc pl-5">
                 {run.alerts.map((a) => <li key={a.key}>{a.text}</li>)}
               </ul>
-              {run.suggestions.length > 0 && (
+              {run.actionsTaken && run.actionsTaken.length > 0 && (
                 <>
-                  <p className="mt-2 font-semibold">Förslag (en människa beslutar)</p>
+                  <p className="mt-2 font-semibold">Vakten slog på</p>
+                  <ul className="list-disc pl-5">
+                    {run.actionsTaken.map((k) => (
+                      <li key={k}>
+                        {ACTION[k]} (<code className="text-xs">{COST_WATCH_ACTION_FLAG[k]}</code>). Slå av den under{" "}
+                        <Link href="/site-admin/feature-flags" className="underline">Feature flags</Link> när kostnaden är förstådd.
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
+              {run.actionsFailed && run.actionsFailed.length > 0 && (
+                <>
+                  <p className="mt-2 font-semibold text-red-700">Vakten kunde inte slå på, gör det själv</p>
+                  <ul className="list-disc pl-5">
+                    {run.actionsFailed.map((k) => <li key={k}>{ACTION[k]} (<code className="text-xs">{COST_WATCH_ACTION_FLAG[k]}</code>)</li>)}
+                  </ul>
+                </>
+              )}
+              {!run.actionsTaken && run.suggestions.length > 0 && (
+                <>
+                  <p className="mt-2 font-semibold">Förslag</p>
                   <ul className="list-disc pl-5">
                     {run.suggestions.map((s) => <li key={s.key}>{s.text}</li>)}
                   </ul>
