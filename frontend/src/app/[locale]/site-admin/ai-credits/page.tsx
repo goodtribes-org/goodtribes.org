@@ -50,6 +50,7 @@ export default async function AiCreditsAdminPage({ searchParams }: { searchParam
   const evidence = await Promise.all(requests.map((r) => getCreditEvidence(r.project)));
   const fmt = new Intl.DateTimeFormat("sv-SE", { day: "numeric", month: "short" });
 
+  const siteResets = new Date(site.period.end).toLocaleString("sv-SE", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Stockholm" });
   return (
     <div className="max-w-4xl mx-auto py-10 px-4">
       <h1 className="text-2xl font-bold text-dark-slate">AI-krediter</h1>
@@ -58,11 +59,18 @@ export default async function AiCreditsAdminPage({ searchParams }: { searchParam
       </p>
 
       <section className="mt-6 rounded-lg border border-muted-teal/40 bg-white p-5">
-        <h2 className="text-sm font-semibold text-dark-slate">Hela sajten den här månaden</h2>
+        <h2 className="text-sm font-semibold text-dark-slate">{site.period.kind === "credit" ? "Hela sajten den här kreditperioden" : "Hela sajten den här månaden"}</h2>
         <p className="mt-1 text-sm text-dark-slate/70">
-          {site.usedPct} % av månadens AI-budget är använd.{" "}
-          {site.paused ? <strong className="text-red-700">AI:n är pausad resten av månaden.</strong> : <>AI:n pausas av sig själv vid {site.pauseAtPct} %.</>}
+          {site.usedPct} % av {site.period.kind === "credit" ? "periodens" : "månadens"} AI-budget är använd.{" "}
+          {site.paused ? (
+            <strong className="text-red-700">AI:n är pausad till {siteResets}.</strong>
+          ) : (
+            <>AI:n pausas av sig själv vid {site.pauseAtPct} %. Taket nollställs {siteResets}.</>
+          )}
         </p>
+        {site.period.kind === "credit" && (
+          <p className="mt-1 text-xs text-dark-slate/50">Perioden följer Claude-krediten (AI_SITE_PERIOD_ANCHOR), inte kalendermånaden.</p>
+        )}
         <div className="mt-2 h-2 w-full max-w-md rounded-full bg-muted-teal/20" role="progressbar" aria-valuenow={site.usedPct} aria-valuemin={0} aria-valuemax={100}>
           <div className={`h-full rounded-full ${site.usedPct >= 80 ? "bg-red-500" : "bg-seagrass"}`} style={{ width: `${site.usedPct}%` }} />
         </div>

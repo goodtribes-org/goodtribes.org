@@ -60,27 +60,39 @@ export function daysInMonth(now: Date): number {
 }
 
 /**
- * The month's spend at its end, if it goes on as it has. From our own log so
+ * The period's spend at its end, if it goes on as it has. From our own log so
  * far (the providers lag a day), raised — never lowered — by how much more the
  * provider has charged than we logged on the days both have figures for, so a
- * log that runs low doesn't make the forecast run low too.
+ * log that runs low doesn't make the forecast run low too. The period is the
+ * calendar month unless one is given: Claude's cap counts per credit period
+ * (#738, lib/aiSitePeriod.ts).
  */
-export function forecastMonthEnd(input: { now: Date; loggedMonthMicroUsd: number; checks: DayCheck[] }): { forecastMicroUsd: number; factor: number } {
+export function forecastMonthEnd(input: {
+  now: Date;
+  loggedMonthMicroUsd: number;
+  checks: DayCheck[];
+  period?: { start: Date; end: Date };
+}): { forecastMicroUsd: number; factor: number } {
   const { now } = input;
-  const start = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1);
+  const start = input.period?.start.getTime() ?? Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1);
+  const end = input.period?.end.getTime() ?? Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1);
   const elapsedDays = Math.max((now.getTime() - start) / 86_400_000, 1);
-  const month = now.toISOString().slice(0, 7);
+  const totalDays = (end - start) / 86_400_000;
+  // Whole UTC days that begin inside the period (a day the period starts in
+  // the middle of is left out of the comparison, not the spend).
+  const firstDay = new Date(Math.ceil(start / 86_400_000) * 86_400_000).toISOString().slice(0, 10);
+  const endDay = new Date(end).toISOString().slice(0, 10);
   let actual = 0;
   let logged = 0;
   for (const c of input.checks) {
-    if (!c.day.startsWith(month) || c.actualMicroUsd === null) continue;
+    if (c.day < firstDay || c.day >= endDay || c.actualMicroUsd === null) continue;
     actual += c.actualMicroUsd;
     logged += c.loggedMicroUsd;
   }
   const factor = logged > 0 ? Math.max(1, actual / logged) : 1;
   // Cost the provider shows that we never logged is added as it stands.
   const unloggedExtra = logged === 0 ? actual : 0;
-  const projected = ((input.loggedMonthMicroUsd * factor + unloggedExtra) / elapsedDays) * daysInMonth(now);
+  const projected = ((input.loggedMonthMicroUsd * factor + unloggedExtra) / elapsedDays) * totalDays;
   return { forecastMicroUsd: Math.round(projected), factor: Math.round(factor * 100) / 100 };
 }
 
@@ -110,6 +122,8 @@ export type ProviderSetup = { configured: true } | { configured: false; missing:
 
 export type ProviderInput = {
   provider: CostProvider;
+  // The cap's period, when it isn't the calendar month (Claude's credit, #738).
+  period?: { start: Date; end: Date };
   setup: ProviderSetup;
   // Set when the provider was asked and didn't answer.
   fetchError?: string | null;
@@ -141,7 +155,7 @@ export function assessCostWatch(input: { now: Date; providers: ProviderInput[]; 
   const month = input.now.toISOString().slice(0, 7);
   const alerts: CostAlert[] = [];
   const providers: ProviderResult[] = input.providers.map((p) => {
-    const { forecastMicroUsd, factor } = forecastMonthEnd({ now: input.now, loggedMonthMicroUsd: p.loggedMonthMicroUsd, checks: p.checks });
+    const { forecastMicroUsd, factor } = forecastMonthEnd({ now: input.now, loggedMonthMicroUsd: p.loggedMonthMicroUsd, checks: p.checks, period: p.period });
     const overCap = p.capMicroUsd !== null && forecastMicroUsd > p.capMicroUsd;
     const name = NAME[p.provider];
     if (p.setup.configured && p.fetchError) {
