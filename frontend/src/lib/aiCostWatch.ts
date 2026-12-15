@@ -8,6 +8,7 @@ import { isBackgroundPaused, resetBackgroundBrakeCache } from "@/lib/aiJobs";
 import { getAgentUser } from "@/lib/aiAgents";
 import { setFeatureFlagState } from "@/lib/featureFlags";
 import { AZURE_DEFAULTS, azureMonthStart } from "@/lib/aiAzureRules";
+import { currentSitePeriod } from "@/lib/aiSitePeriod";
 import {
   alertNotification,
   assessCostWatch,
@@ -232,6 +233,10 @@ export async function runCostWatch(now = new Date()): Promise<{ ok: boolean; ale
         checks: buildChecks({ days, actual: anthropic.data, logged: logged.get("anthropic") ?? new Map() }),
         loggedMonthMicroUsd: siteSpend,
         capMicroUsd: aiSiteMonthlyBudgetMicroUsd(),
+        period: (() => {
+          const p = currentSitePeriod(now);
+          return { start: p.start, end: p.end };
+        })(),
       },
       {
         provider: "azure",

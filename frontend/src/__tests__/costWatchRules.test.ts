@@ -40,6 +40,18 @@ describe("compareDay", () => {
 });
 
 describe("forecastMonthEnd", () => {
+  it("forecasts to the end of a credit period when one is given (#738)", () => {
+    // 5 of 31 days into the period, 10 USD so far: 62 USD at its end.
+    const period = { start: new Date("2026-12-14T20:04:00Z"), end: new Date("2027-01-14T20:04:00Z") };
+    const now = new Date("2026-12-19T20:04:00Z");
+    expect(forecastMonthEnd({ now, loggedMonthMicroUsd: 10 * M, checks: [], period })).toEqual({ forecastMicroUsd: 62 * M, factor: 1 });
+    // Days before the period don't raise the factor.
+    const before = buildChecks({ days: ["2026-12-10"], actual: new Map([["2026-12-10", { amount: 9, currency: "USD" }]]), logged: new Map([["2026-12-10", 1 * M]]) });
+    expect(forecastMonthEnd({ now, loggedMonthMicroUsd: 10 * M, checks: before, period }).factor).toBe(1);
+    const inside = buildChecks({ days: ["2026-12-16"], actual: new Map([["2026-12-16", { amount: 2, currency: "USD" }]]), logged: new Map([["2026-12-16", 1 * M]]) });
+    expect(forecastMonthEnd({ now, loggedMonthMicroUsd: 10 * M, checks: inside, period }).factor).toBe(2);
+  });
+
   const now = new Date("2026-12-11T00:00:00Z"); // 10 days into a 31-day month
   it("projects the log linearly", () => {
     expect(forecastMonthEnd({ now, loggedMonthMicroUsd: 10 * M, checks: [] })).toEqual({ forecastMicroUsd: 31 * M, factor: 1 });

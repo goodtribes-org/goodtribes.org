@@ -6,6 +6,7 @@ import { checkRateLimit, peekRateLimit, RATE_LIMIT_TIMEOUT_MS, withTimeout } fro
 import { permanentAiFailure } from "@/lib/aiFailure";
 import { logger } from "@/lib/logger";
 import { withModelCompat } from "@/lib/aiModels";
+import { currentSitePeriod } from "@/lib/aiSitePeriod";
 
 // Which platform serves the Claude models. "anthropic" (default) is the
 // first-party Claude API, keyed by ANTHROPIC_API_KEY. "vertex" is Claude on
@@ -109,8 +110,10 @@ const AI_PROJECT_CALL_WINDOW_SECONDS = 30 * 24 * 60 * 60;
 // ─── The site's cap (#370) ──────────────────────────────────────────────────
 // All AI on goodtribes.org together may cost at most what GoodTribes has in
 // Claude API money: $140 a month (Niklas, 2026-11-28; AI_SITE_MONTHLY_BUDGET_USD).
-// Every call is charged here (withSpendMetering), whoever it's for. At 95 %
-// AI is paused for the rest of the calendar month: getAiClientFor and the
+// Every call is charged here (withSpendMetering), whoever it's for. The cap
+// counts per period: the credit's period when AI_SITE_PERIOD_ANCHOR is set
+// (#738, lib/aiSitePeriod.ts), otherwise the calendar month. At 95 %
+// AI is paused for the rest of the period: getAiClientFor and the
 // AI entry points then behave exactly as during an outage
 // (isAiTemporarilyUnavailable), so features hide calmly instead of failing
 // mid-call when Anthropic's own limit is hit. A run started below the line
@@ -127,14 +130,10 @@ export function aiSiteMonthlyBudgetMicroUsd(): number {
   return Math.round((Number.isFinite(n) && n > 0 ? n : DEFAULT_SITE_BUDGET_USD) * 1_000_000);
 }
 
-const siteSpendKey = (now = new Date()) => `ai:spend:site:${now.toISOString().slice(0, 7)}`;
-const siteLogCacheKey = (now = new Date()) => `ai:spend:site-log:${now.toISOString().slice(0, 7)}`;
-// How long the month's sum from the AiCall log is cached in Redis.
+const siteSpendKey = (now = new Date()) => `ai:spend:site:${currentSitePeriod(now).key}`;
+const siteLogCacheKey = (now = new Date()) => `ai:spend:site-log:${currentSitePeriod(now).key}`;
+// How long the period's sum from the AiCall log is cached in Redis.
 const SITE_LOG_CACHE_SECONDS = 60;
-
-function monthStartUtc(now = new Date()): Date {
-  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
-}
 
 // The month's spend in the AiCall log (AI-motorns plan steg 4, #501): the
 // record of what was really charged, cached for a minute so the gate doesn't
@@ -148,7 +147,7 @@ async function getAiSiteSpendFromLog(): Promise<number | null> {
   }
   try {
     // Azure (#732) is paid from Microsoft's credit, with its own caps, not from the Claude money.
-    const sum = await prisma.aiCall.aggregate({ where: { createdAt: { gte: monthStartUtc() }, provider: { not: "azure" } }, _sum: { costMicroUsd: true } });
+    const sum = await prisma.aiCall.aggregate({ where: { createdAt: { gte: currentSitePeriod().start }, provider: { not: "azure" } }, _sum: { costMicroUsd: true } });
     const total = sum._sum.costMicroUsd ?? 0;
     void withTimeout(redisPub.set(siteLogCacheKey(), String(total), "EX", SITE_LOG_CACHE_SECONDS), RATE_LIMIT_TIMEOUT_MS).catch(() => {});
     return total;
@@ -196,11 +195,17 @@ export async function isAiSitePaused(): Promise<boolean> {
   return (await getAiSiteSpend()) >= aiSiteMonthlyBudgetMicroUsd() * SITE_PAUSE_AT;
 }
 
-/** For site admin: share of this month's cap used, and whether AI is paused. Percent only, never dollars. */
-export async function getAiSiteStatus(): Promise<{ usedPct: number; paused: boolean; pauseAtPct: number }> {
+/** For site admin: share of this period's cap used, whether AI is paused, and when the period ends. Percent only, never dollars. */
+export async function getAiSiteStatus(): Promise<{ usedPct: number; paused: boolean; pauseAtPct: number; period: { kind: "calendar" | "credit"; end: string } }> {
   const spend = await getAiSiteSpend();
   const budget = aiSiteMonthlyBudgetMicroUsd();
-  return { usedPct: Math.min(100, Math.round((spend / budget) * 100)), paused: spend >= budget * SITE_PAUSE_AT, pauseAtPct: SITE_PAUSE_AT * 100 };
+  const p = currentSitePeriod();
+  return {
+    usedPct: Math.min(100, Math.round((spend / budget) * 100)),
+    paused: spend >= budget * SITE_PAUSE_AT,
+    pauseAtPct: SITE_PAUSE_AT * 100,
+    period: { kind: p.kind, end: p.end.toISOString() },
+  };
 }
 
 // The old per-project call counter, kept only as a runaway-loop backstop

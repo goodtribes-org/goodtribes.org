@@ -71,7 +71,7 @@ describe("the site's AI cap", () => {
 
   it("reports the used share in percent", async () => {
     await recordAiSiteSpend(3_800_000);
-    await expect(getAiSiteStatus()).resolves.toEqual({ usedPct: 38, paused: false, pauseAtPct: 95 });
+    await expect(getAiSiteStatus()).resolves.toMatchObject({ usedPct: 38, paused: false, pauseAtPct: 95, period: { kind: "calendar" } });
   });
 
   it("pauses at 95 % from the AiCall log even when Redis has no key (#501)", async () => {
@@ -104,6 +104,34 @@ describe("the site's AI cap", () => {
     // which are paid from Microsoft's credit, not the Claude money.
     const now = new Date();
     expect(aggregate.mock.calls[0]).toEqual([{ where: { createdAt: { gte: new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)) }, provider: { not: "azure" } }, _sum: { costMicroUsd: true } }]);
+  });
+
+  describe("per credit period (#738)", () => {
+    afterEach(() => {
+      delete process.env.AI_SITE_PERIOD_ANCHOR;
+      jest.useRealTimers();
+    });
+
+    it("counts from the credit's arrival and lets go when the next one comes", async () => {
+      process.env.AI_SITE_PERIOD_ANCHOR = "2026-12-14T20:04:00Z";
+      jest.useFakeTimers({ now: new Date("2026-12-20T12:00:00Z"), advanceTimers: true });
+      await recordAiSiteSpend(9_500_000);
+      expect(store.get("ai:spend:site:2026-12-14")).toBe(9_500_000);
+      await expect(isAiSitePaused()).resolves.toBe(true);
+      expect(aggregate.mock.calls[0]).toEqual([{ where: { createdAt: { gte: new Date("2026-12-14T20:04:00Z") }, provider: { not: "azure" } }, _sum: { costMicroUsd: true } }]);
+      await expect(getAiSiteStatus()).resolves.toMatchObject({ period: { kind: "credit", end: "2027-01-14T20:04:00.000Z" } });
+
+      // A new calendar month changes nothing: still the same credit.
+      jest.setSystemTime(new Date("2027-01-02T12:00:00Z"));
+      store.delete("ai:spend:site-log:2026-12-14");
+      await expect(isAiSitePaused()).resolves.toBe(true);
+
+      // The next credit: a new period, nothing spent in it yet.
+      jest.setSystemTime(new Date("2027-01-14T20:05:00Z"));
+      logSum = 0;
+      await expect(isAiSitePaused()).resolves.toBe(false);
+      expect(aggregate.mock.calls.at(-1)).toEqual([{ where: { createdAt: { gte: new Date("2027-01-14T20:04:00Z") }, provider: { not: "azure" } }, _sum: { costMicroUsd: true } }]);
+    });
   });
 
   it("falls back to the Redis counter when Postgres is down", async () => {

@@ -39,7 +39,7 @@ function Provider({ p }: { p: ProviderResult }) {
     <div className="rounded-lg border border-muted-teal/40 bg-white p-4">
       <h3 className="text-xs font-semibold uppercase tracking-wide text-dark-slate/60">{NAME[p.provider]}</h3>
       <p className={`mt-2 text-sm ${p.overCap ? "font-semibold text-red-700" : "text-dark-slate/80"}`}>
-        Prognos för månaden: {usd(p.forecastMicroUsd)}{p.capMicroUsd !== null && <> av {CAP[p.provider]} {usd(p.capMicroUsd)}</>}.
+        {p.period ? <>Prognos för kreditperioden (till {new Date(p.period.end).toLocaleDateString("sv-SE", { day: "numeric", month: "short", timeZone: "Europe/Stockholm" })})</> : "Prognos för månaden"}: {usd(p.forecastMicroUsd)}{p.capMicroUsd !== null && <> av {CAP[p.provider]} {usd(p.capMicroUsd)}</>}.
         {p.factor > 1 && <span className="font-normal text-dark-slate/60"> Uppräknad × {p.factor.toLocaleString("sv-SE")}, eftersom leverantören tagit mer än loggen visar.</span>}
       </p>
       {p.fetchError && <p className="mt-1 text-xs text-red-700">Kunde inte hämta leverantörens siffror: {p.fetchError}</p>}
