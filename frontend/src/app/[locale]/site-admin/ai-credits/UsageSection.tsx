@@ -1,5 +1,6 @@
 import { Link } from "@/i18n/navigation";
 import { AI_TASKS, isAiTaskKey } from "@/lib/aiTasks";
+import CostWatchSection from "./CostWatchSection";
 import { formatCredits, loadAiUsageReport, parseMonth, shiftMonth, type UsageGroup } from "@/lib/aiUsageReport";
 
 // Förbrukningen (AI-motorns plan steg 3, #499): one month of the AiCall log.
@@ -165,6 +166,8 @@ export default async function UsageSection({ month: rawMonth }: { month?: string
           </table>
         )}
       </div>
+
+      <CostWatchSection />
     </section>
   );
 }

@@ -177,6 +177,16 @@ appCronJobs:
       enabled: false
       schedule: "30 7 * * *"
       maxTimeSeconds: 120
+    # Kostnadsvakten (#734): compares what Anthropic and Azure really charged
+    # with the AiCall log, forecasts the month and notifies the site admins.
+    # No AI calls. Off until Niklas says so; needs ANTHROPIC_ADMIN_API_KEY
+    # and/or the AZURE_COST_* secrets (docs/azure/README.md) to do anything —
+    # without them it records "inte uppsatt". 07:15 Swedish time, after both
+    # providers have finished yesterday's figures.
+    ai-cost-watch:
+      enabled: false
+      schedule: "15 7 * * *"
+      maxTimeSeconds: 120
     funding-calls-import:
       enabled: false
       schedule: "0 5 * * *"

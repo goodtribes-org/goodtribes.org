@@ -5,6 +5,7 @@ import { requireAdminSession } from "@/lib/authz";
 import { AI_POOLS, decideAiCreditRequest, topUpAiPool, type AiPoolAccount } from "@/lib/aiCredits";
 import { createNotification } from "@/lib/notify";
 import { retryAiBatchRequest } from "@/lib/aiBatch";
+import { runCostWatch } from "@/lib/aiCostWatch";
 
 // A site admin's decision on a project's application for more AI credits
 // (#370). The requester is told either way.
@@ -42,5 +43,14 @@ export async function topUpPool(account: AiPoolAccount, formData: FormData) {
 export async function retryBatchRequest(id: string) {
   await requireAdminSession();
   await retryAiBatchRequest(id);
+  revalidatePath("/site-admin/ai-credits");
+}
+
+// Kostnadsvakten (#734): run it now instead of waiting for the night's run.
+// Reads the providers and the log only; it changes nothing but its own row
+// and, for new alerts, the site admins' notifications.
+export async function runCostWatchNow() {
+  await requireAdminSession();
+  await runCostWatch();
   revalidatePath("/site-admin/ai-credits");
 }

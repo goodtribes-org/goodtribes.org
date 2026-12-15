@@ -351,7 +351,17 @@ describe("getAiClientFor", () => {
 // the SDK at runtime, or calls the Anthropic HTTP API directly.
 describe("no AI call bypasses the gate", () => {
   const srcDir = path.join(__dirname, "..");
-  const allowed = new Set([path.join(srcDir, "lib", "anthropic.ts"), path.join(srcDir, "lib", "aiMode.ts")]);
+  // The cost watch (#734) calls api.anthropic.com only for the Admin API's
+  // cost report, never a model; the test below holds it to that.
+  const costWatch = path.join(srcDir, "lib", "aiCostWatch.ts");
+  const allowed = new Set([path.join(srcDir, "lib", "anthropic.ts"), path.join(srcDir, "lib", "aiMode.ts"), costWatch]);
+
+  it("the cost watch only reads the cost report", () => {
+    const src = readFileSync(costWatch, "utf8");
+    const urls = src.match(/https:\/\/api\.anthropic\.com\/[^`"'?$]*/g) ?? [];
+    expect(urls).toEqual(["https://api.anthropic.com/v1/organizations/cost_report"]);
+    expect(src).not.toMatch(/createAnthropicClient|getAnthropicClient|@anthropic-ai\/sdk/);
+  });
 
   function walk(dir: string): string[] {
     return readdirSync(dir).flatMap((name) => {
