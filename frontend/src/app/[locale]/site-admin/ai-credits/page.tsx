@@ -69,7 +69,7 @@ export default async function AiCreditsAdminPage({ searchParams }: { searchParam
           )}
         </p>
         {site.period.kind === "credit" && (
-          <p className="mt-1 text-xs text-dark-slate/50">Perioden följer Claude-krediten (AI_SITE_PERIOD_ANCHOR), inte kalendermånaden.</p>
+          <p className="mt-1 text-xs text-dark-slate/50">Perioden följer Claude-krediten (ANTHROPIC_CREDIT_PERIOD_ANCHOR), inte kalendermånaden.</p>
         )}
         <div className="mt-2 h-2 w-full max-w-md rounded-full bg-muted-teal/20" role="progressbar" aria-valuenow={site.usedPct} aria-valuemin={0} aria-valuemax={100}>
           <div className={`h-full rounded-full ${site.usedPct >= 80 ? "bg-red-500" : "bg-seagrass"}`} style={{ width: `${site.usedPct}%` }} />

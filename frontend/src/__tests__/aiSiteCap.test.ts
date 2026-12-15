@@ -108,12 +108,12 @@ describe("the site's AI cap", () => {
 
   describe("per credit period (#738)", () => {
     afterEach(() => {
-      delete process.env.AI_SITE_PERIOD_ANCHOR;
+      delete process.env.ANTHROPIC_CREDIT_PERIOD_ANCHOR;
       jest.useRealTimers();
     });
 
     it("counts from the credit's arrival and lets go when the next one comes", async () => {
-      process.env.AI_SITE_PERIOD_ANCHOR = "2026-12-14T20:04:00Z";
+      process.env.ANTHROPIC_CREDIT_PERIOD_ANCHOR = "2026-12-14T20:04:00Z";
       jest.useFakeTimers({ now: new Date("2026-12-20T12:00:00Z"), advanceTimers: true });
       await recordAiSiteSpend(9_500_000);
       expect(store.get("ai:spend:site:2026-12-14")).toBe(9_500_000);

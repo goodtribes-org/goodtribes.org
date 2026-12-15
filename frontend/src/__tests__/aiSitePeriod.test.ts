@@ -57,7 +57,7 @@ describe("the anchor setting", () => {
   });
 
   it("falls back to the calendar month on a bad anchor", () => {
-    expect(currentSitePeriod(new Date("2026-12-15T10:00:00Z"), { AI_SITE_PERIOD_ANCHOR: "fel" }).kind).toBe("calendar");
-    expect(currentSitePeriod(new Date("2026-12-15T10:00:00Z"), { AI_SITE_PERIOD_ANCHOR: "2026-12-14T20:04:00Z" }).key).toBe("2026-12-14");
+    expect(currentSitePeriod(new Date("2026-12-15T10:00:00Z"), { ANTHROPIC_CREDIT_PERIOD_ANCHOR: "fel" }).kind).toBe("calendar");
+    expect(currentSitePeriod(new Date("2026-12-15T10:00:00Z"), { ANTHROPIC_CREDIT_PERIOD_ANCHOR: "2026-12-14T20:04:00Z" }).key).toBe("2026-12-14");
   });
 });
