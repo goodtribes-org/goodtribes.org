@@ -12,6 +12,15 @@
 //   blinded.md     the answers as A/B/C per project and task, for a blind read
 //   key.json       which letter is which model (keep it away from the reader)
 // Uses ANTHROPIC_API_KEY, or the one in frontend/.env.local. Never prints it.
+//
+// Azure's models (#740), paid from Microsoft's nonprofit credit, run beside
+// Claude's through the site's own translation (lib/aiAzureFormat.ts):
+//   MODELS=claude-haiku-5-5,claude-sonnet-5-5,azure:gpt-mini@0.4/1.6
+// with the deployment's price in USD per million input/output tokens, and
+// AZURE_AI_ENDPOINT + AZURE_AI_API_KEY (environment or .env.local).
+//   MAX_USD=5      the run stops starting calls at this cost (default 5)
+//   DRY_RUN=1      count the calls and estimate the cost, call nothing
+// Azure has no web search here and none is needed: these tasks don't use it.
 
 import fs from "fs";
 import os from "os";
@@ -26,9 +35,11 @@ const jiti = createJiti(import.meta.url, { alias: { "@": FE + "/src" } });
 const load = (p) => jiti.import(FE + "/src/" + p);
 
 const Anthropic = (await import(require.resolve("@anthropic-ai/sdk"))).default;
+const { parseModelSpec, azureCostMicroUsd, readSetting, azureCaller, budget, estimateRun } = await import("./model-test/providers.mjs");
 const P = await load("lib/prompts/ideaFill.ts");
 const I = await load("lib/prompts/ideaInsights.ts");
-const { adaptParams } = await load("lib/aiModels.ts");
+const { adaptParams, modelPrice } = await load("lib/aiModels.ts");
+const fmt = await load("lib/aiAzureFormat.ts");
 const { costMicroUsd } = await load("lib/aiCost.ts");
 const { wrapUntrusted, UNTRUSTED_CONTENT_RULE } = await load("lib/untrusted.ts");
 const { namesAreGrounded } = await load("lib/grounding.ts");
@@ -38,16 +49,14 @@ const { IMPACT_MODEL_FIELDS } = await load("app/[locale]/projects/[slug]/(worksp
 
 const outDir = path.resolve(process.argv[2] ?? path.join(os.tmpdir(), "goodtribes-model-test"));
 fs.mkdirSync(outDir, { recursive: true });
-const apiKey =
-  process.env.ANTHROPIC_API_KEY ||
-  (fs.existsSync(FE + "/.env.local") ? fs.readFileSync(FE + "/.env.local", "utf8").match(/^ANTHROPIC_API_KEY=["']?([^"'\n]+)/m)?.[1] : undefined);
-if (!apiKey) throw new Error("No ANTHROPIC_API_KEY");
-const client = new Anthropic({ apiKey, maxRetries: 2, timeout: 600_000 });
-
 const BASE = "claude-sonnet-5-5"; // the chain's material comes from today's model
-const MODELS = (process.env.MODELS ?? "claude-haiku-5-5,claude-sonnet-5-5,claude-opus-5-5").split(",");
+const SPECS = (process.env.MODELS ?? "claude-haiku-5-5,claude-sonnet-5-5,claude-opus-5-5").split(",").map(parseModelSpec);
+const MODELS = SPECS.map((s) => s.id);
+const specOf = (id) => SPECS.find((s) => s.id === id);
+if (MODELS.length > 5) throw new Error("At most 5 models (the blind read letters them A–E)");
 const only = process.env.PROJECTS?.split(",");
 const projects = JSON.parse(fs.readFileSync(path.resolve(FE, process.env.PROJECTS_FILE ?? "scripts/model-test/projects.json"), "utf8")).filter((p) => !only || only.includes(p.id));
+
 
 const TASKS = [
   { key: "basics", label: "Grunden", system: P.BASICS_SYSTEM_PROMPT, tool: P.BASICS_TOOL },
@@ -58,6 +67,26 @@ const TASKS = [
   { key: "interviewGuide", label: "Intervjuguiden", system: P.INTERVIEW_GUIDE_SYSTEM_PROMPT, tool: P.INTERVIEW_GUIDE_TOOL },
   { key: "gateBrief", label: "Idé-grindens brief", system: I.PHASE_GATE_SYSTEM_PROMPT, tool: I.PHASE_GATE_TOOL },
 ];
+
+// The cost cap for this run, whatever the models (#740).
+const MAX_USD = Number(process.env.MAX_USD ?? 5);
+if (!(MAX_USD > 0)) throw new Error("MAX_USD must be above 0");
+const cap = budget(MAX_USD);
+
+const calls = projects.length * TASKS.length;
+const estimate = estimateRun({ specs: SPECS, calls, priceOf: (s) => (s.provider === "azure" ? s.price : modelPrice(s.id)) });
+console.log(`${projects.length} projekt × ${TASKS.length} uppgifter = ${calls} anrop per modell. Uppskattning (3 000 in, 2 000 ut per anrop):`);
+for (const m of estimate.perModel) console.log(`  ${m.id}: ca $${m.usd.toFixed(2)}`);
+console.log(`  totalt ca $${estimate.usd.toFixed(2)}, tak $${MAX_USD}`);
+if (process.env.DRY_RUN === "1") process.exit(0);
+
+const needsClaude = SPECS.some((s) => s.provider === "anthropic");
+const apiKey = readSetting(FE, "ANTHROPIC_API_KEY");
+if (needsClaude && !apiKey) throw new Error("No ANTHROPIC_API_KEY");
+const client = needsClaude ? new Anthropic({ apiKey, maxRetries: 2, timeout: 600_000 }) : null;
+const azureCreate = SPECS.some((s) => s.provider === "azure")
+  ? azureCaller({ endpoint: readSetting(FE, "AZURE_AI_ENDPOINT"), apiKey: readSetting(FE, "AZURE_AI_API_KEY"), fmt })
+  : null;
 
 // ─── The material each task gets, built like the app builds it ──────────────
 
@@ -110,17 +139,21 @@ function material(task, p, a) {
 
 async function call(model, task, content) {
   const t = TASKS.find((x) => x.key === task);
-  const { params } = adaptParams({
+  const spec = specOf(model);
+  const base = {
     model,
     max_tokens: 4000,
     system: `${t.system}\n\n${UNTRUSTED_CONTENT_RULE}`,
     tools: [t.tool],
     tool_choice: { type: "tool", name: t.tool.name },
     messages: [{ role: "user", content: wrapUntrusted("projektets material", content) }],
-  });
+  };
+  if (!cap.take()) {
+    return { input: null, ms: 0, cost: 0, skipped: true, error: "taket nått", checks: { tool: false, complete: false, grounded: false } };
+  }
   const started = Date.now();
   try {
-    const msg = await client.messages.create(params);
+    const msg = spec.provider === "azure" ? await azureCreate(base, spec.deployment) : await client.messages.create(adaptParams(base).params);
     const tu = msg.content.find((x) => x.type === "tool_use");
     const input = tu?.input ?? null;
     const checks = {
@@ -129,7 +162,9 @@ async function call(model, task, content) {
       // Kritikern's names must be in the material (the app drops the point otherwise).
       grounded: task !== "critique" || (input?.points ?? []).every((x) => namesAreGrounded(x?.names, content)),
     };
-    return { input, ms: Date.now() - started, cost: costMicroUsd(model, msg.usage), usage: msg.usage, checks };
+    const cost = spec.provider === "azure" ? azureCostMicroUsd(msg.usage, spec.price) : costMicroUsd(model, msg.usage);
+    cap.add(cost);
+    return { input, ms: Date.now() - started, cost, usage: msg.usage, checks };
   } catch (e) {
     return { input: null, ms: Date.now() - started, cost: 0, error: `${e?.status ?? ""} ${e?.message ?? e}`.trim(), checks: { tool: false, complete: false, grounded: false } };
   }
@@ -155,7 +190,7 @@ await eachLimited(
       const runs = await Promise.all(MODELS.map(async (m) => ({ m, r: await call(m, t.key, content) })));
       for (const { m, r } of runs) results.push({ project: p.id, task: t.key, model: m, ...r });
       answers[t.key] = runs.find((x) => x.m === BASE)?.r.input ?? runs.find((x) => x.r.input)?.r.input ?? null;
-      console.log(p.id, t.key, runs.map(({ m, r }) => `${m.replace("claude-", "")}:${r.error ? "FEL" : Math.round(r.ms / 100) / 10 + "s"}`).join(" "));
+      console.log(p.id, t.key, runs.map(({ m, r }) => `${m.replace("claude-", "")}:${r.skipped ? "TAK" : r.error ? "FEL" : Math.round(r.ms / 100) / 10 + "s"}`).join(" "));
     }
   },
 );
@@ -171,7 +206,8 @@ for (const t of TASKS) for (const m of MODELS) {
   summary += `| ${t.label} | ${m.replace("claude-", "")} | ${credits(avg((r) => r.cost))} | ${(avg((r) => r.ms) / 1000).toFixed(1)} | ${ok("tool")} | ${ok("complete")} | ${ok("grounded")} | ${rs.filter((r) => r.error).length} |\n`;
 }
 const total = results.reduce((s, r) => s + r.cost, 0);
-summary += `\n**Totalt:** $${(total / 1e6).toFixed(3)} för ${results.length} anrop.\n\n| Modell | $ |\n|---|---|\n`;
+const skipped = results.filter((r) => r.skipped).length;
+summary += `\n**Totalt:** $${(total / 1e6).toFixed(3)} för ${results.length - skipped} anrop (tak $${MAX_USD}).${skipped ? ` **${skipped} anrop hoppades över när taket nåddes.**` : ""}\n\n| Modell | $ |\n|---|---|\n`;
 for (const m of MODELS) summary += `| ${m.replace("claude-", "")} | ${(results.filter((r) => r.model === m).reduce((s, r) => s + r.cost, 0) / 1e6).toFixed(3)} |\n`;
 fs.writeFileSync(path.join(outDir, "summary.md"), summary);
 
