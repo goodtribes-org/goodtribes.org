@@ -111,7 +111,7 @@ const AI_PROJECT_CALL_WINDOW_SECONDS = 30 * 24 * 60 * 60;
 // All AI on goodtribes.org together may cost at most what GoodTribes has in
 // Claude API money: $140 a month (Niklas, 2026-11-28; AI_SITE_MONTHLY_BUDGET_USD).
 // Every call is charged here (withSpendMetering), whoever it's for. The cap
-// counts per period: the credit's period when AI_SITE_PERIOD_ANCHOR is set
+// counts per period: the credit's period when ANTHROPIC_CREDIT_PERIOD_ANCHOR is set
 // (#738, lib/aiSitePeriod.ts), otherwise the calendar month. At 95 %
 // AI is paused for the rest of the period: getAiClientFor and the
 // AI entry points then behave exactly as during an outage

@@ -5,12 +5,16 @@
 // 14 Jan). Counting the cap per calendar month put it out of step: the old
 // credit was spent on 1–14 Dec, so the new one couldn't be used before 1 Jan
 // and then only had two weeks left. So the cap counts per credit period:
-// AI_SITE_PERIOD_ANCHOR is the time one credit arrived (ISO, e.g.
+// ANTHROPIC_CREDIT_PERIOD_ANCHOR is the time one credit arrived (ISO, e.g.
 // 2026-12-14T20:04:00Z), and the periods are that time plus whole months,
 // before and after. Without it, the calendar month, as before.
 //
 // If Anthropic moves the day the credit arrives, the anchor has to move too
 // (goodtribes-secret).
+//
+// Claude only: the site cap counts Claude's calls (never Azure's), so the
+// setting is named after Anthropic. Azure has its own caps and credit dates
+// (AZURE_AI_MONTHLY_BUDGET_USD per calendar month, AZURE_AI_CREDIT_STARTS/ENDS).
 
 export type SitePeriod = {
   start: Date;
@@ -63,7 +67,7 @@ export function sitePeriod(now: Date, anchor: Date | null): SitePeriod {
   return { start, end: addMonthsUtc(anchor, n + 1), key: start.toISOString().slice(0, 10), kind: "credit" };
 }
 
-/** The current period from the environment (AI_SITE_PERIOD_ANCHOR). */
+/** The current period from the environment (ANTHROPIC_CREDIT_PERIOD_ANCHOR). */
 export function currentSitePeriod(now = new Date(), env: Record<string, string | undefined> = process.env): SitePeriod {
-  return sitePeriod(now, parseSitePeriodAnchor(env.AI_SITE_PERIOD_ANCHOR));
+  return sitePeriod(now, parseSitePeriodAnchor(env.ANTHROPIC_CREDIT_PERIOD_ANCHOR));
 }
