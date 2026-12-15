@@ -58,7 +58,7 @@ export const AGENT_ROLES: Record<AgentRole, AgentDefinition> = {
     email: "analytikern@agent.invalid",
     name: { sv: "Analytikern", en: "The analyst" },
     tone: "Noggrann och ärlig, anger källor och säger när underlaget är tunt.",
-    writesThrough: ["omvärldsbevakning", "granskningar och sammanställningar"],
+    writesThrough: ["omvärldsbevakning", "granskningar och sammanställningar", "kostnadsvaktens larm till site-admins (#734, bara förslag, inga AI-anrop)"],
     image: "/agents/analytikern.svg",
   },
   communications: {

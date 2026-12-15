@@ -140,3 +140,19 @@ model AiCall {
   @@index([jobId])
   @@index([task, createdAt])
 }
+
+// Kostnadsvakten (#734): one row per daily run. `result` is the whole
+// assessment (lib/costWatchRules.ts's CostWatchResult: per provider the days,
+// the provider's figure against our log, the forecast, the alerts and what was
+// suggested). `alertKeys` are the alerts that run had, so the next run only
+// notifies the site admins about new ones.
+model AiCostWatchRun {
+  id        String   @id @default(cuid())
+  ranAt     DateTime @default(now())
+  result    Json
+  alertKeys String[] @default([])
+  // How many site admins were notified by this run.
+  notified  Int      @default(0)
+
+  @@index([ranAt])
+}
