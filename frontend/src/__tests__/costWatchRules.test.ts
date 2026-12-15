@@ -1,5 +1,6 @@
 import {
   alertNotification,
+  flagsToSwitchOn,
   assessCostWatch,
   buildChecks,
   compareDay,
@@ -113,8 +114,69 @@ describe("assessCostWatch", () => {
     expect(newAlerts(r.alerts, new Set(r.alerts.map((a) => a.key)))).toEqual([]);
     const n = alertNotification(r.alerts, r.suggestions)!;
     expect(n.title).toMatch(/Analytikern/);
-    expect(n.body).toMatch(/en människa beslutar/);
     expect(alertNotification([], [])).toBeNull();
+  });
+});
+
+describe("the watch acts on danger (#736)", () => {
+  const now = new Date("2026-12-11T06:00:00Z");
+  const base = (over: Partial<ProviderInput>): ProviderInput => ({
+    provider: "anthropic",
+    setup: { configured: true },
+    checks: [],
+    loggedMonthMicroUsd: 0,
+    capMicroUsd: 140 * M,
+    ...over,
+  });
+  const unlogged = buildChecks({ days: ["2026-12-10"], actual: new Map([["2026-12-10", { amount: 3, currency: "USD" }]]), logged: new Map() });
+
+  it("switches the background brake on for Claude and the Azure stop for Azure", () => {
+    const r = assessCostWatch({
+      now,
+      brakeOn: false,
+      azureStopped: false,
+      providers: [base({ loggedMonthMicroUsd: 60 * M }), base({ provider: "azure", capMicroUsd: 150 * M, checks: unlogged })],
+    });
+    expect(flagsToSwitchOn(r.suggestions)).toEqual([
+      { key: "azure-off", flag: "ai-azure-stop", state: "ON" },
+      { key: "background-brake", flag: "ai-background-stop", state: "ON" },
+    ]);
+  });
+
+  it("never switches anything off, and leaves a stop that's already on alone", () => {
+    const r = assessCostWatch({
+      now,
+      brakeOn: true,
+      azureStopped: true,
+      providers: [base({ loggedMonthMicroUsd: 60 * M }), base({ provider: "azure", capMicroUsd: 150 * M, checks: unlogged })],
+    });
+    expect(r.alerts.some((a) => a.danger)).toBe(true);
+    expect(flagsToSwitchOn(r.suggestions)).toEqual([]);
+    for (const key of ["background-brake", "azure-off"] as const) {
+      expect(flagsToSwitchOn([{ key, text: "" }]).every((a) => a.state === "ON")).toBe(true);
+    }
+  });
+
+  it("does nothing on a failed fetch or a difference that isn't a danger", () => {
+    const below = buildChecks({ days: ["2026-12-10"], actual: new Map([["2026-12-10", { amount: 1, currency: "USD" }]]), logged: new Map([["2026-12-10", 2 * M]]) });
+    const r = assessCostWatch({
+      now,
+      brakeOn: false,
+      azureStopped: false,
+      providers: [base({ fetchError: "401" }), base({ provider: "azure", capMicroUsd: 150 * M, checks: below, loggedMonthMicroUsd: 2 * M })],
+    });
+    expect(r.alerts.length).toBeGreaterThan(0);
+    expect(flagsToSwitchOn(r.suggestions)).toEqual([]);
+  });
+
+  it("says in the notification what it switched on, and what it couldn't", () => {
+    const r = assessCostWatch({ now, brakeOn: false, providers: [base({ loggedMonthMicroUsd: 60 * M })] });
+    const n = alertNotification(r.alerts, r.suggestions, { taken: ["background-brake"], failed: [] })!;
+    expect(n.title).toBe("Analytikern har stoppat AI-kostnad");
+    expect(n.body).toMatch(/Vakten har slagit på/);
+    expect(n.body).toMatch(/feature-flags/);
+    const failed = alertNotification([], r.suggestions, { taken: [], failed: ["background-brake"] })!;
+    expect(failed.body).toMatch(/kunde inte slå på/);
   });
 });
 

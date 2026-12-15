@@ -78,9 +78,34 @@ async function backOff(reason: string): Promise<void> {
  * Azure's settings when this task may go to Azure right now, else null.
  * Fails closed: if the spend can't be read, the call goes to Claude.
  */
+// ─── The stop (#736) ────────────────────────────────────────────────────────
+// Flag ai-azure-stop: on = nothing goes to Azure. Read straight from the table
+// with a short cache, like the background brake (lib/aiJobs.ts), so it works
+// in after() and the sweep. Fails closed: if the flag can't be read, Azure
+// isn't used.
+const AZURE_STOP_FLAG = "ai-azure-stop";
+let stopCache: { at: number; on: boolean } | null = null;
+export async function isAzureStopped(): Promise<boolean> {
+  if (stopCache && Date.now() - stopCache.at < 10_000) return stopCache.on;
+  let on: boolean;
+  try {
+    const row = await prisma.featureFlag.findUnique({ where: { key: AZURE_STOP_FLAG }, select: { state: true } });
+    on = !!row && row.state !== "OFF";
+  } catch {
+    on = true;
+  }
+  stopCache = { at: Date.now(), on };
+  return on;
+}
+/** For tests and the cost watch: forget the cached stop state. */
+export function resetAzureStopCache() {
+  stopCache = null;
+}
+
 export async function azureRouteFor(task: string, now = new Date()): Promise<AzureConfig | null> {
   const config = getAzureConfig();
   if (!config || !config.tasks.has(task)) return null;
+  if (await isAzureStopped()) return null;
   if (await isBackingOff()) return null;
   try {
     const month = now.toISOString().slice(0, 7);

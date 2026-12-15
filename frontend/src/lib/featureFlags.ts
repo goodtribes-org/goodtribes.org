@@ -42,6 +42,15 @@ export const FEATURE_FLAGS = {
       "På: inga nya fyllningar eller agentjobb startar, och de som pågår stannar före nästa anrop. Det personer själva trycker på, och coachen, fungerar som vanligt. Av (standard): allt körs.",
     requiresAi: true,
   },
+  // A stop like the brake (#736): on = no call goes to Azure, all go to Claude.
+  // lib/aiAzure.ts reads it straight from the table (isAzureStopped). The cost
+  // watch switches it on by itself when Azure costs more than we logged.
+  "ai-azure-stop": {
+    label: "Stoppa Azure",
+    description:
+      "På: inga AI-anrop går till Azure, allt går till Claude som innan Azure fanns. Slås på automatiskt av kostnadsvakten när Azure visar kostnad vi inte loggat eller prognosen går över taket. Av (standard): de uppgifter som står i AZURE_AI_TASKS får gå till Azure.",
+    requiresAi: true,
+  },
   // Read straight from the table by lib/aiBatch.ts (isAiBatchOn), like the brake.
   "ai-batch": {
     label: "Batch-kö för bakgrunds-AI",
@@ -93,7 +102,7 @@ export async function isFeatureEnabled(key: FeatureFlagKey, userId?: string | nu
   return evaluateFeatureFlag(state, userId ? await isSiteAdmin(userId) : false);
 }
 
-export async function setFeatureFlagState(key: FeatureFlagKey, state: FeatureFlagState, updatedById: string) {
+export async function setFeatureFlagState(key: FeatureFlagKey, state: FeatureFlagState, updatedById: string | null) {
   await prisma.featureFlag.upsert({
     where: { key },
     create: { key, state, updatedById },

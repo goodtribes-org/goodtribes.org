@@ -6,9 +6,11 @@
 // Anthropic's cost report (the Claude API money, $140 a month) and Azure's
 // Cost Management (Microsoft's nonprofit credit, on a billing account with
 // Niklas's own card and no spending limit). A difference between the two is
-// exactly what would reach the card, so the watch tells the site admins. It
-// only ever suggests what to do (the brake, switching Azure off); a person
-// decides. No AI calls: rules and numbers only.
+// exactly what would reach the card, so the watch tells the site admins.
+// On danger it also acts by itself (#736): it switches on the background brake
+// (Claude) or the Azure stop (Azure). It only ever switches a stop ON, never
+// off; a site admin does that at /site-admin/feature-flags. No AI calls:
+// rules and numbers only.
 
 export type CostProvider = "anthropic" | "azure";
 export const COST_PROVIDERS: readonly CostProvider[] = ["anthropic", "azure"];
@@ -95,7 +97,14 @@ export type CostAlert = {
   text: string;
 };
 
-export type SuggestedAction = { key: "background-brake" | "azure-off"; text: string };
+export type CostWatchActionKey = "background-brake" | "azure-off";
+export type SuggestedAction = { key: CostWatchActionKey; text: string };
+
+// The flag each action switches ON. Both are stops: on = stop, no row = off.
+export const COST_WATCH_ACTION_FLAG = {
+  "background-brake": "ai-background-stop",
+  "azure-off": "ai-azure-stop",
+} as const satisfies Record<CostWatchActionKey, string>;
 
 export type ProviderSetup = { configured: true } | { configured: false; missing: string[] };
 
@@ -115,7 +124,12 @@ export type CostWatchResult = {
   ranAt: string;
   providers: ProviderResult[];
   alerts: CostAlert[];
+  // What the watch is to do: each switches a stop on (it isn't on yet).
   suggestions: SuggestedAction[];
+  // What it did (#736). Missing on runs from before the watch acted itself.
+  actionsTaken?: CostWatchActionKey[];
+  // Actions it tried but couldn't do; a person has to.
+  actionsFailed?: CostWatchActionKey[];
 };
 
 const NAME: Record<CostProvider, string> = { anthropic: "Claude API", azure: "Azure" };
@@ -123,7 +137,7 @@ const NAME: Record<CostProvider, string> = { anthropic: "Claude API", azure: "Az
 export const usd = (micro: number) => `${(micro / 1_000_000).toFixed(2)} USD`;
 
 /** The whole assessment: forecasts, alerts and what to suggest. */
-export function assessCostWatch(input: { now: Date; providers: ProviderInput[]; brakeOn: boolean }): CostWatchResult {
+export function assessCostWatch(input: { now: Date; providers: ProviderInput[]; brakeOn: boolean; azureStopped?: boolean }): CostWatchResult {
   const month = input.now.toISOString().slice(0, 7);
   const alerts: CostAlert[] = [];
   const providers: ProviderResult[] = input.providers.map((p) => {
@@ -165,16 +179,16 @@ export function assessCostWatch(input: { now: Date; providers: ProviderInput[]; 
 
   const suggestions: SuggestedAction[] = [];
   const danger = (provider: CostProvider) => alerts.some((a) => a.provider === provider && a.danger);
-  if (danger("azure")) {
+  if (danger("azure") && !input.azureStopped) {
     suggestions.push({
       key: "azure-off",
-      text: "Stäng av Azure: töm AZURE_AI_TASKS i goodtribes-secret (Mattias) och starta om frontend, eller ta bort driftsättningen i Azure (docs/azure/stop-deployment.ps1). Allt går då till Claude.",
+      text: "Stoppa Azure (flaggan ai-azure-stop): alla anrop går till Claude. Kostnad i Azure som inte kommer från våra anrop stoppas inte av flaggan; ta då bort driftsättningen (docs/azure/stop-deployment.ps1).",
     });
   }
   if (danger("anthropic") && !input.brakeOn) {
     suggestions.push({
       key: "background-brake",
-      text: "Slå på bromsen ai-background-stop under /site-admin/feature-flags. Bakgrundsjobben och agenterna stannar, det människor själva trycker på fungerar.",
+      text: "Nödbromsen för bakgrunds-AI (flaggan ai-background-stop): bakgrundsjobben och agenterna stannar, det människor själva trycker på fungerar.",
     });
   }
   return { ranAt: input.now.toISOString(), providers, alerts, suggestions };
@@ -185,14 +199,36 @@ export function newAlerts(alerts: CostAlert[], sentKeys: ReadonlySet<string>): C
   return alerts.filter((a) => !sentKeys.has(a.key));
 }
 
-/** The notification to the site admins, or null when there's nothing new. */
-export function alertNotification(fresh: CostAlert[], suggestions: SuggestedAction[]): { title: string; body: string } | null {
-  if (!fresh.length) return null;
-  const danger = fresh.some((a) => a.danger);
-  const title = danger ? "Analytikern: AI-kostnaden behöver en titt nu" : "Analytikern: AI-kostnaden avviker";
+/**
+ * The flags the watch switches on, from its suggestions. Only ever ON: the
+ * watch never lifts a stop, a site admin does.
+ */
+export function flagsToSwitchOn(suggestions: SuggestedAction[]): { key: CostWatchActionKey; flag: (typeof COST_WATCH_ACTION_FLAG)[CostWatchActionKey]; state: "ON" }[] {
+  return suggestions.map((s) => ({ key: s.key, flag: COST_WATCH_ACTION_FLAG[s.key], state: "ON" as const }));
+}
+
+const UNDO = "Slå av den under /site-admin/feature-flags när kostnaden är förstådd.";
+
+/** The notification to the site admins, or null when there's nothing new or done. */
+export function alertNotification(
+  fresh: CostAlert[],
+  suggestions: SuggestedAction[],
+  done: { taken: CostWatchActionKey[]; failed: CostWatchActionKey[] } = { taken: [], failed: [] },
+): { title: string; body: string } | null {
+  if (!fresh.length && !done.taken.length && !done.failed.length) return null;
+  const danger = fresh.some((a) => a.danger) || done.taken.length > 0 || done.failed.length > 0;
+  const title = done.taken.length
+    ? "Analytikern har stoppat AI-kostnad"
+    : danger
+      ? "Analytikern: AI-kostnaden behöver en titt nu"
+      : "Analytikern: AI-kostnaden avviker";
   const lines = fresh.map((a) => `• ${a.text}`);
-  if (danger && suggestions.length) {
-    lines.push("", "Förslag (en människa beslutar, vakten gör inget själv):", ...suggestions.map((s) => `• ${s.text}`));
+  const text = (k: CostWatchActionKey) => suggestions.find((s) => s.key === k)?.text ?? COST_WATCH_ACTION_FLAG[k];
+  if (done.taken.length) {
+    lines.push("", "Vakten har slagit på:", ...done.taken.map((k) => `• ${text(k)}`), UNDO);
+  }
+  if (done.failed.length) {
+    lines.push("", "Vakten kunde inte slå på detta, gör det själv under /site-admin/feature-flags:", ...done.failed.map((k) => `• ${text(k)}`));
   }
   return { title, body: lines.join("\n") };
 }
