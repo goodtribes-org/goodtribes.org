@@ -62,6 +62,8 @@ type Row = {
   chargedTo?: AiChargedTo | null;
   // Sent through the Message Batches API (#585).
   viaBatch?: boolean;
+  // Who answered, when not the configured Claude provider: "azure" (#732).
+  provider?: string;
 };
 
 /** Writes one AiCall row. Returns its id, or null when it couldn't be written. */
@@ -77,7 +79,7 @@ export async function recordAiCall(target: AiCallTarget, row: Row): Promise<stri
         initiator: target.initiator,
         jobId: target.jobId ?? null,
         agentRole: task.agentRole,
-        provider: aiProvider(),
+        provider: row.provider ?? aiProvider(),
         model: row.model ?? null,
         ...usageColumns(row.usage),
         costMicroUsd: Math.max(0, Math.ceil(row.costMicroUsd ?? 0)),

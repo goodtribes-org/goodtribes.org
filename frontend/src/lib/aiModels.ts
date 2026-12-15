@@ -1,6 +1,7 @@
 import type AnthropicSdk from "@anthropic-ai/sdk";
 
 import { logger } from "@/lib/logger";
+import { azurePrice } from "@/lib/aiAzureRules";
 
 // ─── The model tiers (AI-motorns plan steg 10, #520) ────────────────────────
 // The task registry (lib/aiTasks.ts) gives every task a tier; the gate
@@ -93,6 +94,9 @@ const PRICES: [RegExp, ModelPrice][] = [
 const FALLBACK_PRICE: ModelPrice = { input: 5, output: 25 };
 
 export function modelPrice(model: string): ModelPrice {
+  // Azure's models (#732) are logged as "azure:<deployment>", priced from the
+  // environment; without a price they get the fallback, never a free ride.
+  if (model.startsWith("azure:")) return azurePrice(process.env) ?? FALLBACK_PRICE;
   for (const [re, price] of PRICES) if (re.test(model)) return price;
   return FALLBACK_PRICE;
 }

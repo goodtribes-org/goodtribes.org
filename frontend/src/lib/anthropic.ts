@@ -147,7 +147,8 @@ async function getAiSiteSpendFromLog(): Promise<number | null> {
     // no cache — ask Postgres
   }
   try {
-    const sum = await prisma.aiCall.aggregate({ where: { createdAt: { gte: monthStartUtc() } }, _sum: { costMicroUsd: true } });
+    // Azure (#732) is paid from Microsoft's credit, with its own caps, not from the Claude money.
+    const sum = await prisma.aiCall.aggregate({ where: { createdAt: { gte: monthStartUtc() }, provider: { not: "azure" } }, _sum: { costMicroUsd: true } });
     const total = sum._sum.costMicroUsd ?? 0;
     void withTimeout(redisPub.set(siteLogCacheKey(), String(total), "EX", SITE_LOG_CACHE_SECONDS), RATE_LIMIT_TIMEOUT_MS).catch(() => {});
     return total;

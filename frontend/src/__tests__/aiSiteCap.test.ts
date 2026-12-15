@@ -100,9 +100,10 @@ describe("the site's AI cap", () => {
     const key = `ai:spend:site-log:${new Date().toISOString().slice(0, 7)}`;
     expect(store.get(key)).toBe(2_000_000);
     expect(ttls.get(key)).toBe(60);
-    // Only from the start of this month (UTC).
+    // Only from the start of this month (UTC), and never Azure's calls (#732),
+    // which are paid from Microsoft's credit, not the Claude money.
     const now = new Date();
-    expect(aggregate.mock.calls[0]).toEqual([{ where: { createdAt: { gte: new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)) } }, _sum: { costMicroUsd: true } }]);
+    expect(aggregate.mock.calls[0]).toEqual([{ where: { createdAt: { gte: new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)) }, provider: { not: "azure" } }, _sum: { costMicroUsd: true } }]);
   });
 
   it("falls back to the Redis counter when Postgres is down", async () => {
