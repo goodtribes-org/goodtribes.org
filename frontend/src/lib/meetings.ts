@@ -4,8 +4,8 @@ import { commonGateReason, getAiClientFor, type AiGateCommonReason } from "@/lib
 import { TASK_MODEL } from "@/lib/aiModels";
 import { wrapUntrusted } from "@/lib/untrusted";
 import { logger } from "@/lib/logger";
-import { CATEGORY_ORDER } from "@/lib/kanbanCategories";
-import { coerceMeetingSuggestions, MAX_CARD_SUGGESTIONS, MAX_DECISION_SUGGESTIONS } from "@/lib/meetingRules";
+import { coerceMeetingSuggestions } from "@/lib/meetingRules";
+import { MEETING_SYSTEM, MEETING_TOOL } from "@/lib/prompts/meetingSuggest";
 
 export * from "@/lib/meetingRules";
 
@@ -29,50 +29,6 @@ export async function meetingForMember(meetingId: string, userId: string) {
   if (!role || role === "FOLLOWER") return null;
   return { ...meeting, role };
 }
-
-const SYSTEM = `Du läser anteckningar från ett möte i ett projekt på GoodTribes.org och föreslår vad som ska in i projektets tidslinje och på tavlan. En människa i projektet godkänner varje förslag för sig.
-
-Regler:
-- decisions: bara beslut som faktiskt togs på mötet enligt anteckningarna ("vi bestämde", "beslut:", "vi kör på …"). Inte idéer, förslag eller frågor som lämnades öppna. title: beslutet som en kort mening ("Piloten startar i Malmö i mars"). detail: varför, med anteckningarnas egna skäl, om de står där.
-- cards: bara uppgifter som någon ska göra efter mötet. title: en uppmaning, högst ca 70 tecken ("Boka lokal för piloten"). detail: det som står om uppgiften, och vem som tog på sig den om det står. category: en av ${CATEGORY_ORDER.join(", ")}.
-- quote: ordagrant de ord i anteckningarna som förslaget bygger på (kopiera, skriv inte om). Ett förslag utan stöd i texten ska inte med.
-- Hitta aldrig på namn, datum, siffror eller platser som inte står i anteckningarna.
-- Föreslå inte det som redan finns i listorna över projektets beslut och öppna uppgifter.
-- Hellre färre och säkra förslag än många. Högst ${MAX_DECISION_SUGGESTIONS} beslut och ${MAX_CARD_SUGGESTIONS} uppgifter. Tomma listor är ett bra svar om mötet inte ledde till något.
-
-Svara genom verktyget "fran_motet".`;
-
-const TOOL = {
-  name: "fran_motet",
-  description: "Beslut och uppgifter som mötet ledde till.",
-  input_schema: {
-    type: "object" as const,
-    properties: {
-      decisions: {
-        type: "array",
-        items: {
-          type: "object",
-          properties: { title: { type: "string" }, detail: { type: "string" }, quote: { type: "string" } },
-          required: ["title", "quote"],
-        },
-      },
-      cards: {
-        type: "array",
-        items: {
-          type: "object",
-          properties: {
-            title: { type: "string" },
-            detail: { type: "string" },
-            category: { type: "string", enum: CATEGORY_ORDER },
-            quote: { type: "string" },
-          },
-          required: ["title", "category", "quote"],
-        },
-      },
-    },
-    required: ["decisions", "cards"],
-  },
-};
 
 export type SuggestMeetingResult = { ok: true; count: number } | { ok: false; reason: AiGateCommonReason | "empty" | "failed" };
 
@@ -108,7 +64,7 @@ export async function suggestFromMeeting(meetingId: string, userId: string): Pro
   let suggestions;
   try {
     const res = await gate.client.messages.create(
-      { model: TASK_MODEL, max_tokens: 2500, system: SYSTEM, tools: [TOOL], tool_choice: { type: "tool", name: TOOL.name }, messages: [{ role: "user", content: prompt }] },
+      { model: TASK_MODEL, max_tokens: 2500, system: MEETING_SYSTEM, tools: [MEETING_TOOL], tool_choice: { type: "tool", name: MEETING_TOOL.name }, messages: [{ role: "user", content: prompt }] },
       { timeout: 90_000, maxRetries: 1 },
     );
     const block = res.content.find((b) => b.type === "tool_use");

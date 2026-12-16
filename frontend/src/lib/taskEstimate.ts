@@ -1,6 +1,7 @@
 import { getAiClientFor } from "@/lib/aiMode";
 import { wrapUntrusted } from "@/lib/untrusted";
 import { TASK_MODEL, responseText } from "@/lib/aiModels";
+import { TASK_ESTIMATE_SYSTEM } from "@/lib/prompts/taskEstimate";
 
 // userId rate-limits like every other AI call site (inside getAiClientFor) —
 // this runs on every kanban card creation, not behind a dedicated "ask AI"
@@ -27,8 +28,7 @@ export async function estimateTask(
       // for this volume.
       model: TASK_MODEL,
       max_tokens: 200,
-      system:
-        'Du är en erfaren projektledare. Analysera följande arbetsuppgift och uppskatta hur många timmar den tar att slutföra för en kompetent person. Returnera ENBART giltig JSON utan markdown-formatering: { "hours": number, "confidence": "low|medium|high", "reasoning": string }',
+      system: TASK_ESTIMATE_SYSTEM,
       messages: [
         {
           role: "user",

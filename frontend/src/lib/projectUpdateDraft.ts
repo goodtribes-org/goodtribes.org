@@ -1,11 +1,13 @@
 import { prisma } from "@/lib/prisma";
 import { getAiClientFor, type AiGateBlockReason } from "@/lib/aiMode";
 import { TASK_MODEL } from "@/lib/aiModels";
-import { wrapUntrusted } from "@/lib/untrusted";
 import { logger } from "@/lib/logger";
 import type { ProjectUpdateStatus } from "@prisma/client";
 import type { UpdateMaterial } from "@/lib/projectUpdates";
 import { hasMaterial } from "@/lib/projectUpdates";
+import { UPDATE_DRAFT_SYSTEM, updateDraftPrompt } from "@/lib/prompts/projectUpdate";
+
+export { updateDraftPrompt };
 
 // "Gör ett utkast" for a project update (#469). The coach writes a few lines
 // from what actually happened since the last update — cards done, decisions
@@ -53,33 +55,6 @@ export async function loadUpdateMaterial(projectId: string, status: ProjectUpdat
   };
 }
 
-const SYSTEM = `Du skriver ett utkast till en kort projektuppdatering åt någon i projektets team, till dem som följer projektet.
-Regler:
-- 2–4 meningar, vardagligt och konkret, i vi-form ("Vi har …").
-- Använd bara det som står i underlaget. Hitta inte på siffror, namn, datum eller händelser.
-- Nämn det viktigaste som blev klart, ett beslut om det finns, och nya medskapare med förnamn.
-- Läget "Behöver hjälp": avsluta med vad projektet söker, bara om kompetenser står i underlaget.
-- Läget "Står still": skriv ärligt och utan skuld att det gått långsamt.
-- Ingen rubrik, inga punktlistor, inga emojis. Svara bara med texten.`;
-
-const STATUS_TEXT: Record<ProjectUpdateStatus, string> = {
-  ON_TRACK: "På spår",
-  NEEDS_HELP: "Behöver hjälp",
-  STILL: "Står still",
-};
-
-export function updateDraftPrompt(m: UpdateMaterial): string {
-  const list = (xs: string[]) => (xs.length ? xs.map((x) => `- ${x}`).join("\n") : "(inget)");
-  return [
-    `Projekt: ${m.project}`,
-    `Läge som teamet valt: ${m.status ? STATUS_TEXT[m.status] : "inte valt"}`,
-    wrapUntrusted("Kort som blivit klara", list(m.doneCards)),
-    wrapUntrusted("Beslut i tidslinjen", list(m.decisions)),
-    wrapUntrusted("Nya medskapare", list(m.newPeople)),
-    wrapUntrusted("Kompetenser projektet söker", list(m.neededSkills)),
-  ].join("\n\n");
-}
-
 export type DraftResult = { ok: true; text: string } | { ok: false; reason: AiGateBlockReason | "nothing" | "failed" };
 
 export async function draftProjectUpdate(args: { projectId: string; userId: string; status: ProjectUpdateStatus | null }): Promise<DraftResult> {
@@ -89,7 +64,7 @@ export async function draftProjectUpdate(args: { projectId: string; userId: stri
   if (!gate.ok) return { ok: false, reason: gate.reason };
   try {
     const res = await gate.client.messages.create(
-      { model: TASK_MODEL, max_tokens: 400, system: SYSTEM, messages: [{ role: "user", content: updateDraftPrompt(material) }] },
+      { model: TASK_MODEL, max_tokens: 400, system: UPDATE_DRAFT_SYSTEM, messages: [{ role: "user", content: updateDraftPrompt(material) }] },
       { timeout: 45_000, maxRetries: 1 },
     );
     const text = res.content.filter((b) => b.type === "text").map((b) => (b.type === "text" ? b.text : "")).join("").trim();

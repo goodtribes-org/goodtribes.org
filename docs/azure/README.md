@@ -53,6 +53,51 @@ Gör det först när Niklas har sagt till.
 
    Saknas något, eller är något fel, loggas `ai azure: not used, settings incomplete` och allt går till Claude.
 
+## Vad som finns och vad som testats (2026-12-16)
+
+**Läget i Azure:** Foundry-resursen `goodtribes-ai-se` (resursgrupp `gt-ai`, Sweden Central, projekt `gt-ai-proj`) finns, utan driftsättningar. Slutpunkten är `https://goodtribes-ai-se.services.ai.azure.com/openai/v1`.
+
+**Kvot:**
+- GPT-modellerna (gpt-6-luna, gpt-6.1-terra med flera) har kvoten 0 i alla omfång.
+- Foundry vägrar kvotbegäran: "Prenumerationer på kostnadsfri nivå kan inte skicka kvotbegäranden".
+- I portalen räknas ett supportärende om Azure OpenAI som teknisk support, och sådan kräver ett betalt supportavtal.
+- Vägen framåt är Microsoft for Nonprofits egen support.
+- Modeller från andra leverantörer har kvot: Mistral, Grok, DeepSeek och Kimi.
+
+**Det som inte gick:**
+- Llama 4 Maverick drogs tillbaka 2026-12-02.
+- Phi-4 och gpt-oss kan inte driftsättas med betalning per anrop i projektet.
+- Inloggning med kod (`az login --use-device-code`) spärras i katalogen, och Cloud Shell gav 504. Gör Azure-arbete i portalen.
+
+**Öppna modeller kräver ett äldre format på anropet.** Mistral, Grok och liknande vill ha `max_tokens` i stället för `max_completion_tokens`, och `tool_choice` som strängen `"required"`. Annars svarar de 422. Testskriptet gör det i `forDeployment` (`scripts/model-test/providers.mjs`). Appens `lib/aiAzureFormat.ts` gör det inte än: det behövs innan en sådan modell kan användas i produktionen.
+
+**Test 1, Idé-uppgifterna** (`node scripts/model-test.mjs`, 5 påhittade projekt, blind läsning):
+- **Modellen:** Mistral Large 3 i EU-datazonen, 0,55 / 1,65 USD per miljon tokens.
+- **Resultat:** den kom sist i ungefär 25 av 35 grupper.
+- **Fel den gjorde:**
+  - hittade på namn i Kritikern;
+  - lämnade taggarna tomma;
+  - skrev markdown inne i JSON;
+  - listade i varje grind-brief alla obekräftade antaganden som fallna;
+  - blev dyrare än Haiku, eftersom den skriver mer.
+- **Slutsats:** duger inte, varken som huvudmodell eller som reserv för Kritikern och grindarna.
+
+**Test 2, enkla uppgifter** (#742, `SUITE=simple`): sammanfattning av diskussion, förslag från möte, projektuppdatering, tidsuppskattning och Drömguidens följdfråga.
+- **Modellen:** Grok 4.1 Fast utan resonerande läge, Global (det fanns ingen EU-zon i Sweden Central), 0,20 / 0,50 USD.
+- **Resultat:** den kom sist i nästan alla grupper.
+- **Fel den gjorde:**
+  - sammanfattningar som bara var citat, ibland fler än 6 punkter, med citat från flera inlägg ihopslagna;
+  - uppdateringar på svengelska ("joinat") och i tredje person;
+  - en tidsuppskattning på 14 timmar för att byta 14 slangar.
+- **Microsofts egen granskning:** modellkortet säger att modellen är mindre säker än andra modeller som säljs direkt av Azure.
+- **Kostnaden:** Haiku kostade lika lite på samma uppgifter, 0,006 USD mot 0,005 USD för 25 anrop.
+
+**Slutsats:**
+- Att flytta fast-uppgifterna sparar nästan inga pengar, eftersom Haiku redan är billig.
+- Claude-krediten går till Sonnet-uppgifterna, som kostar ungefär 20 gånger mer per anrop.
+- Azure lönar sig därför först med en modell som klarar Sonnet-uppgifterna. GPT-6.1 Terra kostar ungefär hälften av Sonnet, men kräver kvot från Microsoft.
+- Ingen uppgift har flyttats till Azure.
+
 ## När krediten förnyas
 
 Bidraget söks om varje år. Uppdatera `AZURE_AI_CREDIT_STARTS`, `_ENDS` och `_USD` och budgetens slutdatum. Gör det bara när den nya krediten syns under Azure-krediter. Annars stängs Azure av på slutdatumet, som det ska.

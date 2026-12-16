@@ -45,7 +45,7 @@ export function azureCaller({ endpoint, apiKey, fmt, timeoutMs = 600_000 }) {
   if (!apiKey) throw new Error("AZURE_AI_API_KEY is missing");
   const base = endpoint.replace(/\/+$/, "");
   return async function create(params, deployment) {
-    const body = fmt.toChatRequest(params, deployment);
+    const body = forDeployment(fmt.toChatRequest(params, deployment), deployment);
     const res = await fetch(`${base}/chat/completions`, {
       method: "POST",
       headers: { "content-type": "application/json", "api-key": apiKey },
@@ -59,6 +59,27 @@ export function azureCaller({ endpoint, apiKey, fmt, timeoutMs = 600_000 }) {
     }
     return fmt.fromChatResponse(await res.json(), deployment);
   };
+}
+
+/**
+ * Open models on Azure (Mistral, Llama, Phi …) take an older chat body than
+ * OpenAI's: `max_tokens`, not `max_completion_tokens` (422 "extra_forbidden"),
+ * and `tool_choice` only as a string (422 on the object form). With exactly
+ * one tool, "required" forces that tool, which is what the object form says.
+ * OpenAI deployments (gpt-*, o*) are left as they are.
+ */
+export function forDeployment(body, deployment) {
+  if (/^(gpt|o\d)/i.test(deployment)) return body;
+  const out = { ...body };
+  if ("max_completion_tokens" in out) {
+    out.max_tokens = out.max_completion_tokens;
+    delete out.max_completion_tokens;
+  }
+  if (out.tool_choice && typeof out.tool_choice === "object") {
+    if ((out.tools ?? []).length !== 1) throw new Error(`${deployment}: a forced tool needs exactly one tool for an open model`);
+    out.tool_choice = "required";
+  }
+  return out;
 }
 
 /**
