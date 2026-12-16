@@ -21,6 +21,11 @@
 //   MAX_USD=5      the run stops starting calls at this cost (default 5)
 //   DRY_RUN=1      count the calls and estimate the cost, call nothing
 // Azure has no web search here and none is needed: these tasks don't use it.
+//
+// SUITE=simple (#742): five small tasks a person always checks (discussion
+// summary, meeting suggestions, project update, task estimate, the dream
+// guide's follow-up), with their prompts from src/lib/prompts/ and material
+// from scripts/model-test/simple-projects.json. See simpleSuite.mjs.
 
 import fs from "fs";
 import os from "os";
@@ -54,11 +59,15 @@ const SPECS = (process.env.MODELS ?? "claude-haiku-5-5,claude-sonnet-5-5,claude-
 const MODELS = SPECS.map((s) => s.id);
 const specOf = (id) => SPECS.find((s) => s.id === id);
 if (MODELS.length > 5) throw new Error("At most 5 models (the blind read letters them A–E)");
+// SUITE=idea (default): the Idé phase's seven tasks. SUITE=simple (#742): five
+// small tasks a person always checks (scripts/model-test/simpleSuite.mjs).
+const SUITE = process.env.SUITE ?? "idea";
+if (!["idea", "simple"].includes(SUITE)) throw new Error("SUITE must be idea or simple");
 const only = process.env.PROJECTS?.split(",");
-const projects = JSON.parse(fs.readFileSync(path.resolve(FE, process.env.PROJECTS_FILE ?? "scripts/model-test/projects.json"), "utf8")).filter((p) => !only || only.includes(p.id));
+const defaultProjects = SUITE === "simple" ? "scripts/model-test/simple-projects.json" : "scripts/model-test/projects.json";
+const projects = JSON.parse(fs.readFileSync(path.resolve(FE, process.env.PROJECTS_FILE ?? defaultProjects), "utf8")).filter((p) => !only || only.includes(p.id));
 
-
-const TASKS = [
+const IDEA_TASKS = [
   { key: "basics", label: "Grunden", system: P.BASICS_SYSTEM_PROMPT, tool: P.BASICS_TOOL },
   { key: "canvas", label: "Social Lean Canvas", system: P.LEAN_CANVAS_SYSTEM_PROMPT, tool: P.LEAN_CANVAS_TOOL },
   { key: "valueProposition", label: "Värdeerbjudandet", system: P.VALUE_PROPOSITION_SYSTEM_PROMPT, tool: P.VALUE_PROPOSITION_TOOL },
@@ -67,6 +76,10 @@ const TASKS = [
   { key: "interviewGuide", label: "Intervjuguiden", system: P.INTERVIEW_GUIDE_SYSTEM_PROMPT, tool: P.INTERVIEW_GUIDE_TOOL },
   { key: "gateBrief", label: "Idé-grindens brief", system: I.PHASE_GATE_SYSTEM_PROMPT, tool: I.PHASE_GATE_TOOL },
 ];
+const guideQuestions = Object.fromEntries(
+  Object.entries(JSON.parse(fs.readFileSync(path.join(FE, "messages/sv.json"), "utf8")).DreamGuide.questions).map(([k, v]) => [k, v.title]),
+);
+const TASKS = SUITE === "simple" ? await (await import("./model-test/simpleSuite.mjs")).simpleTasks({ load, wrapUntrusted, guideQuestions }) : IDEA_TASKS;
 
 // The cost cap for this run, whatever the models (#740).
 const MAX_USD = Number(process.env.MAX_USD ?? 5);
@@ -137,16 +150,16 @@ function material(task, p, a) {
 
 // ─── One call, measured ─────────────────────────────────────────────────────
 
-async function call(model, task, content) {
-  const t = TASKS.find((x) => x.key === task);
+// built: what the task sends — { system, tool?, max_tokens, content, material }.
+// A task with a tool forces it; one without answers in text, kept as { text }.
+async function call(model, t, built, p) {
   const spec = specOf(model);
   const base = {
     model,
-    max_tokens: 4000,
-    system: `${t.system}\n\n${UNTRUSTED_CONTENT_RULE}`,
-    tools: [t.tool],
-    tool_choice: { type: "tool", name: t.tool.name },
-    messages: [{ role: "user", content: wrapUntrusted("projektets material", content) }],
+    max_tokens: built.max_tokens,
+    system: `${built.system}\n\n${UNTRUSTED_CONTENT_RULE}`,
+    ...(built.tool ? { tools: [built.tool], tool_choice: { type: "tool", name: built.tool.name } } : {}),
+    messages: [{ role: "user", content: built.content }],
   };
   if (!cap.take()) {
     return { input: null, ms: 0, cost: 0, skipped: true, error: "taket nått", checks: { tool: false, complete: false, grounded: false } };
@@ -155,13 +168,21 @@ async function call(model, task, content) {
   try {
     const msg = spec.provider === "azure" ? await azureCreate(base, spec.deployment) : await client.messages.create(adaptParams(base).params);
     const tu = msg.content.find((x) => x.type === "tool_use");
-    const input = tu?.input ?? null;
-    const checks = {
-      tool: !!input,
-      complete: msg.stop_reason !== "max_tokens",
-      // Kritikern's names must be in the material (the app drops the point otherwise).
-      grounded: task !== "critique" || (input?.points ?? []).every((x) => namesAreGrounded(x?.names, content)),
-    };
+    const text = msg.content.filter((x) => x.type === "text").map((x) => x.text).join("").trim();
+    const input = built.tool ? (tu?.input ?? null) : text ? { text } : null;
+    const cut = msg.stop_reason === "max_tokens";
+    let checks;
+    if (t.check) {
+      const c = t.check(tu?.input ?? null, text, p, built);
+      checks = { tool: c.shape, complete: c.complete && !cut, grounded: c.grounded };
+    } else {
+      checks = {
+        tool: !!input,
+        complete: !cut,
+        // Kritikern's names must be in the material (the app drops the point otherwise).
+        grounded: t.key !== "critique" || (input?.points ?? []).every((x) => namesAreGrounded(x?.names, built.material)),
+      };
+    }
     const cost = spec.provider === "azure" ? azureCostMicroUsd(msg.usage, spec.price) : costMicroUsd(model, msg.usage);
     cap.add(cost);
     return { input, ms: Date.now() - started, cost, usage: msg.usage, checks };
@@ -173,6 +194,7 @@ async function call(model, task, content) {
 // ─── The run ────────────────────────────────────────────────────────────────
 
 const results = []; // { project, task, model, ...call }
+const materials = {}; // "<project>/<task>" → what every model got, for the blind read
 // At most CONCURRENCY projects at a time (default 3): the organisation's limit on
 // concurrent requests is shared with production, so a test must leave room.
 const CONCURRENCY = Number(process.env.CONCURRENCY ?? 3);
@@ -186,8 +208,14 @@ await eachLimited(
   projects, async (p) => {
     const answers = {}; // Sonnet's chain: the material every model gets
     for (const t of TASKS) {
-      const content = material(t.key, p, answers);
-      const runs = await Promise.all(MODELS.map(async (m) => ({ m, r: await call(m, t.key, content) })));
+      let built;
+      if (t.build) built = t.build(p);
+      else {
+        const content = material(t.key, p, answers);
+        built = { system: t.system, tool: t.tool, max_tokens: 4000, content: wrapUntrusted("projektets material", content), material: content };
+      }
+      materials[`${p.id}/${t.key}`] = built.material;
+      const runs = await Promise.all(MODELS.map(async (m) => ({ m, r: await call(m, t, built, p) })));
       for (const { m, r } of runs) results.push({ project: p.id, task: t.key, model: m, ...r });
       answers[t.key] = runs.find((x) => x.m === BASE)?.r.input ?? runs.find((x) => x.r.input)?.r.input ?? null;
       console.log(p.id, t.key, runs.map(({ m, r }) => `${m.replace("claude-", "")}:${r.skipped ? "TAK" : r.error ? "FEL" : Math.round(r.ms / 100) / 10 + "s"}`).join(" "));
@@ -198,7 +226,7 @@ fs.writeFileSync(path.join(outDir, "results.json"), JSON.stringify(results, null
 
 // Summary per model and task.
 const credits = (micro) => (micro / 10_000).toFixed(2);
-let summary = `# Modelltest ${new Date().toISOString().slice(0, 10)}\n\n${projects.length} projekt, ${MODELS.length} modeller, material från ${BASE}.\nKrediter per anrop (100 krediter = $1), sekunder per anrop, och hur många anrop som klarade kontrollerna.\n\n| Uppgift | Modell | Krediter | Sekunder | Verktyg | Hela | Grundade | Fel |\n|---|---|---|---|---|---|---|---|\n`;
+let summary = `# Modelltest ${new Date().toISOString().slice(0, 10)}\n\n${projects.length} projekt, ${MODELS.length} modeller, material från ${BASE}.\nKrediter per anrop (100 krediter = $1), sekunder per anrop, och hur många anrop som klarade kontrollerna.\n\n| Uppgift | Modell | Krediter | Sekunder | Form | Hela | Grundade | Fel |\n|---|---|---|---|---|---|---|---|\n`;
 for (const t of TASKS) for (const m of MODELS) {
   const rs = results.filter((r) => r.task === t.key && r.model === m);
   const ok = (k) => `${rs.filter((r) => r.checks[k]).length}/${rs.length}`;
@@ -215,11 +243,13 @@ fs.writeFileSync(path.join(outDir, "summary.md"), summary);
 const key = {};
 let md = `# Modelltest, blindat\n\nFör varje projekt och uppgift: vilket svar är bäst och vilket är sämst, och är något oanvändbart? Alla svar på en uppgift fick samma underlag.\n`;
 for (const p of projects) {
-  md += `\n---\n\n## ${p.id}\n\n<details><summary>Samtalet</summary>\n\n${p.transcript.replace(/\n/g, "  \n")}\n</details>\n`;
+  md += `\n---\n\n## ${p.id}\n`;
+  if (p.transcript) md += `\n<details><summary>Samtalet</summary>\n\n${p.transcript.replace(/\n/g, "  \n")}\n</details>\n`;
   for (const t of TASKS) {
     const rs = results.filter((r) => r.project === p.id && r.task === t.key).sort(() => Math.random() - 0.5);
     key[`${p.id}/${t.key}`] = {};
     md += `\n### ${t.label}\n`;
+    if (SUITE === "simple") md += `\n<details><summary>Underlaget</summary>\n\n\`\`\`\n${materials[`${p.id}/${t.key}`] ?? ""}\n\`\`\`\n</details>\n`;
     rs.forEach((r, i) => {
       const L = "ABCDE"[i];
       key[`${p.id}/${t.key}`][L] = r.model;

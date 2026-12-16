@@ -35,6 +35,7 @@ import {
   type GuideInput,
 } from "@/lib/dreamGuide";
 import { TASK_MODEL } from "@/lib/aiModels";
+import { GUIDE_FOLLOW_UP_SYSTEM, NO_FOLLOW_UP } from "@/lib/prompts/guideFollowUp";
 
 const FOLLOW_UP_MODEL = TASK_MODEL;
 
@@ -49,8 +50,6 @@ function paragraphs(text: string): string {
     .map((p) => `<p>${escapeHtml(p.trim()).replace(/\n/g, "<br>")}</p>`)
     .join("");
 }
-
-const NO_FOLLOW_UP = "INGEN";
 
 // A follow-up on a vague answer. With AI, the model words it from the
 // answer (one small call, only for answers isVagueAnswer flags) or says none
@@ -80,11 +79,7 @@ export async function suggestGuideFollowUp(
       {
         model: FOLLOW_UP_MODEL,
         max_tokens: 200,
-        system:
-          "Du är Idécoachen på GoodTribes.org. En initiativtagare har svarat vagt på en fråga om sin idé. " +
-          "Ställ EN kort, vänlig följdfråga som leder till något konkret (vem, var, hur märks det). " +
-          "Ge inga råd och hitta inte på något. Svara bara med frågan, på samma språk som svaret. " +
-          `Om svaret redan är konkret nog, svara bara: ${NO_FOLLOW_UP}`,
+        system: GUIDE_FOLLOW_UP_SYSTEM,
         messages: [{ role: "user", content: `Fråga: ${t(`questions.${area as GuideArea}.title`)}\n${wrapUntrusted("svaret", `${dreamContext}Svar: ${text}`)}` }],
       },
       { timeout: 20_000, maxRetries: 0 },

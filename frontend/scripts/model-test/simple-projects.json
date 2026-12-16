@@ -1,0 +1,167 @@
+[
+  {
+    "id": "laxhjalp",
+    "title": "Läxhjälp i Rinkeby",
+    "posts": [
+      "#allmänt Amira: Biblioteket svarade äntligen, vi får inte rummet på tisdagar efter jul.",
+      "#allmänt Jonas: Tråkigt. Moskén sa ju att de kanske kan låna ut sitt studierum, ska jag ringa dem igen?",
+      "#allmänt Amira: Ja gärna, fråga om onsdagar 15–17.",
+      "#allmänt Sara: Jag har pratat med tre studenter på KTH som vill vara läxhjälpare, men bara varannan vecka.",
+      "#allmänt Jonas: Varannan vecka funkar om vi har ett schema. Ska vi göra ett delat dokument?",
+      "#allmänt Amira: Bra idé, men vänta tills vi vet vilken dag det blir.",
+      "#allmänt Sara: En förälder frågade om vi har hjälp i engelska också. Jag sa att vi börjar med matte och svenska.",
+      "#allmänt Jonas: Kanske kan vi lägga till engelska till våren om vi får fler volontärer.",
+      "#planering Amira: Vi behöver också bestämma om barnen ska anmäla sig eller om det är drop-in.",
+      "#planering Sara: Jag tror drop-in sänker tröskeln, men då vet vi inte hur många som kommer.",
+      "#planering Jonas: Vi kan testa drop-in de första fyra gångerna och räkna hur många som kommer.",
+      "#planering Amira: Låter rimligt, men låt oss ta det på mötet på torsdag.",
+      "#planering Sara: Jag tar med fika till första gången.",
+      "#allmänt Jonas: Moskén svarade: onsdagar går bra från 15 januari, de vill ha en kontaktperson.",
+      "#allmänt Amira: Toppen! Jag kan vara kontaktperson."
+    ],
+    "meeting": {
+      "title": "Planeringsmöte 12 december",
+      "notes": "Närvarande: Amira, Jonas, Sara.\n\nLokal: moskén lånar ut studierummet onsdagar 15–17 från 15 januari. Vi bestämde att Amira är kontaktperson mot moskén.\n\nAnmälan eller drop-in: diskussion. Vi kör på drop-in de fyra första gångerna och räknar hur många som kommer, sedan tar vi beslut igen.\n\nVolontärer: Sara har tre KTH-studenter som kan varannan vecka. Jonas gör ett schema i ett delat dokument före 10 januari.\n\nEngelska: några föräldrar har frågat. Ingen tog ställning, vi pratar om det i vår.\n\nFlygblad: Sara skriver ett flygblad på svenska och arabiska som skolan kan dela ut.",
+      "decisions": ["Vi börjar med matte och svenska"],
+      "cards": ["Fråga biblioteket om rum"]
+    },
+    "update": {
+      "status": "ON_TRACK",
+      "doneCards": ["Hitta en lokal", "Kontakta KTH:s studentkår", "Skriva välkomsttext till föräldrar"],
+      "decisions": ["Drop-in de fyra första gångerna"],
+      "newPeople": ["Sara Lind"],
+      "neededSkills": []
+    },
+    "card": { "title": "Göra ett schema för volontärerna", "description": "Tre studenter kan varannan vecka. Schemat ska ligga i ett delat dokument som alla kan se." },
+    "guide": { "area": "problem", "answer": "Barnen får ingen hjälp hemma.", "dream": "Läxhjälp för mellanstadiebarn i Rinkeby vars föräldrar inte pratar svenska." }
+  },
+  {
+    "id": "cykelverkstad",
+    "title": "Cykelverkstad för nyanlända",
+    "posts": [
+      "#allmänt Hassan: Vi fick 14 cyklar från bostadsbolaget i dag, de flesta behöver nya slangar.",
+      "#allmänt Lena: Wow! Var ska vi förvara dem?",
+      "#allmänt Hassan: Källaren på Rosengård, men den är fuktig.",
+      "#allmänt Petra: Fukt är dåligt för kedjorna. Kan vi låna ett förråd av föreningen?",
+      "#allmänt Hassan: Jag frågar ordföranden i morgon.",
+      "#verkstad Lena: Vi behöver köpa slangar och lappar. Jag kollade, ungefär 60 kr per slang på Biltema.",
+      "#verkstad Petra: Ska vi söka pengar från kommunen eller börja med att sälja några cyklar?",
+      "#verkstad Hassan: Jag tycker vi säljer fem cyklar först så vi ser om det går.",
+      "#verkstad Lena: Men vi har inte bestämt pris än.",
+      "#verkstad Petra: Föreslår 400 kr per cykel, men det kanske är för lågt.",
+      "#allmänt Hassan: Två av deltagarna från SFI vill komma redan på lördag.",
+      "#allmänt Lena: Då behöver någon som kan svenska och arabiska vara där.",
+      "#allmänt Hassan: Jag kan vara där på lördag."
+    ],
+    "meeting": {
+      "title": "Verkstadsmöte",
+      "notes": "Hassan, Lena, Petra.\n\nFörvaring: källaren är för fuktig. Hassan frågar föreningens ordförande om förrådet.\n\nPris: Petra föreslog 400 kr per cykel. Inget beslut, vi kollar vad Blocket-priserna är först.\n\nBeslut: vi säljer fem cyklar som test innan vi söker bidrag.\n\nInköp: Lena köper 20 slangar och lappar, max 1 500 kr.\n\nLördag: två SFI-deltagare kommer. Hassan är där.",
+      "decisions": [],
+      "cards": ["Hämta cyklar från bostadsbolaget"]
+    },
+    "update": {
+      "status": "NEEDS_HELP",
+      "doneCards": ["Hämta cyklar från bostadsbolaget"],
+      "decisions": ["Sälja fem cyklar som test"],
+      "newPeople": ["Petra Holm"],
+      "neededSkills": ["Cykelreparation", "Arabiska"]
+    },
+    "card": { "title": "Byta slangar på 14 cyklar", "description": "De flesta cyklarna från bostadsbolaget har punktering. Slangar och lappar köps in först." },
+    "guide": { "area": "idea", "answer": "En verkstad där folk lär sig.", "dream": "En cykelverkstad i Malmö där nyanlända lagar begagnade cyklar och får arbetslivserfarenhet." }
+  },
+  {
+    "id": "ensamaldre",
+    "title": "Generationsmöten i Norrbotten",
+    "posts": [
+      "#allmänt Britt: Skolan i Jokkmokk vill vara med, rektorn svarade i dag.",
+      "#allmänt Olle: Fint! Hur många elever?",
+      "#allmänt Britt: En klass i årskurs 5, 22 elever.",
+      "#allmänt Maja: Vilka äldre ska vi börja med? Hemtjänsten kan kanske tipsa.",
+      "#allmänt Olle: Jag tror vi ska vara försiktiga med hemtjänsten, de har tystnadsplikt.",
+      "#allmänt Maja: Sant. Kyrkans träffpunkt då?",
+      "#allmänt Britt: Kyrkan har en träff varje torsdag, jag kan fråga.",
+      "#planering Olle: Hur tar sig de äldre till skolan? Det är långt för många.",
+      "#planering Maja: Färdtjänst kanske, eller att barnen åker till dem.",
+      "#planering Britt: Rektorn sa att bussen är upptagen på förmiddagarna.",
+      "#planering Olle: Vi kanske börjar med att barnen skriver brev först?",
+      "#planering Maja: Gillar brevidén, det kostar nästan inget."
+    ],
+    "meeting": {
+      "title": "Uppstartsmöte",
+      "notes": "Britt, Olle, Maja.\n\nSkolan i Jokkmokk är med, en klass i åk 5.\n\nVi bestämde att börja med brevväxling mellan barn och äldre innan vi ordnar träffar.\n\nKontakt med äldre: inte via hemtjänsten (tystnadsplikt). Britt frågar kyrkans torsdagsträff.\n\nResor: oklart. Ingen lösning, tas upp igen när vi vet hur många som vill.\n\nMaja gör en mall för första brevet.",
+      "decisions": [],
+      "cards": []
+    },
+    "update": {
+      "status": "STILL",
+      "doneCards": ["Kontakta skolan"],
+      "decisions": [],
+      "newPeople": [],
+      "neededSkills": []
+    },
+    "card": { "title": "Göra en mall för första brevet", "description": "Barnen i åk 5 ska skriva till äldre. Mallen ska ha några frågor att utgå från." },
+    "guide": { "area": "people", "answer": "Äldre som är ensamma.", "dream": "Möten mellan skolbarn och ensamma äldre i glesbygden i Norrbotten." }
+  },
+  {
+    "id": "matsvinn",
+    "title": "Matsvinnscafé i Göteborg",
+    "posts": [
+      "#allmänt Elin: Coop på Linnégatan kan ge oss överskott tisdagar och fredagar.",
+      "#allmänt David: Hur mycket blir det ungefär?",
+      "#allmänt Elin: De sa två till tre backar.",
+      "#allmänt Nora: Det räcker till kanske 30 luncher.",
+      "#kök David: Vi har inte fått livsmedelstillstånd än. Miljöförvaltningen svarar om två veckor.",
+      "#kök Nora: Då kan vi inte servera förrän i februari tidigast.",
+      "#kök Elin: Kan vi göra en provlunch för volontärerna under tiden?",
+      "#kök David: Jag vet inte om det är okej utan tillstånd, jag frågar.",
+      "#allmänt Nora: Priset, 60 kr, känns det rätt?",
+      "#allmänt Elin: Studenterna tycker det är dyrt. Kanske 50 för studenter?",
+      "#allmänt David: Vi bestämmer inte det förrän vi vet kostnaderna.",
+      "#allmänt Nora: Jag gör en kalkyl till nästa vecka."
+    ],
+    "meeting": {
+      "title": "Kökmöte",
+      "notes": "Elin, David, Nora.\n\nCoop Linnégatan: överskott tisdagar och fredagar, två till tre backar.\n\nTillstånd: ansökan inne, svar om två veckor. David frågar om en provlunch för volontärer är tillåten.\n\nPris: 60 kr diskuterades, studentpris föreslogs. Inget beslut förrän kalkylen är klar.\n\nNora gör en kalkyl till nästa möte.\n\nVi bestämde att caféet bara har öppet lunch till att börja med.",
+      "decisions": ["Coop Linnégatan är första leverantör"],
+      "cards": []
+    },
+    "update": {
+      "status": "ON_TRACK",
+      "doneCards": ["Söka livsmedelstillstånd", "Avtal med Coop Linnégatan"],
+      "decisions": ["Bara lunch till att börja med"],
+      "newPeople": ["Nora Ek", "David Berg"],
+      "neededSkills": ["Kock"]
+    },
+    "card": { "title": "Göra en kalkyl för lunchpriset", "description": "Räkna på råvaror (mest gratis överskott), hyra, el och emballage för 30 luncher två dagar i veckan." },
+    "guide": { "area": "why_you", "answer": "Jag hatar slöseri.", "dream": "Ett café i Göteborg som lagar lunch av överskottsmat från butiker." }
+  },
+  {
+    "id": "skogsskola",
+    "title": "Skogsskola",
+    "posts": [
+      "#allmänt Ida: Jag har pratat med två föräldrar på förskolan, de tycker det låter kul.",
+      "#allmänt Karl: Var ska vi vara? Kommunens skog vid Ånnaboda?",
+      "#allmänt Ida: Kanske, eller Naturskyddsföreningens område.",
+      "#allmänt Karl: Behöver vi tillstånd för att vara i skogen med barn?",
+      "#allmänt Ida: Allemansrätten räcker nog, men jag vet inte för grupper.",
+      "#allmänt Karl: Jag kollar med kommunen.",
+      "#allmänt Ida: Vilken ålder ska vi börja med?",
+      "#allmänt Karl: Jag tänker förskolebarn, men det är inte bestämt."
+    ],
+    "meeting": {
+      "title": "Första träffen",
+      "notes": "Ida och Karl.\n\nPratade om var: Ånnaboda eller Naturskyddsföreningens område. Inget bestämt.\n\nKarl kollar med kommunen om tillstånd för grupper.\n\nÅlder: förskolebarn eller lågstadiet, öppet.\n\nIda pratar med fler föräldrar.",
+      "decisions": [],
+      "cards": []
+    },
+    "update": {
+      "status": null,
+      "doneCards": [],
+      "decisions": [],
+      "newPeople": ["Karl Nyström"],
+      "neededSkills": ["Pedagog"]
+    },
+    "card": { "title": "Kolla tillstånd för grupper i skogen", "description": "" },
+    "guide": { "area": "dream", "answer": "Förskolebarn i Örebro, skog på fredagar", "dream": "" }
+  }
+]

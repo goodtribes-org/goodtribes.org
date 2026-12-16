@@ -7,6 +7,7 @@ import { logger } from "@/lib/logger";
 import { getChecklistForPhase } from "@/lib/projectPhase";
 import { cardPhaseFor } from "@/lib/phaseWork";
 import { CATEGORY_META, CATEGORY_ORDER } from "@/lib/kanbanCategories";
+import { SUMMARY_SYSTEM, SUMMARY_TOOL } from "@/lib/prompts/agentSummary";
 import {
   AGENT_RUN_EVERY_HOURS,
   coerceNextCards,
@@ -100,31 +101,6 @@ export async function runStuckJob(p: AgentProject, now = new Date()): Promise<nu
   });
   return ids.length;
 }
-
-const SUMMARY_SYSTEM = `Du är Projektledaren i ett projekt på GoodTribes.org och sammanfattar en diskussion i projektets kanaler för dem som inte hunnit läsa allt. En människa i projektet läser sammanfattningen och väljer om den ska postas.
-
-Regler:
-- Högst sex punkter, var och en en kort mening om vad som sades, föreslogs eller lämnades öppet.
-- quote: ordagrant de ord i inläggen som punkten bygger på (kopiera, skriv inte om). En punkt utan stöd i inläggen ska inte med.
-- Hitta aldrig på beslut, namn, datum eller siffror. Säg inte att något är beslutat om inläggen inte säger det.
-- Skriv på projektets språk, sakligt och utan värdeord.
-
-Svara genom verktyget "sammanfattning".`;
-
-const SUMMARY_TOOL = {
-  name: "sammanfattning",
-  description: "Diskussionen i punkter.",
-  input_schema: {
-    type: "object" as const,
-    properties: {
-      points: {
-        type: "array",
-        items: { type: "object", properties: { text: { type: "string" }, quote: { type: "string" } }, required: ["text", "quote"] },
-      },
-    },
-    required: ["points"],
-  },
-};
 
 // The agent run's id in the AI log (steg 9): one run per job, project and day.
 const agentJobId = (projectId: string, job: string, now: Date) => `agent:${job}:${projectId}:${now.toISOString().slice(0, 10)}`;
