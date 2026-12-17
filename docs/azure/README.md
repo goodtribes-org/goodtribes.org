@@ -141,6 +141,30 @@ Snittbetyg per uppgift (✗ = oanvändbara svar av 5):
 SUITE=simple MAX_USD=5 MODELS=claude-haiku-5-5,claude-sonnet-5-5,azure:DeepSeek-V4-Flash@0.19/0.51,azure:DeepSeek-V4-Pro@1.74/3.48,azure:grok-4-1-fast-non-reasoning@0.2/0.5,azure:Mistral-Large-3@0.55/1.65 node scripts/model-test.mjs <utkatalog>
 ```
 
+**Test 4, gpt-4.1-mini** (2026-12-17, samma åtta uppgifter, 120 anrop, 0,24 USD):
+- **Varför den:** Microsofts support kan inte flytta prenumerationen från Tier 0 (svar i ärende 2612170050000244), och Tier 0 har kvot för gpt-4.1-mini (200 000 TPM, Global Standard). Den driftsattes med 50 000 TPM för testet och togs bort efteråt. Modellen är märkt Legacy i katalogen. Listpris 0,40 / 1,60 USD per miljon tokens.
+- **Resultat** (blind läsning, tre svar per grupp, så siffrorna jämförs inte rakt av med test 3):
+
+| Modell | Snittbetyg | Oanvändbara | USD per 1 000 anrop | Median, sekunder | Klarade kodkontrollerna |
+|---|---|---|---|---|---|
+| Sonnet | 4,5 | 0/40 | 5,18 | 3,4 | 40/40 |
+| Haiku | 4,0 | 2/40 | 0,26 | 2,0 | 40/40 |
+| gpt-4.1-mini | 3,3 | 5/40 | 0,45 | 1,7 | 33/40 |
+
+| Uppgift | Sonnet | Haiku | gpt-4.1-mini |
+|---|---|---|---|
+| Diskussionens sammanfattning | 4,8 | 4,6 | 2,2 (4 ✗) |
+| Förslag från mötet | 5,0 | 4,8 | 4,0 |
+| Projektuppdatering | 4,8 | 3,4 (1 ✗) | 4,0 |
+| Tidsuppskattning | 5,0 | 3,4 (1 ✗) | 3,4 |
+| Drömguidens följdfråga | 4,4 | 3,0 | 3,2 |
+| Globala mål | 3,4 | 4,2 | 4,2 |
+| Presentationstext | 4,0 | 4,4 | 3,0 |
+| Nästa uppgifter | 4,6 | 4,2 | 2,4 (1 ✗) |
+
+- **Fel som återkom:** samma ihopsatta citat i sammanfattningarna som DeepSeek (appen slänger de punkterna), ett påstått klart livsmedelstillstånd, fyra kort där högst tre är tillåtna, och generiska kort ("Sammanställ", "Slutför"). Inga kodstaket och ingen trasig JSON.
+- **Slutsats:** gpt-4.1-mini är inte bättre än DeepSeek V4 Flash och kostar nästan dubbelt så mycket som Haiku. Den är bara intressant som ett sätt att bygga förbrukning på prenumerationen inför Tier 1, och då på de uppgifter där den höll: globala mål, mötesförslag och projektuppdateringar.
+
 ## När krediten förnyas
 
 Bidraget söks om varje år. Uppdatera `AZURE_AI_CREDIT_STARTS`, `_ENDS` och `_USD` och budgetens slutdatum. Gör det bara när den nya krediten syns under Azure-krediter. Annars stängs Azure av på slutdatumet, som det ska.
