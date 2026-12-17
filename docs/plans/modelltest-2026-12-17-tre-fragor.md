@@ -63,3 +63,5 @@ Sonnet höll sig ärlig med lite underlag. Fält som inte kom från personen ble
 - **Förbehåll:** fem projekt, en bedömare som är en modell, och en simulerad granskning av fas 1. Resultatet räcker för att välja modell för ett utkast som en människa sedan granskar, inte för mer.
 
 I dag går Uppstart-fyllningens sektioner på standardnivån (`uppstart.draft` i `lib/aiTasks.ts`), utom impactmodellen som redan går på fast. Att flytta allt utom hypotesen till fast vore samma typ av ändring som steg 11 (#522) gjorde för Idé-fasen.
+
+**Genomfört 2026-12-17** (Niklas: "Ja, flytta"): pilotplanen, MVP-alternativen och testmanuset går på fast. Hypotesen, fyllningens MVP-del (som skriver hypotesen), uppgiftskorten och testsammanfattningen ligger kvar på standard.

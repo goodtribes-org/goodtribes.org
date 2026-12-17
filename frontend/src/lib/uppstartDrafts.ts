@@ -86,11 +86,14 @@ async function uppstartContext(projectId: string, slug: string): Promise<string>
     .join("\n\n");
 }
 
+// tier "fast": Haiku held up as well as Sonnet on these steps; the
+// hypothesis stays on the task's tier, where Sonnet did clearly better
+// (docs/plans/modelltest-2026-12-17-tre-fragor.md).
 const STEP_CALLS = {
-  mvp_hypothesis: { system: HYPOTHESIS_SYSTEM_PROMPT, tool: HYPOTHESIS_TOOL, coerce: coerceHypothesisDraft },
-  mvp_built: { system: MVP_OPTIONS_SYSTEM_PROMPT, tool: MVP_OPTIONS_TOOL, coerce: coerceMvpOptions },
-  mvp_tested: { system: TEST_SCRIPT_SYSTEM_PROMPT, tool: TEST_SCRIPT_TOOL, coerce: coerceTestScript },
-  pilot_planned: { system: PILOT_PLAN_SYSTEM_PROMPT, tool: PILOT_PLAN_TOOL, coerce: coercePilotPlan },
+  mvp_hypothesis: { system: HYPOTHESIS_SYSTEM_PROMPT, tool: HYPOTHESIS_TOOL, coerce: coerceHypothesisDraft, tier: undefined },
+  mvp_built: { system: MVP_OPTIONS_SYSTEM_PROMPT, tool: MVP_OPTIONS_TOOL, coerce: coerceMvpOptions, tier: "fast" },
+  mvp_tested: { system: TEST_SCRIPT_SYSTEM_PROMPT, tool: TEST_SCRIPT_TOOL, coerce: coerceTestScript, tier: "fast" },
+  pilot_planned: { system: PILOT_PLAN_SYSTEM_PROMPT, tool: PILOT_PLAN_TOOL, coerce: coercePilotPlan, tier: "fast" },
 } as const;
 
 export const DRAFT_STEPS = Object.keys(STEP_CALLS) as DraftStep[];
@@ -105,7 +108,7 @@ export async function draftUppstartStep(projectId: string, slug: string, userId:
   const g = await gate(projectId, userId, step);
   if (!g.ok) return { ok: false, reason: g.reason };
   const call = STEP_CALLS[step];
-  const draft = call.coerce(await callFillTool(g.client, call.system, call.tool, await uppstartContext(projectId, slug)));
+  const draft = call.coerce(await callFillTool(g.client, call.system, call.tool, await uppstartContext(projectId, slug), call.tier));
   const empty =
     step === "mvp_hypothesis" ? !(draft as HypothesisDraft).who
     : step === "mvp_built" ? !(draft as MvpOption[]).length

@@ -191,6 +191,7 @@ export async function startUppstartFill(p: UppstartFillParams): Promise<void> {
       mvp: async ({ client, context, aiUserId, t }) => {
         const current = await prisma.projectPlan.findUnique({ where: { projectSlug: slug }, select: { hypothesis: true, mvpType: true, mvpDescription: true } });
         if (current?.hypothesis?.trim() && current.mvpType && current.mvpDescription?.trim()) return;
+        // Stays on the task's tier: this section writes the hypothesis, where Sonnet did clearly better.
         const draft = coerceMvp(await callFillTool(client, MVP_SYSTEM_PROMPT, MVP_TOOL, context), t);
         const writes = {
           ...emptyOnly(["hypothesis", "mvpDescription"] as const, current, draft),
@@ -211,7 +212,8 @@ export async function startUppstartFill(p: UppstartFillParams): Promise<void> {
           prisma.projectPlan.findUnique({ where: { projectSlug: slug } }),
           prisma.pilotEvaluation.findUnique({ where: { projectSlug: slug }, select: { successCriteria: true } }),
         ]);
-        const draft = coercePilotPlan(await callFillTool(client, PILOT_PLAN_SYSTEM_PROMPT, PILOT_PLAN_TOOL, context));
+        // Haiku held up as well as Sonnet on the pilot plan (docs/plans/modelltest-2026-12-17-tre-fragor.md).
+        const draft = coercePilotPlan(await callFillTool(client, PILOT_PLAN_SYSTEM_PROMPT, PILOT_PLAN_TOOL, context, "fast"));
         const writes = emptyOnly(PILOT_PLAN_FIELDS, current, draft);
         const criteria = !evaluation?.successCriteria?.trim() && draft.successCriteria.length ? successCriteriaText(draft.successCriteria, t) : null;
         if (!Object.keys(writes).length && !criteria) throw new Error("no pilot plan");

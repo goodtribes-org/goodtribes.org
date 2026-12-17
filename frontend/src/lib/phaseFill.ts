@@ -8,7 +8,7 @@ import { getAiClientFor } from "@/lib/aiMode";
 import { getAgentUser } from "@/lib/aiAgents";
 import { escapeHtml } from "@/lib/renderBody";
 import { draftText, type DraftText } from "@/lib/aiLanguage";
-import { TASK_MODEL } from "@/lib/aiModels";
+import { TASK_MODEL, type AiModelTier } from "@/lib/aiModels";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { startAiJob } from "@/lib/aiJobs";
 import type { AiJobKind } from "@/lib/aiJobRules";
@@ -100,9 +100,11 @@ export function emptyFieldsToWrite<F extends string>(
   return out;
 }
 
-export async function callFillTool(client: Anthropic, system: string, tool: Anthropic.Tool, content: string): Promise<unknown> {
+// tier: a cheaper tier than the task's when the section holds up on it
+// (as steg 11 did for Idé, #522); the gate never gives a dearer one.
+export async function callFillTool(client: Anthropic, system: string, tool: Anthropic.Tool, content: string, tier?: AiModelTier): Promise<unknown> {
   const response = await client.messages.create(
-    { model: MODEL, max_tokens: 3000, system, tools: [tool], tool_choice: { type: "tool", name: tool.name }, messages: [{ role: "user", content: wrapUntrusted("projektets material", content) }] },
+    { model: tier ?? MODEL, max_tokens: 3000, system, tools: [tool], tool_choice: { type: "tool", name: tool.name }, messages: [{ role: "user", content: wrapUntrusted("projektets material", content) }] },
     { timeout: 90_000, maxRetries: 1 },
   );
   const toolUse = response.content.find((b) => b.type === "tool_use");
