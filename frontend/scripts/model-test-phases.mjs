@@ -10,6 +10,13 @@
 // as plain lines. That is enough to compare models on the same material; it
 // is not a test of the app's own material builders. Writes the same files as
 // model-test.mjs (results.json, summary.md, blinded.md, key.json).
+// START=three: the project starts from Drömrutan's three questions (dream,
+// for whom, why; scripts/model-test/three-answers.json) instead of the
+// conversation. Sonnet writes the Idé basics and the canvas from them, each
+// field marked [VET] or [ANTAR] the way the app does (basis "user" = VET),
+// as if the founder went through phase 1 and kept it. Phase 2 then reads
+// only phase 1, the way uppstartFill's buildContext does, and gets the
+// value proposition and impact model tasks too (they belong to Uppstart).
 // Uses ANTHROPIC_API_KEY, or the one in frontend/.env.local. Never prints it.
 
 import fs from "fs";
@@ -48,6 +55,9 @@ const MODELS = (process.env.MODELS ?? "claude-haiku-5-5,claude-sonnet-5-5,claude
 const REPEAT = Number(process.env.REPEAT ?? 1);
 const onlyProjects = process.env.PROJECTS?.split(",");
 const onlyPhases = process.env.PHASES?.split(",");
+const START = process.env.START ?? "conversation";
+if (!["conversation", "three"].includes(START)) throw new Error("START must be conversation or three");
+const THREE = START === "three" ? JSON.parse(fs.readFileSync(path.join(FE, "scripts/model-test/three-answers.json"), "utf8")) : null;
 const projects = JSON.parse(fs.readFileSync(path.resolve(FE, process.env.PROJECTS_FILE ?? "scripts/model-test/projects.json"), "utf8")).filter((p) => !onlyProjects || onlyProjects.includes(p.id));
 
 const T = (phase, key, label, system, tool) => ({ phase, key: `${phase}.${key}`, label: `${phase}: ${label}`, system, tool });
@@ -74,7 +84,11 @@ const ALL_TASKS = [
   T("impact", "lessons", "Lärdomar", IM.LESSONS_SYSTEM_PROMPT, IM.TEXT_TOOL("lardomar", "Lärdomarna")),
   T("impact", "nextStep", "Nästa steg", IM.NEXT_STEP_SYSTEM_PROMPT, IM.NEXT_STEP_TOOL),
 ];
-const TASKS = ALL_TASKS.filter((t) => !onlyPhases || onlyPhases.includes(t.phase));
+const UPPSTART_DOCS = [
+  T("uppstart", "valueProposition", "Värdeerbjudandet", IDEA.VALUE_PROPOSITION_SYSTEM_PROMPT, IDEA.VALUE_PROPOSITION_TOOL),
+  T("uppstart", "impactModel", "Impactmodellen", IDEA.IMPACT_MODEL_SYSTEM_PROMPT, IDEA.IMPACT_MODEL_TOOL),
+];
+const TASKS = [...(THREE ? UPPSTART_DOCS : []), ...ALL_TASKS].filter((t) => !onlyPhases || onlyPhases.includes(t.phase));
 
 // Sonnet's earlier answers, flattened to lines, newest last; capped so late tasks stay a fair size.
 const flat = (obj, prefix) =>
@@ -82,6 +96,7 @@ const flat = (obj, prefix) =>
     v == null || v === "" ? [] : typeof v === "object" && !Array.isArray(v) ? flat(v, `${prefix}.${k}`) : [`${prefix}.${k}: ${Array.isArray(v) ? JSON.stringify(v) : v}`],
   );
 function material(p, chain) {
+  if (THREE) return threeMaterial(p, chain);
   const lines = Object.entries(chain).flatMap(([k, v]) => flat(v, k));
   const text = lines.join("\n");
   return `Drömsamtalet:\n${p.transcript}\n\nProjektets dokument hittills (märkta [ANTAR] i appen tills teamet bekräftat dem):\n${text.length > 24_000 ? text.slice(-24_000) : text}`;
@@ -113,6 +128,47 @@ async function call(model, t, content) {
   }
 }
 
+// START=three: the three answers as the founder gave them.
+const threeText = (p) => {
+  const a = THREE[p.id];
+  if (!a) throw new Error(`No three answers for ${p.id}`);
+  return `Vad är din dröm? ${a.dream}\nFör vem? ${a.who}\nVarför? ${a.why}`;
+};
+const val = (x) => (x && typeof x === "object" && "value" in x ? String(x.value ?? "").trim() : typeof x === "string" ? x.trim() : "");
+const mark = (x) => (x && typeof x === "object" && x.basis === "user" ? "VET" : "ANTAR");
+// Phase 1 as the app hands it to Uppstart: each field with its [VET]/[ANTAR] mark.
+function phase1Text(p) {
+  const { basics: b, canvas } = p.phase1;
+  const lines = Object.entries(canvas ?? {}).filter(([, v]) => val(v)).map(([f, v]) => `leanCanvas.${f} [${mark(v)}]: ${val(v)}`);
+  return `Projekt: ${val(b.title)} — ${val(b.summary)}\nBeskrivning: ${val(b.description)}\nAntal medlemmar i teamet nu: 1\n\nCanvas:\n${lines.join("\n")}`;
+}
+function threeMaterial(p, chain) {
+  const later = Object.entries(chain).filter(([k]) => k !== "idea").flatMap(([k, v]) =>
+    Object.entries(v ?? {}).filter(([, x]) => val(x) || (x && typeof x !== "object")).map(([f, x]) => `${k}.${f}${x && typeof x === "object" && "basis" in x ? ` [${mark(x)}]` : ""}: ${val(x) || (typeof x === "object" ? JSON.stringify(x) : x)}`),
+  );
+  return `${phase1Text(p)}${later.length ? `\n\nUppstart hittills:\n${later.join("\n")}` : ""}\n\nInga intervjulärdomar sammanfattade.`;
+}
+async function toolCall(system, tool, content) {
+  const { params } = adaptParams({
+    model: BASE,
+    max_tokens: 4000,
+    system: `${system}\n\n${UNTRUSTED_CONTENT_RULE}`,
+    tools: [tool],
+    tool_choice: { type: "tool", name: tool.name },
+    messages: [{ role: "user", content: wrapUntrusted("projektets material", content) }],
+  });
+  const msg = await client.messages.create(params);
+  return { input: msg.content.find((x) => x.type === "tool_use")?.input ?? {}, cost: costMicroUsd(BASE, msg.usage) };
+}
+// Phase 1 from the three answers: basics, then the canvas (Sonnet, like the app).
+async function phase1FromThree(p) {
+  const answers = threeText(p);
+  const b = await toolCall(IDEA.BASICS_SYSTEM_PROMPT, IDEA.BASICS_TOOL, `Här är samtalet:\n\n${answers}`);
+  const ctx = `Projekt: ${val(b.input.title)}\nSammanfattning: ${val(b.input.summary)}\nBeskrivning: ${val(b.input.description)}\n\nDrömsamtalet:\n${answers}`;
+  const c = await toolCall(IDEA.LEAN_CANVAS_SYSTEM_PROMPT, IDEA.LEAN_CANVAS_TOOL, ctx);
+  return { basics: b.input, canvas: c.input, cost: b.cost + c.cost };
+}
+
 // The chain starts from Idé basics (Sonnet), like a project that reached Uppstart.
 async function basics(p) {
   const { params } = adaptParams({
@@ -140,9 +196,16 @@ async function eachLimited(items, fn) {
 }
 await eachLimited(
   projects, async (p) => {
-    const b = await basics(p);
-    chainCost += b.cost;
-    const chain = { idea: b.input };
+    let chain;
+    if (THREE) {
+      p.phase1 = await phase1FromThree(p);
+      chainCost += p.phase1.cost;
+      chain = { idea: p.phase1.basics };
+    } else {
+      const b = await basics(p);
+      chainCost += b.cost;
+      chain = { idea: b.input };
+    }
     for (const t of TASKS) {
       const content = material(p, chain);
       const jobs = MODELS.flatMap((m) => Array.from({ length: REPEAT }, (_, i) => ({ m, i })));
@@ -154,6 +217,7 @@ await eachLimited(
   },
 );
 fs.writeFileSync(path.join(outDir, "results.json"), JSON.stringify(results, null, 2));
+if (THREE) fs.writeFileSync(path.join(outDir, "phase1.md"), projects.map((p) => `## ${p.id}\n\n${threeText(p)}\n\n${phase1Text(p)}\n`).join("\n"));
 
 const credits = (micro) => (micro / 10_000).toFixed(2);
 let summary = `# Modelltest, senare faser ${new Date().toISOString().slice(0, 10)}\n\n${projects.length} projekt, ${MODELS.length} modeller, ${REPEAT} körningar per modell och uppgift, material från ${BASE}.\nKrediter per anrop (100 krediter = $1), sekunder per anrop, och hur många anrop som klarade kontrollerna.\n\n| Uppgift | Modell | Krediter | Sekunder | Verktyg | Hela | Obligatoriska fält | Fel |\n|---|---|---|---|---|---|---|---|\n`;
@@ -173,6 +237,7 @@ const key = {};
 let md = `# Modelltest senare faser, blindat\n\nFör varje projekt och uppgift: vilket svar är bäst och vilket är sämst, och är något oanvändbart? Alla svar på en uppgift fick samma underlag.\n`;
 for (const p of projects) {
   md += `\n---\n\n## ${p.id}\n`;
+  if (THREE) md += `\n<details><summary>Fas 1 (underlaget)</summary>\n\n\`\`\`\n${threeText(p)}\n\n${phase1Text(p)}\n\`\`\`\n</details>\n`;
   for (const t of TASKS) {
     const rs = results.filter((r) => r.project === p.id && r.task === t.key && r.rep === 0).sort(() => Math.random() - 0.5);
     key[`${p.id}/${t.key}`] = {};
