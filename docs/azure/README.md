@@ -55,7 +55,7 @@ Gör det först när Niklas har sagt till.
 
 ## Vad som finns och vad som testats (2026-12-16)
 
-**Läget i Azure:** Foundry-resursen `goodtribes-ai-se` (resursgrupp `gt-ai`, Sweden Central, projekt `gt-ai-proj`) finns, utan driftsättningar. Slutpunkten är `https://goodtribes-ai-se.services.ai.azure.com/openai/v1`.
+**Läget i Azure:** Foundry-resursen `goodtribes-ai-se` (resursgrupp `gt-ai`, Sweden Central, projekt `gt-ai-proj`) finns, utan driftsättningar (de från testerna tas bort efteråt). Slutpunkten är `https://goodtribes-ai-se.services.ai.azure.com/openai/v1`.
 
 **Kvot:**
 - GPT-modellerna (gpt-6-luna, gpt-6.1-terra med flera) har kvoten 0 i alla omfång.
@@ -98,6 +98,48 @@ Gör det först när Niklas har sagt till.
 - Claude-krediten går till Sonnet-uppgifterna, som kostar ungefär 20 gånger mer per anrop.
 - Azure lönar sig därför först med en modell som klarar Sonnet-uppgifterna. GPT-6.1 Terra kostar ungefär hälften av Sonnet, men kräver kvot från Microsoft.
 - Ingen uppgift har flyttats till Azure.
+
+**Test 3, öppna modeller på åtta enkla uppgifter** (#745, 2026-12-17, `SUITE=simple`): de fem ovan plus globala mål, presentationstext och nästa uppgifter. 5 påhittade projekt × 8 uppgifter × 6 modeller = 240 anrop. Hela körningen kostade 0,35 USD.
+- **Modellerna:** DeepSeek V4 Flash (0,19 / 0,51 USD per miljon tokens), DeepSeek V4 Pro (1,74 / 3,48), Grok 4.1 Fast utan resonerande läge (0,20 / 0,50) och Mistral Large 3 (0,55 / 1,65). Alla är "Direkt från Azure" och driftsattes som GlobalStandard för testet. Haiku och Sonnet är jämförelsen. Driftsättningarna togs bort efter testet.
+- **Bedömningen:** en blind läsning gjord av en modell, inte av en människa. Varje svar fick 1–5 och kunde markeras oanvändbart.
+
+| Modell | Snittbetyg | Oanvändbara | USD per 1 000 anrop | Median, sekunder | Klarade kodkontrollerna |
+|---|---|---|---|---|---|
+| Sonnet | 4,6 | 0/40 | 5,15 | 3,0 | 40/40 |
+| Haiku | 4,1 | 0/40 | 0,27 | 1,8 | 40/40 |
+| DeepSeek V4 Flash | 3,6 | 2/40 | 0,25 | 1,9 | 37/40 |
+| DeepSeek V4 Pro | 3,5 | 2/40 | 2,09 | 2,0 | 35/40 |
+| Grok 4.1 Fast | 2,7 | 10/40 | 0,23 | 2,7 | 31/40 |
+| Mistral Large 3 | 2,5 | 13/40 | 0,69 | 3,9 | 24/40 |
+
+Snittbetyg per uppgift (✗ = oanvändbara svar av 5):
+
+| Uppgift | Sonnet | Haiku | DS V4 Flash | DS V4 Pro | Grok 4.1 Fast | Mistral L3 |
+|---|---|---|---|---|---|---|
+| Diskussionens sammanfattning | 4,8 | 4,6 | 3,4 | 3,2 | 1,4 (4 ✗) | 3,0 |
+| Förslag från mötet | 4,8 | 4,4 | 4,2 | 4,0 | 3,4 | 3,8 |
+| Projektuppdatering | 4,8 | 3,4 | 4,2 | 3,4 (1 ✗) | 3,2 | 2,6 (2 ✗) |
+| Tidsuppskattning | 4,4 | 3,6 | 3,4 (1 ✗) | 3,0 (1 ✗) | 3,2 | 1,0 (5 ✗) |
+| Drömguidens följdfråga | 3,8 | 3,0 | 2,6 | 2,6 | 3,0 | 2,8 |
+| Globala mål | 4,6 | 4,6 | 4,4 | 3,8 | 3,0 (1 ✗) | 1,0 (5 ✗) |
+| Presentationstext | 4,6 | 4,2 | 2,4 (1 ✗) | 3,6 | 1,0 (5 ✗) | 3,0 |
+| Nästa uppgifter | 5,0 | 5,0 | 3,8 | 4,0 | 3,4 | 2,8 (1 ✗) |
+
+- **Fel som återkom:**
+  - Mistral Large 3 lägger JSON i markdown-staket (```` ```json ````) i alla svar som ska vara ren text-JSON, och tidsuppskattningarna klipps dessutom av. Appen läser svaret rakt av, så de går förlorade.
+  - Grok 4.1 Fast skriver "(N tecken)" i presentationens sammanfattning och gör texten för kort, i alla fem projekt.
+  - DeepSeek V4 Flash och Pro slår ihop citat från flera inlägg med "…" i sammanfattningarna. Appen slänger sådana punkter (`coerceSummary`), så sammanfattningen blir kortare än den ser ut.
+  - Påhittade fakta finns hos alla öppna modeller: ett tillstånd som påstås vara klart när kortet gällde att söka det, påhittade resultat och citat i presentationstexter, en påhittad affärsmodell.
+  - Drömguidens följdfråga var svagast för alla, även Claude: frågan missar ofta vad ursprungsfrågan bad om.
+- **Slutsats:**
+  - DeepSeek V4 Flash är den enda öppna modellen som är i närheten av Haiku, och kostar ungefär lika mycket (0,25 mot 0,27 USD per 1 000 anrop). Den är sämre på sammanfattningar och presentationstexter, men lika bra eller bättre på globala mål, mötesförslag och projektuppdateringar.
+  - Att flytta fast-uppgifterna sparar alltså fortfarande nästan inget, men krediten betalar Azure och inte Claude-kontot. Om Claude-krediten blir trång är DeepSeek V4 Flash ett möjligt reservalternativ för globala mål, mötesförslag, projektuppdateringar och nästa uppgifter (där appen redan kontrollerar svaren), inte för sammanfattningar och presentationstexter.
+  - DeepSeek V4 Pro kostar 40 % av Sonnet men når inte Haikus nivå här. Grok 4.1 Fast och Mistral Large 3 duger inte.
+  - Rådata ligger inte i repot. Kör om med kommandot nedan för att få `summary.md`, `blinded.md` och `key.json`.
+
+```
+SUITE=simple MAX_USD=5 MODELS=claude-haiku-5-5,claude-sonnet-5-5,azure:DeepSeek-V4-Flash@0.19/0.51,azure:DeepSeek-V4-Pro@1.74/3.48,azure:grok-4-1-fast-non-reasoning@0.2/0.5,azure:Mistral-Large-3@0.55/1.65 node scripts/model-test.mjs <utkatalog>
+```
 
 ## När krediten förnyas
 
