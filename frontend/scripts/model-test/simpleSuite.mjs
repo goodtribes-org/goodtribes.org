@@ -1,4 +1,4 @@
-// SUITE=simple for scripts/model-test.mjs (#742): five of the small AI tasks
+// SUITE=simple for scripts/model-test.mjs (#742, #745): eight of the small AI tasks
 // a person always checks, with the app's own prompts (src/lib/prompts/) and
 // material from simple-projects.json. Each task builds the request the app
 // sends and checks the answer the way the app does before it keeps it.
@@ -17,10 +17,21 @@ export function simpleTasks({ load, wrapUntrusted, guideQuestions }) {
     load("lib/prompts/guideFollowUp.ts"),
     load("lib/meetingRules.ts"),
     load("lib/projectAgentRules.ts"),
-  ]).then(([S, M, U, E, G, MR, AR]) => {
+    load("lib/prompts/sdgSuggestion.ts"),
+    load("lib/prompts/aboutDraft.ts"),
+    load("lib/prompts/nextCards.ts"),
+    load("lib/projectPhase.ts"),
+  ]).then(([S, M, U, E, G, MR, AR, SDG, AB, NC, PP]) => {
     const list = (xs) => (xs.length ? xs.map((x) => `- ${x}`).join("\n") : "(inga)");
     const sentences = (t) => t.split(/(?<=[.!?])\s+/).filter((s) => s.trim()).length;
     const noMarkup = (t) => !/^\s*([-*•]|#{1,6}\s|\d+\.)\s/m.test(t) && !/\*\*/.test(t);
+    // Every figure in an answer must be in the material ("Hitta inte på siffror").
+    const figuresIn = (t, material) => (t.match(/\d+/g) ?? []).every((f) => material.includes(f));
+    const words = (t) => t.split(/\s+/).filter(Boolean).length;
+    // The Idé phase with its first step ("Beskriv projektet") done: the rest
+    // are the open steps runNextCardsJob lists.
+    const openSteps = PP.getChecklistForPhase("IDEA").filter((s) => !s.parentKey && s.key !== "dream_defined");
+    const existingCards = (p) => [...(p.update?.doneCards ?? []), ...(p.meeting?.cards ?? [])];
 
     return [
       {
@@ -119,6 +130,71 @@ export function simpleTasks({ load, wrapUntrusted, guideQuestions }) {
           const none = t.replace(/[^\p{L}]/gu, "").toUpperCase() === G.NO_FOLLOW_UP;
           const oneQuestion = (t.match(/\?/g) ?? []).length === 1 && t.length <= 300;
           return { shape: none || oneQuestion, complete: none || (oneQuestion && noMarkup(t)), grounded: none || oneQuestion };
+        },
+      },
+      {
+        key: "sdg",
+        label: "Globala mål",
+        // suggestSdgGoals in lib/claude.ts: the text is the project's own description.
+        build: (p) => {
+          const text = `${p.title}\n\n${p.about}`;
+          return { max_tokens: 256, system: SDG.SDG_SUGGESTION_SYSTEM, content: wrapUntrusted("texten", text), material: text };
+        },
+        check: (_input, text) => {
+          // The app runs JSON.parse on the raw text: a code fence fails it.
+          let parsed = null;
+          try { parsed = JSON.parse((text ?? "").trim()); } catch {}
+          const goals = Array.isArray(parsed?.suggested_sdgs) ? parsed.suggested_sdgs : null;
+          const reasoning = typeof parsed?.reasoning === "string" ? parsed.reasoning.trim() : "";
+          const swedish = /[åäö]/i.test(reasoning) || /\b(och|att|för|som|med)\b/i.test(reasoning);
+          return {
+            shape: !!goals,
+            complete: !!goals && goals.length >= 1 && goals.length <= 5 && !!reasoning && swedish,
+            grounded: !!goals && goals.every((n) => Number.isInteger(n) && n >= 1 && n <= 17),
+          };
+        },
+      },
+      {
+        key: "about",
+        label: "Presentationstext",
+        // draftAboutText in ide/actions.ts, for a project with only its own text.
+        build: (p) => {
+          const context = [`Projektnamn: ${p.title}`, `Nuvarande beskrivning: ${p.about}`].join("\n");
+          return { max_tokens: 1500, system: AB.ABOUT_DRAFT_PROMPT, tool: AB.ABOUT_DRAFT_TOOL, content: wrapUntrusted("projektets material", context), material: context };
+        },
+        check: (input, _text, _p, built) => {
+          const summary = typeof input?.summary === "string" ? input.summary.trim() : "";
+          const paragraphs = Array.isArray(input?.paragraphs) ? input.paragraphs.filter((x) => typeof x === "string" && x.trim()) : [];
+          const body = paragraphs.join(" ");
+          return {
+            shape: !!summary && paragraphs.length > 0,
+            complete: summary.length >= 60 && summary.length <= 150 && paragraphs.length >= 3 && paragraphs.length <= 4 && words(body) >= 120 && words(body) <= 250,
+            grounded: !!summary && figuresIn(`${summary} ${body}`, built.material),
+          };
+        },
+      },
+      {
+        key: "nextCards",
+        label: "Nästa uppgifter",
+        // runNextCardsJob in lib/projectAgents.ts.
+        build: (p) => {
+          const cards = existingCards(p);
+          const content = [
+            `Projekt: ${p.title}`,
+            wrapUntrusted("Om projektet", p.about || "(ingen beskrivning)"),
+            `Öppna steg i fasen (stepKey: namn):\n${openSteps.map((s) => `- ${s.key}: ${s.label}`).join("\n")}`,
+            wrapUntrusted("Projektets uppgifter hittills", cards.length ? cards.map((c) => `- ${c}`).join("\n") : "(inga)"),
+          ].join("\n\n");
+          return { max_tokens: 1200, system: NC.CARDS_SYSTEM, tool: NC.CARDS_TOOL, content, material: content };
+        },
+        check: (input, _text, p, built) => {
+          const raw = Array.isArray(input?.cards) ? input.cards : null;
+          const kept = AR.coerceNextCards(input, openSteps.map((s) => s.key), existingCards(p));
+          return {
+            shape: !!raw,
+            complete: !!raw && raw.length >= 1 && raw.length <= AR.MAX_NEXT_CARD_SUGGESTIONS && kept.length === raw.length,
+            grounded: !!raw && raw.length > 0 && raw.every((c) => figuresIn(`${c?.title ?? ""} ${c?.detail ?? ""}`, built.material)),
+          };
         },
       },
     ];
