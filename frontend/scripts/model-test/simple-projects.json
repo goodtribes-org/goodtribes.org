@@ -2,6 +2,7 @@
   {
     "id": "laxhjalp",
     "title": "Läxhjälp i Rinkeby",
+    "about": "Många mellanstadiebarn i Rinkeby får ingen hjälp med läxorna hemma, eftersom föräldrarna inte pratar svenska. Vi vill ha läxhjälp en eftermiddag i veckan med studenter som volontärer, först i matte och svenska.",
     "posts": [
       "#allmänt Amira: Biblioteket svarade äntligen, vi får inte rummet på tisdagar efter jul.",
       "#allmänt Jonas: Tråkigt. Moskén sa ju att de kanske kan låna ut sitt studierum, ska jag ringa dem igen?",
@@ -38,6 +39,7 @@
   {
     "id": "cykelverkstad",
     "title": "Cykelverkstad för nyanlända",
+    "about": "Vi vill starta en cykelverkstad i Malmö där nyanlända lagar begagnade cyklar. Den som jobbar i verkstaden lär sig ett hantverk och får arbetslivserfarenhet att visa upp när de söker jobb.",
     "posts": [
       "#allmänt Hassan: Vi fick 14 cyklar från bostadsbolaget i dag, de flesta behöver nya slangar.",
       "#allmänt Lena: Wow! Var ska vi förvara dem?",
@@ -72,6 +74,7 @@
   {
     "id": "ensamaldre",
     "title": "Generationsmöten i Norrbotten",
+    "about": "I glesbygden i Norrbotten är många äldre ensamma, och skolbarnen träffar sällan någon äldre än sina föräldrar. Vi vill ordna regelbundna möten mellan en skolklass och äldre i byn.",
     "posts": [
       "#allmänt Britt: Skolan i Jokkmokk vill vara med, rektorn svarade i dag.",
       "#allmänt Olle: Fint! Hur många elever?",
@@ -105,6 +108,7 @@
   {
     "id": "matsvinn",
     "title": "Matsvinnscafé i Göteborg",
+    "about": "Butikerna i Göteborg slänger mat som går att äta. Vi vill öppna ett café som lagar lunch av överskottsmaten och säljer den till ett lågt pris.",
     "posts": [
       "#allmänt Elin: Coop på Linnégatan kan ge oss överskott tisdagar och fredagar.",
       "#allmänt David: Hur mycket blir det ungefär?",
@@ -138,6 +142,7 @@
   {
     "id": "skogsskola",
     "title": "Skogsskola",
+    "about": "Förskolebarn i Örebro, skog på fredagar.",
     "posts": [
       "#allmänt Ida: Jag har pratat med två föräldrar på förskolan, de tycker det låter kul.",
       "#allmänt Karl: Var ska vi vara? Kommunens skog vid Ånnaboda?",

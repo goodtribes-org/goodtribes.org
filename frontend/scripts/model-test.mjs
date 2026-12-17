@@ -9,7 +9,7 @@
 // can't drag a model's later answers down. Writes, in outDir:
 //   results.json   every answer with cost, latency and checks
 //   summary.md     cost, latency and checks per model and task
-//   blinded.md     the answers as A/B/C per project and task, for a blind read
+//   blinded.md     the answers as A–F per project and task, for a blind read
 //   key.json       which letter is which model (keep it away from the reader)
 // Uses ANTHROPIC_API_KEY, or the one in frontend/.env.local. Never prints it.
 //
@@ -22,7 +22,7 @@
 //   DRY_RUN=1      count the calls and estimate the cost, call nothing
 // Azure has no web search here and none is needed: these tasks don't use it.
 //
-// SUITE=simple (#742): five small tasks a person always checks (discussion
+// SUITE=simple (#742, #745): eight small tasks a person always checks (discussion
 // summary, meeting suggestions, project update, task estimate, the dream
 // guide's follow-up), with their prompts from src/lib/prompts/ and material
 // from scripts/model-test/simple-projects.json. See simpleSuite.mjs.
@@ -58,7 +58,7 @@ const BASE = "claude-sonnet-5-5"; // the chain's material comes from today's mod
 const SPECS = (process.env.MODELS ?? "claude-haiku-5-5,claude-sonnet-5-5,claude-opus-5-5").split(",").map(parseModelSpec);
 const MODELS = SPECS.map((s) => s.id);
 const specOf = (id) => SPECS.find((s) => s.id === id);
-if (MODELS.length > 5) throw new Error("At most 5 models (the blind read letters them A–E)");
+if (MODELS.length > 6) throw new Error("At most 6 models (the blind read letters them A–F)");
 // SUITE=idea (default): the Idé phase's seven tasks. SUITE=simple (#742): five
 // small tasks a person always checks (scripts/model-test/simpleSuite.mjs).
 const SUITE = process.env.SUITE ?? "idea";
@@ -239,7 +239,7 @@ summary += `\n**Totalt:** $${(total / 1e6).toFixed(3)} för ${results.length - s
 for (const m of MODELS) summary += `| ${m.replace("claude-", "")} | ${(results.filter((r) => r.model === m).reduce((s, r) => s + r.cost, 0) / 1e6).toFixed(3)} |\n`;
 fs.writeFileSync(path.join(outDir, "summary.md"), summary);
 
-// Blinded: per project and task, the models in random order as A/B/C.
+// Blinded: per project and task, the models in random order as A–F.
 const key = {};
 let md = `# Modelltest, blindat\n\nFör varje projekt och uppgift: vilket svar är bäst och vilket är sämst, och är något oanvändbart? Alla svar på en uppgift fick samma underlag.\n`;
 for (const p of projects) {
@@ -251,7 +251,7 @@ for (const p of projects) {
     md += `\n### ${t.label}\n`;
     if (SUITE === "simple") md += `\n<details><summary>Underlaget</summary>\n\n\`\`\`\n${materials[`${p.id}/${t.key}`] ?? ""}\n\`\`\`\n</details>\n`;
     rs.forEach((r, i) => {
-      const L = "ABCDE"[i];
+      const L = "ABCDEF"[i];
       key[`${p.id}/${t.key}`][L] = r.model;
       md += `\n**${L}**${r.error ? " (fel)" : ""}\n\`\`\`json\n${JSON.stringify(r.input, null, 2)}\n\`\`\`\n`;
     });
