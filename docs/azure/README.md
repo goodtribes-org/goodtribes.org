@@ -61,7 +61,8 @@ Gör det först när Niklas har sagt till.
 - GPT-modellerna (gpt-6-luna, gpt-6.1-terra med flera) har kvoten 0 i alla omfång.
 - Foundry vägrar kvotbegäran: "Prenumerationer på kostnadsfri nivå kan inte skicka kvotbegäranden".
 - I portalen räknas ett supportärende om Azure OpenAI som teknisk support, och sådan kräver ett betalt supportavtal.
-- Vägen framåt är Microsoft for Nonprofits egen support.
+- **Ett kvotärende är gratis:** Support och felsökning → "Service and subscription limits (quotas)" → prenumerationen → Problem type "Cognitive Services" → Skapa en supportbegäran. Beskrivningen får inte innehålla tecknet `>`.
+- Ärende **2612170050000244** skickades så 2026-12-17: gpt-6-luna 100 000 TPM och gpt-6.1-terra 50 000 TPM, Data Zone Standard (EU), Sweden Central. Svaret går till Niklas.
 - Modeller från andra leverantörer har kvot: Mistral, Grok, DeepSeek och Kimi.
 
 **Det som inte gick:**
