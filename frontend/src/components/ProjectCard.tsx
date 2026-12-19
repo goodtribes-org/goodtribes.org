@@ -1,4 +1,5 @@
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { skillName } from "@/lib/skillNames";
 import { SdgIcon } from "@/components/SdgIcon";
 import { sdgIconPath, SDG_COLORS } from "@/lib/sdg";
 import { isCommercialLegalType } from "@/lib/legalType";
@@ -64,6 +65,7 @@ export default function ProjectCard({
   showStats?: boolean;
 }) {
   const t = useTranslations("ProjectCard");
+  const locale = useLocale();
 
   // Card-only stage bucket — the real ProjectPhase enum has 7 lifecycle
   // phases (see @/lib/projectPhase), simplified here to the buckets the
@@ -82,7 +84,7 @@ export default function ProjectCard({
   const primarySdg = project.sdgGoals[0];
   const tint = primarySdg ? SDG_COLORS[primarySdg] : "#43aa8b";
   const stageLabel = project.archivedAt ? t("phaseArchived") : PHASE_LABEL[project.phase] ?? project.phase;
-  const seekingSkills = project.neededSkills?.map((s) => s.skill.name) ?? [];
+  const seekingSkills = project.neededSkills?.map((s) => skillName(s.skill.name, locale)) ?? [];
 
   return (
     // i18n Link keeps the language (a plain <a> sent /en visitors to Swedish).

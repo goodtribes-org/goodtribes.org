@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { skillName } from "@/lib/skillNames";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma"
 import { Link } from "@/i18n/navigation";
@@ -60,7 +61,7 @@ export default async function SkillListPage({ params }: { params: Promise<{ loca
               className="border border-muted-teal rounded-lg p-6 hover:border-seagrass transition-colors"
             >
               <div className="flex items-start justify-between gap-4 mb-2">
-                <h2 className="text-lg font-semibold">{skill.name}</h2>
+                <h2 className="text-lg font-semibold">{skillName(skill.name, locale)}</h2>
                 <span className="text-xs bg-dry-sage text-dark-slate px-2 py-0.5 rounded-full flex-shrink-0">
                   #{skill.tag}
                 </span>

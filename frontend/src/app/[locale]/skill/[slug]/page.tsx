@@ -1,4 +1,5 @@
 import { PUBLIC_PROJECT_WHERE } from "@/lib/projectVisibility";
+import { skillName } from "@/lib/skillNames";
 import type { Metadata } from "next";
 import { prisma } from "@/lib/prisma"
 import { Link } from "@/i18n/navigation";
@@ -19,7 +20,7 @@ export async function generateMetadata({
   return buildMetadata({
     locale,
     path: `/skill/${slug}`,
-    title: skill.name,
+    title: skillName(skill.name, locale),
     description: skill.description,
   });
 }
@@ -71,12 +72,12 @@ export default async function SkillDetailPage({
 
       <div className="flex items-start justify-between gap-4 mb-4">
         <div className="flex items-start gap-4">
-          <h1 className="text-3xl font-bold">{skill.name}</h1>
+          <h1 className="text-3xl font-bold">{skillName(skill.name, locale)}</h1>
           <span className="text-sm bg-dry-sage text-dark-slate px-3 py-1 rounded-full mt-1 flex-shrink-0">
             #{skill.tag}
           </span>
         </div>
-        <ShareButton url={`${APP_URL}/${locale}/skill/${slug}`} title={skill.name} variant="icon" />
+        <ShareButton url={`${APP_URL}/${locale}/skill/${slug}`} title={skillName(skill.name, locale)} variant="icon" />
       </div>
 
       <p className="text-dark-slate/70 mb-10">{skill.description}</p>
