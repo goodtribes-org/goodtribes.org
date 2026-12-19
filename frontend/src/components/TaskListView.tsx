@@ -182,6 +182,10 @@ export default function TaskListView({
           </button>
         </span>
       )}
+      {/* An empty step says so, instead of five empty sections. */}
+      {stepFilter && COLUMN_DEFS.every((col) => !columns[col.key as keyof Columns].some((c) => c.stepKey === stepFilter)) && (
+        <p className="mb-3 text-sm text-dark-slate/70">{tBoard("stepFilterEmpty")}</p>
+      )}
       {COLUMN_DEFS.map((col) => (
         <SectionGroup
           key={col.key}
