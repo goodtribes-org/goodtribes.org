@@ -5,6 +5,7 @@ import { auth } from "@/auth";
 import { routing } from "@/i18n/routing";
 import { getMyCalendar } from "@/lib/myGoodTribes";
 import { getYourTribe, type LastEvent, type PulseStatus } from "@/lib/yourTribe";
+import { getWaitingOnMe } from "@/lib/waitingOnMe";
 import { todoKey } from "@/lib/remindLaterRules";
 import { PHASE_COLORS, PROJECT_PHASE_LABEL } from "@/lib/projectPhase";
 import { toProxyUrl } from "@/lib/storageUrl";
@@ -33,9 +34,11 @@ export async function GET(request: Request) {
 
   // Badges, refreshed on every navigation — the cheap mode, without each
   // project's latest event.
+  // Att göra's number is Väntar på mig's (#776, Blueprint: the only number
+  // that asks for attention): unique stands that wait for this person.
   if (panel === "counts") {
-    const tribe = await getYourTribe(userId, Date.now(), { lastEvents: false });
-    return NextResponse.json({ todo: tribe.todoTotal, moving: tribe.pulse.filter((p) => p.status === "moving").length });
+    const [tribe, waiting] = await Promise.all([getYourTribe(userId, Date.now(), { lastEvents: false }), getWaitingOnMe(userId, session.user?.email)]);
+    return NextResponse.json({ todo: waiting.total, moving: tribe.pulse.filter((p) => p.status === "moving").length });
   }
 
   const t = await getTranslations({ locale, namespace: "PersonalBar" });
@@ -46,7 +49,17 @@ export async function GET(request: Request) {
 
   let items: PanelItem[] = [];
   if (panel === "todo") {
-    const { todos } = await getYourTribe(userId, now, { lastEvents: false });
+    const [{ todos: allTodos }, waiting] = await Promise.all([getYourTribe(userId, now, { lastEvents: false }), getWaitingOnMe(userId, session.user?.email)]);
+    const tw = await getTranslations({ locale, namespace: "WaitingOnMe" });
+    // Väntar på mig first (#776); join requests and proposals are among them.
+    const waitingItems: PanelItem[] = [...waiting.decide, ...waiting.request].map((r) => ({
+      id: `wait-${r.key}`,
+      icon: r.kind === "invite" ? "✉️" : "✋",
+      title: tw(`row.${r.kind}`, { title: r.title, project: r.project, count: r.count ?? 1 }),
+      meta: `${r.project} · ${r.kind === "invite" ? tw("requestHeading") : tw("decideHeading")}`,
+      href: r.href,
+    }));
+    const todos = allTodos.filter((i) => i.kind !== "joinRequest" && i.kind !== "proposals");
     items = todos.map((i): PanelItem => {
       if (i.kind === "task") {
         const when = i.due ? ` · ${i.overdue ? tTribe("overdueSince", { date: fmt.format(i.due) }) : tTribe("due", { date: fmt.format(i.due) })}` : "";
@@ -65,14 +78,8 @@ export async function GET(request: Request) {
         const doc = i.doc === "wiki" ? tTribe("reviewDocWiki", { title: i.title ?? "" }) : tTribe(i.doc === "leanCanvas" ? "reviewDocCanvas" : "reviewDocImpact");
         return { id: i.id, icon: "🔎", title: tTribe("reviewDue", { doc, project: i.project }), meta: tTribe("reviewDueMeta"), href: i.href };
       }
-      if (i.kind === "proposals") {
-        return { id: i.id, icon: "✎", title: tTribe("proposalsWaiting", { count: i.count, project: i.project }), meta: tTribe("proposalsWaitingMeta"), href: i.href };
-      }
       if (i.kind === "inbox") {
         return { id: i.id, icon: "📥", title: tTribe("inboxWaiting", { count: i.count, project: i.project }), meta: tTribe("inboxWaitingMeta"), href: i.href };
-      }
-      if (i.kind === "joinRequest") {
-        return { id: `join-${i.id}`, icon: "👋", title: t("joinRequest", { name: i.name ?? tTribe("someone"), project: i.project }), meta: tTribe("waitingForAnswer"), href: i.href };
       }
       return {
         id: i.id, icon: "➜", title: t("nextStep", { project: i.project, step: tStep.has(i.step) ? tStep(i.step) : i.step }),
@@ -80,7 +87,7 @@ export async function GET(request: Request) {
       };
     });
     // Påminn senare (#485): every row can be pushed by its key.
-    items = items.map((it, k) => ({ ...it, remindKey: todoKey(todos[k]) }));
+    items = [...waitingItems, ...items.map((it, k) => ({ ...it, remindKey: todoKey(todos[k]) }))];
   } else if (panel === "projects") {
     const relFmt = new Intl.RelativeTimeFormat(locale === "sv" ? "sv" : "en", { numeric: "auto" });
     const ago = (d: Date) => {

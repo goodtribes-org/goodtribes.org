@@ -5526,7 +5526,7 @@
     "close": "Stäng",
     "loading": "Laddar…",
     "showAll": "Visa allt i Mitt GoodTribes →",
-    "todoCount": "{count} att göra",
+    "todoCount": "{count} väntar på dig",
     "joinRequest": "{name} vill gå med i {project}",
     "nextStep": "{project}: {step}",
     "milestone": "Milstolpe: {title}",
