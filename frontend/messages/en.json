@@ -1082,6 +1082,7 @@
     "supportedIntro": "Projects others run that we help, with what we contribute.",
     "supportedStartedBy": "Started by {name}",
     "supportedConfirmed": "Confirmed by the project",
+    "ownershipLineFoundation": "Stiftelsen GoodTribes holds every project on GoodTribes in trust. The projects are run by their co-creators.",
     "ownershipLine": "{name} starts and supports projects but doesn't own them. Every project on GoodTribes belongs to the GoodTribes Foundation and is run by its co-creators."
   },
   "OrgPartnerships": {
