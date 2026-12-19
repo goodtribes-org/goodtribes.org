@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { skillName } from "@/lib/skillNames";
 import { Link } from "@/i18n/navigation";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
@@ -202,7 +203,7 @@ export default async function ProjectHero({ slug, locale }: { slug: string; loca
                     <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-dark-slate/55">{t("heroSeeking")}</p>
                     <div className="mt-1.5 flex flex-wrap gap-1.5">
                       {skills.slice(0, 4).map((s) => (
-                        <Link key={s.id} href={`/skill/${s.slug}`} className="rounded-full bg-dry-sage px-3 py-1 text-xs text-dark-slate transition-colors hover:bg-muted-teal/30">{s.name}</Link>
+                        <Link key={s.id} href={`/skill/${s.slug}`} className="rounded-full bg-dry-sage px-3 py-1 text-xs text-dark-slate transition-colors hover:bg-muted-teal/30">{skillName(s.name, locale)}</Link>
                       ))}
                       {skills.length > 4 && (
                         <Link href={`/projects/${slug}/stod`} className="rounded-full bg-[#EEEBE4] px-3 py-1 text-xs font-semibold text-dark-slate/60">+{skills.length - 4}</Link>

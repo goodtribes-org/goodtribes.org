@@ -1,5 +1,6 @@
 export const dynamic = "force-dynamic";
 
+import { skillName } from "@/lib/skillNames";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { Link } from "@/i18n/navigation";
@@ -99,7 +100,7 @@ export default async function TeamPage({ params }: { params: Promise<{ slug: str
               {m.user.showProfile && m.user.bio && <p className="mt-3 line-clamp-3 text-sm leading-snug text-dark-slate/70">{m.user.bio}</p>}
               {m.user.showProfile && m.user.skills.length > 0 && (
                 <div className="mt-3 flex flex-wrap gap-1.5">
-                  {m.user.skills.map((s) => <span key={s.skill.name} className="rounded-full bg-[#F3F1EC] px-2.5 py-0.5 text-xs text-dark-slate/70">{s.skill.name}</span>)}
+                  {m.user.skills.map((s) => <span key={s.skill.name} className="rounded-full bg-[#F3F1EC] px-2.5 py-0.5 text-xs text-dark-slate/70">{skillName(s.skill.name, locale)}</span>)}
                 </div>
               )}
               <p className="mt-auto pt-4 text-xs text-dark-slate/50">

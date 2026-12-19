@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { skillName } from "@/lib/skillNames";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { auth } from "@/auth";
@@ -65,7 +66,7 @@ export default async function PresentationPage({ params }: { params: Promise<{ l
         text: r.metricDescription,
         cumulative: r.isCumulative,
       })),
-      skills: project.neededSkills.map((s) => s.skill.name),
+      skills: project.neededSkills.map((s) => skillName(s.skill.name, locale)),
       firstTasks: firstTasks.map((f) => f.title),
       url: `${APP_URL.replace(/^https?:\/\//, "")}/${locale}/projects/${slug}`,
     },
