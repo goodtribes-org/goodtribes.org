@@ -1,4 +1,5 @@
-import { fallbackTitle, isVagueAnswer, parseGuideInput } from "../lib/dreamGuide";
+import { GUIDE_CANVAS_FIELD, fallbackTitle, guideCanvasValues, isVagueAnswer, parseGuideInput } from "../lib/dreamGuide";
+import { LEAN_CANVAS_FIELDS } from "../app/[locale]/projects/[slug]/(workspace)/lean-canvas/fields";
 
 describe("parseGuideInput", () => {
   it("keeps the open micro task unless the founder unticked it (beslut 8)", () => {
@@ -69,5 +70,33 @@ describe("isVagueAnswer", () => {
   it("doesn't flag a long, concrete answer just because it says folk or många", () => {
     expect(isVagueAnswer("Jag har jobbat som undersköterska i 25 år och sett hur mycket en enkel promenad betyder. Jag känner folk i Hembygdsföreningen och kyrkan i Hässelby.")).toBe(false);
     expect(isVagueAnswer("Volontärer får en fast promenadvän som de träffar samma dag varje vecka. I dag finns bara kommunens träffpunkt som många inte orkar ta sig till.")).toBe(false);
+  });
+});
+
+describe("guideCanvasValues (L2, #760)", () => {
+  const base = { answers: {}, followUps: {}, unknown: [] } as Parameters<typeof guideCanvasValues>[0];
+
+  it("maps only to live canvas blocks", () => {
+    for (const field of Object.values(GUIDE_CANVAS_FIELD)) expect(LEAN_CANVAS_FIELDS).toContain(field);
+  });
+
+  it("keeps the person's words exactly, one box per answer", () => {
+    expect(
+      guideCanvasValues({
+        ...base,
+        answers: { dream: "  Fler barn odlar på skolgården ", problem: "Ingen plats", why_you: "Jag är lärare", idea: "Pallkragar", people: "Elever i årskurs 4" },
+      }),
+    ).toEqual({ purpose: "Fler barn odlar på skolgården", jobsToBeDone: "Ingen plats", solution: "Pallkragar", customerSegments: "Elever i årskurs 4" });
+  });
+
+  it("adds the follow-up answer to its box", () => {
+    expect(guideCanvasValues({ ...base, answers: { people: "Skolan" }, followUps: { people: { question: "Vilka?", answer: "Elever och lärare i Rinkeby" } } })).toEqual({
+      customerSegments: "Skolan\n\nElever och lärare i Rinkeby",
+    });
+  });
+
+  it("leaves a box empty for Vet inte än, and for an empty answer", () => {
+    expect(guideCanvasValues({ ...base, answers: { dream: "En dröm", idea: "Något" }, unknown: ["idea"] })).toEqual({ purpose: "En dröm" });
+    expect(guideCanvasValues({ ...base, answers: { dream: "   " } })).toEqual({});
   });
 });
