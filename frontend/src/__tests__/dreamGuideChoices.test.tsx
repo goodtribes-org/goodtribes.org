@@ -141,3 +141,21 @@ test("Sökfel går att försöka igen och redovisas separat från noll träffar"
   expect(similarDreamsForGuide).toHaveBeenCalledTimes(2);
   expect(document.body.textContent).toContain(t.summary.similarNone);
 });
+
+// Codex review 2026-12-19: a challenge that closes while the person writes.
+test("Stängd utmaning publicerar inget, svaren står kvar och privat utkast kan väljas", async () => {
+  const { createProjectFromGuide } = require("../app/[locale]/projects/new/guide-actions");
+  createProjectFromGuide.mockResolvedValueOnce({ targetClosed: "challenge" });
+  localStorage.setItem("gt:dream-guide", JSON.stringify({ answers: { dream }, fromHome: true, withAi: false, at: Date.now() }));
+  await act(async () => root.render(<Guide isLoggedIn aiAvailable withoutAi challenge={{ slug: "fiktiv", title: "Fiktiv fråga", organisation: "Övningsföreningen" }} />));
+  const shareChoice = [...document.querySelectorAll("button")].find(b => b.textContent.startsWith(t.summary.shareTitle))!;
+  await act(async () => shareChoice.click());
+  await press(t.summary.shareDreamButton);
+  expect(createProjectFromGuide).toHaveBeenCalledTimes(1);
+  expect(document.querySelector('[role="alert"]')?.textContent).toContain(t.summary.challengeClosed);
+  expect(document.body.textContent).toContain(dream);
+  await press(t.summary.continueAsDraft);
+  expect(document.querySelector('[role="alert"]')).toBeNull();
+  expect(button(t.summary.create)).toBeDefined();
+  expect(createProjectFromGuide).toHaveBeenCalledTimes(1);
+});

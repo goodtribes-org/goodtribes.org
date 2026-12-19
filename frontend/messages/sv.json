@@ -6011,6 +6011,10 @@
       "shareDream3": "Den räknas inte mot dina tre utkast.",
       "shareDreamAi": "Du får förslag på canvas, omvärldsbevakning och intervjufrågor, precis som för ett eget projekt.",
       "shareDreamButton": "Dela drömmen",
+      "challengeClosed": "Utmaningen har stängt. Inget har publicerats. Dina svar finns kvar här.",
+      "callClosed": "Utlysningen har stängt. Inget har publicerats. Dina svar finns kvar här.",
+      "backToAnswers": "Tillbaka till mina svar",
+      "continueAsDraft": "Fortsätt som privat utkast",
       "openDreamLimit": "Du har redan {max} delade drömmar som ingen annan har gått med i. Vänta tills någon hakar på en av dem, eller driv den här själv.",
       "microTaskLabel": "Öppna en liten uppgift som vem som helst kan ta",
       "microTaskHint": "”Läs drömmen och säg vad du tycker”, 15 minuter. Den syns för andra när drömmen är publicerad, och du kan ta bort den på tavlan."
