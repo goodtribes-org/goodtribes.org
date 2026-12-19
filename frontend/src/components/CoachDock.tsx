@@ -304,6 +304,7 @@ export default function CoachDock() {
         role="dialog"
         aria-label={available ? t("corner") : t("cornerHelp")}
         aria-hidden={!open}
+        inert={!open}
         className={`fixed inset-0 z-[58] flex flex-col overflow-hidden bg-white text-dark-slate transition duration-200 ease-out sm:left-auto sm:w-[400px] sm:border-l sm:border-[#E4E4DF] sm:shadow-[-16px_0_40px_-24px_rgba(37,51,49,.25)] lg:shadow-none ${open ? "coach-panel-open translate-x-0 opacity-100" : "pointer-events-none translate-x-6 opacity-0"}`}
         style={{ paddingTop: "env(safe-area-inset-top, 0px)", paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
       >
@@ -316,13 +317,13 @@ export default function CoachDock() {
                   type="button"
                   onClick={() => setTab(k)}
                   aria-pressed={tab === k}
-                  className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm ${tab === k ? "bg-[#F3F1EC] font-semibold" : "text-dark-slate/70 hover:bg-[#F6F6F3] hover:text-dark-slate"}`}
+                  className={`gt-control flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm ${tab === k ? "bg-[#F3F1EC] font-semibold" : "text-dark-slate/70 hover:bg-[#F6F6F3] hover:text-dark-slate"}`}
                 >
                   {k === "coach" && <CoachMark size={20} />}
                   {k === "coach" ? t("tabCoach") : t("tabHelp")}
                 </button>
               ))}
-              <button type="button" onClick={close} aria-label={t("close")} className="ml-auto flex h-8 w-8 items-center justify-center rounded-full text-lg leading-none text-dark-slate/50 hover:bg-black/5 hover:text-dark-slate">
+              <button type="button" onClick={close} aria-label={t("close")} className="gt-control ml-auto flex items-center justify-center rounded-full text-lg leading-none text-secondary-ink hover:bg-black/5 hover:text-dark-slate">
                 ×
               </button>
             </div>

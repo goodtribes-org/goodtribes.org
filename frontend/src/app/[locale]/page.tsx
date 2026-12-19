@@ -2,7 +2,7 @@ export const dynamic = "force-dynamic";
 
 import ChallengeCard from "@/components/challenges/ChallengeCard";
 import FundingCallCard from "@/components/fundingCalls/FundingCallCard";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { hasLocale, type Locale } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -42,7 +42,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         width: "100vw",
         background: "#FCFCFB",
         color: INK,
-        ["--nh-accent" as string]: "#E8531F",
+        ["--nh-accent" as string]: "var(--color-action)",
       }}
     >
       {/* 100vw includes the scrollbar, so the full-bleed wrapper is a few
@@ -51,18 +51,16 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       <DreamHero />
       {/* Other ways in: Drömguiden from its first question (the dream box
           above answers that one for you), or help out. */}
-      <div className="-mt-6 flex flex-wrap justify-center gap-2 px-4 pb-6">
+      <div className="mx-auto -mt-6 flex max-w-[960px] flex-col justify-center gap-3 px-4 pb-6 sm:flex-row sm:flex-wrap">
         <Link
           href="/projects/new"
-          className="inline-flex items-center rounded-full border border-[#E8531F] bg-white px-4 py-2 text-[15px] font-semibold hover:bg-[#FFF4EE]"
-          style={{ color: INK }}
+          className="gt-control inline-flex items-center justify-center rounded-full px-4 py-2 text-center text-[15px] font-semibold text-action underline underline-offset-4 hover:bg-mint"
         >
           {t("hero.startProject")}
         </Link>
         <Link
           href={firstTasks.total > 0 ? "/micro-tasks" : "/projects"}
-          className="inline-flex items-center rounded-full border border-[#E4E4DF] bg-white px-4 py-2 text-[15px] font-semibold hover:border-[#C2410C]"
-          style={{ color: INK }}
+          className="gt-control inline-flex items-center justify-center rounded-full border border-action bg-white px-4 py-2 text-center text-[15px] font-semibold text-action hover:bg-mint"
         >
           {firstTasks.total > 0 ? t("hero.helpFirstTask") : t("hero.helpInstead")}
         </Link>

@@ -108,6 +108,10 @@ export default function DreamHero() {
   const followUp = area && asking ? followUps[area] : undefined;
   const value = followUp ? followUp.answer : area ? (answers[area] ?? "") : "";
   const total = GUIDE_AREAS.length + 1;
+  // The shared translations already have an arrow. Here the icon supplies it.
+  const submitLabel = (area
+    ? step === 0 && !followUp ? t("submit") : tg("next")
+    : tg("conditions.toSummary")).replace(/\s*→$/, "");
 
   function go(s: number) {
     setAsking(false);
@@ -174,7 +178,7 @@ export default function DreamHero() {
   }
 
   return (
-    <section id="drom" className="relative flex flex-col items-center gap-[26px] overflow-x-clip overflow-y-visible px-4 pt-12 pb-12 text-center xl:pt-20">
+    <section id="drom" className="relative flex flex-col items-center gap-5 overflow-x-clip overflow-y-visible bg-linear-to-b from-mint/60 to-transparent px-4 pt-8 pb-12 text-center xl:pt-20">
       <style>{`
         @keyframes nh-grow { 0% { transform: scale(0); } 100% { transform: scale(1); } }
         @keyframes nh-fly-up-a {
@@ -202,7 +206,7 @@ export default function DreamHero() {
       {/* The handwritten name and tagline above the heading were removed
           (Niklas, 2026-12-06, #471): the heading says it on its own. */}
       <h1
-        className={`${newHomeDisplayFont.className} relative m-0 max-w-[900px] font-extrabold`}
+        className={`${newHomeDisplayFont.className} relative m-0 max-w-[900px] font-extrabold text-dark-slate`}
         style={{ fontSize: "clamp(2.6rem, 6.4vw, 84px)", lineHeight: 1.02, letterSpacing: "-0.035em" }}
       >
         {t("heading")}{" "}
@@ -217,7 +221,7 @@ export default function DreamHero() {
       </h1>
       <p className="relative z-[2] m-0 max-w-[520px] text-lg leading-[1.55] text-[#4A514D] sm:text-[21px]">{t("intro")}</p>
 
-      <div className="relative mt-8 w-full max-w-[960px] sm:mt-20 xl:mt-2">
+      <div className="relative mt-2 w-full max-w-[960px]">
         {/* On wide screens the whole text block sits low, with the intro
             between the tree crowns just above the box (xl:pt / xl:-mt).
             The trees at their own size above the ends of the box, trunks
@@ -251,12 +255,12 @@ export default function DreamHero() {
             e.preventDefault();
             void submit();
           }}
-          className="relative z-[1] flex flex-col gap-2.5 rounded-[26px] border border-[#B8BBB4] bg-white text-left transition-colors focus-within:border-[var(--color-coral)]"
+          className="relative z-[1] flex flex-col gap-2.5 rounded-[26px] border border-[#B8BBB4] bg-white text-left transition-colors focus-within:border-action focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-action"
           style={{ padding: "18px 18px 14px 22px", boxShadow: "0 3px 10px rgba(27,31,29,.08), 0 1px 2px rgba(27,31,29,.05)" }}
         >
           {/* The question and, on the far right, where you are (Niklas, 2026-10-16). */}
           <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-            <p id="nh-question" className={`${newHomeDisplayFont.className} m-0 text-[19px] font-bold leading-snug text-[#1B1F1D] sm:text-[22px]`}>
+            <p id="nh-question" aria-live="polite" className={`${newHomeDisplayFont.className} m-0 text-[19px] font-bold leading-snug text-[#1B1F1D] sm:text-[22px]`}>
               {followUp ? <>{followUp.question}</> : area ? tg(`questions.${area}.title`) : tg("conditions.heading")}
             </p>
             <p className="m-0 shrink-0 text-[13px] font-bold text-[#C2410C]">
@@ -286,25 +290,26 @@ export default function DreamHero() {
             </div>
           ) : (
             <>
-              <div className="relative h-[84px]">
+              <div className="grid min-h-[84px]">
                 <textarea
                   id="nh-dream"
                   aria-labelledby="nh-question"
+                  aria-describedby={!value && area ? "nh-example" : undefined}
                   key={`${step}-${asking}`}
                   autoFocus={step > 0 || asking}
                   value={value}
                   onChange={(e) => setValue(e.target.value)}
                   onKeyDown={(e) => {
-                    if (e.key === "Enter" && !e.shiftKey) {
+                    if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
                       e.preventDefault();
                       void submit();
                     }
                   }}
                   maxLength={MAX_ANSWER_LENGTH}
-                  className="absolute inset-0 h-[84px] w-full resize-none border-0 bg-transparent py-1.5 text-[17px] leading-normal text-[#1B1F1D] outline-none focus:ring-0 sm:text-[19px]"
+                  className="col-start-1 row-start-1 min-h-[84px] w-full resize-y border-0 bg-transparent py-1.5 text-[17px] leading-normal text-[#1B1F1D] outline-none focus:ring-0 sm:text-[19px]"
                 />
                 {!value && area && (
-                  <div aria-hidden className="pointer-events-none absolute left-0 right-0 top-1.5 text-[15px] leading-normal text-[#8A918D] sm:text-base">
+                  <div id="nh-example" className="pointer-events-none col-start-1 row-start-1 z-[1] py-1.5 text-[15px] leading-normal text-secondary-ink sm:text-base">
                     {followUp ? tg("boxFollowUpHint") : tg("examplePrefix", { example: tg(`questions.${area}.example`) })}
                   </div>
                 )}
@@ -313,30 +318,30 @@ export default function DreamHero() {
           )}
           <div className="flex items-center justify-between gap-3">
             {thinking ? (
-              <p className="text-[13px] text-[#6B726E] sm:text-sm">{tg("followUpThinking")}</p>
+              <p role="status" className="text-[13px] text-secondary-ink sm:text-sm">{tg("followUpThinking")}</p>
             ) : step > 0 || asking ? (
               <span className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] sm:text-sm">
-                <button type="button" onClick={back} className="cursor-pointer border-0 bg-transparent p-0 text-[#6B726E] hover:text-[#1B1F1D]">
+                <button type="button" onClick={back} className="gt-control cursor-pointer border-0 bg-transparent p-0 text-secondary-ink hover:text-[#1B1F1D]">
                   {tg("back")}
                 </button>
                 {area && step > 0 && !followUp && (
-                  <button type="button" onClick={skip} className="cursor-pointer border-0 bg-transparent p-0 text-[#6B726E] hover:text-[#1B1F1D]">
+                  <button type="button" onClick={skip} className="gt-control cursor-pointer border-0 bg-transparent p-0 text-secondary-ink hover:text-[#1B1F1D]">
                     {tg("unknown")}
                   </button>
                 )}
-                {area && !followUp && <span className="hidden text-[#8A918D] md:inline">{tg(`questions.${area}.help`)}</span>}
+                {area && !followUp && <span className="hidden text-secondary-ink md:inline">{tg(`questions.${area}.help`)}</span>}
               </span>
             ) : (
-              <p className="text-[13px] text-[#6B726E] sm:text-sm">{t("note")}</p>
+              <p className="text-[13px] text-secondary-ink sm:text-sm">{t("note")}</p>
             )}
             <button
               type="submit"
               disabled={(!!area && !followUp && !value.trim()) || pending || thinking}
-              aria-label={area ? t("submit") : tg("conditions.toSummary")}
-              className="flex h-12 w-12 shrink-0 cursor-pointer items-center justify-center rounded-full border-0 text-white transition-opacity disabled:cursor-default disabled:opacity-50"
-              style={{ background: "var(--nh-accent)" }}
+              aria-label={submitLabel}
+              className="gt-control gt-action shrink-0 cursor-pointer border-0 text-sm transition-opacity disabled:cursor-default disabled:opacity-60"
             >
-              <Arrow size={22} />
+              <span className="hidden sm:inline">{submitLabel}</span>
+              <Arrow size={20} />
             </button>
           </div>
         </form>
@@ -348,7 +353,7 @@ export default function DreamHero() {
 // One row of condition buttons, sized for the dream box.
 function BoxChips<K extends string>({ label, options, value, onPick }: { label: string; options: [K, string][]; value?: K; onPick: (v: K) => void }) {
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <div role="group" aria-label={label} className="flex flex-wrap items-center gap-2">
       <span className="w-28 shrink-0 text-sm font-semibold text-[#1B1F1D]">{label}</span>
       {options.map(([k, text]) => (
         <button
@@ -356,7 +361,7 @@ function BoxChips<K extends string>({ label, options, value, onPick }: { label: 
           type="button"
           aria-pressed={value === k}
           onClick={() => onPick(k)}
-          className={`cursor-pointer rounded-full border px-3.5 py-1.5 text-sm transition-colors ${value === k ? "border-[#E8531F] bg-[#E8531F] text-white" : "border-[#E4E4DF] bg-white text-[#4A514D] hover:border-[#E8531F]"}`}
+          className={`gt-control cursor-pointer rounded-full border px-3.5 py-1.5 text-sm transition-colors ${value === k ? "border-action bg-action text-white" : "border-[#E4E4DF] bg-white text-[#4A514D] hover:border-action"}`}
         >
           {text}
         </button>

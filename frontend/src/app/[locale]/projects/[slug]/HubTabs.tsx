@@ -14,8 +14,8 @@ export default function HubTabs({ slug, isCommercial, isLead }: { slug: string; 
   const hub = hubForPath(pathname, base);
   if (!hub) return null;
   return (
-    <div className="mx-auto mt-4 flex max-w-6xl flex-wrap items-center gap-1 border-b border-muted-teal/30" role="tablist" aria-label={t(hub.labelKey as Parameters<typeof t>[0])}>
-      <span className="mr-2 text-xs font-semibold uppercase tracking-widest text-dark-slate/40">{t(hub.labelKey as Parameters<typeof t>[0])}</span>
+    <nav className="mx-auto mt-4 flex max-w-6xl flex-wrap items-center gap-1 rounded-2xl bg-white p-2 ring-1 ring-dark-slate/10" aria-label={t(hub.labelKey as Parameters<typeof t>[0])}>
+      <span className="mr-2 text-xs font-semibold uppercase tracking-widest text-secondary-ink">{t(hub.labelKey as Parameters<typeof t>[0])}</span>
       {visibleTabs(hub, isCommercial, isLead).map((tab) => {
         const href = tabHref(tab, slug);
         const own = `${base}${tab.href}`;
@@ -24,14 +24,13 @@ export default function HubTabs({ slug, isCommercial, isLead }: { slug: string; 
           <Link
             key={tab.key}
             href={href}
-            role="tab"
-            aria-selected={active}
-            className={`-mb-px border-b-2 px-3 py-2 text-sm ${active ? "border-coral font-semibold text-dark-slate" : "border-transparent text-dark-slate/60 hover:text-dark-slate"}`}
+            aria-current={active ? "page" : undefined}
+            className={`gt-control inline-flex items-center rounded-xl px-3 py-2 text-sm ${active ? "bg-mint font-semibold text-action" : "text-secondary-ink hover:bg-mint/60 hover:text-dark-slate"}`}
           >
             {t(tab.labelKey as Parameters<typeof t>[0])}
           </Link>
         );
       })}
-    </div>
+    </nav>
   );
 }
