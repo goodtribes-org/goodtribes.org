@@ -41,7 +41,7 @@ export default function ImpactModelHistory({ projectSlug }: { projectSlug: strin
       <button
         type="button"
         onClick={handleOpen}
-        className="flex items-center gap-1 text-xs font-medium text-dark-slate/50 hover:text-coral transition-colors"
+        className="flex min-h-6 items-center gap-1 text-xs font-medium text-dark-slate/50 hover:text-coral transition-colors"
       >
         {t("historyButton")}
       </button>

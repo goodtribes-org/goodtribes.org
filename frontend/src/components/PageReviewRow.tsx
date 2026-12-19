@@ -45,7 +45,7 @@ export default function PageReviewRow({
   const mine = review.owner?.id === userId;
   const stale = review.status === "stale";
 
-  const link = "font-semibold text-[#C2410C] hover:underline disabled:opacity-50";
+  const link = "inline-flex min-h-6 items-center font-semibold text-[#C2410C] hover:underline disabled:opacity-50";
 
   return (
     <div
@@ -68,7 +68,7 @@ export default function PageReviewRow({
           <>
             <span>{mine ? t("ownerYou") : t("owner", { name: review.owner.name ?? t("someone") })}</span>
             {(mine || isLead) && (
-              <button type="button" disabled={pending} onClick={() => run(releasePage)} className="text-dark-slate/50 hover:text-dark-slate hover:underline disabled:opacity-50">
+              <button type="button" disabled={pending} onClick={() => run(releasePage)} className="inline-flex min-h-6 items-center text-dark-slate/50 hover:text-dark-slate hover:underline disabled:opacity-50">
                 {t("release")}
               </button>
             )}
