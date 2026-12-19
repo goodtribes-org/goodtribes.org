@@ -7,9 +7,10 @@ const gate = { id: "gate", kind: "gate" as const, title: "Vidare till Uppstart",
 const empty = { waiting: [], decisions: [], dueCard: null, step: null };
 
 describe("mainRecommendation (#768)", () => {
-  it("puts others waiting on you first", () => {
+  it("puts others waiting on you first, what blocks them before an offer that can wait", () => {
     const r = mainRecommendation({ ...empty, waiting: [{ key: "offers", label: "2 erbjudanden", href: "/x" }], decisions: [review], dueCard: due, step });
-    expect(r).toMatchObject({ source: { kind: "waiting", key: "offers" }, reason: "waitingOnYou" });
+    expect(r).toMatchObject({ source: { kind: "decision", id: "rev-c2" }, reason: "waitingOnYou" });
+    expect(mainRecommendation({ ...empty, waiting: [{ key: "offers", label: "2 erbjudanden", href: "/x" }], dueCard: due, step })).toMatchObject({ source: { kind: "waiting", key: "offers" } });
     expect(mainRecommendation({ ...empty, decisions: [gate, review], dueCard: due, step })).toMatchObject({ source: { kind: "decision", id: "rev-c2" }, reason: "waitingOnYou" });
   });
   it("then your card due soon or overdue, before the step", () => {
