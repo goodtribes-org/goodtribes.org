@@ -3697,6 +3697,10 @@
     "fromThreadDescriptionSuffix": "(Från en diskussion i Idéverkstaden.)"
   },
   "ProfileSetupPage": {
+    "availabilityChoose": "Välj tillgänglighet…",
+    "availabilityAvailable": "Tillgänglig för nya projekt",
+    "availabilityLimited": "Begränsad tid",
+    "availabilityBusy": "Inte tillgänglig just nu",
     "weeklyTasksQuestion": "Vill du få uppgifter som passar dig, en gång i veckan?",
     "weeklyTasksHint": "Upp till tre öppna uppgifter som passar dina kompetenser och mål, med e-post. Du kan ändra det när du vill i inställningarna.",
     "editHeading": "Redigera profil",

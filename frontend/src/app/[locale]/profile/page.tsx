@@ -7,7 +7,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { getTranslations } from "next-intl/server";
 import { SdgIcon } from "@/components/SdgIcon";
-import { SDG_LABELS_SV } from "@/lib/sdg";
+import { sdgLabelsFor } from "@/lib/sdg";
 
 export default async function ProfilePage({
   params,
@@ -113,7 +113,7 @@ export default async function ProfilePage({
                 {(user.interests as number[]).map((num) => (
                   <div key={num} className="flex items-center gap-1.5">
                     <SdgIcon n={num} size={24} />
-                    <span className="text-xs text-dark-slate/70">{SDG_LABELS_SV[num]}</span>
+                    <span className="text-xs text-dark-slate/70">{sdgLabelsFor(locale)[num]}</span>
                   </div>
                 ))}
               </div>

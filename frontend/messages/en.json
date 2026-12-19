@@ -3697,6 +3697,10 @@
     "fromThreadDescriptionSuffix": "(From a discussion in the Idea Workshop.)"
   },
   "ProfileSetupPage": {
+    "availabilityChoose": "Choose availability…",
+    "availabilityAvailable": "Available for new projects",
+    "availabilityLimited": "Limited time",
+    "availabilityBusy": "Not available right now",
     "weeklyTasksQuestion": "Would you like tasks that fit you, once a week?",
     "weeklyTasksHint": "Up to three open tasks that fit your skills and goals, by email. You can change it any time in settings.",
     "editHeading": "Edit profile",

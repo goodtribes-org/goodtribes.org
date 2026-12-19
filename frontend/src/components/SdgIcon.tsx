@@ -1,7 +1,9 @@
-import { sdgIconPath, sdgIconPathDark, SDG_LABELS_EN } from "@/lib/sdg";
+import { useLocale } from "next-intl";
+import { sdgIconPath, sdgIconPathDark, sdgLabelsFor } from "@/lib/sdg";
 
 export function SdgIcon({ n, size = 28, dark = false }: { n: number; size?: number; dark?: boolean }) {
-  const label = SDG_LABELS_EN[n] ?? `SDG ${n}`;
+  // The goal's name in the page's language (it was English on /sv too).
+  const label = sdgLabelsFor(useLocale())[n] ?? `SDG ${n}`;
   return (
     <img
       src={dark ? sdgIconPathDark(n) : sdgIconPath(n)}
