@@ -29,14 +29,33 @@ export type ProvenanceInfo = {
   author: FieldAuthor;
   /** The person's own words carried over from Drömguiden, not yet changed or confirmed (#767, L2). */
   fromGuide?: boolean;
+  /** The initiativtagare said the words are right ("Ja, det stämmer"). Still an
+   * assumption until tested (Niklas, 19 Dec); goes when the text changes. */
+  confirmedByFounder?: boolean;
 };
 
 // Drömguiden's answers carried into the canvas are marked in sources, so the
 // box can say "Dina ord från Drömguiden" until the person changes or confirms them.
 export const GUIDE_SOURCE_NOTE = "dreamGuide";
 export const GUIDE_SOURCES = [{ note: GUIDE_SOURCE_NOTE }];
+function hasNote(sources: unknown, note: string): boolean {
+  return Array.isArray(sources) && sources.some((s) => !!s && typeof s === "object" && (s as { note?: unknown }).note === note);
+}
 export function isFromGuide(sources: unknown): boolean {
-  return Array.isArray(sources) && sources.some((s) => !!s && typeof s === "object" && (s as { note?: unknown }).note === GUIDE_SOURCE_NOTE);
+  return hasNote(sources, GUIDE_SOURCE_NOTE);
+}
+// "Ja, det stämmer" on Hem: the founder confirmed the wording, which keeps the
+// field an assumption (Antagande, bekräftat) rather than making it known.
+export const FOUNDER_CONFIRMED_NOTE = "founderConfirmed";
+export function isFounderConfirmed(sources: unknown): boolean {
+  return hasNote(sources, FOUNDER_CONFIRMED_NOTE);
+}
+/** Sources without the guide's and the confirmation's markers (real sources stay). */
+export function withoutMarkers(sources: unknown): Prisma.InputJsonValue | typeof Prisma.DbNull {
+  const rest = Array.isArray(sources)
+    ? sources.filter((s) => !(s && typeof s === "object" && [GUIDE_SOURCE_NOTE, FOUNDER_CONFIRMED_NOTE].includes((s as { note?: unknown }).note as string)))
+    : [];
+  return rest.length ? (rest as Prisma.InputJsonValue) : Prisma.DbNull;
 }
 
 // Documents whose content a confirmation is about (Blueprint: an approval
@@ -90,7 +109,7 @@ export async function getFieldProvenance(
     where: { projectId, entity },
     select: { field: true, status: true, author: true, sources: true },
   });
-  return Object.fromEntries(rows.map((r) => [r.field, { status: r.status, author: r.author, ...(isFromGuide(r.sources) ? { fromGuide: true } : {}) }]));
+  return Object.fromEntries(rows.map((r) => [r.field, { status: r.status, author: r.author, ...(isFromGuide(r.sources) ? { fromGuide: true } : {}), ...(isFounderConfirmed(r.sources) ? { confirmedByFounder: true } : {}) }]));
 }
 
 // Call after a human saves one or more fields. Only fields whose value
@@ -111,6 +130,9 @@ export async function recordHumanEdits(
   if (changed.length === 0) return;
 
   const existing = await getFieldProvenance(projectId, entity);
+  const rawSources = Object.fromEntries(
+    (await prisma.fieldProvenance.findMany({ where: { projectId, entity, field: { in: changed } }, select: { field: true, sources: true } })).map((r) => [r.field, r.sources]),
+  );
   await prisma.$transaction(
     changed.map((field) => {
       const prev = existing[field];
@@ -118,8 +140,8 @@ export async function recordHumanEdits(
       return prisma.fieldProvenance.upsert({
         where: { projectId_entity_field: { projectId, entity, field } },
         create: { projectId, entity, field, author: next.author, status: next.status, updatedById: userId },
-        // Changed words are no longer "from Drömguiden" as they were.
-        update: { author: next.author, status: next.status, updatedById: userId, ...(prev?.fromGuide ? { sources: Prisma.DbNull } : {}) },
+        // Changed words are no longer "from Drömguiden" or confirmed as they were.
+        update: { author: next.author, status: next.status, updatedById: userId, ...(prev?.fromGuide || prev?.confirmedByFounder ? { sources: withoutMarkers(rawSources[field]) } : {}) },
       });
     }),
   );
@@ -171,4 +193,18 @@ export async function setFieldKnowledgeStatus(
       data: { sources: Prisma.DbNull },
     });
   }
+}
+
+// "Ja, det stämmer" (Hem): the founder stands behind the words, which stay an
+// assumption until tested. The guide's marker goes; real sources stay.
+export async function confirmFieldAsFounder(projectId: string, entity: ProvenanceEntity, field: string, userId: string): Promise<void> {
+  if (!isProvenanceField(entity, field)) throw new Error(`Unknown provenance field ${entity}.${field}`);
+  const row = await prisma.fieldProvenance.findUnique({ where: { projectId_entity_field: { projectId, entity, field } }, select: { sources: true } });
+  const rest = withoutMarkers(row?.sources);
+  const sources = [...(Array.isArray(rest) ? rest : []), { note: FOUNDER_CONFIRMED_NOTE }] as Prisma.InputJsonValue;
+  await prisma.fieldProvenance.upsert({
+    where: { projectId_entity_field: { projectId, entity, field } },
+    create: { projectId, entity, field, status: "ANTAR", author: "USER", sources, updatedById: userId },
+    update: { status: "ANTAR", sources, updatedById: userId },
+  });
 }

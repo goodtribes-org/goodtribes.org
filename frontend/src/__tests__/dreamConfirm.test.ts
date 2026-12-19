@@ -8,7 +8,8 @@ describe("shouldAskDreamConfirm (#766)", () => {
     expect(shouldAskDreamConfirm({ ...base, status: null })).toBe(true);
     expect(shouldAskDreamConfirm({ ...base, phase: "SPRINT" })).toBe(true);
   });
-  it("doesn't ask once it's confirmed", () => {
+  it("doesn't ask once it's confirmed (Antagande, bekräftat) or known", () => {
+    expect(shouldAskDreamConfirm({ ...base, confirmed: true })).toBe(false);
     expect(shouldAskDreamConfirm({ ...base, status: "VET" })).toBe(false);
   });
   it("doesn't ask a team, someone who can't edit, or about an empty box", () => {

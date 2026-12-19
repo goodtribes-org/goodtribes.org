@@ -4269,6 +4269,8 @@
     "marketScan": "Omvärldsbevakningen"
   },
   "FieldProvenance": {
+    "confirmedAssumption": "Antagande · bekräftat",
+    "confirmedAssumptionHint": "Initiativtagaren har sagt att texten stämmer. Den är fortfarande ett antagande tills ni har prövat den, till exempel i intervjuerna.",
     "guideDraft": "Utkast · dina ord från Drömguiden",
     "guideDraftHint": "Dina egna ord från Drömguiden, inte bekräftade än. Läs dem och klicka för att bekräfta, eller ändra texten.",
     "known": "Ni vet",

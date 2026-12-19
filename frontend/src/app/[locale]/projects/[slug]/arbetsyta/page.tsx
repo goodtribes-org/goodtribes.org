@@ -34,7 +34,7 @@ import { AGENT_ROLES, type AgentRole } from "@/lib/aiAgents";
 import AgentSuggestions, { type AgentSuggestionItem } from "./AgentSuggestions";
 import DreamConfirm from "./DreamConfirm";
 import { shouldAskDreamConfirm } from "@/lib/dreamConfirm";
-import { isFromGuide } from "@/lib/fieldProvenance";
+import { isFromGuide, isFounderConfirmed } from "@/lib/fieldProvenance";
 import { mainRecommendation } from "@/lib/homeRecommendation";
 import { endOfWeek, teamWeek } from "@/lib/teamWeek";
 
@@ -159,7 +159,7 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
   const askDream = isRealMember && isLeadRole(role) && teamSize <= 1 && (project.phase === "IDEA" || project.phase === "SPRINT")
     ? await prisma.leanCanvas.findUnique({ where: { projectSlug: slug }, select: { purpose: true } }).then(async (c) => {
         const prov = c?.purpose ? await prisma.fieldProvenance.findUnique({ where: { projectId_entity_field: { projectId: project.id, entity: "leanCanvas", field: "purpose" } }, select: { status: true, sources: true } }) : null;
-        return shouldAskDreamConfirm({ phase: project.phase, purpose: c?.purpose, status: prov?.status, teamSize, canEdit: true })
+        return shouldAskDreamConfirm({ phase: project.phase, purpose: c?.purpose, status: prov?.status, confirmed: isFounderConfirmed(prov?.sources), teamSize, canEdit: true })
           ? { text: c!.purpose!, fromGuide: isFromGuide(prov?.sources) }
           : null;
       })

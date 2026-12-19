@@ -111,3 +111,17 @@ describe("isProvenanceField", () => {
     expect(isProvenanceField("constructor", "x")).toBe(false);
   });
 });
+
+describe("Antagande, bekräftat (Niklas, 19 Dec)", () => {
+  const { isFounderConfirmed, withoutMarkers, FOUNDER_CONFIRMED_NOTE, GUIDE_SOURCE_NOTE } = jest.requireActual("../lib/fieldProvenance");
+  it("reads the founder's confirmation from sources", () => {
+    expect(isFounderConfirmed([{ note: FOUNDER_CONFIRMED_NOTE }])).toBe(true);
+    expect(isFounderConfirmed([{ note: GUIDE_SOURCE_NOTE }])).toBe(false);
+    expect(isFounderConfirmed(null)).toBe(false);
+  });
+  it("drops only the markers when the text changes, real sources stay", () => {
+    const real = { url: "https://example.org", note: "intervju" };
+    expect(withoutMarkers([{ note: FOUNDER_CONFIRMED_NOTE }, real])).toEqual([real]);
+    expect(withoutMarkers([{ note: GUIDE_SOURCE_NOTE }])).toBe(jest.requireActual("@prisma/client").Prisma.DbNull);
+  });
+});

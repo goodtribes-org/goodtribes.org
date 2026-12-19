@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { canEditProjectContent, isRealMember } from "@/lib/authz";
-import { setFieldKnowledgeStatus } from "@/lib/fieldProvenance";
+import { confirmFieldAsFounder } from "@/lib/fieldProvenance";
 import { sameShownText } from "@/lib/dreamConfirm";
 
 // "Ja, det stämmer" on Hem (#766, #767): confirms exactly the version of
@@ -23,7 +23,8 @@ export async function confirmDreamPurpose(slug: string, shown: string): Promise<
   const teamSize = await prisma.projectMember.count({ where: { projectId: project.id, role: { not: "FOLLOWER" } } });
   if (teamSize > 1) return { error: "forbidden" };
   if (!sameShownText(project.leanCanvas?.purpose, shown)) return { changed: true };
-  await setFieldKnowledgeStatus(project.id, "leanCanvas", "purpose", "VET", userId);
+  // Antagande, bekräftat (Niklas, 19 Dec): a yes from the founder does not make it known.
+  await confirmFieldAsFounder(project.id, "leanCanvas", "purpose", userId);
   revalidatePath(`/projects/${slug}`, "layout");
   return { ok: true };
 }

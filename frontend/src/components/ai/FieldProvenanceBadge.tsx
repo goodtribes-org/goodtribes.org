@@ -46,6 +46,8 @@ export default function FieldProvenanceBadge({
   const [author, setAuthor] = useState<FieldAuthor | undefined>(info?.author);
   // Drömguiden's words, carried over and not yet confirmed (#767): a draft.
   const [fromGuide, setFromGuide] = useState(!!info?.fromGuide);
+  // "Ja, det stämmer" from the initiativtagare: still an assumption (Niklas, 19 Dec).
+  const [confirmed, setConfirmed] = useState(!!info?.confirmedByFounder);
   const [answering, setAnswering] = useState(false);
   const [pending, startTransition] = useTransition();
   if (!hasContent) return null;
@@ -72,6 +74,7 @@ export default function FieldProvenanceBadge({
   const toggle = () => {
     const next: FieldKnowledgeStatus = status === "VET" ? "ANTAR" : "VET";
     if (next === "VET") setFromGuide(false);
+    setConfirmed(false);
     run({ status: next, author }, () => setFieldStatus(projectSlug, entity, field, next));
   };
   const confirm = () => run({ status: "VET", author: "AI_EDITED" }, () => confirmAiGuess(projectSlug, entity, field));
@@ -81,8 +84,9 @@ export default function FieldProvenanceBadge({
   // draft someone answered or reviewed is AI_EDITED.
   const knownKey = author === "AI_EDITED" ? "known" : "said";
   const guideDraft = fromGuide && status !== "VET" && !isGuess;
-  const label = status === "VET" ? t(knownKey) : isGuess ? t("aiGuess") : guideDraft ? t("guideDraft") : t("assumed");
-  const hint = status === "VET" ? t(`${knownKey}Hint`) : isGuess ? t("aiGuessHint") : guideDraft ? t("guideDraftHint") : t("assumedHint");
+  const founderConfirmed = confirmed && status !== "VET" && !isGuess;
+  const label = status === "VET" ? t(knownKey) : isGuess ? t("aiGuess") : founderConfirmed ? t("confirmedAssumption") : guideDraft ? t("guideDraft") : t("assumed");
+  const hint = status === "VET" ? t(`${knownKey}Hint`) : isGuess ? t("aiGuessHint") : founderConfirmed ? t("confirmedAssumptionHint") : guideDraft ? t("guideDraftHint") : t("assumedHint");
   const pillClass =
     status === "VET"
       ? "bg-seagrass/15 text-seagrass border-seagrass/40"
