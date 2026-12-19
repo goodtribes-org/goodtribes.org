@@ -17,6 +17,8 @@ type Props = {
   country: string | null;
   skills: { id: string; name: string; slug: string }[];
   currentSkillIds: string[];
+  // Shown between the form and the danger zone (the translation, #834).
+  children?: React.ReactNode;
 };
 
 export default function EditOrgForm({
@@ -29,6 +31,7 @@ export default function EditOrgForm({
   country,
   skills,
   currentSkillIds,
+  children,
 }: Props) {
   const t = useTranslations("EditOrgForm");
   const imageInputRef = useRef<HTMLInputElement>(null);
@@ -151,6 +154,8 @@ export default function EditOrgForm({
           {t("saveButton")}
         </button>
       </form>
+
+      {children}
 
       <div className="mt-12 border-t border-muted-teal/40 pt-8">
         <h2 className="text-sm font-medium text-dark-slate/60 uppercase tracking-wide mb-3">
