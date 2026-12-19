@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import type { Locale } from "next-intl";
 import { toProxyUrl } from "@/lib/storageUrl";
 import { daysLeft, isOpenForIdeas } from "@/lib/challenges";
+import { resolveChallengeContent } from "@/lib/contentTranslation";
 
 export type ChallengeCardData = {
   slug: string;
@@ -12,6 +13,7 @@ export type ChallengeCardData = {
   closesAt: Date;
   publishedAt: Date | null;
   organisation: { name: string; slug: string };
+  translations?: { locale: string; title: string; description: string | null; supportText: string | null }[];
   _count: { projects: number };
 };
 
@@ -21,6 +23,7 @@ export default async function ChallengeCard({ challenge, locale }: { challenge: 
   const t = await getTranslations({ locale, namespace: "Challenges" });
   const open = isOpenForIdeas(challenge);
   const days = daysLeft(challenge.closesAt);
+  const text = resolveChallengeContent({ ...challenge, description: null }, challenge.translations, locale);
   return (
     <Link
       href={`/challenges/${challenge.slug}`}
@@ -37,7 +40,7 @@ export default async function ChallengeCard({ challenge, locale }: { challenge: 
           {" · "}
           {!challenge.publishedAt ? t("draft") : open ? t("daysLeft", { days }) : t("closed")}
         </p>
-        <p className="mt-1 text-base font-bold leading-snug text-dark-slate">{challenge.title}</p>
+        <p lang={text.title.lang} className="mt-1 text-base font-bold leading-snug text-dark-slate">{text.title.value}</p>
         <p className="mt-auto pt-3 text-xs text-dark-slate/55">
           {t("ideaCount", { count: challenge._count.projects })}
           {challenge.supportText ? ` · ${t("hasSupport")}` : ""}

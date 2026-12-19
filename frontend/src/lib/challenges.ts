@@ -64,7 +64,7 @@ export async function openChallengeBySlug(slug: string | undefined) {
   if (!slug) return null;
   const c = await prisma.challenge.findFirst({
     where: { slug, ...PUBLIC_CHALLENGE_WHERE },
-    select: { id: true, slug: true, title: true, closesAt: true, publishedAt: true, organisationId: true, organisation: { select: { name: true } } },
+    select: { id: true, slug: true, title: true, closesAt: true, publishedAt: true, organisationId: true, organisation: { select: { name: true } }, translations: { select: { locale: true, title: true } } },
   });
   return c && isOpenForIdeas(c) ? c : null;
 }
@@ -78,6 +78,8 @@ export const CHALLENGE_CARD_SELECT = {
   closesAt: true,
   publishedAt: true,
   organisation: { select: { name: true, slug: true } },
+  // Other languages (#834); the card picks the one for the page.
+  translations: { select: { locale: true, title: true, description: true, supportText: true } },
   // Answers: open dreams and what they became (#619, #620).
   _count: { select: { projects: { where: PUBLIC_PROJECT_WHERE } } },
 } satisfies Prisma.ChallengeSelect;

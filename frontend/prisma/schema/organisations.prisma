@@ -40,6 +40,21 @@ model Organisation {
   challenges     Challenge[]               @relation("OrganisationChallenges")
   goals          OrganisationGoal[]
   webhooks    OrgWebhook[]
+  translations   OrganisationTranslation[]
+}
+
+// The organisation's text in another language (#834), the same shape as
+// ProjectTranslation: the stored description is the original, a row here is
+// what /en (or another locale) shows instead. Written by hand, no AI.
+model OrganisationTranslation {
+  id             String       @id @default(cuid())
+  organisationId String
+  organisation   Organisation @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  locale         String
+  description    String?
+  updatedAt      DateTime     @updatedAt
+
+  @@unique([organisationId, locale])
 }
 
 // Lowercase (not the SCREAMING_SNAKE_CASE used elsewhere in this schema,

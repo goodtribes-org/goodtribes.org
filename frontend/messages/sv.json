@@ -7994,5 +7994,24 @@
     "skip": "Hoppa över",
     "next": "Nästa",
     "done": "Klart"
+  },
+  "ContentTranslation": {
+    "heading": {
+      "en": "Engelsk översättning"
+    },
+    "help": "Visas på de engelska sidorna. Ett tomt fält visar den svenska texten där.",
+    "title": "Frågan på engelska",
+    "description": "Bakgrund på engelska",
+    "supportText": "Stöd på engelska",
+    "story": "Berättelsen på engelska",
+    "storyHint": "Tom rad mellan styckena, som i den svenska texten.",
+    "save": "Spara översättningen",
+    "saving": "Sparar …",
+    "status": {
+      "saved": "Översättningen är sparad.",
+      "removed": "Översättningen är borttagen. Sidorna visar den svenska texten.",
+      "title": "Frågan behöver minst fem tecken.",
+      "error": "Det gick inte att spara. Försök igen."
+    }
   }
 }

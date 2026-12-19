@@ -91,7 +91,7 @@ export default async function NewProjectPage({
           stashed={stashed}
           stashId={stashed ? guide : undefined}
           ownDrafts={ownDrafts}
-          challenge={challenge ? { slug: challenge.slug, title: challenge.title, organisation: challenge.organisation.name } : null}
+          challenge={challenge ? { slug: challenge.slug, title: challenge.translations.find((r) => r.locale === locale)?.title || challenge.title, organisation: challenge.organisation.name } : null}
           forCall={forCall ? { slug: forCall.slug!, title: forCall.title, funder: forCall.fundingSource.name } : null}
           model={model ? { slug: model.slug, title: model.title } : null}
           models={models.map((m) => ({ slug: m.slug, title: m.title }))}
