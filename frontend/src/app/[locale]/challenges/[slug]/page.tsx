@@ -1,5 +1,6 @@
 export const dynamic = "force-dynamic";
 
+import { resolveChallengeContent } from "@/lib/contentTranslation";
 import type { Metadata } from "next";
 import { cache } from "react";
 import { Link } from "@/i18n/navigation";
@@ -24,7 +25,10 @@ import { formatDate } from "@/lib/formatDate";
 const loadChallenge = cache(async (slug: string) => {
   const challenge = await prisma.challenge.findUnique({
     where: { slug },
-    include: { organisation: { select: { id: true, name: true, slug: true, verified: true, isPublic: true } } },
+    include: {
+      organisation: { select: { id: true, name: true, slug: true, verified: true, isPublic: true } },
+      translations: { select: { locale: true, title: true, description: true, supportText: true } },
+    },
   });
   if (!challenge) return null;
   const userId = (await auth())?.user?.id ?? null;
@@ -38,11 +42,12 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: L
   const loaded = await loadChallenge(slug);
   if (!loaded) notFound();
   const { challenge } = loaded;
+  const text = resolveChallengeContent(challenge, challenge.translations, locale);
   return buildMetadata({
     locale,
     path: `/challenges/${slug}`,
-    title: challenge.title,
-    description: challenge.description ? htmlToPreviewText(challenge.description).slice(0, 160) : undefined,
+    title: text.title.value,
+    description: text.description.value ? htmlToPreviewText(text.description.value).slice(0, 160) : undefined,
     imageUrl: challenge.imageUrl,
   });
 }
@@ -53,6 +58,7 @@ export default async function ChallengePage({ params }: { params: Promise<{ loca
   if (!loaded) notFound();
   const { challenge, canManage } = loaded;
   const t = await getTranslations({ locale, namespace: "Challenges" });
+  const text = resolveChallengeContent(challenge, challenge.translations, locale);
   const tHome = await getTranslations({ locale, namespace: "NewHomePage" });
 
   const answers = await listChallengeAnswers(challenge.id);
@@ -86,7 +92,7 @@ export default async function ChallengePage({ params }: { params: Promise<{ loca
                 {challenge.organisation.name}
               </Link>
             </p>
-            <h1 className="mt-2 text-2xl font-bold sm:text-3xl">{challenge.title}</h1>
+            <h1 lang={text.title.lang} className="mt-2 text-2xl font-bold sm:text-3xl">{text.title.value}</h1>
             <div className="mt-4 flex flex-wrap gap-2 text-xs">
               <span className="rounded-full bg-white/15 px-3 py-1">
                 {!challenge.publishedAt ? t("draft") : open ? `⏳ ${t("daysLeftLong", { days: daysLeft(challenge.closesAt) })}` : t("closedOn", { date: formatDate(challenge.closesAt, locale === "sv" ? "sv-SE" : "en-GB") })}
@@ -106,16 +112,17 @@ export default async function ChallengePage({ params }: { params: Promise<{ loca
                 </li>
               ))}
             </ol>
-            {challenge.description && (
+            {text.description.value && (
               <article
+                lang={text.description.lang}
                 className="prose prose-sm max-w-none text-dark-slate/80 prose-a:text-coral"
-                dangerouslySetInnerHTML={{ __html: sanitizeHtml(challenge.description) }}
+                dangerouslySetInnerHTML={{ __html: sanitizeHtml(text.description.value) }}
               />
             )}
             {challenge.supportText && (
               <div className="mt-5 rounded-xl border border-seagrass/30 bg-seagrass/5 p-4">
                 <p className="text-sm font-semibold text-dark-slate">{t("supportHeading")}</p>
-                <p className="mt-1 whitespace-pre-line text-sm text-dark-slate/75">{challenge.supportText}</p>
+                <p lang={text.supportText.lang} className="mt-1 whitespace-pre-line text-sm text-dark-slate/75">{text.supportText.value}</p>
               </div>
             )}
           </div>

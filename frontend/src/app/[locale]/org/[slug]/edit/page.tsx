@@ -5,6 +5,8 @@ import { getTranslations } from "next-intl/server";
 import { prisma } from "@/lib/prisma"
 import { notFound, redirect } from "next/navigation";
 import EditOrgForm from "./EditOrgForm";
+import OrgTranslationForm from "./OrgTranslationForm";
+import { TRANSLATION_LOCALES } from "@/lib/translationLocales";
 
 
 export default async function EditOrgPage({ params }: { params: Promise<{ locale: string; slug: string }> }) {
@@ -27,6 +29,7 @@ export default async function EditOrgPage({ params }: { params: Promise<{ locale
         category: true,
         country: true,
         neededSkills: { select: { skillId: true } },
+        translations: { select: { locale: true, description: true } },
       },
     }),
     prisma.skill.findMany({ select: { id: true, name: true, slug: true }, orderBy: { name: "asc" } }),
@@ -51,6 +54,9 @@ export default async function EditOrgPage({ params }: { params: Promise<{ locale
         skills={skills}
         currentSkillIds={org.neededSkills.map((s) => s.skillId)}
       />
+      {TRANSLATION_LOCALES.map((l) => (
+        <OrgTranslationForm key={l} orgId={org.id} locale={l} initial={org.translations.find((r) => r.locale === l)?.description ?? ""} />
+      ))}
     </div>
   );
 }

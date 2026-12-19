@@ -6,6 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { sanitizeHtml } from "@/lib/sanitizeHtml";
 import { createNotification } from "@/lib/notify";
 import { canManageChallenges, uniqueChallengeSlug } from "@/lib/challenges";
+import { isTranslationLocale } from "@/lib/translationLocales";
 
 export type ChallengeInput = {
   title: string;
@@ -125,4 +126,33 @@ export async function setAnswerFeatured(slug: string, projectId: string, feature
   if (updated.count === 0) return { error: "not_found" };
   revalidatePath(`/challenges/${slug}`);
   return { ok: true, slug };
+}
+
+// The challenge in another language (#834). Written by hand by whoever may
+// edit the challenge; an all-empty form removes the translation, so the page
+// falls back to the original text.
+export type ChallengeTranslationInput = { title: string; description: string; supportText: string };
+
+export async function saveChallengeTranslation(slug: string, locale: string, input: ChallengeTranslationInput): Promise<{ ok: true; removed: boolean } | { error: "not_allowed" | "locale" | "title" }> {
+  const m = await managed(slug);
+  if (!m) return { error: "not_allowed" };
+  if (!isTranslationLocale(locale)) return { error: "locale" };
+  const title = input.title.trim().slice(0, MAX_TITLE);
+  const description = sanitizeHtml(input.description).trim() || null;
+  const supportText = input.supportText.trim().slice(0, MAX_SUPPORT) || null;
+  const where = { challengeId_locale: { challengeId: m.challenge.id, locale } };
+  if (!title && !description && !supportText) {
+    await prisma.challengeTranslation.deleteMany({ where: { challengeId: m.challenge.id, locale } });
+    revalidatePath(`/challenges/${slug}`);
+    return { ok: true, removed: true };
+  }
+  if (title.length < 5) return { error: "title" };
+  await prisma.challengeTranslation.upsert({
+    where,
+    create: { challengeId: m.challenge.id, locale, title, description, supportText },
+    update: { title, description, supportText },
+  });
+  revalidatePath(`/challenges/${slug}`);
+  revalidatePath("/challenges");
+  return { ok: true, removed: false };
 }

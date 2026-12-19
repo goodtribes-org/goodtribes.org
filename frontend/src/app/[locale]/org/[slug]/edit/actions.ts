@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { slugify } from "@/lib/slugify";
 import { indexDocuments, deleteDocument } from "@/lib/meili";
+import { isTranslationLocale } from "@/lib/translationLocales";
 
 
 export async function updateOrg(formData: FormData) {
@@ -93,4 +94,26 @@ export async function deleteOrg(formData: FormData) {
   void deleteDocument("orgs", `org-${existing.slug}`);
 
   redirect("/org");
+}
+
+// The organisation's story in another language (#834). Only the owner, like
+// updateOrg. An empty text removes the translation, so the page falls back
+// to the original.
+export async function saveOrgTranslation(orgId: string, locale: string, description: string): Promise<{ ok: true; removed: boolean } | { error: "not_allowed" | "locale" }> {
+  const session = await auth();
+  const org = await prisma.organisation.findUnique({ where: { id: orgId }, select: { ownerId: true, slug: true } });
+  if (!session?.user?.id || !org || org.ownerId !== session.user.id) return { error: "not_allowed" };
+  if (!isTranslationLocale(locale)) return { error: "locale" };
+  const text = description.trim().slice(0, 10000) || null;
+  if (!text) {
+    await prisma.organisationTranslation.deleteMany({ where: { organisationId: orgId, locale } });
+  } else {
+    await prisma.organisationTranslation.upsert({
+      where: { organisationId_locale: { organisationId: orgId, locale } },
+      create: { organisationId: orgId, locale, description: text },
+      update: { description: text },
+    });
+  }
+  revalidatePath(`/org/${org.slug}`);
+  return { ok: true, removed: !text };
 }

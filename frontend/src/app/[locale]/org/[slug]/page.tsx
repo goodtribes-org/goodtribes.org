@@ -1,4 +1,5 @@
 import { CHALLENGE_CARD_SELECT, canManageChallenges } from "@/lib/challenges";
+import { resolveOrgContent } from "@/lib/contentTranslation";
 import ChallengeCard from "@/components/challenges/ChallengeCard";
 import type { Locale } from "next-intl";
 import { PUBLIC_PROJECT_WHERE } from "@/lib/projectVisibility";
@@ -35,14 +36,15 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const t = await getTranslations({ locale, namespace: "OrgDetailPage" });
   const org = await prisma.organisation.findUnique({
     where: { slug },
-    select: { name: true, description: true, imageUrl: true, isPublic: true },
+    select: { name: true, description: true, imageUrl: true, isPublic: true, translations: { select: { locale: true, description: true } } },
   });
   if (!org || !org.isPublic) return {};
+  const story = resolveOrgContent(org, org.translations, locale).description.value;
   return buildMetadata({
     locale,
     path: `/org/${slug}`,
     title: org.name,
-    description: org.description ?? t("metaDescriptionFallback"),
+    description: story ?? t("metaDescriptionFallback"),
     imageUrl: org.imageUrl,
   });
 }
@@ -107,11 +109,13 @@ export default async function OrgDetailPage({
       },
       _count: { select: { projects: { where: PUBLIC_PROJECT_WHERE } } },
       neededSkills: { include: { skill: { select: { id: true, name: true, slug: true } } } },
+      translations: { select: { locale: true, description: true } },
     },
   });
 
   if (!org) notFound();
   if (!org.isPublic && org.ownerId !== userId) notFound();
+  const story = resolveOrgContent(org, org.translations, locale as Locale).description;
 
   const isOwner = org.ownerId === userId;
   const isMember = org.members.some((m) => m.userId === userId);
@@ -361,7 +365,7 @@ export default async function OrgDetailPage({
               <ShareButton
                 url={`${APP_URL}/${locale}/org/${slug}`}
                 title={org.name}
-                text={org.description ?? undefined}
+                text={story.value ?? undefined}
               />
             )}
           </div>
@@ -520,9 +524,9 @@ export default async function OrgDetailPage({
           </div>
 
           {activeTab === "story" && (
-            org.description ? (
-              <div className="prose prose-sm max-w-none text-dark-slate/80 leading-relaxed space-y-4">
-                {org.description.split("\n\n").map((para, i) => (
+            story.value ? (
+              <div lang={story.lang} className="prose prose-sm max-w-none text-dark-slate/80 leading-relaxed space-y-4">
+                {story.value.split("\n\n").map((para, i) => (
                   <p key={i}>{para}</p>
                 ))}
               </div>

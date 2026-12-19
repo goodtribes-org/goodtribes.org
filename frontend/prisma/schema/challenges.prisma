@@ -30,7 +30,24 @@ model Challenge {
   updatedAt      DateTime     @updatedAt
 
   projects       Project[]    @relation("ChallengeProjects")
+  translations   ChallengeTranslation[]
 
   @@index([organisationId])
   @@index([publishedAt, closesAt])
+}
+
+// The challenge in another language (#834), like ProjectTranslation. The
+// slug never changes with the language. Written by hand, no AI.
+model ChallengeTranslation {
+  id          String    @id @default(cuid())
+  challengeId String
+  challenge   Challenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+  locale      String
+  title       String
+  // Rich text, sanitizeHtml() on save and at render, like Challenge.description.
+  description String?
+  supportText String?
+  updatedAt   DateTime  @updatedAt
+
+  @@unique([challengeId, locale])
 }

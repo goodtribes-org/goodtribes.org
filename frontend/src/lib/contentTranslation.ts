@@ -39,3 +39,36 @@ export function resolveProjectContent<T extends ProjectBase>(
   const t = translations.find((t: ProjectTranslationRow) => t.locale === locale);
   return t ? { title: t.title, summary: t.summary, description: t.description, lang: t.locale } : base;
 }
+
+// Organisations and challenges (#834). They have no contentLocale column:
+// the stored text is written in the platform's default language, the same
+// assumption resolveProjectContent makes when contentLocale is unset. Each
+// field falls back on its own and carries its own language, so a challenge
+// with an English title but no English background reads both correctly.
+type Localized<T> = { value: T; lang: string };
+
+function pick<T>(own: T | null | undefined, base: T, locale: string): Localized<T> {
+  return own != null && own !== "" ? { value: own, lang: locale } : { value: base, lang: routing.defaultLocale };
+}
+
+export function resolveOrgContent(
+  org: { description: string | null },
+  translations: { locale: string; description: string | null }[] | undefined | false,
+  locale: Locale,
+): { description: Localized<string | null> } {
+  const t = locale === routing.defaultLocale || !translations ? undefined : translations.find((r) => r.locale === locale);
+  return { description: pick(t?.description, org.description, locale) };
+}
+
+export function resolveChallengeContent(
+  challenge: { title: string; description: string | null; supportText: string | null },
+  translations: { locale: string; title: string; description: string | null; supportText: string | null }[] | undefined | false,
+  locale: Locale,
+): { title: Localized<string>; description: Localized<string | null>; supportText: Localized<string | null> } {
+  const t = locale === routing.defaultLocale || !translations ? undefined : translations.find((r) => r.locale === locale);
+  return {
+    title: pick(t?.title, challenge.title, locale),
+    description: pick(t?.description, challenge.description, locale),
+    supportText: pick(t?.supportText, challenge.supportText, locale),
+  };
+}

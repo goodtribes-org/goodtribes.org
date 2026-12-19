@@ -7994,5 +7994,24 @@
     "skip": "Skip",
     "next": "Next",
     "done": "Done"
+  },
+  "ContentTranslation": {
+    "heading": {
+      "en": "English translation"
+    },
+    "help": "Shown on the English pages. An empty field shows the Swedish text there.",
+    "title": "The question in English",
+    "description": "Background in English",
+    "supportText": "Support in English",
+    "story": "The story in English",
+    "storyHint": "A blank line between paragraphs, as in the Swedish text.",
+    "save": "Save the translation",
+    "saving": "Saving …",
+    "status": {
+      "saved": "The translation is saved.",
+      "removed": "The translation is removed. The pages show the Swedish text.",
+      "title": "The question needs at least five characters.",
+      "error": "Couldn't save. Please try again."
+    }
   }
 }
