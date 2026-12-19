@@ -341,6 +341,14 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
         select: { id: true, title: true, dueDate: true },
       })
     : null;
+  const main = isRealMember
+    ? mainRecommendation({
+        waiting,
+        decisions,
+        dueCard: dueCard?.dueDate ? { id: dueCard.id, title: dueCard.title, href: `${base}/tasks?card=${dueCard.id}`, due: dateFmt(dueCard.dueDate), overdue: dueCard.dueDate.getTime() < now.getTime() } : null,
+        step: currentPhase && hereStep ? { key: hereStep.key, label: stepName(hereStep.key), href: `${base}/${PHASE_OVERVIEW_PATH[currentPhase.phase]}?step=${hereStep.key}` } : null,
+      })
+    : null;
   // Teamets arbete denna vecka: open cards dated this week, and late ones (members only).
   const week = isRealMember
     ? teamWeek(
@@ -351,15 +359,9 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
           take: 50,
         })).flatMap((c) => (c.dueDate ? [{ id: c.id, title: c.title, dueDate: c.dueDate, assigneeName: c.assignee?.name ?? null }] : [])),
         now,
+        // Shown once: the card Hem recommends stays in the count, not in the rows.
+        { exclude: main?.source.kind === "card" ? main.source.id : undefined },
       )
-    : null;
-  const main = isRealMember
-    ? mainRecommendation({
-        waiting,
-        decisions,
-        dueCard: dueCard?.dueDate ? { id: dueCard.id, title: dueCard.title, href: `${base}/tasks?card=${dueCard.id}`, due: dateFmt(dueCard.dueDate), overdue: dueCard.dueDate.getTime() < now.getTime() } : null,
-        step: currentPhase && hereStep ? { key: hereStep.key, label: stepName(hereStep.key), href: `${base}/${PHASE_OVERVIEW_PATH[currentPhase.phase]}?step=${hereStep.key}` } : null,
-      })
     : null;
   const pathData: PathData = {
     main,
