@@ -43,7 +43,7 @@ export default function OrgFilters({ q, category, skill, skills, basePath, onNav
       <select
         value={category ?? ""}
         onChange={(e) => onNavigate(buildUrl({ category: e.target.value || undefined, page: undefined }))}
-        className="text-xs border border-muted-teal rounded-lg px-3 py-1.5 bg-white text-dark-slate focus:outline-none focus:ring-2 focus:ring-coral"
+        className="max-w-full text-xs border border-muted-teal rounded-lg px-3 py-1.5 bg-white text-dark-slate focus:outline-none focus:ring-2 focus:ring-coral"
       >
         <option value="">{t("allCategories")}</option>
         {CATEGORIES.map((c) => <option key={c} value={c}>{tCategories(CATEGORY_KEYS[c])}</option>)}
@@ -53,7 +53,7 @@ export default function OrgFilters({ q, category, skill, skills, basePath, onNav
       <select
         value={skill ?? ""}
         onChange={(e) => onNavigate(buildUrl({ skill: e.target.value || undefined, page: undefined }))}
-        className="text-xs border border-muted-teal rounded-lg px-3 py-1.5 bg-white text-dark-slate focus:outline-none focus:ring-2 focus:ring-coral"
+        className="max-w-full text-xs border border-muted-teal rounded-lg px-3 py-1.5 bg-white text-dark-slate focus:outline-none focus:ring-2 focus:ring-coral"
       >
         <option value="">{t("allSkillsSought")}</option>
         {skills.map((s) => <option key={s.slug} value={s.slug}>{s.name}</option>)}

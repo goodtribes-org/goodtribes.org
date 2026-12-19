@@ -33,8 +33,8 @@ function TaskChips({ task }: { task: OpenFirstTask }) {
   );
 }
 
-function TakeSheet({ task, slug, projectTitle, userId, onClose, onDone }: {
-  task: OpenFirstTask; slug: string; projectTitle: string; userId: string | null; onClose: () => void; onDone: () => void;
+function TakeSheet({ task, slug, projectTitle, userId, textLang, onClose, onDone }: {
+  task: OpenFirstTask; slug: string; projectTitle: string; userId: string | null; textLang?: string; onClose: () => void; onDone: () => void;
 }) {
   const t = useTranslations("FirstTasks");
   const [answer, setAnswer] = useState("");
@@ -79,15 +79,16 @@ function TakeSheet({ task, slug, projectTitle, userId, onClose, onDone }: {
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="text-xs font-bold uppercase tracking-wider text-coral">{t("sheetEyebrow", { project: projectTitle })}</p>
-                <p className="mt-1 text-2xl font-bold leading-tight text-dark-slate">{task.title}</p>
+                <p lang={textLang} className="mt-1 text-2xl font-bold leading-tight text-dark-slate">{task.title}</p>
               </div>
               <button type="button" onClick={onClose} className="text-2xl leading-none text-dark-slate/40" aria-label={t("close")}>×</button>
             </div>
-            {task.why && <p className="text-sm text-dark-slate/70">{task.why}</p>}
+            {task.why && <p lang={textLang} className="text-sm text-dark-slate/70">{task.why}</p>}
             <TaskChips task={task} />
             <p className="rounded-2xl bg-seagrass/10 p-3 text-sm text-seagrass">
               {t("sheetInfo")} {task.choose && t("sheetInfoChoose")}
             </p>
+            <p className="text-sm text-dark-slate/70">{task.choose ? t("sheetWhoSeesChoose") : t("sheetWhoSeesTake")}</p>
             {task.choose && task.question && (
               <label className="flex flex-col gap-1.5 text-sm font-semibold text-dark-slate">
                 {t("questionLabel", { question: task.question })}
@@ -122,7 +123,9 @@ function TakeSheet({ task, slug, projectTitle, userId, onClose, onDone }: {
   );
 }
 
-export default function FirstTasksPanel({ tasks, slug, projectTitle, userId }: { tasks: OpenFirstTask[]; slug: string; projectTitle: string; userId: string | null }) {
+// textLang: the language the project's own cards are written in (contentLocale),
+// so a Swedish task on the English page is read out as Swedish.
+export default function FirstTasksPanel({ tasks, slug, projectTitle, userId, textLang }: { tasks: OpenFirstTask[]; slug: string; projectTitle: string; userId: string | null; textLang?: string }) {
   const t = useTranslations("FirstTasks");
   const router = useRouter();
   const [open, setOpen] = useState<OpenFirstTask | null>(null);
@@ -159,8 +162,8 @@ export default function FirstTasksPanel({ tasks, slug, projectTitle, userId }: {
       <ul className="flex flex-col gap-2">
         {tasks.map((task) => (
           <li key={task.id} className="rounded-lg border border-muted-teal/30 p-2.5">
-            <p className="text-sm font-semibold leading-tight text-dark-slate">{task.title}</p>
-            {task.why && <p className="mt-0.5 text-xs text-dark-slate/60 line-clamp-2">{task.why}</p>}
+            <p lang={textLang} className="text-sm font-semibold leading-tight text-dark-slate">{task.title}</p>
+            {task.why && <p lang={textLang} className="mt-0.5 text-xs text-dark-slate/60 line-clamp-2">{task.why}</p>}
             <div className="mt-1.5 flex items-center justify-between gap-2">
               <TaskChips task={task} />
               {task.myOffer === "PENDING" ? (
@@ -184,7 +187,7 @@ export default function FirstTasksPanel({ tasks, slug, projectTitle, userId }: {
       </>
       )}
       {open && (
-        <TakeSheet task={open} slug={slug} projectTitle={projectTitle} userId={userId} onClose={() => setOpen(null)} onDone={() => router.refresh()} />
+        <TakeSheet task={open} slug={slug} projectTitle={projectTitle} userId={userId} textLang={textLang} onClose={() => setOpen(null)} onDone={() => router.refresh()} />
       )}
     </div>
   );

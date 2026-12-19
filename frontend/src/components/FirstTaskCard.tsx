@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { getTranslations } from "next-intl/server";
 import type { FirstTaskListItem } from "@/lib/firstTasks";
 import { SDG_COLORS, sdgLabelsFor } from "@/lib/sdg";
@@ -42,7 +42,7 @@ export default async function FirstTaskCard({ task, reason, locale = "sv" }: { t
         href={`/projects/${task.project.slug}?take=${task.id}#forsta-uppgifter`}
         className="mt-1 rounded-full bg-[#E8531F] px-3 py-2 text-center text-sm font-bold text-white hover:opacity-90"
       >
-        {task.choose ? tTask("signUp") : tTask("take")}
+        {t("readTask")}
       </Link>
     </div>
   );

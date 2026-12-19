@@ -5502,10 +5502,10 @@
     "sees": {
       "summary": "Vad ser coachen?",
       "page": "Sidan du står på nu ({page}).",
-      "card": "Kortet du har öppet.",
-      "yours": "Dina projekt, din Att göra och det du lovat coachen.",
+      "card": "Titeln och kolumnen på kortet du har öppet.",
+      "yours": "Dina projekt, din Att göra, ditt förnamn och det du har skrivit till coachen tidigare.",
       "read": "Det du själv får se på sajten, när den behöver läsa mer.",
-      "never": "Aldrig chattar, direktmeddelanden, andras samtal med coachen eller e-postadresser.",
+      "never": "Den hämtar aldrig chattar, direktmeddelanden, andras samtal med coachen eller e-postadresser. Det du själv skriver till den läser den.",
       "manual": "Allt coachen föreslår kan du också göra själv, utan den."
     },
     "levelHelp": {
@@ -6052,6 +6052,8 @@
     "sheetEyebrow": "Din första uppgift i {project}",
     "sheetInfo": "Det här är första steget mot att bli medskapare. När uppgiften är godkänd får du Tribe Tokens, och därmed en röst i projektets beslut.",
     "sheetInfoChoose": "Projektet väljer bland dem som anmäler sig. Du får svar oavsett.",
+    "sheetWhoSeesTake": "Du blir ansvarig för uppgiften direkt när du skickar. Projektets medlemmar får en notis med ditt namn och det du skriver här, och du börjar följa projektet.",
+    "sheetWhoSeesChoose": "När du skickar får projektets medlemmar en notis med ditt namn och det du skriver här. Du blir inte ansvarig förrän de har valt dig, och du kan ångra anmälan medan den väntar.",
     "questionLabel": "Projektet undrar: {question}",
     "answerPlaceholder": "Ett par meningar räcker",
     "messageLabel": "Ett par ord till projektet",
@@ -6133,6 +6135,7 @@
     "createdLater": "Senare"
   },
   "FirstTasksDiscover": {
+    "readTask": "Läs om uppgiften",
     "allSdgs": "Alla globala mål",
     "allForms": "Ideellt och kommersiellt",
     "allPhases": "Alla faser",
@@ -6822,7 +6825,7 @@
   "WorkspacePath": {
     "mainTitle": "Nästa steg",
     "mainBecause": "Därför: {reason}",
-    "mainReason": {"waitingOnYou": "någon i teamet väntar på ditt svar.", "dueSoon": "du har lovat det till {due}", "overdue": "det skulle ha varit klart {due}", "nextStep": "det är steget du står på i Resan.", "gate": "alla steg i fasen är klara, och det är dags att bestämma hur ni går vidare."},
+    "mainReason": {"waitingOnYou": "någon i teamet väntar på ditt svar.", "dueSoon": "uppgiften ska vara klar {due}.", "overdue": "det skulle ha varit klart {due}", "nextStep": "det är steget du står på i Resan.", "gate": "alla steg i fasen är klara, och det är dags att bestämma hur ni går vidare."},
     "yourCardsElsewhere": "Dina kort utanför steget",
     "coachAsked": "Coachen frågade",
     "answerYourself": "Svara själv →",

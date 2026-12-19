@@ -539,7 +539,7 @@ export default async function ProjectDetailPage({
               <div className="flex items-baseline justify-between gap-2"><h2 className={`${newHomeDisplayFont.className} text-xl font-bold text-dark-slate`}>{t("needsHeading")}</h2><Link href={`/projects/${slug}/stod`} className="shrink-0 text-xs font-semibold text-seagrass hover:underline">{tPub("seeAllSupport")}</Link></div>
               {!isRealMember && (
                 <div className="mt-3">
-                  <FirstTasksPanel tasks={openFirstTasks} slug={slug} projectTitle={content.title} userId={userId ?? null} />
+                  <FirstTasksPanel tasks={openFirstTasks} slug={slug} projectTitle={content.title} userId={userId ?? null} textLang={project.contentLocale || "sv"} />
                 </div>
               )}
               {project.neededSkills.length > 0 && (

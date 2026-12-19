@@ -5502,10 +5502,10 @@
     "sees": {
       "summary": "What does the coach see?",
       "page": "The page you're on now ({page}).",
-      "card": "The card you have open.",
-      "yours": "Your projects, your To do list and what you've promised the coach.",
+      "card": "The title and column of the card you have open.",
+      "yours": "Your projects, your To do list, your first name and what you have written to the coach before.",
       "read": "What you yourself can see on the site, when it needs to read more.",
-      "never": "Never chats, direct messages, other people's conversations with the coach or email addresses.",
+      "never": "It never fetches chats, direct messages, other people's conversations with the coach or email addresses. It does read what you write to it yourself.",
       "manual": "Anything the coach suggests, you can also do yourself, without it."
     },
     "levelHelp": {
@@ -6052,6 +6052,8 @@
     "sheetEyebrow": "Your first task in {project}",
     "sheetInfo": "This is the first step to becoming a co-creator. When the task is approved you get Tribe Tokens, and with them a voice in the project's decisions.",
     "sheetInfoChoose": "The project chooses among those who sign up. You'll hear back either way.",
+    "sheetWhoSeesTake": "You become responsible for the task as soon as you send. The project's members get a notification with your name and what you write here, and you start following the project.",
+    "sheetWhoSeesChoose": "When you send, the project's members get a notification with your name and what you write here. You only become responsible once they choose you, and you can withdraw while you wait.",
     "questionLabel": "The project asks: {question}",
     "answerPlaceholder": "A couple of sentences is enough",
     "messageLabel": "A few words to the project",
@@ -6133,6 +6135,7 @@
     "createdLater": "Later"
   },
   "FirstTasksDiscover": {
+    "readTask": "Read about the task",
     "allSdgs": "All global goals",
     "allForms": "Nonprofit and commercial",
     "allPhases": "All phases",
@@ -6822,7 +6825,7 @@
   "WorkspacePath": {
     "mainTitle": "Next step",
     "mainBecause": "Why: {reason}",
-    "mainReason": {"waitingOnYou": "someone in the team is waiting for your answer.", "dueSoon": "you've promised it by {due}.", "overdue": "it was due {due}.", "nextStep": "it's the step you're on in the Journey.", "gate": "every step in the phase is done, and it's time to decide how to go on."},
+    "mainReason": {"waitingOnYou": "someone in the team is waiting for your answer.", "dueSoon": "the task is due {due}.", "overdue": "it was due {due}.", "nextStep": "it's the step you're on in the Journey.", "gate": "every step in the phase is done, and it's time to decide how to go on."},
     "yourCardsElsewhere": "Your cards outside the step",
     "coachAsked": "The coach asked",
     "answerYourself": "Answer yourself →",
