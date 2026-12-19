@@ -1,0 +1,95 @@
+import { prisma } from "@/lib/prisma";
+import { PROJECT_LEAD_ROLES } from "@/lib/authz";
+import { objectionsWaitingFor } from "@/lib/decisions";
+import { buildWaiting, type WaitingRow } from "@/lib/waitingOnMeRules";
+
+// Väntar på mig (#776): the rows behind Mitt GT's panel. Every row links to
+// the same object as before (the card, the request, the decision) and is gone
+// once the person has answered. No new data, only reads.
+const MAX_PER_KIND = 20;
+
+export async function getWaitingOnMe(userId: string, email: string | null | undefined, now = new Date()) {
+  const live = { hiddenAt: null, archivedAt: null, removedAt: null };
+  const memberships = await prisma.projectMember.findMany({
+    where: { userId, role: { not: "FOLLOWER" }, project: live },
+    select: { role: true, project: { select: { id: true, slug: true, title: true } } },
+  });
+  const lead = memberships.filter((m) => (PROJECT_LEAD_ROLES as string[]).includes(m.role)).map((m) => m.project);
+  const leadIds = lead.map((p) => p.id);
+  const leadSlugs = lead.map((p) => p.slug);
+  const memberSlugs = memberships.map((m) => m.project.slug);
+  const titleOf = new Map(memberships.map((m) => [m.project.slug, m.project.title]));
+  const titleById = new Map(memberships.map((m) => [m.project.id, m.project]));
+
+  const [reviews, offers, joins, proposals, polls, objections, invites] = await Promise.all([
+    // Work someone else did, waiting for a lead's approval.
+    leadSlugs.length
+      ? prisma.kanbanCard.findMany({
+          where: { projectSlug: { in: leadSlugs }, column: "REVIEW", OR: [{ assigneeId: null }, { assigneeId: { not: userId } }] },
+          select: { id: true, title: true, projectSlug: true, updatedAt: true },
+          orderBy: { updatedAt: "asc" },
+          take: MAX_PER_KIND,
+        })
+      : [],
+    leadSlugs.length
+      ? prisma.taskOffer.findMany({
+          where: { status: "PENDING", card: { projectSlug: { in: leadSlugs } } },
+          select: { id: true, createdAt: true, user: { select: { name: true } }, card: { select: { id: true, title: true, projectSlug: true } } },
+          orderBy: { createdAt: "asc" },
+          take: MAX_PER_KIND,
+        })
+      : [],
+    leadIds.length
+      ? prisma.projectJoinRequest.findMany({
+          where: { projectId: { in: leadIds }, status: "pending" },
+          select: { id: true, createdAt: true, projectId: true, user: { select: { name: true } } },
+          orderBy: { createdAt: "asc" },
+          take: MAX_PER_KIND,
+        })
+      : [],
+    leadIds.length
+      ? prisma.projectRevision.groupBy({ by: ["projectId"], where: { projectId: { in: leadIds }, status: "PENDING" }, _count: { _all: true }, _min: { createdAt: true } })
+      : [],
+    // An open vote in a project I'm in, that I haven't voted in.
+    memberSlugs.length
+      ? prisma.poll.findMany({
+          where: { projectSlug: { in: memberSlugs }, status: "open", votes: { none: { userId } }, OR: [{ deadline: null }, { deadline: { gt: now } }] },
+          select: { id: true, title: true, projectSlug: true, createdAt: true },
+          orderBy: { createdAt: "asc" },
+          take: MAX_PER_KIND,
+        })
+      : [],
+    objectionsWaitingFor(userId),
+    // An invitation to my address that I haven't used: a request, never a duty.
+    email
+      ? prisma.projectInvite.findMany({
+          where: { email: { equals: email, mode: "insensitive" }, usedAt: null, expiresAt: { gt: now }, project: live },
+          select: { id: true, token: true, createdAt: true, projectId: true, project: { select: { slug: true, title: true } } },
+          orderBy: { createdAt: "asc" },
+          take: MAX_PER_KIND,
+        })
+      : [],
+  ]);
+
+  const rows: WaitingRow[] = [
+    ...reviews.map((c) => ({ key: `review:${c.id}`, kind: "review" as const, title: c.title, project: titleOf.get(c.projectSlug) ?? "", href: `/projects/${c.projectSlug}/tasks?card=${c.id}`, at: c.updatedAt })),
+    ...offers.map((o) => ({ key: `offer:${o.id}`, kind: "offer" as const, title: `${o.card.title}${o.user.name ? ` · ${o.user.name}` : ""}`, project: titleOf.get(o.card.projectSlug) ?? "", href: `/projects/${o.card.projectSlug}/tasks?card=${o.card.id}`, at: o.createdAt })),
+    ...joins.flatMap((j) => {
+      const p = titleById.get(j.projectId);
+      return p ? [{ key: `join:${j.id}`, kind: "join" as const, title: j.user.name ?? "", project: p.title, href: `/projects/${p.slug}/members`, at: j.createdAt }] : [];
+    }),
+    ...proposals.flatMap((r) => {
+      const p = titleById.get(r.projectId);
+      return p ? [{ key: `proposals:${p.id}`, kind: "proposals" as const, title: "", project: p.title, href: `/projects/${p.slug}/changes`, count: r._count._all, at: r._min.createdAt ?? now }] : [];
+    }),
+    ...polls.map((p) => ({ key: `poll:${p.id}`, kind: "poll" as const, title: p.title, project: titleOf.get(p.projectSlug) ?? "", href: `/projects/${p.projectSlug}/polls`, at: p.createdAt })),
+    ...objections.map((o) => ({ key: `objection:${o.id}`, kind: "objection" as const, title: o.decision, project: o.project, href: o.href, at: now })),
+    // Not if I'm already in the project.
+    ...invites
+      .filter((i) => !titleById.has(i.projectId))
+      .map((i) => ({ key: `invite:${i.id}`, kind: "invite" as const, title: "", project: i.project.title, href: `/invite/${i.token}`, at: i.createdAt })),
+  ];
+  return buildWaiting(rows);
+}
+
+export type WaitingOnMe = Awaited<ReturnType<typeof getWaitingOnMe>>;

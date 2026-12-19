@@ -7931,5 +7931,30 @@
       "write_draft": "Wrote a draft",
       "save_market_scan_findings": "Saved market scan findings"
     }
+  },
+  "WaitingOnMe": {
+    "title": "Waiting for me",
+    "and": "and",
+    "decideHeading": "Needs your decision",
+    "requestHeading": "A request to you",
+    "requestNote": "Voluntary. You choose whether to answer.",
+    "count": {
+      "review": "{count, plural, one {a review} other {# reviews}}",
+      "offer": "{count, plural, one {an offer of help} other {# offers of help}}",
+      "join": "{count, plural, one {someone who wants to join} other {# who want to join}}",
+      "proposals": "{count, plural, one {a proposed change} other {# proposed changes}}",
+      "poll": "{count, plural, one {a poll} other {# polls}}",
+      "objection": "{count, plural, one {an objection} other {# objections}}",
+      "invite": "{count, plural, one {a request} other {# requests}}"
+    },
+    "row": {
+      "review": "Review: {title}",
+      "offer": "Offers to help: {title}",
+      "join": "{title} wants to join",
+      "proposals": "{count, plural, one {A proposed change} other {# proposed changes}} to decide on",
+      "poll": "Vote: {title}",
+      "objection": "Objection to your decision: {title}",
+      "invite": "You're invited to {project}"
+    }
   }
 }

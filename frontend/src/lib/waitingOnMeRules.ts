@@ -1,0 +1,56 @@
+// Väntar på mig (#776, Blueprint "Mitt GT" and "Vad betyder Väntar på mig?",
+// P1-1 decided 2026-12-19): what needs this person's stand, across projects.
+// Two groups: "Behöver ditt beslut" and "Förfrågan till dig" (voluntary,
+// never shown as neglected). One number: unique, current items. Pure, so
+// the count and order can be tested without a database.
+
+export type WaitingKind = "review" | "offer" | "join" | "proposals" | "poll" | "objection" | "invite";
+export type WaitingGroup = "decide" | "request";
+
+export type WaitingRow = {
+  /** Unique per item: the same review counts once however it reached you. */
+  key: string;
+  kind: WaitingKind;
+  title: string;
+  project: string;
+  href: string;
+  /** Several items in one row (ändringsförslag per project). */
+  count?: number;
+  at: Date;
+};
+
+export const GROUP_OF: Record<WaitingKind, WaitingGroup> = {
+  review: "decide",
+  offer: "decide",
+  join: "decide",
+  proposals: "decide",
+  poll: "decide",
+  objection: "decide",
+  invite: "request",
+};
+
+// Others are held up by these, so they come first; then the oldest.
+const KIND_ORDER: WaitingKind[] = ["objection", "review", "offer", "join", "poll", "proposals", "invite"];
+
+export function buildWaiting(rows: WaitingRow[]): {
+  decide: WaitingRow[];
+  request: WaitingRow[];
+  total: number;
+  byKind: Partial<Record<WaitingKind, number>>;
+} {
+  const unique = [...new Map(rows.map((r) => [r.key, r])).values()];
+  const sorted = unique.sort((a, b) => KIND_ORDER.indexOf(a.kind) - KIND_ORDER.indexOf(b.kind) || a.at.getTime() - b.at.getTime());
+  const byKind: Partial<Record<WaitingKind, number>> = {};
+  let total = 0;
+  for (const r of sorted) {
+    const n = r.count ?? 1;
+    byKind[r.kind] = (byKind[r.kind] ?? 0) + n;
+    total += n;
+  }
+  return {
+    decide: sorted.filter((r) => GROUP_OF[r.kind] === "decide"),
+    request: sorted.filter((r) => GROUP_OF[r.kind] === "request"),
+    total,
+    byKind,
+  };
+}

@@ -118,7 +118,7 @@ export default async function MyGoodTribesPage({
           </div>
         </>
       )}
-      {activeTab === "tasks" && <TasksTab userId={userId} locale={locale} />}
+      {activeTab === "tasks" && <TasksTab userId={userId} email={session.user.email} locale={locale} />}
       {activeTab === "calendar" && <CalendarTab userId={userId} locale={locale} />}
       {activeTab === "following" && <FollowingTab userId={userId} locale={locale} />}
       {activeTab === "activity" && <ActivityTab userId={userId} t={t} />}
