@@ -1,6 +1,6 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 
 interface Props {
   sort: string;
@@ -16,6 +16,9 @@ interface Props {
 
 export default function SortToggle({ sort, q, phase, category, sdg, behov, basePath, onNavigate }: Props) {
   const t = useTranslations("Filters");
+  // The href is for reading and opening in a new tab; a click goes through
+  // onNavigate, whose router adds the language itself.
+  const locale = useLocale();
   const SORT_OPTIONS = [
     { value: "new", label: t("sortNew") },
     { value: "top", label: t("sortTop") },
@@ -39,7 +42,7 @@ export default function SortToggle({ sort, q, phase, category, sdg, behov, baseP
         return (
           <a
             key={s.value}
-            href={href}
+            href={`/${locale}${href}`}
             onClick={(e) => {
               e.preventDefault();
               onNavigate(href);
