@@ -208,13 +208,8 @@ export default async function ProjectDetailPage({
   const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
   const monthEnd = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59);
 
-  const [latestUpdate, fundingCampaign, monthEvents, myOwnershipInterest, kanbanCards, checklistItems] =
+  const [fundingCampaign, monthEvents, myOwnershipInterest, kanbanCards, checklistItems] =
     await Promise.all([
-      prisma.blogPost.findFirst({
-        where: { projectSlug: slug },
-        orderBy: { createdAt: "desc" },
-        select: { title: true, body: true, createdAt: true },
-      }),
       prisma.fundingCampaign.findUnique({
         where: { projectId: project.id },
         include: {
@@ -397,19 +392,6 @@ export default async function ProjectDetailPage({
             <VerifiedImpactPanel projectId={project.id} locale={locale} />
             <ImpactStoryCard projectId={project.id} slug={slug} locale={locale} />
 
-            {latestUpdate && (
-              <section>
-                <h2 className="mb-3 text-sm font-semibold text-dark-slate">{t("latestUpdateHeading")}</h2>
-                <div className={box}>
-                  <p className="mb-1 text-sm font-semibold text-dark-slate">{latestUpdate.title}</p>
-                  <p className="line-clamp-3 text-sm text-dark-slate/60">{latestUpdate.body}</p>
-                  <div className="mt-3 flex items-center justify-between">
-                    <span className="text-xs text-dark-slate/40">{relativeTime(latestUpdate.createdAt, t)}</span>
-                    <Link href={`/projects/${slug}/uppdateringar`} className="text-xs font-medium text-seagrass hover:text-seagrass/80">{t("allUpdatesLink")}</Link>
-                  </div>
-                </div>
-              </section>
-            )}
 
             <InterestSection projectId={project.id} slug={slug} locale={locale} />
 
