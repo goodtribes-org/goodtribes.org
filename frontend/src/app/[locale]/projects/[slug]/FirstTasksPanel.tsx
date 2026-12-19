@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition } from "react";
+import { useLocale } from "next-intl";
+import { useDialogFocus } from "@/lib/useDialogFocus";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import type { OpenFirstTask } from "@/lib/firstTasks";
@@ -42,6 +44,9 @@ function TakeSheet({ task, slug, projectTitle, userId, textLang, onClose, onDone
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
+  const locale = useLocale();
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialogFocus(dialogRef, onClose);
 
   // Back from the login page: what they wrote before.
   useEffect(() => {
@@ -59,7 +64,7 @@ function TakeSheet({ task, slug, projectTitle, userId, textLang, onClose, onDone
     setError(null);
     if (!userId) {
       try { localStorage.setItem(draftKey(task.id), JSON.stringify({ answer, message })); } catch {}
-      window.location.assign(`/login?callbackUrl=${encodeURIComponent(`/projects/${slug}?take=${task.id}`)}`);
+      window.location.assign(`/${locale}/login?callbackUrl=${encodeURIComponent(`/${locale}/projects/${slug}?take=${task.id}`)}`);
       return;
     }
     startTransition(async () => {
@@ -73,13 +78,13 @@ function TakeSheet({ task, slug, projectTitle, userId, textLang, onClose, onDone
 
   return (
     <div className="fixed inset-0 z-[10000] flex items-end justify-center bg-black/40 sm:items-center" onClick={onClose}>
-      <div className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-white p-6 sm:rounded-3xl" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
+      <div className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-white p-6 outline-none sm:rounded-3xl" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby={`take-sheet-${task.id}`} ref={dialogRef} tabIndex={-1}>
         {!sent ? (
           <div className="flex flex-col gap-4">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="text-xs font-bold uppercase tracking-wider text-coral">{t("sheetEyebrow", { project: projectTitle })}</p>
-                <p lang={textLang} className="mt-1 text-2xl font-bold leading-tight text-dark-slate">{task.title}</p>
+                <p id={`take-sheet-${task.id}`} lang={textLang} className="mt-1 text-2xl font-bold leading-tight text-dark-slate">{task.title}</p>
               </div>
               <button type="button" onClick={onClose} className="text-2xl leading-none text-dark-slate/40" aria-label={t("close")}>×</button>
             </div>
@@ -112,7 +117,7 @@ function TakeSheet({ task, slug, projectTitle, userId, textLang, onClose, onDone
             <p className="text-sm leading-relaxed text-dark-slate/70">{task.choose ? t("doneOfferBody") : t("doneTakeBody")}</p>
             <div className="mt-2 flex gap-2">
               {!task.choose && (
-                <a href={`/projects/${slug}/tasks?card=${task.id}`} className="rounded-full bg-coral px-4 py-2 text-sm font-bold text-white">{t("openTask")}</a>
+                <a href={`/${locale}/projects/${slug}/tasks?card=${task.id}`} className="rounded-full bg-coral px-4 py-2 text-sm font-bold text-white">{t("openTask")}</a>
               )}
               <button type="button" onClick={onClose} className="rounded-full border border-muted-teal/40 px-4 py-2 text-sm font-bold text-dark-slate">{t("close")}</button>
             </div>
