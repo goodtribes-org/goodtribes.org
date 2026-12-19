@@ -5947,6 +5947,7 @@
       "similarAsk": "Vill du se om det redan finns liknande öppna drömmar? Bara rubriker från publika drömmar visas, och din text sparas inte.",
       "similarSearch": "Sök liknande drömmar",
       "similarSearching": "Söker…",
+      "similarError": "Sökningen gick inte just nu. Dina svar finns kvar, så du kan försöka igen.",
       "similarNone": "Inga liknande öppna drömmar hittades.",
       "similarHeading": "Liknande idéer finns redan",
       "similarRead": "Läs",
