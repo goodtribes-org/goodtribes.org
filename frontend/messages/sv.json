@@ -1657,8 +1657,8 @@
     "maGottBody": "Må Gott: Vi människor har samma grundläggande psykologiska behov av gemenskap, uppskattning, kärlek, självbestämmande, frihet, rättvisa, utveckling och engagemang. GoodTribes vill ge alla människor friheten och möjligheten att förverkliga sina drömmar och sin fulla potential.",
     "goraGottHeading": "Göra Gott",
     "goraGottBody": "Göra Gott: Vi människor har samma övergripande önskan om lycka, mening och att vara en del av ett större sammanhang. GoodTribes utgår från forskningen som visar att människor upplever störst och mest långvarig lycka, tillfredsställelse och mening när vi tillsammans med andra gör världen bättre.",
-    "dreamGoodHeading": "Dröm stort",
-    "dreamGoodBody": "Dröm stort: Vi människor delar samma drömmar om ett bättre liv.",
+    "dreamGoodHeading": "Dröm gott",
+    "dreamGoodBody": "Dröm gott: Vi människor delar samma drömmar om ett bättre liv.",
     "editLink": "Redigera rutorna"
   },
   "Showroom": {
@@ -3842,7 +3842,7 @@
   },
   "AboutPillarsAdminPage": {
     "heading": "Rutorna på Om GoodTribes ({locale})",
-    "intro": "De fyra rutorna (Leva Gott, Må Gott, Göra Gott, Dröm stort) under rubriken på Om GoodTribes (/about)."
+    "intro": "De fyra rutorna (Leva Gott, Må Gott, Göra Gott, Dröm gott) under rubriken på Om GoodTribes (/about)."
   },
   "AboutPillarsEditor": {
     "pillarHeadingLabel": "Rubrik",
