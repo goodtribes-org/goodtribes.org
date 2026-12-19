@@ -3,9 +3,13 @@
 // it has opened the card). Client-side only; the server checks the person
 // may see the card before telling the coach anything about it.
 let openCardId: string | null = null;
+// Fired when a card dialog opens or closes, so the coach's corner can step
+// aside on a phone while a card is open (its sentence covered Spara).
+export const OPEN_CARD_EVENT = "gt:open-card";
 
 export function setOpenCard(id: string | null): void {
   openCardId = id;
+  if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent(OPEN_CARD_EVENT));
 }
 
 export function getOpenCard(): string | null {
