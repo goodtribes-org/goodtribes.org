@@ -6572,6 +6572,12 @@
     }
   },
   "ProjectWorkspace": {
+    "dreamConfirmTitle": "Din dröm börjar här",
+    "dreamConfirmBox": "Syfte",
+    "dreamConfirmQuestion": "Stämmer det med din dröm?",
+    "dreamConfirmYes": "Ja, det stämmer",
+    "dreamConfirmChange": "Jag vill ändra",
+    "dreamConfirmFailed": "Det gick inte att spara just nu. Försök igen.",
     "pageTitle": "Arbetsyta – {projectTitle}",
     "teamLine": "{members, plural, one {# medskapare} other {# medskapare}} · {followers} följer",
     "invite": "Bjud in",

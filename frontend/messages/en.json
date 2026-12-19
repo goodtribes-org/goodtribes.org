@@ -6572,6 +6572,12 @@
     }
   },
   "ProjectWorkspace": {
+    "dreamConfirmTitle": "Your dream starts here",
+    "dreamConfirmBox": "Purpose",
+    "dreamConfirmQuestion": "Is this your dream?",
+    "dreamConfirmYes": "Yes, that's right",
+    "dreamConfirmChange": "I want to change it",
+    "dreamConfirmFailed": "It couldn't be saved just now. Please try again.",
     "pageTitle": "Workspace – {projectTitle}",
     "teamLine": "{members, plural, one {# co-creator} other {# co-creators}} · {followers} following",
     "invite": "Invite",
