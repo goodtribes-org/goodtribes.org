@@ -6790,6 +6790,9 @@
     "logNext": "Log the next interview"
   },
   "WorkspacePath": {
+    "mainTitle": "Next step",
+    "mainBecause": "Why: {reason}",
+    "mainReason": {"waitingOnYou": "someone in the team is waiting for your answer.", "dueSoon": "you've promised it by {due}.", "overdue": "it was due {due}.", "nextStep": "it's the step you're on in the Journey.", "gate": "every step in the phase is done, and it's time to decide how to go on."},
     "yourCardsElsewhere": "Your cards outside the step",
     "coachAsked": "The coach asked",
     "answerYourself": "Answer yourself →",

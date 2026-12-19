@@ -21,6 +21,7 @@ import type { CoachCorner } from "@/app/coach-actions";
 import { approveCard, finishCard, takeCard } from "./path-actions";
 import PendingDecisions, { type DecisionDates } from "./PendingDecisions";
 import CoachOffers, { type OffersData } from "./CoachOffers";
+import type { Recommendation } from "@/lib/homeRecommendation";
 
 export type PathPerson = { id: string; name: string | null; image: string | null };
 export type PathCard = { id: string; title: string; column: string; done: boolean; worth: number; assignee: PathPerson | null; earned: { person: PathPerson; tokens: number }[] };
@@ -29,6 +30,8 @@ export type PathPhase = { key: string; label: string; color: string; state: "don
 /** key: the decision's key in Tidsplanen (lib/decisionDates.ts); none for a card to approve. */
 export type PathDecision = { id: string; key?: string; kind: "poll" | "decision" | "review" | "gate"; title: string; why: string; href: string; cardId?: string };
 export type PathData = {
+  /** Hem's one main recommendation with its reason (#768), for a member. */
+  main: Recommendation | null;
   base: string;
   me: PathPerson | null;
   canAct: boolean;
@@ -456,6 +459,13 @@ export default function WorkspacePath({ data, aside, below }: { data: PathData; 
         <span className="flex h-7 w-7 items-center justify-center rounded-full text-white" style={{ background: INK }}><Sparkles size={14} /></span>
         <h3 className="m-0 text-[15px] font-bold">{hasCoach ? t("coachTitle") : t("waitingTitle")}</h3>
       </div>
+      {data.main && (
+        <div className="mb-3 rounded-xl border p-3" style={{ borderColor: "#B9DCC9", background: "#EEF8F2" }}>
+          <p className="m-0 text-[11px] font-bold uppercase tracking-wider" style={{ color: SUB }}>{t("mainTitle")}</p>
+          <Link href={data.main.href} className="mt-1 block text-[15px] font-bold leading-snug hover:underline" style={{ color: INK }}>{data.main.title} →</Link>
+          <p className="m-0 mt-1 text-[13px]" style={{ color: SUB }}>{t("mainBecause", { reason: t(`mainReason.${data.main.reason}`, { due: data.main.due ?? "" }) })}</p>
+        </div>
+      )}
       <p className="m-0 text-[13px]">
         {t("hello", { name: first(me.name, "") })}{" "}
         {waiting > 0 ? (
