@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslations } from "next-intl";
 import { useSession } from "next-auth/react";
@@ -52,6 +52,9 @@ export default function SideMenu() {
   const pathname = usePathname();
   const t = useTranslations("Nav");
   const tProject = useTranslations("ProjectSideNav");
+  const openerRef = useRef<HTMLButtonElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const asideRef = useRef<HTMLElement>(null);
 
   useEffect(() => setMounted(true), []);
 
@@ -60,8 +63,27 @@ export default function SideMenu() {
 
   useEffect(() => {
     if (!open) return;
+    const opener = openerRef.current;
+    const aside = asideRef.current;
+    // Into the drawer: the current page if it's listed, otherwise the close button.
+    const current = aside?.querySelector<HTMLElement>('[aria-current="page"]');
+    (current ?? closeRef.current)?.focus();
     function onKey(e: KeyboardEvent) {
       if (e.key === "Escape") setOpen(false);
+      // Keep Tab inside the drawer while it's open (aria-modal).
+      if (e.key === "Tab" && aside) {
+        const f = [...aside.querySelectorAll<HTMLElement>("a[href],button:not([disabled])")].filter((el) => el.offsetParent !== null);
+        if (f.length === 0) return;
+        const first = f[0];
+        const last = f[f.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
     }
     document.addEventListener("keydown", onKey);
     const prevOverflow = document.body.style.overflow;
@@ -69,6 +91,8 @@ export default function SideMenu() {
     return () => {
       document.removeEventListener("keydown", onKey);
       document.body.style.overflow = prevOverflow;
+      // Back to the menu button, unless a link moved focus elsewhere.
+      if (!document.activeElement || document.activeElement === document.body || aside?.contains(document.activeElement)) opener?.focus();
     };
   }, [open]);
 
@@ -148,12 +172,19 @@ export default function SideMenu() {
     (s): s is Section => !!s && s !== context,
   );
 
-  const activeHref = [context, ...rest]
-    .flatMap((s) => s?.items ?? [])
-    .map((i) => i.href)
-    .filter((h) => isActive(pathname, h))
-    // Most specific match wins (/projects/x/tasks over /projects/x, /projects/new over /projects).
-    .sort((a, b) => b.length - a.length)[0];
+  // Inside a project the room that owns the page is the current one (the
+  // canvas belongs to Resan, the wiki to Teamet), never "Projekt" as well.
+  const room = slug
+    ? buildSimpleProjectNav(tProject as unknown as (k: string, v?: Record<string, string>) => string, { slug }).find((e) => e.matches(pathname))
+    : undefined;
+  const activeHref =
+    room?.href ??
+    [context, ...rest]
+      .flatMap((s) => s?.items ?? [])
+      .map((i) => i.href)
+      .filter((h) => isActive(pathname, h))
+      // Most specific match wins (/projects/x/tasks over /projects/x, /projects/new over /projects).
+      .sort((a, b) => b.length - a.length)[0];
 
   const drawer = (
     <div className="fixed inset-0 z-[10001]" role="dialog" aria-modal="true" aria-label={t("menu")}>
@@ -163,14 +194,15 @@ export default function SideMenu() {
         onClick={() => setOpen(false)}
         className="absolute inset-0 bg-dark-slate/30 animate-[fadeIn_150ms_ease-out]"
       />
-      <aside className="absolute left-0 top-0 bottom-0 w-80 max-w-[85vw] bg-[#FBFBF9] shadow-xl flex flex-col animate-[slideIn_180ms_ease-out]">
+      <aside ref={asideRef} className="absolute left-0 top-0 bottom-0 w-80 max-w-[85vw] bg-[#FBFBF9] shadow-xl flex flex-col animate-[slideIn_180ms_ease-out]">
         <div className="flex items-center justify-between px-4 h-[74px] border-b border-muted-teal/30 shrink-0">
           <span className="font-semibold text-dark-slate">{t("menu")}</span>
           <button
+            ref={closeRef}
             type="button"
             onClick={() => setOpen(false)}
             aria-label={t("closeMenu")}
-            className="p-2 rounded-lg text-dark-slate/60 hover:text-dark-slate hover:bg-dry-sage/20"
+            className="gt-control flex items-center justify-center rounded-lg text-dark-slate/60 hover:text-dark-slate hover:bg-dry-sage/20"
           >
             <X className="w-5 h-5" />
           </button>
@@ -220,6 +252,7 @@ export default function SideMenu() {
   return (
     <>
       <button
+        ref={openerRef}
         type="button"
         onClick={() => setOpen(true)}
         aria-label={t("menu")}
@@ -310,10 +343,10 @@ function ProjectTools({ ctx, pinned, onPin }: { ctx: ProjectMenuContext; pinned:
         <button
           type="button"
           onClick={onPin}
-          title={pinned ? "Visa projektmenyn bara här i menyn igen" : "Håll projektmenyn öppen till vänster på projektsidorna"}
+          title={pinned ? t("unpinMenuTitle") : t("pinMenuTitle")}
           className="hidden lg:flex items-center gap-1 rounded-full border border-muted-teal/40 bg-white px-2 py-0.5 text-[11px] font-medium text-dark-slate/60 hover:text-dark-slate"
         >
-          {pinned ? <PinOff className="w-3 h-3" /> : <Pin className="w-3 h-3" />} {pinned ? "Lossa menyn" : "Fäst menyn"}
+          {pinned ? <PinOff className="w-3 h-3" /> : <Pin className="w-3 h-3" />} {pinned ? t("unpinMenu") : t("pinMenu")}
         </button>
       </div>
       {entries.map((e) => {

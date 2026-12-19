@@ -18,7 +18,8 @@
 // are one tab away. On a phone the bottom bar's last tab opens it
 // (openCoachDock).
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { usePanelFocus } from "@/lib/usePanelFocus";
 import { useLocale, useTranslations } from "next-intl";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import type { CoachState } from "@/lib/coach";
@@ -114,6 +115,10 @@ export default function CoachDock() {
   const router = useRouter();
   const [corner, setCorner] = useState<CoachCorner | null>(null);
   const [open, setOpen] = useState(false);
+  const panelRef = useRef<HTMLElement>(null);
+  const cornerRef = useRef<HTMLButtonElement>(null);
+  const userOpened = useRef(false);
+  usePanelFocus(open, panelRef, { userOpened, returnTo: cornerRef });
   const [tab, setTab] = useState<"coach" | "help">("coach");
   const [coach, setCoach] = useState<CoachState | null>(null);
   const [thinking, setThinking] = useState(false);
@@ -177,6 +182,7 @@ export default function CoachDock() {
   }, [wantDefault, corner, open]);
 
   const show = useCallback((ask?: string) => {
+    userOpened.current = true;
     setOpen(true);
     rememberPanel(true);
     if (!corner?.available) {
@@ -272,6 +278,7 @@ export default function CoachDock() {
           )}
           {available ? (
             <button
+              ref={cornerRef}
               type="button"
               onClick={() => show()}
               aria-label={t("openAria")}
@@ -285,6 +292,7 @@ export default function CoachDock() {
             </button>
           ) : (
             <button
+              ref={cornerRef}
               type="button"
               onClick={() => show()}
               className="pointer-events-auto hidden items-center gap-1.5 rounded-full border border-[#E2E2E0] bg-white px-3 py-2 text-sm text-dark-slate/70 shadow-sm hover:text-dark-slate md:flex"
@@ -301,6 +309,7 @@ export default function CoachDock() {
 
       {/* Open: a panel along the right edge (the whole screen on a phone) */}
       <aside
+        ref={panelRef}
         role="dialog"
         aria-label={available ? t("corner") : t("cornerHelp")}
         aria-hidden={!open}

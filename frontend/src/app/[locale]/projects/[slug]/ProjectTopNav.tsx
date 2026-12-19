@@ -178,7 +178,8 @@ export default function ProjectTopNav({
               ref={navRef}
               data-project-nav
               aria-label={t("navGroupsLabel")}
-              className={`${phaseStrip ? "lg:hidden " : ""}flex shrink-0 items-stretch h-full gap-0.5`}
+              // Below sm the rooms are in the menu drawer; squeezed in here they were cut to "⌂ Hc".
+              className={`${phaseStrip ? "lg:hidden " : ""}hidden sm:flex shrink-0 items-stretch h-full gap-0.5`}
             >
               {rooms.map(roomTab)}
             </nav>
