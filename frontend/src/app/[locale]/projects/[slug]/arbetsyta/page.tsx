@@ -34,6 +34,7 @@ import { AGENT_ROLES, type AgentRole } from "@/lib/aiAgents";
 import AgentSuggestions, { type AgentSuggestionItem } from "./AgentSuggestions";
 import DreamConfirm from "./DreamConfirm";
 import { shouldAskDreamConfirm } from "@/lib/dreamConfirm";
+import { mainRecommendation } from "@/lib/homeRecommendation";
 
 // Arbetsyta (#384, the path since #435): the journey as a path down the page
 // (WorkspacePath — phases, steps, Impact moments, decision points, what to do
@@ -327,7 +328,25 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
     (await resolveAiMode({ projectId: project.id, feature: "coach-offers", stepKey: hereStep?.key })).mode,
     "assist",
   );
+  // Hem's one main recommendation (#768): a member's own, never a visitor's.
+  const waiting = nextSteps.filter((i) => i.key === "offers" || i.key === "join");
+  const dueCard = isRealMember && userId
+    ? await prisma.kanbanCard.findFirst({
+        where: { projectSlug: slug, assigneeId: userId, column: { not: "DONE" }, dueDate: { lte: new Date(now.getTime() + 3 * 24 * 60 * 60 * 1000) } },
+        orderBy: { dueDate: "asc" },
+        select: { id: true, title: true, dueDate: true },
+      })
+    : null;
+  const main = isRealMember
+    ? mainRecommendation({
+        waiting,
+        decisions,
+        dueCard: dueCard?.dueDate ? { id: dueCard.id, title: dueCard.title, href: `${base}/tasks?card=${dueCard.id}`, due: dateFmt(dueCard.dueDate), overdue: dueCard.dueDate.getTime() < now.getTime() } : null,
+        step: currentPhase && hereStep ? { key: hereStep.key, label: stepName(hereStep.key), href: `${base}/${PHASE_OVERVIEW_PATH[currentPhase.phase]}?step=${hereStep.key}` } : null,
+      })
+    : null;
   const pathData: PathData = {
+    main,
     base,
     me: userId ? { id: userId, name: session?.user?.name ?? null, image: session?.user?.image ?? null } : null,
     canAct: isRealMember,
@@ -337,7 +356,8 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
     decisions,
     mineElsewhere,
     coach,
-    waiting: nextSteps.filter((i) => i.key === "offers" || i.key === "join"),
+    // Shown once: the main recommendation isn't repeated in the list.
+    waiting: waiting.filter((w) => !(main?.source.kind === "waiting" && main.source.key === w.key)),
     intro: { title: project.title, text: shareDescription({ summary: project.summary, description: project.description }) },
     today: isoDay(now),
     dates: Object.fromEntries(decisionDates.map((d) => [d.key, { day: d.dueOn.toISOString().slice(0, 10), approved: !!d.approvedAt }])),

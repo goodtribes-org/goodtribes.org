@@ -6790,6 +6790,9 @@
     "logNext": "Logga nästa intervju"
   },
   "WorkspacePath": {
+    "mainTitle": "Nästa steg",
+    "mainBecause": "Därför: {reason}",
+    "mainReason": {"waitingOnYou": "någon i teamet väntar på ditt svar.", "dueSoon": "du har lovat det till {due}", "overdue": "det skulle ha varit klart {due}", "nextStep": "det är steget du står på i Resan.", "gate": "alla steg i fasen är klara, och det är dags att bestämma hur ni går vidare."},
     "yourCardsElsewhere": "Dina kort utanför steget",
     "coachAsked": "Coachen frågade",
     "answerYourself": "Svara själv →",
