@@ -79,13 +79,17 @@ export default function TasksPage({
   const [view, setView] = useState<View>("board");
   const [addColKey, setAddColKey] = useState<string | null>(null);
 
+  // A card link opens the board. A step filter (?steg=) works in both the
+  // board and the list, so it keeps the view the person chose (Codex review:
+  // switching view or going back mustn't drop other choices).
   useEffect(() => {
-    if (openCardId || stepFilter) {
+    if (openCardId) {
       setView("board");
       return;
     }
     const saved = localStorage.getItem(storageKey);
     if (saved === "list" || saved === "board" || saved === "gantt") setView(saved);
+    else if (stepFilter) setView("board");
   }, [storageKey, openCardId, stepFilter]);
 
   function switchView(v: View) {
@@ -173,6 +177,7 @@ export default function TasksPage({
             currentUserId={currentUserId}
             isLead={isLead}
             members={members}
+            stepFilter={stepFilter ?? null}
           />
         </div>
       )}
