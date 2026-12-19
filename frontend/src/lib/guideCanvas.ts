@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { recordHumanEdits } from "@/lib/fieldProvenance";
+import { GUIDE_SOURCES, recordHumanEdits } from "@/lib/fieldProvenance";
 import { LEAN_CANVAS_STORED_FIELDS } from "@/app/[locale]/projects/[slug]/(workspace)/lean-canvas/fields";
 import { guideCanvasValues, type GuideInput } from "@/lib/dreamGuide";
 
@@ -26,4 +26,10 @@ export async function saveGuideAnswersToCanvas(project: { id: string; slug: stri
     },
   });
   await recordHumanEdits(project.id, "leanCanvas", before, fill, userId);
+  // Marked as carried over from Drömguiden: shown as "Dina ord från
+  // Drömguiden" until the person changes or confirms them (#767).
+  await prisma.fieldProvenance.updateMany({
+    where: { projectId: project.id, entity: "leanCanvas", field: { in: Object.keys(fill) } },
+    data: { sources: GUIDE_SOURCES },
+  });
 }

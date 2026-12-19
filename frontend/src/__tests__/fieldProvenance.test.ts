@@ -31,6 +31,13 @@ describe("canAiWrite — AI never overwrites a human", () => {
 });
 
 describe("provenanceAfterHumanEdit", () => {
+  it("in a document's content, an edit puts a confirmed field back to ANTAR (#767)", () => {
+    expect(provenanceAfterHumanEdit({ author: "USER", status: "VET" }, "leanCanvas")).toEqual({ author: "USER", status: "ANTAR" });
+    expect(provenanceAfterHumanEdit({ author: "AI_EDITED", status: "VET" }, "impactModel")).toEqual({ author: "AI_EDITED", status: "ANTAR" });
+    // Project metadata keeps its status.
+    expect(provenanceAfterHumanEdit({ author: "USER", status: "VET" }, "project")).toEqual({ author: "USER", status: "VET" });
+  });
+
   it("editing an AI draft makes it AI_EDITED and keeps vet/antar", () => {
     expect(provenanceAfterHumanEdit({ author: "AI", status: "VET" })).toEqual({ author: "AI_EDITED", status: "VET" });
     expect(provenanceAfterHumanEdit({ author: "AI_EDITED", status: "ANTAR" })).toEqual({ author: "AI_EDITED", status: "ANTAR" });
@@ -63,7 +70,7 @@ describe("recordHumanEdits", () => {
     expect(upsert).toHaveBeenCalledWith(
       expect.objectContaining({
         where: { projectId_entity_field: { projectId: "p1", entity: "project", field: "summary" } },
-        update: { author: "AI_EDITED", updatedById: "u1" },
+        update: { author: "AI_EDITED", status: "ANTAR", updatedById: "u1" },
       }),
     );
   });

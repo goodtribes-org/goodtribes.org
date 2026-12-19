@@ -15,3 +15,8 @@ export function shouldAskDreamConfirm(p: {
   if (!p.purpose?.trim()) return false;
   return p.status !== "VET";
 }
+
+/** The version shown is still the stored one (whitespace at the ends aside). */
+export function sameShownText(stored: string | null | undefined, shown: string): boolean {
+  return (stored ?? "").trim() === shown.trim() && shown.trim() !== "";
+}

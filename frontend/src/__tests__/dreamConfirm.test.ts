@@ -1,4 +1,4 @@
-import { shouldAskDreamConfirm } from "../lib/dreamConfirm";
+import { sameShownText, shouldAskDreamConfirm } from "../lib/dreamConfirm";
 
 const base = { phase: "IDEA" as const, purpose: "Fler barn odlar på skolgården", status: "ANTAR" as const, teamSize: 1, canEdit: true };
 
@@ -18,5 +18,15 @@ describe("shouldAskDreamConfirm (#766)", () => {
   });
   it("doesn't ask after the Dröm phase", () => {
     expect(shouldAskDreamConfirm({ ...base, phase: "PILOT" })).toBe(false);
+  });
+});
+
+
+describe("sameShownText (#767)", () => {
+  it("confirms only the version that was shown", () => {
+    expect(sameShownText("Fler barn odlar.", " Fler barn odlar. ")).toBe(true);
+    expect(sameShownText("Fler barn odlar på skolgården.", "Fler barn odlar.")).toBe(false);
+    expect(sameShownText(null, "Fler barn odlar.")).toBe(false);
+    expect(sameShownText("", "")).toBe(false);
   });
 });
