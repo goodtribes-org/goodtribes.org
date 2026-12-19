@@ -199,6 +199,7 @@
   },
   "ProjectCard": {
     "seekingHelp": "Söker hjälp",
+    "likesAria": "Gillas av {count}",
     "seekingHelpTitle": "Söker: {skills}",
     "byAuthor": "av",
     "unknownAuthor": "Okänd",
