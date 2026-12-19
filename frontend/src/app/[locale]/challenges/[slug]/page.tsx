@@ -137,7 +137,7 @@ export default async function ChallengePage({ params }: { params: Promise<{ loca
                 <li>{t("how1")}</li>
                 <li>{t("how2")}</li>
                 <li>{t("how3", { organisation: challenge.organisation.name })}</li>
-                <li>{t("how4")}</li>
+                <li>{challenge.supportText ? t("how4") : t("how4NoSupport")}</li>
               </ol>
             </div>
           </aside>
