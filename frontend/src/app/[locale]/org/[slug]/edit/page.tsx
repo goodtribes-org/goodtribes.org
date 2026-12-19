@@ -53,10 +53,11 @@ export default async function EditOrgPage({ params }: { params: Promise<{ locale
         country={org.country}
         skills={skills}
         currentSkillIds={org.neededSkills.map((s) => s.skillId)}
-      />
-      {TRANSLATION_LOCALES.map((l) => (
-        <OrgTranslationForm key={l} orgId={org.id} locale={l} initial={org.translations.find((r) => r.locale === l)?.description ?? ""} />
-      ))}
+      >
+        {TRANSLATION_LOCALES.map((l) => (
+          <OrgTranslationForm key={l} orgId={org.id} locale={l} initial={org.translations.find((r) => r.locale === l)?.description ?? ""} />
+        ))}
+      </EditOrgForm>
     </div>
   );
 }
