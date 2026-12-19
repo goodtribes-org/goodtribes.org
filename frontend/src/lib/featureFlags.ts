@@ -25,7 +25,7 @@ export const FEATURE_FLAGS = {
   "funding-calls-autopublish": {
     label: "Utlysningar publiceras automatiskt",
     description:
-      "Importerade utkast som aldrig publicerats fylls i av AI (samma regler som \"Föreslå med AI\": citat ur källan, bara tomma fält) och publiceras av Stiftelsen GoodTribes när de har sammanfattning, länk och deadline. Annars ligger de kvar som utkast för en admin. Högst 5 per svep var femte minut, betalas av GoodTribes egen pott. Nödbromsen stoppar det också.",
+      "Importerade utkast som aldrig publicerats fylls i av AI (samma regler som \"Föreslå med AI\": citat ur källan, bara tomma fält) och publiceras av Stiftelsen GoodTribes när de har sammanfattning, länk och deadline. Annars ligger de kvar som utkast för en admin. Högst 5 per svep var femte minut, betalas av GoodTribes egen pott. Nödbromsen stoppar det också. Den som slår på flaggan blir ansvarig: får en notis för varje utlysning som publiceras och kan avpublicera den. Utan ansvarig människa publiceras ingenting (P1-3).",
     requiresAi: true,
   },
   coach: {
