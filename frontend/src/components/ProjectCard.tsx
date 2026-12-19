@@ -22,6 +22,8 @@ export type ProjectCardData = {
   slogan?: string | null;
   summary: string | null;
   description: string | null;
+  // The language title/summary are written in (resolveProjectContent's lang).
+  lang?: string;
   phase: string;
   archivedAt: Date | string | null;
   imageUrl: string | null;
@@ -144,7 +146,7 @@ export default function ProjectCard({
       <div className="p-3 flex flex-col flex-1">
         {project.people ? (
           <>
-            <p className="font-bold text-dark-slate text-sm leading-tight mb-2">{project.title}</p>
+            <p lang={project.lang} className="font-bold text-dark-slate text-sm leading-tight mb-2">{project.title}</p>
             <div className="mb-2 flex items-center gap-1.5 pl-1">
               {project.people.slice(0, MAX_FACES).map((person, i) => (
                 <Face
@@ -161,13 +163,13 @@ export default function ProjectCard({
           </>
         ) : (
           <>
-            <p className="font-bold text-dark-slate text-sm leading-tight mb-0.5">{project.title}</p>
+            <p lang={project.lang} className="font-bold text-dark-slate text-sm leading-tight mb-0.5">{project.title}</p>
             <p className="text-xs text-dark-slate/50 mb-2">
               {t("byAuthor")} <span className="text-coral">{project.owner.name ?? t("unknownAuthor")}</span>
             </p>
           </>
         )}
-        <p className="text-xs text-dark-slate/70 leading-snug mb-2 line-clamp-3 flex-1">
+        <p lang={cardText(project.summary) ?? cardText(project.description) ? project.lang : undefined} className="text-xs text-dark-slate/70 leading-snug mb-2 line-clamp-3 flex-1">
           {cardText(project.summary) ?? cardText(project.description) ?? t("noDescriptionYet")}
         </p>
         {/* H2 (Codex): the actual need, readable on a phone and by a screen
