@@ -83,7 +83,13 @@ export default function StepCards({ slug, stepKey, cards, canEdit, me }: { slug:
       </button>
       {open && (
         <div className="absolute right-0 top-9 z-30 w-80 max-w-[calc(100vw-2rem)] rounded-xl border border-muted-teal/30 bg-white p-3 text-left shadow-lg">
-          <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-dark-slate/50">{t("heading")}</p>
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <p className="m-0 text-[11px] font-semibold uppercase tracking-wide text-dark-slate/50">{t("heading")}</p>
+            {/* L3a (#762): the same cards on the board, filtered on this step. */}
+            <Link href={`/projects/${slug}/tasks?steg=${stepKey}`} className="text-xs font-semibold text-action underline underline-offset-2">
+              {t("showInWork")}
+            </Link>
+          </div>
           {cards.length === 0 ? (
             <p className="text-sm text-dark-slate/60">{t("empty")}</p>
           ) : (

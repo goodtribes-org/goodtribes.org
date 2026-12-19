@@ -7,6 +7,11 @@ const COLUMN_KEY: Record<string, string> = { BACKLOG: "columnBacklog", TODO: "co
 export default async function TasksTab({ userId, locale }: { userId: string; locale: string }) {
   const t = await getTranslations({ locale, namespace: "MyGoodTribes" });
   const tCol = await getTranslations({ locale, namespace: "KanbanShared" });
+  const tPhase = await getTranslations({ locale, namespace: "ProjectPhase" });
+  const tStep = await getTranslations({ locale, namespace: "ProjectPhaseChecklist" });
+  // L3a (#762): which phase and step the card is work for, the same words as Resan.
+  const where = (c: { phase: string | null; stepKey: string | null }) =>
+    [c.phase ? tPhase(c.phase as Parameters<typeof tPhase>[0]) : null, c.stepKey && tStep.has(c.stepKey as Parameters<typeof tStep>[0]) ? tStep(c.stepKey as Parameters<typeof tStep>[0]) : null].filter(Boolean).join(" · ");
   const dateFmt = new Intl.DateTimeFormat(locale === "sv" ? "sv-SE" : "en-GB", { day: "numeric", month: "short" });
   const now = Date.now();
   const { cards, todos } = await getMyTasks(userId);
@@ -28,7 +33,7 @@ export default async function TasksTab({ userId, locale }: { userId: string; loc
                   dot={overdue ? "#B42318" : "#2F7D3A"}
                   meta={
                     <>
-                      {c.project.title} · {COLUMN_KEY[c.column] ? tCol(COLUMN_KEY[c.column]) : c.column}
+                      {c.project.title}{where(c) && <> · {where(c)}</>} · {COLUMN_KEY[c.column] ? tCol(COLUMN_KEY[c.column]) : c.column}
                       {c.dueDate && <> · {overdue ? t("overdueSince", { date: dateFmt.format(c.dueDate) }) : t("due", { date: dateFmt.format(c.dueDate) })}</>}
                     </>
                   }

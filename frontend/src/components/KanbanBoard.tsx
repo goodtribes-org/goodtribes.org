@@ -57,6 +57,7 @@ export default function KanbanBoard({
   requestAddColumn,
   onRequestAddDone,
   requestOpenCardId,
+  initialStepFilter = null,
   leading,
   viewToggle,
 }: {
@@ -70,6 +71,8 @@ export default function KanbanBoard({
   requestAddColumn?: string | null;
   onRequestAddDone?: () => void;
   requestOpenCardId?: string | null;
+  // L3a (#762): show only the cards for this journey step (?steg=).
+  initialStepFilter?: string | null;
   leading?: ReactNode;
   viewToggle?: ReactNode;
 }) {
@@ -95,6 +98,8 @@ export default function KanbanBoard({
   const [filterAssignee, setFilterAssignee] = useState("");
   // "Behöver hjälp" (steg 14b): show only the cards someone has marked.
   const [filterHelp, setFilterHelp] = useState(false);
+  const [filterStep, setFilterStep] = useState<string | null>(initialStepFilter);
+  const tStep = useTranslations("ProjectPhaseChecklist");
   const [swimlanesOn, setSwimlanesOn] = useState(true);
   const [, startTransition] = useTransition();
   // One tri-state choice per column — normal (full), narrow (still a real
@@ -218,7 +223,7 @@ export default function KanbanBoard({
     return () => es.close();
   }, [projectSlug]);
 
-  const hasFilters = !!(filterQuery || filterCategory || filterPriority || filterAssignee || filterHelp);
+  const hasFilters = !!(filterQuery || filterCategory || filterPriority || filterAssignee || filterHelp || filterStep);
 
   const filteredColumns = useMemo(() => {
     const q = filterQuery.toLowerCase();
@@ -237,6 +242,7 @@ export default function KanbanBoard({
         if (filterPriority && c.priority !== filterPriority) return false;
         if (filterAssignee && c.assigneeId !== filterAssignee) return false;
         if (filterHelp && !c.needsHelpAt) return false;
+        if (filterStep && c.stepKey !== filterStep) return false;
         return true;
       })
       .sort((a, b) => categoryRank(a.category) - categoryRank(b.category));
@@ -247,7 +253,7 @@ export default function KanbanBoard({
       REVIEW:  apply(columns.REVIEW),
       DONE:    apply(columns.DONE),
     };
-  }, [columns, filterQuery, filterCategory, filterPriority, filterAssignee, filterHelp]);
+  }, [columns, filterQuery, filterCategory, filterPriority, filterAssignee, filterHelp, filterStep]);
   const helpCount = useMemo(() => (Object.values(columns).flat() as Card[]).filter((c) => c.needsHelpAt && c.column !== "DONE").length, [columns]);
 
   const totalVisible = hasFilters
@@ -474,6 +480,22 @@ export default function KanbanBoard({
 
         {/* Its own full-width row on a phone, so the filters never crowd the title or "Lägg till kort". */}
         <div className="flex basis-full sm:basis-auto flex-1 items-center justify-start sm:justify-center gap-2 flex-wrap min-w-0">
+          {filterStep && (
+            <span className="flex items-center gap-1 rounded-lg border border-action/40 bg-mint px-2.5 py-1 text-xs font-semibold text-action">
+              {t("stepFilter", { step: tStep(filterStep as Parameters<typeof tStep>[0]) })}
+              <button
+                type="button"
+                onClick={() => {
+                  setFilterStep(null);
+                  router.replace(pathname);
+                }}
+                aria-label={t("stepFilterClear")}
+                className="gt-control -my-2 -mr-2 flex items-center justify-center rounded-lg px-2"
+              >
+                ✕
+              </button>
+            </span>
+          )}
           {(helpCount > 0 || filterHelp) && (
             <button
               type="button"
@@ -535,7 +557,7 @@ export default function KanbanBoard({
           {hasFilters && (
             <button
               type="button"
-              onClick={() => { setFilterQuery(""); setFilterCategory(""); setFilterPriority(""); setFilterAssignee(""); setFilterHelp(false); }}
+              onClick={() => { setFilterQuery(""); setFilterCategory(""); setFilterPriority(""); setFilterAssignee(""); setFilterHelp(false); if (filterStep) { setFilterStep(null); router.replace(pathname); } }}
               className="text-xs text-gray-400 hover:text-gray-700 underline transition-colors"
             >
               {t("clearFilters")}

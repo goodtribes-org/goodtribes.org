@@ -5,6 +5,7 @@ import { auth } from "@/auth";
 import { getTranslations } from "next-intl/server";
 import { isLeadRole } from "@/lib/authz";
 import TasksPage from "@/components/TasksPage";
+import { INITIATIVE_CHECKLIST_ITEMS } from "@/lib/projectPhase";
 import type { Metadata } from "next";
 
 
@@ -24,11 +25,14 @@ export default async function TasksRoutePage({
   searchParams,
 }: {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ card?: string }>;
+  searchParams: Promise<{ card?: string; steg?: string }>;
 }) {
   const { slug } = await params;
   await notFoundUnlessVisible(slug);
-  const { card: openCardId } = await searchParams;
+  const { card: openCardId, steg } = await searchParams;
+  // L3a (#762): ?steg=<step key> from Resan shows that step's cards. An
+  // unknown key is ignored.
+  const stepFilter = steg && Object.values(INITIATIVE_CHECKLIST_ITEMS).some((items) => items.some((i) => i.key === steg)) ? steg : null;
   const project = await prisma.project.findUnique({
     where: { slug },
     select: {
@@ -141,6 +145,7 @@ export default async function TasksRoutePage({
       members={members}
       milestones={milestones}
       openCardId={openCardId ?? null}
+      stepFilter={stepFilter}
     />
   );
 }

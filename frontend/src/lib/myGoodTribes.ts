@@ -21,7 +21,7 @@ export async function getMyTasks(userId: string, take = 50) {
   const [cards, todos] = await Promise.all([
     prisma.kanbanCard.findMany({
       where: { assigneeId: userId, column: { not: "DONE" }, project: liveProject },
-      select: { id: true, title: true, dueDate: true, column: true, project: { select: { slug: true, title: true } } },
+      select: { id: true, title: true, dueDate: true, column: true, phase: true, stepKey: true, project: { select: { slug: true, title: true } } },
       orderBy: [{ dueDate: { sort: "asc", nulls: "last" } }, { updatedAt: "desc" }],
       take,
     }),

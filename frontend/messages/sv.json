@@ -1723,6 +1723,8 @@
     "generatePlanCta": "Skapa min plan"
   },
   "KanbanBoard": {
+    "stepFilterClear": "Visa alla steg",
+    "stepFilter": "Steg: {step}",
     "addCardButton": "Lägg till kort",
     "allCategories": "Alla kategorier",
     "allPriorities": "Alla prioriteter",
@@ -5665,6 +5667,7 @@
     "saved": "Sparat ✓"
   },
   "StepCards": {
+    "showInWork": "Visa i Arbetet",
     "heading": "Uppgifter för steget",
     "none": "Uppgift",
     "allDone": "Alla klara",

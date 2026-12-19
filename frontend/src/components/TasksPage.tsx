@@ -60,6 +60,7 @@ export default function TasksPage({
   members,
   milestones,
   openCardId,
+  stepFilter = null,
 }: {
   projectSlug: string;
   initialColumns: Columns;
@@ -70,6 +71,8 @@ export default function TasksPage({
   members: Member[];
   milestones: Milestone[];
   openCardId?: string | null;
+  // L3a (#762): the step whose cards to show, from Resan (?steg=).
+  stepFilter?: string | null;
 }) {
   const t = useTranslations("TasksPage");
   const storageKey = `tasks-view-${projectSlug}`;
@@ -77,13 +80,13 @@ export default function TasksPage({
   const [addColKey, setAddColKey] = useState<string | null>(null);
 
   useEffect(() => {
-    if (openCardId) {
+    if (openCardId || stepFilter) {
       setView("board");
       return;
     }
     const saved = localStorage.getItem(storageKey);
     if (saved === "list" || saved === "board" || saved === "gantt") setView(saved);
-  }, [storageKey, openCardId]);
+  }, [storageKey, openCardId, stepFilter]);
 
   function switchView(v: View) {
     setView(v);
@@ -156,6 +159,7 @@ export default function TasksPage({
           requestAddColumn={addColKey}
           onRequestAddDone={() => setAddColKey(null)}
           requestOpenCardId={openCardId}
+          initialStepFilter={stepFilter}
           leading={titleAndHelp}
           viewToggle={viewToggle}
         />

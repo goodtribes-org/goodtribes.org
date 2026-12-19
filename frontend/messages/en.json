@@ -1723,6 +1723,8 @@
     "generatePlanCta": "Create my plan"
   },
   "KanbanBoard": {
+    "stepFilterClear": "Show all steps",
+    "stepFilter": "Step: {step}",
     "addCardButton": "Add card",
     "allCategories": "All categories",
     "allPriorities": "All priorities",
@@ -5665,6 +5667,7 @@
     "saved": "Saved ✓"
   },
   "StepCards": {
+    "showInWork": "Show in Work",
     "heading": "Tasks for this step",
     "none": "Task",
     "allDone": "All done",
