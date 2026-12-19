@@ -5526,7 +5526,7 @@
     "close": "Close",
     "loading": "Loading…",
     "showAll": "Show all in My GoodTribes →",
-    "todoCount": "{count} to do",
+    "todoCount": "{count} waiting for you",
     "joinRequest": "{name} wants to join {project}",
     "nextStep": "{project}: {step}",
     "milestone": "Milestone: {title}",
