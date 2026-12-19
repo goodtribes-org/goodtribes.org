@@ -1730,6 +1730,7 @@
     "filterPriorityLabel": "Filter by priority",
     "filterAssigneeLabel": "Filter by assignee",
     "searchLabel": "Search the cards",
+    "stepFilterEmpty": "No cards in this step yet. Add one, or show all steps.",
     "stepFilterClear": "Show all steps",
     "stepFilter": "Step: {step}",
     "addCardButton": "Add card",

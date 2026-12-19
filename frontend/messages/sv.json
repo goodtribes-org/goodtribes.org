@@ -1730,6 +1730,7 @@
     "filterPriorityLabel": "Filtrera på prioritet",
     "filterAssigneeLabel": "Filtrera på ansvarig",
     "searchLabel": "Sök bland korten",
+    "stepFilterEmpty": "Inga kort i det här steget än. Lägg till ett, eller visa alla steg.",
     "stepFilterClear": "Visa alla steg",
     "stepFilter": "Steg: {step}",
     "addCardButton": "Lägg till kort",
