@@ -32,6 +32,8 @@ import { runProjectAgents } from "@/lib/projectAgents";
 import { settlePhaseBonuses } from "@/lib/phaseBonus";
 import { AGENT_ROLES, type AgentRole } from "@/lib/aiAgents";
 import AgentSuggestions, { type AgentSuggestionItem } from "./AgentSuggestions";
+import DreamConfirm from "./DreamConfirm";
+import { shouldAskDreamConfirm } from "@/lib/dreamConfirm";
 
 // Arbetsyta (#384, the path since #435): the journey as a path down the page
 // (WorkspacePath — phases, steps, Impact moments, decision points, what to do
@@ -147,6 +149,16 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
   // Bakgrundsagenterna (steg 14b): a member's visit lets them look the
   // project over after the response, each job at most once a day.
   if (isRealMember && !project.abandonedAt) after(() => runProjectAgents(project.id));
+
+  // "Din dröm börjar här" (#766): a founder alone confirms Syfte.
+  const teamSize = project.members.filter((m) => m.role !== "FOLLOWER").length;
+  // Only the founder themself: a site admin visiting (isLead) never confirms someone else's dream.
+  const askDream = isRealMember && isLeadRole(role) && teamSize <= 1 && (project.phase === "IDEA" || project.phase === "SPRINT")
+    ? await prisma.leanCanvas.findUnique({ where: { projectSlug: slug }, select: { purpose: true } }).then(async (c) => {
+        const prov = c?.purpose ? await prisma.fieldProvenance.findUnique({ where: { projectId_entity_field: { projectId: project.id, entity: "leanCanvas", field: "purpose" } }, select: { status: true } }) : null;
+        return shouldAskDreamConfirm({ phase: project.phase, purpose: c?.purpose, status: prov?.status, teamSize, canEdit: true }) ? c!.purpose! : null;
+      })
+    : null;
   // A phase bonus whose week is over is paid when a member drops by (#535).
   if (isRealMember) after(() => settlePhaseBonuses(project.id));
 
@@ -425,6 +437,11 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
               <Link href={`${base}/invite`} className="rounded-lg border bg-white px-3 py-1 text-sm font-semibold text-dark-slate" style={{ borderColor: LINE }}>{t("invite")}</Link>
             )}
           </div>
+          {askDream && (
+            <div className="mt-5 max-w-[680px]">
+              <DreamConfirm slug={slug} purpose={askDream} />
+            </div>
+          )}
           {isRealMember && userId && (
             <div className="mt-5">
               <WorkspaceHeadsUp project={{ id: project.id, slug, abandonedAt: project.abandonedAt, publishedAt: project.publishedAt }} userId={userId} isLead={isLead} />
