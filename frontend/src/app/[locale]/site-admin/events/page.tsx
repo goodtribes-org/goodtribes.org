@@ -1,6 +1,6 @@
 export const dynamic = "force-dynamic";
 
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { prisma } from "@/lib/prisma";
 import { requireAdminSession } from "@/lib/authz";
 import { APP_URL } from "@/lib/metadata";

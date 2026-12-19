@@ -5,7 +5,7 @@ import ProfileBadges from "@/components/ProfileBadges";
 import { buildBadges, getPhasesPassed } from "@/lib/badges";
 import { getContributions } from "@/lib/contributions";
 import type { Metadata } from "next";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { auth } from "@/auth";

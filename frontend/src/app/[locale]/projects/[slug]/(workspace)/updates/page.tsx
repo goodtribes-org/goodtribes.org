@@ -4,7 +4,7 @@ import { notFoundUnlessVisible } from "@/lib/projectDraftGate";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma"
 import { notFound } from "next/navigation";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { getTranslations } from "next-intl/server";
 import ScrollToHash from "@/components/ScrollToHash";
 import { isSiteAdmin } from "@/lib/authz";

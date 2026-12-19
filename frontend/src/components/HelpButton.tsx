@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { HelpCircle } from "lucide-react";
 
 // Small "?" button used on workspace subpages to explain how the page

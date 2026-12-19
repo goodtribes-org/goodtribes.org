@@ -1,7 +1,7 @@
 export const dynamic = "force-dynamic";
 
 import type { Metadata } from "next";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import ReactMarkdown from "react-markdown";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma"

@@ -15,7 +15,7 @@ import { isLeadRole } from "@/lib/authz";
 import { sumByInterval } from "@/lib/recurringFunding";
 import { formatCurrency } from "@/lib/currency";
 import WorkspacePageHeader from "@/components/WorkspacePageHeader";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 
 
 export async function generateMetadata({

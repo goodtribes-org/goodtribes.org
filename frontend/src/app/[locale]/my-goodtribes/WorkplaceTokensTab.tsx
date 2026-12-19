@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { relativeTime, type T } from "./workplaceHelpers";
 
 type TokensByProjectRow = { projectSlug: string; projectTitle: string; tokens: number };

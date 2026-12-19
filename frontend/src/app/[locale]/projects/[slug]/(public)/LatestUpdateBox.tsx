@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import type { ProjectUpdateStatus } from "@prisma/client";
 import ProjectUpdateStatusBadge from "@/components/ProjectUpdateStatusBadge";
 import { daysSince } from "@/lib/projectUpdates";

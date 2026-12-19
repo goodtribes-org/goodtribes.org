@@ -1,6 +1,6 @@
 import { notFoundUnlessVisible } from "@/lib/projectDraftGate";
 import { notFound, redirect } from "next/navigation";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { prisma } from "@/lib/prisma"
 import { auth } from "@/auth";
 import { getTranslations } from "next-intl/server";

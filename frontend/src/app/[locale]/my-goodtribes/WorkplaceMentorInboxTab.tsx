@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { acceptMentorship } from "@/app/[locale]/mentors/actions";
 import { relativeTime, type T } from "./workplaceHelpers";
 import { formatDate } from "@/lib/formatDate";
