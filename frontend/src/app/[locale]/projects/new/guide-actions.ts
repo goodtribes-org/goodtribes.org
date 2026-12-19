@@ -120,7 +120,7 @@ export async function similarDreamsForGuide(text: string): Promise<SimilarDream[
 
 // "Skapa mitt projekt". Login happens here, not before the questions: the
 // guide keeps the answers through the login round trip and calls this again.
-export async function createProjectFromGuide(raw: unknown, stashId?: string): Promise<{ draftLimit: OwnDraft[] } | { openDreamLimit: number } | void> {
+export async function createProjectFromGuide(raw: unknown, stashId?: string): Promise<{ draftLimit: OwnDraft[] } | { openDreamLimit: number } | { targetClosed: "challenge" | "call" } | void> {
   const session = await auth();
   const userId = session?.user?.id;
   if (!userId) redirect(await localized(`/login?callbackUrl=${encodeURIComponent(await localized("/projects/new"))}`));
@@ -146,6 +146,11 @@ export async function createProjectFromGuide(raw: unknown, stashId?: string): Pr
     const guard = await guardSocialAction(userId, "post");
     if (!guard.ok) throw new Error(guard.error);
   }
+  // Shared to a challenge or a call that closed while the person was writing
+  // (Codex review 2026-12-19): stop before anything is created or the saved
+  // answers are dropped. Before, the dream went public without the link.
+  if (openDream && input.challengeSlug && !(await openChallengeBySlug(input.challengeSlug))) return { targetClosed: "challenge" };
+  if (openDream && input.callSlug && !(await openCallBySlug(input.callSlug))) return { targetClosed: "call" };
   // #269: a name for an account that has none, so the project shows who has
   // the dream instead of "?" or "Okänd". Never overwrites a name.
   if (input.founderName) {

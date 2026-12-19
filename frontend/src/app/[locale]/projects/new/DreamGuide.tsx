@@ -98,6 +98,8 @@ export default function DreamGuide({
   const [draftLimit, setDraftLimit] = useState<OwnDraft[] | null>(ownDrafts && ownDrafts.length >= MAX_DRAFTS ? ownDrafts : null);
   const atDraftLimit = !!draftLimit && !share;
   const [openDreamLimit, setOpenDreamLimit] = useState<number | null>(null);
+  // The challenge or call closed while the person wrote: nothing was made.
+  const [targetClosed, setTargetClosed] = useState<"challenge" | "call" | null>(null);
   // The search for similar dreams runs only when the person asks for it,
   // also after coming back (Blueprint: a private dream is searched by choice).
   // It belongs to the text it searched: once the answers change, its hits
@@ -217,6 +219,7 @@ export default function DreamGuide({
         const res = await createProjectFromGuide(data, stashId);
         if (res && "draftLimit" in res) setDraftLimit(res.draftLimit);
         if (res && "openDreamLimit" in res) setOpenDreamLimit(res.openDreamLimit);
+        if (res && "targetClosed" in res) setTargetClosed(res.targetClosed);
       } catch (e) {
         // A redirect (to the new project) is thrown on purpose.
         if (e && typeof e === "object" && "digest" in e && String((e as { digest: unknown }).digest).startsWith("NEXT_REDIRECT")) throw e;
@@ -568,6 +571,24 @@ export default function DreamGuide({
                 {!share && <li>{t("summary.draftNote")}</li>}
               </ul>
             </div>
+
+            {targetClosed && (
+              <div role="alert" className="mt-4 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+                <p>{targetClosed === "challenge" ? t("summary.challengeClosed") : t("summary.callClosed")}</p>
+                <div className="mt-2 flex flex-wrap gap-3">
+                  <button type="button" onClick={() => { setTargetClosed(null); go(0); }} className="font-semibold text-seagrass hover:underline">
+                    {t("summary.backToAnswers")}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => { setTargetClosed(null); setShare(false); setChallengeSlug(undefined); setCallSlug(undefined); }}
+                    className="font-semibold text-seagrass hover:underline"
+                  >
+                    {t("summary.continueAsDraft")}
+                  </button>
+                </div>
+              </div>
+            )}
 
             {share && openDreamLimit && (
               <div className="mt-4 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
