@@ -4269,6 +4269,8 @@
     "marketScan": "The market scan"
   },
   "FieldProvenance": {
+    "confirmedAssumption": "Assumption · confirmed",
+    "confirmedAssumptionHint": "The initiator has said the text is right. It is still an assumption until you have tested it, for example in the interviews.",
     "guideDraft": "Draft · your words from the Dream guide",
     "guideDraftHint": "Your own words from the Dream guide, not confirmed yet. Read them and click to confirm, or change the text.",
     "known": "You know",
