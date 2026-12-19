@@ -17,6 +17,7 @@ const future = new Date(Date.now() + 30 * 86_400_000);
 
 describe("automatic publishing of imported funding calls (integration)", () => {
   let sourceId = "";
+  let responsibleId = "";
   const ids: Record<string, string> = {};
 
   beforeAll(async () => {
@@ -38,6 +39,11 @@ describe("automatic publishing of imported funding calls (integration)", () => {
     await prisma.fundingCall.deleteMany({ where: { fundingSourceId: sourceId } });
     await prisma.fundingSource.delete({ where: { id: sourceId } });
     await prisma.featureFlag.deleteMany({ where: { key: "funding-calls-autopublish" } });
+    if (responsibleId) {
+      await prisma.outboxEvent.deleteMany({ where: { type: "notification.create", payload: { path: ["userId"], equals: responsibleId } } });
+      await prisma.notification.deleteMany({ where: { userId: responsibleId } });
+      await prisma.user.delete({ where: { id: responsibleId } });
+    }
   });
 
   it("does nothing while the flag is off", async () => {
@@ -46,9 +52,20 @@ describe("automatic publishing of imported funding calls (integration)", () => {
     expect(suggest).not.toHaveBeenCalled();
   });
 
-  it("publishes complete drafts as the steward, leaves the rest, and never touches unpublished or closed ones", async () => {
+  it("publishes nothing without a responsible person (P1-3)", async () => {
     const steward = await getStewardUser();
+    // Switched on by an agent account: nobody answers for it.
     await prisma.featureFlag.create({ data: { key: "funding-calls-autopublish", state: "ON", updatedById: steward.id } });
+    expect(await autoPublishImportedCalls()).toMatchObject({ published: 0, stopped: "no_responsible" });
+    expect(suggest).not.toHaveBeenCalled();
+    await prisma.featureFlag.delete({ where: { key: "funding-calls-autopublish" } });
+  });
+
+  it("publishes complete drafts as the steward, tells the responsible person, leaves the rest, and never touches unpublished or closed ones", async () => {
+    const steward = await getStewardUser();
+    const person = await prisma.user.create({ data: { email: `ansvarig-${s}@example.org`, name: "Ansvarig Person" } });
+    responsibleId = person.id;
+    await prisma.featureFlag.create({ data: { key: "funding-calls-autopublish", state: "ON", updatedById: person.id } });
     const r = await autoPublishImportedCalls();
     const complete = await prisma.fundingCall.findUniqueOrThrow({ where: { id: ids.complete } });
     expect(complete).toMatchObject({ status: "PUBLISHED", publishedById: steward.id });
@@ -57,6 +74,12 @@ describe("automatic publishing of imported funding calls (integration)", () => {
     expect(await prisma.fundingCall.findUniqueOrThrow({ where: { id: ids.unpublished } })).toMatchObject({ status: "DRAFT", summary: null });
     expect(await prisma.fundingCall.findUniqueOrThrow({ where: { id: ids.closed } })).toMatchObject({ status: "DRAFT", summary: null });
     expect(r.published).toBeGreaterThanOrEqual(1);
+    // The responsible person is told, with a link to the call (P1-3).
+    const told = await prisma.outboxEvent.findMany({ where: { type: "notification.create" } });
+    expect(told.some((e) => {
+      const p = e.payload as { userId?: string; url?: string };
+      return p.userId === person.id && p.url === `/site-admin/funding-calls/${ids.complete}`;
+    })).toBe(true);
     // Tried once: a second run leaves the incomplete one alone.
     suggest.mockClear();
     await autoPublishImportedCalls();

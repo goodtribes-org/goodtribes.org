@@ -2,7 +2,8 @@ import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { logger } from "@/lib/logger";
 import { isFeatureEnabled } from "@/lib/featureFlags";
-import { getStewardUser } from "@/lib/aiAgents";
+import { getStewardUser, isAgentEmail } from "@/lib/aiAgents";
+import { createNotification } from "@/lib/notify";
 import { suggestCallFields } from "./analyze";
 import { missingForPublish, publishCallRecord } from "./publish";
 
@@ -19,6 +20,12 @@ import { missingForPublish, publishCallRecord } from "./publish";
 //     is never picked.
 // A refusal from the gate (empty pool, the brake, the site cap) stops the
 // run; the next sweep tries again.
+//
+// P1-3 (Niklas, 2026-12-19): a narrow exception with a responsible person,
+// a source check, a log and a way back. The person who switched the flag on
+// is responsible: they get a notification for every call published, with a
+// link to the call where it can be unpublished. Without a responsible human
+// (an agent account, a deleted one, nobody) nothing is published.
 
 export const AUTO_PUBLISH_PER_RUN = 5;
 
@@ -35,6 +42,11 @@ export function autoPublishCandidatesWhere(now = new Date()) {
 export async function autoPublishImportedCalls(now = new Date()): Promise<{ tried: number; published: number; left: number; stopped?: string }> {
   const out = { tried: 0, published: 0, left: 0 } as { tried: number; published: number; left: number; stopped?: string };
   if (!(await isFeatureEnabled("funding-calls-autopublish"))) return out;
+  const responsible = await autoPublishResponsible();
+  if (!responsible) {
+    out.stopped = "no_responsible";
+    return out;
+  }
   const calls = await prisma.fundingCall.findMany({
     where: autoPublishCandidatesWhere(now),
     orderBy: { createdAt: "asc" },
@@ -67,7 +79,23 @@ export async function autoPublishImportedCalls(now = new Date()): Promise<{ trie
     out.published++;
     revalidatePath("/utlysningar");
     revalidatePath(`/utlysningar/${slug}`);
-    logger.info("funding call auto-published", { id, slug });
+    logger.info("funding call auto-published", { id, slug, responsible: responsible.id });
+    await createNotification({
+      userId: responsible.id,
+      type: "funding_call_auto_published",
+      title: `Utlysningen "${call.title}" publicerades automatiskt`,
+      body: "Du är ansvarig för automatiskt publicerade utlysningar. Kontrollera den och avpublicera den om något är fel.",
+      url: `/site-admin/funding-calls/${id}`,
+    });
   }
   return out;
+}
+
+/** Who answers for automatic publishing: the person who switched the flag on. */
+export async function autoPublishResponsible(): Promise<{ id: string; name: string | null } | null> {
+  const flag = await prisma.featureFlag.findUnique({ where: { key: "funding-calls-autopublish" }, select: { updatedById: true } });
+  if (!flag?.updatedById) return null;
+  const user = await prisma.user.findUnique({ where: { id: flag.updatedById }, select: { id: true, name: true, email: true, deletedAt: true } });
+  if (!user || user.deletedAt || isAgentEmail(user.email ?? "")) return null;
+  return { id: user.id, name: user.name };
 }
