@@ -9,6 +9,10 @@
   --color-watermelon: #d10505;
   --color-navy: #12486c;
   --color-leaf: #408147;
+  --color-action: #116044;
+  --color-action-hover: #084730;
+  --color-mint: #e1f3ea;
+  --color-secondary-ink: #526963;
 }
 
 @keyframes fadeIn {
@@ -176,3 +180,31 @@
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 @keyframes slideIn { from { transform: translateX(-100%); } to { transform: translateX(0); } }
 
+
+/* Opt in on existing controls. Keep the visual focus inside scrolling menus. */
+@layer components {
+  .gt-control {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  .gt-control:focus-visible {
+    outline: 3px solid var(--color-navy);
+    outline-offset: -3px;
+    box-shadow: inset 0 0 0 5px white;
+  }
+  .gt-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
+    padding: .625rem 1.125rem;
+    border-radius: 9999px;
+    background: var(--color-action);
+    color: white;
+    font-weight: 600;
+    text-align: center;
+  }
+  .gt-action:enabled:hover, a.gt-action:hover {
+    background: var(--color-action-hover);
+  }
+}

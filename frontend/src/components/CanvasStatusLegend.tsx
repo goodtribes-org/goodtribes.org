@@ -15,7 +15,7 @@ export default function CanvasStatusLegend() {
     </span>
   );
   return (
-    <p className="mt-2 flex flex-wrap justify-end gap-x-4 gap-y-1 text-xs text-dark-slate/60">
+    <p className="mt-2 flex flex-wrap justify-end gap-x-4 gap-y-1 text-[13px] text-secondary-ink">
       {item(CANVAS_BLOCK_BORDER.known, t("known"))}
       {item(CANVAS_BLOCK_BORDER.assumed, t("assumed"))}
       {item(CANVAS_BLOCK_BORDER.empty, t("empty"))}

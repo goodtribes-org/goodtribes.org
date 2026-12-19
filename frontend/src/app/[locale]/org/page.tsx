@@ -1,7 +1,7 @@
 export const dynamic = "force-dynamic";
 
 import type { Metadata } from "next";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import Image from "next/image";
 import { Prisma } from "@prisma/client"
 import { prisma } from "@/lib/prisma"
@@ -64,14 +64,14 @@ export default async function OrgListPage({
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-6">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold text-dark-slate">
-          {t("heading")} <span className="text-dark-slate/40 font-normal">({total})</span>
+          {t("heading")} <span className="text-secondary-ink font-normal">({total})</span>
         </h1>
         {session?.user?.id && (
           <Link
             href="/org/new"
-            className="bg-coral text-white text-sm font-medium px-4 py-2 rounded hover:bg-watermelon transition-colors"
+            className="gt-control gt-action text-sm transition-colors"
           >
             {t("newOrgCta")}
           </Link>
@@ -90,7 +90,7 @@ export default async function OrgListPage({
         <div className="flex flex-col items-center justify-center py-24 text-center">
           <p className="text-dark-slate/50 mb-4">{t("noOrgsYet")}</p>
           {session?.user?.id && (
-            <Link href="/org/new" className="text-coral hover:underline text-sm">{t("createFirst")}</Link>
+            <Link href="/org/new" className="gt-control inline-flex items-center text-action underline text-sm">{t("createFirst")}</Link>
           )}
         </div>
       ) : (

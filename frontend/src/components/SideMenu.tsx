@@ -180,7 +180,7 @@ export default function SideMenu() {
           <Link
             href="/"
             className={`flex items-center gap-3 mx-2 px-3 py-2 rounded-lg ${
-              pathname === "/" ? "bg-seagrass/10 text-seagrass font-semibold" : "text-dark-slate/80 hover:bg-dry-sage/20"
+              pathname === "/" ? "bg-mint text-action font-semibold" : "text-dark-slate/80 hover:bg-dry-sage/20"
             }`}
           >
             <Home className="w-4 h-4" />
@@ -256,8 +256,9 @@ function MenuSection({
       <button
         type="button"
         onClick={() => setExpanded((v) => !v)}
-        className={`w-full flex items-center gap-3 px-5 pt-2 pb-1 text-xs font-semibold uppercase tracking-widest ${
-          highlighted ? "px-3 text-seagrass" : "text-dark-slate/40 hover:text-dark-slate/70"
+        aria-expanded={expanded}
+        className={`gt-control w-full flex items-center gap-3 px-5 py-2 text-sm font-semibold uppercase tracking-widest ${
+          highlighted ? "px-3 text-seagrass" : "text-secondary-ink hover:text-dark-slate"
         }`}
       >
         <Icon className="w-4 h-4" />
@@ -274,9 +275,9 @@ function MenuSection({
               key={item.href}
               href={item.href}
               aria-current={active ? "page" : undefined}
-              className={`block ${highlighted ? "mx-1" : "mx-2"} pl-10 pr-3 py-1.5 rounded-lg ${
+              className={`gt-control flex items-center ${highlighted ? "mx-1" : "mx-2"} pl-10 pr-3 py-1.5 rounded-lg ${
                 active
-                  ? "bg-seagrass/10 text-seagrass font-semibold"
+                  ? "bg-mint text-action font-semibold"
                   : "text-dark-slate/75 hover:text-dark-slate hover:bg-dry-sage/20"
               }`}
             >
@@ -324,7 +325,7 @@ function ProjectTools({ ctx, pinned, onPin }: { ctx: ProjectMenuContext; pinned:
             href={e.href}
             aria-current={active ? "page" : undefined}
             className={`flex items-center gap-2.5 mx-1 pl-4 pr-3 py-2 rounded-lg ${
-              active ? "bg-seagrass/10 text-seagrass font-semibold" : "text-dark-slate/80 hover:text-dark-slate hover:bg-dry-sage/20"
+              active ? "bg-mint text-action font-semibold" : "text-dark-slate/80 hover:text-dark-slate hover:bg-dry-sage/20"
             }`}
           >
             <Icon className="w-4 h-4 shrink-0" strokeWidth={2} />
