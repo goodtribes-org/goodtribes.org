@@ -16,7 +16,7 @@ function RichText({ html, className }: { html: string; className: string }) {
   return <p className={className}>{html}</p>;
 }
 
-// The four boxes on /about (Leva Gott, Må Gott, Göra Gott, Dröm stort),
+// The four boxes on /about (Leva Gott, Må Gott, Göra Gott, Dröm gott),
 // moved there from the top of Drömfabriken when /sandbox was removed (#224).
 // Texts come from SandboxHeroSettings (lib/aboutPillars.ts), edited at
 // /site-admin/about-pillars. The icons are simple white-line SVGs, and each
