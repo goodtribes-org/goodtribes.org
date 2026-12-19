@@ -41,7 +41,8 @@ import { ImpactStoryCard } from "@/components/ImpactStoryCard";
 import { InterestSection } from "@/components/InterestSection";
 import StartApplicationButton from "@/components/StartApplicationButton";
 import PhaseChecklistWidget from "../PhaseChecklistWidget";
-import MostActiveMembersWidget from "../MostActiveMembersWidget";
+import TeamWidget from "../TeamWidget";
+import { isAgentEmail } from "@/lib/aiAgents";
 import { isUsableModel, loadStartedFrom } from "@/lib/projectModels";
 
 // Activity events about the board, folded into one line in the "Nyheter" tab.
@@ -110,7 +111,7 @@ export default async function ProjectDetailPage({
       githubBoard: true,
       members: {
         include: {
-          user: { select: { name: true, id: true, image: true, showProfile: true } },
+          user: { select: { name: true, id: true, image: true, showProfile: true, email: true } },
         },
         orderBy: { joinedAt: "asc" },
       },
@@ -207,7 +208,7 @@ export default async function ProjectDetailPage({
   const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
   const monthEnd = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59);
 
-  const [latestUpdate, fundingCampaign, monthEvents, myOwnershipInterest, kanbanCards, tokenTotals, checklistItems] =
+  const [latestUpdate, fundingCampaign, monthEvents, myOwnershipInterest, kanbanCards, checklistItems] =
     await Promise.all([
       prisma.blogPost.findFirst({
         where: { projectSlug: slug },
@@ -258,13 +259,6 @@ export default async function ProjectDetailPage({
         },
         orderBy: [{ column: "asc" }, { order: "asc" }],
       }),
-      prisma.tokenLedger.groupBy({
-        by: ["userId"],
-        where: { projectSlug: slug },
-        _sum: { tokens: true },
-        orderBy: { _sum: { tokens: "desc" } },
-        take: 5,
-      }),
       prisma.initiativeChecklistItem.findMany({
         where: { projectId: project.id, completedAt: { not: null } },
         select: { itemKey: true },
@@ -295,14 +289,14 @@ export default async function ProjectDetailPage({
 
   const projectLinks: string[] = (project as typeof project & { links: string[] }).links ?? [];
 
-  const memberMap = new Map(project.members.map((m) => [m.user.id, m.user]));
-  const mostActiveMembers = tokenTotals
-    .map((t) => {
-      const user = memberMap.get(t.userId);
-      if (!user) return null;
-      return { id: user.id, name: user.name ?? "Okänd", image: user.image, showProfile: user.showProfile, tokens: t._sum.tokens ?? 0 };
-    })
-    .filter((m): m is NonNullable<typeof m> => m !== null);
+  // Teamet (#818): who's in the team, in the order they joined — never a ranking
+  // or points (Blueprint: no person is compared with another). Only people who
+  // show their profile, and never the agents.
+  const teamPeople = project.members
+    .filter((m) => m.role !== "FOLLOWER" && m.user.showProfile && !isAgentEmail(m.user.email))
+    .slice(0, 6)
+    .map((m) => ({ id: m.user.id, name: m.user.name ?? "", image: m.user.image }));
+  const teamCount = project.members.filter((m) => m.role !== "FOLLOWER" && !isAgentEmail(m.user.email)).length;
 
   // #383: the visitor's page — one card (picture and the way in), the menu row,
   // then the story with a narrow column of what the project needs. Every part
@@ -622,7 +616,7 @@ export default async function ProjectDetailPage({
               </section>
             )}
 
-            <MostActiveMembersWidget members={mostActiveMembers} slug={slug} t={t} />
+            <TeamWidget people={teamPeople} count={teamCount} slug={slug} t={t} />
 
             {/* Senaste nytt: the three latest news, the full feed is in the workspace */}
             {feedNewsItems.length > 0 && (
