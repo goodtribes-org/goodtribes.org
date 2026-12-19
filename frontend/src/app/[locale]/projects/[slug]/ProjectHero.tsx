@@ -13,7 +13,7 @@ import { getFounderWords } from "@/lib/founderWords";
 import { getLikeCommentData } from "@/lib/socialInteractions";
 import { shareDescription } from "@/lib/shareCard";
 import { APP_URL } from "@/lib/metadata";
-import { SDG_COLORS, SDG_LABELS_SV, SDG_UN_URLS } from "@/lib/sdg";
+import { SDG_COLORS, sdgLabelsFor, SDG_UN_URLS } from "@/lib/sdg";
 import { SdgIcon } from "@/components/SdgIcon";
 import Tooltip from "@/components/Tooltip";
 import { handwritingFontThin } from "@/lib/fonts";
@@ -235,7 +235,7 @@ export default async function ProjectHero({ slug, locale }: { slug: string; loca
                       {[...Array.from({ length: 17 }, (_, i) => i + 1), 18].map((n) => {
                         const isSelected = sdgGoals.includes(n) || n === 18;
                         return (
-                          <Tooltip key={n} className={sdgGoals.includes(n) ? undefined : "hidden lg:block"} lines={[t("sdgBadgeLabel", { number: n }), SDG_LABELS_SV[n] ?? ""]}>
+                          <Tooltip key={n} className={sdgGoals.includes(n) ? undefined : "hidden lg:block"} lines={[t("sdgBadgeLabel", { number: n }), sdgLabelsFor(locale)[n] ?? ""]}>
                             <a href={SDG_UN_URLS[n] ?? "https://www.un.org/sustainabledevelopment/sustainable-development-goals/"} target="_blank" rel="noopener noreferrer" className="block transition-transform hover:scale-125" style={isSelected ? undefined : { filter: "grayscale(1)", opacity: 0.45 }}>
                               <SdgIcon n={n} size={38} />
                             </a>

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import type { FirstTaskListItem } from "@/lib/firstTasks";
-import { SDG_COLORS, SDG_LABELS_EN, SDG_LABELS_SV } from "@/lib/sdg";
+import { SDG_COLORS, sdgLabelsFor } from "@/lib/sdg";
 import type { MatchReason } from "@/lib/taskMatchRules";
 
 // One första uppgift in a list across projects (#279): which dream,
@@ -23,7 +23,7 @@ export default async function FirstTaskCard({ task, reason, locale = "sv" }: { t
         <p className="rounded-lg bg-seagrass/10 px-2.5 py-1.5 text-xs font-semibold text-seagrass">
           {reason.kind === "skill"
             ? t("fitsSkill", { skill: reason.skill })
-            : t("fitsGoal", { goal: reason.goal, label: (locale === "sv" ? SDG_LABELS_SV : SDG_LABELS_EN)[reason.goal] ?? "" })}
+            : t("fitsGoal", { goal: reason.goal, label: sdgLabelsFor(locale)[reason.goal] ?? "" })}
         </p>
       )}
       <div className="mt-auto flex flex-wrap items-center gap-1.5 pt-1">
@@ -32,8 +32,9 @@ export default async function FirstTaskCard({ task, reason, locale = "sv" }: { t
         <span className="rounded-full bg-[#F3F1EC] px-2.5 py-1 text-xs font-semibold text-[#4A514D]">📍 {task.place ?? tTask("remote")}</span>
         <span className="rounded-full bg-[#F3F1EC] px-2.5 py-1 text-xs font-semibold text-[#4A514D]">{task.project.commercial ? t("commercial") : t("nonprofit")}</span>
         {task.project.sdgGoals.slice(0, 3).map((g) => (
-          <span key={g} title={`${g}. ${SDG_LABELS_SV[g]}`} className="inline-flex h-5 w-5 items-center justify-center rounded text-[10px] font-bold text-white" style={{ background: SDG_COLORS[g] }}>
-            {g}
+          <span key={g} title={`${g}. ${sdgLabelsFor(locale)[g]}`} className="inline-flex h-5 w-5 items-center justify-center rounded text-[10px] font-bold text-white" style={{ background: SDG_COLORS[g] }}>
+            <span aria-hidden="true">{g}</span>
+            <span className="sr-only">{`${g}. ${sdgLabelsFor(locale)[g]}`}</span>
           </span>
         ))}
       </div>

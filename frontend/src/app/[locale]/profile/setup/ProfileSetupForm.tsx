@@ -1,11 +1,11 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import FileUpload from "@/components/FileUpload";
 import { saveProfile } from "./actions";
 import { SdgIcon } from "@/components/SdgIcon";
-import { SDG_NUMBERS, SDG_LABELS_SV } from "@/lib/sdg";
+import { SDG_NUMBERS, sdgLabelsFor } from "@/lib/sdg";
 
 type Skill = { id: string; name: string; tag: string };
 
@@ -39,6 +39,7 @@ export default function ProfileSetupForm({
   currentInterests,
 }: Props) {
   const t = useTranslations("ProfileSetupPage");
+  const sdgLabels = sdgLabelsFor(useLocale());
   const imageInputRef = useRef<HTMLInputElement>(null);
   const [selectedSdgs, setSelectedSdgs] = useState<number[]>(currentInterests);
 
@@ -111,10 +112,10 @@ export default function ProfileSetupForm({
           defaultValue={availability ?? ""}
           className="w-full border border-muted-teal rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-coral focus:border-transparent bg-white"
         >
-          <option value="">Välj tillgänglighet...</option>
-          <option value="available">✅ Tillgänglig för nya projekt</option>
-          <option value="limited">⏳ Begränsad tid</option>
-          <option value="busy">🔴 Inte tillgänglig just nu</option>
+          <option value="">{t("availabilityChoose")}</option>
+          <option value="available">✅ {t("availabilityAvailable")}</option>
+          <option value="limited">⏳ {t("availabilityLimited")}</option>
+          <option value="busy">🔴 {t("availabilityBusy")}</option>
         </select>
       </div>
 
@@ -184,7 +185,7 @@ export default function ProfileSetupForm({
                 }`}
               >
                 <SdgIcon n={num} size={36} />
-                <span className="mt-1 line-clamp-2 text-dark-slate">{SDG_LABELS_SV[num]}</span>
+                <span className="mt-1 line-clamp-2 text-dark-slate">{sdgLabels[num]}</span>
               </button>
             );
           })}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition, useRef } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { updateProject, advanceProjectPhase, requestInvoicing, toggleChecklistItem, updateGithubColumnMap } from "./actions";
 import PublishSection from "./PublishSection";
 import RestartPhase from "./RestartPhase";
@@ -15,7 +15,7 @@ import type { TranslationDraft } from "./translation-actions";
 import FileUpload from "@/components/FileUpload";
 import RichTextEditor from "@/components/RichTextEditor";
 import { SdgIcon } from "@/components/SdgIcon";
-import { SDG_NUMBERS, SDG_LABELS_EN } from "@/lib/sdg";
+import { SDG_NUMBERS, sdgLabelsFor } from "@/lib/sdg";
 import { getNextPhase, isValidProjectPhase, getChecklistForPhase, type ProjectPhaseValue } from "@/lib/projectPhase";
 import { CATEGORIES } from "@/lib/categories";
 import { MAX_NEW_SKILLS_PER_SAVE, MAX_SKILL_NAME_LENGTH } from "@/lib/skillLimits";
@@ -62,6 +62,7 @@ interface Props {
 
 export default function EditProjectForm({ slug, projectId, showTranslationSuggest, existingEnTranslation, skills, orgs, currentSkillIds, currentOrgId, github, initial, completedChecklistKeys, ownershipInterests, invoicingRequest, unpublishBlockers, publishMissing }: Props) {
   const t = useTranslations("EditProjectForm");
+  const sdgLabels = sdgLabelsFor(useLocale());
   const tPhase = useTranslations("ProjectPhase");
   const tChecklist = useTranslations("ProjectPhaseChecklist");
   const tKanban = useTranslations("KanbanShared");
@@ -448,7 +449,7 @@ export default function EditProjectForm({ slug, projectId, showTranslationSugges
         {reasoning && <p className="text-xs text-dark-slate/50 mb-2 italic">{reasoning}</p>}
         <div className="grid grid-cols-2 gap-2">
           {SDG_NUMBERS.map((n) => {
-            const label = SDG_LABELS_EN[n];
+            const label = sdgLabels[n];
             const isChecked = selected.has(n);
             const isSuggested = aiSuggested.includes(n);
             return (

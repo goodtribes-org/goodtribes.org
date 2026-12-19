@@ -77,3 +77,8 @@ export function sdgIconPath(n: number): string {
 export function sdgIconPathDark(n: number): string {
   return `/SDG/sdgK-${String(n).padStart(2, "0")}.png`;
 }
+
+/** The goals' names in the page's language (English for anything but sv). */
+export function sdgLabelsFor(locale: string): Record<number, string> {
+  return locale === "sv" ? SDG_LABELS_SV : SDG_LABELS_EN;
+}

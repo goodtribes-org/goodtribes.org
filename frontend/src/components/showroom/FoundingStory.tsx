@@ -4,7 +4,7 @@ import type { Locale } from "next-intl";
 import { siteSansFont, showroomMonoFont } from "@/lib/fonts";
 import { SdgIcon } from "@/components/SdgIcon";
 import Tooltip from "@/components/Tooltip";
-import { SDG_LABELS_SV, SDG_UN_URLS } from "@/lib/sdg";
+import { sdgLabelsFor, SDG_UN_URLS } from "@/lib/sdg";
 import { getFoundingStoryData, verifiedSdgGoals } from "@/lib/impactReports";
 
 type Report = NonNullable<Awaited<ReturnType<typeof getFoundingStoryData>>>["delivered"][number];
@@ -266,7 +266,7 @@ export default async function FoundingStory({
                   {[...Array.from({ length: 17 }, (_, i) => i + 1), 18].map((n) => {
                     const isSelected = goals.includes(n) || n === 18;
                     return (
-                      <Tooltip key={n} lines={[`SDG ${n}`, SDG_LABELS_SV[n] ?? ""]}>
+                      <Tooltip key={n} lines={[`SDG ${n}`, sdgLabelsFor(locale)[n] ?? ""]}>
                         <a
                           href={SDG_UN_URLS[n] ?? "https://www.un.org/sustainabledevelopment/sustainable-development-goals/"}
                           target="_blank"
