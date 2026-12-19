@@ -1082,6 +1082,7 @@
     "supportedIntro": "Projekt som andra driver och som vi hjälper, med det vi bidrar med.",
     "supportedStartedBy": "Startat av {name}",
     "supportedConfirmed": "Bekräftat av projektet",
+    "ownershipLineFoundation": "Stiftelsen GoodTribes förvaltar alla projekt på GoodTribes. Projekten styrs av sina medskapare.",
     "ownershipLine": "{name} startar och stöttar projekt men äger dem inte. Alla projekt på GoodTribes tillhör Stiftelsen GoodTribes och styrs av sina medskapare."
   },
   "OrgPartnerships": {

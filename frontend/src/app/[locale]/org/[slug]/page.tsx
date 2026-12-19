@@ -25,6 +25,9 @@ import { getLikeCommentData } from "@/lib/socialInteractions";
 import { canManageOrgGoals, linkableProjects, loadOrgGoals } from "@/lib/orgGoals";
 import OrgGoals from "./OrgGoals";
 import OrgPeople from "./OrgPeople";
+
+// Stiftelsen GoodTribes, which holds every project on the platform.
+const FOUNDATION_ORG_SLUG = "stiftelsen-goodtribes";
 import { loadMyOrgChoices, loadOrgContributors } from "@/lib/orgPeople";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; slug: string }> }): Promise<Metadata> {
@@ -372,7 +375,9 @@ export default async function OrgDetailPage({
       </div>
 
       <p className="mb-8 rounded-lg bg-dry-sage/20 px-4 py-2.5 text-sm text-dark-slate/80">
-        {t("ownershipLine", { name: org.name })}
+        {/* The foundation holds every project, so the line about other
+            organisations would contradict itself on its own page (Niklas, 19 Dec). */}
+        {org.slug === FOUNDATION_ORG_SLUG ? t("ownershipLineFoundation") : t("ownershipLine", { name: org.name })}
       </p>
 
       {supported.length > 0 && (
