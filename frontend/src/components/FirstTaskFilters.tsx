@@ -9,7 +9,7 @@ import type { FirstTaskFilters as Filters } from "@/lib/firstTasks";
 // the project list's (ProjectFilters): global goal, form, phase, time, place,
 // and a search box. Each change navigates, so a filtered list is a link.
 
-const SELECT = "text-xs border border-muted-teal rounded-lg px-3 py-1.5 bg-white text-dark-slate focus:outline-none focus:ring-2 focus:ring-coral";
+const SELECT = "max-w-full text-xs border border-muted-teal rounded-lg px-3 py-1.5 bg-white text-dark-slate focus:outline-none focus:ring-2 focus:ring-coral";
 const KEYS = ["q", "sdg", "form", "phase", "time", "place"] as const;
 const PHASES = ["IDEA", "PILOT", "PRODUCTION", "ESTABLISH", "SCALE", "IMPACT"] as const;
 

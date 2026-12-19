@@ -54,7 +54,7 @@ export default function ProjectFilters({ sort, q, phase, category, sdg, behov, b
       <select
         value={phase ?? ""}
         onChange={(e) => onNavigate(buildUrl({ phase: e.target.value || undefined, page: undefined }))}
-        className="text-xs border border-muted-teal rounded-lg px-3 py-1.5 bg-white text-dark-slate focus:outline-none focus:ring-2 focus:ring-coral"
+        className="max-w-full text-xs border border-muted-teal rounded-lg px-3 py-1.5 bg-white text-dark-slate focus:outline-none focus:ring-2 focus:ring-coral"
       >
         <option value="">{t("allStages")}</option>
         {STAGES.map((s) => <option key={s.value} value={s.value}>{tPhase(s.value)}</option>)}
@@ -64,7 +64,7 @@ export default function ProjectFilters({ sort, q, phase, category, sdg, behov, b
       <select
         value={category ?? ""}
         onChange={(e) => onNavigate(buildUrl({ category: e.target.value || undefined, page: undefined }))}
-        className="text-xs border border-muted-teal rounded-lg px-3 py-1.5 bg-white text-dark-slate focus:outline-none focus:ring-2 focus:ring-coral"
+        className="max-w-full text-xs border border-muted-teal rounded-lg px-3 py-1.5 bg-white text-dark-slate focus:outline-none focus:ring-2 focus:ring-coral"
       >
         <option value="">{t("allCategories")}</option>
         {CATEGORIES.map((c) => <option key={c} value={c}>{tCategories(CATEGORY_KEYS[c])}</option>)}
@@ -74,7 +74,7 @@ export default function ProjectFilters({ sort, q, phase, category, sdg, behov, b
       <select
         value={sdg ?? ""}
         onChange={(e) => onNavigate(buildUrl({ sdg: e.target.value || undefined, page: undefined }))}
-        className="text-xs border border-muted-teal rounded-lg px-3 py-1.5 bg-white text-dark-slate focus:outline-none focus:ring-2 focus:ring-coral"
+        className="max-w-full text-xs border border-muted-teal rounded-lg px-3 py-1.5 bg-white text-dark-slate focus:outline-none focus:ring-2 focus:ring-coral"
       >
         <option value="">{t("allSdgGoals")}</option>
         {Array.from({ length: 17 }, (_, i) => i + 1).map((n) => (
@@ -87,7 +87,7 @@ export default function ProjectFilters({ sort, q, phase, category, sdg, behov, b
         value={behov ?? ""}
         onChange={(e) => onNavigate(buildUrl({ behov: e.target.value || undefined, page: undefined }))}
         aria-label={t("needsLabel")}
-        className="text-xs border border-muted-teal rounded-lg px-3 py-1.5 bg-white text-dark-slate focus:outline-none focus:ring-2 focus:ring-coral"
+        className="max-w-full text-xs border border-muted-teal rounded-lg px-3 py-1.5 bg-white text-dark-slate focus:outline-none focus:ring-2 focus:ring-coral"
       >
         <option value="">{t("allNeeds")}</option>
         <option value="any">{t("needAny")}</option>

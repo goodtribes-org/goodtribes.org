@@ -27,7 +27,7 @@ export default async function ChallengesPage({ params }: { params: Promise<{ loc
   ]);
 
   return (
-    <div className="mx-auto max-w-5xl">
+    <div className="mx-auto w-full max-w-5xl">
       <DiscoverTabs />
       <h1 className="text-3xl font-bold text-dark-slate">{t("listTitle")}</h1>
       <p className="mt-2 max-w-2xl text-sm text-dark-slate/70">{t("listIntro")}</p>

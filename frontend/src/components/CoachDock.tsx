@@ -261,9 +261,15 @@ export default function CoachDock() {
     if (!nudge) return;
     let quiet = false;
     try {
-      const seen = JSON.parse(sessionStorage.getItem(BUBBLE_SEEN_KEY) ?? "null") as { id: string; path: string } | null;
+      // `left`: the person has moved on from the page where it first showed,
+      // so coming back to that page (A → B → A) keeps it quiet too.
+      const seen = JSON.parse(sessionStorage.getItem(BUBBLE_SEEN_KEY) ?? "null") as { id: string; path: string; left?: boolean } | null;
       if (!seen || seen.id !== nudge.id) sessionStorage.setItem(BUBBLE_SEEN_KEY, JSON.stringify({ id: nudge.id, path: pathname }));
-      else quiet = seen.path !== pathname && window.matchMedia("(max-width: 767px)").matches;
+      else {
+        const left = seen.left || seen.path !== pathname;
+        if (left && !seen.left) sessionStorage.setItem(BUBBLE_SEEN_KEY, JSON.stringify({ ...seen, left: true }));
+        quiet = left && window.matchMedia("(max-width: 767px)").matches;
+      }
     } catch {
       // Blocked storage: the sentence shows as before.
     }

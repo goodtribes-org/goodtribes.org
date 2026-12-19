@@ -38,17 +38,17 @@ test("Vad ser coachen? namnger sidan, utelämnar kortet när inget är öppet oc
   const items = render();
   expect(document.querySelector("details summary")?.textContent).toBe("Vad ser coachen?");
   expect(items[0]).toBe("Sidan du står på nu (/projects/demo/tasks).");
-  expect(items).not.toContain("Kortet du har öppet.");
+  expect(items).not.toContain("Titeln och kolumnen på kortet du har öppet.");
   expect(items.at(-1)).toBe("Allt coachen föreslår kan du också göra själv, utan den.");
 });
 
 test("Ett öppet kort nämns, och engelskan har samma rader", () => {
   openCard = "card-1";
-  expect(render()).toContain("Kortet du har öppet.");
+  expect(render()).toContain("Titeln och kolumnen på kortet du har öppet.");
   act(() => root.unmount());
   root = createRoot(document.querySelector("main")!);
   language = en;
   const items = render();
-  expect(items).toContain("The card you have open.");
+  expect(items).toContain("The title and column of the card you have open.");
   expect(items).toHaveLength(6);
 });

@@ -38,6 +38,7 @@ export default async function SupportPage({ params }: { params: Promise<{ slug: 
     select: {
       id: true,
       title: true,
+      contentLocale: true,
       neededSkills: { select: { form: true, duration: true, note: true, skill: { select: { id: true, name: true, slug: true } } }, orderBy: { addedAt: "asc" } },
       resourceNeeds: {
         orderBy: [{ order: "asc" }, { createdAt: "asc" }],
@@ -98,7 +99,7 @@ export default async function SupportPage({ params }: { params: Promise<{ slug: 
           <p className="mt-1 text-sm text-dark-slate/55">{t("timeIntro")}</p>
           <div className="mt-4 space-y-4">
             <div className={box}>
-              <FirstTasksPanel tasks={tasks} slug={slug} projectTitle={project.title} userId={userId} />
+              <FirstTasksPanel tasks={tasks} slug={slug} projectTitle={project.title} userId={userId} textLang={project.contentLocale || "sv"} />
               <p className="mt-3 text-xs text-dark-slate/55">{t.rich("workSoFar", { ...work, strong: (c) => <strong className="text-dark-slate">{c}</strong> })}</p>
             </div>
             {project.neededSkills.length > 0 && (
