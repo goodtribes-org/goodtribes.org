@@ -98,10 +98,11 @@ export default function DreamGuide({
   const [draftLimit, setDraftLimit] = useState<OwnDraft[] | null>(ownDrafts && ownDrafts.length >= MAX_DRAFTS ? ownDrafts : null);
   const atDraftLimit = !!draftLimit && !share;
   const [openDreamLimit, setOpenDreamLimit] = useState<number | null>(null);
-  const [similar, setSimilar] = useState<{ slug: string; title: string }[]>([]);
   // The search for similar dreams runs only when the person asks for it,
   // also after coming back (Blueprint: a private dream is searched by choice).
-  const [searched, setSearched] = useState<"no" | "searching" | "done">("no");
+  // It belongs to the text it searched: once the answers change, its hits
+  // (and a late answer) are no longer shown and a new search is offered.
+  const [search, setSearch] = useState<{ text: string; status: "searching" | "done" | "error"; hits: { slug: string; title: string }[] } | null>(null);
   const [backFromLogin, setBackFromLogin] = useState(false);
   const [thinking, setThinking] = useState(false);
   const [error, setError] = useState(false);
@@ -145,14 +146,22 @@ export default function DreamGuide({
   // #236: on the summary, look for open dreams like this one when asked.
   // Search only, no AI, and the text searched is the text at that moment:
   // editing an answer afterwards doesn't search again.
-  const searchText = [answers.dream, answers.idea].filter(Boolean).join(" ");
+  // Only answers the person kept: one marked "Vet inte än" is left out.
+  const searchText = (["dream", "idea"] as const)
+    .filter((a) => !unknown.includes(a))
+    .map((a) => answers[a]?.trim())
+    .filter(Boolean)
+    .join(" ");
+  const currentSearch = search && search.text === searchText ? search : null;
+  const similar = currentSearch?.status === "done" ? currentSearch.hits : [];
   function searchSimilar() {
-    if (searchText.trim().length < 3) return;
-    setSearched("searching");
-    similarDreamsForGuide(searchText)
-      .then((hits) => setSimilar(hits))
-      .catch(() => setSimilar([]))
-      .finally(() => setSearched("done"));
+    const text = searchText;
+    if (text.length < 3) return;
+    const settle = (next: NonNullable<typeof search>) => setSearch((s) => (s && s.text === text ? next : s));
+    setSearch({ text, status: "searching", hits: [] });
+    similarDreamsForGuide(text)
+      .then((hits) => settle({ text, status: "done", hits }))
+      .catch(() => settle({ text, status: "error", hits: [] }));
   }
 
   const area: GuideArea | undefined = GUIDE_AREAS[step];
@@ -435,15 +444,17 @@ export default function DreamGuide({
               </li>
             </ul>
 
-            {searched !== "done" && searchText.trim().length >= 3 && (
+            {currentSearch?.status !== "done" && searchText.length >= 3 && (
               <div className="mt-5 flex flex-wrap items-center gap-3 rounded-2xl border border-dark-slate/10 p-4">
-                <p className="min-w-0 flex-1 text-sm text-dark-slate/75">{t("summary.similarAsk")}</p>
-                <button type="button" onClick={searchSimilar} disabled={searched === "searching"} className="gt-control rounded-full border border-action px-4 py-2 text-sm font-semibold text-action hover:bg-mint disabled:opacity-60">
-                  {searched === "searching" ? t("summary.similarSearching") : t("summary.similarSearch")}
+                <p role={currentSearch?.status === "error" ? "alert" : undefined} className="min-w-0 flex-1 text-sm text-dark-slate/75">
+                  {currentSearch?.status === "error" ? t("summary.similarError") : t("summary.similarAsk")}
+                </p>
+                <button type="button" onClick={searchSimilar} disabled={currentSearch?.status === "searching"} className="gt-control rounded-full border border-action px-4 py-2 text-sm font-semibold text-action hover:bg-mint disabled:opacity-60">
+                  {currentSearch?.status === "searching" ? t("summary.similarSearching") : t("summary.similarSearch")}
                 </button>
               </div>
             )}
-            {searched === "done" && similar.length === 0 && (
+            {currentSearch?.status === "done" && similar.length === 0 && (
               <p role="status" className="mt-5 text-sm text-dark-slate/65">{t("summary.similarNone")}</p>
             )}
             {similar.length > 0 && (

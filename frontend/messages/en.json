@@ -5947,6 +5947,7 @@
       "similarAsk": "Want to see if similar open dreams already exist? Only titles of public dreams are shown, and your text isn't saved.",
       "similarSearch": "Search similar dreams",
       "similarSearching": "Searching…",
+      "similarError": "The search didn't work just now. Your answers are kept, so you can try again.",
       "similarNone": "No similar open dreams found.",
       "similarHeading": "Similar ideas already exist",
       "similarRead": "Read",

@@ -1,6 +1,6 @@
 /** @jest-environment jsdom */
 /* eslint-disable @typescript-eslint/no-require-imports -- jest.mock factories and the modules they mock are loaded with require */
-// Acceptance checks from Codex review of Drömguiden (#753, #758).
+// Acceptance checks from Codex review of Drömguiden (#753, #758), kept in step with prototype/guide.ux.test.tsx.
 // These are expectations from Blueprint "Förverkliga", not snapshots of defects.
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
@@ -71,9 +71,73 @@ test("Utan AI ger lokal följdfråga utan att anropa tjänsten", async () => {
   expect(document.body.textContent).toContain(t.questions.dream.followUp);
   expect(suggestGuideFollowUp).not.toHaveBeenCalled();
 });
-test("Sökningen körs först när personen ber om den", async () => {
-  await showSummary();
-  await act(async () => button(t.summary.similarSearch).click());
+
+// M2. Exercise an explicit search independently of creation, login and AI.
+const press = async (label: string) => {
+  await act(async () => button(label).click());
+};
+async function reviseDream(skip = false) {
+  window.scrollTo = jest.fn();
+  await press(t.change);
+  const box = document.querySelector<HTMLTextAreaElement>("#guide-dream")!;
+  expect(box.value).toBe(dream);
+  if (!skip) {
+    act(() => {
+      Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!.call(
+        box, "Vi vill ge fler barn möjlighet att odla tillsammans på skolgården.",
+      );
+      box.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+  }
+  await press(skip ? t.unknown : t.next);
+  for (let n = 0; n < 10 && document.querySelector("textarea"); n++) await press(t.unknown);
+  await press(t.conditions.toSummary);
+  expect(document.querySelector("h1")?.textContent).toBe(t.summary.heading);
+}
+const oldHit = { slug: "fiktiv", title: "Låna skolmaterial i kvarteret" };
+test("Sökval → noll träffar utan AI eller projektskapande", async () => {
+  await showSummary(true);
+  await press(t.summary.similarSearch);
   expect(similarDreamsForGuide).toHaveBeenCalledTimes(1);
+  expect(document.body.textContent).toContain(t.summary.similarNone);
+  expect(suggestGuideFollowUp).not.toHaveBeenCalled();
+  expect(require("../app/[locale]/projects/new/guide-actions").createProjectFromGuide).not.toHaveBeenCalled();
+});
+test("Svar som valts bort ingår inte i sökningen", async () => {
+  await showSummary(true);
+  await reviseDream(true);
+  expect(document.body.textContent).not.toContain(dream);
+  const search = [...document.querySelectorAll("button")].find(b => b.textContent.trim() === t.summary.similarSearch);
+  if (search) await act(async () => search.click());
+  expect(similarDreamsForGuide.mock.calls.flat().join(" ")).not.toContain(dream);
+});
+test.each([false,true])("Efter ändring krävs nytt sökval, sent svar %s", async (late) => {
+  let finish!: (v: typeof oldHit[]) => void;
+  const response = new Promise<typeof oldHit[]>(resolve => { finish = resolve; });
+  similarDreamsForGuide.mockReturnValueOnce(response);
+  await showSummary(true);
+  await press(t.summary.similarSearch);
+  if (!late) {
+    await act(async () => finish([oldHit]));
+    expect(document.body.textContent).toContain(oldHit.title);
+  }
+  await reviseDream();
+  if (late) await act(async () => finish([oldHit]));
+  expect(similarDreamsForGuide).toHaveBeenCalledTimes(1);
+  expect(document.body.textContent.includes(oldHit.title)).toBe(false);
+  expect(button(t.summary.similarSearch).disabled).toBe(false);
+  await press(t.summary.similarSearch);
+  expect(similarDreamsForGuide).toHaveBeenCalledTimes(2);
+});
+test("Sökfel går att försöka igen och redovisas separat från noll träffar", async () => {
+  similarDreamsForGuide.mockRejectedValueOnce(new Error("Övning"));
+  await showSummary(true);
+  await press(t.summary.similarSearch);
+  expect(document.body.textContent.includes(t.summary.similarNone)).toBe(false);
+  const retry = [...document.querySelectorAll("button")].find(b =>
+    [t.summary.similarSearch, "Försök igen"].includes(b.textContent.trim()));
+  expect(retry).toBeDefined();
+  await act(async () => retry!.click());
+  expect(similarDreamsForGuide).toHaveBeenCalledTimes(2);
   expect(document.body.textContent).toContain(t.summary.similarNone);
 });
