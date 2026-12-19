@@ -510,6 +510,7 @@ export default function KanbanBoard({
           <select
             value={filterCategory}
             onChange={(e) => setFilterCategory(e.target.value)}
+            aria-label={t("filterCategoryLabel")}
             className="text-xs border border-gray-200 rounded-lg px-2.5 py-1.5 bg-white text-gray-700 focus:outline-none focus:border-blue-400"
           >
             <option value="">{t("allCategories")}</option>
@@ -522,6 +523,7 @@ export default function KanbanBoard({
           <select
             value={filterPriority}
             onChange={(e) => setFilterPriority(e.target.value)}
+            aria-label={t("filterPriorityLabel")}
             className="text-xs border border-gray-200 rounded-lg px-2.5 py-1.5 bg-white text-gray-700 focus:outline-none focus:border-blue-400"
           >
             <option value="">{t("allPriorities")}</option>
@@ -535,6 +537,7 @@ export default function KanbanBoard({
             <select
               value={filterAssignee}
               onChange={(e) => setFilterAssignee(e.target.value)}
+              aria-label={t("filterAssigneeLabel")}
               className="text-xs border border-gray-200 rounded-lg px-2.5 py-1.5 bg-white text-gray-700 focus:outline-none focus:border-blue-400"
             >
               <option value="">{t("allAssignees")}</option>
@@ -550,6 +553,7 @@ export default function KanbanBoard({
             value={filterQuery}
             onChange={(e) => setFilterQuery(e.target.value)}
             placeholder={t("searchPlaceholder")}
+            aria-label={t("searchLabel")}
             className="text-xs border border-gray-200 rounded-lg px-2.5 py-1.5 bg-white text-gray-700 placeholder-gray-400 focus:outline-none focus:border-blue-400 w-36"
           />
 

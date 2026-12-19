@@ -83,7 +83,7 @@ function KanbanCardCommentsImpl({
               ? tc("removeLikeLabel")
               : tc("likeLabel")
           }
-          className={`flex items-center gap-1 text-[10px] font-medium transition-colors ${
+          className={`flex min-h-6 items-center gap-1 text-[10px] font-medium transition-colors ${
             liked ? "text-coral" : "text-gray-400 hover:text-coral"
           } ${!canInteract ? "cursor-not-allowed opacity-50" : "cursor-pointer"}`}
         >
@@ -94,7 +94,7 @@ function KanbanCardCommentsImpl({
         </button>
         <button
           onClick={() => setShowComments((v) => !v)}
-          className="flex items-center gap-1 text-[10px] font-medium text-gray-400 hover:text-seagrass transition-colors cursor-pointer"
+          className="flex min-h-6 items-center gap-1 text-[10px] font-medium text-gray-400 hover:text-seagrass transition-colors cursor-pointer"
         >
           {tc("commentButtonText", { count: comments.length })}
         </button>

@@ -253,7 +253,7 @@ function KanbanCardItemImpl({
               type="button"
               onClick={(e) => { e.stopPropagation(); onOpenCard(card); }}
               onPointerDown={(e) => e.stopPropagation()}
-              className="flex items-center justify-center w-5 h-5 rounded bg-gray-100 hover:bg-gray-200 text-gray-500 hover:text-gray-700 transition-colors"
+              className="flex items-center justify-center w-6 h-6 rounded bg-gray-100 hover:bg-gray-200 text-gray-500 hover:text-gray-700 transition-colors"
               title={t("editCardButton")}
               aria-label={t("editCardButton")}
             >
@@ -270,7 +270,7 @@ function KanbanCardItemImpl({
             type="button"
             onClick={(e) => { e.stopPropagation(); setDetailsExpanded((v) => !v); }}
             onPointerDown={(e) => e.stopPropagation()}
-            className="flex items-center justify-center w-5 h-5 rounded bg-gray-100 hover:bg-gray-200 text-gray-500 hover:text-gray-700 transition-colors shrink-0 mt-1"
+            className="flex items-center justify-center w-6 h-6 rounded bg-gray-100 hover:bg-gray-200 text-gray-500 hover:text-gray-700 transition-colors shrink-0 mt-1"
             title={t("toggleDetailsButton")}
             aria-label={t("toggleDetailsButton")}
           >

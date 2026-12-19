@@ -1723,6 +1723,10 @@
     "generatePlanCta": "Skapa min plan"
   },
   "KanbanBoard": {
+    "filterCategoryLabel": "Filtrera på kategori",
+    "filterPriorityLabel": "Filtrera på prioritet",
+    "filterAssigneeLabel": "Filtrera på ansvarig",
+    "searchLabel": "Sök bland korten",
     "stepFilterClear": "Visa alla steg",
     "stepFilter": "Steg: {step}",
     "addCardButton": "Lägg till kort",

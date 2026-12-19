@@ -163,7 +163,7 @@ function KanbanColumnImpl({
           {isLoggedIn && (
             <button
               onClick={() => onOpenModal(col.key)}
-              className="flex items-center gap-1 px-2 py-0.5 rounded text-xs font-semibold text-gray-500 hover:text-gray-800 hover:bg-white border border-transparent hover:border-gray-200 transition-all"
+              className="flex min-h-6 items-center gap-1 px-2 py-0.5 rounded text-xs font-semibold text-gray-500 hover:text-gray-800 hover:bg-white border border-transparent hover:border-gray-200 transition-all"
               title={t("addCardTitle")}
             >
               <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">

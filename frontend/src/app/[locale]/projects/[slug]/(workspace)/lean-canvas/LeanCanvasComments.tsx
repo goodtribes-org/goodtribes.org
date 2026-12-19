@@ -88,6 +88,7 @@ export default function LeanCanvasComments({ projectSlug, comments: initialComme
             ref={ref}
             rows={2}
             placeholder={t("commentPlaceholder")}
+            aria-label={t("commentPlaceholder")}
             className="flex-1 border border-muted-teal rounded px-2 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-coral resize-none"
           />
           <button

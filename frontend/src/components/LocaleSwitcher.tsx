@@ -20,7 +20,7 @@ export default function LocaleSwitcher() {
   }
 
   return (
-    <div className="flex items-center gap-1 text-xs font-semibold shrink-0" aria-label="Byt språk / Switch language">
+    <div role="group" className="flex items-center gap-1 text-xs font-semibold shrink-0" aria-label="Byt språk / Switch language">
       {routing.locales.map((l, i) => (
         <span key={l} className="flex items-center gap-1">
           {i > 0 && <span className="text-dark-slate/20">|</span>}
@@ -28,7 +28,7 @@ export default function LocaleSwitcher() {
             type="button"
             onClick={() => switchTo(l)}
             aria-current={locale === l}
-            className={locale === l ? "text-dark-slate" : "text-dark-slate/40 hover:text-dark-slate transition-colors"}
+            className={`min-h-6 min-w-6 ${locale === l ? "text-dark-slate" : "text-dark-slate/40 hover:text-dark-slate transition-colors"}`}
           >
             {LABELS[l] ?? l.toUpperCase()}
           </button>
