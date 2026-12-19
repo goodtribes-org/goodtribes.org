@@ -34,6 +34,9 @@ export function autoPublishCandidatesWhere(now = new Date()) {
   return {
     status: "DRAFT" as const,
     publishedAt: null,
+    // Imported from a funder's feed only: a call an admin created by hand
+    // (no externalId) is never published automatically (P1-3, Codex 14:58).
+    externalId: { not: null },
     aiSuggestedAt: null,
     OR: [{ rolling: true }, { deadline: { gt: now } }, { deadline: null }],
   };

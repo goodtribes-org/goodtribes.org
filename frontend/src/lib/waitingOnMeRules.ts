@@ -32,7 +32,8 @@ export const GROUP_OF: Record<WaitingKind, WaitingGroup> = {
 // Others are held up by these, so they come first; then the oldest.
 const KIND_ORDER: WaitingKind[] = ["objection", "review", "offer", "join", "poll", "proposals", "invite"];
 
-export function buildWaiting(rows: WaitingRow[]): {
+/** counts: the real number per kind when more exist than the rows fetched. */
+export function buildWaiting(rows: WaitingRow[], counts: Partial<Record<WaitingKind, number>> = {}): {
   decide: WaitingRow[];
   request: WaitingRow[];
   total: number;
@@ -45,8 +46,11 @@ export function buildWaiting(rows: WaitingRow[]): {
   for (const r of sorted) {
     const n = r.count ?? 1;
     byKind[r.kind] = (byKind[r.kind] ?? 0) + n;
-    total += n;
   }
+  for (const [k, n] of Object.entries(counts) as [WaitingKind, number][]) {
+    if (n > (byKind[k] ?? 0)) byKind[k] = n;
+  }
+  for (const n of Object.values(byKind)) total += n ?? 0;
   return {
     decide: sorted.filter((r) => GROUP_OF[r.kind] === "decide"),
     request: sorted.filter((r) => GROUP_OF[r.kind] === "request"),

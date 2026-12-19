@@ -24,10 +24,12 @@ describe("automatic publishing of imported funding calls (integration)", () => {
     const steward = await getStewardUser();
     sourceId = (await prisma.fundingSource.create({ data: { name: `Källa ${s}`, createdById: steward.id } })).id;
     const base = { fundingSourceId: sourceId, url: "https://example.org/u", deadline: future };
-    ids.complete = (await prisma.fundingCall.create({ data: { ...base, title: `Komplett ${s}` } })).id;
-    ids.noLink = (await prisma.fundingCall.create({ data: { ...base, title: `Utan länk ${s}`, url: null } })).id;
-    ids.unpublished = (await prisma.fundingCall.create({ data: { ...base, title: `Avpublicerad ${s}`, publishedAt: new Date() } })).id;
-    ids.closed = (await prisma.fundingCall.create({ data: { ...base, title: `Stängd ${s}`, deadline: new Date(Date.now() - 86_400_000) } })).id;
+    ids.complete = (await prisma.fundingCall.create({ data: { ...base, externalId: `${s}-1`, title: `Komplett ${s}` } })).id;
+    ids.noLink = (await prisma.fundingCall.create({ data: { ...base, externalId: `${s}-2`, title: `Utan länk ${s}`, url: null } })).id;
+    ids.unpublished = (await prisma.fundingCall.create({ data: { ...base, externalId: `${s}-3`, title: `Avpublicerad ${s}`, publishedAt: new Date() } })).id;
+    ids.closed = (await prisma.fundingCall.create({ data: { ...base, externalId: `${s}-4`, title: `Stängd ${s}`, deadline: new Date(Date.now() - 86_400_000) } })).id;
+    // Created by hand in admin (no externalId): never published automatically.
+    ids.manual = (await prisma.fundingCall.create({ data: { ...base, title: `Manuell ${s}` } })).id;
     // The fake AI writes a summary, as the real one would.
     suggest.mockImplementation(async (id: string) => {
       await prisma.fundingCall.update({ where: { id }, data: { summary: "Sammanfattning.", aiSuggestedAt: new Date() } });
@@ -73,6 +75,7 @@ describe("automatic publishing of imported funding calls (integration)", () => {
     expect(await prisma.fundingCall.findUniqueOrThrow({ where: { id: ids.noLink } })).toMatchObject({ status: "DRAFT", summary: "Sammanfattning." });
     expect(await prisma.fundingCall.findUniqueOrThrow({ where: { id: ids.unpublished } })).toMatchObject({ status: "DRAFT", summary: null });
     expect(await prisma.fundingCall.findUniqueOrThrow({ where: { id: ids.closed } })).toMatchObject({ status: "DRAFT", summary: null });
+    expect(await prisma.fundingCall.findUniqueOrThrow({ where: { id: ids.manual } })).toMatchObject({ status: "DRAFT", summary: null });
     expect(r.published).toBeGreaterThanOrEqual(1);
     // The responsible person is told, with a link to the call (P1-3).
     const told = await prisma.outboxEvent.findMany({ where: { type: "notification.create" } });
