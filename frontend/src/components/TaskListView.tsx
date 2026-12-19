@@ -2,6 +2,7 @@
 
 import { useState, useTransition, useEffect, useRef } from "react";
 import { useTranslations } from "next-intl";
+import { useRouter, usePathname } from "next/navigation";
 import type { Member } from "@/components/KanbanBoard";
 import { TokenPayoutDialog } from "./TokenPayoutDialog";
 import type { MoveOverrides } from "@/lib/kanbanMove";
@@ -48,6 +49,7 @@ type Card = {
   githubState?: string | null;
   githubMerged?: boolean;
   githubDraft?: boolean;
+  stepKey?: string | null;
   githubLabels?: string[];
   githubAssignees?: string[];
   subtasks?: Subtask[];
@@ -90,6 +92,7 @@ export default function TaskListView({
   currentUserId,
   isLead,
   members,
+  stepFilter = null,
 }: {
   projectSlug: string;
   initialColumns: Columns;
@@ -97,8 +100,14 @@ export default function TaskListView({
   currentUserId: string | null;
   isLead: boolean;
   members: Member[];
+  // L3a (#762): the same ?steg= filter as the board, so the list shows the same cards.
+  stepFilter?: string | null;
 }) {
   const tShared = useTranslations("KanbanShared");
+  const tBoard = useTranslations("KanbanBoard");
+  const tStep = useTranslations("ProjectPhaseChecklist");
+  const router = useRouter();
+  const pathname = usePathname();
   const [columns, setColumns] = useState<Columns>(initialColumns);
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({ DONE: true });
   const [addingInColumn, setAddingInColumn] = useState<string | null>(null);
@@ -160,11 +169,24 @@ export default function TaskListView({
 
   return (
     <div className="max-w-2xl">
+      {stepFilter && (
+        <span className="mb-3 inline-flex items-center gap-1 rounded-lg border border-action/40 bg-mint px-2.5 py-1 text-xs font-semibold text-action">
+          {tBoard("stepFilter", { step: tStep(stepFilter as Parameters<typeof tStep>[0]) })}
+          <button
+            type="button"
+            onClick={() => router.replace(pathname)}
+            aria-label={tBoard("stepFilterClear")}
+            className="gt-control -my-2 -mr-2 flex items-center justify-center rounded-lg px-2"
+          >
+            ✕
+          </button>
+        </span>
+      )}
       {COLUMN_DEFS.map((col) => (
         <SectionGroup
           key={col.key}
           col={{ ...col, label: tShared(COLUMN_LABEL_KEYS[col.key]) }}
-          cards={columns[col.key as keyof Columns]}
+          cards={stepFilter ? columns[col.key as keyof Columns].filter((c) => c.stepKey === stepFilter) : columns[col.key as keyof Columns]}
           isLoggedIn={isLoggedIn}
           currentUserId={currentUserId}
           isLead={isLead}
