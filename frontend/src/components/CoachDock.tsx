@@ -21,7 +21,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePanelFocus } from "@/lib/usePanelFocus";
 import { useLocale, useTranslations } from "next-intl";
-import { usePathname, useRouter } from "@/i18n/navigation";
+import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import type { CoachState } from "@/lib/coach";
 import { loadCoach, loadCoachCorner, openCoach, sendToCoach, type CoachCorner } from "@/app/coach-actions";
 import { getOpenCard } from "@/lib/openCard";
@@ -32,6 +32,9 @@ import { openConversations } from "./ConversationsPanel";
 const OPEN_EVENT = "gt:coach:open";
 const DEFAULT_EVENT = "gt:coach:default-open";
 export const COACH_CORNER_EVENT = "gt:coach:corner";
+// Whether the coach has a sentence waiting (the bottom bar's dot on a phone).
+export const COACH_NUDGE_EVENT = "gt:coach:nudge";
+const BUBBLE_SEEN_KEY = "gt:coach:bubble-seen";
 const DISMISSED_KEY = "gt:coach:dismissed";
 const PANEL_KEY = "gt:coach:panel";
 const REFRESH_MS = 10 * 60 * 1000;
@@ -242,6 +245,25 @@ export default function CoachDock() {
   });
 
   const nudge = corner?.nudge && !dismissed.includes(corner.nudge.id) && !onPage ? corner.nudge : null;
+  // On a phone the sentence covers the page's own buttons (L5 read-through,
+  // 19 Dec), so it shows on the first page it appears on this session; after
+  // that only a dot on the bottom bar's Coach tab says it's there.
+  const [phoneQuiet, setPhoneQuiet] = useState(false);
+  useEffect(() => {
+    if (!nudge) return;
+    let quiet = false;
+    try {
+      const seen = JSON.parse(sessionStorage.getItem(BUBBLE_SEEN_KEY) ?? "null") as { id: string; path: string } | null;
+      if (!seen || seen.id !== nudge.id) sessionStorage.setItem(BUBBLE_SEEN_KEY, JSON.stringify({ id: nudge.id, path: pathname }));
+      else quiet = seen.path !== pathname && window.matchMedia("(max-width: 767px)").matches;
+    } catch {
+      // Blocked storage: the sentence shows as before.
+    }
+    setPhoneQuiet(quiet);
+  }, [nudge, pathname]);
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent(COACH_NUDGE_EVENT, { detail: { waiting: !!nudge } }));
+  }, [nudge]);
   // A sentence about something on a page (an objection to your decision)
   // leads there; otherwise it opens the coach.
   const answer = () => (nudge?.href ? router.push(nudge.href) : show());
@@ -261,13 +283,19 @@ export default function CoachDock() {
           open and the coach is told about that card (#663); below the panel. */}
       {!open && (
         <div className="coach-dock-corner pointer-events-none fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom,0px))] right-3 z-[55] flex flex-col items-end gap-2 md:bottom-4 md:right-4">
-          {nudge && (
+          {nudge && !phoneQuiet && (
             <div role="status" className="pointer-events-auto w-[min(300px,calc(100vw-24px))] rounded-2xl rounded-br-sm border border-[#E4E4DF] bg-white p-3.5 text-dark-slate shadow-[0_12px_32px_-12px_rgba(37,51,49,.25)]">
               <div className="flex items-start gap-2">
-                <button type="button" onClick={answer} className="flex-1 text-left text-sm leading-snug hover:underline">
-                  {nudge.text}
-                </button>
-                <button type="button" onClick={dismiss} aria-label={t("notNow")} className="-mr-1 -mt-1 px-1 text-lg leading-none text-dark-slate/50 hover:text-dark-slate">
+                {nudge.doItHref ? (
+                  <Link href={nudge.doItHref} className="flex-1 text-left text-sm leading-snug underline decoration-dark-slate/30 underline-offset-2 hover:decoration-dark-slate">
+                    {nudge.text}
+                  </Link>
+                ) : (
+                  <button type="button" onClick={answer} className="flex-1 text-left text-sm leading-snug hover:underline">
+                    {nudge.text}
+                  </button>
+                )}
+                <button type="button" onClick={dismiss} aria-label={t("notNow")} className="-mr-2 -mt-2 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-lg leading-none text-dark-slate/50 hover:text-dark-slate">
                   ×
                 </button>
               </div>

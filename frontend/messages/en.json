@@ -5527,6 +5527,7 @@
     }
   },
   "PersonalBar": {
+    "coachWaiting": "(has something to say)",
     "aria": "Your GoodTribes",
     "close": "Close",
     "loading": "Loading…",
@@ -7963,5 +7964,10 @@
       "objection": "Objection to your decision: {title}",
       "invite": "You're invited to {project}"
     }
+  },
+  "SpotlightTour": {
+    "skip": "Skip",
+    "next": "Next",
+    "done": "Done"
   }
 }

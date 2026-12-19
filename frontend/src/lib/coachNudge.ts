@@ -10,7 +10,10 @@ import type { TodoItem, PulseStatus } from "@/lib/yourTribe";
 
 export type NudgeKind = "waiting" | "daily" | "push";
 // href: where clicking the sentence leads (e.g. the decision with an objection).
-export type Nudge = { id: string; kind: NudgeKind; key: string; values: Record<string, string>; href?: string };
+// doItHref: where the person can do it themselves, without the coach (Codex
+// H3, L4 read-through 19 Dec): the sentence links there and "Svara" still
+// opens the coach.
+export type Nudge = { id: string; kind: NudgeKind; key: string; values: Record<string, string>; href?: string; doItHref?: string };
 
 export type NudgeInput = {
   level: CoachLevel;
@@ -56,7 +59,7 @@ export function pickNudge(input: NudgeInput): Nudge | null {
   const objection = input.objections?.[0];
   if (objection) candidates.push({ id: `objection-${objection.id}`, kind: "waiting", key: "objection", values: { name: objection.who ?? "", decision: objection.decision, project: objection.project }, href: objection.href });
   const join = todos.find((t) => t.kind === "joinRequest");
-  if (join && join.kind === "joinRequest") candidates.push({ id: `join-${join.id}`, kind: "waiting", key: "joinRequest", values: { name: join.name ?? "", project: join.project } });
+  if (join && join.kind === "joinRequest") candidates.push({ id: `join-${join.id}`, kind: "waiting", key: "joinRequest", values: { name: join.name ?? "", project: join.project }, doItHref: join.href });
   if (unansweredCoach && now - unansweredCoach.createdAt.getTime() < 3 * DAY) {
     candidates.push({ id: `coach-${unansweredCoach.id}`, kind: "waiting", key: "coachWaiting", values: {} });
   }
@@ -71,9 +74,9 @@ export function pickNudge(input: NudgeInput): Nudge | null {
   const overdue = todos.find((t) => t.kind === "task" && t.overdue);
   const next = todos.find((t) => t.kind === "nextStep");
   const task = todos.find((t) => t.kind === "task");
-  if (overdue && overdue.kind === "task") candidates.push({ id: `overdue-${overdue.id}`, kind: "daily", key: "taskOverdue", values: { task: overdue.title, project: overdue.project } });
-  if (next && next.kind === "nextStep") candidates.push({ id: `next-${next.id}-${next.step}`, kind: "daily", key: "nextStep", values: { project: next.project, step: next.step } });
-  if (task && task.kind === "task") candidates.push({ id: `task-${task.id}`, kind: "daily", key: task.due ? "taskDue" : "task", values: { task: task.title, project: task.project, ...(task.due ? { due: day(task.due) } : {}) } });
+  if (overdue && overdue.kind === "task") candidates.push({ id: `overdue-${overdue.id}`, kind: "daily", key: "taskOverdue", values: { task: overdue.title, project: overdue.project }, doItHref: overdue.href });
+  if (next && next.kind === "nextStep") candidates.push({ id: `next-${next.id}-${next.step}`, kind: "daily", key: "nextStep", values: { project: next.project, step: next.step }, doItHref: next.href });
+  if (task && task.kind === "task") candidates.push({ id: `task-${task.id}`, kind: "daily", key: task.due ? "taskDue" : "task", values: { task: task.title, project: task.project, ...(task.due ? { due: day(task.due) } : {}) }, doItHref: task.href });
 
   for (const kind of kinds) {
     const hit = candidates.find((c) => c.kind === kind);

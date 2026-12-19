@@ -15,10 +15,10 @@ export default async function FirstTaskCard({ task, reason, locale = "sv" }: { t
   return (
     <div className="flex h-full w-full flex-col gap-2.5 rounded-2xl border border-[#E4E4DF] bg-white p-4">
       <div className="flex items-center gap-2 text-xs text-[#4A514D]">
-        <Link href={`/projects/${task.project.slug}`} className="min-w-0 truncate font-bold text-[#1B1F1D] hover:underline">{task.project.title}</Link>
+        <Link href={`/projects/${task.project.slug}`} lang={task.project.lang} className="min-w-0 truncate font-bold text-[#1B1F1D] hover:underline">{task.project.title}</Link>
       </div>
-      <p className="text-base font-bold leading-snug text-[#1B1F1D]">{task.title}</p>
-      {task.why && <p className="text-sm leading-relaxed text-[#4A514D] line-clamp-3">{task.why}</p>}
+      <p lang={task.project.lang} className="text-base font-bold leading-snug text-[#1B1F1D]">{task.title}</p>
+      {task.why && <p lang={task.project.lang} className="text-sm leading-relaxed text-[#4A514D] line-clamp-3">{task.why}</p>}
       {reason && (
         <p className="rounded-lg bg-seagrass/10 px-2.5 py-1.5 text-xs font-semibold text-seagrass">
           {reason.kind === "skill"

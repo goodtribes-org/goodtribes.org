@@ -371,11 +371,12 @@ export default async function ProjectDetailPage({
                 {content.description ? (
                   content.description.trimStart().startsWith("<") ? (
                     <article
+                      lang={content.lang}
                       className="prose max-w-none text-[17px] leading-relaxed text-dark-slate/80 prose-headings:text-dark-slate prose-a:text-seagrass prose-a:no-underline hover:prose-a:underline prose-strong:text-dark-slate prose-img:max-w-full prose-img:rounded-xl"
                       dangerouslySetInnerHTML={{ __html: sanitizeHtml(content.description) }}
                     />
                   ) : (
-                    <article className="prose max-w-none text-[17px] leading-relaxed text-dark-slate/80 prose-headings:text-dark-slate prose-a:text-seagrass prose-a:no-underline hover:prose-a:underline prose-strong:text-dark-slate prose-img:rounded-xl">
+                    <article lang={content.lang} className="prose max-w-none text-[17px] leading-relaxed text-dark-slate/80 prose-headings:text-dark-slate prose-a:text-seagrass prose-a:no-underline hover:prose-a:underline prose-strong:text-dark-slate prose-img:rounded-xl">
                       <ReactMarkdown>{content.description}</ReactMarkdown>
                     </article>
                   )
