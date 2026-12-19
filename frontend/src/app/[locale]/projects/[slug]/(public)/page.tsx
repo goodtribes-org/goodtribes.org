@@ -288,9 +288,9 @@ export default async function ProjectDetailPage({
   // or points (Blueprint: no person is compared with another). Only people who
   // show their profile, and never the agents.
   const teamPeople = project.members
-    .filter((m) => m.role !== "FOLLOWER" && m.user.showProfile && !isAgentEmail(m.user.email))
+    .filter((m) => m.role !== "FOLLOWER" && m.user.showProfile && !!m.user.name?.trim() && !isAgentEmail(m.user.email))
     .slice(0, 6)
-    .map((m) => ({ id: m.user.id, name: m.user.name ?? "", image: m.user.image }));
+    .map((m) => ({ id: m.user.id, name: m.user.name!.trim(), image: m.user.image }));
   const teamCount = project.members.filter((m) => m.role !== "FOLLOWER" && !isAgentEmail(m.user.email)).length;
 
   // #383: the visitor's page — one card (picture and the way in), the menu row,

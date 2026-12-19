@@ -59,15 +59,15 @@ export default function FirstTaskFilters({ filters, sdgs, sdgLabels }: { filters
         <option value="remote">{t("placeRemote")}</option>
         <option value="onsite">{t("placeOnsite")}</option>
       </select>
-      <form onSubmit={(e) => { e.preventDefault(); go({ q: query.trim() || null }); }} className="flex gap-2">
+      <form onSubmit={(e) => { e.preventDefault(); go({ q: query.trim() || null }); }} className="flex w-full max-w-full gap-2 sm:w-auto">
         <input
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder={t("searchPlaceholder")}
-          className="w-56 text-xs border border-muted-teal rounded-lg px-3 py-1.5 bg-white text-dark-slate placeholder-dark-slate/40 focus:outline-none focus:ring-2 focus:ring-coral"
+          className="min-w-0 flex-1 sm:w-56 sm:flex-none text-xs border border-muted-teal rounded-lg px-3 py-1.5 bg-white text-dark-slate placeholder-dark-slate/40 focus:outline-none focus:ring-2 focus:ring-coral"
         />
-        <button type="submit" className="text-xs font-semibold rounded-lg px-4 py-1.5 bg-coral text-white hover:bg-coral/90">{t("search")}</button>
+        <button type="submit" className="shrink-0 text-xs font-semibold rounded-lg px-4 py-1.5 bg-coral text-white hover:bg-coral/90">{t("search")}</button>
       </form>
     </div>
   );

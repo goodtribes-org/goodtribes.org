@@ -177,7 +177,7 @@ export default function FirstTasksPanel({ tasks, slug, projectTitle, userId, tex
                 <span className="shrink-0 text-[11px] text-dark-slate/50">{t("full")}</span>
               ) : (
                 <button type="button" onClick={() => setOpen(task)} className="shrink-0 rounded-full bg-coral px-3 py-1 text-xs font-bold text-white hover:bg-coral/90">
-                  {task.choose ? t("signUp") : t("take")}
+                  {t("readTask")}
                 </button>
               )}
             </div>
