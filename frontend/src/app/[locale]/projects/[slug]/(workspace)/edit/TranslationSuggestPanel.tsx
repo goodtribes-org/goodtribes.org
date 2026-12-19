@@ -46,6 +46,17 @@ export default function TranslationSuggestPanel({
     <div className="border border-muted-teal/30 rounded-xl p-4">
       <div className="flex items-center justify-between gap-3 mb-1">
         <p className="text-sm font-semibold text-dark-slate">{t("heading")}</p>
+        <div className="flex flex-shrink-0 items-center gap-2">
+        {/* Riktlinje 6: a translation never depends on AI credits. */}
+        {!draft && (
+          <button
+            type="button"
+            onClick={() => { setError(null); setSaved(false); setDraft({ title: "", summary: "", description: "" }); }}
+            className="min-h-6 text-xs font-medium text-dark-slate/80 hover:text-dark-slate underline underline-offset-2"
+          >
+            {t("writeYourselfButton")}
+          </button>
+        )}
         <button
           type="button"
           disabled={isGenerating}
@@ -54,6 +65,7 @@ export default function TranslationSuggestPanel({
         >
           {isGenerating ? t("generatingButton") : draft ? t("regenerateButton") : t("generateButton")}
         </button>
+        </div>
       </div>
       <p className="text-xs text-dark-slate/60 mb-3">{t("hint")}</p>
 

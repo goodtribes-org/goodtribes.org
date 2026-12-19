@@ -1027,7 +1027,8 @@
   },
   "TranslationSuggestPanel": {
     "heading": "English translation",
-    "hint": "A suggested translation of the Swedish text above — review and edit before saving.",
+    "hint": "Get a suggested translation of the Swedish text above, or write it yourself. Review and edit before you save.",
+    "writeYourselfButton": "Write it yourself",
     "generateButton": "Suggest English translation",
     "regenerateButton": "Suggest again",
     "generatingButton": "Generating…",

@@ -1027,7 +1027,8 @@
   },
   "TranslationSuggestPanel": {
     "heading": "Engelsk översättning",
-    "hint": "Ett förslag på översättning av den svenska texten ovan — granska och redigera innan du sparar.",
+    "hint": "Föreslå en översättning av den svenska texten ovan, eller skriv den själv. Granska och redigera innan du sparar.",
+    "writeYourselfButton": "Skriv själv",
     "generateButton": "Föreslå engelsk översättning",
     "regenerateButton": "Föreslå igen",
     "generatingButton": "Genererar…",
