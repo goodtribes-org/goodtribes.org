@@ -85,7 +85,7 @@ export default function FieldProvenanceBadge({
       : isGuess
         ? "bg-amber-100 text-amber-800 border-amber-300"
         : "bg-amber-50 text-amber-700 border-amber-300";
-  const pill = `rounded-full border px-1.5 py-px text-[10px] font-medium ${pillClass}`;
+  const pill = `inline-flex min-h-6 items-center rounded-full border px-1.5 py-px text-[10px] font-medium ${pillClass}`;
 
   if (!canEdit) return <span className={pill} title={hint}>{label}</span>;
 

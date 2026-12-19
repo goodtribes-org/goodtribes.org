@@ -21,8 +21,8 @@ function Shell({ title, link, children }: { title: string; link?: { href?: strin
     <section className="flex min-w-0 flex-col gap-3 rounded-[24px] border border-[#E4E4DF] bg-white p-5 sm:p-6">
       <div className="flex items-baseline justify-between gap-3">
         <h2 className="m-0 text-lg font-bold text-dark-slate">{title}</h2>
-        {link?.href && <Link href={link.href} className="shrink-0 text-xs font-semibold text-[#C2410C] hover:underline">{link.label}</Link>}
-        {link?.onClick && <button type="button" onClick={link.onClick} className="shrink-0 text-xs font-semibold text-[#C2410C] hover:underline">{link.label}</button>}
+        {link?.href && <Link href={link.href} className="inline-flex min-h-6 shrink-0 items-center text-xs font-semibold text-[#C2410C] hover:underline">{link.label}</Link>}
+        {link?.onClick && <button type="button" onClick={link.onClick} className="inline-flex min-h-6 shrink-0 items-center text-xs font-semibold text-[#C2410C] hover:underline">{link.label}</button>}
       </div>
       {children}
     </section>

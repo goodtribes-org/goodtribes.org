@@ -8,7 +8,7 @@ export function Panel({ title, link, children }: { title: string; link?: { href:
       <div className="flex items-baseline justify-between gap-3">
         <h2 className="m-0 text-lg font-bold text-dark-slate">{title}</h2>
         {link && (
-          <Link href={link.href} className="shrink-0 text-xs font-semibold text-[#C2410C] hover:underline">{link.label}</Link>
+          <Link href={link.href} className="inline-flex min-h-6 shrink-0 items-center text-xs font-semibold text-[#C2410C] hover:underline">{link.label}</Link>
         )}
       </div>
       {children}

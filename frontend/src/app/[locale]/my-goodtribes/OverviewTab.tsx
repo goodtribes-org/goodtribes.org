@@ -68,7 +68,7 @@ export default async function OverviewTab({ userId, locale }: { userId: string; 
                   ))}
                 </div>
                 {p.journey.nextStepKey && p.journey.nextStepHref && (
-                  <Link href={p.journey.nextStepHref} className="self-start text-[13px] text-dark-slate/80 hover:underline">
+                  <Link href={p.journey.nextStepHref} className="inline-flex min-h-6 items-center self-start text-[13px] text-dark-slate/80 hover:underline">
                     <span className="font-semibold text-[#C2410C]">{t("nextStep")}</span>{" "}
                     {tStep.has(p.journey.nextStepKey) ? tStep(p.journey.nextStepKey) : p.journey.nextStepKey} →
                   </Link>
