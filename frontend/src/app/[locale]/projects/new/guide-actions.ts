@@ -14,6 +14,7 @@ import { MAX_DRAFTS, listOwnDrafts, type OwnDraft } from "@/lib/projectVisibilit
 import { openChallengeBySlug } from "@/lib/challenges";
 import { openCallBySlug } from "@/lib/fundingCalls/public";
 import { applyProjectModel } from "@/lib/projectModels";
+import { saveGuideAnswersToCanvas } from "@/lib/guideCanvas";
 import { escapeHtml } from "@/lib/renderBody";
 import { markChecklistDone } from "@/app/[locale]/projects/[slug]/guide/actions";
 import { createProjectFromDream } from "./samtal/actions";
@@ -294,6 +295,8 @@ async function createWithoutAi(input: GuideInput, userId: string, t: T, opts: Cr
       },
     });
   }
+  // L2 (#760): the same answers in the canvas boxes, as the founder's own words.
+  await saveGuideAnswersToCanvas(project, input, userId);
   // "Vet inte än" → a card each in the Idé phase, the founder's own, on the
   // step where it gets answered (so the step shows it).
   if (input.unknown.length) {

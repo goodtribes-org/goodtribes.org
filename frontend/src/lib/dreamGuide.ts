@@ -125,3 +125,29 @@ export function fallbackTitle(input: GuideInput): string {
   }
   return title.replace(/[.,;:!?]+$/, "") || "Mitt projekt";
 }
+
+// L2 (#760): the guide uses the same boxes as Resan, so nothing has to be
+// rewritten or translated by AI. Without AI, each answer goes word for word
+// into its Social Lean Canvas block (a follow-up answer with it). "Varför du"
+// has no block of its own and stays in the description. A "Vet inte än"
+// answer leaves its block empty.
+export const GUIDE_CANVAS_FIELD = {
+  dream: "purpose",
+  problem: "jobsToBeDone",
+  idea: "solution",
+  people: "customerSegments",
+} as const satisfies Partial<Record<GuideArea, string>>;
+
+export type GuideCanvasField = (typeof GUIDE_CANVAS_FIELD)[keyof typeof GUIDE_CANVAS_FIELD];
+
+export function guideCanvasValues(input: Pick<GuideInput, "answers" | "followUps" | "unknown">): Partial<Record<GuideCanvasField, string>> {
+  const out: Partial<Record<GuideCanvasField, string>> = {};
+  for (const [area, field] of Object.entries(GUIDE_CANVAS_FIELD) as [keyof typeof GUIDE_CANVAS_FIELD, GuideCanvasField][]) {
+    if (input.unknown.includes(area)) continue;
+    const answer = input.answers[area]?.trim();
+    if (!answer) continue;
+    const followUp = input.followUps[area]?.answer?.trim();
+    out[field] = followUp ? `${answer}\n\n${followUp}` : answer;
+  }
+  return out;
+}
