@@ -31,6 +31,11 @@ describe("coach nudges by rules (#377)", () => {
     expect(pickNudge({ ...base, todos: [next] })).toMatchObject({ key: "nextStep", values: { step: "target_audience_interviews" } });
   });
 
+  it("links the sentence to where the person can do it themselves (Codex H3)", () => {
+    expect(pickNudge({ ...base, todos: [overdue] })?.doItHref).toBe(overdue.href);
+    expect(pickNudge({ ...base, todos: [next] })?.doItHref).toBe(next.href);
+  });
+
   it("Rak doesn't nag about promises or still projects", () => {
     expect(pickNudge({ ...base, promises: [latePromise], pulse: [{ title: "Cykelköket", status: "still", isLead: true }] })).toBeNull();
   });

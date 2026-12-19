@@ -5527,6 +5527,7 @@
     }
   },
   "PersonalBar": {
+    "coachWaiting": "(har något att säga)",
     "aria": "Ditt GoodTribes",
     "close": "Stäng",
     "loading": "Laddar…",
@@ -7963,5 +7964,10 @@
       "objection": "Invändning på ditt beslut: {title}",
       "invite": "Du är inbjuden till {project}"
     }
+  },
+  "SpotlightTour": {
+    "skip": "Hoppa över",
+    "next": "Nästa",
+    "done": "Klart"
   }
 }

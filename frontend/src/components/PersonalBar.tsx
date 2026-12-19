@@ -16,7 +16,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
 import type { PanelItem, PanelPulse } from "@/app/api/me/panel/route";
-import { COACH_CORNER_EVENT, openCoachDock } from "./CoachDock";
+import { COACH_CORNER_EVENT, COACH_NUDGE_EVENT, openCoachDock } from "./CoachDock";
 import RemindLaterButton, { REMINDED_EVENT } from "./RemindLaterButton";
 
 const ITEMS = [
@@ -38,6 +38,12 @@ export default function PersonalBar() {
   const pathname = usePathname();
   const [open, setOpen] = useState<Key | null>(null);
   const [coachOn, setCoachOn] = useState(false);
+  const [coachWaiting, setCoachWaiting] = useState(false);
+  useEffect(() => {
+    const on = (e: Event) => setCoachWaiting(!!(e as CustomEvent<{ waiting: boolean }>).detail?.waiting);
+    window.addEventListener(COACH_NUDGE_EVENT, on);
+    return () => window.removeEventListener(COACH_NUDGE_EVENT, on);
+  }, []);
   const [items, setItems] = useState<Partial<Record<Key, PanelItem[]>>>({});
   const [counts, setCounts] = useState({ todo: 0, moving: 0 });
   const barRef = useRef<HTMLDivElement>(null);
@@ -211,7 +217,10 @@ export default function PersonalBar() {
                 className="relative flex flex-col items-center gap-0.5 px-4 py-2 text-[11px] text-dark-slate/70 hover:text-dark-slate sm:flex-row sm:gap-1.5 sm:px-3 sm:py-3 sm:text-sm"
               >
                 {coachOn ? (
-                  <span className="flex h-[18px] w-[18px] items-center justify-center rounded-full bg-[#E8531F] text-[10px] text-white sm:h-4 sm:w-4" aria-hidden="true">✦</span>
+                  <span className="relative flex h-[18px] w-[18px] items-center justify-center rounded-full bg-[#E8531F] text-[10px] text-white sm:h-4 sm:w-4" aria-hidden="true">
+                    ✦
+                    {coachWaiting && <span className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full border-2 border-white bg-[#F39A3D]" />}
+                  </span>
                 ) : (
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className="h-[18px] w-[18px] sm:h-4 sm:w-4" aria-hidden="true">
                     <circle cx="12" cy="12" r="10" />
@@ -219,6 +228,7 @@ export default function PersonalBar() {
                   </svg>
                 )}
                 {coachOn ? t("coach") : t("help")}
+                {coachOn && coachWaiting && <span className="sr-only">{t("coachWaiting")}</span>}
               </button>
             </li>
           </ul>

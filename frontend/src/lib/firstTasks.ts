@@ -179,7 +179,8 @@ export type FirstTaskListItem = {
   place: string | null;
   choose: boolean;
   tokens: number;
-  project: { slug: string; title: string; sdgGoals: number[]; commercial: boolean; phase: string; ownerId: string; neededSkills: { id: string; name: string }[] };
+  // lang: the language the project writes in, for lang= on its text (WCAG 3.1.2).
+  project: { slug: string; title: string; sdgGoals: number[]; commercial: boolean; phase: string; ownerId: string; neededSkills: { id: string; name: string }[]; lang: string };
   founder: { name: string | null; image: string | null };
 };
 
@@ -230,7 +231,7 @@ export async function searchFirstTasks(f: FirstTaskFilters, page: { take: number
       select: {
         id: true, title: true, priority: true, lockedTokenValue: true,
         firstTaskWhy: true, firstTaskTime: true, firstTaskPlace: true, firstTaskChoose: true,
-        project: { select: { slug: true, title: true, sdgGoals: true, legalType: true, phase: true, ownerId: true, neededSkills: { select: { skill: { select: { id: true, name: true } } } }, owner: { select: { name: true, image: true } } } },
+        project: { select: { slug: true, title: true, contentLocale: true, sdgGoals: true, legalType: true, phase: true, ownerId: true, neededSkills: { select: { skill: { select: { id: true, name: true } } } }, owner: { select: { name: true, image: true } } } },
       },
     }),
   ]);
@@ -248,6 +249,7 @@ export async function searchFirstTasks(f: FirstTaskFilters, page: { take: number
         slug: c.project.slug, title: c.project.title, sdgGoals: c.project.sdgGoals,
         commercial: (COMMERCIAL_TYPES as readonly string[]).includes(c.project.legalType), phase: c.project.phase,
         ownerId: c.project.ownerId, neededSkills: c.project.neededSkills.map((n) => n.skill),
+        lang: c.project.contentLocale || "sv",
       },
       founder: { name: c.project.owner.name, image: c.project.owner.image },
     })),

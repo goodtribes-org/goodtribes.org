@@ -59,7 +59,7 @@ export async function changeCoachLevel(level: CoachLevel): Promise<CoachState | 
 
 // question/replies: when the coach is waiting for an answer, what it asked and
 // the quick replies under it, so a page can show them where the person is.
-export type CoachCorner = { available: boolean; level: CoachLevel; nudge: { id: string; kind: NudgeKind; text: string; href?: string; question?: string; replies?: string[] } | null };
+export type CoachCorner = { available: boolean; level: CoachLevel; nudge: { id: string; kind: NudgeKind; text: string; href?: string; doItHref?: string; question?: string; replies?: string[] } | null };
 
 /** What the corner button shows: whether the coach is there, and its one
  *  sentence (rules over your own data — no model call, costs nothing). */
@@ -87,5 +87,5 @@ export async function loadCoachCorner(locale: string): Promise<CoachCorner | nul
   if (values.step) values.step = tStep.has(values.step) ? tStep(values.step) : values.step;
   if ((nudge.key === "joinRequest" || nudge.key === "objection") && !values.name) values.name = t("someone");
   const asked = nudge.key === "coachWaiting" && lastCoach ? { question: lastQuestion(lastCoach.body) || undefined, replies: lastCoach.quickReplies.slice(0, 3) } : {};
-  return { available, level, nudge: { id: nudge.id, kind: nudge.kind, text: t(nudge.key as never, values as never), href: nudge.href, ...asked } };
+  return { available, level, nudge: { id: nudge.id, kind: nudge.kind, text: t(nudge.key as never, values as never), href: nudge.href, doItHref: nudge.doItHref, ...asked } };
 }

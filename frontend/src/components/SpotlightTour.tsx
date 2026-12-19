@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
+import { useTranslations } from "next-intl";
 
 export type TourStep = {
   target: string; // matches a [data-tour="..."] attribute
@@ -20,6 +21,7 @@ export default function SpotlightTour({
   steps: TourStep[];
   onDismiss: () => void;
 }) {
+  const t = useTranslations("SpotlightTour");
   const [stepIndex, setStepIndex] = useState(0);
   const [rect, setRect] = useState<Rect | null>(null);
   const [mounted, setMounted] = useState(false);
@@ -114,16 +116,16 @@ export default function SpotlightTour({
             <button
               type="button"
               onClick={onDismiss}
-              className="text-xs text-dark-slate/40 hover:text-dark-slate transition-colors"
+              className="min-h-6 px-1 text-xs text-dark-slate/60 hover:text-dark-slate transition-colors"
             >
-              Hoppa över
+              {t("skip")}
             </button>
             <button
               type="button"
               onClick={() => (isLast ? onDismiss() : setStepIndex((i) => i + 1))}
               className="px-3 py-1.5 rounded-lg bg-seagrass text-white text-xs font-semibold hover:bg-seagrass/90 transition-colors"
             >
-              {isLast ? "Klart" : "Nästa"}
+              {isLast ? t("done") : t("next")}
             </button>
           </div>
         </div>

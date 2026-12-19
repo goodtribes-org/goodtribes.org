@@ -93,6 +93,26 @@ function CardDetailModalImpl({
   // below needs to fold in whatever's typed but not yet added.
   const [newSubtaskInput, setNewSubtaskInput] = useState("");
   const subtasksMountedRef = useRef(false);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const opener = document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : null;
+    dialogRef.current?.focus();
+    // Tab stays in the dialog while it's open.
+    const trap = (e: KeyboardEvent) => {
+      const d = dialogRef.current;
+      if (e.key !== "Tab" || !d) return;
+      const items = [...d.querySelectorAll<HTMLElement>('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[contenteditable="true"],[tabindex]:not([tabindex="-1"])')].filter((el) => el.offsetParent !== null);
+      if (items.length === 0) return;
+      const first = items[0], last = items[items.length - 1];
+      if (e.shiftKey && (document.activeElement === first || document.activeElement === d)) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && (document.activeElement === last || !d.contains(document.activeElement))) { e.preventDefault(); first.focus(); }
+    };
+    document.addEventListener("keydown", trap);
+    return () => {
+      document.removeEventListener("keydown", trap);
+      if (opener?.isConnected) opener.focus();
+    };
+  }, []);
   useEffect(() => {
     if (!subtasksMountedRef.current) { subtasksMountedRef.current = true; return; }
     onSubtasksChanged?.(card.id, localSubtasks);
@@ -252,11 +272,20 @@ function CardDetailModalImpl({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center">
       <div className="absolute inset-0 bg-black/30 backdrop-blur-[1px]" onClick={onClose} />
-      <div className="relative bg-white w-full max-w-2xl max-h-[90vh] shadow-2xl flex flex-col rounded-xl mx-4">
+      {/* A real dialog (L4 read-through 19 Dec): announced as one, focus moves
+          into it when it opens and back when it closes. */}
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label={card.title || tCard("newCardBadge")}
+        tabIndex={-1}
+        className="relative bg-white w-full max-w-2xl max-h-[90vh] shadow-2xl flex flex-col rounded-xl mx-4 outline-none"
+      >
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-3 border-b border-gray-100 shrink-0">
           <span className="text-xs font-semibold text-gray-400 uppercase tracking-wider">{isNew ? tCard("newCardBadge") : columnLabel}</span>
-          <button onClick={onClose} aria-label={tCard("closeAria")} className="text-gray-400 hover:text-gray-700 transition-colors text-xl leading-none">×</button>
+          <button onClick={onClose} aria-label={tCard("closeAria")} className="-mr-2 flex h-8 w-8 items-center justify-center rounded-full text-gray-400 hover:text-gray-700 transition-colors text-xl leading-none">×</button>
         </div>
 
         {/* Scrollable body */}
