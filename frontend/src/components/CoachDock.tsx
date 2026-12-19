@@ -24,7 +24,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import type { CoachState } from "@/lib/coach";
 import { loadCoach, loadCoachCorner, openCoach, sendToCoach, type CoachCorner } from "@/app/coach-actions";
-import { getOpenCard } from "@/lib/openCard";
+import { getOpenCard, OPEN_CARD_EVENT } from "@/lib/openCard";
 import CoachThread, { CoachMark } from "./CoachThread";
 import HelpPanel from "./HelpPanel";
 import { openConversations } from "./ConversationsPanel";
@@ -249,6 +249,14 @@ export default function CoachDock() {
   // 19 Dec), so it shows on the first page it appears on this session; after
   // that only a dot on the bottom bar's Coach tab says it's there.
   const [phoneQuiet, setPhoneQuiet] = useState(false);
+  // A card open in a dialog: on a phone the sentence would cover its buttons.
+  const [cardOpen, setCardOpen] = useState(false);
+  useEffect(() => {
+    const f = () => setCardOpen(!!getOpenCard() && window.matchMedia("(max-width: 767px)").matches);
+    f();
+    window.addEventListener(OPEN_CARD_EVENT, f);
+    return () => window.removeEventListener(OPEN_CARD_EVENT, f);
+  }, []);
   useEffect(() => {
     if (!nudge) return;
     let quiet = false;
@@ -283,7 +291,7 @@ export default function CoachDock() {
           open and the coach is told about that card (#663); below the panel. */}
       {!open && (
         <div className="coach-dock-corner pointer-events-none fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom,0px))] right-3 z-[55] flex flex-col items-end gap-2 md:bottom-4 md:right-4">
-          {nudge && !phoneQuiet && (
+          {nudge && !phoneQuiet && !cardOpen && (
             <div role="status" className="pointer-events-auto w-[min(300px,calc(100vw-24px))] rounded-2xl rounded-br-sm border border-[#E4E4DF] bg-white p-3.5 text-dark-slate shadow-[0_12px_32px_-12px_rgba(37,51,49,.25)]">
               <div className="flex items-start gap-2">
                 {nudge.doItHref ? (
