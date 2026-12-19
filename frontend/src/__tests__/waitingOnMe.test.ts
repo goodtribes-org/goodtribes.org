@@ -19,3 +19,13 @@ describe("buildWaiting (#776)", () => {
     expect(buildWaiting([])).toEqual({ decide: [], request: [], total: 0, byKind: {} });
   });
 });
+
+describe("buildWaiting counts beyond the rows shown", () => {
+  it("uses the real number when more exist than were fetched", () => {
+    const rows = Array.from({ length: 20 }, (_, i) => row(`rev-${i}`, "review", "2026-12-10"));
+    const w = buildWaiting(rows, { review: 22 });
+    expect(w.decide).toHaveLength(20);
+    expect(w.byKind.review).toBe(22);
+    expect(w.total).toBe(22);
+  });
+});

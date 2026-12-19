@@ -89,7 +89,15 @@ export async function getWaitingOnMe(userId: string, email: string | null | unde
       .filter((i) => !titleById.has(i.projectId))
       .map((i) => ({ key: `invite:${i.id}`, kind: "invite" as const, title: "", project: i.project.title, href: `/invite/${i.token}`, at: i.createdAt })),
   ];
-  return buildWaiting(rows);
+  // The rows stop at MAX_PER_KIND; the number counts every one (Codex: 21 of 22).
+  const full = (n: number) => n >= MAX_PER_KIND;
+  const [reviewCount, offerCount, joinCount, pollCount] = await Promise.all([
+    full(reviews.length) ? prisma.kanbanCard.count({ where: { projectSlug: { in: leadSlugs }, column: "REVIEW", OR: [{ assigneeId: null }, { assigneeId: { not: userId } }] } }) : reviews.length,
+    full(offers.length) ? prisma.taskOffer.count({ where: { status: "PENDING", card: { projectSlug: { in: leadSlugs } } } }) : offers.length,
+    full(joins.length) ? prisma.projectJoinRequest.count({ where: { projectId: { in: leadIds }, status: "pending" } }) : joins.length,
+    full(polls.length) ? prisma.poll.count({ where: { projectSlug: { in: memberSlugs }, status: "open", votes: { none: { userId } }, OR: [{ deadline: null }, { deadline: { gt: now } }] } }) : polls.length,
+  ]);
+  return buildWaiting(rows, { review: reviewCount, offer: offerCount, join: joinCount, poll: pollCount });
 }
 
 export type WaitingOnMe = Awaited<ReturnType<typeof getWaitingOnMe>>;
