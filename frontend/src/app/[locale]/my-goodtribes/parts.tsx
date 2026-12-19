@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 
 // Small building blocks shared by the Mitt GoodTribes tabs.
 
