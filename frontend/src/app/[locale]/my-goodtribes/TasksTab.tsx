@@ -1,10 +1,12 @@
 import { getTranslations } from "next-intl/server";
 import { getMyTasks } from "@/lib/myGoodTribes";
+import { getWaitingOnMe } from "@/lib/waitingOnMe";
+import type { WaitingKind, WaitingRow } from "@/lib/waitingOnMeRules";
 import { Panel, Empty, Row } from "./parts";
 
 const COLUMN_KEY: Record<string, string> = { BACKLOG: "columnBacklog", TODO: "columnTodo", DOING: "columnDoing", REVIEW: "columnReview" };
 
-export default async function TasksTab({ userId, locale }: { userId: string; locale: string }) {
+export default async function TasksTab({ userId, email, locale }: { userId: string; email?: string | null; locale: string }) {
   const t = await getTranslations({ locale, namespace: "MyGoodTribes" });
   const tCol = await getTranslations({ locale, namespace: "KanbanShared" });
   const tPhase = await getTranslations({ locale, namespace: "ProjectPhase" });
@@ -14,10 +16,46 @@ export default async function TasksTab({ userId, locale }: { userId: string; loc
     [c.phase ? tPhase(c.phase as Parameters<typeof tPhase>[0]) : null, c.stepKey && tStep.has(c.stepKey as Parameters<typeof tStep>[0]) ? tStep(c.stepKey as Parameters<typeof tStep>[0]) : null].filter(Boolean).join(" · ");
   const dateFmt = new Intl.DateTimeFormat(locale === "sv" ? "sv-SE" : "en-GB", { day: "numeric", month: "short" });
   const now = Date.now();
-  const { cards, todos } = await getMyTasks(userId);
+  const [{ cards, todos }, waiting] = await Promise.all([getMyTasks(userId), getWaitingOnMe(userId, email)]);
+  const tw = await getTranslations({ locale, namespace: "WaitingOnMe" });
+  // "2 · En granskning och en förfrågan": the one number, and what it is.
+  const kinds = (Object.entries(waiting.byKind) as [WaitingKind, number][]).map(([k, n]) => tw(`count.${k}`, { count: n }));
+  const summary = kinds.length > 1 ? `${kinds.slice(0, -1).join(", ")} ${tw("and")} ${kinds.at(-1)}` : (kinds[0] ?? "");
+  const rowTitle = (r: WaitingRow) => tw(`row.${r.kind}`, { title: r.title, project: r.project, count: r.count ?? 1 });
 
   return (
     <div className="grid gap-5 lg:grid-cols-2">
+      {/* Väntar på mig (#776): first, across the width; hidden when nothing waits. */}
+      {waiting.total > 0 && (
+        <div className="lg:col-span-2">
+          <Panel title={tw("title")}>
+            <p className="m-0 text-sm text-dark-slate/75">
+              <strong className="text-dark-slate">{waiting.total}</strong> · {summary.charAt(0).toUpperCase() + summary.slice(1)}
+            </p>
+            {waiting.decide.length > 0 && (
+              <div>
+                <h3 className="m-0 mb-1 text-xs font-semibold uppercase tracking-wide text-dark-slate/60">{tw("decideHeading")}</h3>
+                <ul className="m-0 flex list-none flex-col gap-1 p-0">
+                  {waiting.decide.map((r) => (
+                    <Row key={r.key} href={r.href} title={rowTitle(r)} dot="#C2410C" meta={r.project} />
+                  ))}
+                </ul>
+              </div>
+            )}
+            {waiting.request.length > 0 && (
+              <div>
+                <h3 className="m-0 mb-1 text-xs font-semibold uppercase tracking-wide text-dark-slate/60">{tw("requestHeading")}</h3>
+                <p className="m-0 mb-1 text-xs text-dark-slate/60">{tw("requestNote")}</p>
+                <ul className="m-0 flex list-none flex-col gap-1 p-0">
+                  {waiting.request.map((r) => (
+                    <Row key={r.key} href={r.href} title={rowTitle(r)} dot="#12486C" />
+                  ))}
+                </ul>
+              </div>
+            )}
+          </Panel>
+        </div>
+      )}
       <Panel title={t("assignedTitle", { count: cards.length })}>
         {cards.length === 0 ? (
           <Empty>{t("assignedEmpty")}</Empty>

@@ -7931,5 +7931,30 @@
       "write_draft": "Skrev ett utkast",
       "save_market_scan_findings": "Sparade fynd i omvärldsbevakningen"
     }
+  },
+  "WaitingOnMe": {
+    "title": "Väntar på mig",
+    "and": "och",
+    "decideHeading": "Behöver ditt beslut",
+    "requestHeading": "Förfrågan till dig",
+    "requestNote": "Frivilligt. Du väljer själv om du vill svara.",
+    "count": {
+      "review": "{count, plural, one {en granskning} other {# granskningar}}",
+      "offer": "{count, plural, one {ett erbjudande om hjälp} other {# erbjudanden om hjälp}}",
+      "join": "{count, plural, one {en som vill gå med} other {# som vill gå med}}",
+      "proposals": "{count, plural, one {ett ändringsförslag} other {# ändringsförslag}}",
+      "poll": "{count, plural, one {en omröstning} other {# omröstningar}}",
+      "objection": "{count, plural, one {en invändning} other {# invändningar}}",
+      "invite": "{count, plural, one {en förfrågan} other {# förfrågningar}}"
+    },
+    "row": {
+      "review": "Granska: {title}",
+      "offer": "Erbjuder hjälp: {title}",
+      "join": "{title} vill gå med",
+      "proposals": "{count, plural, one {Ett ändringsförslag} other {# ändringsförslag}} att ta ställning till",
+      "poll": "Rösta: {title}",
+      "objection": "Invändning på ditt beslut: {title}",
+      "invite": "Du är inbjuden till {project}"
+    }
   }
 }
