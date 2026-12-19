@@ -306,7 +306,7 @@ export default function DreamGuide({
               </>
             )}
             <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-              <button type="button" onClick={() => go(step - 1)} disabled={step === 0} className="text-sm text-dark-slate/60 hover:text-dark-slate disabled:opacity-30">
+              <button type="button" onClick={() => go(step - 1)} disabled={step === 0} className="min-h-6 text-sm text-dark-slate/60 hover:text-dark-slate disabled:opacity-30">
                 {t("back")}
               </button>
               <span className="flex items-center gap-4">
@@ -317,7 +317,7 @@ export default function DreamGuide({
                       markUnknown(area, true);
                       go(step + 1);
                     }}
-                    className="text-sm text-dark-slate/55 hover:text-dark-slate"
+                    className="min-h-6 text-sm text-dark-slate/55 hover:text-dark-slate"
                   >
                     {t("unknown")}
                   </button>

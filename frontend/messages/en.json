@@ -1723,6 +1723,10 @@
     "generatePlanCta": "Create my plan"
   },
   "KanbanBoard": {
+    "filterCategoryLabel": "Filter by category",
+    "filterPriorityLabel": "Filter by priority",
+    "filterAssigneeLabel": "Filter by assignee",
+    "searchLabel": "Search the cards",
     "stepFilterClear": "Show all steps",
     "stepFilter": "Step: {step}",
     "addCardButton": "Add card",
