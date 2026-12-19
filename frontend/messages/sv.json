@@ -4258,6 +4258,8 @@
     "marketScan": "Omvärldsbevakningen"
   },
   "FieldProvenance": {
+    "guideDraft": "Utkast · dina ord från Drömguiden",
+    "guideDraftHint": "Dina egna ord från Drömguiden, inte bekräftade än. Läs dem och klicka för att bekräfta, eller ändra texten.",
     "known": "Ni vet",
     "knownHint": "Det här var ett förslag som ni har bekräftat stämmer.",
     "aiGuess": "Antagande",
@@ -6572,6 +6574,8 @@
     }
   },
   "ProjectWorkspace": {
+    "dreamConfirmChanged": "Texten har ändrats sedan du öppnade sidan. Läs den nya versionen och svara igen.",
+    "dreamConfirmFromGuide": "Dina ord från Drömguiden. Inget är bekräftat förrän du svarar.",
     "teamWeek": "Teamets arbete denna vecka",
     "teamWeekAll": "Alla {count} →",
     "teamWeekLate": "sen, {date}",

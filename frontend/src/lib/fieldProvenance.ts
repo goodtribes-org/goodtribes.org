@@ -1,4 +1,4 @@
-import type { FieldAuthor, FieldKnowledgeStatus, Prisma } from "@prisma/client";
+import { Prisma, type FieldAuthor, type FieldKnowledgeStatus } from "@prisma/client";
 import { logToolWork } from "@/lib/toolWork";
 import { prisma } from "@/lib/prisma";
 import { LEAN_CANVAS_FIELDS } from "@/app/[locale]/projects/[slug]/(workspace)/lean-canvas/fields";
@@ -27,7 +27,21 @@ export function isProvenanceField(entity: string, field: string): entity is Prov
 export type ProvenanceInfo = {
   status: FieldKnowledgeStatus;
   author: FieldAuthor;
+  /** The person's own words carried over from Drömguiden, not yet changed or confirmed (#767, L2). */
+  fromGuide?: boolean;
 };
+
+// Drömguiden's answers carried into the canvas are marked in sources, so the
+// box can say "Dina ord från Drömguiden" until the person changes or confirms them.
+export const GUIDE_SOURCE_NOTE = "dreamGuide";
+export const GUIDE_SOURCES = [{ note: GUIDE_SOURCE_NOTE }];
+export function isFromGuide(sources: unknown): boolean {
+  return Array.isArray(sources) && sources.some((s) => !!s && typeof s === "object" && (s as { note?: unknown }).note === GUIDE_SOURCE_NOTE);
+}
+
+// Documents whose content a confirmation is about (Blueprint: an approval
+// never carries over to a changed version of the material).
+const CONFIRMED_CONTENT: ReadonlySet<ProvenanceEntity> = new Set(["leanCanvas", "valueProposition", "impactModel"]);
 
 type FieldValue = string | string[] | number[] | null | undefined;
 
@@ -55,11 +69,15 @@ export function canAiWrite(currentValue: FieldValue, provenance: ProvenanceInfo 
 }
 
 // What a human edit does to a field's provenance: editing an AI draft makes
-// it AI_EDITED, anything else is USER. The vet/antar status is left as it
-// was (an edit doesn't make an assumption known); a new row starts ANTAR.
-export function provenanceAfterHumanEdit(previous: ProvenanceInfo | null | undefined): ProvenanceInfo {
+// it AI_EDITED, anything else is USER. An edit never makes an assumption
+// known; a new row starts ANTAR. In a document's content (canvas, value
+// proposition, impact model) a confirmation holds for the version it was
+// given, so an edit puts a known field back to ANTAR (#767, Blueprint
+// "Förverkliga"). Project metadata (tags, SDGs, summary) keeps its status.
+export function provenanceAfterHumanEdit(previous: ProvenanceInfo | null | undefined, entity?: ProvenanceEntity): ProvenanceInfo {
   const author: FieldAuthor = previous?.author === "AI" || previous?.author === "AI_EDITED" ? "AI_EDITED" : "USER";
-  return { author, status: previous?.status ?? "ANTAR" };
+  const resets = entity !== undefined && CONFIRMED_CONTENT.has(entity);
+  return { author, status: resets ? "ANTAR" : (previous?.status ?? "ANTAR") };
 }
 
 // ─── Reading and writing ────────────────────────────────────────────────────
@@ -70,9 +88,9 @@ export async function getFieldProvenance(
 ): Promise<Record<string, ProvenanceInfo>> {
   const rows = await prisma.fieldProvenance.findMany({
     where: { projectId, entity },
-    select: { field: true, status: true, author: true },
+    select: { field: true, status: true, author: true, sources: true },
   });
-  return Object.fromEntries(rows.map((r) => [r.field, { status: r.status, author: r.author }]));
+  return Object.fromEntries(rows.map((r) => [r.field, { status: r.status, author: r.author, ...(isFromGuide(r.sources) ? { fromGuide: true } : {}) }]));
 }
 
 // Call after a human saves one or more fields. Only fields whose value
@@ -95,11 +113,13 @@ export async function recordHumanEdits(
   const existing = await getFieldProvenance(projectId, entity);
   await prisma.$transaction(
     changed.map((field) => {
-      const next = provenanceAfterHumanEdit(existing[field]);
+      const prev = existing[field];
+      const next = provenanceAfterHumanEdit(prev, entity);
       return prisma.fieldProvenance.upsert({
         where: { projectId_entity_field: { projectId, entity, field } },
-        create: { projectId, entity, field, ...next, updatedById: userId },
-        update: { author: next.author, updatedById: userId },
+        create: { projectId, entity, field, author: next.author, status: next.status, updatedById: userId },
+        // Changed words are no longer "from Drömguiden" as they were.
+        update: { author: next.author, status: next.status, updatedById: userId, ...(prev?.fromGuide ? { sources: Prisma.DbNull } : {}) },
       });
     }),
   );
@@ -143,4 +163,12 @@ export async function setFieldKnowledgeStatus(
     create: { projectId, entity, field, status, author: "USER", updatedById: userId },
     update: { status, updatedById: userId },
   });
+  // Confirmed: the words are now the person's stand, not only "from
+  // Drömguiden". Only the guide's marker goes; real sources stay.
+  if (status === "VET") {
+    await prisma.fieldProvenance.updateMany({
+      where: { projectId, entity, field, sources: { equals: GUIDE_SOURCES } },
+      data: { sources: Prisma.DbNull },
+    });
+  }
 }

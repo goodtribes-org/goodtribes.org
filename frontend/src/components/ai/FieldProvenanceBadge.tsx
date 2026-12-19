@@ -44,6 +44,8 @@ export default function FieldProvenanceBadge({
   const t = useTranslations("FieldProvenance");
   const [status, setStatus] = useState<FieldKnowledgeStatus>(info?.status ?? "ANTAR");
   const [author, setAuthor] = useState<FieldAuthor | undefined>(info?.author);
+  // Drömguiden's words, carried over and not yet confirmed (#767): a draft.
+  const [fromGuide, setFromGuide] = useState(!!info?.fromGuide);
   const [answering, setAnswering] = useState(false);
   const [pending, startTransition] = useTransition();
   if (!hasContent) return null;
@@ -69,6 +71,7 @@ export default function FieldProvenanceBadge({
 
   const toggle = () => {
     const next: FieldKnowledgeStatus = status === "VET" ? "ANTAR" : "VET";
+    if (next === "VET") setFromGuide(false);
     run({ status: next, author }, () => setFieldStatus(projectSlug, entity, field, next));
   };
   const confirm = () => run({ status: "VET", author: "AI_EDITED" }, () => confirmAiGuess(projectSlug, entity, field));
@@ -77,13 +80,16 @@ export default function FieldProvenanceBadge({
   // Known from a person (Du sa) or confirmed by the team (Ni vet): an AI
   // draft someone answered or reviewed is AI_EDITED.
   const knownKey = author === "AI_EDITED" ? "known" : "said";
-  const label = status === "VET" ? t(knownKey) : isGuess ? t("aiGuess") : t("assumed");
-  const hint = status === "VET" ? t(`${knownKey}Hint`) : isGuess ? t("aiGuessHint") : t("assumedHint");
+  const guideDraft = fromGuide && status !== "VET" && !isGuess;
+  const label = status === "VET" ? t(knownKey) : isGuess ? t("aiGuess") : guideDraft ? t("guideDraft") : t("assumed");
+  const hint = status === "VET" ? t(`${knownKey}Hint`) : isGuess ? t("aiGuessHint") : guideDraft ? t("guideDraftHint") : t("assumedHint");
   const pillClass =
     status === "VET"
       ? "bg-seagrass/15 text-seagrass border-seagrass/40"
       : isGuess
         ? "bg-amber-100 text-amber-800 border-amber-300"
+        : guideDraft
+          ? "bg-white text-dark-slate/75 border-dark-slate/25"
         : "bg-amber-50 text-amber-700 border-amber-300";
   const pill = `inline-flex min-h-6 items-center rounded-full border px-1.5 py-px text-[10px] font-medium ${pillClass}`;
 

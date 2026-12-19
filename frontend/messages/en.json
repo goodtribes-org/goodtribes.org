@@ -4258,6 +4258,8 @@
     "marketScan": "The market scan"
   },
   "FieldProvenance": {
+    "guideDraft": "Draft · your words from the Dream guide",
+    "guideDraftHint": "Your own words from the Dream guide, not confirmed yet. Read them and click to confirm, or change the text.",
     "known": "You know",
     "knownHint": "This was a suggestion you've confirmed is right.",
     "aiGuess": "Assumption",
@@ -6572,6 +6574,8 @@
     }
   },
   "ProjectWorkspace": {
+    "dreamConfirmChanged": "The text has changed since you opened the page. Read the new version and answer again.",
+    "dreamConfirmFromGuide": "Your words from the Dream guide. Nothing is confirmed until you answer.",
     "teamWeek": "The team's work this week",
     "teamWeekAll": "All {count} →",
     "teamWeekLate": "late, {date}",
