@@ -6572,6 +6572,9 @@
     }
   },
   "ProjectWorkspace": {
+    "teamWeek": "The team's work this week",
+    "teamWeekAll": "All {count} →",
+    "teamWeekLate": "late, {date}",
     "dreamConfirmTitle": "Your dream starts here",
     "dreamConfirmBox": "Purpose",
     "dreamConfirmQuestion": "Is this your dream?",

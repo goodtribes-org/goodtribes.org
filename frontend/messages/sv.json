@@ -6572,6 +6572,9 @@
     }
   },
   "ProjectWorkspace": {
+    "teamWeek": "Teamets arbete denna vecka",
+    "teamWeekAll": "Alla {count} →",
+    "teamWeekLate": "sen, {date}",
     "dreamConfirmTitle": "Din dröm börjar här",
     "dreamConfirmBox": "Syfte",
     "dreamConfirmQuestion": "Stämmer det med din dröm?",

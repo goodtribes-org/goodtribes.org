@@ -35,6 +35,7 @@ import AgentSuggestions, { type AgentSuggestionItem } from "./AgentSuggestions";
 import DreamConfirm from "./DreamConfirm";
 import { shouldAskDreamConfirm } from "@/lib/dreamConfirm";
 import { mainRecommendation } from "@/lib/homeRecommendation";
+import { endOfWeek, teamWeek } from "@/lib/teamWeek";
 
 // Arbetsyta (#384, the path since #435): the journey as a path down the page
 // (WorkspacePath — phases, steps, Impact moments, decision points, what to do
@@ -337,6 +338,18 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
         select: { id: true, title: true, dueDate: true },
       })
     : null;
+  // Teamets arbete denna vecka: open cards dated this week, and late ones (members only).
+  const week = isRealMember
+    ? teamWeek(
+        (await prisma.kanbanCard.findMany({
+          where: { projectSlug: slug, column: { not: "DONE" }, dueDate: { lt: endOfWeek(now) } },
+          select: { id: true, title: true, dueDate: true, assignee: { select: { name: true } } },
+          orderBy: { dueDate: "asc" },
+          take: 50,
+        })).flatMap((c) => (c.dueDate ? [{ id: c.id, title: c.title, dueDate: c.dueDate, assigneeName: c.assignee?.name ?? null }] : [])),
+        now,
+      )
+    : null;
   const main = isRealMember
     ? mainRecommendation({
         waiting,
@@ -525,6 +538,26 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
                 </ul>
               )}
             </Tile>
+            )}
+
+            {/* Teamets arbete denna vecka (Blueprint "Hem"): hidden when there's nothing dated. */}
+            {week && week.total > 0 && (
+              <div>
+                <div className="mb-1.5 flex items-baseline justify-between gap-2">
+                  <h3 className="m-0 text-[15px] font-bold" style={{ color: ACCENT }}>{t("teamWeek")}</h3>
+                  <Link href={`${base}/tasks`} className="inline-flex min-h-6 items-center text-[12px] font-semibold hover:underline" style={{ color: SUBTLE }}>{t("teamWeekAll", { count: week.total })}</Link>
+                </div>
+                <ul className="m-0 flex list-none flex-col gap-1 rounded-xl border bg-white p-3 text-[13px]" style={{ borderColor: LINE }}>
+                  {week.rows.map((c) => (
+                    <li key={c.id}>
+                      <Link href={`${base}/tasks?card=${c.id}`} className="flex min-h-6 items-start gap-2 rounded-lg px-1 py-1 leading-snug text-dark-slate hover:bg-[#F6F6F3]">
+                        <span className="min-w-0 flex-1">{c.title}{c.assigneeName && <span style={{ color: SUBTLE }}> · {c.assigneeName.split(" ")[0]}</span>}</span>
+                        <span className="shrink-0 text-[11px]" style={{ color: c.overdue ? ACCENT : SUBTLE }}>{c.overdue ? t("teamWeekLate", { date: dateFmt(c.dueDate) }) : dateFmt(c.dueDate)}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             )}
 
             {/* Forum: the project's channels, newest post on top */}
