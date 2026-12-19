@@ -99,6 +99,9 @@ export default function DreamGuide({
   const atDraftLimit = !!draftLimit && !share;
   const [openDreamLimit, setOpenDreamLimit] = useState<number | null>(null);
   const [similar, setSimilar] = useState<{ slug: string; title: string }[]>([]);
+  // The search for similar dreams runs only when the person asks for it,
+  // also after coming back (Blueprint: a private dream is searched by choice).
+  const [searched, setSearched] = useState<"no" | "searching" | "done">("no");
   const [backFromLogin, setBackFromLogin] = useState(false);
   const [thinking, setThinking] = useState(false);
   const [error, setError] = useState(false);
@@ -114,7 +117,8 @@ export default function DreamGuide({
       setUnknown(Array.isArray(g.unknown) ? g.unknown : []);
       setConditions(g.conditions ?? {});
       setName(typeof g.name === "string" ? g.name : "");
-      setWithAi(g.withAi !== false && (aiAvailable || !isLoggedIn));
+      // An explicit ?ai=off on this visit wins over the saved choice.
+      setWithAi(!withoutAi && g.withAi !== false && (aiAvailable || !isLoggedIn));
       setShare(g.share === true);
       setMicroTask(g.microTask !== false);
       setChallengeSlug(g.challengeSlug ?? challenge?.slug);
@@ -138,19 +142,18 @@ export default function DreamGuide({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // #236: on the summary, look for open dreams like this one. Search only —
-  // no AI.
+  // #236: on the summary, look for open dreams like this one when asked.
+  // Search only, no AI, and the text searched is the text at that moment:
+  // editing an answer afterwards doesn't search again.
   const searchText = [answers.dream, answers.idea].filter(Boolean).join(" ");
-  useEffect(() => {
-    if (step !== summaryStep || searchText.trim().length < 3) return;
-    let live = true;
+  function searchSimilar() {
+    if (searchText.trim().length < 3) return;
+    setSearched("searching");
     similarDreamsForGuide(searchText)
-      .then((hits) => live && setSimilar(hits))
-      .catch(() => {});
-    return () => {
-      live = false;
-    };
-  }, [step, summaryStep, searchText]);
+      .then((hits) => setSimilar(hits))
+      .catch(() => setSimilar([]))
+      .finally(() => setSearched("done"));
+  }
 
   const area: GuideArea | undefined = GUIDE_AREAS[step];
   const input = (): GuideInput => ({ answers, followUps, unknown, conditions, name, withAi, share, microTask, challengeSlug, callSlug, modelSlug: share ? undefined : modelSlug, ...(askName && founderName.trim() ? { founderName: founderName.trim() } : {}) });
@@ -163,9 +166,13 @@ export default function DreamGuide({
   // when it's on); "Nästa" again moves on, answered or not.
   async function next() {
     if (area && !followUps[area] && !unknown.includes(area) && isVagueAnswer(answers[area] ?? "")) {
-      setThinking(true);
-      const suggestion = await suggestGuideFollowUp(area, answers[area] ?? "", answers.dream).catch(() => null);
-      setThinking(false);
+      // Without AI the fixed follow-up is used and nothing is sent.
+      let suggestion: Awaited<ReturnType<typeof suggestGuideFollowUp>> = null;
+      if (withAi) {
+        setThinking(true);
+        suggestion = await suggestGuideFollowUp(area, answers[area] ?? "", answers.dream).catch(() => null);
+        setThinking(false);
+      }
       // The AI found the answer concrete enough: move on.
       if (!suggestion || !("none" in suggestion)) {
         const question = suggestion?.question ?? t(`questions.${area}.followUp`);
@@ -428,6 +435,17 @@ export default function DreamGuide({
               </li>
             </ul>
 
+            {searched !== "done" && searchText.trim().length >= 3 && (
+              <div className="mt-5 flex flex-wrap items-center gap-3 rounded-2xl border border-dark-slate/10 p-4">
+                <p className="min-w-0 flex-1 text-sm text-dark-slate/75">{t("summary.similarAsk")}</p>
+                <button type="button" onClick={searchSimilar} disabled={searched === "searching"} className="gt-control rounded-full border border-action px-4 py-2 text-sm font-semibold text-action hover:bg-mint disabled:opacity-60">
+                  {searched === "searching" ? t("summary.similarSearching") : t("summary.similarSearch")}
+                </button>
+              </div>
+            )}
+            {searched === "done" && similar.length === 0 && (
+              <p role="status" className="mt-5 text-sm text-dark-slate/65">{t("summary.similarNone")}</p>
+            )}
             {similar.length > 0 && (
               <div className="mt-5 rounded-2xl border border-[#E08A00]/30 bg-[#E08A00]/5 p-4">
                 <p className="text-sm font-semibold text-dark-slate">{t("summary.similarHeading")}</p>

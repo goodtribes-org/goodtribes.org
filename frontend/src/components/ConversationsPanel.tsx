@@ -12,6 +12,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
+import { usePanelFocus } from "@/lib/usePanelFocus";
 import { renderBody } from "@/lib/renderBody";
 import { MessageComposer } from "@/app/[locale]/messages/[roomId]/MessageComposer";
 import type { ConversationItem } from "@/lib/conversations";
@@ -60,6 +61,8 @@ export default function ConversationsPanel() {
   const [room, setRoom] = useState<Room | null>(null);
   const [failed, setFailed] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLElement>(null);
+  usePanelFocus(open, panelRef);
 
   const timeFmt = new Intl.DateTimeFormat(locale === "sv" ? "sv-SE" : "en-GB", { weekday: "short", hour: "2-digit", minute: "2-digit" });
 
@@ -122,9 +125,11 @@ export default function ConversationsPanel() {
     <>
       {open && <div className="fixed inset-0 z-[60] bg-black/10 md:bg-transparent" onClick={() => setOpen(false)} aria-hidden="true" />}
       <aside
+        ref={panelRef}
         role="dialog"
         aria-label={t("title")}
         aria-hidden={!open}
+        inert={!open}
         className={`fixed inset-y-0 right-0 z-[61] flex w-full flex-col border-l border-[#E4E4DF] bg-white text-dark-slate shadow-2xl transition-transform duration-200 sm:w-[400px] ${open ? "translate-x-0" : "pointer-events-none translate-x-full"}`}
         style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
       >

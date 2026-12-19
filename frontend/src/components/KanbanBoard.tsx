@@ -472,7 +472,8 @@ export default function KanbanBoard({
           </button>
         )}
 
-        <div className="flex flex-1 items-center justify-center gap-2 flex-wrap min-w-0">
+        {/* Its own full-width row on a phone, so the filters never crowd the title or "Lägg till kort". */}
+        <div className="flex basis-full sm:basis-auto flex-1 items-center justify-start sm:justify-center gap-2 flex-wrap min-w-0">
           {(helpCount > 0 || filterHelp) && (
             <button
               type="button"
