@@ -49,7 +49,10 @@ export default async function ProjectsPage({
   const rawParams = { sort: sortParam, q, phase, category, sdg, behov: need, page: pageStr };
 
   return (
-    <div>
+    // On a phone the projects come before the map (L5 read-through 19 Dec:
+    // the map and filters filled the first screen). The map has nothing to
+    // focus, so moving it with CSS order leaves the tab order intact.
+    <div className="flex flex-col">
       <DiscoverTabs query={q ?? ""} />
       <div className="flex items-center justify-between mb-4">
         <h1 className="text-2xl font-bold text-dark-slate">
@@ -67,7 +70,7 @@ export default async function ProjectsPage({
       </div>
 
       {Object.keys(countryCounts).length > 0 && (
-        <div className="mb-6">
+        <div className="order-last mt-6 sm:order-none sm:mt-0 sm:mb-6">
           <CountryMap counts={countryCounts} unitLabel={t("unitLabel")} />
         </div>
       )}
