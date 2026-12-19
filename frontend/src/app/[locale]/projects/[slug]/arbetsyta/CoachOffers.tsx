@@ -7,7 +7,7 @@
 // is remembered on this device only.
 
 import { useEffect, useState, useTransition } from "react";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import type { CoachDeedKind, CoachLevel } from "@prisma/client";

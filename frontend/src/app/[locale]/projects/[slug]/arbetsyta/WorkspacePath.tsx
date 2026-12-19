@@ -11,7 +11,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, useTransition } from "react";
 import Image from "next/image";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import type { CoachLevel } from "@prisma/client";
