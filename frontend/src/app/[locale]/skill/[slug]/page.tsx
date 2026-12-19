@@ -1,7 +1,7 @@
 import { PUBLIC_PROJECT_WHERE } from "@/lib/projectVisibility";
 import type { Metadata } from "next";
 import { prisma } from "@/lib/prisma"
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { buildMetadata, APP_URL } from "@/lib/metadata";

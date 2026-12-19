@@ -2,7 +2,7 @@ export const revalidate = 60;
 
 import { PUBLIC_PROJECT_WHERE } from "@/lib/projectVisibility";
 import type { Metadata } from "next";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { prisma } from "@/lib/prisma"
 import { SdgIcon } from "@/components/SdgIcon";
 import ShareButton from "@/components/ShareButton";

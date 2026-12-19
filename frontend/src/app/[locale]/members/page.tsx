@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import MembersFilter from "@/components/MembersFilter";
 import Pagination from "@/components/Pagination";
 import { getTranslations } from "next-intl/server";

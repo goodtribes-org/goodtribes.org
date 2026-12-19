@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { answerTakeOver, expressOwnershipInterest, withdrawOwnershipInterest } from "@/app/[locale]/projects/[slug]/ownership-actions";

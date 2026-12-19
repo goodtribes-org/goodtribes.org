@@ -1,7 +1,7 @@
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { redirect, notFound } from "next/navigation";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { getTranslations } from "next-intl/server";
 import { isCouncilMember } from "@/lib/authz";
 import { reviewFlag, reviewProjectContentFlag } from "@/app/[locale]/site-admin/ethics/actions";

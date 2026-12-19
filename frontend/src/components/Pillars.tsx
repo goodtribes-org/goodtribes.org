@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import type { PillarKey } from "@/lib/aboutPillars";
 
 // Content saved through the rich-text editor is HTML; content seeded before

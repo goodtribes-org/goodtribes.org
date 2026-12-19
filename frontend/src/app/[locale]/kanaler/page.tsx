@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { auth } from "@/auth";
 import { getTranslations } from "next-intl/server";
 import { getProjectChannelGroups, getOrgChannelGroups } from "@/lib/rooms";

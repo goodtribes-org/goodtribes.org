@@ -5,7 +5,7 @@
 // makes their own choices here; nobody else can make them for them.
 
 import { useOptimistic, useTransition } from "react";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 import { PROJECT_PHASE_COLOR } from "@/lib/projectPhase";
 import { setShowOnOrgPage, setWorkTime } from "./people-actions";

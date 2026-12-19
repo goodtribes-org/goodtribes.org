@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import type { NextStepItem } from "@/lib/memberNextSteps";
 
 // For members only, at the top of Arbetsyta (#275): the 1–3 things waiting

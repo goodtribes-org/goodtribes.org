@@ -1,7 +1,7 @@
 "use client";
 
 import { useTransition } from "react";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 import MessageButton from "@/components/MessageButton";
 import { endPersonalMentorship, respondPersonalMentor } from "@/app/[locale]/mentors/personal-actions";

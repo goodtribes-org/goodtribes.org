@@ -4,7 +4,7 @@ import { notFoundUnlessVisible } from "@/lib/projectDraftGate";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma"
 import { notFound } from "next/navigation";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import VotingForm from "./VotingForm";
 import CloseButton from "./CloseButton";
 import { isLeadRole } from "@/lib/authz";

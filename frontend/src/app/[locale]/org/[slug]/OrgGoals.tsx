@@ -6,7 +6,7 @@
 // and link projects. Nothing is summed across a goal.
 
 import { useState, useTransition } from "react";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { DISPLAY_PHASES, PROJECT_PHASE_COLOR } from "@/lib/projectPhase";
 import type { PulseStatus } from "@/lib/yourTribe";

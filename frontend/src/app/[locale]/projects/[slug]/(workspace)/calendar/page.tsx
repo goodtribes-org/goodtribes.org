@@ -2,7 +2,7 @@ export const dynamic = "force-dynamic";
 
 import { notFoundUnlessVisible } from "@/lib/projectDraftGate";
 import { notFound } from "next/navigation";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/auth";
 import type { Metadata } from "next";

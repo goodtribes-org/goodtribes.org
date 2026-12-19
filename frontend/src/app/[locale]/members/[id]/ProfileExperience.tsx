@@ -5,7 +5,7 @@
 // The person edits their own words in place on their profile.
 
 import { useState, useTransition } from "react";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { deleteRecommendation, setLesson, setLookingFor, setRecommendationHidden, writeRecommendation } from "./actions";
 

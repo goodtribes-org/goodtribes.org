@@ -6,7 +6,7 @@
 
 import { PUBLIC_PROJECT_WHERE } from "@/lib/projectVisibility";
 import { prisma } from "@/lib/prisma"
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { getTranslations } from "next-intl/server";
 import type { Locale } from "next-intl";
 import { SdgIcon } from "@/components/SdgIcon";

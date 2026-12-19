@@ -1,6 +1,6 @@
 import { notFoundUnlessVisible } from "@/lib/projectDraftGate";
 import type { Metadata } from "next";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { Presentation } from "lucide-react";
 import LatestUpdateBox from "./LatestUpdateBox";
 import { notFound } from "next/navigation";
