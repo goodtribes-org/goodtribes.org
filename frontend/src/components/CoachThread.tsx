@@ -217,6 +217,19 @@ export default function CoachThread({
 
       {/* Said quietly, once: the coach isn't a person (EU AI Act, art. 50). */}
       <p className="m-0 border-t border-[#E4E4DF] px-4 pt-2 text-[11px] text-dark-slate/50">{t("notHuman")}</p>
+      {/* What the coach is told (lib/coach.ts coachTurn, lib/coachTools.ts),
+          so a person can say what it sees and do it without it (Codex H3). */}
+      <details className="px-4 pt-1 text-[11px] text-dark-slate/60">
+        <summary className="inline-flex min-h-6 cursor-pointer items-center font-semibold hover:text-dark-slate">{t("sees.summary")}</summary>
+        <ul className="m-0 mt-1 list-disc space-y-0.5 pl-4">
+          <li>{t("sees.page", { page: pathname.replace(/^\/(sv|en)(?=\/|$)/, "") || "/" })}</li>
+          {getOpenCard() && <li>{t("sees.card")}</li>}
+          <li>{t("sees.yours")}</li>
+          <li>{t("sees.read")}</li>
+          <li>{t("sees.never")}</li>
+          <li>{t("sees.manual")}</li>
+        </ul>
+      </details>
 
       <form
         onSubmit={(e) => {

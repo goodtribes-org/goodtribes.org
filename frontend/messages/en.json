@@ -5489,6 +5489,15 @@
       "failed": "The coach couldn't answer. Try again."
     },
     "notHuman": "The coach isn't a person. To talk to someone on the team, find them in your conversations.",
+    "sees": {
+      "summary": "What does the coach see?",
+      "page": "The page you're on now ({page}).",
+      "card": "The card you have open.",
+      "yours": "Your projects, your To do list and what you've promised the coach.",
+      "read": "What you yourself can see on the site, when it needs to read more.",
+      "never": "Never chats, direct messages, other people's conversations with the coach or email addresses.",
+      "manual": "Anything the coach suggests, you can also do yourself, without it."
+    },
     "levelHelp": {
       "OFF": "Says nothing on its own. Open me when you want to talk.",
       "CALM": "Only gets in touch when something waits for your answer.",

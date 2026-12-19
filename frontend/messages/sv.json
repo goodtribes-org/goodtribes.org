@@ -5489,6 +5489,15 @@
       "failed": "Coachen kunde inte svara. Försök igen."
     },
     "notHuman": "Coachen är inte en människa. Vill du prata med någon i teamet hittar du dem i dina samtal.",
+    "sees": {
+      "summary": "Vad ser coachen?",
+      "page": "Sidan du står på nu ({page}).",
+      "card": "Kortet du har öppet.",
+      "yours": "Dina projekt, din Att göra och det du lovat coachen.",
+      "read": "Det du själv får se på sajten, när den behöver läsa mer.",
+      "never": "Aldrig chattar, direktmeddelanden, andras samtal med coachen eller e-postadresser.",
+      "manual": "Allt coachen föreslår kan du också göra själv, utan den."
+    },
     "levelHelp": {
       "OFF": "Säger inget självmant. Öppna mig när du vill prata.",
       "CALM": "Hör av mig bara när något väntar på ditt svar.",
