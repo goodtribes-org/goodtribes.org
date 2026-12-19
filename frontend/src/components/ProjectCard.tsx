@@ -4,6 +4,7 @@ import { sdgIconPath, SDG_COLORS } from "@/lib/sdg";
 import { isCommercialLegalType } from "@/lib/legalType";
 import { toProxyUrl } from "@/lib/storageUrl";
 import { htmlToText } from "@/lib/htmlToText";
+import { Link } from "@/i18n/navigation";
 
 // A description can be stored as HTML (a project created through the guide
 // gets "<h3>Problemet</h3><p>…</p>"). The card has room for a few lines of
@@ -82,7 +83,8 @@ export default function ProjectCard({
   const seekingSkills = project.neededSkills?.map((s) => s.skill.name) ?? [];
 
   return (
-    <a
+    // i18n Link keeps the language (a plain <a> sent /en visitors to Swedish).
+    <Link
       href={`/projects/${project.slug}`}
       className="w-full rounded-lg overflow-hidden hover:shadow-md transition-shadow bg-white flex flex-col border border-seagrass hover:border-dark-slate"
     >
@@ -90,7 +92,7 @@ export default function ProjectCard({
         {project.imageUrl ? (
           <img
             src={project.imageUrl}
-            alt={project.title}
+            alt=""
             className="absolute inset-0 w-full h-full object-cover"
           />
         ) : (
@@ -104,7 +106,8 @@ export default function ProjectCard({
           </div>
         )}
         <span className="absolute top-2 left-2 bg-white/90 rounded px-1.5 py-0.5 text-xs font-semibold text-dark-slate flex items-center gap-1 border border-muted-teal/40">
-          <span className="text-coral">♥</span> {project.likes}
+          <span className="text-coral" aria-hidden="true">♥</span> <span aria-hidden="true">{project.likes}</span>
+          <span className="sr-only">{t("likesAria", { count: project.likes })}</span>
         </span>
         <span
           title={isCommercialLegalType(project.legalType) ? t("commercialProject") : t("nonCommercialProject")}
@@ -120,10 +123,11 @@ export default function ProjectCard({
               <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"></path>
             </svg>
           )}
+          <span className="sr-only">{isCommercialLegalType(project.legalType) ? t("commercialProject") : t("nonCommercialProject")}</span>
         </span>
         {seekingSkills.length > 0 && (
           <span
-            title={t("seekingHelpTitle", { skills: seekingSkills.join(", ") })}
+            aria-hidden="true"
             className="absolute bottom-2 left-2 flex items-center gap-1 rounded-full bg-coral px-2 py-1 text-[11px] font-bold text-white shadow-sm"
           >
             {/* raised hand */}
@@ -166,6 +170,15 @@ export default function ProjectCard({
         <p className="text-xs text-dark-slate/70 leading-snug mb-2 line-clamp-3 flex-1">
           {cardText(project.summary) ?? cardText(project.description) ?? t("noDescriptionYet")}
         </p>
+        {/* H2 (Codex): the actual need, readable on a phone and by a screen
+            reader; it goes when the project removes the skill. */}
+        {seekingSkills.length > 0 && (
+          <p className="mb-2 text-xs font-semibold text-[#C2410C]">
+            {t("seekingHelpTitle", {
+              skills: seekingSkills.length > 3 ? `${seekingSkills.slice(0, 3).join(", ")} +${seekingSkills.length - 3}` : seekingSkills.join(", "),
+            })}
+          </p>
+        )}
         {project.sdgGoals.length > 0 && (
           <div className="flex flex-wrap items-center gap-1 mb-2">
             <span className="text-[11px] font-bold text-dark-slate/40 mr-0.5">{t("agenda2030")}</span>
@@ -193,6 +206,6 @@ export default function ProjectCard({
           </div>
         )}
       </div>
-    </a>
+    </Link>
   );
 }

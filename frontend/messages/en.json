@@ -199,6 +199,7 @@
   },
   "ProjectCard": {
     "seekingHelp": "Looking for help",
+    "likesAria": "{count, plural, one {# like} other {# likes}}",
     "seekingHelpTitle": "Looking for: {skills}",
     "byAuthor": "by",
     "unknownAuthor": "Unknown",
