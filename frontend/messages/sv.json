@@ -3991,6 +3991,9 @@
     "personCount": "{count, plural, one {# person} other {# personer}}"
   },
   "AcceptInvitePage": {
+    "declineButton": "Tacka nej",
+    "declineNote": "Det är frivilligt. Den som bjöd in dig får veta att du tackat nej, och du kan ändå gå med senare via länken.",
+    "declinedNote": "Du har tackat nej. Om du ändrar dig kan du fortfarande gå med.",
     "notFoundHeading": "Inbjudan hittades inte",
     "notFoundIntro": "Den här inbjudningslänken är ogiltig eller har gått ut.",
     "browseProjectsLink": "Bläddra bland projekt →",

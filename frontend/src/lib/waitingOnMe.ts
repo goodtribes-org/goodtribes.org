@@ -63,7 +63,7 @@ export async function getWaitingOnMe(userId: string, email: string | null | unde
     // An invitation to my address that I haven't used: a request, never a duty.
     email
       ? prisma.projectInvite.findMany({
-          where: { email: { equals: email, mode: "insensitive" }, usedAt: null, expiresAt: { gt: now }, project: live },
+          where: { email: { equals: email, mode: "insensitive" }, usedAt: null, declinedAt: null, expiresAt: { gt: now }, project: live },
           select: { id: true, token: true, createdAt: true, projectId: true, project: { select: { slug: true, title: true } } },
           orderBy: { createdAt: "asc" },
           take: MAX_PER_KIND,

@@ -509,6 +509,9 @@ model ProjectInvite {
   createdById String
   expiresAt   DateTime
   usedAt      DateTime?
+  // The invited person said no thanks (Blueprint: a request is voluntary and
+  // can be declined; #790). Accepting later still works and clears it.
+  declinedAt  DateTime?
   createdAt   DateTime    @default(now())
 
   project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)

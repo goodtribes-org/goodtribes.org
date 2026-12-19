@@ -3991,6 +3991,9 @@
     "personCount": "{count, plural, one {# person} other {# people}}"
   },
   "AcceptInvitePage": {
+    "declineButton": "No thanks",
+    "declineNote": "It's voluntary. The person who invited you is told you said no, and you can still join later via the link.",
+    "declinedNote": "You said no thanks. If you change your mind, you can still join.",
     "notFoundHeading": "Invite not found",
     "notFoundIntro": "This invite link is invalid or has expired.",
     "browseProjectsLink": "Browse projects →",

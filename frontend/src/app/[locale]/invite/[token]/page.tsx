@@ -2,7 +2,7 @@ import { prisma } from "@/lib/prisma"
 import { auth } from "@/auth";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { acceptInvite } from "./actions";
+import { acceptInvite, declineInvite } from "./actions";
 import SignOutButton from "./SignOutButton";
 import type { Locale } from "next-intl";
 
@@ -64,14 +64,26 @@ export default async function AcceptInvitePage({ params }: { params: Promise<{ l
             <SignOutButton callbackUrl={`/invite/${token}`} />
           </div>
         ) : session?.user?.id ? (
-          <form action={acceptInvite.bind(null, token)}>
-            <button
-              type="submit"
-              className="w-full bg-coral text-white font-semibold py-3 rounded-lg hover:bg-watermelon transition-colors"
-            >
-              {t("acceptButton")}
-            </button>
-          </form>
+          <>
+            {invite.declinedAt && <p className="mb-4 text-sm text-dark-slate/70">{t("declinedNote")}</p>}
+            <form action={acceptInvite.bind(null, token)}>
+              <button
+                type="submit"
+                className="w-full bg-coral text-white font-semibold py-3 rounded-lg hover:bg-watermelon transition-colors"
+              >
+                {t("acceptButton")}
+              </button>
+            </form>
+            {/* A request is voluntary (#790): the invited person can say no thanks. */}
+            {invite.email && !invite.declinedAt && (
+              <form action={declineInvite.bind(null, token)} className="mt-3">
+                <button type="submit" className="gt-control w-full rounded-lg border border-dark-slate/20 py-2 text-sm font-semibold text-dark-slate/80 hover:bg-dry-sage/20">
+                  {t("declineButton")}
+                </button>
+                <p className="mt-2 text-xs text-dark-slate/55">{t("declineNote")}</p>
+              </form>
+            )}
+          </>
         ) : (
           <Link
             href={`/login?callbackUrl=/invite/${token}`}
