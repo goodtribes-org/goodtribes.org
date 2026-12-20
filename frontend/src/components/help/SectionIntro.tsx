@@ -2,6 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
+import { useThreeColumns } from "@/components/workspace/WorkspaceMode";
 import { newHomeDisplayFont } from "@/components/ny-startsida/fonts";
 
 // Short "how to do this" boxes per section, in the spirit of IdeaBuddy's
@@ -92,6 +93,45 @@ export function SectionHeaderWithIntro({
 }) {
   const t = useTranslations("SectionIntro");
   const [open, setOpen] = useIntroOpen(introKey);
+  const threeColumns = useThreeColumns();
+  // In the three-column workspace (#840, Codex's page table) the step's
+  // question is the heading and the step's name a small line above it; the
+  // middle column is too narrow for the big centred title. Steps without a
+  // question keep their name, smaller.
+  if (threeColumns) {
+    const question = t.has(`question.${introKey}`) ? t(`question.${introKey}` as never) : null;
+    return (
+      <>
+        <div className="mb-4 flex flex-col gap-1.5">
+          <div className="flex items-center justify-between gap-3">
+            <p className="m-0 text-xs font-semibold uppercase tracking-wide text-seagrass">{question ? title : ""}</p>
+            <div className="flex items-center gap-1">
+              <span data-nav="prev" className="contents" />
+              <span data-nav="next" className="contents" />
+              <button
+                type="button"
+                onClick={() => setOpen(!open)}
+                aria-expanded={open}
+                aria-label={t("reopen")}
+                title={t("reopen")}
+                className={`ml-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-xs font-semibold hover:border-seagrass hover:text-seagrass ${open ? "border-seagrass text-seagrass" : "border-dark-slate/20 text-dark-slate/50"}`}
+              >
+                ?
+              </button>
+              {action}
+            </div>
+          </div>
+          <h2 id={`${id}-heading`} className={`${newHomeDisplayFont.className} text-[1.625rem] font-bold leading-tight tracking-[-0.015em] text-dark-slate [overflow-wrap:anywhere] lg:text-[1.75rem]`}>
+            {question ?? title}
+          </h2>
+          {badge && (
+            <span className="self-start rounded-full bg-coral/10 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-coral">{badge}</span>
+          )}
+        </div>
+        {open && <IntroBox introKey={introKey} onClose={() => setOpen(false)} />}
+      </>
+    );
+  }
   return (
     <>
       {/* The step's title is the page's title: centred, large, in the start

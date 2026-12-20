@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { createStepCard, startStepCard } from "./actions";
+import { useThreeColumns } from "@/components/workspace/WorkspaceMode";
 
 export type StepCard = { id: string; title: string; column: string; assigneeId: string | null; assignee: { name: string | null; image: string | null } | null };
 
@@ -15,17 +16,20 @@ export type StepCard = { id: string; title: string; column: string; assigneeId: 
 // för steget" makes a card already tied to the phase and step. "Jag börjar"
 // lets a real member take an open card and start it from here, so a founder
 // working alone goes from the plan to the work in one click (2026-12-11).
-export default function StepCards({ slug, stepKey, cards, canEdit, me }: { slug: string; stepKey: string; cards: StepCard[]; canEdit: boolean; me: string | null }) {
+// inline: the list in the three-column workspace's right column (#840),
+// folded open under the canvas, instead of the marker by the step's title.
+export default function StepCards({ slug, stepKey, cards, canEdit, me, inline = false }: { slug: string; stepKey: string; cards: StepCard[]; canEdit: boolean; me: string | null; inline?: boolean }) {
+  const threeColumns = useThreeColumns();
   const t = useTranslations("StepCards");
   const router = useRouter();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(inline);
   const [title, setTitle] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open || inline) return;
     const onDown = (e: MouseEvent) => ref.current && !ref.current.contains(e.target as Node) && setOpen(false);
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
     document.addEventListener("mousedown", onDown);
@@ -34,7 +38,7 @@ export default function StepCards({ slug, stepKey, cards, canEdit, me }: { slug:
       document.removeEventListener("mousedown", onDown);
       document.removeEventListener("keydown", onKey);
     };
-  }, [open]);
+  }, [open, inline]);
 
   const done = cards.filter((c) => c.column === "DONE").length;
   const openCount = cards.length - done;
@@ -67,9 +71,25 @@ export default function StepCards({ slug, stepKey, cards, canEdit, me }: { slug:
   const canStart = (c: StepCard) => !!me && (c.column === "TODO" || c.column === "BACKLOG") && (!c.assigneeId || c.assigneeId === me);
 
   if (cards.length === 0 && !canEdit) return null;
+  // In the three-column workspace the list is in the right column instead.
+  if (threeColumns && !inline) return null;
 
   return (
-    <div ref={ref} className="relative">
+    <div ref={ref} className={inline ? "rounded-xl border border-[#E2E2E0] bg-white" : "relative"}>
+      {inline ? (
+        <button
+          type="button"
+          onClick={() => setOpen((o) => !o)}
+          aria-expanded={open}
+          className="flex w-full items-center justify-between gap-2 px-3 py-2.5 text-left text-sm font-semibold text-dark-slate"
+        >
+          <span>
+            {t("heading")}
+            <span className="font-normal text-dark-slate/60"> · {cards.length === 0 ? t("noneShort") : openCount === 0 ? t("allDone") : t("left", { count: openCount })}</span>
+          </span>
+          <span aria-hidden className={`text-dark-slate/50 transition-transform ${open ? "rotate-180" : ""}`}>▾</span>
+        </button>
+      ) : (
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
@@ -81,10 +101,11 @@ export default function StepCards({ slug, stepKey, cards, canEdit, me }: { slug:
         <span aria-hidden>{cards.length > 0 && openCount === 0 ? "✓" : cards.length === 0 ? "+" : "☐"}</span>
         {label}
       </button>
+      )}
       {open && (
-        <div className="absolute right-0 top-9 z-30 w-80 max-w-[calc(100vw-2rem)] rounded-xl border border-muted-teal/30 bg-white p-3 text-left shadow-lg">
+        <div className={inline ? "border-t border-[#E2E2E0] p-3 text-left" : "absolute right-0 top-9 z-30 w-80 max-w-[calc(100vw-2rem)] rounded-xl border border-muted-teal/30 bg-white p-3 text-left shadow-lg"}>
           <div className="mb-2 flex items-center justify-between gap-2">
-            <p className="m-0 text-[11px] font-semibold uppercase tracking-wide text-dark-slate/50">{t("heading")}</p>
+            {inline ? <span /> : <p className="m-0 text-[11px] font-semibold uppercase tracking-wide text-dark-slate/50">{t("heading")}</p>}
             {/* L3a (#762): the same cards on the board, filtered on this step. */}
             <Link href={`/projects/${slug}/tasks?steg=${stepKey}`} className="text-xs font-semibold text-action underline underline-offset-2">
               {t("showInWork")}
@@ -96,7 +117,7 @@ export default function StepCards({ slug, stepKey, cards, canEdit, me }: { slug:
             <ul className="m-0 flex list-none flex-col gap-1 p-0">
               {cards.map((c) => (
                 <li key={c.id} className="flex items-center gap-1">
-                  <Link href={`/projects/${slug}/tasks?card=${c.id}`} className="flex min-w-0 flex-1 items-center gap-2 rounded-lg px-2 py-1.5 text-sm hover:bg-dry-sage/20">
+                  <Link href={`/projects/${slug}/tasks?steg=${stepKey}&card=${c.id}`} className="flex min-w-0 flex-1 items-center gap-2 rounded-lg px-2 py-1.5 text-sm hover:bg-dry-sage/20">
                     <span className={`min-w-0 flex-1 truncate ${c.column === "DONE" ? "text-dark-slate/50 line-through" : "text-dark-slate"}`}>{c.title}</span>
                     {c.assignee &&
                       (c.assignee.image ? (
