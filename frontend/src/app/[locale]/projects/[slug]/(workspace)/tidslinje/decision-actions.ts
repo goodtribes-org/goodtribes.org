@@ -17,6 +17,7 @@ import {
 import { isRealMember } from "@/lib/authz";
 import { cardPhaseFor, isStepOf } from "@/lib/phaseWork";
 import { createCard } from "../kanban/actions";
+import { linkCardAwaitingDecision } from "@/lib/cardAwaiting";
 
 // Beslut i tidslinjen (#380). The person always comes from the session; the
 // rules (who may react, answer, change) live in lib/decisions.ts.
@@ -39,7 +40,7 @@ export async function loadDecision(target: DecisionTarget): Promise<DecisionView
   return t ? getDecisionView(t, await me()) : null;
 }
 
-export async function newDecision(slug: string, input: { title: string; why?: string; stepKey?: string | null }): Promise<DecisionResult & { id?: string }> {
+export async function newDecision(slug: string, input: { title: string; why?: string; stepKey?: string | null; answersCards?: string[] }): Promise<DecisionResult & { id?: string }> {
   const userId = await me();
   if (!userId) return { ok: false, reason: "not_member" };
   const project = await prisma.project.findUnique({ where: { slug }, select: { phase: true } });
@@ -47,6 +48,13 @@ export async function newDecision(slug: string, input: { title: string; why?: st
   // Tied to the project's current phase, and to one of its steps if given.
   const stepKey = isStepOf(project.phase, input.stepKey) ? input.stepKey : null;
   const res = await createDecision(userId, slug, { title: input.title, why: input.why, phase: cardPhaseFor(project.phase), stepKey });
+  if (res.ok && res.id) {
+    // "Besvarar frågan på kortet" (#845): the same link a card's panel makes,
+    // with its checks (same project, the card waits, the person may work on it).
+    const cards = Array.isArray(input.answersCards) ? input.answersCards.filter((c) => typeof c === "string").slice(0, 30) : [];
+    for (const cardId of cards) await linkCardAwaitingDecision(cardId, userId, { kind: "decision", id: res.id });
+    if (cards.length) revalidatePath(`/projects/${slug}/tasks`);
+  }
   if (res.ok) refresh(slug);
   return res;
 }

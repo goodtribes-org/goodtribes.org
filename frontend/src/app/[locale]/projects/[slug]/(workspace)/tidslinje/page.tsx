@@ -13,6 +13,7 @@ import { getProjectRole, isLeadRole } from "@/lib/authz";
 import { stepKeysFor } from "@/lib/phaseWork";
 import WorkspacePageHeader from "@/components/WorkspacePageHeader";
 import { isFeatureEnabled } from "@/lib/featureFlags";
+import { awaitingCardsIn } from "@/lib/cardAwaiting";
 import TimelineView from "./TimelineView";
 import StewardshipHistory from "@/components/StewardshipHistory";
 
@@ -35,10 +36,10 @@ export default async function TimelinePage({
   searchParams,
 }: {
   params: Promise<{ slug: string; locale: string }>;
-  searchParams: Promise<{ beslut?: string; grind?: string }>;
+  searchParams: Promise<{ beslut?: string; grind?: string; kort?: string }>;
 }) {
   const { slug, locale } = await params;
-  const { beslut, grind } = await searchParams;
+  const { beslut, grind, kort } = await searchParams;
   await notFoundUnlessVisible(slug);
   const [session, project, t] = await Promise.all([
     auth(),
@@ -54,6 +55,11 @@ export default async function TimelinePage({
   const [timeline, role] = await Promise.all([getProjectTimeline(project, userId), userId ? getProjectRole(project.id, userId) : null]);
   // A link from a notification or the coach opens that decision.
   const initialTarget = beslut ? { decisionId: beslut } : grind ? { gateDecisionId: grind } : null;
+  const isMember = !!role && role !== "FOLLOWER";
+  // Cards waiting for a decision (#845): a new decision can answer them.
+  const awaitingCards = isMember ? await awaitingCardsIn(project.slug) : [];
+  // "?kort=<id>" from a card's panel opens "Nytt beslut" with that card ticked.
+  const answerCard = kort && awaitingCards.some((c) => c.id === kort) ? kort : null;
 
   return (
     <div className="max-w-3xl">
@@ -62,11 +68,13 @@ export default async function TimelinePage({
         slug={slug}
         timeline={timeline}
         commercial={isCommercialLegalType(project.legalType)}
-        isMember={!!role && role !== "FOLLOWER"}
+        isMember={isMember}
         isLead={isLeadRole(role)}
         projectId={project.id}
         currentSteps={stepKeysFor(project.phase)}
         initialTarget={initialTarget}
+        awaitingCards={awaitingCards}
+        answerCard={answerCard}
       />
       {/* Who passed the project on or took it away, and why (steg 17): members only. */}
       {role && role !== "FOLLOWER" && <StewardshipHistory projectId={project.id} locale={locale} />}

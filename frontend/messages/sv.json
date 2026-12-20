@@ -1858,7 +1858,8 @@
     "createdByAiBadge": "Förslag",
     "needsHelpBadge": "Behöver hjälp",
     "viaAssistant": "via assistent",
-    "viaAssistantHelp": "Kom via en medlems egen assistent. Teamet bekräftar."
+    "viaAssistantHelp": "Kom via en medlems egen assistent. Teamet bekräftar.",
+    "awaitingBadge": "Väntar på beslut"
   },
   "KanbanCardComments": {
     "likeLabel": "Gilla",
@@ -6567,7 +6568,8 @@
     "overdue": "Försenad, {date}",
     "milestonePlaceholder": "Vad ska vara klart?",
     "addMilestone": "Lägg till",
-    "cancel": "Avbryt"
+    "cancel": "Avbryt",
+    "answersCards": "Besvarar frågan på kortet"
   },
   "Decisions": {
     "bonus": {
@@ -6860,7 +6862,13 @@
   "WorkspacePath": {
     "mainTitle": "Nästa steg",
     "mainBecause": "Därför: {reason}",
-    "mainReason": {"waitingOnYou": "någon i teamet väntar på ditt svar.", "dueSoon": "uppgiften ska vara klar {due}.", "overdue": "det skulle ha varit klart {due}", "nextStep": "det är steget du står på i Resan.", "gate": "alla steg i fasen är klara, och det är dags att bestämma hur ni går vidare."},
+    "mainReason": {
+      "waitingOnYou": "någon i teamet väntar på ditt svar.",
+      "dueSoon": "uppgiften ska vara klar {due}.",
+      "overdue": "det skulle ha varit klart {due}",
+      "nextStep": "det är steget du står på i Resan.",
+      "gate": "alla steg i fasen är klara, och det är dags att bestämma hur ni går vidare."
+    },
     "yourCardsElsewhere": "Dina kort utanför steget",
     "coachAsked": "Coachen frågade",
     "answerYourself": "Svara själv →",
@@ -8013,7 +8021,9 @@
       "proposals": "{count, plural, one {ett ändringsförslag} other {# ändringsförslag}}",
       "poll": "{count, plural, one {en omröstning} other {# omröstningar}}",
       "objection": "{count, plural, one {en invändning} other {# invändningar}}",
-      "invite": "{count, plural, one {en förfrågan} other {# förfrågningar}}"
+      "invite": "{count, plural, one {en förfrågan} other {# förfrågningar}}",
+      "awaiting": "{count, plural, one {ett kort som väntar på beslut} other {# kort som väntar på beslut}}",
+      "answered": "{count, plural, one {ett svar att läsa} other {# svar att läsa}}"
     },
     "row": {
       "help": "Behöver hjälp: {title}",
@@ -8023,7 +8033,9 @@
       "proposals": "{count, plural, one {Ett ändringsförslag} other {# ändringsförslag}} att ta ställning till",
       "poll": "Rösta: {title}",
       "objection": "Invändning på ditt beslut: {title}",
-      "invite": "Du är inbjuden till {project}"
+      "invite": "Du är inbjuden till {project}",
+      "awaiting": "Väntar på beslut: {title}",
+      "answered": "Svar finns: {title}"
     }
   },
   "SpotlightTour": {
@@ -8095,7 +8107,8 @@
     "sendToReview": "Skicka {title} till granskning",
     "due": "klar senast {date}",
     "needsHelp": "behöver hjälp",
-    "nobody": "Ingen ansvarig"
+    "nobody": "Ingen ansvarig",
+    "awaiting": "väntar på beslut"
   },
   "DecisionRegister": {
     "pageTitle": "Beslut – {projectTitle}",
@@ -8116,5 +8129,44 @@
       "PIVOT": "byta spår",
       "PAUSE": "pausa"
     }
+  },
+  "CardAwaiting": {
+    "label": "Väntar på beslut",
+    "hint": "Markera om uppgiften står still tills något har avgjorts. Kortet stannar där det är.",
+    "marked": "Markerat. Ta bort bocken när väntan är över.",
+    "noteLabel": "Vad behöver avgöras?",
+    "notePlaceholder": "Vad behöver avgöras? (valfritt)",
+    "stateWaiting": "Väntar på underlag. Inget svar är kopplat än.",
+    "stateGone": "Kopplingen finns inte längre. Frågan står kvar som obesvarad.",
+    "stateVote": "Omröstning pågår.",
+    "stateLinked": "Beslut kopplat.",
+    "hiddenLink": "Ett svar är kopplat. Teamet kan visa det för dig.",
+    "openQuestion": "Öppen fråga",
+    "objection": "Invändning",
+    "voteClosed": "Omröstningen är avslutad, läs resultatet",
+    "askedLeads": "Frågan har gått till {names}.",
+    "askedNoLeads": "Ingen annan ledare i projektet har fått frågan.",
+    "anyMember": "Alla i teamet kan fatta ett vanligt beslut i Översikten.",
+    "ownRules": "Gäller frågan en fasgrind, en omröstning eller pengar har de egna regler och egna platser.",
+    "readThen": "Läs beslutet. Sedan kan du fortsätta med uppgiften, eller komplettera underlaget och låta frågan stå kvar.",
+    "continue": "Fortsätt med uppgiften",
+    "toOverview": "Till Översikten",
+    "link": "Koppla svaret",
+    "changeLink": "Byt koppling",
+    "unlink": "Ta bort kopplingen",
+    "choose": "Välj ett beslut, en grind eller en omröstning",
+    "chooseLabel": "Vad besvarar frågan?",
+    "noCandidates": "Projektet har inga beslut, grindar eller omröstningar än.",
+    "linkSave": "Koppla",
+    "cancel": "Avbryt",
+    "gateTitle": "Fasgrinden efter {phase}",
+    "group": {
+      "decision": "Beslut",
+      "gate": "Fasgrindar",
+      "poll": "Omröstningar"
+    },
+    "error": "Det gick inte att spara. Försök igen.",
+    "voteNext": "Projektets medlemmar röstar. Svaret finns när omröstningen är avslutad.",
+    "toVote": "Till omröstningen"
   }
 }

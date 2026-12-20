@@ -1,0 +1,216 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
+import {
+  loadCardAwaiting,
+  setCardAwaiting,
+  linkCardAwaiting,
+  loadLinkCandidates,
+} from "@/app/[locale]/projects/[slug]/(workspace)/kanban/awaiting-actions";
+import type { AwaitingView, LinkCandidate } from "@/lib/cardAwaiting";
+import { AWAITING_NOTE_MAX, type AwaitingLinkKind } from "@/lib/cardAwaitingRules";
+import type { Card } from "@/components/kanbanShared";
+
+// "Väntar på beslut" in the card dialog (#845). A marker, like "Behöver
+// hjälp": the card stays in its column. The answer is a link to a decision, a
+// gate decision or a poll that already exists. The box only reports what the
+// source says, and offers no way to decide here: that happens where the
+// decision lives, by its own rules.
+export default function CardAwaitingDecision({ card, onSaved }: { card: Card; onSaved: (patch: Partial<Card>) => void }) {
+  const t = useTranslations("CardAwaiting");
+  const tPhase = useTranslations("ProjectPhase");
+  const [view, setView] = useState<AwaitingView | null>(null);
+  const [note, setNote] = useState("");
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [candidates, setCandidates] = useState<LinkCandidate[] | null>(null);
+  const [choice, setChoice] = useState("");
+
+  const reload = useCallback(async () => {
+    const v = await loadCardAwaiting(card.id);
+    setView(v);
+    setNote(v?.note ?? "");
+  }, [card.id]);
+
+  useEffect(() => {
+    reload();
+  }, [reload]);
+
+  if (!view) return null;
+  const waiting = view.state !== "none";
+  // Someone who may not work on the card still sees that it waits, nothing to press.
+  if (!waiting && !view.canWork) return null;
+
+  async function run(fn: () => Promise<{ ok: true } | { error: string }>, patch?: Partial<Card>) {
+    setPending(true);
+    setError(null);
+    const res = await fn();
+    setPending(false);
+    if ("error" in res) {
+      setError(t("error"));
+      return;
+    }
+    if (patch) onSaved(patch);
+    await reload();
+  }
+
+  const toggle = (next: boolean) =>
+    run(() => setCardAwaiting(card.projectSlug, card.id, next, note), {
+      awaitingDecisionAt: next ? new Date().toISOString() : null,
+    } as Partial<Card>);
+
+  async function openLink() {
+    setCandidates(await loadLinkCandidates(card.id));
+  }
+
+  function link(value: string) {
+    const [kind, id] = value.split(":") as [AwaitingLinkKind, string];
+    setCandidates(null);
+    setChoice("");
+    return run(() => linkCardAwaiting(card.projectSlug, card.id, { kind, id }));
+  }
+
+  const linkTitle = (kind: AwaitingLinkKind, title: string) => (kind === "gate" ? t("gateTitle", { phase: tPhase.has(title) ? tPhase(title) : title }) : title);
+  // Members land in "Nytt beslut" with this card ticked; others just in the Overview.
+  const overview = `/projects/${card.projectSlug}/tidslinje?kort=${card.id}`;
+  const shown = view.link && !view.link.hidden ? view.link : null;
+
+  return (
+    <>
+      <span className="text-gray-400 pt-1">{t("label")}</span>
+      <div className="space-y-1.5">
+        {view.canWork && (
+          <label className="flex items-center gap-2 cursor-pointer">
+            <input type="checkbox" checked={waiting} disabled={pending} onChange={(e) => toggle(e.target.checked)} className="w-4 h-4 accent-sky-700" />
+            <span className="text-xs text-gray-500">{waiting ? t("marked") : t("hint")}</span>
+          </label>
+        )}
+
+        {waiting && view.canWork && (
+          <input
+            type="text"
+            value={note}
+            maxLength={AWAITING_NOTE_MAX}
+            placeholder={t("notePlaceholder")}
+            aria-label={t("noteLabel")}
+            onChange={(e) => setNote(e.target.value)}
+            onBlur={() => {
+              if (note.trim() !== (view.note ?? "")) run(() => setCardAwaiting(card.projectSlug, card.id, true, note));
+            }}
+            className="w-full border border-sky-200 rounded-md px-2 py-1 text-sm text-gray-700 focus:outline-none focus:border-sky-400 bg-sky-50/40"
+          />
+        )}
+
+        {waiting && (
+          <div className="rounded-md border border-sky-200 bg-sky-50/60 px-2.5 py-2 text-xs text-gray-700 space-y-1.5" role="group" aria-label={t("label")}>
+            {!view.canWork && view.note && <p className="font-medium">{view.note}</p>}
+
+            {/* What the source says, nothing more (Codex, 2c658580 point 2). */}
+            <p role="status" className="font-medium text-sky-900">
+              {view.state === "waiting" && t("stateWaiting")}
+              {view.state === "link_gone" && t("stateGone")}
+              {view.state === "vote_open" && t("stateVote")}
+              {view.state === "answered" && t("stateLinked")}
+            </p>
+            {shown && (
+              <p>
+                <Link href={shown.href} className="text-sky-800 underline hover:text-sky-950">
+                  {linkTitle(shown.kind, shown.title)}
+                </Link>
+              </p>
+            )}
+            {view.state === "vote_open" && shown && (
+              <p className="text-gray-600">
+                {t("voteNext")}{" "}
+                <Link href={shown.kind === "poll" ? shown.href : `/projects/${card.projectSlug}/polls/${shown.poll?.id ?? ""}`} className="font-medium text-sky-800 hover:underline">
+                  {t("toVote")}
+                </Link>
+              </p>
+            )}
+            {view.link?.hidden && <p className="text-gray-500">{t("hiddenLink")}</p>}
+            {(view.openQuestion || view.objection || view.voteClosed) && (
+              <ul className="flex flex-wrap gap-1.5">
+                {view.openQuestion && <li className="rounded-full bg-white px-2 py-0.5 border border-sky-200">{t("openQuestion")}</li>}
+                {view.objection && <li className="rounded-full bg-white px-2 py-0.5 border border-amber-300 text-amber-800">{t("objection")}</li>}
+                {view.voteClosed && <li className="rounded-full bg-white px-2 py-0.5 border border-sky-200">{t("voteClosed")}</li>}
+              </ul>
+            )}
+
+            {/* Who got the question and who may act (point 1): never "only leads decide". */}
+            {view.state !== "answered" && (
+              <p className="text-gray-600">
+                {view.askedLeads.length > 0 ? t("askedLeads", { names: view.askedLeads.join(", ") }) : t("askedNoLeads")} {t("anyMember")}
+              </p>
+            )}
+            {view.state !== "answered" && <p className="text-gray-500">{t("ownRules")}</p>}
+
+            {view.state === "answered" && view.markedByMe && <p className="text-gray-600">{t("readThen")}</p>}
+
+            {view.canWork && (
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-0.5">
+                {view.state === "answered" && (
+                  <button type="button" onClick={() => toggle(false)} disabled={pending} className="rounded-full bg-sky-700 px-3 py-0.5 font-semibold text-white hover:bg-sky-800 disabled:opacity-50">
+                    {t("continue")}
+                  </button>
+                )}
+                {view.state !== "answered" && view.canRead && (
+                  <Link href={overview} className="font-medium text-sky-800 hover:underline">
+                    {t("toOverview")}
+                  </Link>
+                )}
+                {view.canRead && candidates === null && (
+                  <button type="button" onClick={openLink} disabled={pending} className="font-medium text-sky-800 hover:underline">
+                    {view.link ? t("changeLink") : t("link")}
+                  </button>
+                )}
+                {view.canRead && view.link && (
+                  <button type="button" onClick={() => run(() => linkCardAwaiting(card.projectSlug, card.id, null))} disabled={pending} className="text-gray-500 hover:text-gray-700">
+                    {t("unlink")}
+                  </button>
+                )}
+              </div>
+            )}
+
+            {candidates !== null && (
+              <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                {candidates.length === 0 ? (
+                  <p className="text-gray-500">{t("noCandidates")}</p>
+                ) : (
+                  <label className="flex items-center gap-1.5">
+                    <span className="sr-only">{t("chooseLabel")}</span>
+                    <select value={choice} onChange={(e) => setChoice(e.target.value)} className="max-w-[16rem] rounded-md border border-sky-200 bg-white px-1.5 py-0.5 text-xs text-gray-700">
+                      <option value="">{t("choose")}</option>
+                      {(["decision", "gate", "poll"] as const).map((kind) => {
+                        const list = candidates.filter((c) => c.kind === kind);
+                        return list.length ? (
+                          <optgroup key={kind} label={t(`group.${kind}`)}>
+                            {list.map((c) => (
+                              <option key={c.id} value={`${c.kind}:${c.id}`}>
+                                {linkTitle(c.kind, c.title)} · {c.date}
+                              </option>
+                            ))}
+                          </optgroup>
+                        ) : null;
+                      })}
+                    </select>
+                  </label>
+                )}
+                {choice && (
+                  <button type="button" onClick={() => link(choice)} disabled={pending} className="rounded-full bg-sky-700 px-3 py-0.5 font-semibold text-white hover:bg-sky-800 disabled:opacity-50">
+                    {t("linkSave")}
+                  </button>
+                )}
+                <button type="button" onClick={() => { setCandidates(null); setChoice(""); }} className="text-gray-500 hover:text-gray-700">
+                  {t("cancel")}
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+        {error && <p role="alert" className="text-xs text-red-600">{error}</p>}
+      </div>
+    </>
+  );
+}

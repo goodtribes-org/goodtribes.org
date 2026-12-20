@@ -317,6 +317,7 @@ model PhaseGateDecision {
   createdAt   DateTime         @default(now())
   reactions   DecisionReaction[]
   phaseBonus  PhaseBonus?
+  awaitingCards KanbanCard[] @relation("CardAwaitingGate")
 
   @@index([projectId, createdAt])
 }

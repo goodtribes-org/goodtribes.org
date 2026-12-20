@@ -28,6 +28,8 @@ export default function TimelineView({
   projectId,
   currentSteps,
   initialTarget,
+  awaitingCards = [],
+  answerCard = null,
 }: {
   slug: string;
   timeline: Timeline;
@@ -40,10 +42,14 @@ export default function TimelineView({
   currentSteps: string[];
   /** Opened from a link (?beslut= / ?grind=), e.g. a notification. */
   initialTarget: DecisionTarget | null;
+  /** Cards waiting for a decision (#845), which a new decision can answer. */
+  awaitingCards?: AwaitingCard[];
+  /** Opened from a card's panel: "Nytt beslut" with that card ticked. */
+  answerCard?: string | null;
 }) {
   const t = useTranslations("ProjectTimeline");
   const [target, setTarget] = useState<DecisionTarget | null>(initialTarget);
-  const [creating, setCreating] = useState(false);
+  const [creating, setCreating] = useState(!!answerCard && isMember);
   const { share } = timeline;
   const pct = share.total > 0 ? Math.round((share.mine / share.total) * 100) : 0;
   const nothing = timeline.phases.every((p) => p.worth === 0) && timeline.untagged.length === 0;
@@ -96,7 +102,7 @@ export default function TimelineView({
       )}
 
       {target && <DecisionDialog slug={slug} target={target} onClose={() => setTarget(null)} />}
-      {creating && <NewDecision slug={slug} steps={currentSteps} onClose={() => setCreating(false)} onCreated={(id) => { setCreating(false); setTarget({ decisionId: id }); }} />}
+      {creating && <NewDecision slug={slug} steps={currentSteps} awaitingCards={awaitingCards} answerCard={answerCard} onClose={() => setCreating(false)} onCreated={(id) => { setCreating(false); setTarget({ decisionId: id }); }} />}
     </div>
   );
 }
@@ -275,13 +281,30 @@ function Reactions({ support, objections, open }: { support: number; objections:
   );
 }
 
-function NewDecision({ slug, steps, onClose, onCreated }: { slug: string; steps: string[]; onClose: () => void; onCreated: (id: string) => void }) {
+type AwaitingCard = { id: string; title: string; note: string | null };
+
+function NewDecision({
+  slug,
+  steps,
+  awaitingCards,
+  answerCard,
+  onClose,
+  onCreated,
+}: {
+  slug: string;
+  steps: string[];
+  awaitingCards: AwaitingCard[];
+  answerCard: string | null;
+  onClose: () => void;
+  onCreated: (id: string) => void;
+}) {
   const t = useTranslations("ProjectTimeline");
   const tStep = useTranslations("ProjectPhaseChecklist");
   const router = useRouter();
   const [title, setTitle] = useState("");
   const [why, setWhy] = useState("");
   const [step, setStep] = useState("");
+  const [answers, setAnswers] = useState<string[]>(answerCard ? [answerCard] : []);
   const [error, setError] = useState(false);
   const [pending, start] = useTransition();
   return (
@@ -293,9 +316,11 @@ function NewDecision({ slug, steps, onClose, onCreated }: { slug: string; steps:
         onSubmit={(e) => {
           e.preventDefault();
           start(async () => {
-            const res = await newDecision(slug, { title, why, stepKey: step || null });
+            const res = await newDecision(slug, { title, why, stepKey: step || null, answersCards: answers });
             if (!res.ok || !res.id) return setError(true);
-            router.refresh();
+            // Opened from a card (?kort=): leave the decision open, not the form, on reload.
+            if (answerCard) router.replace(`/projects/${slug}/tidslinje?beslut=${res.id}`);
+            else router.refresh();
             onCreated(res.id);
           });
         }}
@@ -314,6 +339,25 @@ function NewDecision({ slug, steps, onClose, onCreated }: { slug: string; steps:
             <option key={k} value={k}>{tStep.has(k) ? tStep(k) : k}</option>
           ))}
         </select>
+        {awaitingCards.length > 0 && (
+          <fieldset className="space-y-1 rounded-lg border border-[#E4E4DF] px-3 py-2">
+            <legend className="px-1 text-xs font-semibold text-dark-slate/70">{t("answersCards")}</legend>
+            {awaitingCards.map((c) => (
+              <label key={c.id} className="flex items-start gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  checked={answers.includes(c.id)}
+                  onChange={(e) => setAnswers((a) => (e.target.checked ? [...a, c.id] : a.filter((x) => x !== c.id)))}
+                  className="mt-1 h-4 w-4 accent-[#E8531F]"
+                />
+                <span>
+                  {c.title}
+                  {c.note && <span className="block text-xs text-dark-slate/60">{c.note}</span>}
+                </span>
+              </label>
+            ))}
+          </fieldset>
+        )}
         {error && <p className="m-0 text-xs text-[#B42318]">{t("newDecisionError")}</p>}
         <button type="submit" disabled={pending || !title.trim()} className="rounded-full bg-[#E8531F] px-4 py-2 text-sm font-semibold text-white disabled:opacity-40">
           {t("decide")}

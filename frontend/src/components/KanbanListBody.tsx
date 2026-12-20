@@ -101,6 +101,7 @@ export default function KanbanListBody({
                           {c.stepKey && <span>{tStep(c.stepKey as Parameters<typeof tStep>[0])}</span>}
                           {due && <span>{t("due", { date: due })}</span>}
                           {c.needsHelpAt && <span className="text-amber-700">✋ {t("needsHelp")}</span>}
+                          {c.awaitingDecisionAt && <span className="text-sky-800">⏸ {t("awaiting")}</span>}
                         </span>
                       </button>
                       {c.assignee ? (

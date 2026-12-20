@@ -33,6 +33,7 @@ model ProjectDecision {
   updatedAt   DateTime      @updatedAt
   reactions   DecisionReaction[]
   cards       KanbanCard[]  @relation("CardFromDecision")
+  awaitingCards KanbanCard[] @relation("CardAwaitingDecision")
   meetingItems MeetingItem[]
 
   @@index([projectId, createdAt])

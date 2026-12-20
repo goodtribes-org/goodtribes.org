@@ -91,6 +91,25 @@ model KanbanCard {
   needsHelpById String?
   needsHelpNote String?
 
+  // "Väntar på beslut" (#845): like needsHelp, a marker; the card keeps its
+  // column, done status and tokens. The answer is a link to something that
+  // already exists in the same project: a decision, a gate decision or a
+  // poll, at most one (a CHECK in the migration). awaitingDecisionId is NOT
+  // decisionId below: that one is the decision the card came from.
+  // awaitingLinkedAt = when a link was set during THIS wait, so a link that
+  // later vanished (SetNull) can be told from one never set; a new wait
+  // clears it. awaitingDecisionById is plain (no relation), like needsHelpById.
+  awaitingDecisionAt     DateTime?
+  awaitingDecisionById   String?
+  awaitingDecisionNote   String?
+  awaitingDecisionId     String?
+  awaitingDecision       ProjectDecision?   @relation("CardAwaitingDecision", fields: [awaitingDecisionId], references: [id], onDelete: SetNull)
+  awaitingGateDecisionId String?
+  awaitingGateDecision   PhaseGateDecision? @relation("CardAwaitingGate", fields: [awaitingGateDecisionId], references: [id], onDelete: SetNull)
+  awaitingPollId         String?
+  awaitingPoll           Poll?              @relation("CardAwaitingPoll", fields: [awaitingPollId], references: [id], onDelete: SetNull)
+  awaitingLinkedAt       DateTime?
+
   // GitHub mirror. source="github" cards are owned by the sync job and are
   // immutable in the app — see assertNotGithubCard() in src/lib/githubSync.ts.
   source          String    @default("manual")
@@ -135,6 +154,9 @@ model KanbanCard {
   @@index([projectSlug, phase])
   @@index([openToPublic, assigneeId])
   @@index([projectSlug, source])
+  @@index([awaitingDecisionId])
+  @@index([awaitingGateDecisionId])
+  @@index([awaitingPollId])
 }
 
 // PRD Gantt "koppla arbetsuppgifter till varandra" — a card can depend on
