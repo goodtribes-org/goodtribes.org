@@ -19,6 +19,7 @@ import { resolveAiMode } from "@/lib/aiMode";
 import { hasProjectRole, isRealMember, PROJECT_LEAD_ROLES, isSiteAdmin } from "@/lib/authz";
 import { getAutoDoneKeys } from "@/lib/projectSignals";
 import PhaseSteps, { type PhaseStep } from "./PhaseSteps";
+import DreamCanvasAside from "./DreamCanvasAside";
 import type { StepCard } from "./StepCards";
 import { sanitizeHtml } from "@/lib/sanitizeHtml";
 import { getFieldProvenance } from "@/lib/fieldProvenance";
@@ -311,6 +312,14 @@ export default async function IdeaOverviewPage({
         <PhaseProgressStrip projectId={project.id} slug={slug} viewing="IDEA" />
         <FillJobBar inProgress={isFillInProgress(fill)} job={fillJob} canCancel={canEdit || siteAdmin} path={`/projects/${slug}/ide`} />
         <PhasePendingNote projectId={project.id} slug={slug} phase="IDEA" />
+      </div>
+      {/* #840: the whole canvas in the right column (only with the three-column workspace). */}
+      <div data-keep className="contents">
+        <DreamCanvasAside
+          slug={slug}
+          canvas={project.leanCanvas as Record<string, string | null> | null}
+          defaultStep={(steps.find((s) => s.status !== "done") ?? steps[0])?.key ?? null}
+        />
       </div>
       {/* Share the phase with guests (#617): leads and site admins. */}
       {canEdit && (

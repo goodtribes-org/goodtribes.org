@@ -20,6 +20,7 @@ export default function ProjectSideNav({
   inboxCount,
   phase,
   topOffset = 490,
+  alwaysShown = false,
 }: {
   slug: string;
   isOwner?: boolean;
@@ -30,12 +31,15 @@ export default function ProjectSideNav({
   // Where the rail's fill starts: below the project home's hero (490px), or
   // at the top on pages without a hero (0).
   topOffset?: number;
+  // The three-column workspace (#840): the menu is its left column, not
+  // something the viewer pins.
+  alwaysShown?: boolean;
 }) {
   const pathname = usePathname();
   const t = useTranslations("ProjectSideNav");
   const pinned = useProjectMenuPinned();
   const iconOnly = useProjectMenuIconOnly();
-  if (!pinned) return null;
+  if (!pinned && !alwaysShown) return null;
 
   const entries = buildSimpleProjectNav(
     t as unknown as (k: string, v?: Record<string, string>) => string,
@@ -82,10 +86,12 @@ export default function ProjectSideNav({
             {iconOnly ? <PanelLeftOpen className="h-4 w-4" strokeWidth={2} /> : <PanelLeftClose className="h-4 w-4" strokeWidth={2} />}
             {!iconOnly && "Bara symboler"}
           </button>
-          <button type="button" onClick={() => setProjectMenuPinned(false)} title="Lossa menyn" aria-label="Lossa menyn" className={control}>
-            <PinOff className="h-3.5 w-3.5" strokeWidth={2} />
-            {!iconOnly && "Lossa"}
-          </button>
+          {!alwaysShown && (
+            <button type="button" onClick={() => setProjectMenuPinned(false)} title="Lossa menyn" aria-label="Lossa menyn" className={control}>
+              <PinOff className="h-3.5 w-3.5" strokeWidth={2} />
+              {!iconOnly && "Lossa"}
+            </button>
+          )}
         </div>
         <div className="space-y-0.5">{entries.map((e) => row(e.key, e.label, e.href, e.icon, e.matches(pathname), e.badge))}</div>
       </div>

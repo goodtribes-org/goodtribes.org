@@ -8013,5 +8013,22 @@
       "title": "The question needs at least five characters.",
       "error": "Couldn't save. Please try again."
     }
+  },
+  "PhaseLine": {
+    "navLabel": "The project's phases",
+    "progress": "{done} of {total} steps done",
+    "projectIsHere": "The project is in this phase",
+    "stepsOf": "The steps in {phase}",
+    "done": "done"
+  },
+  "WorkspaceAside": {
+    "show": "Show {title}",
+    "close": "Close"
+  },
+  "DreamCanvasAside": {
+    "title": "Social Lean Canvas",
+    "here": "Here",
+    "empty": "Empty",
+    "hint": "The block this step builds on is marked. Click a block to write in the canvas."
   }
 }

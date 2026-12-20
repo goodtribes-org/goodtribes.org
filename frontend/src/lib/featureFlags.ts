@@ -58,6 +58,13 @@ export const FEATURE_FLAGS = {
       "På: AI-arbete som ingen väntar på (agenternas sammanfattningar och kortförslag) skickas som en batch till halva priset. Svaret kommer oftast inom en timme, högst ett dygn. Kräver Anthropics API (inte Vertex). Av (standard): allt körs direkt som i dag.",
     requiresAi: true,
   },
+  // #840: the three-column workspace and the phase line. Read in the
+  // workspace layout ((workspace)/layout.tsx); off = the workspace as before.
+  "arbetsyta-tre-kolumner": {
+    label: "Arbetsyta i tre kolumner",
+    description:
+      "Projektets arbetsyta med menyn till vänster, arbetet i mitten och det som stödjer arbetet till höger (till exempel hela Social Lean Canvas bredvid Drömfasens steg). Faslinjen överst visar faserna som symboler, och bara den fas man är i visar sina steg. Av (standard): arbetsytan som förut.",
+  },
 } as const satisfies Record<string, { label: string; description: string; requiresAi?: boolean }>;
 
 export type FeatureFlagKey = keyof typeof FEATURE_FLAGS;

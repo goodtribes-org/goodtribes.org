@@ -35,6 +35,7 @@ export default function ProjectTopNav({
   centerTitle = false,
   titleInHeader = true,
   logoUrl = null,
+  roomsInSideNav = false,
 }: {
   slug: string;
   title: string;
@@ -52,6 +53,8 @@ export default function ProjectTopNav({
   centerTitle?: boolean;
   /** With centerTitle: false leaves the header to the logo, for pages that show the name themselves. */
   titleInHeader?: boolean;
+  /** The three-column workspace (#840): on wide screens the rooms are its left column, not header tabs. */
+  roomsInSideNav?: boolean;
 }) {
   const pathname = usePathname();
   const t = useTranslations("ProjectSideNav");
@@ -179,7 +182,7 @@ export default function ProjectTopNav({
               data-project-nav
               aria-label={t("navGroupsLabel")}
               // Below sm the rooms are in the menu drawer; squeezed in here they were cut to "⌂ Hc".
-              className={`${phaseStrip ? "lg:hidden " : ""}hidden sm:flex shrink-0 items-stretch h-full gap-0.5`}
+              className={`${phaseStrip || roomsInSideNav ? "lg:hidden " : ""}hidden sm:flex shrink-0 items-stretch h-full gap-0.5`}
             >
               {rooms.map(roomTab)}
             </nav>
