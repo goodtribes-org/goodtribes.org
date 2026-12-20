@@ -7408,6 +7408,8 @@
     "fromModelBodyNoLessons": "You started from {title}. The cards and wiki pages came from there."
   },
   "ProjectMeetings": {
+    "newMeeting": "New meeting",
+    "allMeetings": "All meetings",
     "heading": "Meetings",
     "description": "Write down or paste the notes from a meeting. What you decided goes into the timeline and what needs doing onto the board.",
     "membersOnly": "Meetings and their notes are only visible to the project's members.",
