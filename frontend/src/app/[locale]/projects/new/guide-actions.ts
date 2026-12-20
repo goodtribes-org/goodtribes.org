@@ -149,8 +149,12 @@ export async function createProjectFromGuide(raw: unknown, stashId?: string): Pr
   // Shared to a challenge or a call that closed while the person was writing
   // (Codex review 2026-12-19): stop before anything is created or the saved
   // answers are dropped. Before, the dream went public without the link.
-  if (openDream && input.challengeSlug && !(await openChallengeBySlug(input.challengeSlug))) return { targetClosed: "challenge" };
-  if (openDream && input.callSlug && !(await openCallBySlug(input.callSlug))) return { targetClosed: "call" };
+  // Read once and use the same answer for the link below (Codex 2026-12-20):
+  // a second read could find it closed and publish the dream unlinked.
+  const challenge = openDream && input.challengeSlug ? await openChallengeBySlug(input.challengeSlug) : null;
+  if (openDream && input.challengeSlug && !challenge) return { targetClosed: "challenge" };
+  const call = openDream && input.callSlug ? await openCallBySlug(input.callSlug) : null;
+  if (openDream && input.callSlug && !call) return { targetClosed: "call" };
   // #269: a name for an account that has none, so the project shows who has
   // the dream instead of "?" or "Okänd". Never overwrites a name.
   if (input.founderName) {
@@ -164,8 +168,8 @@ export async function createProjectFromGuide(raw: unknown, stashId?: string): Pr
   const dreamOpts: CreateOpts = openDream
     ? {
         openDream: {
-          challengeId: (await openChallengeBySlug(input.challengeSlug))?.id ?? null,
-          fundingCallId: (await openCallBySlug(input.callSlug))?.id ?? null,
+          challengeId: challenge?.id ?? null,
+          fundingCallId: call?.id ?? null,
         },
       }
     : {};
