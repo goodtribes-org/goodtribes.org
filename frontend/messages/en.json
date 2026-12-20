@@ -45,6 +45,7 @@
     "mySettings": "Settings"
   },
   "Account": {
+    "profileMenu": "My profile",
     "profile": "Profile",
     "workplace": "Workplace",
     "dashboard": "Dashboard",
@@ -87,6 +88,7 @@
     "dismiss": "Dismiss"
   },
   "Search": {
+    "railPlaceholder": "Search GoodTribes…",
     "ariaLabel": "Search",
     "placeholder": "Search…",
     "searching": "Searching…",
@@ -8030,5 +8032,12 @@
     "here": "Here",
     "empty": "Empty",
     "hint": "The block this step builds on is marked. Click a block to write in the canvas."
+  },
+  "WorkspaceRail": {
+    "home": "Home",
+    "myProjects": "My projects",
+    "siteNav": "GoodTribes",
+    "showRooms": "Show the pages of {project}",
+    "hideRooms": "Hide the pages of {project}"
   }
 }

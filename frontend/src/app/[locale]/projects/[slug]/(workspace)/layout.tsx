@@ -70,8 +70,11 @@ export default async function WorkspaceLayout({
           roomsInSideNav
         />
         <div data-three-col className="flex flex-1 lg:-mt-8 lg:-mb-12" style={{ marginLeft: "calc(50% - 50vw)", width: "100vw" }}>
-          {/* The old in-page phase bars give way to the phase line. */}
-          <style>{`[data-three-col] [data-legacy-phase-strip] { display: none; }`}</style>
+          {/* The old in-page phase bars give way to the phase line, and on wide
+              screens the site header gives way to the left column, which holds
+              what it held (ProjectSideNav). The header is the first <header>
+              in the page (components/SiteHeader.tsx). */}
+          <style>{`[data-three-col] [data-legacy-phase-strip] { display: none; } @media (min-width: 1024px) { header[data-site-header] { display: none; } }`}</style>
           <ProjectSideNav
             slug={slug}
             isOwner={isOwner}
@@ -81,6 +84,8 @@ export default async function WorkspaceLayout({
             completedChecklistKeys={checklistItems.map((c) => c.itemKey)}
             topOffset={0}
             alwaysShown
+            title={project.title}
+            logoUrl={project.logoUrl}
           />
           <div className="flex min-w-0 flex-1 flex-col">
             <div className="border-b border-[#E2E2E0] px-4 py-2 sm:px-6">

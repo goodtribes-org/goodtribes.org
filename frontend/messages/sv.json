@@ -45,6 +45,7 @@
     "mySettings": "Inställningar"
   },
   "Account": {
+    "profileMenu": "Min profil",
     "profile": "Profil",
     "workplace": "Arbetsrum",
     "dashboard": "Dashboard",
@@ -87,6 +88,7 @@
     "dismiss": "Stäng"
   },
   "Search": {
+    "railPlaceholder": "Sök i GoodTribes…",
     "ariaLabel": "Sök",
     "placeholder": "Sök…",
     "searching": "Söker…",
@@ -8030,5 +8032,12 @@
     "here": "Här",
     "empty": "Tom ruta",
     "hint": "Rutan som steget bygger på är markerad. Klicka på en ruta för att skriva i canvasen."
+  },
+  "WorkspaceRail": {
+    "home": "Hem",
+    "myProjects": "Mina projekt",
+    "siteNav": "GoodTribes",
+    "showRooms": "Visa sidorna i {project}",
+    "hideRooms": "Dölj sidorna i {project}"
   }
 }
