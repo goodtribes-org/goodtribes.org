@@ -8181,5 +8181,11 @@
     "changed": "The card has changed since you opened it. Read the question and the link again before you go on.",
     "savedQuestion": "Saved question now: “{question}” Your draft stays in the field.",
     "noQuestion": "no text"
+  },
+  "PhaseStepAside": {
+    "title": "Support for the step",
+    "noTasks": "The gate has no tasks of its own. Here the team decides how to go on.",
+    "canvas": "Social Lean Canvas",
+    "canvasHint": "The idea from the Dream phase that this phase builds on."
   }
 }

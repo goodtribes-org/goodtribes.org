@@ -8181,5 +8181,11 @@
     "changed": "Kortet har ändrats sedan du öppnade det. Läs frågan och kopplingen igen innan du fortsätter.",
     "savedQuestion": "Sparad fråga nu: ”{question}” Ditt utkast står kvar i fältet.",
     "noQuestion": "ingen text"
+  },
+  "PhaseStepAside": {
+    "title": "Stöd i steget",
+    "noTasks": "Grinden har inga egna uppgifter. Här avgör teamet hur ni går vidare.",
+    "canvas": "Social Lean Canvas",
+    "canvasHint": "Idén från Dröm-fasen, som fasen bygger på."
   }
 }

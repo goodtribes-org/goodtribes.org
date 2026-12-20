@@ -27,6 +27,9 @@ import { isUppstartFillInProgress, parseUppstartStatus, type UppstartFillStatus 
 import OverviewSection from "../ide/OverviewSection";
 import { DraftCta, FieldGrid, FocusBox, GateClosed } from "../_overview/parts";
 import PhaseSteps, { type PhaseStep } from "../ide/PhaseSteps";
+import PhaseStepAside from "../_overview/PhaseStepAside";
+import type { StepCard } from "../ide/StepCards";
+import { isFeatureEnabled } from "@/lib/featureFlags";
 import FillJobBar from "../_overview/FillJobBar";
 import { fillJobState } from "@/lib/aiJobs";
 import PlanFields from "./PlanFields";
@@ -106,7 +109,7 @@ export default async function UppstartOverviewPage({
           OR: [{ phase: "PILOT", stepKey: { not: null } }, { phase: { in: ["IDEA", "SPRINT"] }, stepKey: { in: ["value_proposition_created", "impact_model_created"] } }],
         },
         orderBy: [{ column: "asc" }, { order: "asc" }],
-        select: { id: true, title: true, column: true, stepKey: true, createdByAi: true },
+        select: { id: true, title: true, column: true, stepKey: true, createdByAi: true, assigneeId: true },
       }),
       prisma.projectPlan.findUnique({ where: { projectSlug: slug } }),
       getTranslations({ locale, namespace: "PhaseGate" }),
@@ -181,7 +184,18 @@ export default async function UppstartOverviewPage({
   });
   const inUppstart = project.phase === "PILOT";
   if (inUppstart) steps.push({ key: "gate", anchor: "fasgrind", status: gateDecision ? "done" : "empty", label: t("gateHeading") });
+  // #840: in the three-column workspace the step's tasks are in the right column.
+  const threeColumns = await isFeatureEnabled("arbetsyta-tre-kolumner", session.user.id);
+  const assigneeIds = [...new Set(cards.map((c) => c.assigneeId).filter((id): id is string => !!id))];
+  const assigneeRows = threeColumns && assigneeIds.length ? await prisma.user.findMany({ where: { id: { in: assigneeIds } }, select: { id: true, name: true, image: true } }) : [];
+  const cardsByStep: Record<string, StepCard[]> = {};
+  for (const c of cards) {
+    if (!c.stepKey) continue;
+    const a = assigneeRows.find((u) => u.id === c.assigneeId);
+    (cardsByStep[c.stepKey] ??= []).push({ id: c.id, title: c.title, column: c.column, assigneeId: c.assigneeId, assignee: a ? { name: a.name, image: a.image } : null });
+  }
   const stepTasks = (key: UppstartPageStep) => {
+    if (threeColumns) return null;
     const mine = cards.filter((c) => c.stepKey === key);
     const open = mine.filter((c) => c.column !== "DONE");
     if (!mine.length) return null;
@@ -471,6 +485,18 @@ export default async function UppstartOverviewPage({
         )
       )}
       {/* No dropdown of cards in the title row: each step lists its own tasks, open. */}
+      {threeColumns && (
+        <div data-keep className="contents">
+          <PhaseStepAside
+            slug={slug}
+            defaultStep={(steps.find((st) => st.status !== "done") ?? steps[0])?.key ?? null}
+            cardsByStep={cardsByStep}
+            noTasks={["gate"]}
+            canEdit={canEdit}
+            me={isMember ? session.user.id : null}
+          />
+        </div>
+      )}
       <PhaseSteps steps={steps} initialView={view === "all" ? "all" : "steps"} slug={slug} cardsByStep={{}} canEdit={false} />
     </div>
   );
