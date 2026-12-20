@@ -159,3 +159,30 @@ describe("Väntar på mig", () => {
     expect(w.byKind).toMatchObject({ awaiting: 1, answered: 1 });
   });
 });
+
+describe("after Codex review of PR #846", () => {
+  const src = readFileSync(join(__dirname, "../lib/cardAwaiting.ts"), "utf8");
+  const actions = readFileSync(join(__dirname, "../app/[locale]/projects/[slug]/(workspace)/tidslinje/decision-actions.ts"), "utf8");
+  const polls = readFileSync(join(__dirname, "../app/[locale]/projects/[slug]/(workspace)/polls/actions.ts"), "utf8");
+
+  it("a new decision never replaces a link and never answers a newer question", () => {
+    expect(actions).toMatch(/onlyIfUnlinked: true, waitSince: c\.since/);
+    expect(src).toMatch(/updateMany\(\{\s*where: \{\s*id: cardId,\s*awaitingDecisionAt: since \?\? \{ not: null \}/);
+    // Only cards without a link are offered in "Nytt beslut".
+    expect(src).toMatch(/awaitingCardsIn[\s\S]*awaitingDecisionId: null, awaitingGateDecisionId: null, awaitingPollId: null/);
+  });
+
+  it("reports the cards it could not link", () => {
+    expect(actions).toMatch(/notLinked\.push/);
+  });
+
+  it("tells the one who asked about a vote under way, and again when it closes", () => {
+    expect(src).toMatch(/Omröstning pågår om/);
+    expect(polls).toMatch(/announcePollClosed\(poll\.id\)/);
+  });
+
+  it("reads like the project's own pages: followers of a draft see nothing", () => {
+    expect(src).toMatch(/canViewDraft\(card\.project\.id, userId\)/);
+    expect(src).toMatch(/if \(!a\.canRead\) return null;/);
+  });
+});

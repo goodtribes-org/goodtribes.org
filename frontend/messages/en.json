@@ -6569,7 +6569,10 @@
     "milestonePlaceholder": "What should be done?",
     "addMilestone": "Add",
     "cancel": "Cancel",
-    "answersCards": "Answers the question on the card"
+    "answersCards": "Which questions does the decision answer?",
+    "notLinkedTitle": "The decision was saved. These cards could not be linked:",
+    "notLinkedCard": "A card",
+    "notLinkedHint": "Someone linked another answer first, or the question changed. Open the card to see where it stands."
   },
   "Decisions": {
     "bonus": {
@@ -8140,7 +8143,6 @@
     "stateGone": "The link no longer exists. The question still stands unanswered.",
     "stateVote": "A vote is under way.",
     "stateLinked": "Decision linked.",
-    "hiddenLink": "An answer is linked. The team can show it to you.",
     "openQuestion": "Open question",
     "objection": "Objection",
     "voteClosed": "The vote has closed, read the result",
@@ -8167,6 +8169,10 @@
     },
     "error": "Could not save. Try again.",
     "voteNext": "The project's members vote. The answer is there once the vote has closed.",
-    "toVote": "To the vote"
+    "toVote": "To the vote",
+    "statePollClosed": "The vote has closed. Read the result.",
+    "readThenPoll": "Read the result. Then you can carry on with the task, or add material and leave the question open.",
+    "continueHint": "The marker is removed for everyone, the leads too.",
+    "newInOverview": "New decision in the Overview"
   }
 }

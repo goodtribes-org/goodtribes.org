@@ -40,7 +40,16 @@ export async function loadDecision(target: DecisionTarget): Promise<DecisionView
   return t ? getDecisionView(t, await me()) : null;
 }
 
-export async function newDecision(slug: string, input: { title: string; why?: string; stepKey?: string | null; answersCards?: string[] }): Promise<DecisionResult & { id?: string }> {
+export type NewDecisionResult = DecisionResult & {
+  id?: string;
+  /** Cards ticked under "Vilka frågor besvarar beslutet?" that could not be linked. */
+  notLinked?: { id: string; title: string }[];
+};
+
+export async function newDecision(
+  slug: string,
+  input: { title: string; why?: string; stepKey?: string | null; answersCards?: { id: string; since: string }[] },
+): Promise<NewDecisionResult> {
   const userId = await me();
   if (!userId) return { ok: false, reason: "not_member" };
   const project = await prisma.project.findUnique({ where: { slug }, select: { phase: true } });
@@ -48,15 +57,24 @@ export async function newDecision(slug: string, input: { title: string; why?: st
   // Tied to the project's current phase, and to one of its steps if given.
   const stepKey = isStepOf(project.phase, input.stepKey) ? input.stepKey : null;
   const res = await createDecision(userId, slug, { title: input.title, why: input.why, phase: cardPhaseFor(project.phase), stepKey });
-  if (res.ok && res.id) {
-    // "Besvarar frågan på kortet" (#845): the same link a card's panel makes,
-    // with its checks (same project, the card waits, the person may work on it).
-    const cards = Array.isArray(input.answersCards) ? input.answersCards.filter((c) => typeof c === "string").slice(0, 30) : [];
-    for (const cardId of cards) await linkCardAwaitingDecision(cardId, userId, { kind: "decision", id: res.id });
-    if (cards.length) revalidatePath(`/projects/${slug}/tasks`);
+  if (!res.ok || !res.id) return res;
+  refresh(slug);
+
+  // "Vilka frågor besvarar beslutet?" (#845): the same link a card's panel
+  // makes, but only to a card that still has no link and still waits with the
+  // question that was ticked. Each card that couldn't be linked is reported,
+  // so nobody believes a question got an answer it didn't (Codex, PR #846).
+  const ticked = Array.isArray(input.answersCards) ? input.answersCards.filter((c) => c && typeof c.id === "string" && typeof c.since === "string").slice(0, 50) : [];
+  const notLinked: { id: string; title: string }[] = [];
+  for (const c of ticked) {
+    const r = await linkCardAwaitingDecision(c.id, userId, { kind: "decision", id: res.id }, { onlyIfUnlinked: true, waitSince: c.since });
+    if (!("ok" in r)) {
+      const card = await prisma.kanbanCard.findFirst({ where: { id: c.id, projectSlug: slug }, select: { title: true } });
+      notLinked.push({ id: c.id, title: card?.title ?? "" });
+    }
   }
-  if (res.ok) refresh(slug);
-  return res;
+  if (ticked.length) revalidatePath(`/projects/${slug}/tasks`);
+  return { ...res, notLinked };
 }
 
 export async function supportDecision(slug: string, target: DecisionTarget): Promise<DecisionResult> {

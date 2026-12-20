@@ -73,9 +73,13 @@ export default function CardAwaitingDecision({ card, onSaved }: { card: Card; on
   }
 
   const linkTitle = (kind: AwaitingLinkKind, title: string) => (kind === "gate" ? t("gateTitle", { phase: tPhase.has(title) ? tPhase(title) : title }) : title);
-  // Members land in "Nytt beslut" with this card ticked; others just in the Overview.
-  const overview = `/projects/${card.projectSlug}/tidslinje?kort=${card.id}`;
-  const shown = view.link && !view.link.hidden ? view.link : null;
+  // A member of the team lands in "Nytt beslut" with this card ticked, while
+  // the card has no link yet (a new decision never replaces one). Anyone else
+  // just goes to the Overview to read.
+  const newDecision = view.isMember && !view.link;
+  const overview = newDecision ? `/projects/${card.projectSlug}/tidslinje?kort=${card.id}` : `/projects/${card.projectSlug}/tidslinje`;
+  const shown = view.link;
+  const pollAnswered = view.state === "answered" && shown?.kind === "poll";
 
   return (
     <>
@@ -112,7 +116,7 @@ export default function CardAwaitingDecision({ card, onSaved }: { card: Card; on
               {view.state === "waiting" && t("stateWaiting")}
               {view.state === "link_gone" && t("stateGone")}
               {view.state === "vote_open" && t("stateVote")}
-              {view.state === "answered" && t("stateLinked")}
+              {view.state === "answered" && (pollAnswered ? t("statePollClosed") : t("stateLinked"))}
             </p>
             {shown && (
               <p>
@@ -129,12 +133,11 @@ export default function CardAwaitingDecision({ card, onSaved }: { card: Card; on
                 </Link>
               </p>
             )}
-            {view.link?.hidden && <p className="text-gray-500">{t("hiddenLink")}</p>}
-            {(view.openQuestion || view.objection || view.voteClosed) && (
+            {(view.openQuestion || view.objection || (view.voteClosed && !pollAnswered)) && (
               <ul className="flex flex-wrap gap-1.5">
                 {view.openQuestion && <li className="rounded-full bg-white px-2 py-0.5 border border-sky-200">{t("openQuestion")}</li>}
                 {view.objection && <li className="rounded-full bg-white px-2 py-0.5 border border-amber-300 text-amber-800">{t("objection")}</li>}
-                {view.voteClosed && <li className="rounded-full bg-white px-2 py-0.5 border border-sky-200">{t("voteClosed")}</li>}
+                {view.voteClosed && !pollAnswered && <li className="rounded-full bg-white px-2 py-0.5 border border-sky-200">{t("voteClosed")}</li>}
               </ul>
             )}
 
@@ -146,26 +149,29 @@ export default function CardAwaitingDecision({ card, onSaved }: { card: Card; on
             )}
             {view.state !== "answered" && <p className="text-gray-500">{t("ownRules")}</p>}
 
-            {view.state === "answered" && view.markedByMe && <p className="text-gray-600">{t("readThen")}</p>}
+            {view.state === "answered" && view.markedByMe && <p className="text-gray-600">{pollAnswered ? t("readThenPoll") : t("readThen")}</p>}
 
             {view.canWork && (
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-0.5">
                 {view.state === "answered" && (
-                  <button type="button" onClick={() => toggle(false)} disabled={pending} className="rounded-full bg-sky-700 px-3 py-0.5 font-semibold text-white hover:bg-sky-800 disabled:opacity-50">
-                    {t("continue")}
-                  </button>
+                  <>
+                    <button type="button" onClick={() => toggle(false)} disabled={pending} aria-describedby={`awaiting-continue-${card.id}`} className="rounded-full bg-sky-700 px-3 py-0.5 font-semibold text-white hover:bg-sky-800 disabled:opacity-50">
+                      {t("continue")}
+                    </button>
+                    <span id={`awaiting-continue-${card.id}`} className="w-full text-[11px] text-gray-500">{t("continueHint")}</span>
+                  </>
                 )}
-                {view.state !== "answered" && view.canRead && (
+                {view.state !== "answered" && (
                   <Link href={overview} className="font-medium text-sky-800 hover:underline">
-                    {t("toOverview")}
+                    {newDecision ? t("newInOverview") : t("toOverview")}
                   </Link>
                 )}
-                {view.canRead && candidates === null && (
+                {candidates === null && (
                   <button type="button" onClick={openLink} disabled={pending} className="font-medium text-sky-800 hover:underline">
                     {view.link ? t("changeLink") : t("link")}
                   </button>
                 )}
-                {view.canRead && view.link && (
+                {view.link && (
                   <button type="button" onClick={() => run(() => linkCardAwaiting(card.projectSlug, card.id, null))} disabled={pending} className="text-gray-500 hover:text-gray-700">
                     {t("unlink")}
                   </button>
