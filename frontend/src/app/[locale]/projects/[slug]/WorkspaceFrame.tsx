@@ -3,7 +3,7 @@ import ProjectSideNav from "./ProjectSideNav";
 import HubTabs from "./HubTabs";
 import PhaseProgressStrip from "./PhaseProgressStrip";
 import { isCommercialLegalType } from "@/lib/legalType";
-import { WORKSPACE_ASIDE_ID } from "@/components/workspace/WorkspaceAside";
+import { WORKSPACE_ASIDE_ID, WORKSPACE_ASIDE_OPENER_ID } from "@/components/workspace/WorkspaceAside";
 import AsideResizer from "@/components/workspace/AsideResizer";
 import { ThreeColumnMode } from "@/components/workspace/WorkspaceMode";
 import type { LegalType, ProjectPhase } from "@prisma/client";
@@ -68,6 +68,8 @@ export default function WorkspaceFrame({
               <PhaseProgressStrip projectId={project.id} slug={slug} viewing={project.phase} line />
             </div>
             <HubTabs slug={slug} isCommercial={isCommercialLegalType(project.legalType)} isLead={isOwner} threeColumns />
+            {/* The right column's "Visa …" button on narrower screens (WorkspaceAside). */}
+            <div id={WORKSPACE_ASIDE_OPENER_ID} className="mb-3 empty:hidden xl:hidden" />
             <ThreeColumnMode>{children}</ThreeColumnMode>
           </div>
           {/* The handle between the middle and the right column; gone with an empty right column. */}
