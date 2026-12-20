@@ -6,10 +6,13 @@ import { useEffect, useRef, type RefObject } from "react";
 // Codex review, 19 Dec): focus moves into the dialog when it opens, Tab and
 // Shift+Tab stay inside it, Escape closes it, and focus goes back to whatever
 // opened it. The same pattern as KanbanCardModal (#795).
-export function useDialogFocus(ref: RefObject<HTMLElement | null>, onClose: () => void) {
+// fallback: where focus goes on close when nothing on the page opened the
+// dialog (a direct link) or the opener is gone (Codex review, 20 Dec).
+export function useDialogFocus(ref: RefObject<HTMLElement | null>, onClose: () => void, fallback?: () => HTMLElement | null) {
   // The latest onClose, read on each key, so the listener is added once.
   const close = useRef(onClose);
-  useEffect(() => { close.current = onClose; });
+  const back = useRef(fallback);
+  useEffect(() => { close.current = onClose; back.current = fallback; });
   useEffect(() => {
     const opener = document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : null;
     ref.current?.focus();
@@ -28,6 +31,7 @@ export function useDialogFocus(ref: RefObject<HTMLElement | null>, onClose: () =
     return () => {
       document.removeEventListener("keydown", onKey);
       if (opener?.isConnected) opener.focus();
+      else back.current?.()?.focus();
     };
   }, [ref]);
 }
