@@ -5749,7 +5749,18 @@
     "undo": "Undo",
     "alsoCards": "Also mark {count, plural, one {the step's open task} other {the step's # open tasks}} as done on the board",
     "moved": "{count, plural, one {# task was} other {# tasks were}} moved to Done on the board.",
-    "notMoved": "Couldn't move: {titles}. Finish their subtasks first, or move them on the board."
+    "notMoved": "Couldn't move: {titles}. Finish their subtasks first, or move them on the board.",
+    "previewTitle": "Before the step is done",
+    "previewIntro": "{count, plural, one {The step has one open card.} other {The step has # open cards.}} If they move to Done, their tokens are paid out like this:",
+    "payee": "{name} gets {tokens} tokens",
+    "noPayee": "No one responsible: no one gets tokens for the work",
+    "awaiting": "Waiting for a decision",
+    "needsHelp": "Needs help",
+    "bonus": "Whoever created the card also gets {creator} tokens, and you who approve {approver}, per card.",
+    "doneAndMove": "Done, move the cards to Done",
+    "doneKeepCards": "Done, keep the cards",
+    "cancel": "Cancel",
+    "unnamed": "A member without a name"
   },
   "MarketScanTemplate": {
     "recommended": "Recommended",

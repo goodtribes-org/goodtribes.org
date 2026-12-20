@@ -495,6 +495,51 @@ export async function applyInterviewGuide(projectSlug: string, html: string): Pr
 // Cards move through moveKanbanCard, the board's own path: same membership,
 // subtask and token rules as dragging them there. "Ångra" only un-marks the
 // step; cards stay where they are.
+export type StepDonePreviewCard = {
+  id: string;
+  title: string;
+  column: string;
+  /** Who would get the card's tokens, and how many (rounded to a tenth). */
+  payees: { name: string | null; tokens: number }[];
+  awaitingDecision: boolean;
+  needsHelp: boolean;
+};
+
+/**
+ * What "Klar" would do to the step's open cards, before anyone presses it
+ * (#840): each card, who gets its tokens, and whether it waits for a
+ * decision or needs help. The same rules as the move itself
+ * (computeCardPayees, cardWorth); nothing is written here.
+ */
+export async function previewStepDone(projectSlug: string, stepKey: string): Promise<{ cards: StepDonePreviewCard[]; bonus: { creator: number; approver: number } } | { error: string }> {
+  const session = await auth();
+  if (!session?.user?.id) return { error: "Inte inloggad" };
+  const project = await prisma.project.findUnique({ where: { slug: projectSlug }, select: { id: true } });
+  if (!project) return { error: "Projektet hittades inte" };
+  if (!(await hasProjectRole(project.id, session.user.id, PROJECT_LEAD_ROLES))) return { error: "Forbidden" };
+  const [{ computeCardPayees, CREATOR_BONUS_TOKENS, APPROVER_BONUS_TOKENS }, { cardWorth }] = await Promise.all([import("@/lib/payoutMath"), import("@/lib/projectTimeline")]);
+  const open = await prisma.kanbanCard.findMany({
+    where: { projectSlug, phase: { in: ["IDEA", "SPRINT"] }, stepKey, column: { not: "DONE" } },
+    select: { id: true, title: true, column: true, priority: true, lockedTokenValue: true, assigneeId: true, awaitingDecisionAt: true, needsHelpAt: true, subtasks: { select: { completedById: true } } },
+    orderBy: { createdAt: "asc" },
+  });
+  const rows = open.map((c) => ({ c, payees: computeCardPayees({ tokenValue: cardWorth(c), subtasks: c.subtasks, assigneeId: c.assigneeId }) }));
+  const ids = [...new Set(rows.flatMap((r) => r.payees.map((p) => p.userId)))];
+  const users = ids.length ? await prisma.user.findMany({ where: { id: { in: ids } }, select: { id: true, name: true } }) : [];
+  const nameOf = (id: string) => users.find((u) => u.id === id)?.name ?? null;
+  return {
+    cards: rows.map(({ c, payees }) => ({
+      id: c.id,
+      title: c.title,
+      column: c.column,
+      payees: payees.map((p) => ({ name: nameOf(p.userId), tokens: Math.round(p.tokens * 10) / 10 })),
+      awaitingDecision: !!c.awaitingDecisionAt,
+      needsHelp: !!c.needsHelpAt,
+    })),
+    bonus: { creator: CREATOR_BONUS_TOKENS, approver: APPROVER_BONUS_TOKENS },
+  };
+}
+
 export async function setStepDone(
   projectSlug: string,
   stepKey: string,
