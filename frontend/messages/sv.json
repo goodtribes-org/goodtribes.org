@@ -5749,7 +5749,18 @@
     "undo": "Ångra",
     "alsoCards": "Markera även {count, plural, one {stegets öppna uppgift} other {stegets # öppna uppgifter}} som klar{count, plural, one {} other {a}} på tavlan",
     "moved": "{count, plural, one {# uppgift flyttades} other {# uppgifter flyttades}} till Klart på tavlan.",
-    "notMoved": "Kunde inte flytta: {titles}. Gör klart deluppgifterna först, eller flytta dem på tavlan."
+    "notMoved": "Kunde inte flytta: {titles}. Gör klart deluppgifterna först, eller flytta dem på tavlan.",
+    "previewTitle": "Innan steget blir klart",
+    "previewIntro": "{count, plural, one {Steget har ett öppet kort.} other {Steget har # öppna kort.}} Flyttas de till Klar betalas deras tokens ut så här:",
+    "payee": "{name} får {tokens} tokens",
+    "noPayee": "Ingen ansvarig: ingen får tokens för arbetet",
+    "awaiting": "Väntar på beslut",
+    "needsHelp": "Behöver hjälp",
+    "bonus": "Den som skapade kortet får också {creator} tokens, och du som godkänner {approver}, per kort.",
+    "doneAndMove": "Klart, flytta korten till Klar",
+    "doneKeepCards": "Klart, korten står kvar",
+    "cancel": "Avbryt",
+    "unnamed": "En medlem utan namn"
   },
   "MarketScanTemplate": {
     "recommended": "Rekommenderat",
