@@ -112,3 +112,21 @@ function Sheet({ title, onClose, closeLabel, children }: { title: string; onClos
     </div>
   );
 }
+
+/**
+ * The right column to portal into, when the page is in the three-column
+ * workspace and the window is wide enough to show it; null otherwise (the
+ * caller then uses its own dialog). For pages whose supporting content
+ * comes and goes, like the board's chosen card (#840).
+ */
+export function useWideAsideSlot(): HTMLElement | null {
+  const [slot, setSlot] = useState<HTMLElement | null>(null);
+  useEffect(() => {
+    const mq = window.matchMedia(WIDE);
+    const update = () => setSlot(mq.matches ? document.getElementById(WORKSPACE_ASIDE_ID) : null);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
+  return slot;
+}
