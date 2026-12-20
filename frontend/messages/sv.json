@@ -8024,6 +8024,7 @@
     "done": "klart"
   },
   "WorkspaceAside": {
+    "resizeMenu": "Ändra bredd på menyn",
     "resize": "Ändra bredd på högerkolumnen",
     "resizeValue": "{width} pixlar bred",
     "resizeHint": "Dra för att ändra bredden. Dubbelklicka för att återställa.",
@@ -8037,6 +8038,10 @@
     "hint": "Rutan som steget bygger på är markerad. Klicka på en ruta för att skriva i canvasen."
   },
   "WorkspaceRail": {
+    "myGoodTribes": "Mitt GoodTribes",
+    "startPage": "GoodTribes, startsida",
+    "inboxCount": "{count, plural, one {# väntar i inkorgen} other {# väntar i inkorgen}}",
+    "aboutAndContact": "Om och kontakt",
     "home": "Hem",
     "myProjects": "Mina projekt",
     "siteNav": "GoodTribes",

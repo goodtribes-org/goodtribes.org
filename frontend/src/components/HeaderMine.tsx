@@ -9,7 +9,7 @@ import { railRowClass, type RailMode } from "@/components/workspace/rail";
 
 import { useCallback, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Bell } from "lucide-react";
+import { Bell, MessageCircle } from "lucide-react";
 import { Link, usePathname } from "@/i18n/navigation";
 import { useUserEvents } from "@/components/UserEventsProvider";
 import { openConversations, CONVERSATIONS_CHANGED_EVENT } from "@/components/ConversationsPanel";
@@ -85,9 +85,23 @@ export default function HeaderMine({ rail }: { rail?: RailMode } = {}) {
     return () => eventSource.removeEventListener("notification", onNotification);
   }, [eventSource, refreshRooms]);
 
-  // The workspace's left column (#840): just "Notiser", with what's new.
+  // The workspace's left column (#840): Samtal (Codex's answer E) and
+  // Notiser, each with what's new.
   if (rail) {
     return (
+      <>
+      <button
+        type="button"
+        onClick={() => openConversations()}
+        className={railRowClass(rail)}
+        aria-label={unreadRooms > 0 ? `${t("title")}, ${t("unreadCount", { count: unreadRooms })}` : t("title")}
+      >
+        <span className="relative shrink-0">
+          <MessageCircle className="h-4 w-4" strokeWidth={1.75} aria-hidden />
+          {unreadRooms > 0 && <span className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-coral" aria-hidden />}
+        </span>
+        {rail === "full" && <span aria-hidden>{t("title")}</span>}
+      </button>
       <Link
         href="/notifications"
         className={railRowClass(rail)}
@@ -100,6 +114,7 @@ export default function HeaderMine({ rail }: { rail?: RailMode } = {}) {
         </span>
         {rail === "full" && <span aria-hidden>{tNotifications("title")}</span>}
       </Link>
+      </>
     );
   }
 

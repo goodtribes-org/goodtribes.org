@@ -2,7 +2,8 @@
 
 import { Link, usePathname } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
-import { ChevronDown, Compass, FolderKanban, Home, PanelLeftClose, PanelLeftOpen, PinOff, UsersRound, type LucideIcon } from "lucide-react";
+import { Building2, ChevronDown, Compass, FolderKanban, LayoutGrid, PanelLeftClose, PanelLeftOpen, PinOff, Sprout, type LucideIcon } from "lucide-react";
+import AboutLinks from "@/components/workspace/AboutLinks";
 import { useState } from "react";
 import { buildSimpleProjectNav } from "@/lib/projectSimpleNav";
 import { setProjectMenuIconOnly, setProjectMenuPinned, useProjectMenuIconOnly, useProjectMenuPinned } from "@/lib/projectMenuStore";
@@ -62,14 +63,16 @@ export default function ProjectSideNav({
     { slug, phase, isOwner, inboxCount },
   );
 
+  // The three-column workspace always shows labels.
+  const icons = iconOnly && !alwaysShown;
   const row = (key: string, label: string, href: string, Icon: LucideIcon, active: boolean, badge?: number) => (
     <Link
       key={key}
       href={href}
       aria-current={active ? "page" : undefined}
-      title={iconOnly ? label : undefined}
-      aria-label={iconOnly ? label : undefined}
-      className={`flex items-center rounded-lg py-2 mx-2 text-sm border-l-4 transition-colors ${iconOnly ? "justify-center px-0" : "gap-3 pl-3 pr-2"} ${
+      title={icons ? label : undefined}
+      aria-label={icons ? label : undefined}
+      className={`flex items-center rounded-lg py-2 mx-2 text-sm border-l-4 transition-colors ${icons ? "justify-center px-0" : "gap-3 pl-3 pr-2"} ${
         active
           ? alwaysShown
             ? "border-transparent bg-[#E8F3D6] text-dark-slate font-bold"
@@ -79,10 +82,10 @@ export default function ProjectSideNav({
     >
       <span className="relative shrink-0">
         <Icon className="w-4 h-4" strokeWidth={2} />
-        {iconOnly && !!badge && <span className="absolute -right-1.5 -top-1.5 h-2 w-2 rounded-full bg-coral" aria-hidden />}
+        {icons && !!badge && <span className="absolute -right-1.5 -top-1.5 h-2 w-2 rounded-full bg-coral" aria-hidden />}
       </span>
-      {!iconOnly && <span className="truncate">{label}</span>}
-      {!iconOnly && !!badge && <span className="ml-auto rounded-full bg-coral/15 px-1.5 text-[11px] font-bold text-coral">{badge}</span>}
+      {!icons && <span className="truncate">{label}</span>}
+      {!icons && !!badge && <span className="ml-auto rounded-full bg-coral/15 px-1.5 text-[11px] font-bold text-coral">{badge}</span>}
     </Link>
   );
 
@@ -93,58 +96,68 @@ export default function ProjectSideNav({
   // the menu, the project, its rooms, and at the bottom search, conversations,
   // your page and your profile. Below lg the header and the bottom bar stay.
   if (alwaysShown) {
-    const mode = iconOnly ? "icon" : "full";
-    // GoodTribes' own places, then this project and its rooms (the project's
-    // own Hem is its name), as in Niklas's sketch (2026-12-20).
+    // Niklas's sketch (2026-12-20) with Codex's four ways in (Niklas: "Gör
+    // som codex föreslår"): GoodTribes leads to the start page; then
+    // Upptäck, Förverkliga, Organisationer and Mitt GoodTribes; then this
+    // project, whose name is its Hem (the work overview, with the inbox
+    // count), and its rooms; at the bottom Samtal, Notiser, the profile and
+    // "Om och kontakt". Always with labels: no "Bara symboler" here.
+    const mode = "full" as const;
     const site: { key: string; label: string; href: string; Icon: LucideIcon; active: boolean }[] = [
-      { key: "site-home", label: tRail("home"), href: "/", Icon: Home, active: pathname === "/" },
       { key: "discover", label: tNav("discover"), href: "/projects", Icon: Compass, active: pathname === "/projects" },
-      { key: "mine", label: tRail("myProjects"), href: "/my-goodtribes", Icon: UsersRound, active: pathname.startsWith("/my-goodtribes") },
+      { key: "realize", label: tNav("realize"), href: "/projects/new", Icon: Sprout, active: pathname === "/projects/new" },
+      { key: "orgs", label: tNav("orgs"), href: "/org", Icon: Building2, active: pathname === "/org" || pathname.startsWith("/org/") },
+      { key: "mine", label: tRail("myGoodTribes"), href: "/my-goodtribes", Icon: LayoutGrid, active: pathname.startsWith("/my-goodtribes") },
     ];
+    const home = entries.find((e) => e.key === "home");
     const rooms = entries.filter((e) => e.key !== "home");
-    const projectHome = `/projects/${slug}`;
+    const homeActive = !!home?.matches(pathname);
     return (
-      <div className={`hidden lg:block relative shrink-0 border-r border-[#E2E2E0] bg-[#FBFBF9] transition-[width] ${iconOnly ? "w-16" : "w-64"}`}>
+      <div
+        className="hidden lg:block relative shrink-0 border-r border-[#E2E2E0] bg-[#FBFBF9]"
+        style={{ width: "var(--rail-w, 16rem)" }}
+      >
         <div className="sticky top-0 flex h-screen flex-col overflow-y-auto py-4" style={{ scrollbarWidth: "none" }}>
-          <Link href="/" aria-label="GoodTribes.org" className={`mb-3 flex items-center gap-2.5 py-1 ${iconOnly ? "justify-center" : "px-4"}`}>
+          <Link href="/" aria-label={tRail("startPage")} className="mb-3 flex items-center gap-2.5 px-4 py-1">
             <LogoMark size={32} />
-            {!iconOnly && <span className="text-[21px] font-bold tracking-tight text-dark-slate">GoodTribes</span>}
+            <span aria-hidden className="text-[21px] font-bold tracking-tight text-dark-slate">GoodTribes</span>
           </Link>
-          <div className={`mb-3 ${iconOnly ? "mx-2" : "mx-3"}`}>
+          <div className="mx-3 mb-3">
             <SearchButton rail={mode} />
           </div>
           <nav aria-label={tRail("siteNav")} className="space-y-0.5">
             {site.map((e) => row(e.key, e.label, e.href, e.Icon, e.active))}
           </nav>
           <div className="mt-5">
-            <div className={`mx-2 flex items-center rounded-lg ${pathname === projectHome ? "bg-[#E8F3D6]" : ""}`}>
+            <div className={`mx-2 flex items-center rounded-lg ${homeActive ? "bg-[#E8F3D6]" : ""}`}>
               <Link
-                href={projectHome}
+                href={home?.href ?? `/projects/${slug}`}
                 title={title}
-                aria-label={iconOnly ? title : undefined}
-                aria-current={pathname === projectHome ? "page" : undefined}
-                className={`flex min-w-0 flex-1 items-center py-2 text-sm font-bold text-dark-slate ${iconOnly ? "justify-center" : "gap-3 pl-4"}`}
+                aria-current={homeActive ? "page" : undefined}
+                aria-label={home?.badge ? `${title}, ${tRail("inboxCount", { count: home.badge })}` : undefined}
+                className="flex min-w-0 flex-1 items-center gap-3 py-2 pl-4 text-sm font-bold text-dark-slate"
               >
                 {logoUrl ? (
                   <img src={toProxyUrl(logoUrl)} alt="" className="h-5 w-5 shrink-0 rounded object-contain" />
                 ) : (
                   <FolderKanban aria-hidden className="h-4 w-4 shrink-0 text-seagrass" strokeWidth={2} />
                 )}
-                {!iconOnly && <span className="line-clamp-2 leading-tight">{title}</span>}
+                <span className="line-clamp-2 leading-tight">{title}</span>
+                {!!home?.badge && (
+                  <span aria-hidden className="ml-auto rounded-full bg-coral/15 px-1.5 text-[11px] font-bold text-coral">{home.badge}</span>
+                )}
               </Link>
-              {!iconOnly && (
-                <button
-                  type="button"
-                  onClick={() => setRoomsOpen(!roomsOpen)}
-                  aria-expanded={roomsOpen}
-                  aria-label={roomsOpen ? tRail("hideRooms", { project: title ?? "" }) : tRail("showRooms", { project: title ?? "" })}
-                  className="mr-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-dark-slate/60 hover:bg-dark-slate/[0.05] hover:text-dark-slate"
-                >
-                  <ChevronDown aria-hidden className={`h-4 w-4 transition-transform ${roomsOpen ? "" : "-rotate-90"}`} strokeWidth={2} />
-                </button>
-              )}
+              <button
+                type="button"
+                onClick={() => setRoomsOpen(!roomsOpen)}
+                aria-expanded={roomsOpen}
+                aria-label={roomsOpen ? tRail("hideRooms", { project: title ?? "" }) : tRail("showRooms", { project: title ?? "" })}
+                className="mr-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-dark-slate/60 hover:bg-dark-slate/[0.05] hover:text-dark-slate"
+              >
+                <ChevronDown aria-hidden className={`h-4 w-4 transition-transform ${roomsOpen ? "" : "-rotate-90"}`} strokeWidth={2} />
+              </button>
             </div>
-            {(roomsOpen || iconOnly) && (
+            {roomsOpen && (
               <nav aria-label={t("navGroupsLabel")} className="mt-0.5 space-y-0.5">
                 {rooms.map((e) => row(e.key, e.label, e.href, e.icon, e.matches(pathname), e.badge))}
               </nav>
@@ -154,18 +167,7 @@ export default function ProjectSideNav({
             <div className="mx-2 space-y-0.5">
               {session?.user && <HeaderMine rail={mode} />}
               {session?.user ? <AuthNav rail={mode} /> : <div className="px-2 py-1"><AuthNav /></div>}
-            </div>
-            <div className={`flex pt-2 ${iconOnly ? "justify-center" : "px-3"}`}>
-              <button
-                type="button"
-                onClick={() => setProjectMenuIconOnly(!iconOnly)}
-                title={iconOnly ? "Visa hela menyn" : "Visa bara symboler"}
-                aria-label={iconOnly ? "Visa hela menyn" : "Visa bara symboler"}
-                className={control}
-              >
-                {iconOnly ? <PanelLeftOpen className="h-4 w-4" strokeWidth={2} /> : <PanelLeftClose className="h-4 w-4" strokeWidth={2} />}
-                {!iconOnly && "Bara symboler"}
-              </button>
+              <AboutLinks />
             </div>
           </div>
         </div>
