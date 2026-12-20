@@ -68,11 +68,13 @@ export default function CardAwaitingDecision({ card, onSaved }: { card: Card; on
   }
 
   const since = view.since;
+  // The link this panel shows: a write only replaces exactly that one.
+  const seen = view.link ? { kind: view.link.kind, id: view.link.id } : null;
   function link(value: string) {
     const [kind, id] = value.split(":") as [AwaitingLinkKind, string];
     setCandidates(null);
     setChoice("");
-    return run(() => linkCardAwaiting(card.projectSlug, card.id, { kind, id }, since));
+    return run(() => linkCardAwaiting(card.projectSlug, card.id, { kind, id }, since, seen));
   }
 
   const linkTitle = (kind: AwaitingLinkKind, title: string) => (kind === "gate" ? t("gateTitle", { phase: tPhase.has(title) ? tPhase(title) : title }) : title);
@@ -175,7 +177,7 @@ export default function CardAwaitingDecision({ card, onSaved }: { card: Card; on
                   </button>
                 )}
                 {view.link && (
-                  <button type="button" onClick={() => run(() => linkCardAwaiting(card.projectSlug, card.id, null, view.since))} disabled={pending} className="text-gray-500 hover:text-gray-700">
+                  <button type="button" onClick={() => run(() => linkCardAwaiting(card.projectSlug, card.id, null, view.since, seen))} disabled={pending} className="text-gray-500 hover:text-gray-700">
                     {t("unlink")}
                   </button>
                 )}

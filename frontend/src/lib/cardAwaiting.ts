@@ -7,6 +7,7 @@ import { publishToKanban } from "@/lib/redis";
 import {
   awaitingState,
   clearFields,
+  linkColumns,
   linkFields,
   markFields,
   type AwaitingLink,
@@ -251,7 +252,12 @@ export async function linkCardAwaitingDecision(
   cardId: string,
   userId: string,
   target: { kind: AwaitingLinkKind; id: string } | null,
-  opts: { onlyIfUnlinked?: boolean; waitSince?: string | null } = {},
+  opts: {
+    onlyIfUnlinked?: boolean;
+    waitSince?: string | null;
+    /** The link the person saw (null = none). A different link now means someone else got there first. */
+    expect?: { kind: AwaitingLinkKind; id: string } | null;
+  } = {},
 ): Promise<AwaitingResult> {
   const card = await loadCard(cardId);
   if (!card) return { error: "not_found" };
@@ -266,7 +272,10 @@ export async function linkCardAwaitingDecision(
     where: {
       id: cardId,
       awaitingDecisionAt: since ?? { not: null },
-      ...(opts.onlyIfUnlinked ? { awaitingDecisionId: null, awaitingGateDecisionId: null, awaitingPollId: null } : {}),
+      ...(opts.onlyIfUnlinked ? linkColumns(null) : {}),
+      // Two panels on the same wait: only the link the person saw may be
+      // replaced, so a vote linked in the other panel stays (Codex, df571457).
+      ...(opts.expect !== undefined ? linkColumns(opts.expect) : {}),
     },
     data: linkFields(target, new Date()),
   });
@@ -361,19 +370,45 @@ export async function awaitingCardsIn(projectSlug: string, include?: string | nu
 
 /** For Väntar på mig: cards waiting in these projects, with their state. */
 export async function awaitingCardsForWaitingOnMe(userId: string, leadSlugs: string[]) {
-  // Two separate reads, so many cards on one side can't crowd out the other
-  // before the state is known (Codex, PR #846: card 41).
+  // Choose the relevant cards in the query itself, before any limit, so a
+  // pile of irrelevant ones can't hide the one that matters (Codex, df571457).
+  // Leads: no answer yet = no link, or a linked vote still open.
+  // The one who asked: an answer = a link and no open vote.
   const open = { awaitingDecisionAt: { not: null }, column: { not: "DONE" } };
+  const voteOpen = { is: { status: "open" as const } };
+  const noOpenVote = { OR: [{ pollId: null }, { poll: { is: { status: "closed" as const } } }] };
   const [asLead, asMarker] = await Promise.all([
     leadSlugs.length
-      ? prisma.kanbanCard.findMany({ where: { ...open, projectSlug: { in: leadSlugs }, NOT: { awaitingDecisionById: userId } }, select: CARD_SELECT, orderBy: { awaitingDecisionAt: "asc" }, take: 200 })
+      ? prisma.kanbanCard.findMany({
+          where: {
+            ...open,
+            projectSlug: { in: leadSlugs },
+            NOT: { awaitingDecisionById: userId },
+            OR: [
+              linkColumns(null),
+              { awaitingPoll: voteOpen },
+              { awaitingDecision: { is: { poll: voteOpen } } },
+              { awaitingGateDecision: { is: { poll: voteOpen } } },
+            ],
+          },
+          select: CARD_SELECT,
+          orderBy: { awaitingDecisionAt: "asc" },
+          take: 200,
+        })
       : [],
-    // The one who asked only needs cards that have a link: no link, no answer.
     prisma.kanbanCard.findMany({
-      where: { ...open, awaitingDecisionById: userId, OR: [{ awaitingDecisionId: { not: null } }, { awaitingGateDecisionId: { not: null } }, { awaitingPollId: { not: null } }] },
+      where: {
+        ...open,
+        awaitingDecisionById: userId,
+        OR: [
+          { awaitingPoll: { is: { status: "closed" } } },
+          { awaitingDecision: { is: noOpenVote } },
+          { awaitingGateDecision: { is: noOpenVote } },
+        ],
+      },
       select: CARD_SELECT,
       orderBy: { awaitingDecisionAt: "asc" },
-      take: 500,
+      take: 200,
     }),
   ]);
   // Someone who lost access to a project (removed, say) gets no row from it.

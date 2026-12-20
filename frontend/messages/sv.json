@@ -6572,7 +6572,10 @@
     "answersCards": "Vilka frågor besvarar beslutet?",
     "notLinkedTitle": "Beslutet sparades. De här korten kunde inte kopplas:",
     "notLinkedCard": "Ett kort",
-    "notLinkedHint": "Någon hann koppla ett annat svar, eller så ändrades frågan. Öppna kortet och se vad som gäller."
+    "notLinkedHint": "Någon hann koppla ett annat svar, eller så ändrades frågan. Öppna kortet och se vad som gäller.",
+    "titleLabel": "Beslut",
+    "whyLabel": "Varför (valfritt)",
+    "stepLabel": "Steg"
   },
   "Decisions": {
     "bonus": {
@@ -8174,6 +8177,6 @@
     "readThenPoll": "Läs resultatet. Sedan kan du fortsätta med uppgiften, eller komplettera underlaget och låta frågan stå kvar.",
     "continueHint": "Markeringen tas bort för alla, också för ledarna.",
     "newInOverview": "Nytt beslut i Översikten",
-    "changed": "Frågan har ändrats. Läs den igen innan du fortsätter."
+    "changed": "Kortet har ändrats sedan du öppnade det. Läs frågan och kopplingen igen innan du fortsätter."
   }
 }
