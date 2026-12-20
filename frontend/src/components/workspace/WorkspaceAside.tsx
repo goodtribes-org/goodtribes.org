@@ -10,6 +10,10 @@ import { useDialogFocus } from "@/lib/useDialogFocus";
 // layout (and then hidden), filled by a page that has something supporting
 // the work in the middle. Exists only with the flag arbetsyta-tre-kolumner.
 export const WORKSPACE_ASIDE_ID = "workspace-aside";
+// Where the "Visa …" button goes on narrower screens: at the top of the
+// middle, under the tabs, so the support is a tap away instead of under the
+// whole page (phone test, 2026-12-20).
+export const WORKSPACE_ASIDE_OPENER_ID = "workspace-aside-opener";
 // The same breakpoint as the column's own xl:block.
 const WIDE = "(min-width: 1280px)";
 
@@ -22,6 +26,7 @@ const WIDE = "(min-width: 1280px)";
 export default function WorkspaceAside({ title, children }: { title: string; children: ReactNode }) {
   const t = useTranslations("WorkspaceAside");
   const [slot, setSlot] = useState<HTMLElement | null>(null);
+  const [openerSlot, setOpenerSlot] = useState<HTMLElement | null>(null);
   const [wide, setWide] = useState(false);
   const [open, setOpen] = useState(false);
   // Whether focus is in the supporting content (the column or the sheet), so
@@ -31,6 +36,7 @@ export default function WorkspaceAside({ title, children }: { title: string; chi
 
   useEffect(() => {
     setSlot(document.getElementById(WORKSPACE_ASIDE_ID));
+    setOpenerSlot(document.getElementById(WORKSPACE_ASIDE_OPENER_ID));
     const mq = window.matchMedia(WIDE);
     const update = () => setWide(mq.matches);
     update();
@@ -69,7 +75,7 @@ export default function WorkspaceAside({ title, children }: { title: string; chi
 
   if (wide) return createPortal(body, slot);
 
-  return (
+  const opener = (
     <div className="flex justify-end">
       <button
         type="button"
@@ -83,6 +89,7 @@ export default function WorkspaceAside({ title, children }: { title: string; chi
       {open && createPortal(<Sheet title={title} onClose={() => setOpen(false)} closeLabel={t("close")}>{body}</Sheet>, document.body)}
     </div>
   );
+  return openerSlot ? createPortal(opener, openerSlot) : opener;
 }
 
 function Sheet({ title, onClose, closeLabel, children }: { title: string; onClose: () => void; closeLabel: string; children: ReactNode }) {
