@@ -77,8 +77,10 @@ export default function DreamCanvasAside({
   const chosen = onCanvas ? (LEAN_CANVAS_BLOCKS.find((b) => b.field === params.get("ruta"))?.field ?? "purpose") : null;
   const here = new Set<string>(onCanvas ? [chosen!] : (STEP_BLOCKS[step ?? ""] ?? []));
   const blocks = ORDER.map((area) => LEAN_CANVAS_BLOCKS.find((b) => b.area === area)!);
+  // The step the person came from stays while they move between blocks.
+  const from = onCanvas ? params.get("fran") : step;
   const href = (field: string) =>
-    `/projects/${slug}/ide?step=${CANVAS_STEP}&ruta=${field}${!onCanvas && step ? `&fran=${step}` : ""}#lean-canvas`;
+    `/projects/${slug}/ide?step=${CANVAS_STEP}&ruta=${field}${from ? `&fran=${from}` : ""}#lean-canvas`;
 
   return (
     <WorkspaceAside title={t("title")}>
@@ -110,7 +112,7 @@ export default function DreamCanvasAside({
       <p className="text-[11px] text-dark-slate/50">{onCanvas ? t("hintCanvas") : t("hint")}</p>
       <p className="text-[10px] text-dark-slate/40">{tPage("attribution")}</p>
       {step && !NO_TASKS.has(step) && (
-        <StepCards key={step} slug={slug} stepKey={step} cards={cardsByStep[step] ?? []} canEdit={canEdit} me={me} inline />
+        <StepCards key={step} slug={slug} stepKey={step} cards={cardsByStep?.[step] ?? []} canEdit={canEdit} me={me} inline />
       )}
       {tools && (
         <section aria-labelledby="aside-tools-heading" className="mt-2 flex flex-col gap-3 border-t border-[#E2E2E0] pt-4">
