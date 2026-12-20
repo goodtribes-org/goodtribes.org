@@ -3,7 +3,7 @@
 import { setOpenCard } from "@/lib/openCard";
 import { useState, useTransition, useEffect, useMemo, useCallback, type ReactNode } from "react";
 import { useRouter, usePathname } from "next/navigation";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import {
   DndContext,
   DragEndEvent,
@@ -34,6 +34,8 @@ import {
 } from "./kanbanShared";
 import { CATEGORY_LABEL_KEYS } from "@/lib/kanbanCategories";
 import { CardDetailModal } from "./KanbanCardModal";
+import KanbanListBody from "./KanbanListBody";
+import { inScope, isFree, isMine, startScope, type TaskScope } from "@/lib/taskScope";
 import { createPortal } from "react-dom";
 import { useWideAsideSlot } from "@/components/workspace/WorkspaceAside";
 import { KanbanColumn } from "./KanbanColumn";
@@ -62,7 +64,13 @@ export default function KanbanBoard({
   initialStepFilter = null,
   leading,
   viewToggle,
+  layout = "board",
+  scopes = false,
 }: {
+  // #840: the same cards as a list (KanbanListBody) with this board's
+  // toolbar, filters and card panel, and Alla/Mina/Lediga (lib/taskScope.ts).
+  layout?: "board" | "list";
+  scopes?: boolean;
   projectSlug: string;
   initialColumns: Columns;
   isLoggedIn: boolean;
@@ -111,6 +119,13 @@ export default function KanbanBoard({
   // "Behöver hjälp" (steg 14b): show only the cards someone has marked.
   const [filterHelp, setFilterHelp] = useState(false);
   const [filterStep, setFilterStep] = useState<string | null>(initialStepFilter);
+  // Alla / Mina / Lediga, chosen once when the page opens (startScope).
+  const [scope, setScope] = useState<TaskScope>(() =>
+    scopes
+      ? startScope(Object.values(initialColumns).flat() as Card[], currentUserId, isMember, { directLink: !!requestOpenCardId || !!initialStepFilter })
+      : "all",
+  );
+  const locale = useLocale();
   const tStep = useTranslations("ProjectPhaseChecklist");
   const [swimlanesOn, setSwimlanesOn] = useState(true);
   const [, startTransition] = useTransition();
@@ -256,6 +271,7 @@ export default function KanbanBoard({
         if (filterAssignee && c.assigneeId !== filterAssignee) return false;
         if (filterHelp && !c.needsHelpAt) return false;
         if (filterStep && c.stepKey !== filterStep) return false;
+        if (!inScope(c, scope, currentUserId, isMember)) return false;
         return true;
       })
       .sort((a, b) => categoryRank(a.category) - categoryRank(b.category));
@@ -266,7 +282,10 @@ export default function KanbanBoard({
       REVIEW:  apply(columns.REVIEW),
       DONE:    apply(columns.DONE),
     };
-  }, [columns, filterQuery, filterCategory, filterPriority, filterAssignee, filterHelp, filterStep]);
+  }, [columns, filterQuery, filterCategory, filterPriority, filterAssignee, filterHelp, filterStep, scope, currentUserId, isMember]);
+  const allCards = useMemo(() => Object.values(columns).flat() as Card[], [columns]);
+  const mineCount = useMemo(() => allCards.filter((c) => isMine(c, currentUserId)).length, [allCards, currentUserId]);
+  const freeCount = useMemo(() => allCards.filter((c) => isFree(c, currentUserId, isMember)).length, [allCards, currentUserId, isMember]);
   const helpCount = useMemo(() => (Object.values(columns).flat() as Card[]).filter((c) => c.needsHelpAt && c.column !== "DONE").length, [columns]);
 
   const totalVisible = hasFilters
@@ -374,6 +393,18 @@ export default function KanbanBoard({
         setMoveError(reason ? t("moveFailed", { reason }) : t("moveFailedUnknown"));
       }
     })();
+  }
+
+  // The list's box (#840): the same rules as dragging. A member sends a card
+  // to Granskning, a lead's tick goes through the payout dialog to Klar, and
+  // ticking a done card opens it again.
+  function checkFromList(card: Card) {
+    const source = card.column;
+    if (source === "DONE") return performMove(card.id, source, "TODO");
+    const target = isLead ? "DONE" : "REVIEW";
+    if (source === target) return;
+    if (target === "DONE") return setPendingDonePayout({ cardId: card.id, sourceCol: source, card });
+    performMove(card.id, source, target);
   }
 
   function handleDragEnd(event: DragEndEvent) {
@@ -493,6 +524,21 @@ export default function KanbanBoard({
 
         {/* Its own full-width row on a phone, so the filters never crowd the title or "Lägg till kort". */}
         <div className="flex basis-full sm:basis-auto flex-1 items-center justify-start sm:justify-center gap-2 flex-wrap min-w-0">
+          {scopes && currentUserId && (
+            <div role="group" aria-label={t("scopeLabel")} className="flex overflow-hidden rounded-lg border border-gray-200 text-xs">
+              {(["all", "mine", "free"] as const).map((s) => (
+                <button
+                  key={s}
+                  type="button"
+                  aria-pressed={scope === s}
+                  onClick={() => setScope(s)}
+                  className={`px-2.5 py-1.5 font-semibold transition-colors ${scope === s ? "bg-dark-slate text-white" : "bg-white text-gray-600 hover:bg-gray-50"}`}
+                >
+                  {s === "all" ? t("scopeAll") : s === "mine" ? t("scopeMine", { count: mineCount }) : t("scopeFree", { count: freeCount })}
+                </button>
+              ))}
+            </div>
+          )}
           {filterStep && (
             <span className="flex items-center gap-1 rounded-lg border border-action/40 bg-mint px-2.5 py-1 text-xs font-semibold text-action">
               {t("stepFilter", { step: tStep(filterStep as Parameters<typeof tStep>[0]) })}
@@ -603,6 +649,19 @@ export default function KanbanBoard({
         {viewToggle}
       </div>
 
+      {layout === "list" ? (
+        <KanbanListBody
+          columns={filteredColumns}
+          isLead={isLead}
+          locale={locale}
+          canCheck={(c) => isLoggedIn && c.source !== "github" && (isMember || c.assigneeId === currentUserId)}
+          onOpenCard={setEditingCard}
+          onCheck={checkFromList}
+          emptyNote={
+            scope === "free" ? t("scopeFreeEmpty") : scope === "mine" ? t("scopeMineEmpty") : hasFilters ? t("filtersEmpty") : null
+          }
+        />
+      ) : (
       <DndContext sensors={sensors} onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
         <div className="overflow-x-auto pb-4">
           {swimlanesOn && swimlanes && Object.keys(swimlanes).length > 0 ? (
@@ -679,6 +738,7 @@ export default function KanbanBoard({
           )}
         </DragOverlay>
       </DndContext>
+      )}
 
       <ChunkErrorBoundary>
         {editingCard && (asideSlot ? (ui: React.ReactElement) => createPortal(ui, asideSlot) : (ui: React.ReactElement) => ui)(

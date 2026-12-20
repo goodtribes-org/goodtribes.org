@@ -1726,6 +1726,13 @@
     "generatePlanCta": "Skapa min plan"
   },
   "KanbanBoard": {
+    "scopeLabel": "Visa uppgifter",
+    "scopeAll": "Alla",
+    "scopeMine": "Mina · {count}",
+    "scopeFree": "Lediga · {count}",
+    "scopeFreeEmpty": "Inga lediga uppgifter just nu. Fråga i Teamet, eller titta under Alla.",
+    "scopeMineEmpty": "Du har inga öppna uppgifter. Under Lediga finns det du kan ta.",
+    "filtersEmpty": "Inga uppgifter matchar filtret.",
     "filterCategoryLabel": "Filtrera på kategori",
     "filterPriorityLabel": "Filtrera på prioritet",
     "filterAssigneeLabel": "Filtrera på ansvarig",
@@ -8063,5 +8070,13 @@
     "siteNav": "GoodTribes",
     "showRooms": "Visa sidorna i {project}",
     "hideRooms": "Dölj sidorna i {project}"
+  },
+  "KanbanList": {
+    "reopen": "Öppna {title} igen",
+    "markDone": "Markera {title} som klar",
+    "sendToReview": "Skicka {title} till granskning",
+    "due": "klar senast {date}",
+    "needsHelp": "behöver hjälp",
+    "nobody": "Ingen ansvarig"
   }
 }
