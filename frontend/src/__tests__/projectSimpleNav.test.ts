@@ -52,9 +52,12 @@ describe("the project's five rooms", () => {
 
 describe("Arbetet in the three-column workspace (#840)", () => {
   const base = "/projects/p";
-  it("has Uppgifter, Planering and Möten, and Pengar och beslut gets Beslut", () => {
+  it("has Uppgifter and Planering (Möten inside it), and Pengar och beslut gets Beslut", () => {
     const hubs = hubsFor(true);
-    expect(hubs.find((h) => h.key === "work")!.tabs.map((t) => t.key)).toEqual(["tasks", "planning", "meetings"]);
+    const work = hubs.find((h) => h.key === "work")!;
+    expect(visibleTabs(work, true, true).map((t) => t.key)).toEqual(["tasks", "planning"]);
+    // The meeting pages still belong to Arbetet.
+    expect(hubForPath(`${base}/moten/abc`, base, true)?.key).toBe("work");
     expect(hubs.find((h) => h.key === "money")!.tabs.map((t) => t.key)).toContain("decisions");
     // Without the flag nothing changes.
     expect(hubsFor(false)).toBe(PROJECT_HUBS);

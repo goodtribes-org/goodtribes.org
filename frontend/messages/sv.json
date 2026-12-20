@@ -7408,6 +7408,8 @@
     "fromModelBodyNoLessons": "Ni startade från {title}. Korten och wikins sidor kom därifrån."
   },
   "ProjectMeetings": {
+    "newMeeting": "Nytt möte",
+    "allMeetings": "Alla möten",
     "heading": "Möten",
     "description": "Skriv ned eller klistra in anteckningar från ett möte. Det ni bestämde hamnar i tidslinjen och det som ska göras på tavlan.",
     "membersOnly": "Möten och deras anteckningar syns bara för projektets medlemmar.",

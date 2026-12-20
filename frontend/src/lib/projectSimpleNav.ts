@@ -18,6 +18,10 @@ export type HubTab = {
   labelKey: string;
   external?: (slug: string) => string;
   commercialOnly?: boolean;
+  // Belongs to the room (its pages light it up) but has no tab of its own.
+  hidden?: boolean;
+  // Other pages that light up this tab (Planering for the meetings, #840).
+  alsoActive?: string[];
   leadsOnly?: boolean;
 };
 export type Hub = { key: string; labelKey: string; icon: LucideIcon; tabs: HubTab[] };
@@ -99,10 +103,13 @@ export const JOURNEY_PATHS = [
 // Tavla), Planering (the calendar with the one Gantt) and Möten. Tidslinjen
 // moves to Resan as its Översikt, and Pengar och beslut gets Beslut, a
 // register of every decision. The pages themselves keep their addresses.
+// Möten went into Planering (Niklas, 2026-12-20): the meetings show in the
+// calendar on their day, Planering has "Nytt möte" and the latest meetings,
+// and /moten stays as the page with all of them, under Planering's tab.
 const THREE_COLUMN_WORK: HubTab[] = [
   { key: "tasks", href: "/tasks", labelKey: "navTasksThree" },
-  { key: "planning", href: "/calendar", labelKey: "navPlanning" },
-  { key: "meetings", href: "/moten", labelKey: "navMeetings" },
+  { key: "planning", href: "/calendar", labelKey: "navPlanning", alsoActive: ["/moten"] },
+  { key: "meetings", href: "/moten", labelKey: "navMeetings", hidden: true },
 ];
 
 export function hubsFor(threeColumns?: boolean): Hub[] {
@@ -121,7 +128,7 @@ export function hubsFor(threeColumns?: boolean): Hub[] {
 export type SimpleNavEntry = { key: string; label: string; href: string; icon: LucideIcon; matches: (path: string) => boolean; badge?: number };
 
 export function visibleTabs(hub: Hub, isCommercial?: boolean, isLead?: boolean): HubTab[] {
-  return hub.tabs.filter((tab) => (!tab.commercialOnly || isCommercial) && (!tab.leadsOnly || isLead));
+  return hub.tabs.filter((tab) => !tab.hidden && (!tab.commercialOnly || isCommercial) && (!tab.leadsOnly || isLead));
 }
 
 export function tabHref(tab: HubTab, slug: string): string {

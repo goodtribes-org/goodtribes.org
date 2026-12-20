@@ -19,7 +19,8 @@ export default function HubTabs({ slug, isCommercial, isLead, threeColumns }: { 
       {visibleTabs(hub, isCommercial, isLead).map((tab) => {
         const href = tabHref(tab, slug);
         const own = `${base}${tab.href}`;
-        const active = tab.external ? pathname.startsWith("/messages") : pathname === own || pathname.startsWith(`${own}/`);
+        const under = (p: string) => pathname === p || pathname.startsWith(`${p}/`);
+        const active = tab.external ? pathname.startsWith("/messages") : under(own) || (tab.alsoActive ?? []).some((p) => under(`${base}${p}`));
         return (
           <Link
             key={tab.key}

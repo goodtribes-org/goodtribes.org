@@ -8,6 +8,8 @@ import { auth } from "@/auth";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import GanttView from "@/components/GanttView";
+import NewMeetingForm from "../moten/NewMeetingForm";
+import { isFeatureEnabled } from "@/lib/featureFlags";
 import { isLeadRole } from "@/lib/authz";
 import { isOverdue } from "@/lib/roadmap";
 import Tooltip from "@/components/Tooltip";
@@ -144,6 +146,19 @@ export default async function CalendarPage({
   // calendar on their day, straight from the meeting, so nobody has to add
   // a calendar event for them too).
   const isTeam = !!memberRow && memberRow.role !== "FOLLOWER";
+  // Möten went into Planering in the three-column workspace (Niklas,
+  // 2026-12-20): "Nytt möte" here and the latest meetings under the calendar.
+  const meetingsInPlanning = isTeam && (await isFeatureEnabled("arbetsyta-tre-kolumner", session?.user?.id));
+  const recentMeetings = meetingsInPlanning
+    ? await prisma.projectMeeting.findMany({
+        where: { projectId: project.id },
+        orderBy: [{ heldOn: "desc" }, { createdAt: "desc" }],
+        take: 5,
+        select: { id: true, title: true, heldOn: true },
+      })
+    : [];
+  const tMeetings = await getTranslations({ locale, namespace: "ProjectMeetings" });
+  const meetingDate = new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "sv-SE", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
   const tPhase = await getTranslations({ locale, namespace: "ProjectPhase" });
   const [milestones, kanbanCardsMonth, calendarEvents, todoItemsMonth, allMilestones, allKanbanCards, allTodoItems, fundingDeadlinesMonth, meetingsMonth, phaseTargets] = await Promise.all([
     // Calendar: milestones visible in grid
@@ -362,6 +377,14 @@ export default async function CalendarPage({
               </Link>
             </div>
             <div className="ml-auto flex items-center gap-2">
+              {meetingsInPlanning && (
+                <Link
+                  href="#nytt-mote"
+                  className="flex items-center gap-1.5 rounded-lg border border-dark-slate/15 bg-white px-3 py-1.5 text-sm font-medium text-dark-slate hover:border-seagrass"
+                >
+                  + {tMeetings("newMeeting")}
+                </Link>
+              )}
               {newEventAction}
               <div className="flex items-center gap-1 bg-gray-100 rounded-lg p-1">
                 <Link
@@ -462,6 +485,29 @@ export default async function CalendarPage({
 
           {/* Legend — moved below the calendar grid */}
           <div className="mt-3">{legend}</div>
+
+          {/* Möten (#483) in Planering (#840): a new meeting and the latest ones. */}
+          {meetingsInPlanning && (
+            <section id="nytt-mote" aria-labelledby="planning-meetings-heading" className="mt-6 scroll-mt-24">
+              <div className="mb-3 flex items-baseline justify-between gap-3">
+                <h2 id="planning-meetings-heading" className="text-base font-bold text-dark-slate">{tMeetings("heading")}</h2>
+                <Link href={`/projects/${slug}/moten`} className="text-sm font-semibold text-seagrass hover:underline">{tMeetings("allMeetings")} →</Link>
+              </div>
+              <NewMeetingForm slug={slug} today={new Date().toISOString().slice(0, 10)} />
+              {recentMeetings.length > 0 && (
+                <ul className="m-0 mt-3 flex list-none flex-col divide-y divide-[#E2E2E0] overflow-hidden rounded-xl border border-[#E2E2E0] bg-white p-0">
+                  {recentMeetings.map((m) => (
+                    <li key={m.id}>
+                      <Link href={`/projects/${slug}/moten/${m.id}`} className="flex items-baseline justify-between gap-3 px-4 py-2.5 hover:bg-dry-sage/15">
+                        <span className="text-sm font-medium text-dark-slate">{m.title}</span>
+                        <span className="shrink-0 text-xs text-dark-slate/50">{meetingDate.format(m.heldOn)}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          )}
 
           {/* ── Milestones section ─────────────────────────────────────────── */}
           <div className="mt-6">
