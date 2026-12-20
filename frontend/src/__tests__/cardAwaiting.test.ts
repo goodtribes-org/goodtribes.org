@@ -119,7 +119,8 @@ describe("fields", () => {
 
   it("rewording an ongoing wait keeps its link", () => {
     const card = { ...linked, awaitingDecisionNote: "Får vi resa?" };
-    expect(markFields(card, "ali", "Får vi resa med tåg?", now)).toEqual({ awaitingDecisionNote: "Får vi resa med tåg?" });
+    // The words and the wait's time change; the link fields aren't touched.
+    expect(markFields(card, "ali", "Får vi resa med tåg?", now)).toEqual({ awaitingDecisionNote: "Får vi resa med tåg?", awaitingDecisionAt: now });
     expect(markFields(card, "ali", "Får vi resa?", now)).toEqual({});
   });
 

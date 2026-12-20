@@ -99,7 +99,7 @@ export function linkColumns(link: { kind: AwaitingLinkKind; id: string } | null)
  * Fields written when someone marks a card. Marking a card that isn't waiting
  * starts a new wait: no link and no "was set" mark from an earlier wait ever
  * follow along (Codex, c16710dc). Rewording the question of an ongoing wait
- * only changes the words; its link stays.
+ * keeps its link but moves its time, so older views can't act on it.
  */
 export function markFields(
   card: AwaitingCardFields & { awaitingDecisionNote: string | null },
@@ -109,7 +109,11 @@ export function markFields(
 ): Record<string, unknown> {
   const clean = note?.trim().slice(0, AWAITING_NOTE_MAX) || null;
   if (card.awaitingDecisionAt) {
-    return clean === (card.awaitingDecisionNote ?? null) ? {} : { awaitingDecisionNote: clean };
+    // A reworded question is a new version of the wait: its time moves, so
+    // every older view (a panel, "Nytt beslut") that saw the old words is
+    // refused instead of answering a question nobody asked (Codex, ae6b33cb).
+    // The link stays: rewording is not a new question.
+    return clean === (card.awaitingDecisionNote ?? null) ? {} : { awaitingDecisionNote: clean, awaitingDecisionAt: now };
   }
   return {
     awaitingDecisionAt: now,

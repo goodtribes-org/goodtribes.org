@@ -21,9 +21,12 @@ export default async function TasksTab({ userId, email, locale, all = false }: {
     [c.phase ? tPhase(c.phase as Parameters<typeof tPhase>[0]) : null, c.stepKey && tStep.has(c.stepKey as Parameters<typeof tStep>[0]) ? tStep(c.stepKey as Parameters<typeof tStep>[0]) : null].filter(Boolean).join(" · ");
   const dateFmt = new Intl.DateTimeFormat(locale === "sv" ? "sv-SE" : "en-GB", { day: "numeric", month: "short" });
   const now = Date.now();
-  const [{ cards, todos, cardTotal }, waiting] = await Promise.all([getMyTasks(userId, all ? ALL : FIRST), getWaitingOnMe(userId, email)]);
+  const [{ cards, todos, cardTotal }, waiting] = await Promise.all([getMyTasks(userId, all ? ALL : FIRST), getWaitingOnMe(userId, email, new Date(), { all })]);
   // Links into a project carry where they came from, so the board can offer
   // "Tillbaka till mina uppgifter", to the same expanded list (#840).
+  // Waiting cards counted but not listed (the list stops at 50 without "alla").
+  const shownAwaiting = waiting.decide.filter((r) => r.kind === "awaiting" || r.kind === "answered").length;
+  const awaitingHidden = all ? 0 : Math.max(0, (waiting.byKind.awaiting ?? 0) + (waiting.byKind.answered ?? 0) - shownAwaiting);
   const from = (href: string) => `${href}${href.includes("?") ? "&" : "?"}fran=${all ? "mitt-alla" : "mitt"}`;
   const tw = await getTranslations({ locale, namespace: "WaitingOnMe" });
   // "2 · En granskning och en förfrågan": the one number, and what it is.
@@ -48,6 +51,12 @@ export default async function TasksTab({ userId, email, locale, all = false }: {
                     <Row key={r.key} href={from(r.href)} title={rowTitle(r)} dot="#C2410C" meta={r.project} />
                   ))}
                 </ul>
+                {/* Cards waiting for a decision past the first ones (#847): all reachable. */}
+                {awaitingHidden > 0 && (
+                  <Link href="/my-goodtribes?tab=tasks&alla=1" scroll={false} className="mt-2 inline-flex text-sm font-semibold text-seagrass hover:underline">
+                    {t("showAllTasks", { count: awaitingHidden })}
+                  </Link>
+                )}
               </div>
             )}
             {waiting.request.length > 0 && (
