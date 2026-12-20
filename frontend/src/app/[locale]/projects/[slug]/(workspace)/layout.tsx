@@ -13,6 +13,7 @@ import { isOnlyGuest } from "@/lib/projectGuests";
 import GuestNav from "../GuestNav";
 import { isFeatureEnabled } from "@/lib/featureFlags";
 import { WORKSPACE_ASIDE_ID } from "@/components/workspace/WorkspaceAside";
+import AsideResizer from "@/components/workspace/AsideResizer";
 
 export default async function WorkspaceLayout({
   children,
@@ -75,7 +76,7 @@ export default async function WorkspaceLayout({
               what it held (ProjectSideNav), and the footer goes, so the three
               columns fill the window (Niklas, 2026-12-20). The header is the first <header>
               in the page (components/SiteHeader.tsx). */}
-          <style>{`[data-three-col] [data-legacy-phase-strip] { display: none; } @media (min-width: 1024px) { header[data-site-header], footer[data-site-footer] { display: none; } }`}</style>
+          <style>{`[data-three-col] [data-legacy-phase-strip] { display: none; } @media (min-width: 1024px) { header[data-site-header], footer[data-site-footer] { display: none; } } [data-aside-resizer]:has(+ aside:empty) { display: none; }`}</style>
           <ProjectSideNav
             slug={slug}
             isOwner={isOwner}
@@ -98,9 +99,11 @@ export default async function WorkspaceLayout({
             <HubTabs slug={slug} isCommercial={isCommercialLegalType(project.legalType)} isLead={isOwner} />
             {children}
           </div>
+          {/* The handle between the middle and the right column; gone with an empty right column. */}
+          <AsideResizer />
           <aside
             id={WORKSPACE_ASIDE_ID}
-            className="hidden w-[min(38vw,560px)] shrink-0 self-start border-l border-[#E2E2E0] bg-[#FBFBF9] p-5 xl:sticky xl:top-0 xl:block xl:h-screen xl:overflow-y-auto xl:empty:hidden"
+            className="hidden w-[var(--aside-w,min(38vw,560px))] shrink-0 self-start border-l border-[#E2E2E0] bg-[#FBFBF9] p-5 xl:sticky xl:top-0 xl:block xl:h-screen xl:overflow-y-auto xl:empty:hidden"
           />
         </div>
       </>

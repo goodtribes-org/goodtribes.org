@@ -8024,6 +8024,9 @@
     "done": "klart"
   },
   "WorkspaceAside": {
+    "resize": "Ändra bredd på högerkolumnen",
+    "resizeValue": "{width} pixlar bred",
+    "resizeHint": "Dra för att ändra bredden. Dubbelklicka för att återställa.",
     "show": "Visa {title}",
     "close": "Stäng"
   },
