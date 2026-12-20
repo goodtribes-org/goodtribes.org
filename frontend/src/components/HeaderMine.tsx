@@ -1,5 +1,6 @@
 "use client";
 
+import { railRowClass, type RailMode } from "@/components/workspace/rail";
 // The two personal icons in the header (#366), the same size as Search:
 // 💬 opens the conversation panel (badge: unread conversations — someone is
 // waiting for your reply) and ⌂ goes to your own page, Mitt GoodTribes
@@ -8,6 +9,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
+import { Bell } from "lucide-react";
 import { Link, usePathname } from "@/i18n/navigation";
 import { useUserEvents } from "@/components/UserEventsProvider";
 import { openConversations, CONVERSATIONS_CHANGED_EVENT } from "@/components/ConversationsPanel";
@@ -28,8 +30,9 @@ function Badge({ n, label }: { n: number; label: string }) {
 // Same size and stroke as SearchButton's magnifier, so the three read as one row.
 const iconClass = "h-5 w-5";
 
-export default function HeaderMine() {
+export default function HeaderMine({ rail }: { rail?: RailMode } = {}) {
   const t = useTranslations("Conversations");
+  const tNotifications = useTranslations("Notifications");
   const pathname = usePathname();
   const eventSource = useUserEvents();
   const [unreadRooms, setUnreadRooms] = useState(0);
@@ -81,6 +84,24 @@ export default function HeaderMine() {
     eventSource.addEventListener("notification", onNotification);
     return () => eventSource.removeEventListener("notification", onNotification);
   }, [eventSource, refreshRooms]);
+
+  // The workspace's left column (#840): just "Notiser", with what's new.
+  if (rail) {
+    return (
+      <Link
+        href="/notifications"
+        className={railRowClass(rail)}
+        aria-label={newCount > 0 ? `${tNotifications("title")}, ${t("newCount", { count: newCount })}` : tNotifications("title")}
+        title={tNotifications("title")}
+      >
+        <span className="relative shrink-0">
+          <Bell className="h-4 w-4" strokeWidth={1.75} aria-hidden />
+          {newCount > 0 && <span className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-coral" aria-hidden />}
+        </span>
+        {rail === "full" && <span aria-hidden>{tNotifications("title")}</span>}
+      </Link>
+    );
+  }
 
   return (
     <>

@@ -1,5 +1,7 @@
 "use client";
 
+import { railRowClass, type RailMode } from "@/components/workspace/rail";
+
 import Image from "next/image";
 import { useState, useEffect, useRef } from "react";
 import { useSession, signOut } from "next-auth/react";
@@ -8,7 +10,7 @@ import { Link } from "@/i18n/navigation";
 import { toProxyUrl } from "@/lib/storageUrl";
 import { ACCOUNT_NAV_ITEMS } from "@/lib/accountNav";
 
-export default function AuthNav() {
+export default function AuthNav({ rail }: { rail?: RailMode } = {}) {
   const { data: session } = useSession();
   const t = useTranslations("Nav");
   const tAccount = useTranslations("Account");
@@ -29,25 +31,28 @@ export default function AuthNav() {
     const initials = name.split(" ").map((w: string) => w[0]).join("").slice(0, 2).toUpperCase();
 
     return (
-      <div ref={ref} className="hidden md:flex items-center gap-3 relative shrink-0">
+      <div ref={ref} className={rail ? "relative" : "hidden md:flex items-center gap-3 relative shrink-0"}>
         {/* The picture is just the account (#366): your own page has its own ⌂ icon */}
         <button
           onClick={() => setOpen((v) => !v)}
           title={name}
           data-tour="nav-account"
-          className="block"
+          aria-label={rail ? `${tAccount("profileMenu")}: ${name}` : undefined}
+          aria-expanded={rail ? open : undefined}
+          className={rail ? railRowClass(rail) : "block"}
         >
-          <div className="w-8 h-8 rounded-full bg-dry-sage flex items-center justify-center text-xs font-semibold text-dark-slate overflow-hidden relative ring-2 ring-transparent hover:ring-seagrass transition-all">
+          <div className="shrink-0 w-8 h-8 rounded-full bg-dry-sage flex items-center justify-center text-xs font-semibold text-dark-slate overflow-hidden relative ring-2 ring-transparent hover:ring-seagrass transition-all">
             {session.user.image ? (
               <Image src={toProxyUrl(session.user.image)} alt={name} fill className="object-cover" unoptimized />
             ) : (
               initials
             )}
           </div>
+          {rail === "full" && <span aria-hidden className="truncate">{tAccount("profileMenu")}</span>}
         </button>
 
         {open && (
-          <div className="absolute right-0 top-full mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-100 py-1 z-50">
+          <div className={`absolute ${rail ? "left-2 bottom-full mb-2" : "right-0 top-full mt-2"} w-48 bg-white rounded-lg shadow-lg border border-gray-100 py-1 z-50`}>
             <div className="px-4 py-2 border-b border-gray-100">
               <p className="text-xs font-semibold text-dark-slate truncate">{name}</p>
             </div>
