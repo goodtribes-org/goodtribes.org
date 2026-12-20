@@ -4,7 +4,7 @@
 // never shown as neglected). One number: unique, current items. Pure, so
 // the count and order can be tested without a database.
 
-export type WaitingKind = "review" | "offer" | "join" | "proposals" | "poll" | "objection" | "invite";
+export type WaitingKind = "review" | "help" | "offer" | "join" | "proposals" | "poll" | "objection" | "invite";
 export type WaitingGroup = "decide" | "request";
 
 export type WaitingRow = {
@@ -21,6 +21,8 @@ export type WaitingRow = {
 
 export const GROUP_OF: Record<WaitingKind, WaitingGroup> = {
   review: "decide",
+  // A card someone marked "Behöver hjälp" (steg 14b): its leads (#840).
+  help: "decide",
   offer: "decide",
   join: "decide",
   proposals: "decide",
@@ -30,7 +32,7 @@ export const GROUP_OF: Record<WaitingKind, WaitingGroup> = {
 };
 
 // Others are held up by these, so they come first; then the oldest.
-const KIND_ORDER: WaitingKind[] = ["objection", "review", "offer", "join", "poll", "proposals", "invite"];
+const KIND_ORDER: WaitingKind[] = ["objection", "help", "review", "offer", "join", "poll", "proposals", "invite"];
 
 /** counts: the real number per kind when more exist than the rows fetched. */
 export function buildWaiting(rows: WaitingRow[], counts: Partial<Record<WaitingKind, number>> = {}): {

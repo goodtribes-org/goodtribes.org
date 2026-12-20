@@ -4,6 +4,9 @@ import React, { useState, useEffect, useRef, useTransition } from "react";
 import { CARD_TEMPLATES, findCardTemplate } from "@/lib/cardTemplates";
 import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
+import { stepHref } from "@/lib/phaseProgress";
+import type { ProjectPhaseValue } from "@/lib/projectPhase";
+import { Link } from "@/i18n/navigation";
 import {
   createCard,
   updateCard,
@@ -434,6 +437,18 @@ function CardDetailModalImpl({
                       ? [tPhase(card.phase), card.stepKey ? tStep(card.stepKey as Parameters<typeof tStep>[0]) : null].filter(Boolean).join(" — ")
                       : tCard("stepNone")}
                   </p>
+                )}
+                {/* The way to the step the card is work for (#840). */}
+                {!isNew && card.phase && card.stepKey && (
+                  <>
+                    <span aria-hidden />
+                    <Link
+                      href={stepHref(card.projectSlug, card.phase as ProjectPhaseValue, { key: card.stepKey })}
+                      className="-mt-1 text-sm font-medium text-seagrass hover:underline"
+                    >
+                      {tCard("openStep", { step: tStep(card.stepKey as Parameters<typeof tStep>[0]) })} →
+                    </Link>
+                  </>
                 )}
               </>
             )}

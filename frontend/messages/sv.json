@@ -1731,6 +1731,10 @@
     "generatePlanCta": "Skapa min plan"
   },
   "KanbanBoard": {
+    "cardUnavailable": "Uppgiften går inte att öppna. Den kan ha tagits bort, eller så har du inte längre tillgång till den.",
+    "backToMine": "Tillbaka till mina uppgifter",
+    "backToOverview": "Tillbaka till Översikten",
+    "backToStep": "Tillbaka till {step}",
     "scopeLabel": "Visa uppgifter",
     "scopeAll": "Alla",
     "scopeMine": "Mina · {count}",
@@ -1763,6 +1767,7 @@
     "dismiss": "Stäng"
   },
   "KanbanCardModal": {
+    "openStep": "Öppna steget {step}",
     "newCardBadge": "Nytt kort",
     "closeAria": "Stäng",
     "githubMirroredNotice": "Speglas från GitHub och uppdateras automatiskt — ändringar görs i repot.",
@@ -5440,6 +5445,7 @@
     "inboxWaitingMeta": "Du är ledare · anmälningar, frågor och formulärsvar"
   },
   "MyGoodTribes": {
+    "showAllTasks": "Visa alla, {count} till",
     "projectsTitle": "Dina projekt – var de är och vad som är nästa steg",
     "youLead": "du leder",
     "nextStep": "Nästa steg:",
@@ -7998,6 +8004,7 @@
     "requestHeading": "Förfrågan till dig",
     "requestNote": "Frivilligt. Du väljer själv om du vill svara.",
     "count": {
+      "help": "{count, plural, one {en som behöver hjälp} other {# som behöver hjälp}}",
       "review": "{count, plural, one {en granskning} other {# granskningar}}",
       "offer": "{count, plural, one {ett erbjudande om hjälp} other {# erbjudanden om hjälp}}",
       "join": "{count, plural, one {en som vill gå med} other {# som vill gå med}}",
@@ -8007,6 +8014,7 @@
       "invite": "{count, plural, one {en förfrågan} other {# förfrågningar}}"
     },
     "row": {
+      "help": "Behöver hjälp: {title}",
       "review": "Granska: {title}",
       "offer": "Erbjuder hjälp: {title}",
       "join": "{title} vill gå med",

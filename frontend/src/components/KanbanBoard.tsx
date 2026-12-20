@@ -4,6 +4,7 @@ import { setOpenCard } from "@/lib/openCard";
 import { useState, useTransition, useEffect, useMemo, useCallback, type ReactNode } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import {
   DndContext,
   DragEndEvent,
@@ -127,6 +128,21 @@ export default function KanbanBoard({
   );
   const locale = useLocale();
   const tStep = useTranslations("ProjectPhaseChecklist");
+  // ?fran=mitt (Mitt GoodTribes), oversikt (Resan's Översikt) or steg (a
+  // step's task list, with ?steg=): the way back, read once from the link
+  // after hydration (the server doesn't see it).
+  const [backLink, setBackLink] = useState<{ href: string; label: string } | null>(null);
+  useEffect(() => {
+    const sp = new URLSearchParams(window.location.search);
+    const from = sp.get("fran");
+    const step = sp.get("steg");
+    if (from === "mitt" || from === "mitt-alla") setBackLink({ href: `/my-goodtribes?tab=tasks${from === "mitt-alla" ? "&alla=1" : ""}`, label: t("backToMine") });
+    else if (from === "oversikt") setBackLink({ href: `/projects/${projectSlug}/tidslinje`, label: t("backToOverview") });
+    else if (from === "steg" && step) setBackLink({ href: `/projects/${projectSlug}/ide?step=${step}`, label: t("backToStep", { step: tStep(step as Parameters<typeof tStep>[0]) }) });
+    // Once, from the link the page was opened with.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const [swimlanesOn, setSwimlanesOn] = useState(true);
   const [, startTransition] = useTransition();
   // One tri-state choice per column — normal (full), narrow (still a real
@@ -211,6 +227,8 @@ export default function KanbanBoard({
     if (!requestOpenCardId) return;
     const found = Object.values(columns).flat().find((c) => c.id === requestOpenCardId);
     if (found) setEditingCard(found);
+    // Gone, or no longer yours to see: say so, show nothing of it (#840).
+    else setMoveError(t("cardUnavailable"));
     // Strip the ?card= param once handled — otherwise a reload (or reopening
     // a bookmarked/notification link) re-triggers this effect forever. Only
     // that one: the step filter (?steg=) and other choices stay (Codex, #840).
@@ -508,6 +526,12 @@ export default function KanbanBoard({
           <span>{moveError}</span>
           <button type="button" onClick={() => setMoveError(null)} className="shrink-0 text-dark-slate/60 hover:text-dark-slate">{t("dismiss")}</button>
         </div>
+      )}
+      {/* Where the person came from (?fran=, #840): a named way back. */}
+      {backLink && (
+        <Link href={backLink.href} className="mb-2 inline-flex text-sm font-semibold text-seagrass hover:underline">
+          ← {backLink.label}
+        </Link>
       )}
       {/* Toolbar: title+help, add button, filters centered, view toggle */}
       <div className="flex items-center gap-3 mb-2 flex-wrap">
