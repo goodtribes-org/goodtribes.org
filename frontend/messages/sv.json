@@ -8013,5 +8013,22 @@
       "title": "Frågan behöver minst fem tecken.",
       "error": "Det gick inte att spara. Försök igen."
     }
+  },
+  "PhaseLine": {
+    "navLabel": "Projektets faser",
+    "progress": "{done} av {total} steg klara",
+    "projectIsHere": "Projektet är i den här fasen",
+    "stepsOf": "Stegen i {phase}",
+    "done": "klart"
+  },
+  "WorkspaceAside": {
+    "show": "Visa {title}",
+    "close": "Stäng"
+  },
+  "DreamCanvasAside": {
+    "title": "Social Lean Canvas",
+    "here": "Här",
+    "empty": "Tom ruta",
+    "hint": "Rutan som steget bygger på är markerad. Klicka på en ruta för att skriva i canvasen."
   }
 }

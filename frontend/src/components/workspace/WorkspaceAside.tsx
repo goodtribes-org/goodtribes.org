@@ -1,0 +1,92 @@
+"use client";
+
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
+import { useTranslations } from "next-intl";
+import { PanelRight, X } from "lucide-react";
+import { useDialogFocus } from "@/lib/useDialogFocus";
+
+// The right column of the three-column workspace (#840). Empty in the
+// layout (and then hidden), filled by a page that has something supporting
+// the work in the middle. Exists only with the flag arbetsyta-tre-kolumner.
+export const WORKSPACE_ASIDE_ID = "workspace-aside";
+// The same breakpoint as the column's own xl:block.
+const WIDE = "(min-width: 1280px)";
+
+/**
+ * What supports the work in the middle column: in the right column on wide
+ * screens, behind a "Visa …" button as a sheet on narrower ones. Renders
+ * nothing when the layout has no right column (flag off), so a page can
+ * always include it.
+ */
+export default function WorkspaceAside({ title, children }: { title: string; children: ReactNode }) {
+  const t = useTranslations("WorkspaceAside");
+  const [slot, setSlot] = useState<HTMLElement | null>(null);
+  const [wide, setWide] = useState(false);
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    setSlot(document.getElementById(WORKSPACE_ASIDE_ID));
+    const mq = window.matchMedia(WIDE);
+    const update = () => setWide(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
+  useEffect(() => {
+    if (wide) setOpen(false);
+  }, [wide]);
+
+  if (!slot) return null;
+
+  const body = (
+    <section aria-label={title} className="flex flex-col gap-3">
+      <h2 className="text-lg font-semibold tracking-tight text-dark-slate">{title}</h2>
+      {children}
+    </section>
+  );
+
+  if (wide) return createPortal(body, slot);
+
+  return (
+    <div className="flex justify-end">
+      <button
+        type="button"
+        data-aside-opener
+        onClick={() => setOpen(true)}
+        className="inline-flex items-center gap-2 rounded-full border border-dark-slate/15 bg-white px-3.5 py-1.5 text-sm font-medium text-dark-slate hover:border-seagrass"
+      >
+        <PanelRight aria-hidden className="h-4 w-4" strokeWidth={2} />
+        {t("show", { title })}
+      </button>
+      {open && createPortal(<Sheet title={title} onClose={() => setOpen(false)} closeLabel={t("close")}>{body}</Sheet>, document.body)}
+    </div>
+  );
+}
+
+function Sheet({ title, onClose, closeLabel, children }: { title: string; onClose: () => void; closeLabel: string; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useDialogFocus(ref, onClose, () => document.querySelector<HTMLElement>("[data-aside-opener]"));
+  return (
+    <div className="fixed inset-0 z-[10000] flex justify-end bg-dark-slate/30" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div
+        ref={ref}
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+        tabIndex={-1}
+        className="relative h-full w-full max-w-xl overflow-y-auto bg-[#FBFBF9] p-4 pt-12 shadow-xl outline-none sm:p-6 sm:pt-14"
+      >
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label={closeLabel}
+          className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full text-dark-slate/60 hover:bg-dark-slate/[0.06] hover:text-dark-slate"
+        >
+          <X aria-hidden className="h-5 w-5" />
+        </button>
+        {children}
+      </div>
+    </div>
+  );
+}

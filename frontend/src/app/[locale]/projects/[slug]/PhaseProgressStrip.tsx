@@ -5,11 +5,13 @@ import { getAutoDoneKeys } from "@/lib/projectSignals";
 import { getPhaseCardCounts } from "@/lib/phaseWork";
 import type { ProjectPhaseValue } from "@/lib/projectPhase";
 import PhaseMenuBar from "./PhaseMenuBar";
+import PhaseLine from "./PhaseLine";
 
 // The thin phase bars at the top of each phase overview (/ide, /uppstart,
 // …), so progress shows where the work is actually done — not only on the
 // project page. Fetches its own data so each overview needs one line.
-export default async function PhaseProgressStrip({ projectId, slug, viewing, inHeader = false }: { projectId: string; slug: string; viewing: ProjectPhaseValue; inHeader?: boolean }) {
+// line: the phase line above the three-column workspace (#840) instead of the bars.
+export default async function PhaseProgressStrip({ projectId, slug, viewing, inHeader = false, line = false }: { projectId: string; slug: string; viewing: ProjectPhaseValue; inHeader?: boolean; line?: boolean }) {
   const session = await auth();
   const [project, ticked, autoDoneKeys, member, lead, cardCounts] = await Promise.all([
     prisma.project.findUnique({ where: { id: projectId }, select: { phase: true, abandonedAt: true } }),
@@ -20,6 +22,7 @@ export default async function PhaseProgressStrip({ projectId, slug, viewing, inH
     getPhaseCardCounts(slug),
   ]);
   if (!project) return null;
+  if (line) return <PhaseLine slug={slug} phase={project.phase} completedKeys={ticked.map((c) => c.itemKey)} autoDoneKeys={autoDoneKeys} />;
   // PROTOTYPE: in the header (wide screens) without "Nästa steg"; the in-page
   // copy is then only for narrow screens, where the header shows the tabs.
   const bar = (
@@ -40,5 +43,5 @@ export default async function PhaseProgressStrip({ projectId, slug, viewing, inH
       variant={inHeader ? "header" : "bars"}
     />
   );
-  return inHeader ? <div className="w-full">{bar}</div> : <div className="lg:hidden">{bar}</div>;
+  return inHeader ? <div className="w-full">{bar}</div> : <div data-legacy-phase-strip className="lg:hidden">{bar}</div>;
 }
