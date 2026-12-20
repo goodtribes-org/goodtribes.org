@@ -50,6 +50,9 @@ export default function TimelineView({
   const t = useTranslations("ProjectTimeline");
   const [target, setTarget] = useState<DecisionTarget | null>(initialTarget);
   const [creating, setCreating] = useState(!!answerCard && isMember);
+  // Cards ticked in "Nytt beslut" that couldn't be linked (#845): said out loud.
+  const [notLinked, setNotLinked] = useState<{ id: string; title: string }[]>([]);
+  const router = useRouter();
   const { share } = timeline;
   const pct = share.total > 0 ? Math.round((share.mine / share.total) * 100) : 0;
   const nothing = timeline.phases.every((p) => p.worth === 0) && timeline.untagged.length === 0;
@@ -102,7 +105,37 @@ export default function TimelineView({
       )}
 
       {target && <DecisionDialog slug={slug} target={target} onClose={() => setTarget(null)} />}
-      {creating && <NewDecision slug={slug} steps={currentSteps} awaitingCards={awaitingCards} answerCard={answerCard} onClose={() => setCreating(false)} onCreated={(id) => { setCreating(false); setTarget({ decisionId: id }); }} />}
+      {notLinked.length > 0 && (
+        <div role="status" className="mt-4 rounded-xl border border-[#F4C9A8] bg-[#FFF7F0] px-4 py-3 text-sm">
+          <p className="m-0 font-semibold">{t("notLinkedTitle")}</p>
+          <ul className="m-0 mt-1 list-disc pl-5">
+            {notLinked.map((c) => (
+              <li key={c.id}>
+                <Link href={`/projects/${slug}/tasks?card=${c.id}`} className="text-[#C2410C] hover:underline">{c.title || t("notLinkedCard")}</Link>
+              </li>
+            ))}
+          </ul>
+          <p className="m-0 mt-1 text-xs text-dark-slate/60">{t("notLinkedHint")}</p>
+        </div>
+      )}
+      {creating && (
+        <NewDecision
+          slug={slug}
+          steps={currentSteps}
+          awaitingCards={awaitingCards}
+          answerCard={answerCard}
+          onClose={() => {
+            setCreating(false);
+            // Opened from a card (?kort=): a reload after Avbryt doesn't reopen the form.
+            if (answerCard) router.replace(`/projects/${slug}/tidslinje`);
+          }}
+          onCreated={(id, failed) => {
+            setCreating(false);
+            setNotLinked(failed);
+            setTarget({ decisionId: id });
+          }}
+        />
+      )}
     </div>
   );
 }
@@ -281,7 +314,7 @@ function Reactions({ support, objections, open }: { support: number; objections:
   );
 }
 
-type AwaitingCard = { id: string; title: string; note: string | null };
+type AwaitingCard = { id: string; title: string; note: string | null; since: string };
 
 function NewDecision({
   slug,
@@ -296,7 +329,7 @@ function NewDecision({
   awaitingCards: AwaitingCard[];
   answerCard: string | null;
   onClose: () => void;
-  onCreated: (id: string) => void;
+  onCreated: (id: string, notLinked: { id: string; title: string }[]) => void;
 }) {
   const t = useTranslations("ProjectTimeline");
   const tStep = useTranslations("ProjectPhaseChecklist");
@@ -316,15 +349,20 @@ function NewDecision({
         onSubmit={(e) => {
           e.preventDefault();
           start(async () => {
-            const res = await newDecision(slug, { title, why, stepKey: step || null, answersCards: answers });
+            const res = await newDecision(slug, {
+              title,
+              why,
+              stepKey: step || null,
+              answersCards: awaitingCards.filter((c) => answers.includes(c.id)).map((c) => ({ id: c.id, since: c.since })),
+            });
             if (!res.ok || !res.id) return setError(true);
             // Opened from a card (?kort=): leave the decision open, not the form, on reload.
             if (answerCard) router.replace(`/projects/${slug}/tidslinje?beslut=${res.id}`);
             else router.refresh();
-            onCreated(res.id);
+            onCreated(res.id, res.notLinked ?? []);
           });
         }}
-        className="w-full max-w-lg space-y-3 rounded-t-2xl bg-white p-5 text-dark-slate shadow-[0_24px_60px_-16px_rgba(37,51,49,.3)] sm:rounded-2xl"
+        className="max-h-[92dvh] w-full max-w-lg space-y-3 overflow-y-auto rounded-t-2xl bg-white p-5 text-dark-slate shadow-[0_24px_60px_-16px_rgba(37,51,49,.3)] sm:rounded-2xl"
       >
         <div className="flex items-center">
           <p className="m-0 text-base font-bold">{t("newDecision")}</p>
@@ -340,7 +378,7 @@ function NewDecision({
           ))}
         </select>
         {awaitingCards.length > 0 && (
-          <fieldset className="space-y-1 rounded-lg border border-[#E4E4DF] px-3 py-2">
+          <fieldset className="max-h-48 space-y-1 overflow-y-auto rounded-lg border border-[#E4E4DF] px-3 py-2">
             <legend className="px-1 text-xs font-semibold text-dark-slate/70">{t("answersCards")}</legend>
             {awaitingCards.map((c) => (
               <label key={c.id} className="flex items-start gap-2 text-sm">

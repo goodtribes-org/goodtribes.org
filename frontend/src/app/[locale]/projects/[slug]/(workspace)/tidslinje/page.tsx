@@ -57,7 +57,7 @@ export default async function TimelinePage({
   const initialTarget = beslut ? { decisionId: beslut } : grind ? { gateDecisionId: grind } : null;
   const isMember = !!role && role !== "FOLLOWER";
   // Cards waiting for a decision (#845): a new decision can answer them.
-  const awaitingCards = isMember ? await awaitingCardsIn(project.slug) : [];
+  const awaitingCards = isMember ? await awaitingCardsIn(project.slug, kort) : [];
   // "?kort=<id>" from a card's panel opens "Nytt beslut" with that card ticked.
   const answerCard = kort && awaitingCards.some((c) => c.id === kort) ? kort : null;
 

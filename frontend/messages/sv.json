@@ -6569,7 +6569,10 @@
     "milestonePlaceholder": "Vad ska vara klart?",
     "addMilestone": "Lägg till",
     "cancel": "Avbryt",
-    "answersCards": "Besvarar frågan på kortet"
+    "answersCards": "Vilka frågor besvarar beslutet?",
+    "notLinkedTitle": "Beslutet sparades. De här korten kunde inte kopplas:",
+    "notLinkedCard": "Ett kort",
+    "notLinkedHint": "Någon hann koppla ett annat svar, eller så ändrades frågan. Öppna kortet och se vad som gäller."
   },
   "Decisions": {
     "bonus": {
@@ -8140,7 +8143,6 @@
     "stateGone": "Kopplingen finns inte längre. Frågan står kvar som obesvarad.",
     "stateVote": "Omröstning pågår.",
     "stateLinked": "Beslut kopplat.",
-    "hiddenLink": "Ett svar är kopplat. Teamet kan visa det för dig.",
     "openQuestion": "Öppen fråga",
     "objection": "Invändning",
     "voteClosed": "Omröstningen är avslutad, läs resultatet",
@@ -8167,6 +8169,10 @@
     },
     "error": "Det gick inte att spara. Försök igen.",
     "voteNext": "Projektets medlemmar röstar. Svaret finns när omröstningen är avslutad.",
-    "toVote": "Till omröstningen"
+    "toVote": "Till omröstningen",
+    "statePollClosed": "Omröstningen är avslutad. Läs resultatet.",
+    "readThenPoll": "Läs resultatet. Sedan kan du fortsätta med uppgiften, eller komplettera underlaget och låta frågan stå kvar.",
+    "continueHint": "Markeringen tas bort för alla, också för ledarna.",
+    "newInOverview": "Nytt beslut i Översikten"
   }
 }

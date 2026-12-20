@@ -1,5 +1,6 @@
 "use server";
 
+import { announcePollClosed } from "@/lib/cardAwaiting";
 import { settleBonusForPoll } from "@/lib/phaseBonus";
 import { logToolWork } from "@/lib/toolWork";
 import { auth } from "@/auth";
@@ -163,6 +164,8 @@ export async function closePoll(pollId: string, projectSlug: string) {
 
   // A gate vote decides whether the waiting phase bonus is paid (#535).
   await settleBonusForPoll(poll.id);
+  // Cards waiting on this vote now have an answer to read (#845).
+  await announcePollClosed(poll.id);
 
   // legal_type_change polls (PRD 4c) drive a linked LegalTypeChangeRequest
   // out of `pending` on close — every other poll type is unaffected.
