@@ -8173,6 +8173,7 @@
     "statePollClosed": "Omröstningen är avslutad. Läs resultatet.",
     "readThenPoll": "Läs resultatet. Sedan kan du fortsätta med uppgiften, eller komplettera underlaget och låta frågan stå kvar.",
     "continueHint": "Markeringen tas bort för alla, också för ledarna.",
-    "newInOverview": "Nytt beslut i Översikten"
+    "newInOverview": "Nytt beslut i Översikten",
+    "changed": "Frågan har ändrats. Läs den igen innan du fortsätter."
   }
 }
