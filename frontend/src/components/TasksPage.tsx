@@ -79,8 +79,8 @@ export default function TasksPage({
   // #840 (Codex and Claude's recommendation, Niklas "Ja, bygg den"): in the
   // three-column workspace Uppgifter has Lista and Tavla only (Gantt is in
   // Planering), both are the same board component, so filters, Alla/Mina/
-  // Lediga and the card panel stay when switching. Without a saved choice a
-  // lead starts on Tavla, everyone else on Lista.
+  // Lediga and the card panel stay when switching. Without a saved choice:
+  // Tavla on a computer, Lista on a phone (Niklas, 2026-12-20).
   const threeColumns = useThreeColumns();
   const storageKey = `tasks-view-${projectSlug}`;
   const [view, setView] = useState<View>("board");
@@ -92,7 +92,8 @@ export default function TasksPage({
   useEffect(() => {
     if (threeColumns) {
       const saved = localStorage.getItem(storageKey);
-      setView(saved === "list" || saved === "board" ? saved : isLead ? "board" : "list");
+      // Tavla on a computer, Lista on a phone, where the board scrolls sideways.
+      setView(saved === "list" || saved === "board" ? saved : window.matchMedia("(max-width: 639px)").matches ? "list" : "board");
       return;
     }
     if (openCardId) {
@@ -102,7 +103,7 @@ export default function TasksPage({
     const saved = localStorage.getItem(storageKey);
     if (saved === "list" || saved === "board" || saved === "gantt") setView(saved);
     else if (stepFilter) setView("board");
-  }, [storageKey, openCardId, stepFilter, threeColumns, isLead]);
+  }, [storageKey, openCardId, stepFilter, threeColumns]);
 
   function switchView(v: View) {
     setView(v);

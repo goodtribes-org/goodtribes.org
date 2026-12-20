@@ -18,9 +18,10 @@ async function activeProjects(userId: string) {
 export async function getMyTasks(userId: string, take = 50) {
   const projects = await activeProjects(userId);
   const slugs = projects.map((m) => m.project.slug);
-  const [cards, todos] = await Promise.all([
+  const cardWhere = { assigneeId: userId, column: { not: "DONE" as const }, project: liveProject };
+  const [cards, todos, cardTotal] = await Promise.all([
     prisma.kanbanCard.findMany({
-      where: { assigneeId: userId, column: { not: "DONE" }, project: liveProject },
+      where: cardWhere,
       select: { id: true, title: true, dueDate: true, column: true, phase: true, stepKey: true, project: { select: { slug: true, title: true } } },
       orderBy: [{ dueDate: { sort: "asc", nulls: "last" } }, { updatedAt: "desc" }],
       take,
@@ -33,8 +34,10 @@ export async function getMyTasks(userId: string, take = 50) {
           take,
         })
       : Promise.resolve([]),
+    // How many there are in all, so "Visa alla" can say how many are left (#840).
+    prisma.kanbanCard.count({ where: cardWhere }),
   ]);
-  return { cards, todos };
+  return { cards, todos, cardTotal };
 }
 
 // Upcoming calendar events and open milestones across your projects, in date order.

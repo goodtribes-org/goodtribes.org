@@ -56,7 +56,7 @@ export default async function MyGoodTribesPage({
   searchParams,
 }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ tab?: string; skill?: string }>;
+  searchParams: Promise<{ tab?: string; skill?: string; alla?: string }>;
 }) {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "WorkplacePage" });
@@ -70,7 +70,7 @@ export default async function MyGoodTribesPage({
     prisma.user.findUnique({ where: { id: userId }, select: { tourDismissedAt: true } }),
   ]);
   const tabs = [...TABS, ...(mentorProfile?.verified ? [MENTOR_TAB] : [])];
-  const { tab: requested, skill } = await searchParams;
+  const { tab: requested, skill, alla } = await searchParams;
   const activeTab: TabKey = (tabs.find((x) => x.key === requested)?.key ?? "overview") as TabKey;
 
   return (
@@ -118,7 +118,7 @@ export default async function MyGoodTribesPage({
           </div>
         </>
       )}
-      {activeTab === "tasks" && <TasksTab userId={userId} email={session.user.email} locale={locale} />}
+      {activeTab === "tasks" && <TasksTab userId={userId} email={session.user.email} locale={locale} all={alla === "1"} />}
       {activeTab === "calendar" && <CalendarTab userId={userId} locale={locale} />}
       {activeTab === "following" && <FollowingTab userId={userId} locale={locale} />}
       {activeTab === "activity" && <ActivityTab userId={userId} t={t} />}

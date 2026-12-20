@@ -3,10 +3,15 @@ import { getMyTasks } from "@/lib/myGoodTribes";
 import { getWaitingOnMe } from "@/lib/waitingOnMe";
 import type { WaitingKind, WaitingRow } from "@/lib/waitingOnMeRules";
 import { Panel, Empty, Row } from "./parts";
+import { Link } from "@/i18n/navigation";
 
 const COLUMN_KEY: Record<string, string> = { BACKLOG: "columnBacklog", TODO: "columnTodo", DOING: "columnDoing", REVIEW: "columnReview" };
 
-export default async function TasksTab({ userId, email, locale }: { userId: string; email?: string | null; locale: string }) {
+// all: every assigned card (?alla=1), not just the first 50 (Codex, #840).
+const FIRST = 50;
+const ALL = 1000;
+
+export default async function TasksTab({ userId, email, locale, all = false }: { userId: string; email?: string | null; locale: string; all?: boolean }) {
   const t = await getTranslations({ locale, namespace: "MyGoodTribes" });
   const tCol = await getTranslations({ locale, namespace: "KanbanShared" });
   const tPhase = await getTranslations({ locale, namespace: "ProjectPhase" });
@@ -16,7 +21,10 @@ export default async function TasksTab({ userId, email, locale }: { userId: stri
     [c.phase ? tPhase(c.phase as Parameters<typeof tPhase>[0]) : null, c.stepKey && tStep.has(c.stepKey as Parameters<typeof tStep>[0]) ? tStep(c.stepKey as Parameters<typeof tStep>[0]) : null].filter(Boolean).join(" · ");
   const dateFmt = new Intl.DateTimeFormat(locale === "sv" ? "sv-SE" : "en-GB", { day: "numeric", month: "short" });
   const now = Date.now();
-  const [{ cards, todos }, waiting] = await Promise.all([getMyTasks(userId), getWaitingOnMe(userId, email)]);
+  const [{ cards, todos, cardTotal }, waiting] = await Promise.all([getMyTasks(userId, all ? ALL : FIRST), getWaitingOnMe(userId, email)]);
+  // Links into a project carry where they came from, so the board can offer
+  // "Tillbaka till mina uppgifter", to the same expanded list (#840).
+  const from = (href: string) => `${href}${href.includes("?") ? "&" : "?"}fran=${all ? "mitt-alla" : "mitt"}`;
   const tw = await getTranslations({ locale, namespace: "WaitingOnMe" });
   // "2 · En granskning och en förfrågan": the one number, and what it is.
   const kinds = (Object.entries(waiting.byKind) as [WaitingKind, number][]).map(([k, n]) => tw(`count.${k}`, { count: n }));
@@ -37,7 +45,7 @@ export default async function TasksTab({ userId, email, locale }: { userId: stri
                 <h3 className="m-0 mb-1 text-xs font-semibold uppercase tracking-wide text-dark-slate/60">{tw("decideHeading")}</h3>
                 <ul className="m-0 flex list-none flex-col gap-1 p-0">
                   {waiting.decide.map((r) => (
-                    <Row key={r.key} href={r.href} title={rowTitle(r)} dot="#C2410C" meta={r.project} />
+                    <Row key={r.key} href={from(r.href)} title={rowTitle(r)} dot="#C2410C" meta={r.project} />
                   ))}
                 </ul>
               </div>
@@ -56,7 +64,7 @@ export default async function TasksTab({ userId, email, locale }: { userId: stri
           </Panel>
         </div>
       )}
-      <Panel title={t("assignedTitle", { count: cards.length })}>
+      <Panel title={t("assignedTitle", { count: cardTotal })}>
         {cards.length === 0 ? (
           <Empty>{t("assignedEmpty")}</Empty>
         ) : (
@@ -66,7 +74,7 @@ export default async function TasksTab({ userId, email, locale }: { userId: stri
               return (
                 <Row
                   key={c.id}
-                  href={`/projects/${c.project.slug}/tasks?card=${c.id}`}
+                  href={from(`/projects/${c.project.slug}/tasks?card=${c.id}`)}
                   title={c.title}
                   dot={overdue ? "#B42318" : "#2F7D3A"}
                   meta={
@@ -79,6 +87,12 @@ export default async function TasksTab({ userId, email, locale }: { userId: stri
               );
             })}
           </ul>
+        )}
+        {/* The rest, all reachable (Codex, #840): how many are left. */}
+        {cardTotal > cards.length && (
+          <Link href="/my-goodtribes?tab=tasks&alla=1" scroll={false} className="mt-2 inline-flex text-sm font-semibold text-seagrass hover:underline">
+            {t("showAllTasks", { count: cardTotal - cards.length })}
+          </Link>
         )}
       </Panel>
       <Panel title={t("todosTitle", { count: todos.length })}>

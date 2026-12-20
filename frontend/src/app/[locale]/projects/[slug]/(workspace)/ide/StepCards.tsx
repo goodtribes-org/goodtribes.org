@@ -117,7 +117,7 @@ export default function StepCards({ slug, stepKey, cards, canEdit, me, inline = 
             <ul className="m-0 flex list-none flex-col gap-1 p-0">
               {cards.map((c) => (
                 <li key={c.id} className="flex items-center gap-1">
-                  <Link href={`/projects/${slug}/tasks?steg=${stepKey}&card=${c.id}`} className="flex min-w-0 flex-1 items-center gap-2 rounded-lg px-2 py-1.5 text-sm hover:bg-dry-sage/20">
+                  <Link href={`/projects/${slug}/tasks?steg=${stepKey}&card=${c.id}&fran=steg`} className="flex min-w-0 flex-1 items-center gap-2 rounded-lg px-2 py-1.5 text-sm hover:bg-dry-sage/20">
                     <span className={`min-w-0 flex-1 truncate ${c.column === "DONE" ? "text-dark-slate/50 line-through" : "text-dark-slate"}`}>{c.title}</span>
                     {c.assignee &&
                       (c.assignee.image ? (

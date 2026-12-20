@@ -212,7 +212,7 @@ function Cards({ cards, slug }: { cards: TimelineCard[]; slug: string }) {
         const earned = c.earned.reduce((n, e) => n + e.tokens, 0);
         return (
           <li key={c.id}>
-            <Link href={`/projects/${slug}/tasks?card=${c.id}`} className="flex items-start gap-2 rounded-lg px-2 py-1.5 text-sm hover:bg-[#F6F6F3]">
+            <Link href={`/projects/${slug}/tasks?card=${c.id}&fran=oversikt`} className="flex items-start gap-2 rounded-lg px-2 py-1.5 text-sm hover:bg-[#F6F6F3]">
               <Column column={c.column} />
               <span className={`min-w-0 flex-1 ${c.done ? "text-dark-slate/50 line-through" : ""}`}>{c.title}</span>
               <span className="flex shrink-0 items-center gap-1.5 text-[11px] text-dark-slate/60">

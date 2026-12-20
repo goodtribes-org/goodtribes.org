@@ -34,15 +34,15 @@ export function inScope(card: ScopeCard, scope: TaskScope, me: string | null, is
 }
 
 /**
- * The filter a visit starts with: Mina if the person has an open card,
- * otherwise Lediga if there's something to take, otherwise Alla. A direct
- * link (?card=) or an explicit step filter (?steg=) always starts at Alla,
- * so the start filter never hides what the link points to. Chosen once per
- * visit, never saved: the situation changes as cards are taken.
+ * The filter a visit starts with (Niklas, 2026-12-20: "Tavla med Alla"):
+ * the team starts at Alla — the project's Arbetet is for the shared work,
+ * and Mitt GoodTribes shows each person their own. Someone from outside who
+ * came to help starts at Lediga when there's something they may take. A
+ * direct link (?card=) or an explicit step filter (?steg=) always starts at
+ * Alla, so the start filter never hides what the link points to. Chosen
+ * once per visit, never saved.
  */
 export function startScope(cards: ScopeCard[], me: string | null, isMember: boolean, opts: { directLink?: boolean } = {}): TaskScope {
-  if (opts.directLink || !me) return "all";
-  if (cards.some((c) => isMine(c, me))) return "mine";
-  if (cards.some((c) => isFree(c, me, isMember))) return "free";
-  return "all";
+  if (opts.directLink || !me || isMember) return "all";
+  return cards.some((c) => isFree(c, me, false)) ? "free" : "all";
 }

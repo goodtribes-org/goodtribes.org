@@ -24,15 +24,19 @@ describe("taskScope", () => {
     expect(isFree(card({ openToPublic: true }), null, false)).toBe(false);
   });
 
-  it("starts at Mina, then Lediga, then Alla", () => {
-    expect(startScope([card({ assigneeId: "me" }), card({})], "me", true)).toBe("mine");
-    expect(startScope([card({ assigneeId: "other" }), card({})], "me", true)).toBe("free");
-    expect(startScope([card({ assigneeId: "other" }), card({ column: "DONE" })], "me", true)).toBe("all");
-    expect(startScope([], "me", true)).toBe("all");
+  it("the team starts at Alla, whatever they have", () => {
+    expect(startScope([card({ assigneeId: "me" }), card({})], "me", true)).toBe("all");
+    expect(startScope([card({})], "me", true)).toBe("all");
+  });
+
+  it("someone from outside starts at Lediga when a card is open to everyone, otherwise Alla", () => {
+    expect(startScope([card({ openToPublic: true })], "me", false)).toBe("free");
+    expect(startScope([card({})], "me", false)).toBe("all");
+    expect(startScope([], "me", false)).toBe("all");
   });
 
   it("a direct link or a step filter, or no one signed in, starts at Alla", () => {
-    expect(startScope([card({ assigneeId: "me" })], "me", true, { directLink: true })).toBe("all");
+    expect(startScope([card({ openToPublic: true })], "me", false, { directLink: true })).toBe("all");
     expect(startScope([card({})], null, true)).toBe("all");
   });
 

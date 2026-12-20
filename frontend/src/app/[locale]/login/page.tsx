@@ -16,8 +16,12 @@ export default async function LoginPage({
   const params = await searchParams;
   const t = await getTranslations("Auth");
   // A locale-prefixed default, so the emails NextAuth sends can tell which
-  // language the person signed up in (see lib/authEmails.ts).
-  const callbackUrl = params.callbackUrl ?? `/${await getLocale()}`;
+  // language the person signed up in (see lib/authEmails.ts). An ordinary
+  // sign-in lands in Mitt GoodTribes: what waits for you and your tasks in
+  // every project (Niklas, 2026-12-20, #840). A link with its own target
+  // (an invitation, a notification, Drömguiden) keeps it; a new account
+  // still goes through profile setup first.
+  const callbackUrl = params.callbackUrl ?? `/${await getLocale()}/my-goodtribes`;
   // From Drömguiden's "Skapa mitt projekt": the same magic link works for new
   // and existing accounts, so say what happens next instead of a bare
   // "Logga in".

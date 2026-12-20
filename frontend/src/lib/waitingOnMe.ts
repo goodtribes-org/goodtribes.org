@@ -21,7 +21,7 @@ export async function getWaitingOnMe(userId: string, email: string | null | unde
   const titleOf = new Map(memberships.map((m) => [m.project.slug, m.project.title]));
   const titleById = new Map(memberships.map((m) => [m.project.id, m.project]));
 
-  const [reviews, offers, joins, proposals, polls, objections, invites] = await Promise.all([
+  const [reviews, offers, joins, proposals, polls, objections, invites, helps] = await Promise.all([
     // Work someone else did, waiting for a lead's approval.
     leadSlugs.length
       ? prisma.kanbanCard.findMany({
@@ -69,9 +69,20 @@ export async function getWaitingOnMe(userId: string, email: string | null | unde
           take: MAX_PER_KIND,
         })
       : [],
+    // A card someone marked "Behöver hjälp" in a project I lead (#840): the
+    // notice reached the leads, now it also waits here until it's cleared.
+    leadSlugs.length
+      ? prisma.kanbanCard.findMany({
+          where: { projectSlug: { in: leadSlugs }, needsHelpAt: { not: null }, column: { not: "DONE" } },
+          select: { id: true, title: true, projectSlug: true, needsHelpAt: true },
+          orderBy: { needsHelpAt: "asc" },
+          take: MAX_PER_KIND,
+        })
+      : []
   ]);
 
   const rows: WaitingRow[] = [
+    ...helps.map((c) => ({ key: `help:${c.id}`, kind: "help" as const, title: c.title, project: titleOf.get(c.projectSlug) ?? "", href: `/projects/${c.projectSlug}/tasks?card=${c.id}`, at: c.needsHelpAt ?? now })),
     ...reviews.map((c) => ({ key: `review:${c.id}`, kind: "review" as const, title: c.title, project: titleOf.get(c.projectSlug) ?? "", href: `/projects/${c.projectSlug}/tasks?card=${c.id}`, at: c.updatedAt })),
     ...offers.map((o) => ({ key: `offer:${o.id}`, kind: "offer" as const, title: `${o.card.title}${o.user.name ? ` · ${o.user.name}` : ""}`, project: titleOf.get(o.card.projectSlug) ?? "", href: `/projects/${o.card.projectSlug}/tasks?card=${o.card.id}`, at: o.createdAt })),
     ...joins.flatMap((j) => {

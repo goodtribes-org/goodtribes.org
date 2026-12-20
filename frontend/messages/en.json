@@ -1731,6 +1731,10 @@
     "generatePlanCta": "Create my plan"
   },
   "KanbanBoard": {
+    "cardUnavailable": "This task can't be opened. It may have been removed, or you no longer have access to it.",
+    "backToMine": "Back to my tasks",
+    "backToOverview": "Back to the Overview",
+    "backToStep": "Back to {step}",
     "scopeLabel": "Show tasks",
     "scopeAll": "All",
     "scopeMine": "Mine · {count}",
@@ -1763,6 +1767,7 @@
     "dismiss": "Close"
   },
   "KanbanCardModal": {
+    "openStep": "Open the step {step}",
     "newCardBadge": "New card",
     "closeAria": "Close",
     "githubMirroredNotice": "Mirrored from GitHub and updated automatically — changes are made in the repo.",
@@ -5440,6 +5445,7 @@
     "inboxWaitingMeta": "You lead it · sign-ups, questions and form answers"
   },
   "MyGoodTribes": {
+    "showAllTasks": "Show all, {count} more",
     "projectsTitle": "Your projects – where they are and what's next",
     "youLead": "you lead",
     "nextStep": "Next step:",
@@ -7998,6 +8004,7 @@
     "requestHeading": "A request to you",
     "requestNote": "Voluntary. You choose whether to answer.",
     "count": {
+      "help": "{count, plural, one {one needing help} other {# needing help}}",
       "review": "{count, plural, one {a review} other {# reviews}}",
       "offer": "{count, plural, one {an offer of help} other {# offers of help}}",
       "join": "{count, plural, one {someone who wants to join} other {# who want to join}}",
@@ -8007,6 +8014,7 @@
       "invite": "{count, plural, one {a request} other {# requests}}"
     },
     "row": {
+      "help": "Needs help: {title}",
       "review": "Review: {title}",
       "offer": "Offers to help: {title}",
       "join": "{title} wants to join",
