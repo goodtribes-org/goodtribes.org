@@ -8027,7 +8027,7 @@
     "resizeMenu": "Resize the menu",
     "resize": "Resize the right column",
     "resizeValue": "{width} pixels wide",
-    "resizeHint": "Drag to resize. Double-click to reset.",
+    "resizeHint": "Drag, or use the arrow keys, to resize. Home and End give the narrowest and widest. Enter or a double-click resets.",
     "show": "Show {title}",
     "close": "Close"
   },
@@ -8038,6 +8038,8 @@
     "hint": "The block this step builds on is marked. Click a block to write in the canvas."
   },
   "WorkspaceRail": {
+    "projectHome": "Home",
+    "inboxShort": "Inbox",
     "myGoodTribes": "My GoodTribes",
     "startPage": "GoodTribes, start page",
     "inboxCount": "{count, plural, one {# waiting in the inbox} other {# waiting in the inbox}}",

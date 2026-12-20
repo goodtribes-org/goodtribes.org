@@ -134,7 +134,7 @@ export default function ProjectSideNav({
                 href={home?.href ?? `/projects/${slug}`}
                 title={title}
                 aria-current={homeActive ? "page" : undefined}
-                aria-label={home?.badge ? `${title}, ${tRail("inboxCount", { count: home.badge })}` : undefined}
+                aria-label={`${title}, ${tRail("projectHome")}${home?.badge ? `, ${tRail("inboxCount", { count: home.badge })}` : ""}`}
                 className="flex min-w-0 flex-1 items-center gap-3 py-2 pl-4 text-sm font-bold text-dark-slate"
               >
                 {logoUrl ? (
@@ -142,10 +142,18 @@ export default function ProjectSideNav({
                 ) : (
                   <FolderKanban aria-hidden className="h-4 w-4 shrink-0 text-seagrass" strokeWidth={2} />
                 )}
-                <span className="line-clamp-2 leading-tight">{title}</span>
-                {!!home?.badge && (
-                  <span aria-hidden className="ml-auto rounded-full bg-coral/15 px-1.5 text-[11px] font-bold text-coral">{home.badge}</span>
-                )}
+                <span aria-hidden className="min-w-0">
+                  <span className="line-clamp-2 leading-tight">{title}</span>
+                  {/* Where the name leads (Codex, #840): the project's Hem, and how many wait in its inbox. */}
+                  <span className="mt-0.5 flex items-center gap-1.5 text-[11px] font-medium text-dark-slate/55">
+                    {tRail("projectHome")}
+                    {!!home?.badge && (
+                      <span className="rounded-full bg-coral/15 px-1.5 font-bold text-coral">
+                        {tRail("inboxShort")} {home.badge}
+                      </span>
+                    )}
+                  </span>
+                </span>
               </Link>
               <button
                 type="button"

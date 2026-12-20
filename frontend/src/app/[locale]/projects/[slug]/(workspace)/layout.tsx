@@ -104,7 +104,8 @@ export default async function WorkspaceLayout({
           <AsideResizer />
           <aside
             id={WORKSPACE_ASIDE_ID}
-            className="hidden w-[var(--aside-w,min(38vw,560px))] shrink-0 self-start border-l border-[#E2E2E0] bg-[#FBFBF9] p-5 xl:sticky xl:top-0 xl:block xl:h-screen xl:overflow-y-auto xl:empty:hidden"
+            style={{ width: "var(--aside-w, max(320px, min(38vw, 560px, calc(100vw - var(--rail-w, 16rem) - 580px))))" }}
+            className="hidden shrink-0 self-start border-l border-[#E2E2E0] bg-[#FBFBF9] p-5 xl:sticky xl:top-0 xl:block xl:h-screen xl:overflow-y-auto xl:empty:hidden"
           />
         </div>
       </>

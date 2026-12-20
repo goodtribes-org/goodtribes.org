@@ -24,6 +24,10 @@ export default function WorkspaceAside({ title, children }: { title: string; chi
   const [slot, setSlot] = useState<HTMLElement | null>(null);
   const [wide, setWide] = useState(false);
   const [open, setOpen] = useState(false);
+  // Whether focus is in the supporting content (the column or the sheet), so
+  // it can follow when the window crosses the breakpoint (Codex, #840).
+  const focusInside = useRef(false);
+  const headingId = `aside-heading-${title.replace(/\W+/g, "-").toLowerCase()}`;
 
   useEffect(() => {
     setSlot(document.getElementById(WORKSPACE_ASIDE_ID));
@@ -34,14 +38,31 @@ export default function WorkspaceAside({ title, children }: { title: string; chi
     return () => mq.removeEventListener("change", update);
   }, []);
   useEffect(() => {
+    const track = (e: FocusEvent) => {
+      const el = e.target as HTMLElement | null;
+      focusInside.current = !!el?.closest?.(`#${WORKSPACE_ASIDE_ID}, [data-aside-sheet]`);
+    };
+    document.addEventListener("focusin", track);
+    return () => document.removeEventListener("focusin", track);
+  }, []);
+  useEffect(() => {
     if (wide) setOpen(false);
-  }, [wide]);
+    if (!focusInside.current) return;
+    // Wider: to the column's heading. Narrower: to the "Visa …" button.
+    const id = requestAnimationFrame(() => {
+      const target = wide
+        ? document.getElementById(headingId)
+        : document.querySelector<HTMLElement>("[data-aside-opener]");
+      target?.focus();
+    });
+    return () => cancelAnimationFrame(id);
+  }, [wide, headingId]);
 
   if (!slot) return null;
 
   const body = (
     <section aria-label={title} className="flex flex-col gap-3">
-      <h2 className="text-lg font-semibold tracking-tight text-dark-slate">{title}</h2>
+      <h2 id={headingId} tabIndex={-1} className="text-lg font-semibold tracking-tight text-dark-slate outline-none">{title}</h2>
       {children}
     </section>
   );
@@ -72,6 +93,7 @@ function Sheet({ title, onClose, closeLabel, children }: { title: string; onClos
       <div
         ref={ref}
         role="dialog"
+        data-aside-sheet
         aria-modal="true"
         aria-label={title}
         tabIndex={-1}
