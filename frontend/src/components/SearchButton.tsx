@@ -175,7 +175,7 @@ export default function SearchButton({ rail }: { rail?: RailMode } = {}) {
               ? railRowClass(rail)
               : "relative p-1 text-dark-slate/60 hover:text-dark-slate transition-colors"
         }
-        aria-label={t("ariaLabel")}
+        aria-label={rail === "full" ? t("railPlaceholder") : t("ariaLabel")}
         title={`${t("ariaLabel")} (${isMac ? "⌘" : "Ctrl"}+K)`}
       >
         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className={rail ? "w-4 h-4 shrink-0" : "w-5 h-5"}>

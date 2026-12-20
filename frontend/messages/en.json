@@ -8024,6 +8024,7 @@
     "done": "done"
   },
   "WorkspaceAside": {
+    "resizeMenu": "Resize the menu",
     "resize": "Resize the right column",
     "resizeValue": "{width} pixels wide",
     "resizeHint": "Drag to resize. Double-click to reset.",
@@ -8037,6 +8038,10 @@
     "hint": "The block this step builds on is marked. Click a block to write in the canvas."
   },
   "WorkspaceRail": {
+    "myGoodTribes": "My GoodTribes",
+    "startPage": "GoodTribes, start page",
+    "inboxCount": "{count, plural, one {# waiting in the inbox} other {# waiting in the inbox}}",
+    "aboutAndContact": "About and contact",
     "home": "Home",
     "myProjects": "My projects",
     "siteNav": "GoodTribes",

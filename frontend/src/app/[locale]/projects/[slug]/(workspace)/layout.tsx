@@ -89,6 +89,7 @@ export default async function WorkspaceLayout({
             title={project.title}
             logoUrl={project.logoUrl}
           />
+          <AsideResizer side="left" />
           {/* Three columns only (Niklas, 2026-12-20): the phase line sits at
               the top of the work in the middle, and the right column runs the
               full height beside it. */}
