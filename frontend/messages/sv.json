@@ -8027,7 +8027,7 @@
     "resizeMenu": "Ändra bredd på menyn",
     "resize": "Ändra bredd på högerkolumnen",
     "resizeValue": "{width} pixlar bred",
-    "resizeHint": "Dra för att ändra bredden. Dubbelklicka för att återställa.",
+    "resizeHint": "Dra, eller använd piltangenterna, för att ändra bredden. Home och End ger smalast och bredast. Enter eller dubbelklick återställer.",
     "show": "Visa {title}",
     "close": "Stäng"
   },
@@ -8038,6 +8038,8 @@
     "hint": "Rutan som steget bygger på är markerad. Klicka på en ruta för att skriva i canvasen."
   },
   "WorkspaceRail": {
+    "projectHome": "Hem",
+    "inboxShort": "Inkorg",
     "myGoodTribes": "Mitt GoodTribes",
     "startPage": "GoodTribes, startsida",
     "inboxCount": "{count, plural, one {# väntar i inkorgen} other {# väntar i inkorgen}}",

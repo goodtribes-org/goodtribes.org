@@ -16,7 +16,11 @@ export default function AboutLinks() {
   const tRail = useTranslations("WorkspaceRail");
   const [open, setOpen] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
+  const tNav = useTranslations("Nav");
+  // Help without starting a conversation with the coach (Codex, #840).
   const links = [
+    { href: "/how-it-works", label: tNav("howItWorks") },
+    { href: "/suggestions", label: t("suggestions") },
     { href: "/about", label: t("about") },
     { href: "/privacy", label: t("privacy") },
     { href: "/terms", label: t("terms") },

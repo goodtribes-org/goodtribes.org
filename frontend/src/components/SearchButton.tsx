@@ -1,6 +1,7 @@
 "use client";
 
 import { railRowClass, type RailMode } from "@/components/workspace/rail";
+import { useDialogFocus } from "@/lib/useDialogFocus";
 import { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import { useTranslations, useLocale } from "next-intl";
 import { useSession } from "next-auth/react";
@@ -71,6 +72,7 @@ export default function SearchButton({ rail }: { rail?: RailMode } = {}) {
   // answers Ctrl/⌘+K and openCommandMenu(), or the dialog would open inside
   // a hidden one.
   const buttonRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
   const visible = () => !!buttonRef.current && buttonRef.current.offsetParent !== null;
   const router = useRouter();
   const locale = useLocale();
@@ -187,12 +189,17 @@ export default function SearchButton({ rail }: { rail?: RailMode } = {}) {
       {open && (
         <div className="fixed inset-0 z-[10000] flex items-start justify-center bg-dark-slate/30 px-4 pt-[10vh]" onMouseDown={close}>
           <div
+            ref={dialogRef}
             role="dialog"
             aria-modal="true"
             aria-label={t("ariaLabel")}
-            className="w-full max-w-[560px] overflow-hidden rounded-2xl bg-white shadow-2xl"
+            tabIndex={-1}
+            className="w-full max-w-[560px] overflow-hidden rounded-2xl bg-white shadow-2xl outline-none"
             onMouseDown={(e) => e.stopPropagation()}
           >
+            {/* Tab stays in the dialog, Escape closes it from anywhere in it,
+                and focus goes back to the search button (Codex, #840). */}
+            <FocusKeeper target={dialogRef} onClose={close} fallback={() => buttonRef.current} />
             <div className="flex items-center gap-2 border-b border-muted-teal/20 px-4 py-3">
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="h-4 w-4 shrink-0 text-dark-slate/40" aria-hidden>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
@@ -268,4 +275,11 @@ export default function SearchButton({ rail }: { rail?: RailMode } = {}) {
       )}
     </>
   );
+}
+
+// Mounted with the open dialog, so the shared dialog focus rules start and
+// end with it (lib/useDialogFocus.ts).
+function FocusKeeper({ target, onClose, fallback }: { target: React.RefObject<HTMLDivElement | null>; onClose: () => void; fallback: () => HTMLElement | null }) {
+  useDialogFocus(target, onClose, fallback);
+  return null;
 }

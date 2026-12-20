@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
+import { createPortal } from "react-dom";
 
 // The handles of the three-column workspace (#840): between the menu and
 // the middle ("left") and between the middle and the right column
@@ -30,6 +31,13 @@ export default function AsideResizer({ side = "right" }: { side?: "left" | "righ
   const ref = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState<number | null>(null);
   const [max, setMax] = useState<number>(cfg.max);
+  // The column's real width, kept current by a ResizeObserver, so the value
+  // read out is what's on screen (Codex, #840).
+  const [shown, setShown] = useState<number | null>(null);
+  // The width the person chose; restored whenever there's room again.
+  const desired = useRef<number | null>(null);
+  // Read out by screen readers after a key press or a finished drag.
+  const [announce, setAnnounce] = useState("");
 
   // The column this handle sizes, and the middle column.
   const column = useCallback(
@@ -59,13 +67,19 @@ export default function AsideResizer({ side = "right" }: { side?: "left" | "righ
       if (w === null) {
         f.style.removeProperty(cfg.cssVar);
         setWidth(null);
-        if (save) try { localStorage.removeItem(cfg.key); } catch {}
+        if (save) {
+          desired.current = null;
+          try { localStorage.removeItem(cfg.key); } catch {}
+        }
         return;
       }
       const clamped = Math.round(Math.min(Math.max(w, cfg.min), measureMax()));
       f.style.setProperty(cfg.cssVar, `${clamped}px`);
       setWidth(clamped);
-      if (save) try { localStorage.setItem(cfg.key, String(clamped)); } catch {}
+      if (save) {
+        desired.current = clamped;
+        try { localStorage.setItem(cfg.key, String(clamped)); } catch {}
+      }
     },
     [cfg, measureMax],
   );
@@ -77,17 +91,33 @@ export default function AsideResizer({ side = "right" }: { side?: "left" | "righ
       const raw = localStorage.getItem(cfg.key);
       saved = raw ? Number(raw) : null;
     } catch {}
-    if (saved && Number.isFinite(saved)) apply(saved, false);
-    else measureMax();
+    if (saved && Number.isFinite(saved)) {
+      desired.current = saved;
+      apply(saved, false);
+    } else measureMax();
+    // A narrower window shrinks the column for now; a wider one gives the
+    // person's own choice back.
     const onResize = () => {
-      const f = frame(ref.current);
-      const cur = f ? parseFloat(f.style.getPropertyValue(cfg.cssVar)) : NaN;
-      const m = measureMax();
-      if (Number.isFinite(cur) && cur > m) apply(m, false);
+      if (desired.current !== null) apply(desired.current, false);
+      else measureMax();
     };
     window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
-  }, [apply, measureMax, cfg]);
+    // Follow what's on screen: the column filling, the other handle moving.
+    const ro = new ResizeObserver(() => {
+      setShown(Math.round(columnWidth()));
+      measureMax();
+    });
+    const col = column();
+    const mid = middle();
+    if (col) ro.observe(col);
+    if (mid) ro.observe(mid);
+    return () => {
+      window.removeEventListener("resize", onResize);
+      ro.disconnect();
+    };
+  }, [apply, measureMax, cfg, column, middle, columnWidth]);
+
+  const say = (w: number) => setAnnounce(t("resizeValue", { width: w }));
 
   function onPointerDown(e: React.PointerEvent<HTMLDivElement>) {
     if (e.button !== 0) return;
@@ -100,6 +130,7 @@ export default function AsideResizer({ side = "right" }: { side?: "left" | "righ
     document.body.style.userSelect = "none";
     const move = (ev: PointerEvent) => apply(side === "left" ? ev.clientX - edge : edge - ev.clientX);
     const up = () => {
+      say(Math.round(columnWidth()));
       document.body.style.cursor = "";
       document.body.style.userSelect = "";
       el.removeEventListener("pointermove", move);
@@ -123,10 +154,12 @@ export default function AsideResizer({ side = "right" }: { side?: "left" | "righ
     else if (e.key === "Enter") apply(null);
     else return;
     e.preventDefault();
+    requestAnimationFrame(() => say(Math.round(columnWidth())));
   }
 
-  const now = width ?? Math.round(columnWidth());
+  const now = Math.min(shown ?? width ?? cfg.min, max);
   return (
+    <>
     <div
       ref={ref}
       data-aside-resizer={side === "right" ? "" : undefined}
@@ -156,5 +189,7 @@ export default function AsideResizer({ side = "right" }: { side?: "left" | "righ
         className="sticky top-1/2 mx-auto mt-[45vh] block h-10 w-1.5 rounded-full bg-dark-slate/15 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
       />
     </div>
+    {typeof document !== "undefined" && createPortal(<span aria-live="polite" className="sr-only">{announce}</span>, document.body)}
+    </>
   );
 }
