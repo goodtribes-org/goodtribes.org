@@ -830,6 +830,10 @@
     "saving": "Sparar …"
   },
   "ProjectSideNav": {
+    "navTasksThree": "Uppgifter",
+    "navPlanning": "Planering",
+    "navDecisions": "Beslut",
+    "navJourneyOverview": "Översikt",
     "navHome": "Startsidan",
     "navTasks": "Att göra",
     "navCalendar": "Kalender",
@@ -1305,6 +1309,7 @@
     "recurringFundingLink": "Återkommande finansiering →"
   },
   "CalendarPage": {
+    "phaseTargetTitle": "Mål: {phase} klar",
     "pageTitle": "{projectTitle} — Planering",
     "pageHeading": "Kalender",
     "pageDescription": "Milstolpar, uppgifter och händelser för projektet — växla till Gantt för tidslinjen.",
@@ -6497,6 +6502,8 @@
     "objection": "{name} har en invändning mot ”{decision}” i {project}. Vill du svara?"
   },
   "ProjectTimeline": {
+    "overviewHeading": "Översikt",
+    "overviewHelpText": "Projektets arbete per fas och steg, med besluten där de togs. Ett öppet kort visar vad det ger när det blir klart, och ett klart kort vem som fick tokens för det. Alla beslut finns också samlade under Pengar och beslut → Beslut.",
     "bonusPending": "fasbonus {date}",
     "bonusPaid": "fasbonus {total} utbetald",
     "bonusCancelled": "ingen fasbonus",
@@ -8034,6 +8041,7 @@
     }
   },
   "PhaseLine": {
+    "overview": "Översikt",
     "navLabel": "Projektets faser",
     "progress": "{done} av {total} steg klara",
     "projectIsHere": "Projektet är i den här fasen",
@@ -8078,5 +8086,25 @@
     "due": "klar senast {date}",
     "needsHelp": "behöver hjälp",
     "nobody": "Ingen ansvarig"
+  },
+  "DecisionRegister": {
+    "pageTitle": "Beslut – {projectTitle}",
+    "heading": "Beslut",
+    "helpText": "Alla beslut teamet har tagit, nyast först. Klicka på ett beslut för att läsa det där det togs, reagera eller se svaren.",
+    "searchLabel": "Sök bland besluten",
+    "searchPlaceholder": "Sök bland besluten …",
+    "count": "{shown} av {total} beslut",
+    "empty": "Inga beslut än. Beslut tas i Översikten, i den fas och det steg de gäller.",
+    "emptyLink": "Till Översikten",
+    "objections": "{count, plural, one {# invändning} other {# invändningar}}",
+    "questions": "{count, plural, one {# fråga} other {# frågor}}",
+    "gateTitle": "Fasgrind {phase}: {outcome}",
+    "gateMeta": "Fasgrind",
+    "outcome": {
+      "CONTINUE": "gå vidare",
+      "ADJUST": "justera",
+      "PIVOT": "byta spår",
+      "PAUSE": "pausa"
+    }
   }
 }

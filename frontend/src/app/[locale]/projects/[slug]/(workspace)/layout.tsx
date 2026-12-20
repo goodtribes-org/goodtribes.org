@@ -98,7 +98,7 @@ export default async function WorkspaceLayout({
             <div className="mb-4">
               <PhaseProgressStrip projectId={project.id} slug={slug} viewing={project.phase} line />
             </div>
-            <HubTabs slug={slug} isCommercial={isCommercialLegalType(project.legalType)} isLead={isOwner} />
+            <HubTabs slug={slug} isCommercial={isCommercialLegalType(project.legalType)} isLead={isOwner} threeColumns />
             <ThreeColumnMode>{children}</ThreeColumnMode>
           </div>
           {/* The handle between the middle and the right column; gone with an empty right column. */}

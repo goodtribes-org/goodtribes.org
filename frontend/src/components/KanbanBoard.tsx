@@ -630,6 +630,7 @@ export default function KanbanBoard({
             <span className="text-xs text-gray-400">{totalVisible}/{totalCards}</span>
           )}
 
+          {layout === "board" && (
           <label className="flex items-center gap-1.5 text-xs text-gray-500 cursor-pointer select-none">
             <input
               type="checkbox"
@@ -639,6 +640,7 @@ export default function KanbanBoard({
             />
             {t("swimlanesToggle")}
           </label>
+          )}
         </div>
 
         <HiddenColumnsMenu

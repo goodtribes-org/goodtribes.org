@@ -830,6 +830,10 @@
     "saving": "Saving …"
   },
   "ProjectSideNav": {
+    "navTasksThree": "Tasks",
+    "navPlanning": "Planning",
+    "navDecisions": "Decisions",
+    "navJourneyOverview": "Overview",
     "navHome": "Home",
     "navTasks": "Tasks",
     "navCalendar": "Calendar",
@@ -1305,6 +1309,7 @@
     "recurringFundingLink": "Recurring funding →"
   },
   "CalendarPage": {
+    "phaseTargetTitle": "Target: {phase} done",
     "pageTitle": "{projectTitle} — Planning",
     "pageHeading": "Calendar",
     "pageDescription": "Milestones, tasks, and events for the project — switch to Gantt for the timeline.",
@@ -6497,6 +6502,8 @@
     "objection": "{name} has an objection to “{decision}” in {project}. Will you answer?"
   },
   "ProjectTimeline": {
+    "overviewHeading": "Overview",
+    "overviewHelpText": "The project's work by phase and step, with the decisions where they were taken. An open card shows what it pays when done, a done card who got tokens for it. All decisions are also gathered under Money and decisions → Decisions.",
     "bonusPending": "phase bonus on {date}",
     "bonusPaid": "phase bonus {total} paid",
     "bonusCancelled": "no phase bonus",
@@ -8034,6 +8041,7 @@
     }
   },
   "PhaseLine": {
+    "overview": "Overview",
     "navLabel": "The project's phases",
     "progress": "{done} of {total} steps done",
     "projectIsHere": "The project is in this phase",
@@ -8078,5 +8086,25 @@
     "due": "due {date}",
     "needsHelp": "needs help",
     "nobody": "Nobody responsible"
+  },
+  "DecisionRegister": {
+    "pageTitle": "Decisions – {projectTitle}",
+    "heading": "Decisions",
+    "helpText": "Every decision the team has taken, newest first. Click one to read it where it was taken, react or see the answers.",
+    "searchLabel": "Search the decisions",
+    "searchPlaceholder": "Search the decisions …",
+    "count": "{shown} of {total} decisions",
+    "empty": "No decisions yet. Decisions are taken in the Overview, in the phase and step they concern.",
+    "emptyLink": "To the Overview",
+    "objections": "{count, plural, one {# objection} other {# objections}}",
+    "questions": "{count, plural, one {# question} other {# questions}}",
+    "gateTitle": "Phase gate {phase}: {outcome}",
+    "gateMeta": "Phase gate",
+    "outcome": {
+      "CONTINUE": "continue",
+      "ADJUST": "adjust",
+      "PIVOT": "pivot",
+      "PAUSE": "pause"
+    }
   }
 }

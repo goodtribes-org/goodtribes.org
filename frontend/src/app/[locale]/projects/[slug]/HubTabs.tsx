@@ -7,11 +7,11 @@ import { hubForPath, tabHref, visibleTabs } from "@/lib/projectSimpleNav";
 // The tabs at the top of every page in one of the project's rooms (Hem,
 // Arbetet, Teamet, Pengar och beslut — lib/projectSimpleNav.ts), so five
 // menu entries still reach every page.
-export default function HubTabs({ slug, isCommercial, isLead }: { slug: string; isCommercial?: boolean; isLead?: boolean }) {
+export default function HubTabs({ slug, isCommercial, isLead, threeColumns }: { slug: string; isCommercial?: boolean; isLead?: boolean; threeColumns?: boolean }) {
   const pathname = usePathname();
   const t = useTranslations("ProjectSideNav");
   const base = `/projects/${slug}`;
-  const hub = hubForPath(pathname, base);
+  const hub = hubForPath(pathname, base, threeColumns);
   if (!hub) return null;
   return (
     <nav className="mx-auto mt-4 flex max-w-6xl flex-wrap items-center gap-1 rounded-2xl bg-white p-2 ring-1 ring-dark-slate/10" aria-label={t(hub.labelKey as Parameters<typeof t>[0])}>

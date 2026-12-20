@@ -60,7 +60,7 @@ export default function ProjectSideNav({
 
   const entries = buildSimpleProjectNav(
     t as unknown as (k: string, v?: Record<string, string>) => string,
-    { slug, phase, isOwner, inboxCount },
+    { slug, phase, isOwner, inboxCount, threeColumns: alwaysShown },
   );
 
   // The three-column workspace always shows labels.
