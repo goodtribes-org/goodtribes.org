@@ -10,7 +10,8 @@ import { buildWaiting, type WaitingRow } from "@/lib/waitingOnMeRules";
 // once the person has answered. No new data, only reads.
 const MAX_PER_KIND = 20;
 
-export async function getWaitingOnMe(userId: string, email: string | null | undefined, now = new Date()) {
+/** opts.all: every waiting card, not just the first ones ("Visa alla", Codex: card 51). */
+export async function getWaitingOnMe(userId: string, email: string | null | undefined, now = new Date(), opts: { all?: boolean } = {}) {
   const live = { hiddenAt: null, archivedAt: null, removedAt: null };
   const memberships = await prisma.projectMember.findMany({
     where: { userId, role: { not: "FOLLOWER" }, project: live },
@@ -83,7 +84,7 @@ export async function getWaitingOnMe(userId: string, email: string | null | unde
       : [],
     // A card waiting for a decision (#845): the leads until an answer is
     // linked, then the one who asked (also in a project they don't lead).
-    awaitingCardsForWaitingOnMe(userId, leadSlugs),
+    awaitingCardsForWaitingOnMe(userId, leadSlugs, opts.all ? 1000 : undefined),
   ]);
 
   const leadSet = new Set(leadSlugs);

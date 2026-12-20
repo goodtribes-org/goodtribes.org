@@ -381,7 +381,7 @@ export async function awaitingCardsIn(projectSlug: string, include?: string | nu
 /** Rows shown per side; the totals count past it. */
 const LIST_MAX = 50;
 
-export async function awaitingCardsForWaitingOnMe(userId: string, leadSlugs: string[]) {
+export async function awaitingCardsForWaitingOnMe(userId: string, leadSlugs: string[], limit = LIST_MAX) {
   // Choose the relevant cards in the query itself, before any limit, so a
   // pile of irrelevant ones can't hide the one that matters (Codex, df571457).
   // Leads: no answer yet = no link, or a linked vote still open.
@@ -413,8 +413,8 @@ export async function awaitingCardsForWaitingOnMe(userId: string, leadSlugs: str
     ],
   };
   const [asLead, asMarker, leadTotal, markerTotal] = await Promise.all([
-    leadSlugs.length ? prisma.kanbanCard.findMany({ where: leadWhere, select: CARD_SELECT, orderBy: { awaitingDecisionAt: "asc" }, take: LIST_MAX }) : [],
-    prisma.kanbanCard.findMany({ where: markerWhere, select: CARD_SELECT, orderBy: { awaitingDecisionAt: "asc" }, take: LIST_MAX }),
+    leadSlugs.length ? prisma.kanbanCard.findMany({ where: leadWhere, select: CARD_SELECT, orderBy: { awaitingDecisionAt: "asc" }, take: limit }) : [],
+    prisma.kanbanCard.findMany({ where: markerWhere, select: CARD_SELECT, orderBy: { awaitingDecisionAt: "asc" }, take: limit }),
     // The number counts every relevant card, also past the rows shown (Codex: 201).
     leadSlugs.length ? prisma.kanbanCard.count({ where: leadWhere }) : 0,
     prisma.kanbanCard.count({ where: markerWhere }),
