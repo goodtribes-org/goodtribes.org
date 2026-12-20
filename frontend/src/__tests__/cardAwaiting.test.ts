@@ -241,3 +241,20 @@ describe("after Codex review of PR #848", () => {
     expect(waiting).toMatch(/\.\.\.awaiting\.totals/);
   });
 });
+
+describe("after Codex last review of PR #848", () => {
+  const src = readFileSync(join(__dirname, "../lib/cardAwaiting.ts"), "utf8");
+  const panel = readFileSync(join(__dirname, "../components/CardAwaitingDecision.tsx"), "utf8");
+  const waiting = readFileSync(join(__dirname, "../lib/waitingOnMe.ts"), "utf8");
+
+  it("rewording checks the link the person saw, and keeps the draft on conflict", () => {
+    expect(src).toMatch(/awaitingDecisionAt: card\.awaitingDecisionAt, \.\.\.\(card\.awaitingDecisionAt && expect !== undefined \? linkColumns\(expect\) : \{\}\)/);
+    expect(panel).toMatch(/view\.since, seenLink\), undefined, note\)/);
+    expect(panel).toMatch(/if \(keepDraft !== undefined\) setNote\(keepDraft\)/);
+  });
+
+  it("'Visa alla' has no cap on waiting cards", () => {
+    expect(waiting).toMatch(/opts\.all \? null : undefined/);
+    expect(src).toMatch(/take: limit \?\? undefined/);
+  });
+});

@@ -8177,6 +8177,8 @@
     "readThenPoll": "Read the result. Then you can carry on with the task, or add material and leave the question open.",
     "continueHint": "The marker is removed for everyone, the leads too.",
     "newInOverview": "New decision in the Overview",
-    "changed": "The card has changed since you opened it. Read the question and the link again before you go on."
+    "changed": "The card has changed since you opened it. Read the question and the link again before you go on.",
+    "savedQuestion": "Saved question now: “{question}” Your draft stays in the field.",
+    "noQuestion": "no text"
   }
 }

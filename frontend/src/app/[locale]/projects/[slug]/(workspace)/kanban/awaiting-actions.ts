@@ -36,7 +36,7 @@ export async function setCardAwaiting(
 ): Promise<AwaitingResult> {
   const session = await auth();
   if (!session?.user?.id) return { error: "not_allowed" };
-  const res = waiting ? await markCardAwaitingDecision(cardId, session.user.id, note ?? null, waitSince) : await clearCardAwaitingDecision(cardId, session.user.id, waitSince, expect);
+  const res = waiting ? await markCardAwaitingDecision(cardId, session.user.id, note ?? null, waitSince, expect) : await clearCardAwaitingDecision(cardId, session.user.id, waitSince, expect);
   refresh(projectSlug);
   return res;
 }

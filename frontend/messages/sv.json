@@ -8177,6 +8177,8 @@
     "readThenPoll": "Läs resultatet. Sedan kan du fortsätta med uppgiften, eller komplettera underlaget och låta frågan stå kvar.",
     "continueHint": "Markeringen tas bort för alla, också för ledarna.",
     "newInOverview": "Nytt beslut i Översikten",
-    "changed": "Kortet har ändrats sedan du öppnade det. Läs frågan och kopplingen igen innan du fortsätter."
+    "changed": "Kortet har ändrats sedan du öppnade det. Läs frågan och kopplingen igen innan du fortsätter.",
+    "savedQuestion": "Sparad fråga nu: ”{question}” Ditt utkast står kvar i fältet.",
+    "noQuestion": "ingen text"
   }
 }
