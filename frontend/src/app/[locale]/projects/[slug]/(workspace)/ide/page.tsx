@@ -351,11 +351,11 @@ export default async function IdeaOverviewPage({
           cardsByStep={cardsByStep}
           canEdit={isLead}
           me={isRealMemberHere ? session.user.id : null}
-          tools={threeColumns && (nextTools || shareTools) ? <>{nextTools}{shareTools}</> : undefined}
+          tools={threeColumns && nextTools ? nextTools : undefined}
         />
       </div>
       {/* Share the phase with guests (#617): leads and site admins. In the
-          three-column workspace these are in the right column (shareTools). */}
+          three-column workspace they are on Hem (#840, "Dela och få hjälp"). */}
       {!threeColumns && shareTools}
       {/* Someone outside the team on an open dream: what they may do here. */}
       {!canEdit && !isRealMemberHere && isOpenDream(project) && (

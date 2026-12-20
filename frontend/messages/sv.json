@@ -6720,7 +6720,8 @@
     "pathReviewTitle": "Godkänna: {title}",
     "pathReviewWhy": "{name} är klar. När du godkänner betalas kortet ut.",
     "pathGateTitle": "Vidare till {phase}?",
-    "pathGateWhy": "Alla steg är klara. Underlaget finns på fasens sida."
+    "pathGateWhy": "Alla steg är klara. Underlaget finns på fasens sida.",
+    "asideTitle": "Stöd för arbetet"
   },
   "ProjectConversation": {
     "commentsTitle": "Kommentarer – {projectTitle}",
@@ -8086,7 +8087,7 @@
   },
   "DreamCanvasAside": {
     "hintCanvas": "Välj en ruta för att skriva i den. Rutan du arbetar med är markerad.",
-    "toolsHeading": "Dela och få hjälp",
+    "toolsHeading": "Nästa steg",
     "backTo": "Tillbaka till {step}",
     "singleHint": "Välj ruta i canvasen till höger. Allt du skriver här syns där.",
     "title": "Social Lean Canvas",
