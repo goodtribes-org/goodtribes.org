@@ -8024,6 +8024,9 @@
     "done": "done"
   },
   "WorkspaceAside": {
+    "resize": "Resize the right column",
+    "resizeValue": "{width} pixels wide",
+    "resizeHint": "Drag to resize. Double-click to reset.",
     "show": "Show {title}",
     "close": "Close"
   },
