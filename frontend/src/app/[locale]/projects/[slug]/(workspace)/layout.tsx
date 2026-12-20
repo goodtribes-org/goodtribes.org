@@ -69,12 +69,13 @@ export default async function WorkspaceLayout({
           completedChecklistKeys={checklistItems.map((c) => c.itemKey)}
           roomsInSideNav
         />
-        <div data-three-col className="flex flex-1 lg:-mt-8 lg:-mb-12" style={{ marginLeft: "calc(50% - 50vw)", width: "100vw" }}>
+        <div data-three-col className="flex flex-1 lg:-mt-8 lg:-mb-12 lg:min-h-screen" style={{ marginLeft: "calc(50% - 50vw)", width: "100vw" }}>
           {/* The old in-page phase bars give way to the phase line, and on wide
               screens the site header gives way to the left column, which holds
-              what it held (ProjectSideNav). The header is the first <header>
+              what it held (ProjectSideNav), and the footer goes, so the three
+              columns fill the window (Niklas, 2026-12-20). The header is the first <header>
               in the page (components/SiteHeader.tsx). */}
-          <style>{`[data-three-col] [data-legacy-phase-strip] { display: none; } @media (min-width: 1024px) { header[data-site-header] { display: none; } }`}</style>
+          <style>{`[data-three-col] [data-legacy-phase-strip] { display: none; } @media (min-width: 1024px) { header[data-site-header], footer[data-site-footer] { display: none; } }`}</style>
           <ProjectSideNav
             slug={slug}
             isOwner={isOwner}
@@ -87,21 +88,20 @@ export default async function WorkspaceLayout({
             title={project.title}
             logoUrl={project.logoUrl}
           />
-          <div className="flex min-w-0 flex-1 flex-col">
-            <div className="border-b border-[#E2E2E0] px-4 py-2 sm:px-6">
+          {/* Three columns only (Niklas, 2026-12-20): the phase line sits at
+              the top of the work in the middle, and the right column runs the
+              full height beside it. */}
+          <div className="min-w-0 flex-1 px-4 pt-3 pb-12 sm:px-6 lg:pt-4">
+            <div className="mb-4">
               <PhaseProgressStrip projectId={project.id} slug={slug} viewing={project.phase} line />
             </div>
-            <div className="flex min-w-0 flex-1">
-              <div className="min-w-0 flex-1 px-4 pt-4 pb-12 sm:px-6 lg:pt-6">
-                <HubTabs slug={slug} isCommercial={isCommercialLegalType(project.legalType)} isLead={isOwner} />
-                {children}
-              </div>
-              <aside
-                id={WORKSPACE_ASIDE_ID}
-                className="hidden w-[min(38vw,560px)] shrink-0 self-start border-l border-[#E2E2E0] bg-[#FBFBF9] p-5 xl:sticky xl:top-0 xl:block xl:max-h-screen xl:overflow-y-auto xl:empty:hidden"
-              />
-            </div>
+            <HubTabs slug={slug} isCommercial={isCommercialLegalType(project.legalType)} isLead={isOwner} />
+            {children}
           </div>
+          <aside
+            id={WORKSPACE_ASIDE_ID}
+            className="hidden w-[min(38vw,560px)] shrink-0 self-start border-l border-[#E2E2E0] bg-[#FBFBF9] p-5 xl:sticky xl:top-0 xl:block xl:h-screen xl:overflow-y-auto xl:empty:hidden"
+          />
         </div>
       </>
     );
