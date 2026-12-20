@@ -193,7 +193,7 @@ describe("after Codex second review of PR #846", () => {
 
   it("a stale panel never touches a newer question", () => {
     // Every write from the panel says which wait it saw.
-    expect(panel.match(/(view\.since|, since)(, seen)?\)/g)?.length).toBe(4);
+    expect(panel.match(/view\.since[,)]|, since, seen\)/g)?.length).toBe(4);
     expect(src).toMatch(/if \(!sameWait\(card, waitSince\)\) return \{ error: "changed" \};[\s\S]*if \(!sameWait\(card, waitSince\)\) return \{ error: "changed" \};/);
   });
 
@@ -214,12 +214,29 @@ describe("after Codex last review of PR #846", () => {
 
   it("chooses relevant cards for Väntar på mig before any limit", () => {
     expect(src).toMatch(/awaitingDecision: \{ is: \{ poll: voteOpen \} \}/);
-    expect(src).toMatch(/awaitingPoll: \{ is: \{ status: "closed" \} \}/);
+    expect(src).toMatch(/awaitingPoll: \{ is: \{ status: "closed"( as const)? \} \}/);
   });
 
   it("Nytt beslut is a real modal with labelled fields", () => {
     expect(view).toMatch(/useDialogFocus\(formRef, onClose/);
     expect(view).toMatch(/aria-modal="true"/);
     expect(view).toMatch(/t\("stepLabel"\)/);
+  });
+});
+
+describe("after Codex review of PR #848", () => {
+  const src = readFileSync(join(__dirname, "../lib/cardAwaiting.ts"), "utf8");
+  const panel = readFileSync(join(__dirname, "../components/CardAwaitingDecision.tsx"), "utf8");
+  const waiting = readFileSync(join(__dirname, "../lib/waitingOnMe.ts"), "utf8");
+
+  it("ending the wait from a stale panel never removes a newer link", () => {
+    expect(src).toMatch(/awaitingDecisionAt: card\.awaitingDecisionAt, \.\.\.\(expect !== undefined \? linkColumns\(expect\) : \{\}\)/);
+    expect(panel).toMatch(/next \? undefined : view\.link \? \{ kind: view\.link\.kind, id: view\.link\.id \} : null/);
+  });
+
+  it("counts every relevant, readable card, past the rows shown", () => {
+    expect(src).toMatch(/prisma\.kanbanCard\.count\(\{ where: markerWhere \}\)/);
+    expect(src).toMatch(/members: \{ some: \{ userId, role: \{ not: "FOLLOWER"/);
+    expect(waiting).toMatch(/\.\.\.awaiting\.totals/);
   });
 });

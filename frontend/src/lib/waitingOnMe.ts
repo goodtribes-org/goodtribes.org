@@ -87,7 +87,7 @@ export async function getWaitingOnMe(userId: string, email: string | null | unde
   ]);
 
   const leadSet = new Set(leadSlugs);
-  const awaitingRows: WaitingRow[] = awaiting.flatMap(({ card, state }) => {
+  const awaitingRows: WaitingRow[] = awaiting.cards.flatMap(({ card, state }) => {
     const role = waitingRoleFor(state, { userId, isLead: leadSet.has(card.projectSlug) }, card.awaitingDecisionById);
     if (!role) return [];
     const kind = role === "lead" ? ("awaiting" as const) : ("answered" as const);
@@ -122,7 +122,7 @@ export async function getWaitingOnMe(userId: string, email: string | null | unde
     full(joins.length) ? prisma.projectJoinRequest.count({ where: { projectId: { in: leadIds }, status: "pending" } }) : joins.length,
     full(polls.length) ? prisma.poll.count({ where: { projectSlug: { in: memberSlugs }, status: "open", votes: { none: { userId } }, OR: [{ deadline: null }, { deadline: { gt: now } }] } }) : polls.length,
   ]);
-  return buildWaiting(rows, { review: reviewCount, offer: offerCount, join: joinCount, poll: pollCount });
+  return buildWaiting(rows, { review: reviewCount, offer: offerCount, join: joinCount, poll: pollCount, ...awaiting.totals });
 }
 
 export type WaitingOnMe = Awaited<ReturnType<typeof getWaitingOnMe>>;

@@ -26,10 +26,17 @@ export async function loadCardAwaiting(cardId: string): Promise<AwaitingView | n
 }
 
 /** waitSince: the wait the panel showed; a stale panel gets "changed". */
-export async function setCardAwaiting(projectSlug: string, cardId: string, waiting: boolean, note?: string, waitSince?: string | null): Promise<AwaitingResult> {
+export async function setCardAwaiting(
+  projectSlug: string,
+  cardId: string,
+  waiting: boolean,
+  note?: string,
+  waitSince?: string | null,
+  expect?: { kind: AwaitingLinkKind; id: string } | null,
+): Promise<AwaitingResult> {
   const session = await auth();
   if (!session?.user?.id) return { error: "not_allowed" };
-  const res = waiting ? await markCardAwaitingDecision(cardId, session.user.id, note ?? null, waitSince) : await clearCardAwaitingDecision(cardId, session.user.id, waitSince);
+  const res = waiting ? await markCardAwaitingDecision(cardId, session.user.id, note ?? null, waitSince) : await clearCardAwaitingDecision(cardId, session.user.id, waitSince, expect);
   refresh(projectSlug);
   return res;
 }
