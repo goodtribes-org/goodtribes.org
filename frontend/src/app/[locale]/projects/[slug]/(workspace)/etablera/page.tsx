@@ -19,6 +19,10 @@ import { isWrittenPhaseWiki } from "@/lib/phaseWikiTemplates";
 import { isEtableraFillInProgress, parseEtableraStatus, type EtableraFillStatus } from "@/lib/etableraFill";
 import OverviewSection from "../ide/OverviewSection";
 import PhaseSteps, { type PhaseStep } from "../ide/PhaseSteps";
+import { isRealMember } from "@/lib/authz";
+import PhaseStepAside from "../_overview/PhaseStepAside";
+import type { StepCard } from "../ide/StepCards";
+import { isFeatureEnabled } from "@/lib/featureFlags";
 import FillJobBar from "../_overview/FillJobBar";
 import { fillJobState } from "@/lib/aiJobs";
 import PhaseGateSection from "../ide/PhaseGateSection";
@@ -103,7 +107,7 @@ export default async function EtableraOverviewPage({
       prisma.kanbanCard.findMany({
         where: { projectSlug: slug, phase: "ESTABLISH", stepKey: { not: null } },
         orderBy: [{ column: "asc" }, { order: "asc" }],
-        select: { id: true, title: true, column: true, stepKey: true, createdByAi: true },
+        select: { id: true, title: true, column: true, stepKey: true, createdByAi: true, assigneeId: true },
       }),
       etableraGateCriteria(project.id, slug),
       latestInsight<GateBrief>(project.id, "ETABLERA_GATE"),
@@ -161,7 +165,19 @@ export default async function EtableraOverviewPage({
   const stepIntro = (text: string) => <p className="mb-4 text-center text-sm text-dark-slate/70">{text}</p>;
   const sub = (title: string) => <h3 className="mb-2 mt-6 border-t border-muted-teal/20 pt-4 text-base font-semibold text-dark-slate">{title}</h3>;
   const keyOf = (...v: (string | null | undefined)[]) => v.map((x) => x ?? "").join("|");
+  // #840: in the three-column workspace the step's tasks are in the right column (PhaseStepAside).
+  const threeColumns = await isFeatureEnabled("arbetsyta-tre-kolumner", session.user.id);
+  const asideMe = threeColumns && (await isRealMember(project.id, session.user.id)) ? session.user.id : null;
+  const asideAssigneeIds = [...new Set(cards.map((c) => c.assigneeId).filter((id): id is string => !!id))];
+  const asideAssignees = threeColumns && asideAssigneeIds.length ? await prisma.user.findMany({ where: { id: { in: asideAssigneeIds } }, select: { id: true, name: true, image: true } }) : [];
+  const cardsByStep: Record<string, StepCard[]> = {};
+  for (const c of cards) {
+    if (!c.stepKey) continue;
+    const a = asideAssignees.find((u) => u.id === c.assigneeId);
+    (cardsByStep[c.stepKey] ??= []).push({ id: c.id, title: c.title, column: c.column, assigneeId: c.assigneeId, assignee: a ? { name: a.name, image: a.image } : null });
+  }
   const stepTasks = (key: EtableraStep) => {
+    if (threeColumns) return null;
     const mine = cards.filter((c) => c.stepKey === key);
     const open = mine.filter((c) => c.column !== "DONE");
     if (!mine.length) return null;
@@ -395,6 +411,18 @@ export default async function EtableraOverviewPage({
       <div data-keep>
         <DocumentComments slug={slug} entity="establishmentPlan" />
       </div>
+      {threeColumns && (
+        <div data-keep className="contents">
+          <PhaseStepAside
+            slug={slug}
+            defaultStep={(steps.find((st) => st.status !== "done") ?? steps[0])?.key ?? null}
+            cardsByStep={cardsByStep}
+            noTasks={["gate"]}
+            canEdit={canEdit}
+            me={asideMe}
+          />
+        </div>
+      )}
       <PhaseSteps steps={steps} initialView={view === "all" ? "all" : "steps"} slug={slug} cardsByStep={{}} canEdit={false} />
     </div>
   );
