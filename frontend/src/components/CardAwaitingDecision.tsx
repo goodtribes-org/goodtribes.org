@@ -49,7 +49,9 @@ export default function CardAwaitingDecision({ card, onSaved }: { card: Card; on
     const res = await fn();
     setPending(false);
     if ("error" in res) {
-      setError(t("error"));
+      // Someone changed the question meanwhile: show the card as it is now.
+      setError(res.error === "changed" ? t("changed") : t("error"));
+      if (res.error === "changed") await reload();
       return;
     }
     if (patch) onSaved(patch);
@@ -57,7 +59,7 @@ export default function CardAwaitingDecision({ card, onSaved }: { card: Card; on
   }
 
   const toggle = (next: boolean) =>
-    run(() => setCardAwaiting(card.projectSlug, card.id, next, note), {
+    run(() => setCardAwaiting(card.projectSlug, card.id, next, note, view.since), {
       awaitingDecisionAt: next ? new Date().toISOString() : null,
     } as Partial<Card>);
 
@@ -65,11 +67,12 @@ export default function CardAwaitingDecision({ card, onSaved }: { card: Card; on
     setCandidates(await loadLinkCandidates(card.id));
   }
 
+  const since = view.since;
   function link(value: string) {
     const [kind, id] = value.split(":") as [AwaitingLinkKind, string];
     setCandidates(null);
     setChoice("");
-    return run(() => linkCardAwaiting(card.projectSlug, card.id, { kind, id }));
+    return run(() => linkCardAwaiting(card.projectSlug, card.id, { kind, id }, since));
   }
 
   const linkTitle = (kind: AwaitingLinkKind, title: string) => (kind === "gate" ? t("gateTitle", { phase: tPhase.has(title) ? tPhase(title) : title }) : title);
@@ -101,7 +104,7 @@ export default function CardAwaitingDecision({ card, onSaved }: { card: Card; on
             aria-label={t("noteLabel")}
             onChange={(e) => setNote(e.target.value)}
             onBlur={() => {
-              if (note.trim() !== (view.note ?? "")) run(() => setCardAwaiting(card.projectSlug, card.id, true, note));
+              if (note.trim() !== (view.note ?? "")) run(() => setCardAwaiting(card.projectSlug, card.id, true, note, view.since));
             }}
             className="w-full border border-sky-200 rounded-md px-2 py-1 text-sm text-gray-700 focus:outline-none focus:border-sky-400 bg-sky-50/40"
           />
@@ -172,7 +175,7 @@ export default function CardAwaitingDecision({ card, onSaved }: { card: Card; on
                   </button>
                 )}
                 {view.link && (
-                  <button type="button" onClick={() => run(() => linkCardAwaiting(card.projectSlug, card.id, null))} disabled={pending} className="text-gray-500 hover:text-gray-700">
+                  <button type="button" onClick={() => run(() => linkCardAwaiting(card.projectSlug, card.id, null, view.since))} disabled={pending} className="text-gray-500 hover:text-gray-700">
                     {t("unlink")}
                   </button>
                 )}

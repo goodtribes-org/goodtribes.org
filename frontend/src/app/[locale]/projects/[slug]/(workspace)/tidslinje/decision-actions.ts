@@ -64,7 +64,7 @@ export async function newDecision(
   // makes, but only to a card that still has no link and still waits with the
   // question that was ticked. Each card that couldn't be linked is reported,
   // so nobody believes a question got an answer it didn't (Codex, PR #846).
-  const ticked = Array.isArray(input.answersCards) ? input.answersCards.filter((c) => c && typeof c.id === "string" && typeof c.since === "string").slice(0, 50) : [];
+  const ticked = Array.isArray(input.answersCards) ? input.answersCards.filter((c) => c && typeof c.id === "string" && typeof c.since === "string").slice(0, 200) : [];
   const notLinked: { id: string; title: string }[] = [];
   for (const c of ticked) {
     const r = await linkCardAwaitingDecision(c.id, userId, { kind: "decision", id: res.id }, { onlyIfUnlinked: true, waitSince: c.since });
