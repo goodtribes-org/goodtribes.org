@@ -9,6 +9,7 @@
 // above the path). Everything here is the project's real data; a tick or a
 // "Ta" goes through the board's own paths (path-actions.ts).
 
+import WorkspaceAside from "@/components/workspace/WorkspaceAside";
 import { useEffect, useLayoutEffect, useRef, useState, useTransition } from "react";
 import Image from "next/image";
 import { Link } from "@/i18n/navigation";
@@ -82,7 +83,10 @@ function Face({ p, size = 20 }: { p: PathPerson; size?: number }) {
   );
 }
 
-export default function WorkspacePath({ data, aside, below }: { data: PathData; aside: React.ReactNode; below?: React.ReactNode }) {
+// asideTitle (#840): in the three-column workspace the coach, the decisions
+// and the tiles go to the real right column (WorkspaceAside), and the path
+// gets the middle to itself.
+export default function WorkspacePath({ data, aside, below, asideTitle }: { data: PathData; aside: React.ReactNode; below?: React.ReactNode; asideTitle?: string }) {
   const t = useTranslations("WorkspacePath");
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -533,7 +537,7 @@ export default function WorkspacePath({ data, aside, below }: { data: PathData; 
         </div>
       )}
       {intro}
-      <div className="grid gap-6 lg:grid-cols-[1fr_300px]">
+      <div className={asideTitle ? "grid gap-6" : "grid gap-6 lg:grid-cols-[1fr_300px]"}>
         <div className="min-w-0">
           <div className="mb-6 flex flex-col gap-3 lg:hidden">{coachBox()}{decisionsBox()}</div>
           {/* The path itself, on white in its own frame, like the boxes beside it. */}
@@ -649,10 +653,17 @@ export default function WorkspacePath({ data, aside, below }: { data: PathData; 
           </div>
           {below}
         </div>
-        <aside className="flex min-w-0 flex-col gap-4">
-          <div className="hidden flex-col gap-3 lg:flex">{coachBox()}{decisionsBox()}</div>
-          {aside}
-        </aside>
+        {asideTitle ? (
+          <WorkspaceAside title={asideTitle}>
+            <div className="flex flex-col gap-3">{coachBox()}{decisionsBox()}</div>
+            {aside}
+          </WorkspaceAside>
+        ) : (
+          <aside className="flex min-w-0 flex-col gap-4">
+            <div className="hidden flex-col gap-3 lg:flex">{coachBox()}{decisionsBox()}</div>
+            {aside}
+          </aside>
+        )}
       </div>
     </>
   );

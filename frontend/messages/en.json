@@ -6720,7 +6720,8 @@
     "pathReviewTitle": "Approve: {title}",
     "pathReviewWhy": "{name} is done. When you approve, the card pays out.",
     "pathGateTitle": "On to {phase}?",
-    "pathGateWhy": "All steps are done. The groundwork is on the phase's page."
+    "pathGateWhy": "All steps are done. The groundwork is on the phase's page.",
+    "asideTitle": "Support for the work"
   },
   "ProjectConversation": {
     "commentsTitle": "Comments – {projectTitle}",
@@ -8086,7 +8087,7 @@
   },
   "DreamCanvasAside": {
     "hintCanvas": "Choose a block to write in it. The block you're working on is marked.",
-    "toolsHeading": "Share and get help",
+    "toolsHeading": "Next step",
     "backTo": "Back to {step}",
     "singleHint": "Choose a block in the canvas on the right. What you write here shows there.",
     "title": "Social Lean Canvas",

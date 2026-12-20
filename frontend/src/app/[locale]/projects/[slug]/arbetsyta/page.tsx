@@ -17,6 +17,13 @@ import { decisionKey, isoDay } from "@/lib/decisionDates";
 import { isAiCallAllowed, resolveAiMode } from "@/lib/aiMode";
 import ProjectTopNav from "../ProjectTopNav";
 import ProjectMenuRow from "../ProjectMenuRow";
+import WorkspaceFrame from "../WorkspaceFrame";
+import { isFeatureEnabled } from "@/lib/featureFlags";
+import { countProjectInbox } from "@/lib/projectInbox";
+import { loadGuestLinkState } from "@/lib/projectGuests";
+import { APP_URL } from "@/lib/metadata";
+import GuestLinkBox from "../(workspace)/ide/GuestLinkBox";
+import OpenForHelpBox from "../(workspace)/ide/OpenForHelpBox";
 import WorkspacePath, { type PathCard, type PathData, type PathDecision } from "./WorkspacePath";
 import { loadCoachCorner } from "@/app/coach-actions";
 import WorkspaceHeadsUp from "./WorkspaceHeadsUp";
@@ -116,12 +123,13 @@ function impactByPhase(
 export default async function WorkspacePage({ params }: { params: Promise<{ slug: string; locale: string }> }) {
   const { slug, locale } = await params;
   await notFoundUnlessVisible(slug);
-  const [session, t, tDetail, tPhase, tStep] = await Promise.all([
+  const [session, t, tDetail, tPhase, tStep, tIdea] = await Promise.all([
     auth(),
     getTranslations({ locale, namespace: "ProjectWorkspace" }),
     getTranslations({ locale, namespace: "ProjectDetailPage" }),
     getTranslations({ locale, namespace: "ProjectPhase" }),
     getTranslations({ locale, namespace: "ProjectPhaseChecklist" }),
+    getTranslations({ locale, namespace: "IdeaOverview" }),
   ]);
   const project = await prisma.project.findUnique({
     where: { slug },
@@ -134,6 +142,8 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
       legalType: true,
       abandonedAt: true,
       publishedAt: true,
+      removedAt: true,
+      openForHelpAt: true,
       workspaceTools: true,
       summary: true,
       description: true,
@@ -446,21 +456,27 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
   const raisedPct = campaign && campaign.goal > 0 ? Math.min(100, Math.round((raised / campaign.goal) * 100)) : 0;
   const tokensOut = Math.round(tokenSum?._sum.tokens ?? 0);
 
-  return (
-    <>
-      <ProjectTopNav
+  // #840: Hem in the three-column workspace (flag), its old look for everyone else.
+  const threeColumns = await isFeatureEnabled("arbetsyta-tre-kolumner", userId);
+  const inboxCount = threeColumns && isLead && userId ? await countProjectInbox({ id: project.id, slug }, userId) : 0;
+  // Dela och få hjälp (#617, #619): from the Dröm steps to Hem in the
+  // three-column workspace, for those who may change the project, in the Dröm phase.
+  const canShare = isLead && (project.phase === "IDEA" || project.phase === "SPRINT");
+  const shareTools = threeColumns && canShare ? (
+    <div className="flex flex-col gap-3">
+      {project.publishedAt && !project.removedAt && <OpenForHelpBox slug={slug} open={!!project.openForHelpAt} />}
+      <GuestLinkBox
         slug={slug}
-        title={project.title}
-        logoUrl={project.logoUrl}
-        isOwner={isLead}
-        isCommercial={isCommercialLegalType(project.legalType)}
-        phase={project.phase}
-        completedChecklistKeys={ticked.map((c) => c.itemKey)}
-        centerTitle
+        state={await loadGuestLinkState(project.id).then(({ link, guests }) => ({
+          url: link ? `${APP_URL.replace(/\/$/, "")}/${locale}/gast/${link.token}` : null,
+          guests: guests.map((g) => g.name ?? tIdea("guestUnnamed")),
+        }))}
       />
-      <div className="-mt-8" style={{ marginLeft: "calc(50% - 50vw)", width: "100vw" }}>
-        <ProjectMenuRow slug={slug} projectId={project.id} />
-        <div className="mx-auto w-full max-w-[1012px] px-4 pb-12 pt-4 sm:max-w-[1044px] sm:px-8">
+    </div>
+  ) : null;
+
+  const content = (
+    <>
           {/* Above the tiles: who's in, and where the project is */}
           <div className="flex items-center justify-between gap-3">
             <Link href={`${base}/members`} className="flex items-center gap-2">
@@ -493,6 +509,7 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
           <div className="mt-7">
             <WorkspacePath
               data={pathData}
+              asideTitle={threeColumns ? t("asideTitle") : undefined}
               below={
                 // The feed and its post box, where the team talks (moved from the project page)
                 <div className="mt-10 max-w-[680px]">
@@ -501,6 +518,8 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
               }
               aside={
                 <>
+            {/* Dela och få hjälp (#840): moved here from the Dröm steps in the three-column workspace. */}
+            {threeColumns && shareTools}
             {/* Todo: for the team, your own list (#421), your subtasks and your cards; for visitors, the free cards */}
             {myTodos ? (
               <div>
@@ -755,6 +774,39 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
               }
             />
           </div>
+    </>
+  );
+
+  if (threeColumns) {
+    return (
+      <WorkspaceFrame
+        slug={slug}
+        project={project}
+        isOwner={isLead}
+        completedChecklistKeys={ticked.map((c) => c.itemKey)}
+        inboxCount={inboxCount}
+      >
+        {content}
+      </WorkspaceFrame>
+    );
+  }
+
+  return (
+    <>
+      <ProjectTopNav
+        slug={slug}
+        title={project.title}
+        logoUrl={project.logoUrl}
+        isOwner={isLead}
+        isCommercial={isCommercialLegalType(project.legalType)}
+        phase={project.phase}
+        completedChecklistKeys={ticked.map((c) => c.itemKey)}
+        centerTitle
+      />
+      <div className="-mt-8" style={{ marginLeft: "calc(50% - 50vw)", width: "100vw" }}>
+        <ProjectMenuRow slug={slug} projectId={project.id} />
+        <div className="mx-auto w-full max-w-[1012px] px-4 pb-12 pt-4 sm:max-w-[1044px] sm:px-8">
+          {content}
         </div>
       </div>
     </>
