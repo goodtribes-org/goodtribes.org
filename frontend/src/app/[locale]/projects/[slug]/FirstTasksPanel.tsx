@@ -46,7 +46,14 @@ function TakeSheet({ task, slug, projectTitle, userId, textLang, onClose, onDone
   const [pending, startTransition] = useTransition();
   const locale = useLocale();
   const dialogRef = useRef<HTMLDivElement>(null);
-  useDialogFocus(dialogRef, onClose);
+  // Opened from a direct link (?take=) or the task was just taken: back to
+  // the task's own button, or the panel if it's gone.
+  useDialogFocus(dialogRef, onClose, () =>
+    document.querySelector<HTMLElement>(`[data-take-button="${task.id}"]`) ?? document.getElementById("forsta-uppgifter"));
+  // Sent: the form and its button are gone, so the confirmation takes focus
+  // and names the dialog.
+  const doneRef = useRef<HTMLParagraphElement>(null);
+  useEffect(() => { if (sent) doneRef.current?.focus(); }, [sent]);
 
   // Back from the login page: what they wrote before.
   useEffect(() => {
@@ -78,7 +85,7 @@ function TakeSheet({ task, slug, projectTitle, userId, textLang, onClose, onDone
 
   return (
     <div className="fixed inset-0 z-[10000] flex items-end justify-center bg-black/40 sm:items-center" onClick={onClose}>
-      <div className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-white p-6 outline-none sm:rounded-3xl" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby={`take-sheet-${task.id}`} ref={dialogRef} tabIndex={-1}>
+      <div className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-white p-6 outline-none sm:rounded-3xl" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby={sent ? `take-sheet-done-${task.id}` : `take-sheet-${task.id}`} ref={dialogRef} tabIndex={-1}>
         {!sent ? (
           <div className="flex flex-col gap-4">
             <div className="flex items-start justify-between gap-3">
@@ -113,7 +120,7 @@ function TakeSheet({ task, slug, projectTitle, userId, textLang, onClose, onDone
         ) : (
           <div className="flex flex-col items-center gap-3 py-4 text-center">
             <span className="text-5xl" aria-hidden>🤝</span>
-            <p className="text-2xl font-bold text-dark-slate">{task.choose ? t("doneOfferTitle") : t("doneTakeTitle")}</p>
+            <p id={`take-sheet-done-${task.id}`} ref={doneRef} tabIndex={-1} className="text-2xl font-bold text-dark-slate outline-none">{task.choose ? t("doneOfferTitle") : t("doneTakeTitle")}</p>
             <p className="text-sm leading-relaxed text-dark-slate/70">{task.choose ? t("doneOfferBody") : t("doneTakeBody")}</p>
             <div className="mt-2 flex gap-2">
               {!task.choose && (
@@ -157,7 +164,7 @@ export default function FirstTasksPanel({ tasks, slug, projectTitle, userId, tex
   // confirmation stays. The sheet keeps its place in the tree either way, so
   // a refresh doesn't remount it and lose "sent".
   return (
-    <div id="forsta-uppgifter" className="scroll-mt-24">
+    <div id="forsta-uppgifter" tabIndex={-1} className="scroll-mt-24 outline-none">
       {tasks.length > 0 && (
       <>
       <p className="text-sm font-semibold text-dark-slate">
@@ -181,7 +188,7 @@ export default function FirstTasksPanel({ tasks, slug, projectTitle, userId, tex
               ) : task.full ? (
                 <span className="shrink-0 text-[11px] text-dark-slate/50">{t("full")}</span>
               ) : (
-                <button type="button" onClick={() => setOpen(task)} className="shrink-0 rounded-full bg-coral px-3 py-1 text-xs font-bold text-white hover:bg-coral/90">
+                <button type="button" data-take-button={task.id} onClick={() => setOpen(task)} className="shrink-0 rounded-full bg-coral px-3 py-1 text-xs font-bold text-white hover:bg-coral/90">
                   {t("readTask")}
                 </button>
               )}
