@@ -140,7 +140,12 @@ export default async function CalendarPage({
   const gridEnd = new Date(year, month, 1 - firstWeekday + totalCells - 1, 23, 59, 59, 999);
 
   // Fetch calendar data + milestones (all) + all kanban cards + todos for Gantt
-  const [milestones, kanbanCardsMonth, calendarEvents, todoItemsMonth, allMilestones, allKanbanCards, allTodoItems, fundingDeadlinesMonth] = await Promise.all([
+  // Möten (#483) are for the team only, like their page (#840: shown in the
+  // calendar on their day, straight from the meeting, so nobody has to add
+  // a calendar event for them too).
+  const isTeam = !!memberRow && memberRow.role !== "FOLLOWER";
+  const tPhase = await getTranslations({ locale, namespace: "ProjectPhase" });
+  const [milestones, kanbanCardsMonth, calendarEvents, todoItemsMonth, allMilestones, allKanbanCards, allTodoItems, fundingDeadlinesMonth, meetingsMonth, phaseTargets] = await Promise.all([
     // Calendar: milestones visible in grid
     prisma.milestone.findMany({
       where: { projectId: project.id, dueDate: { gte: gridStart, lte: gridEnd } },
@@ -191,6 +196,15 @@ export default async function CalendarPage({
       },
       select: { id: true, deadline: true, fundingSource: { select: { name: true } } },
     }),
+    // Calendar: the team's meetings in the grid (date only, no time of day).
+    isTeam
+      ? prisma.projectMeeting.findMany({
+          where: { projectId: project.id, heldOn: { gte: gridStart, lte: gridEnd } },
+          select: { id: true, title: true, heldOn: true },
+        })
+      : Promise.resolve([]),
+    // Gantt: the phases' target dates (the old /roadmap), as rows beside the milestones.
+    prisma.phaseTarget.findMany({ where: { projectId: project.id, targetDate: { not: null } }, select: { id: true, phase: true, targetDate: true } }),
   ]);
 
   // ─── Calendar grid data ────────────────────────────────────────────────────
@@ -221,7 +235,7 @@ export default async function CalendarPage({
     ].filter((s): s is string => Boolean(s));
     addEntry(c.dueDate, {
       id: c.id, title: c.title, type: "task", color: TYPE_COLORS.task,
-      href: `/projects/${slug}/tasks`,
+      href: `/projects/${slug}/tasks?card=${c.id}`,
       tooltip: lines,
     });
   }
@@ -241,6 +255,15 @@ export default async function CalendarPage({
       id: t.id, title: t.title, type: "todo", color: TYPE_COLORS.todo,
       href: `/projects/${slug}/todos`,
       tooltip: [t.title],
+    });
+  }
+  for (const mt of meetingsMonth) {
+    // heldOn is a date: read it as that day, never as a time (UTC midnight).
+    const d = mt.heldOn;
+    addEntry(new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()), {
+      id: mt.id, title: mt.title, type: "meeting", color: TYPE_COLORS.meeting,
+      href: `/projects/${slug}/moten/${mt.id}`,
+      tooltip: [t(TYPE_LABEL_KEYS.meeting), mt.title],
     });
   }
   for (const f of fundingDeadlinesMonth) {
@@ -562,19 +585,29 @@ export default async function CalendarPage({
               </div>
             </div>
           </div>
-          {allKanbanCards.length === 0 && allTodoItems.length === 0 ? (
+          {/* Milestones or phase targets alone still make a plan (#840). */}
+          {allKanbanCards.length === 0 && allTodoItems.length === 0 && allMilestones.length === 0 && phaseTargets.length === 0 ? (
             <p className="text-sm text-dark-slate/40 py-8 text-center">{t("noTasksYet")}</p>
           ) : (
             <div>
               <GanttView
                 cards={allKanbanCards.map((c) => ({ ...c, dependsOnIds: c.dependencies.map((d) => d.dependsOnId) }))}
                 todos={allTodoItems}
-                milestones={allMilestones.map((m) => ({
-                  id: m.id,
-                  title: m.title,
-                  dueDate: m.dueDate,
-                  status: m.status,
-                }))}
+                milestones={[
+                  ...allMilestones.map((m) => ({
+                    id: m.id,
+                    title: m.title,
+                    dueDate: m.dueDate,
+                    status: m.status,
+                  })),
+                  // The phases' target dates, from the old /roadmap.
+                  ...phaseTargets.map((p) => ({
+                    id: `phase-target-${p.id}`,
+                    title: t("phaseTargetTitle", { phase: tPhase(p.phase) }),
+                    dueDate: p.targetDate,
+                    status: "pending" as const,
+                  })),
+                ]}
                 projectSlug={slug}
                 isOwnerOrAdmin={isOwnerOrAdmin}
                 onUpdateCard={updateCard}

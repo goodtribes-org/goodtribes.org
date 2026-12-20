@@ -149,6 +149,18 @@ export default function PhaseLine({
             </li>
           );
         })}
+        {/* Resan's overview of every phase and step, with the decisions (#840). */}
+        <li className="ml-auto">
+          <Link
+            href={`/projects/${slug}/tidslinje`}
+            aria-current={pathname === `/projects/${slug}/tidslinje` ? "page" : undefined}
+            className={`rounded-full border px-3 py-1 text-xs font-semibold ${
+              pathname === `/projects/${slug}/tidslinje` ? "border-seagrass bg-seagrass/10 text-seagrass" : "border-dark-slate/15 text-dark-slate/70 hover:border-seagrass hover:text-seagrass"
+            }`}
+          >
+            {t("overview")}
+          </Link>
+        </li>
       </ol>
       <div className="mt-1.5 @lg:hidden">{stepsBlock(`${listId}-m`)}</div>
     </nav>

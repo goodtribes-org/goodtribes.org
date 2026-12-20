@@ -12,6 +12,7 @@ import { settlePhaseBonuses } from "@/lib/phaseBonus";
 import { getProjectRole, isLeadRole } from "@/lib/authz";
 import { stepKeysFor } from "@/lib/phaseWork";
 import WorkspacePageHeader from "@/components/WorkspacePageHeader";
+import { isFeatureEnabled } from "@/lib/featureFlags";
 import TimelineView from "./TimelineView";
 import StewardshipHistory from "@/components/StewardshipHistory";
 
@@ -46,6 +47,8 @@ export default async function TimelinePage({
   ]);
   if (!project) notFound();
   const userId = session?.user?.id ?? null;
+  // In the three-column workspace this is Resan's Översikt (#840).
+  const threeColumns = await isFeatureEnabled("arbetsyta-tre-kolumner", userId);
   // Due phase bonuses are paid before the timeline shows them (#535).
   await settlePhaseBonuses(project.id);
   const [timeline, role] = await Promise.all([getProjectTimeline(project, userId), userId ? getProjectRole(project.id, userId) : null]);
@@ -54,7 +57,7 @@ export default async function TimelinePage({
 
   return (
     <div className="max-w-3xl">
-      <WorkspacePageHeader title={t("heading")} help={t("helpText")} />
+      <WorkspacePageHeader title={threeColumns ? t("overviewHeading") : t("heading")} help={threeColumns ? t("overviewHelpText") : t("helpText")} />
       <TimelineView
         slug={slug}
         timeline={timeline}

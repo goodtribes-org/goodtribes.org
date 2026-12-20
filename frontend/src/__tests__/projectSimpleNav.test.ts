@@ -1,4 +1,4 @@
-import { buildSimpleProjectNav, hubForPath, isJourneyPath, PROJECT_HUBS, visibleTabs } from "../lib/projectSimpleNav";
+import { buildSimpleProjectNav, hubForPath, hubsFor, isJourneyPath, PROJECT_HUBS, visibleTabs } from "../lib/projectSimpleNav";
 
 // Fem rum i varje projekt (målbilden, beslut 1).
 const t = (k: string) => k;
@@ -47,5 +47,23 @@ describe("the project's five rooms", () => {
     const money = PROJECT_HUBS.find((h) => h.key === "money")!;
     expect(visibleTabs(money, false, false).map((x) => x.key)).not.toContain("profit");
     expect(visibleTabs(money, true, true).map((x) => x.key)).toContain("profit");
+  });
+});
+
+describe("Arbetet in the three-column workspace (#840)", () => {
+  const base = "/projects/p";
+  it("has Uppgifter, Planering and Möten, and Pengar och beslut gets Beslut", () => {
+    const hubs = hubsFor(true);
+    expect(hubs.find((h) => h.key === "work")!.tabs.map((t) => t.key)).toEqual(["tasks", "planning", "meetings"]);
+    expect(hubs.find((h) => h.key === "money")!.tabs.map((t) => t.key)).toContain("decisions");
+    // Without the flag nothing changes.
+    expect(hubsFor(false)).toBe(PROJECT_HUBS);
+  });
+  it("puts the phase overview (/tidslinje) in Resan, and keeps old addresses in their rooms", () => {
+    expect(isJourneyPath(`${base}/tidslinje`, base, true)).toBe(true);
+    expect(hubForPath(`${base}/tidslinje`, base, true)).toBeNull();
+    expect(hubForPath(`${base}/calendar`, base, true)?.key).toBe("work");
+    expect(hubForPath(`${base}/beslut`, base, true)?.key).toBe("money");
+    expect(hubForPath(`${base}/tidslinje`, base)?.key).toBe("work");
   });
 });

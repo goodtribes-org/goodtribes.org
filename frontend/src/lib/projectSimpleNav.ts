@@ -94,6 +94,29 @@ export const JOURNEY_PATHS = [
   "/impact", "/impact-followup",
 ];
 
+// Arbetet in the three-column workspace (#840; Codex and Claude's
+// recommendation, Niklas "Ja, bygg den", 2026-12-20): Uppgifter (Lista and
+// Tavla), Planering (the calendar with the one Gantt) and Möten. Tidslinjen
+// moves to Resan as its Översikt, and Pengar och beslut gets Beslut, a
+// register of every decision. The pages themselves keep their addresses.
+const THREE_COLUMN_WORK: HubTab[] = [
+  { key: "tasks", href: "/tasks", labelKey: "navTasksThree" },
+  { key: "planning", href: "/calendar", labelKey: "navPlanning" },
+  { key: "meetings", href: "/moten", labelKey: "navMeetings" },
+];
+
+export function hubsFor(threeColumns?: boolean): Hub[] {
+  if (!threeColumns) return PROJECT_HUBS;
+  return PROJECT_HUBS.map((h) => {
+    if (h.key === "work") return { ...h, tabs: THREE_COLUMN_WORK };
+    if (h.key === "money") {
+      const [polls, ...rest] = h.tabs;
+      return { ...h, tabs: [polls, { key: "decisions", href: "/beslut", labelKey: "navDecisions" }, ...rest] };
+    }
+    return h;
+  });
+}
+
 // badge: a count shown next to the label (the inbox's unanswered rows).
 export type SimpleNavEntry = { key: string; label: string; href: string; icon: LucideIcon; matches: (path: string) => boolean; badge?: number };
 
@@ -109,24 +132,26 @@ const under = (path: string, full: string) => path === full || path.startsWith(`
 
 // The room (if any) the current path belongs to — drives both the menu's
 // active row and HubTabs. The project chat (/messages?project=…) is Teamet.
-export function hubForPath(path: string, base: string): Hub | null {
-  if (path.startsWith("/messages")) return PROJECT_HUBS.find((h) => h.key === "team")!;
-  return PROJECT_HUBS.find((h) => h.tabs.some((tab) => under(path, `${base}${tab.href}`))) ?? null;
+export function hubForPath(path: string, base: string, threeColumns?: boolean): Hub | null {
+  const hubs = hubsFor(threeColumns);
+  if (path.startsWith("/messages")) return hubs.find((h) => h.key === "team")!;
+  return hubs.find((h) => h.tabs.some((tab) => under(path, `${base}${tab.href}`))) ?? null;
 }
 
-export function isJourneyPath(path: string, base: string): boolean {
-  return JOURNEY_PATHS.some((p) => under(path, `${base}${p}`));
+export function isJourneyPath(path: string, base: string, threeColumns?: boolean): boolean {
+  // In the three-column workspace the phase overview (/tidslinje) is Resan's.
+  return JOURNEY_PATHS.some((p) => under(path, `${base}${p}`)) || (!!threeColumns && under(path, `${base}/tidslinje`));
 }
 
 export function buildSimpleProjectNav(
   t: Tt,
-  ctx: { slug: string; phase?: ProjectPhaseValue; isOwner?: boolean; inboxCount?: number },
+  ctx: { slug: string; phase?: ProjectPhaseValue; isOwner?: boolean; inboxCount?: number; threeColumns?: boolean },
 ): SimpleNavEntry[] {
   const base = `/projects/${ctx.slug}`;
   const room = (key: string, badge?: number): SimpleNavEntry => {
-    const h = PROJECT_HUBS.find((x) => x.key === key)!;
+    const h = hubsFor(ctx.threeColumns).find((x) => x.key === key)!;
     const first = visibleTabs(h, true, ctx.isOwner)[0];
-    return { key: h.key, label: t(h.labelKey), href: tabHref(first, ctx.slug), icon: h.icon, matches: (p) => hubForPath(p, base)?.key === h.key, badge };
+    return { key: h.key, label: t(h.labelKey), href: tabHref(first, ctx.slug), icon: h.icon, matches: (p) => hubForPath(p, base, ctx.threeColumns)?.key === h.key, badge };
   };
   return [
     room("home", ctx.isOwner ? ctx.inboxCount : undefined),
@@ -136,7 +161,7 @@ export function buildSimpleProjectNav(
       label: t("roomJourney"),
       href: `${base}/${overviewPathFor(ctx.phase ?? "IDEA")}`,
       icon: Route,
-      matches: (p) => isJourneyPath(p, base),
+      matches: (p) => isJourneyPath(p, base, ctx.threeColumns),
     },
     room("work"),
     room("team"),
