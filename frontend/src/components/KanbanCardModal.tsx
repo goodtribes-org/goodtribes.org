@@ -55,7 +55,11 @@ function CardDetailModalImpl({
   onSubtasksChanged,
   isNew,
   onAdd,
+  panel = false,
 }: {
+  // In the three-column workspace's right column (#840): no overlay, no
+  // focus trap, the board stays usable beside it.
+  panel?: boolean;
   card: Card;
   members: Member[];
   isLoggedIn: boolean;
@@ -97,10 +101,11 @@ function CardDetailModalImpl({
   useEffect(() => {
     const opener = document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : null;
     dialogRef.current?.focus();
-    // Tab stays in the dialog while it's open.
+    // Tab stays in the dialog while it's open (not in the side panel, where
+    // the board beside it stays reachable).
     const trap = (e: KeyboardEvent) => {
       const d = dialogRef.current;
-      if (e.key !== "Tab" || !d) return;
+      if (e.key !== "Tab" || !d || panel) return;
       const items = [...d.querySelectorAll<HTMLElement>('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[contenteditable="true"],[tabindex]:not([tabindex="-1"])')].filter((el) => el.offsetParent !== null);
       if (items.length === 0) return;
       const first = items[0], last = items[items.length - 1];
@@ -112,6 +117,8 @@ function CardDetailModalImpl({
       document.removeEventListener("keydown", trap);
       if (opener?.isConnected) opener.focus();
     };
+    // Once per opening: the board keys the card, so `panel` never changes for a mounted one.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   useEffect(() => {
     if (!subtasksMountedRef.current) { subtasksMountedRef.current = true; return; }
@@ -270,17 +277,22 @@ function CardDetailModalImpl({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center">
-      <div className="absolute inset-0 bg-black/30 backdrop-blur-[1px]" onClick={onClose} />
+    <div className={panel ? "contents" : "fixed inset-0 z-50 flex items-center justify-center"}>
+      {!panel && <div className="absolute inset-0 bg-black/30 backdrop-blur-[1px]" onClick={onClose} />}
       {/* A real dialog (L4 read-through 19 Dec): announced as one, focus moves
-          into it when it opens and back when it closes. */}
+          into it when it opens and back when it closes. In the side panel a
+          named region instead, beside the board. */}
       <div
         ref={dialogRef}
-        role="dialog"
-        aria-modal="true"
+        role={panel ? "region" : "dialog"}
+        aria-modal={panel ? undefined : "true"}
         aria-label={card.title || tCard("newCardBadge")}
         tabIndex={-1}
-        className="relative bg-white w-full max-w-2xl max-h-[90vh] shadow-2xl flex flex-col rounded-xl mx-4 outline-none"
+        className={
+          panel
+            ? "relative bg-white w-full max-h-[calc(100vh-2.5rem)] flex flex-col rounded-xl border border-[#E2E2E0] outline-none focus-visible:ring-2 focus-visible:ring-seagrass"
+            : "relative bg-white w-full max-w-2xl max-h-[90vh] shadow-2xl flex flex-col rounded-xl mx-4 outline-none"
+        }
       >
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-3 border-b border-gray-100 shrink-0">

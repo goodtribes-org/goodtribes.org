@@ -34,6 +34,8 @@ import {
 } from "./kanbanShared";
 import { CATEGORY_LABEL_KEYS } from "@/lib/kanbanCategories";
 import { CardDetailModal } from "./KanbanCardModal";
+import { createPortal } from "react-dom";
+import { useWideAsideSlot } from "@/components/workspace/WorkspaceAside";
 import { KanbanColumn } from "./KanbanColumn";
 import { TokenPayoutDialog } from "./TokenPayoutDialog";
 import { HiddenColumnsMenu } from "./HiddenColumnsMenu";
@@ -81,6 +83,16 @@ export default function KanbanBoard({
   const t = useTranslations("KanbanBoard");
   const tShared = useTranslations("KanbanShared");
   const [columns, setColumns] = useState<Columns>(initialColumns);
+  // The current address without one of its query parameters.
+  const withoutParam = (name: string) => {
+    const params = new URLSearchParams(typeof window === "undefined" ? "" : window.location.search);
+    params.delete(name);
+    const rest = params.toString();
+    return rest ? `${pathname}?${rest}` : pathname;
+  };
+  // The three-column workspace's right column, when it shows (#840): the
+  // chosen card opens there beside the board instead of as a dialog.
+  const asideSlot = useWideAsideSlot();
   const [activeCard, setActiveCard] = useState<Card | null>(null);
   const [editingCard, setEditingCard] = useState<Card | null>(null);
   // Tell the coach which card is open (lib/openCard.ts).
@@ -185,8 +197,9 @@ export default function KanbanBoard({
     const found = Object.values(columns).flat().find((c) => c.id === requestOpenCardId);
     if (found) setEditingCard(found);
     // Strip the ?card= param once handled — otherwise a reload (or reopening
-    // a bookmarked/notification link) re-triggers this effect forever.
-    router.replace(pathname, { scroll: false });
+    // a bookmarked/notification link) re-triggers this effect forever. Only
+    // that one: the step filter (?steg=) and other choices stay (Codex, #840).
+    router.replace(withoutParam("card"), { scroll: false });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [requestOpenCardId]);
 
@@ -487,7 +500,7 @@ export default function KanbanBoard({
                 type="button"
                 onClick={() => {
                   setFilterStep(null);
-                  router.replace(pathname);
+                  router.replace(withoutParam("steg"));
                 }}
                 aria-label={t("stepFilterClear")}
                 className="gt-control -my-2 -mr-2 flex items-center justify-center rounded-lg px-2"
@@ -561,7 +574,7 @@ export default function KanbanBoard({
           {hasFilters && (
             <button
               type="button"
-              onClick={() => { setFilterQuery(""); setFilterCategory(""); setFilterPriority(""); setFilterAssignee(""); setFilterHelp(false); if (filterStep) { setFilterStep(null); router.replace(pathname); } }}
+              onClick={() => { setFilterQuery(""); setFilterCategory(""); setFilterPriority(""); setFilterAssignee(""); setFilterHelp(false); if (filterStep) { setFilterStep(null); router.replace(withoutParam("steg")); } }}
               className="text-xs text-gray-400 hover:text-gray-700 underline transition-colors"
             >
               {t("clearFilters")}
@@ -668,8 +681,10 @@ export default function KanbanBoard({
       </DndContext>
 
       <ChunkErrorBoundary>
-        {editingCard && (
+        {editingCard && (asideSlot ? (ui: React.ReactElement) => createPortal(ui, asideSlot) : (ui: React.ReactElement) => ui)(
           <CardDetailModal
+            key={editingCard.id ?? "new"}
+            panel={!!asideSlot}
             card={editingCard}
             members={members}
             isLoggedIn={isLoggedIn}
@@ -683,7 +698,7 @@ export default function KanbanBoard({
             onSubtasksChanged={handleCardSubtasksSynced}
             isNew={isNewCard}
             onAdd={handleAdd}
-          />
+          />,
         )}
       </ChunkErrorBoundary>
 
