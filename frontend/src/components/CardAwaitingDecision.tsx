@@ -59,7 +59,7 @@ export default function CardAwaitingDecision({ card, onSaved }: { card: Card; on
   }
 
   const toggle = (next: boolean) =>
-    run(() => setCardAwaiting(card.projectSlug, card.id, next, note, view.since), {
+    run(() => setCardAwaiting(card.projectSlug, card.id, next, note, view.since, next ? undefined : view.link ? { kind: view.link.kind, id: view.link.id } : null), {
       awaitingDecisionAt: next ? new Date().toISOString() : null,
     } as Partial<Card>);
 

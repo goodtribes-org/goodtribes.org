@@ -215,14 +215,23 @@ export async function markCardAwaitingDecision(cardId: string, userId: string, n
   return { ok: true };
 }
 
-export async function clearCardAwaitingDecision(cardId: string, userId: string, waitSince?: string | null): Promise<AwaitingResult> {
+export async function clearCardAwaitingDecision(
+  cardId: string,
+  userId: string,
+  waitSince?: string | null,
+  /** The link the person saw: ending the wait from a stale panel never removes a newer link (Codex, f5d34da0). */
+  expect?: { kind: AwaitingLinkKind; id: string } | null,
+): Promise<AwaitingResult> {
   const card = await loadCard(cardId);
   if (!card) return { error: "not_found" };
   if (!(await access(card, userId)).canWork) return { error: "not_allowed" };
   if (!card.awaitingDecisionAt) return { ok: true };
   // Only the wait the person saw: a newer question stays (Codex, PR #846).
   if (!sameWait(card, waitSince)) return { error: "changed" };
-  const res = await prisma.kanbanCard.updateMany({ where: { id: cardId, awaitingDecisionAt: card.awaitingDecisionAt }, data: clearFields() });
+  const res = await prisma.kanbanCard.updateMany({
+    where: { id: cardId, awaitingDecisionAt: card.awaitingDecisionAt, ...(expect !== undefined ? linkColumns(expect) : {}) },
+    data: clearFields(),
+  });
   if (res.count === 0) return { error: "changed" };
   const updated = (await prisma.kanbanCard.findUnique({ where: { id: cardId } }))!;
   publishToKanban(card.projectSlug, { action: "updated", card: updated });
@@ -369,6 +378,9 @@ export async function awaitingCardsIn(projectSlug: string, include?: string | nu
 }
 
 /** For Väntar på mig: cards waiting in these projects, with their state. */
+/** Rows shown per side; the totals count past it. */
+const LIST_MAX = 50;
+
 export async function awaitingCardsForWaitingOnMe(userId: string, leadSlugs: string[]) {
   // Choose the relevant cards in the query itself, before any limit, so a
   // pile of irrelevant ones can't hide the one that matters (Codex, df571457).
@@ -377,42 +389,38 @@ export async function awaitingCardsForWaitingOnMe(userId: string, leadSlugs: str
   const open = { awaitingDecisionAt: { not: null }, column: { not: "DONE" } };
   const voteOpen = { is: { status: "open" as const } };
   const noOpenVote = { OR: [{ pollId: null }, { poll: { is: { status: "closed" as const } } }] };
-  const [asLead, asMarker] = await Promise.all([
-    leadSlugs.length
-      ? prisma.kanbanCard.findMany({
-          where: {
-            ...open,
-            projectSlug: { in: leadSlugs },
-            NOT: { awaitingDecisionById: userId },
-            OR: [
-              linkColumns(null),
-              { awaitingPoll: voteOpen },
-              { awaitingDecision: { is: { poll: voteOpen } } },
-              { awaitingGateDecision: { is: { poll: voteOpen } } },
-            ],
-          },
-          select: CARD_SELECT,
-          orderBy: { awaitingDecisionAt: "asc" },
-          take: 200,
-        })
-      : [],
-    prisma.kanbanCard.findMany({
-      where: {
-        ...open,
-        awaitingDecisionById: userId,
-        OR: [
-          { awaitingPoll: { is: { status: "closed" } } },
-          { awaitingDecision: { is: noOpenVote } },
-          { awaitingGateDecision: { is: noOpenVote } },
-        ],
-      },
-      select: CARD_SELECT,
-      orderBy: { awaitingDecisionAt: "asc" },
-      take: 200,
-    }),
+  const leadWhere = {
+    ...open,
+    projectSlug: { in: leadSlugs },
+    NOT: { awaitingDecisionById: userId },
+    OR: [
+      linkColumns(null),
+      { awaitingPoll: voteOpen },
+      { awaitingDecision: { is: { poll: voteOpen } } },
+      { awaitingGateDecision: { is: { poll: voteOpen } } },
+    ],
+  };
+  // The one who asked, only in a project they can still see (published and
+  // not removed, or a real member): also in the query, before the limit.
+  const markerWhere = {
+    ...open,
+    awaitingDecisionById: userId,
+    project: { OR: [{ publishedAt: { not: null }, removedAt: null }, { members: { some: { userId, role: { not: "FOLLOWER" as const } } } }] },
+    OR: [
+      { awaitingPoll: { is: { status: "closed" as const } } },
+      { awaitingDecision: { is: noOpenVote } },
+      { awaitingGateDecision: { is: noOpenVote } },
+    ],
+  };
+  const [asLead, asMarker, leadTotal, markerTotal] = await Promise.all([
+    leadSlugs.length ? prisma.kanbanCard.findMany({ where: leadWhere, select: CARD_SELECT, orderBy: { awaitingDecisionAt: "asc" }, take: LIST_MAX }) : [],
+    prisma.kanbanCard.findMany({ where: markerWhere, select: CARD_SELECT, orderBy: { awaitingDecisionAt: "asc" }, take: LIST_MAX }),
+    // The number counts every relevant card, also past the rows shown (Codex: 201).
+    leadSlugs.length ? prisma.kanbanCard.count({ where: leadWhere }) : 0,
+    prisma.kanbanCard.count({ where: markerWhere }),
   ]);
   // Someone who lost access to a project (removed, say) gets no row from it.
   const readable = await Promise.all(asMarker.map((c) => recipientCanRead(c, userId)));
   const cards = [...asLead, ...asMarker.filter((_, i) => readable[i])];
-  return Promise.all(cards.map(async (c) => ({ card: c, state: awaitingState(c, await loadLink(c)) })));
+  return { totals: { awaiting: leadTotal, answered: markerTotal }, cards: await Promise.all(cards.map(async (c) => ({ card: c, state: awaitingState(c, await loadLink(c)) }))) };
 }
