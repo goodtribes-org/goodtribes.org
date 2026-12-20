@@ -6572,7 +6572,10 @@
     "answersCards": "Which questions does the decision answer?",
     "notLinkedTitle": "The decision was saved. These cards could not be linked:",
     "notLinkedCard": "A card",
-    "notLinkedHint": "Someone linked another answer first, or the question changed. Open the card to see where it stands."
+    "notLinkedHint": "Someone linked another answer first, or the question changed. Open the card to see where it stands.",
+    "titleLabel": "Decision",
+    "whyLabel": "Why (optional)",
+    "stepLabel": "Step"
   },
   "Decisions": {
     "bonus": {
@@ -8174,6 +8177,6 @@
     "readThenPoll": "Read the result. Then you can carry on with the task, or add material and leave the question open.",
     "continueHint": "The marker is removed for everyone, the leads too.",
     "newInOverview": "New decision in the Overview",
-    "changed": "The question has changed. Read it again before you go on."
+    "changed": "The card has changed since you opened it. Read the question and the link again before you go on."
   }
 }

@@ -193,11 +193,33 @@ describe("after Codex second review of PR #846", () => {
 
   it("a stale panel never touches a newer question", () => {
     // Every write from the panel says which wait it saw.
-    expect(panel.match(/(view\.since|, since)\)/g)?.length).toBe(4);
+    expect(panel.match(/(view\.since|, since)(, seen)?\)/g)?.length).toBe(4);
     expect(src).toMatch(/if \(!sameWait\(card, waitSince\)\) return \{ error: "changed" \};[\s\S]*if \(!sameWait\(card, waitSince\)\) return \{ error: "changed" \};/);
   });
 
   it("checks the recipient can still see the project before any name leaves", () => {
     expect(src.match(/recipientCanRead\(/g)?.length).toBeGreaterThanOrEqual(4);
+  });
+});
+
+describe("after Codex last review of PR #846", () => {
+  const src = readFileSync(join(__dirname, "../lib/cardAwaiting.ts"), "utf8");
+  const panel = readFileSync(join(__dirname, "../components/CardAwaitingDecision.tsx"), "utf8");
+  const view = readFileSync(join(__dirname, "../app/[locale]/projects/[slug]/(workspace)/tidslinje/TimelineView.tsx"), "utf8");
+
+  it("a link is only replaced if it is the one the person saw", () => {
+    expect(src).toMatch(/opts\.expect !== undefined \? linkColumns\(opts\.expect\)/);
+    expect(panel.match(/, seen\)/g)?.length).toBe(2);
+  });
+
+  it("chooses relevant cards for Väntar på mig before any limit", () => {
+    expect(src).toMatch(/awaitingDecision: \{ is: \{ poll: voteOpen \} \}/);
+    expect(src).toMatch(/awaitingPoll: \{ is: \{ status: "closed" \} \}/);
+  });
+
+  it("Nytt beslut is a real modal with labelled fields", () => {
+    expect(view).toMatch(/useDialogFocus\(formRef, onClose/);
+    expect(view).toMatch(/aria-modal="true"/);
+    expect(view).toMatch(/t\("stepLabel"\)/);
   });
 });

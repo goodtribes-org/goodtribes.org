@@ -34,10 +34,16 @@ export async function setCardAwaiting(projectSlug: string, cardId: string, waiti
   return res;
 }
 
-export async function linkCardAwaiting(projectSlug: string, cardId: string, target: { kind: AwaitingLinkKind; id: string } | null, waitSince: string | null): Promise<AwaitingResult> {
+export async function linkCardAwaiting(
+  projectSlug: string,
+  cardId: string,
+  target: { kind: AwaitingLinkKind; id: string } | null,
+  waitSince: string | null,
+  expect: { kind: AwaitingLinkKind; id: string } | null,
+): Promise<AwaitingResult> {
   const session = await auth();
   if (!session?.user?.id) return { error: "not_allowed" };
-  const res = await linkCardAwaitingDecision(cardId, session.user.id, target, { waitSince });
+  const res = await linkCardAwaitingDecision(cardId, session.user.id, target, { waitSince, expect });
   refresh(projectSlug);
   return res;
 }

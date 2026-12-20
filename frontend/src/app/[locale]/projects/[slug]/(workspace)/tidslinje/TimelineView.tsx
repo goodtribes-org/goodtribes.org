@@ -5,7 +5,8 @@
 // (open) or who got them (done). The current phase is open, the others fold.
 // A card opens on the board, so a change there shows here too.
 
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
+import { useDialogFocus } from "@/lib/useDialogFocus";
 import { useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/navigation";
 import type { Timeline, TimelineCard, TimelineDecision, TimelineMilestone, TimelinePerson, TimelinePhase } from "@/lib/projectTimeline";
@@ -70,7 +71,7 @@ export default function TimelineView({
 
       {isMember && (
         <div className="mt-4">
-          <button type="button" onClick={() => setCreating(true)} className="rounded-full border border-[#E4E4DF] bg-white px-4 py-1.5 text-sm font-semibold hover:border-[#E8531F]">
+          <button type="button" data-new-decision onClick={() => setCreating(true)} className="rounded-full border border-[#E4E4DF] bg-white px-4 py-1.5 text-sm font-semibold hover:border-[#E8531F]">
             + {t("newDecision")}
           </button>
         </div>
@@ -338,12 +339,19 @@ function NewDecision({
   const [why, setWhy] = useState("");
   const [step, setStep] = useState("");
   const [answers, setAnswers] = useState<string[]>(answerCard ? [answerCard] : []);
+  // A real modal (Codex, df571457): focus in, Tab kept inside, Escape closes,
+  // and focus back to "+ Nytt beslut" (also when opened from a card's link).
+  const formRef = useRef<HTMLFormElement>(null);
+  useDialogFocus(formRef, onClose, () => document.querySelector<HTMLElement>("[data-new-decision]"));
   const [error, setError] = useState(false);
   const [pending, start] = useTransition();
   return (
     <div className="fixed inset-0 z-[70] flex items-end justify-center bg-[rgba(37,51,49,.18)] sm:items-center" onClick={onClose}>
       <form
+        ref={formRef}
+        tabIndex={-1}
         role="dialog"
+        aria-modal="true"
         aria-label={t("newDecision")}
         onClick={(e) => e.stopPropagation()}
         onSubmit={(e) => {
@@ -369,14 +377,23 @@ function NewDecision({
           <button type="button" onClick={onClose} aria-label={t("close")} className="ml-auto text-xl leading-none text-dark-slate/50">×</button>
         </div>
         <p className="m-0 text-xs text-dark-slate/60">{t("newDecisionHint")}</p>
-        <input value={title} onChange={(e) => setTitle(e.target.value)} required maxLength={200} placeholder={t("titlePlaceholder")} className="w-full rounded-lg border border-[#E4E4DF] px-3 py-2 text-sm outline-none focus:border-[#E8531F]" />
-        <textarea value={why} onChange={(e) => setWhy(e.target.value)} rows={3} maxLength={2000} placeholder={t("whyPlaceholder")} className="w-full resize-none rounded-lg border border-[#E4E4DF] px-3 py-2 text-sm outline-none focus:border-[#E8531F]" />
-        <select value={step} onChange={(e) => setStep(e.target.value)} className="w-full rounded-lg border border-[#E4E4DF] px-3 py-2 text-sm">
+        <label className="block space-y-1 text-xs font-semibold text-dark-slate/70">
+          <span>{t("titleLabel")}</span>
+          <input value={title} onChange={(e) => setTitle(e.target.value)} required maxLength={200} placeholder={t("titlePlaceholder")} className="w-full rounded-lg border border-[#E4E4DF] px-3 py-2 text-sm font-normal text-dark-slate outline-none focus:border-[#E8531F]" />
+        </label>
+        <label className="block space-y-1 text-xs font-semibold text-dark-slate/70">
+          <span>{t("whyLabel")}</span>
+          <textarea value={why} onChange={(e) => setWhy(e.target.value)} rows={3} maxLength={2000} placeholder={t("whyPlaceholder")} className="w-full resize-none rounded-lg border border-[#E4E4DF] px-3 py-2 text-sm font-normal text-dark-slate outline-none focus:border-[#E8531F]" />
+        </label>
+        <label className="block space-y-1 text-xs font-semibold text-dark-slate/70">
+          <span>{t("stepLabel")}</span>
+        <select value={step} onChange={(e) => setStep(e.target.value)} className="w-full rounded-lg border border-[#E4E4DF] px-3 py-2 text-sm font-normal text-dark-slate">
           <option value="">{t("noStep")}</option>
           {steps.map((k) => (
             <option key={k} value={k}>{tStep.has(k) ? tStep(k) : k}</option>
           ))}
         </select>
+        </label>
         {awaitingCards.length > 0 && (
           <fieldset className="max-h-48 space-y-1 overflow-y-auto rounded-lg border border-[#E4E4DF] px-3 py-2">
             <legend className="px-1 text-xs font-semibold text-dark-slate/70">{t("answersCards")}</legend>
