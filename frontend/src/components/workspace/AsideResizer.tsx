@@ -38,6 +38,10 @@ export default function AsideResizer({ side = "right" }: { side?: "left" | "righ
   const desired = useRef<number | null>(null);
   // Read out by screen readers after a key press or a finished drag.
   const [announce, setAnnounce] = useState("");
+  // The live region is portalled to <body> after hydration, so the server's
+  // and the browser's first render match.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
 
   // The column this handle sizes, and the middle column.
   const column = useCallback(
@@ -189,7 +193,7 @@ export default function AsideResizer({ side = "right" }: { side?: "left" | "righ
         className="sticky top-1/2 mx-auto mt-[45vh] block h-10 w-1.5 rounded-full bg-dark-slate/15 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
       />
     </div>
-    {typeof document !== "undefined" && createPortal(<span aria-live="polite" className="sr-only">{announce}</span>, document.body)}
+    {mounted && createPortal(<span aria-live="polite" className="sr-only">{announce}</span>, document.body)}
     </>
   );
 }
