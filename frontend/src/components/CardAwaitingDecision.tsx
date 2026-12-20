@@ -43,7 +43,9 @@ export default function CardAwaitingDecision({ card, onSaved }: { card: Card; on
   // Someone who may not work on the card still sees that it waits, nothing to press.
   if (!waiting && !view.canWork) return null;
 
-  async function run(fn: () => Promise<{ ok: true } | { error: string }>, patch?: Partial<Card>) {
+  // keepDraft: a reworded question that met a conflict stays in the field, so
+  // the person can weigh it against what is there now (Codex, 5acb6986).
+  async function run(fn: () => Promise<{ ok: true } | { error: string }>, patch?: Partial<Card>, keepDraft?: string) {
     setPending(true);
     setError(null);
     const res = await fn();
@@ -51,13 +53,18 @@ export default function CardAwaitingDecision({ card, onSaved }: { card: Card; on
     if ("error" in res) {
       // Someone changed the question meanwhile: show the card as it is now.
       setError(res.error === "changed" ? t("changed") : t("error"));
-      if (res.error === "changed") await reload();
+      if (res.error === "changed") {
+        await reload();
+        if (keepDraft !== undefined) setNote(keepDraft);
+      }
       return;
     }
     if (patch) onSaved(patch);
     await reload();
   }
 
+  // The link this panel shows (null = none): a write checks it is still so.
+  const seenLink = view.link ? { kind: view.link.kind, id: view.link.id } : null;
   const toggle = (next: boolean) =>
     run(() => setCardAwaiting(card.projectSlug, card.id, next, note, view.since, next ? undefined : view.link ? { kind: view.link.kind, id: view.link.id } : null), {
       awaitingDecisionAt: next ? new Date().toISOString() : null,
@@ -106,12 +113,16 @@ export default function CardAwaitingDecision({ card, onSaved }: { card: Card; on
             aria-label={t("noteLabel")}
             onChange={(e) => setNote(e.target.value)}
             onBlur={() => {
-              if (note.trim() !== (view.note ?? "")) run(() => setCardAwaiting(card.projectSlug, card.id, true, note, view.since));
+              if (note.trim() !== (view.note ?? "")) run(() => setCardAwaiting(card.projectSlug, card.id, true, note, view.since, seenLink), undefined, note);
             }}
             className="w-full border border-sky-200 rounded-md px-2 py-1 text-sm text-gray-700 focus:outline-none focus:border-sky-400 bg-sky-50/40"
           />
         )}
 
+        {/* After a conflict the draft stays in the field: show what is saved now beside it. */}
+        {waiting && view.canWork && error && note.trim() !== (view.note ?? "") && (
+          <p className="text-xs text-gray-600">{t("savedQuestion", { question: view.note || t("noQuestion") })}</p>
+        )}
         {waiting && (
           <div className="rounded-md border border-sky-200 bg-sky-50/60 px-2.5 py-2 text-xs text-gray-700 space-y-1.5" role="group" aria-label={t("label")}>
             {!view.canWork && view.note && <p className="font-medium">{view.note}</p>}

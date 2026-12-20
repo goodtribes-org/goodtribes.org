@@ -181,7 +181,14 @@ export async function getAwaitingView(cardId: string, userId: string | null): Pr
  * (waitSince). A panel that went stale (someone ended the wait and asked
  * something new) gets "changed" and never touches the new question.
  */
-export async function markCardAwaitingDecision(cardId: string, userId: string, note: string | null, waitSince?: string | null): Promise<AwaitingResult> {
+export async function markCardAwaitingDecision(
+  cardId: string,
+  userId: string,
+  note: string | null,
+  waitSince?: string | null,
+  /** The link the person saw while rewording: a link made meanwhile keeps its question (Codex, 5acb6986). */
+  expect?: { kind: AwaitingLinkKind; id: string } | null,
+): Promise<AwaitingResult> {
   const card = await loadCard(cardId);
   if (!card) return { error: "not_found" };
   if (card.source === "github") return { error: "github" };
@@ -191,7 +198,10 @@ export async function markCardAwaitingDecision(cardId: string, userId: string, n
 
   const data = markFields(card, userId, note, new Date());
   if (Object.keys(data).length === 0) return { ok: true };
-  const res = await prisma.kanbanCard.updateMany({ where: { id: cardId, awaitingDecisionAt: card.awaitingDecisionAt }, data });
+  const res = await prisma.kanbanCard.updateMany({
+    where: { id: cardId, awaitingDecisionAt: card.awaitingDecisionAt, ...(card.awaitingDecisionAt && expect !== undefined ? linkColumns(expect) : {}) },
+    data,
+  });
   if (res.count === 0) return { error: "changed" };
   const updated = (await prisma.kanbanCard.findUnique({ where: { id: cardId } }))!;
   publishToKanban(card.projectSlug, { action: "updated", card: updated });
@@ -381,7 +391,8 @@ export async function awaitingCardsIn(projectSlug: string, include?: string | nu
 /** Rows shown per side; the totals count past it. */
 const LIST_MAX = 50;
 
-export async function awaitingCardsForWaitingOnMe(userId: string, leadSlugs: string[], limit = LIST_MAX) {
+/** limit null = every relevant card ("Visa alla", Codex: card 1 001). */
+export async function awaitingCardsForWaitingOnMe(userId: string, leadSlugs: string[], limit: number | null = LIST_MAX) {
   // Choose the relevant cards in the query itself, before any limit, so a
   // pile of irrelevant ones can't hide the one that matters (Codex, df571457).
   // Leads: no answer yet = no link, or a linked vote still open.
@@ -413,8 +424,8 @@ export async function awaitingCardsForWaitingOnMe(userId: string, leadSlugs: str
     ],
   };
   const [asLead, asMarker, leadTotal, markerTotal] = await Promise.all([
-    leadSlugs.length ? prisma.kanbanCard.findMany({ where: leadWhere, select: CARD_SELECT, orderBy: { awaitingDecisionAt: "asc" }, take: limit }) : [],
-    prisma.kanbanCard.findMany({ where: markerWhere, select: CARD_SELECT, orderBy: { awaitingDecisionAt: "asc" }, take: limit }),
+    leadSlugs.length ? prisma.kanbanCard.findMany({ where: leadWhere, select: CARD_SELECT, orderBy: { awaitingDecisionAt: "asc" }, take: limit ?? undefined }) : [],
+    prisma.kanbanCard.findMany({ where: markerWhere, select: CARD_SELECT, orderBy: { awaitingDecisionAt: "asc" }, take: limit ?? undefined }),
     // The number counts every relevant card, also past the rows shown (Codex: 201).
     leadSlugs.length ? prisma.kanbanCard.count({ where: leadWhere }) : 0,
     prisma.kanbanCard.count({ where: markerWhere }),

@@ -84,7 +84,7 @@ export async function getWaitingOnMe(userId: string, email: string | null | unde
       : [],
     // A card waiting for a decision (#845): the leads until an answer is
     // linked, then the one who asked (also in a project they don't lead).
-    awaitingCardsForWaitingOnMe(userId, leadSlugs, opts.all ? 1000 : undefined),
+    awaitingCardsForWaitingOnMe(userId, leadSlugs, opts.all ? null : undefined),
   ]);
 
   const leadSet = new Set(leadSlugs);
