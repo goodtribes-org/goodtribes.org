@@ -200,6 +200,12 @@ function KanbanCardItemImpl({
                 <span className="truncate">{t("needsHelpBadge")}</span>
               </p>
             )}
+            {card.awaitingDecisionAt && (
+              <p title={card.awaitingDecisionNote ?? undefined} className="mt-0.5 inline-flex max-w-full items-center gap-1 rounded bg-sky-100 px-1 py-px text-[10px] font-semibold text-sky-800">
+                <span aria-hidden>⏸</span>
+                <span className="truncate">{t("awaitingBadge")}</span>
+              </p>
+            )}
             <GithubCardMeta card={card} compact />
             <div className="flex items-center gap-1.5 mt-0.5 min-w-0">
               <Tooltip lines={[t("priorityTooltip", { label: priorityLabel, value: card.lockedTokenValue ?? priorityMeta.tokenValue, locked: card.priorityLockedAt ? "true" : "false" })]}>

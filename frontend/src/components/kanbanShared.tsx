@@ -60,6 +60,9 @@ export type Card = {
   // "Behöver hjälp" (steg 14b): a marker, the card keeps its column.
   needsHelpAt?: Date | string | null;
   needsHelpNote?: string | null;
+  // "Väntar på beslut" (#845); the rest is loaded by the card dialog.
+  awaitingDecisionAt?: Date | string | null;
+  awaitingDecisionNote?: string | null;
   // Which phase/step of the journey the card is work for (lib/phaseWork.ts).
   phase?: string | null;
   stepKey?: string | null;

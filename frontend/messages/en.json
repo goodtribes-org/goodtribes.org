@@ -1858,7 +1858,8 @@
     "createdByAiBadge": "Suggested",
     "needsHelpBadge": "Needs help",
     "viaAssistant": "via assistant",
-    "viaAssistantHelp": "Came via a member's own assistant. The team confirms."
+    "viaAssistantHelp": "Came via a member's own assistant. The team confirms.",
+    "awaitingBadge": "Waiting for a decision"
   },
   "KanbanCardComments": {
     "likeLabel": "Like",
@@ -6567,7 +6568,8 @@
     "overdue": "Overdue, {date}",
     "milestonePlaceholder": "What should be done?",
     "addMilestone": "Add",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "answersCards": "Answers the question on the card"
   },
   "Decisions": {
     "bonus": {
@@ -6860,7 +6862,13 @@
   "WorkspacePath": {
     "mainTitle": "Next step",
     "mainBecause": "Why: {reason}",
-    "mainReason": {"waitingOnYou": "someone in the team is waiting for your answer.", "dueSoon": "the task is due {due}.", "overdue": "it was due {due}.", "nextStep": "it's the step you're on in the Journey.", "gate": "every step in the phase is done, and it's time to decide how to go on."},
+    "mainReason": {
+      "waitingOnYou": "someone in the team is waiting for your answer.",
+      "dueSoon": "the task is due {due}.",
+      "overdue": "it was due {due}.",
+      "nextStep": "it's the step you're on in the Journey.",
+      "gate": "every step in the phase is done, and it's time to decide how to go on."
+    },
     "yourCardsElsewhere": "Your cards outside the step",
     "coachAsked": "The coach asked",
     "answerYourself": "Answer yourself →",
@@ -8013,7 +8021,9 @@
       "proposals": "{count, plural, one {a proposed change} other {# proposed changes}}",
       "poll": "{count, plural, one {a poll} other {# polls}}",
       "objection": "{count, plural, one {an objection} other {# objections}}",
-      "invite": "{count, plural, one {a request} other {# requests}}"
+      "invite": "{count, plural, one {a request} other {# requests}}",
+      "awaiting": "{count, plural, one {a card waiting for a decision} other {# cards waiting for a decision}}",
+      "answered": "{count, plural, one {an answer to read} other {# answers to read}}"
     },
     "row": {
       "help": "Needs help: {title}",
@@ -8023,7 +8033,9 @@
       "proposals": "{count, plural, one {A proposed change} other {# proposed changes}} to decide on",
       "poll": "Vote: {title}",
       "objection": "Objection to your decision: {title}",
-      "invite": "You're invited to {project}"
+      "invite": "You're invited to {project}",
+      "awaiting": "Waiting for a decision: {title}",
+      "answered": "Answer linked: {title}"
     }
   },
   "SpotlightTour": {
@@ -8095,7 +8107,8 @@
     "sendToReview": "Send {title} for review",
     "due": "due {date}",
     "needsHelp": "needs help",
-    "nobody": "Nobody responsible"
+    "nobody": "Nobody responsible",
+    "awaiting": "waiting for a decision"
   },
   "DecisionRegister": {
     "pageTitle": "Decisions – {projectTitle}",
@@ -8116,5 +8129,44 @@
       "PIVOT": "pivot",
       "PAUSE": "pause"
     }
+  },
+  "CardAwaiting": {
+    "label": "Waiting for a decision",
+    "hint": "Mark it if the task is on hold until something has been decided. The card stays where it is.",
+    "marked": "Marked. Untick it when the wait is over.",
+    "noteLabel": "What needs deciding?",
+    "notePlaceholder": "What needs deciding? (optional)",
+    "stateWaiting": "Waiting for material. No answer is linked yet.",
+    "stateGone": "The link no longer exists. The question still stands unanswered.",
+    "stateVote": "A vote is under way.",
+    "stateLinked": "Decision linked.",
+    "hiddenLink": "An answer is linked. The team can show it to you.",
+    "openQuestion": "Open question",
+    "objection": "Objection",
+    "voteClosed": "The vote has closed, read the result",
+    "askedLeads": "The question went to {names}.",
+    "askedNoLeads": "No other lead in the project got the question.",
+    "anyMember": "Anyone in the team can take an ordinary decision in the Overview.",
+    "ownRules": "If the question is about a phase gate, a vote or money, those have their own rules and places.",
+    "readThen": "Read the decision. Then you can carry on with the task, or add material and leave the question open.",
+    "continue": "Carry on with the task",
+    "toOverview": "To the Overview",
+    "link": "Link the answer",
+    "changeLink": "Change link",
+    "unlink": "Remove the link",
+    "choose": "Choose a decision, a gate or a vote",
+    "chooseLabel": "What answers the question?",
+    "noCandidates": "The project has no decisions, gates or votes yet.",
+    "linkSave": "Link",
+    "cancel": "Cancel",
+    "gateTitle": "The gate after {phase}",
+    "group": {
+      "decision": "Decisions",
+      "gate": "Phase gates",
+      "poll": "Votes"
+    },
+    "error": "Could not save. Try again.",
+    "voteNext": "The project's members vote. The answer is there once the vote has closed.",
+    "toVote": "To the vote"
   }
 }

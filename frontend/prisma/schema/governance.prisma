@@ -30,6 +30,7 @@ model Poll {
   votes         PollVote[]
   decision      ProjectDecision?
   gateDecision  PhaseGateDecision? @relation("GateDecisionPoll")
+  awaitingCards KanbanCard[]       @relation("CardAwaitingPoll")
 
   @@index([projectSlug])
 }

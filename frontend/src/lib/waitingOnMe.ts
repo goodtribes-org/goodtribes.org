@@ -1,6 +1,8 @@
 import { prisma } from "@/lib/prisma";
 import { PROJECT_LEAD_ROLES } from "@/lib/authz";
 import { objectionsWaitingFor } from "@/lib/decisions";
+import { awaitingCardsForWaitingOnMe } from "@/lib/cardAwaiting";
+import { waitingRoleFor } from "@/lib/cardAwaitingRules";
 import { buildWaiting, type WaitingRow } from "@/lib/waitingOnMeRules";
 
 // Väntar på mig (#776): the rows behind Mitt GT's panel. Every row links to
@@ -21,7 +23,7 @@ export async function getWaitingOnMe(userId: string, email: string | null | unde
   const titleOf = new Map(memberships.map((m) => [m.project.slug, m.project.title]));
   const titleById = new Map(memberships.map((m) => [m.project.id, m.project]));
 
-  const [reviews, offers, joins, proposals, polls, objections, invites, helps] = await Promise.all([
+  const [reviews, offers, joins, proposals, polls, objections, invites, helps, awaiting] = await Promise.all([
     // Work someone else did, waiting for a lead's approval.
     leadSlugs.length
       ? prisma.kanbanCard.findMany({
@@ -78,10 +80,22 @@ export async function getWaitingOnMe(userId: string, email: string | null | unde
           orderBy: { needsHelpAt: "asc" },
           take: MAX_PER_KIND,
         })
-      : []
+      : [],
+    // A card waiting for a decision (#845): the leads until an answer is
+    // linked, then the one who asked (also in a project they don't lead).
+    awaitingCardsForWaitingOnMe(userId, leadSlugs),
   ]);
 
+  const leadSet = new Set(leadSlugs);
+  const awaitingRows: WaitingRow[] = awaiting.flatMap(({ card, state }) => {
+    const role = waitingRoleFor(state, { userId, isLead: leadSet.has(card.projectSlug) }, card.awaitingDecisionById);
+    if (!role) return [];
+    const kind = role === "lead" ? ("awaiting" as const) : ("answered" as const);
+    return [{ key: `${kind}:${card.id}`, kind, title: card.title, project: card.project.title, href: `/projects/${card.projectSlug}/tasks?card=${card.id}`, at: card.awaitingDecisionAt ?? now }];
+  });
+
   const rows: WaitingRow[] = [
+    ...awaitingRows,
     ...helps.map((c) => ({ key: `help:${c.id}`, kind: "help" as const, title: c.title, project: titleOf.get(c.projectSlug) ?? "", href: `/projects/${c.projectSlug}/tasks?card=${c.id}`, at: c.needsHelpAt ?? now })),
     ...reviews.map((c) => ({ key: `review:${c.id}`, kind: "review" as const, title: c.title, project: titleOf.get(c.projectSlug) ?? "", href: `/projects/${c.projectSlug}/tasks?card=${c.id}`, at: c.updatedAt })),
     ...offers.map((o) => ({ key: `offer:${o.id}`, kind: "offer" as const, title: `${o.card.title}${o.user.name ? ` · ${o.user.name}` : ""}`, project: titleOf.get(o.card.projectSlug) ?? "", href: `/projects/${o.card.projectSlug}/tasks?card=${o.card.id}`, at: o.createdAt })),
