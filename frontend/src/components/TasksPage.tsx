@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useTranslations } from "next-intl";
+import { useThreeColumns } from "@/components/workspace/WorkspaceMode";
 import KanbanBoard, { type Member } from "@/components/KanbanBoard";
 import TaskListView from "@/components/TaskListView";
 import GanttView from "@/components/GanttView";
@@ -75,6 +76,12 @@ export default function TasksPage({
   stepFilter?: string | null;
 }) {
   const t = useTranslations("TasksPage");
+  // #840 (Codex and Claude's recommendation, Niklas "Ja, bygg den"): in the
+  // three-column workspace Uppgifter has Lista and Tavla only (Gantt is in
+  // Planering), both are the same board component, so filters, Alla/Mina/
+  // Lediga and the card panel stay when switching. Without a saved choice a
+  // lead starts on Tavla, everyone else on Lista.
+  const threeColumns = useThreeColumns();
   const storageKey = `tasks-view-${projectSlug}`;
   const [view, setView] = useState<View>("board");
   const [addColKey, setAddColKey] = useState<string | null>(null);
@@ -83,6 +90,11 @@ export default function TasksPage({
   // board and the list, so it keeps the view the person chose (Codex review:
   // switching view or going back mustn't drop other choices).
   useEffect(() => {
+    if (threeColumns) {
+      const saved = localStorage.getItem(storageKey);
+      setView(saved === "list" || saved === "board" ? saved : isLead ? "board" : "list");
+      return;
+    }
     if (openCardId) {
       setView("board");
       return;
@@ -90,7 +102,7 @@ export default function TasksPage({
     const saved = localStorage.getItem(storageKey);
     if (saved === "list" || saved === "board" || saved === "gantt") setView(saved);
     else if (stepFilter) setView("board");
-  }, [storageKey, openCardId, stepFilter]);
+  }, [storageKey, openCardId, stepFilter, threeColumns, isLead]);
 
   function switchView(v: View) {
     setView(v);
@@ -119,6 +131,7 @@ export default function TasksPage({
       >
         {t("listLabel")}
       </button>
+      {!threeColumns && (
       <button
         onClick={() => switchView("gantt")}
         className={`px-4 py-1.5 rounded-md text-sm font-medium transition-colors ${
@@ -129,6 +142,7 @@ export default function TasksPage({
       >
         {t("ganttLabel")}
       </button>
+      )}
     </div>
   );
 
@@ -138,6 +152,28 @@ export default function TasksPage({
       <HelpButton text={t("helpText")} />
     </div>
   );
+
+  if (threeColumns) {
+    return (
+      <KanbanBoard
+        projectSlug={projectSlug}
+        initialColumns={initialColumns}
+        isLoggedIn={isLoggedIn}
+        currentUserId={currentUserId}
+        isMember={isMember}
+        isLead={isLead}
+        members={members}
+        requestAddColumn={addColKey}
+        onRequestAddDone={() => setAddColKey(null)}
+        requestOpenCardId={openCardId}
+        initialStepFilter={stepFilter}
+        leading={titleAndHelp}
+        viewToggle={viewToggle}
+        layout={view === "list" ? "list" : "board"}
+        scopes
+      />
+    );
+  }
 
   return (
     <div>

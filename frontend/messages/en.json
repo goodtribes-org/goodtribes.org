@@ -1726,6 +1726,13 @@
     "generatePlanCta": "Create my plan"
   },
   "KanbanBoard": {
+    "scopeLabel": "Show tasks",
+    "scopeAll": "All",
+    "scopeMine": "Mine · {count}",
+    "scopeFree": "Available · {count}",
+    "scopeFreeEmpty": "No tasks available right now. Ask in the Team, or look under All.",
+    "scopeMineEmpty": "You have no open tasks. Available shows what you can take.",
+    "filtersEmpty": "No tasks match the filter.",
     "filterCategoryLabel": "Filter by category",
     "filterPriorityLabel": "Filter by priority",
     "filterAssigneeLabel": "Filter by assignee",
@@ -8063,5 +8070,13 @@
     "siteNav": "GoodTribes",
     "showRooms": "Show the pages of {project}",
     "hideRooms": "Hide the pages of {project}"
+  },
+  "KanbanList": {
+    "reopen": "Reopen {title}",
+    "markDone": "Mark {title} as done",
+    "sendToReview": "Send {title} for review",
+    "due": "due {date}",
+    "needsHelp": "needs help",
+    "nobody": "Nobody responsible"
   }
 }

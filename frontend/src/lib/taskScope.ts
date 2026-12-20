@@ -1,0 +1,48 @@
+// "Alla", "Mina" and "Lediga" on Arbetet → Uppgifter (#840; Codex and
+// Claude's recommendation, Niklas "Ja, bygg den", 2026-12-20). Pure, so the
+// board and the list agree, and so it can be tested.
+//
+// Mina: open cards (not Done) the person is responsible for.
+// Lediga: open cards nobody is responsible for that the person may take —
+//   a real member any such card in Önskelistan or Att göra (the same rule as
+//   "Jag börjar" in a step's task list, StepCards' canStart), someone outside
+//   the team only the ones opened to everyone (openToPublic, the same as
+//   Första uppgifter).
+export type TaskScope = "all" | "mine" | "free";
+
+export type ScopeCard = {
+  column: string;
+  assigneeId: string | null;
+  openToPublic?: boolean;
+};
+
+const TAKEABLE_COLUMNS = new Set(["BACKLOG", "TODO"]);
+
+export function isMine(card: ScopeCard, me: string | null): boolean {
+  return !!me && card.assigneeId === me && card.column !== "DONE";
+}
+
+export function isFree(card: ScopeCard, me: string | null, isMember: boolean): boolean {
+  if (!me || card.assigneeId || !TAKEABLE_COLUMNS.has(card.column)) return false;
+  return isMember || !!card.openToPublic;
+}
+
+export function inScope(card: ScopeCard, scope: TaskScope, me: string | null, isMember: boolean): boolean {
+  if (scope === "mine") return isMine(card, me);
+  if (scope === "free") return isFree(card, me, isMember);
+  return true;
+}
+
+/**
+ * The filter a visit starts with: Mina if the person has an open card,
+ * otherwise Lediga if there's something to take, otherwise Alla. A direct
+ * link (?card=) or an explicit step filter (?steg=) always starts at Alla,
+ * so the start filter never hides what the link points to. Chosen once per
+ * visit, never saved: the situation changes as cards are taken.
+ */
+export function startScope(cards: ScopeCard[], me: string | null, isMember: boolean, opts: { directLink?: boolean } = {}): TaskScope {
+  if (opts.directLink || !me) return "all";
+  if (cards.some((c) => isMine(c, me))) return "mine";
+  if (cards.some((c) => isFree(c, me, isMember))) return "free";
+  return "all";
+}
