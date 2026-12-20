@@ -4063,6 +4063,14 @@
     "empty": "Empty"
   },
   "SectionIntro": {
+    "question": {
+      "about": "What do you want to achieve?",
+      "leanCanvas": "How does the idea fit together?",
+      "sdg": "Which global goals do you contribute to?",
+      "interviews": "Who have you talked to, and what did you learn?",
+      "marketScan": "What other solutions already exist?",
+      "gate": "Is the dream ready for Uppstart?"
+    },
     "tipLabel": "Tip:",
     "close": "Close the tip",
     "reopen": "Show the tip again",
@@ -5696,6 +5704,8 @@
     "saved": "Saved ✓"
   },
   "StepCards": {
+    "noneShort": "none yet",
+    "left": "{count} left",
     "showInWork": "Show in Work",
     "heading": "Tasks for this step",
     "none": "Task",
@@ -8032,6 +8042,10 @@
     "close": "Close"
   },
   "DreamCanvasAside": {
+    "hintCanvas": "Choose a block to write in it. The block you're working on is marked.",
+    "toolsHeading": "Share and get help",
+    "backTo": "Back to {step}",
+    "singleHint": "Choose a block in the canvas on the right. What you write here shows there.",
     "title": "Social Lean Canvas",
     "here": "Here",
     "empty": "Empty",

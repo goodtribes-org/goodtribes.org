@@ -1,0 +1,17 @@
+"use client";
+
+import { createContext, useContext, type ReactNode } from "react";
+
+// Whether the page is inside the three-column workspace (#840, flag
+// arbetsyta-tre-kolumner), for the shared parts of the phase pages that
+// look different there: the step's question as the heading, the step's
+// tasks in the right column instead of a marker by the title.
+const ThreeColumnContext = createContext(false);
+
+export function ThreeColumnMode({ children }: { children: ReactNode }) {
+  return <ThreeColumnContext.Provider value>{children}</ThreeColumnContext.Provider>;
+}
+
+export function useThreeColumns() {
+  return useContext(ThreeColumnContext);
+}

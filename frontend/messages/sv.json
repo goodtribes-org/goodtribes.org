@@ -4063,6 +4063,14 @@
     "empty": "Tomt"
   },
   "SectionIntro": {
+    "question": {
+      "about": "Vad vill ni åstadkomma?",
+      "leanCanvas": "Hur hänger idén ihop?",
+      "sdg": "Vilka globala mål bidrar ni till?",
+      "interviews": "Vilka har ni pratat med, och vad fick ni veta?",
+      "marketScan": "Vilka andra lösningar finns redan?",
+      "gate": "Är drömmen redo för Uppstart?"
+    },
     "tipLabel": "Tips:",
     "close": "Stäng tipset",
     "reopen": "Visa tipset igen",
@@ -5696,6 +5704,8 @@
     "saved": "Sparat ✓"
   },
   "StepCards": {
+    "noneShort": "inga än",
+    "left": "{count} kvar",
     "showInWork": "Visa i Arbetet",
     "heading": "Uppgifter för steget",
     "none": "Uppgift",
@@ -8032,6 +8042,10 @@
     "close": "Stäng"
   },
   "DreamCanvasAside": {
+    "hintCanvas": "Välj en ruta för att skriva i den. Rutan du arbetar med är markerad.",
+    "toolsHeading": "Dela och få hjälp",
+    "backTo": "Tillbaka till {step}",
+    "singleHint": "Välj ruta i canvasen till höger. Allt du skriver här syns där.",
     "title": "Social Lean Canvas",
     "here": "Här",
     "empty": "Tom ruta",

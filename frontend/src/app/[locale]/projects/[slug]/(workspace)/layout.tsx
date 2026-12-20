@@ -14,6 +14,7 @@ import GuestNav from "../GuestNav";
 import { isFeatureEnabled } from "@/lib/featureFlags";
 import { WORKSPACE_ASIDE_ID } from "@/components/workspace/WorkspaceAside";
 import AsideResizer from "@/components/workspace/AsideResizer";
+import { ThreeColumnMode } from "@/components/workspace/WorkspaceMode";
 
 export default async function WorkspaceLayout({
   children,
@@ -98,7 +99,7 @@ export default async function WorkspaceLayout({
               <PhaseProgressStrip projectId={project.id} slug={slug} viewing={project.phase} line />
             </div>
             <HubTabs slug={slug} isCommercial={isCommercialLegalType(project.legalType)} isLead={isOwner} />
-            {children}
+            <ThreeColumnMode>{children}</ThreeColumnMode>
           </div>
           {/* The handle between the middle and the right column; gone with an empty right column. */}
           <AsideResizer />

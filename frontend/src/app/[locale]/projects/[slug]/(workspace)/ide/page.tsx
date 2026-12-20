@@ -20,6 +20,7 @@ import { hasProjectRole, isRealMember, PROJECT_LEAD_ROLES, isSiteAdmin } from "@
 import { getAutoDoneKeys } from "@/lib/projectSignals";
 import PhaseSteps, { type PhaseStep } from "./PhaseSteps";
 import DreamCanvasAside from "./DreamCanvasAside";
+import { isFeatureEnabled } from "@/lib/featureFlags";
 import type { StepCard } from "./StepCards";
 import { sanitizeHtml } from "@/lib/sanitizeHtml";
 import { getFieldProvenance } from "@/lib/fieldProvenance";
@@ -172,6 +173,9 @@ export default async function IdeaOverviewPage({
   const canSeeNotes = await canSeeInterviewNotes(project.id, session.user.id);
   // Every real member may log an interview, as on the interviews page.
   const isRealMemberHere = isLead || (await isRealMember(project.id, session.user.id));
+  // The three-column workspace (#840): sharing and help move from above the
+  // step to the right column, and the canvas step shows one block at a time.
+  const threeColumns = await isFeatureEnabled("arbetsyta-tre-kolumner", session.user.id);
   const canLogInterviews = isRealMemberHere;
 
   // The steps of the phase, in #201's order, each with where it stands: done
@@ -300,6 +304,31 @@ export default async function IdeaOverviewPage({
     return { url: link ? `${APP_URL.replace(/\/$/, "")}/${locale}/gast/${link.token}` : null, guests: guests.map((g) => g.name ?? t("guestUnnamed")) };
   };
 
+  // Sharing (#617, #619) and the next step with optional help: above the step,
+  // or in the right column in the three-column workspace.
+  const shareTools = canEdit ? (
+    <div data-keep className="flex flex-col gap-3">
+      {/* Öppen för hjälp (#619): only a published dream can be. */}
+      {project.publishedAt && !project.removedAt && <OpenForHelpBox slug={slug} open={!!project.openForHelpAt} />}
+      <GuestLinkBox slug={slug} state={await guestBoxState()} />
+    </div>
+  ) : null;
+  const nextTools =
+    canEdit && inIdeaPhase && !project.removedAt ? (
+      <div data-keep className="flex flex-col gap-3">
+        <NextStepBox
+          locale={locale}
+          slug={slug}
+          summary={project.summary}
+          created={skapad === "1"}
+          aiAvailable={aiAvailable}
+          next={nextOpen ? { key: nextOpen.key, label: nextOpen.label } : null}
+          confirmDescription={!checked.some((c) => c.itemKey === "dream_defined") && !!(project.summary?.trim() || project.description?.trim())}
+        />
+        {offerHelp && <OptionalHelp projectId={project.id} slug={slug} published={!!project.publishedAt} aiAvailable={aiAvailable} />}
+      </div>
+    ) : null;
+
   return (
     <div data-phase-page className="flex flex-col gap-5 pt-3 pb-6">
       {/* Everything on the phase page reads at 64rem, except the big canvases
@@ -319,16 +348,15 @@ export default async function IdeaOverviewPage({
           slug={slug}
           canvas={project.leanCanvas as Record<string, string | null> | null}
           defaultStep={(steps.find((s) => s.status !== "done") ?? steps[0])?.key ?? null}
+          cardsByStep={cardsByStep}
+          canEdit={isLead}
+          me={isRealMemberHere ? session.user.id : null}
+          tools={threeColumns && (nextTools || shareTools) ? <>{nextTools}{shareTools}</> : undefined}
         />
       </div>
-      {/* Share the phase with guests (#617): leads and site admins. */}
-      {canEdit && (
-        <div data-keep className="flex flex-col gap-3">
-          {/* Öppen för hjälp (#619): only a published dream can be. */}
-          {project.publishedAt && !project.removedAt && <OpenForHelpBox slug={slug} open={!!project.openForHelpAt} />}
-          <GuestLinkBox slug={slug} state={await guestBoxState()} />
-        </div>
-      )}
+      {/* Share the phase with guests (#617): leads and site admins. In the
+          three-column workspace these are in the right column (shareTools). */}
+      {!threeColumns && shareTools}
       {/* Someone outside the team on an open dream: what they may do here. */}
       {!canEdit && !isRealMemberHere && isOpenDream(project) && (
         <p data-keep className="rounded-2xl border border-seagrass/40 bg-seagrass/5 px-4 py-3 text-sm text-dark-slate/80">
@@ -343,20 +371,7 @@ export default async function IdeaOverviewPage({
           {t(utanForslag === "grans" ? "createdWithoutSuggestionsLimit" : "createdWithoutSuggestions")}
         </p>
       )}
-      {canEdit && inIdeaPhase && !project.removedAt && (
-        <div data-keep className="flex flex-col gap-3">
-          <NextStepBox
-            locale={locale}
-            slug={slug}
-            summary={project.summary}
-            created={skapad === "1"}
-            aiAvailable={aiAvailable}
-            next={nextOpen ? { key: nextOpen.key, label: nextOpen.label } : null}
-            confirmDescription={!checked.some((c) => c.itemKey === "dream_defined") && !!(project.summary?.trim() || project.description?.trim())}
-          />
-          {offerHelp && <OptionalHelp projectId={project.id} slug={slug} published={!!project.publishedAt} aiAvailable={aiAvailable} />}
-        </div>
-      )}
+      {!threeColumns && nextTools}
 
       <div data-overview className="flex flex-wrap items-end justify-between gap-3">
         <div>
@@ -449,6 +464,8 @@ export default async function IdeaOverviewPage({
       >
         <CanvasIterateProvider enabled={canEdit && leanCanvasAi.aiAvailable && leanCanvasAi.mode !== "MANUAL"}>
           <LeanCanvasGrid
+            singleInThreeColumns
+            stepLabels={Object.fromEntries(steps.map((s) => [s.key, s.label]))}
             projectSlug={slug}
             canvas={project.leanCanvas}
             canEdit={canEdit}

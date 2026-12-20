@@ -1,24 +1,28 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import WorkspaceAside from "@/components/workspace/WorkspaceAside";
+import StepCards, { type StepCard } from "./StepCards";
 import { LEAN_CANVAS_BLOCKS, type LeanCanvasField } from "../lean-canvas/fields";
 
 // Which canvas blocks each Dröm step builds on, marked "Här" in the right
-// column (#840). The canvas step itself has the canvas in the middle, so the
-// right column stays empty there.
+// column (#840, Codex's page table, 20 Dec).
 const STEP_BLOCKS: Record<string, LeanCanvasField[]> = {
   dream_defined: ["purpose", "impact"],
   ai_reviewed: ["impact"],
   target_audience_interviews: ["customerSegments", "jobsToBeDone"],
   market_scan_partners: ["unfairAdvantage", "uniqueValueProposition"],
 };
+const CANVAS_STEP = "lean_canvas_created";
+// Steps that have tasks of their own (not "Börja här" or the gate).
+const NO_TASKS = new Set(["start", "gate"]);
 
 // The Social Lean Canvas's own layout: purpose and impact on top, five
-// columns in the middle, costs and revenue below (10-column grid).
-// On a phone (the sheet) two blocks a row; from sm the canvas's own shape.
+// columns in the middle, costs and revenue below (10-column grid). On a
+// phone (the sheet) two blocks a row; from sm the canvas's own shape.
 const PLACE: Record<string, string> = {
   purpose: "col-span-5",
   impact: "col-span-5",
@@ -38,27 +42,43 @@ const ORDER = ["purpose", "impact", "jobs", "solution", "uvp", "advantage", "seg
 const plain = (s: string) => s.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
 
 /**
- * The whole Social Lean Canvas beside the Dröm phase's steps, the block the
- * step works on marked. Read-only: a block leads to the canvas step, where
- * it's edited.
+ * The right column beside the Dröm phase's steps: the whole Social Lean
+ * Canvas with the blocks the step works on marked, the step's tasks, and
+ * (until the project's Hem takes them) sharing and help. On the canvas step
+ * a block chooses what the middle shows (?ruta=); from another step it
+ * opens that block on the canvas step, with the way back (?fran=). Reading
+ * or choosing never changes anything.
  */
 export default function DreamCanvasAside({
   slug,
   canvas,
   defaultStep,
+  cardsByStep,
+  canEdit,
+  me,
+  tools,
 }: {
   slug: string;
   canvas: Partial<Record<LeanCanvasField, string | null>> | null;
   // The step the page opens on without ?step= (its first open step).
   defaultStep: string | null;
+  cardsByStep: Record<string, StepCard[]>;
+  canEdit: boolean;
+  me: string | null;
+  // Sharing and help that used to sit above the step in the middle.
+  tools?: ReactNode;
 }) {
   const t = useTranslations("DreamCanvasAside");
   const tField = useTranslations("LeanCanvasHistory");
   const tPage = useTranslations("LeanCanvasPage");
-  const step = useSearchParams().get("step") ?? defaultStep;
-  if (step === "lean_canvas_created") return null;
-  const here = new Set(STEP_BLOCKS[step ?? ""] ?? []);
+  const params = useSearchParams();
+  const step = params.get("step") ?? defaultStep;
+  const onCanvas = step === CANVAS_STEP;
+  const chosen = onCanvas ? (LEAN_CANVAS_BLOCKS.find((b) => b.field === params.get("ruta"))?.field ?? "purpose") : null;
+  const here = new Set<string>(onCanvas ? [chosen!] : (STEP_BLOCKS[step ?? ""] ?? []));
   const blocks = ORDER.map((area) => LEAN_CANVAS_BLOCKS.find((b) => b.area === area)!);
+  const href = (field: string) =>
+    `/projects/${slug}/ide?step=${CANVAS_STEP}&ruta=${field}${!onCanvas && step ? `&fran=${step}` : ""}#lean-canvas`;
 
   return (
     <WorkspaceAside title={t("title")}>
@@ -70,9 +90,11 @@ export default function DreamCanvasAside({
           return (
             <Link
               key={b.field}
-              href={`/projects/${slug}/ide?step=lean_canvas_created#lean-canvas`}
+              href={href(b.field)}
+              scroll={false}
+              aria-current={onCanvas && isHere ? "true" : undefined}
               aria-label={`${label}${isHere ? `, ${t("here")}` : ""}: ${text || t("empty")}`}
-              className={`${PLACE[b.area]} flex min-h-[5.5rem] min-w-0 flex-col gap-1 rounded-lg border p-2 text-left [hyphens:auto] [overflow-wrap:anywhere] transition-colors ${
+              className={`${PLACE[b.area]} flex min-h-[5.5rem] min-w-0 flex-col gap-1 rounded-lg border p-2 text-left transition-colors [hyphens:auto] [overflow-wrap:anywhere] ${
                 isHere ? "border-seagrass bg-seagrass/10 ring-1 ring-seagrass" : "border-dark-slate/15 bg-white hover:border-seagrass/60"
               }`}
             >
@@ -85,8 +107,17 @@ export default function DreamCanvasAside({
           );
         })}
       </div>
-      <p className="text-[11px] text-dark-slate/50">{t("hint")}</p>
+      <p className="text-[11px] text-dark-slate/50">{onCanvas ? t("hintCanvas") : t("hint")}</p>
       <p className="text-[10px] text-dark-slate/40">{tPage("attribution")}</p>
+      {step && !NO_TASKS.has(step) && (
+        <StepCards key={step} slug={slug} stepKey={step} cards={cardsByStep[step] ?? []} canEdit={canEdit} me={me} inline />
+      )}
+      {tools && (
+        <section aria-labelledby="aside-tools-heading" className="mt-2 flex flex-col gap-3 border-t border-[#E2E2E0] pt-4">
+          <h3 id="aside-tools-heading" className="m-0 text-sm font-semibold text-dark-slate">{t("toolsHeading")}</h3>
+          {tools}
+        </section>
+      )}
     </WorkspaceAside>
   );
 }
