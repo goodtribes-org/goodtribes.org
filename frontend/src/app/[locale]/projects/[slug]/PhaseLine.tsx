@@ -60,8 +60,9 @@ export default function PhaseLine({
   const currentStepOf = (p: DisplayPhase, steps: { key: string; done: boolean }[]) =>
     onStepPage(p) ? (searchParams.get("step") ?? steps.find((s) => !s.done)?.key ?? null) : null;
 
-  // The open phase's steps: beside its symbol from sm, on a row of their own
-  // below the symbols on a phone (six symbols and the boxes don't fit in 320px).
+  // The open phase's steps: beside its symbol when the line has room (a
+  // container query, since the middle column's width depends on the other
+  // two), on a row of their own below the symbols when it doesn't.
   const openIndex = DISPLAY_PHASES.findIndex((p) => p.value === open);
   const openSteps = openIndex >= 0 ? progress[openIndex].steps : [];
   const current = currentStepOf(open, openSteps);
@@ -70,7 +71,7 @@ export default function PhaseLine({
   const stepsBlock = (id: string) =>
     openSteps.length > 0 && (
       <div className="flex flex-col items-start gap-1.5">
-        <ul id={id} aria-label={t("stepsOf", { phase: tPhase(open) })} className="flex items-center gap-1 sm:gap-1.5">
+        <ul id={id} aria-label={t("stepsOf", { phase: tPhase(open) })} className="flex items-center gap-1">
           {openSteps.map((s, si) => {
             const isCurrent = s.key === current;
             const label = `${si + 1}. ${tChecklist(s.key)}${s.done ? `, ${t("done")}` : ""}`;
@@ -81,7 +82,7 @@ export default function PhaseLine({
                   aria-label={label}
                   aria-current={isCurrent ? "step" : undefined}
                   title={label}
-                  className={`flex h-[22px] w-[22px] items-center justify-center rounded-[5px] border sm:h-6 sm:w-6 ${
+                  className={`flex h-[22px] w-[22px] items-center justify-center rounded-[5px] border @lg:h-6 @lg:w-6 ${
                     s.done
                       ? "border-seagrass bg-seagrass text-white"
                       : isCurrent
@@ -89,14 +90,14 @@ export default function PhaseLine({
                         : "border-dark-slate/25 bg-white hover:border-seagrass"
                   } ${isCurrent ? "ring-2 ring-seagrass/40 ring-offset-1" : ""}`}
                 >
-                  {s.done && <Check aria-hidden className="h-3.5 w-3.5 sm:h-4 sm:w-4" strokeWidth={3} />}
+                  {s.done && <Check aria-hidden className="h-3.5 w-3.5 @lg:h-4 @lg:w-4" strokeWidth={3} />}
                 </Link>
               </li>
             );
           })}
         </ul>
         {currentIndex >= 0 && (
-          <span aria-hidden className="max-w-[12rem] truncate rounded-full bg-seagrass px-2.5 py-0.5 text-[11px] font-semibold text-white sm:text-xs">
+          <span aria-hidden className="max-w-[12rem] truncate rounded-full bg-seagrass px-2.5 py-0.5 text-[11px] font-semibold text-white @lg:text-xs">
             {tChecklist(openSteps[currentIndex].key)}
           </span>
         )}
@@ -104,8 +105,8 @@ export default function PhaseLine({
     );
 
   return (
-    <nav aria-label={t("navLabel")} className="w-full">
-      <ol className="flex flex-wrap items-center gap-1 py-1 sm:flex-nowrap sm:gap-2.5">
+    <nav aria-label={t("navLabel")} className="@container w-full">
+      <ol className="flex flex-wrap items-center gap-1 py-1 @lg:gap-2">
         {DISPLAY_PHASES.map((p, i) => {
           const value = p.value as DisplayPhase;
           const pr = progress[i];
@@ -114,11 +115,11 @@ export default function PhaseLine({
           const isProjectPhase = projectPhase === value;
           const name = tPhase(value);
           return (
-            <li key={value} className="flex items-center gap-1 sm:gap-2.5">
-              {i > 0 && <span aria-hidden className="hidden h-px w-3 bg-dark-slate/15 sm:block md:w-5" />}
+            <li key={value} className="flex items-center gap-1 @lg:gap-2">
+              {i > 0 && <span aria-hidden className="hidden h-px w-4 bg-dark-slate/15 @3xl:block" />}
               <div
                 className={`flex items-center gap-2 rounded-2xl ${
-                  isProjectPhase ? "bg-seagrass/10 px-1 py-1 ring-1 ring-seagrass/25 sm:px-3 sm:py-1.5" : ""
+                  isProjectPhase ? "bg-seagrass/10 px-1 py-1 ring-1 ring-seagrass/25 @lg:px-2.5 @lg:py-1.5" : ""
                 }`}
               >
                 <button
@@ -131,25 +132,25 @@ export default function PhaseLine({
                   className="flex flex-col items-center gap-0.5 rounded-xl px-0.5 py-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-seagrass"
                 >
                   <span
-                    className={`flex h-9 w-9 items-center justify-center rounded-full border sm:h-11 sm:w-11 ${
+                    className={`flex h-9 w-9 items-center justify-center rounded-full border @lg:h-10 @lg:w-10 ${
                       isOpen ? "border-seagrass bg-white text-seagrass shadow-sm" : "border-dark-slate/15 bg-white text-dark-slate/60 hover:text-dark-slate"
                     }`}
                   >
-                    {pr.complete ? <Check className="h-4 w-4 sm:h-5 sm:w-5" strokeWidth={2.5} /> : <Icon className="h-4 w-4 sm:h-[22px] sm:w-[22px]" strokeWidth={1.75} />}
+                    {pr.complete ? <Check className="h-4 w-4 @lg:h-5 @lg:w-5" strokeWidth={2.5} /> : <Icon className="h-4 w-4 @lg:h-5 @lg:w-5" strokeWidth={1.75} />}
                   </span>
                   <span
-                    className={`text-[11px] leading-tight sm:text-[13px] ${isOpen ? "font-bold text-dark-slate" : "hidden font-medium text-dark-slate/60 md:inline"}`}
+                    className={`text-[11px] leading-tight @lg:text-xs ${isOpen ? "font-bold text-dark-slate" : "hidden font-medium text-dark-slate/60 @3xl:inline"}`}
                   >
                     {name}
                   </span>
                 </button>
-                {isOpen && <div className="hidden sm:block">{stepsBlock(listId)}</div>}
+                {isOpen && <div className="hidden @lg:block">{stepsBlock(listId)}</div>}
               </div>
             </li>
           );
         })}
       </ol>
-      <div className="mt-1.5 sm:hidden">{stepsBlock(`${listId}-m`)}</div>
+      <div className="mt-1.5 @lg:hidden">{stepsBlock(`${listId}-m`)}</div>
     </nav>
   );
 }
