@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { takeGuideHandoff, dropSharedGuideHandoff, saveGuideHandoff } from "@/lib/guideHandoff";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { newHomeDisplayFont } from "@/components/ny-startsida/fonts";
@@ -27,7 +28,6 @@ export type ProjectModelOption = { slug: string; title: string };
 // account, the login comes at "Skapa mitt projekt". Never in the URL. The
 // start page's dream box (DreamHero, #358) asks the questions itself and
 // hands its answers over under the same key, marked fromHome.
-const GUIDE_KEY = "gt:dream-guide";
 const GUIDE_KEEP_MS = 24 * 60 * 60 * 1000;
 
 type FollowUp = { question: string; answer: string };
@@ -109,8 +109,13 @@ export default function DreamGuide({
   const [thinking, setThinking] = useState(false);
   const [error, setError] = useState(false);
   const [creating, startCreating] = useTransition();
+  // The saved answers are taken once: a second run of the effect (React's
+  // development check) must not take another tab's copy instead.
+  const restored = useRef(false);
 
   useEffect(() => {
+    if (restored.current) return;
+    restored.current = true;
     // Back from logging in: everything answered, straight to the summary.
     // fromLogin: the answers were saved on the way to logging in (only then
     // is "welcome back" true; a restored guide alone isn't a return).
@@ -133,26 +138,18 @@ export default function DreamGuide({
       const firstOpen = GUIDE_AREAS.findIndex((a) => !g.answers?.[a]?.trim());
       setStep(g.partial && firstOpen >= 0 ? firstOpen : summaryStep);
     };
-    let local: (GuideInput & { at?: number; fromHome?: boolean; toLogin?: boolean; partial?: boolean }) | null = null;
-    try {
-      const raw = localStorage.getItem(GUIDE_KEY);
-      if (raw) {
-        localStorage.removeItem(GUIDE_KEY);
-        local = JSON.parse(raw) as GuideInput & { at?: number };
-      }
-    } catch {}
-    // Back from logging in (the server copy, made on the way there) wins over
-    // a start page dream from another tab, which stays for that tab
-    // (Codex, 33251781: two tabs, the wrong dream).
-    if (stashed && local && !local.toLogin) {
-      try {
-        localStorage.setItem(GUIDE_KEY, JSON.stringify(local));
-      } catch {}
-      return restore(stashed, true);
-    }
-    if (local && Date.now() - (local.at ?? 0) < GUIDE_KEEP_MS) return restore(local, local.toLogin === true);
-    // The server copy is only made on the way to logging in.
+    type Saved = GuideInput & { at?: number; fromHome?: boolean; toLogin?: boolean; partial?: boolean };
+    // This tab's own copy first; another tab's copy stays for that tab
+    // (Codex, 33251781 and 60b5a475: two tabs, the wrong dream).
+    const { own, shared } = takeGuideHandoff();
+    const fresh = (g: { at?: number } | null) => g && Date.now() - (g.at ?? 0) < GUIDE_KEEP_MS;
+    // Back from logging in: the server copy belongs to this very return.
     if (stashed) return restore(stashed, true);
+    if (own && fresh(own)) return restore(own as Saved, (own as Saved).toLogin === true);
+    if (shared && fresh(shared)) {
+      dropSharedGuideHandoff();
+      return restore(shared as Saved, (shared as Saved).toLogin === true);
+    }
     // Once, on arrival.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -214,9 +211,7 @@ export default function DreamGuide({
     setError(false);
     const data = { ...input(), withAi: ai };
     if (!isLoggedIn) {
-      try {
-        localStorage.setItem(GUIDE_KEY, JSON.stringify({ ...data, toLogin: true, at: Date.now() }));
-      } catch {}
+      saveGuideHandoff({ ...data, toLogin: true });
       startCreating(async () => {
         // Also on the server, so the answers survive a login link that
         // opens on another origin or in another browser.

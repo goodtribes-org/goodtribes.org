@@ -92,12 +92,28 @@ describe.each([["sv", sv], ["en", en]] as const)("%s", (locale, messages) => {
     expect(container.querySelector('[role="alert"]')?.textContent).toBe(messages.NewHomePage.scene.dreamSaveFailed);
   });
 
-  it("takes the box's text along from Starta ett projekt too", async () => {
+  it("takes the box's text along from Starta ett projekt too, and stays when it can't", async () => {
     show(<><HomeDreamBox /><HomeStartProjectLink label="start" /></>);
     typeDream(dream);
-    await act(async () => { container.querySelector<HTMLAnchorElement>("a")!.click(); });
+    const link = container.querySelector<HTMLAnchorElement>("a")!;
+    const setItem = jest.spyOn(Storage.prototype, "setItem").mockImplementation(() => { throw new Error("denied"); });
+    await act(async () => { link.click(); });
+    setItem.mockRestore();
+    expect(mockPush).not.toHaveBeenCalled();
+    expect(container.querySelector('[role="alert"]')?.textContent).toBe(messages.NewHomePage.scene.dreamSaveFailed);
+    await act(async () => { link.click(); });
     expect(mockPush.mock.calls).toEqual([["/projects/new"]]);
     expect(JSON.parse(localStorage.getItem("gt:dream-guide")!).answers).toEqual({ dream });
+  });
+
+  it("counts and leaves once, however many presses", async () => {
+    show(<><HomeDreamBox /><HomeStartProjectLink label="start" /></>);
+    typeDream(dream);
+    await click(submit());
+    await click(submit());
+    await act(async () => { container.querySelector<HTMLAnchorElement>("a")!.click(); });
+    expect(mockPush).toHaveBeenCalledTimes(1);
+    expect(countVisitEvent).toHaveBeenCalledTimes(1);
   });
 
   it("preserves answers through back, skip and handoff without putting text in the URL", async () => {

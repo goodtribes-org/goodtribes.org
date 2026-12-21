@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/navigation";
 import { Pencil, ArrowRight } from "lucide-react";
 import { countVisitEvent } from "@/components/PageVisitBeacon";
 import { MAX_ANSWER_LENGTH } from "@/lib/dreamGuide";
+import { saveGuideHandoff } from "@/lib/guideHandoff";
 
 // The start page's one-line dream box (Niklas's sketch, 2026-12-20): the
 // dream, then straight into Drömguiden with the answer kept under the key it
@@ -18,15 +19,23 @@ import { MAX_ANSWER_LENGTH } from "@/lib/dreamGuide";
 const INPUT_ID = "home-dream";
 const COUNTER_FROM = MAX_ANSWER_LENGTH - 200;
 
-/** Saves the box's text for the guide. False when the browser refuses. */
-function handOver(): boolean {
+const SAVE_FAILED = "gt:home-dream-save-failed";
+// One way out of the page at a time: a second press (the arrow twice, or the
+// arrow and then the link) neither counts nor navigates again (Codex,
+// 60b5a475). Reset when the box is shown again.
+let leaving = false;
+
+/** Saves the box's text for the guide and goes there. False when the browser refused. */
+function handOverAndGo(push: (href: string) => void): boolean {
+  if (leaving) return true;
   const dream = (document.getElementById(INPUT_ID) as HTMLInputElement | null)?.value.trim() ?? "";
-  try {
-    localStorage.setItem("gt:dream-guide", JSON.stringify({ answers: dream ? { dream } : {}, withAi: true, fromHome: true, partial: true, at: Date.now() }));
-  } catch {
+  if (!saveGuideHandoff({ answers: dream ? { dream } : {}, withAi: true, fromHome: true, partial: true })) {
+    window.dispatchEvent(new Event(SAVE_FAILED));
     return false;
   }
+  leaving = true;
   if (dream) countVisitEvent("dream-box-started");
+  push("/projects/new");
   return true;
 }
 
@@ -36,10 +45,16 @@ export default function HomeDreamBox() {
   const [dream, setDream] = useState("");
   const [saveFailed, setSaveFailed] = useState(false);
 
+  useEffect(() => {
+    leaving = false;
+    const failed = () => setSaveFailed(true);
+    window.addEventListener(SAVE_FAILED, failed);
+    return () => window.removeEventListener(SAVE_FAILED, failed);
+  }, []);
+
   function go(e: React.FormEvent) {
     e.preventDefault();
-    if (!handOver()) return setSaveFailed(true);
-    router.push("/projects/new");
+    handOverAndGo(router.push);
   }
 
   return (
@@ -92,9 +107,8 @@ export function HomeStartProjectLink({ label, className }: { label: string; clas
       className={className}
       onClick={(e) => {
         e.preventDefault();
-        // A refused save still opens the guide, just without the text.
-        handOver();
-        router.push("/projects/new");
+        // A refused save stays here with the box's message, like the arrow.
+        handOverAndGo(router.push);
       }}
     >
       {label}
