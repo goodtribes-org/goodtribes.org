@@ -9,6 +9,7 @@ import { routing } from "@/i18n/routing";
 import { Link } from "@/i18n/navigation";
 import Image from "next/image";
 import SessionProvider from "@/components/SessionProvider";
+import BackCacheGuard from "@/components/BackCacheGuard";
 import AuthNav from "@/components/AuthNav";
 import SearchButton from "@/components/SearchButton";
 import PersonalBar from "@/components/PersonalBar";
@@ -153,6 +154,7 @@ export default async function LocaleLayout({
         <NextIntlClientProvider>
           <StaleVersionReload version={process.env.APP_VERSION ?? null} />
           <SessionProvider session={session}>
+          <BackCacheGuard userId={session?.user?.id ?? null} />
             {/* Besök per sida och dag (#683): the page pattern only, no cookie. */}
             <PageVisitBeacon />
           <UserEventsProvider enabled={!!session?.user}>

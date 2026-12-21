@@ -21,9 +21,11 @@ export function Empty({ children }: { children: React.ReactNode }) {
 }
 
 // action: something beside the row, outside the link (Påminn senare, #485).
-export function Row({ href, title, meta, dot = "#2F7D3A", action }: { href: string; title: string; meta?: React.ReactNode; dot?: string; action?: React.ReactNode }) {
+// anchorId: the row's own id, so a way back from the card (#kort-<id>) lands
+// on this very row, even when two projects have a task with the same name.
+export function Row({ href, title, meta, dot = "#2F7D3A", action, anchorId }: { href: string; title: string; meta?: React.ReactNode; dot?: string; action?: React.ReactNode; anchorId?: string }) {
   return (
-    <li className="flex items-start">
+    <li id={anchorId} className="flex scroll-mt-28 items-start">
       <Link href={href} className="group flex min-w-0 flex-1 items-start gap-2.5 rounded-xl px-2 py-1.5 hover:bg-[#F6F6F3]">
         <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full" style={{ background: dot }} aria-hidden="true" />
         <span className="min-w-0">

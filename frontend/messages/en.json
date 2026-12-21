@@ -5777,7 +5777,8 @@
       "DONE": "Done"
     },
     "start": "I'll start",
-    "newLabel": "New task for the step"
+    "newLabel": "New task for the step",
+    "startCard": "I'll start: {title}"
   },
   "StepDone": {
     "markDone": "Done",
