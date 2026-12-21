@@ -24,18 +24,26 @@ export default function StepCards({ slug, stepKey, cards, canEdit, me, inline = 
   const router = useRouter();
   const [open, setOpen] = useState(inline);
   // A task written but not yet added stays when the support panel closes
-  // (Codex, 16.08): kept for this tab, project and step until it's added or
-  // cleared. Closing never adds it.
-  const draftKey = `gt:step-card-draft:${slug}:${stepKey}`;
-  const [title, setTitleState] = useState("");
+  // (Codex, 16.08): kept for this person, project and step in this tab,
+  // until it's added or cleared. Closing never adds it. Another person in
+  // the same tab never gets it (Codex, 59c8c7ed): the key has the person,
+  // and a switch empties the field unless they have their own draft.
+  // Nobody signed in: nothing is kept.
+  const draftKey = me ? `gt:step-card-draft:${me}:${slug}:${stepKey}` : null;
+  // The text is kept with the key it belongs to, so after a switch the old
+  // person's text isn't shown even for one render.
+  const [draft, setDraft] = useState<{ key: string | null; value: string }>({ key: null, value: "" });
+  const title = draft.key === draftKey ? draft.value : "";
   useEffect(() => {
+    let saved = "";
     try {
-      const saved = sessionStorage.getItem(draftKey);
-      if (saved) setTitleState(saved);
+      if (draftKey) saved = sessionStorage.getItem(draftKey) ?? "";
     } catch {}
+    setDraft({ key: draftKey, value: saved });
   }, [draftKey]);
   const setTitle = (v: string) => {
-    setTitleState(v);
+    setDraft({ key: draftKey, value: v });
+    if (!draftKey) return;
     try {
       if (v) sessionStorage.setItem(draftKey, v);
       else sessionStorage.removeItem(draftKey);
