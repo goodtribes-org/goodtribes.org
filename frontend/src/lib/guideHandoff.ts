@@ -85,3 +85,15 @@ export function takeGuideHandoff(id: string | null = handoffFromUrl()): { own: G
 export function dropSharedGuideHandoff() {
   drop(() => localStorage);
 }
+
+/** Puts this tab's copy back while the guide waits for a choice, so a reload still has it. */
+export function keepGuideHandoff(g: GuideHandoff) {
+  try {
+    sessionStorage.setItem(GUIDE_KEY, JSON.stringify(g));
+  } catch {}
+}
+
+/** Clears this tab's copy once the guide is done with it. */
+export function dropOwnGuideHandoff() {
+  drop(() => sessionStorage);
+}
