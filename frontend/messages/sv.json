@@ -6763,7 +6763,8 @@
     "pathReviewWhy": "{name} är klar. När du godkänner betalas kortet ut.",
     "pathGateTitle": "Vidare till {phase}?",
     "pathGateWhy": "Alla steg är klara. Underlaget finns på fasens sida.",
-    "asideTitle": "Stöd för arbetet"
+    "asideTitle": "Stöd för arbetet",
+    "shareAndHelp": "Dela och få hjälp"
   },
   "ProjectConversation": {
     "commentsTitle": "Kommentarer – {projectTitle}",
