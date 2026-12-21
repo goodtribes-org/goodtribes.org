@@ -43,7 +43,7 @@ export default async function HomeScene({ locale, task }: { locale: Locale; task
       </picture>
       {/* Keeps the text readable: an even veil on a phone, where the picture lies
           behind everything, a fade from the left on wider screens. */}
-      <div aria-hidden className="absolute inset-0 bg-white/65 sm:bg-transparent sm:bg-gradient-to-r sm:from-white/85 sm:via-white/40 sm:to-transparent" />
+      <div aria-hidden className="absolute inset-0 bg-white/65 lg:bg-transparent lg:bg-gradient-to-r lg:from-white/85 lg:via-white/40 lg:to-transparent" />
 
       <div className="relative mx-auto flex w-full max-w-7xl flex-1 flex-col px-5 pb-8 pt-[calc(var(--home-header-h,75px)+32px)] sm:px-6 lg:pt-[calc(var(--home-header-h,75px)+56px)]">
         <div className="flex max-w-[640px] flex-col gap-6">
