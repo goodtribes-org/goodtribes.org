@@ -214,6 +214,18 @@ export function getChecklistForPhase(phase: ProjectPhaseValue) {
   return INITIATIVE_CHECKLIST_ITEMS[phase];
 }
 
+// The (display) phase a step belongs to: step keys are unique across the
+// phases, so a step's own key says where a card for it belongs and which
+// phase page it's on (#852 follow-up: cards from Uppstart to Impact were
+// saved as Dröm). Null for an unknown key.
+export function phaseOfStep(stepKey: string | null | undefined): Exclude<ProjectPhaseValue, "SPRINT"> | null {
+  if (!stepKey) return null;
+  for (const p of DISPLAY_PHASES) {
+    if (getChecklistForPhase(p.value).some((i) => i.key === stepKey)) return p.value as Exclude<ProjectPhaseValue, "SPRINT">;
+  }
+  return null;
+}
+
 // Numbers a phase's checklist ("2.3", "2.3.1", "4.3", "4.3.2", …) from a
 // running top-level/sub-level counter. An item with `parentKey` set is a
 // sub-step of the item immediately before it that lacks one — it gets the

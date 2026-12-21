@@ -234,7 +234,11 @@ export async function createStepCard(projectSlug: string, stepKey: string, title
   const { CATEGORY_ORDER } = await import("@/lib/kanbanCategories");
   const text = title.trim();
   if (!text) return { error: "Skriv vad uppgiften är." };
-  return createCard(projectSlug, text, "TODO", undefined, undefined, undefined, undefined, undefined, undefined, CATEGORY_ORDER[0], { phase: "IDEA", stepKey });
+  // The step's own phase: the same card list is used from Dröm to Impact.
+  const { phaseOfStep } = await import("@/lib/projectPhase");
+  const phase = phaseOfStep(stepKey);
+  if (!phase) return { error: "Okänt steg." };
+  return createCard(projectSlug, text, "TODO", undefined, undefined, undefined, undefined, undefined, undefined, CATEGORY_ORDER[0], { phase, stepKey });
 }
 
 // "Jag börjar" in a step's card list: a real member takes an open card
