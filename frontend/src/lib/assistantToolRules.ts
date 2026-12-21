@@ -66,16 +66,16 @@ export const ASSISTANT_TOOLS: ToolDef[] = [
   {
     name: "read_project",
     description:
-      "Ett projekt jag är med i: beskrivning, fas, Social Lean Canvas (varje block märkt som tom, Antagande eller skriven av teamet), fasernas övriga dokument (documents: värdeerbjudande, impactmodell, lanserings-, etablerings- och skalningsplan, pilotutvärdering, impactuppföljning, med fältnycklar), förslag som redan väntar (openSuggestions), öppna kommentarstrådar på fälten (openComments), omvärldsbevakningen, projektets wikisidor och öppna kort med id. Läs ett dokument i sin helhet med read_document.",
+      "Ett projekt jag är med i: beskrivning, fas, Social Lean Canvas (varje block märkt tom, Utkast, Antagande eller Testat med utfall), fasernas övriga dokument (documents: värdeerbjudande, impactmodell, lanserings-, etablerings- och skalningsplan, pilotutvärdering, impactuppföljning, med fältnycklar), förslag som redan väntar (openSuggestions), öppna kommentarstrådar på fälten (openComments), omvärldsbevakningen, projektets wikisidor och öppna kort med id. Läs ett dokument i sin helhet med read_document.",
     agentDescription:
-      "Ett projekt agenten får arbeta i (från agent_projects): beskrivning, fas, Social Lean Canvas (varje block märkt som tom, Antagande eller skriven av teamet), fasernas övriga dokument (documents: värdeerbjudande, impactmodell, lanserings-, etablerings- och skalningsplan, pilotutvärdering, impactuppföljning, med fältnycklar), förslag som redan väntar (openSuggestions), öppna kommentarstrådar på fälten (openComments), omvärldsbevakningen, projektets wikisidor och öppna kort med id. Läs ett dokument i sin helhet med read_document.",
+      "Ett projekt agenten får arbeta i (från agent_projects): beskrivning, fas, Social Lean Canvas (varje block märkt tom, Utkast, Antagande eller Testat med utfall), fasernas övriga dokument (documents: värdeerbjudande, impactmodell, lanserings-, etablerings- och skalningsplan, pilotutvärdering, impactuppföljning, med fältnycklar), förslag som redan väntar (openSuggestions), öppna kommentarstrådar på fälten (openComments), omvärldsbevakningen, projektets wikisidor och öppna kort med id. Läs ett dokument i sin helhet med read_document.",
     scope: "READ",
     inputSchema: { type: "object", properties: projectArg, required: ["project"], additionalProperties: false },
   },
   {
     name: "read_document",
     description:
-      "Ett av projektets dokument, i vilken fas som helst: varje fält med text och status (tom, Antagande eller skriven av teamet), förslag som redan väntar på fältet (openSuggestions, med texten när du får se den) och öppna kommentarstrådar (openComments). Läs det innan du föreslår eller kommenterar, så att du inte föreslår samma sak två gånger. document \"wiki\" utan page listar wikisidorna; med page (sidans slug) visar det sidans text.",
+      "Ett av projektets dokument, i vilken fas som helst: varje fält med text och status (tom, Utkast, Antagande eller Testat med utfall; senare fasers planer bara tom eller har text), förslag som redan väntar på fältet (openSuggestions, med texten när du får se den) och öppna kommentarstrådar (openComments). Läs det innan du föreslår eller kommenterar, så att du inte föreslår samma sak två gånger. document \"wiki\" utan page listar wikisidorna; med page (sidans slug) visar det sidans text.",
     scope: "READ",
     inputSchema: {
       type: "object",
@@ -162,7 +162,7 @@ export const ASSISTANT_TOOLS: ToolDef[] = [
   {
     name: "write_draft",
     description:
-      "Skriver ett utkast i ett tomt fält i canvasen, värdeerbjudandet eller impactmodellen. Fältet märks Antagande tills teamet ändrar det. Fält som redan har text lämnas orörda; föreslå en ändring med suggest_change i stället.",
+      "Skriver ett utkast i ett tomt fält i canvasen, värdeerbjudandet eller impactmodellen. Fältet märks Utkast tills någon i teamet bekräftar det. Fält som redan har text lämnas orörda; föreslå en ändring med suggest_change i stället.",
     scope: "SUGGEST",
     inputSchema: {
       type: "object",
