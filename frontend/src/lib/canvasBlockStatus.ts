@@ -1,22 +1,22 @@
-import type { FieldKnowledgeStatus } from "@prisma/client";
+import { methodStatus, type MethodStatus, type StatusInput } from "@/lib/fieldTestRules";
 
-// A canvas block's state at a glance, drawn as its border colour
-// (LeanCanvasBlock): empty, has content but is still an assumption, or
-// confirmed ("Vet"). Calm, darker tones (2026-10-03, replacing the bright
-// red/amber/green): a deeper, muted red, a clear orange and a sage green. A block with content and no provenance
-// row counts as an assumption — the same default as FieldProvenance
-// ("everything starts as ANTAR").
-export type CanvasBlockStatus = "empty" | "assumed" | "known";
+// A canvas box's method status at a glance, drawn as its border colour
+// (Blueprint "Statusregler"): Ingen (no marking), Utkast (grey), Antagande
+// (blue), Testat (green) and Valt (neutral). The rule itself lives in
+// lib/fieldTestRules.ts; the colour is never the only signal, the badge
+// says the same in words.
+export type CanvasBlockStatus = MethodStatus;
 
-export function canvasBlockStatus(value: string | null | undefined, knowledge: FieldKnowledgeStatus | null | undefined): CanvasBlockStatus {
-  if (!value?.trim()) return "empty";
-  return knowledge === "VET" ? "known" : "assumed";
+export function canvasBlockStatus(value: string | null | undefined, info: StatusInput | null | undefined): CanvasBlockStatus {
+  return methodStatus(value, info);
 }
 
 export const CANVAS_BLOCK_BORDER: Record<CanvasBlockStatus, string> = {
-  empty: "border-[#B5524C]",
-  assumed: "border-[#E08A00]",
-  known: "border-[#6E9A7B]",
+  empty: "border-[#D9DDE1]",
+  draft: "border-[#9AA1A8]",
+  assumption: "border-[#4A72B0]",
+  tested: "border-[#5E9070]",
+  chosen: "border-[#7C8A86]",
 };
 
 // The soft shadow every canvas box has (Lean Canvas, value proposition,

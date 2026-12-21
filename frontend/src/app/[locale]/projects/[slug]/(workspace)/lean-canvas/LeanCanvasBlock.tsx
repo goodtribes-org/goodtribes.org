@@ -42,11 +42,11 @@ export default function LeanCanvasBlock({ projectSlug, field, area, label, hint,
   // "Använd delar": the editor opens with the suggestion to adapt; saving
   // then closes the suggestion and marks the field as an edited AI draft.
   const [draftFromSuggestion, setDraftFromSuggestion] = useState<string | null>(null);
-  // Mirrors the Vet/Antar badge so the border colour follows a toggle at
-  // once, not only after the server round-trip.
-  const [knowledge, setKnowledge] = useState(provenance?.status ?? null);
-  useEffect(() => setKnowledge(provenance?.status ?? null), [provenance?.status]);
-  const status = canvasBlockStatus(value, knowledge);
+  // Mirrors the badge so the border colour follows a change at once, not
+  // only after the server round-trip.
+  const serverStatus = canvasBlockStatus(value, provenance);
+  const [status, setStatus] = useState(serverStatus);
+  useEffect(() => setStatus(serverStatus), [serverStatus]);
   // Konsekvenskontroll: after a save that actually changed the text, hint
   // which other fields build on this one (lib/fieldDependencies.ts).
   const [changed, setChanged] = useState(false);
@@ -81,9 +81,9 @@ export default function LeanCanvasBlock({ projectSlug, field, area, label, hint,
                 entity="leanCanvas"
                 field={field}
                 info={provenance ?? undefined}
-                hasContent={!!value?.trim()}
+                value={value}
                 canEdit={canEdit}
-                onStatusChange={setKnowledge}
+                onStatusChange={setStatus}
               />
             )}
           </div>

@@ -1,3 +1,4 @@
+import { promptStatus, type StatusInput } from "@/lib/fieldTestRules";
 import { interviewCount as countInterviews } from "@/lib/interviews";
 import type { PhaseGateOutcome, Prisma } from "@prisma/client";
 import { evidenceSummary, uppstartStepsDone, UPPSTART_PAGE_STEPS, type Evidence } from "@/lib/mvp";
@@ -163,10 +164,10 @@ export async function runGateBrief(projectId: string, slug: string, userId: stri
   ]);
   if (!project) throw new InsightError("not_found");
 
-  const fieldLines = (entity: string, row: Record<string, unknown> | null, fields: readonly string[], prov: Record<string, { status: string }>) =>
+  const fieldLines = (entity: string, row: Record<string, unknown> | null, fields: readonly string[], prov: Record<string, StatusInput>) =>
     fields
       .filter((f) => typeof row?.[f] === "string" && (row[f] as string).trim())
-      .map((f) => `${entity}.${f} [${prov[f]?.status === "VET" ? "VET" : "ANTAR"}]: ${row![f]}`)
+      .map((f) => `${entity}.${f} [${promptStatus(row![f] as string, prov[f])}]: ${row![f]}`)
       .join("\n");
 
   const content = [
@@ -285,10 +286,10 @@ export async function runUppstartGateBrief(projectId: string, slug: string, user
 
   // The fields the smallest version tests: the solution side of both canvases.
   const SOLUTION_FIELDS = new Set(["solution", "uniqueValueProposition", "channels", "vpProducts", "vpRelievers", "vpCreators"]);
-  const fieldLines = (entity: string, row: Record<string, unknown> | null, fields: readonly string[], prov: Record<string, { status: string }>) =>
+  const fieldLines = (entity: string, row: Record<string, unknown> | null, fields: readonly string[], prov: Record<string, StatusInput>) =>
     fields
       .filter((f) => SOLUTION_FIELDS.has(f) && typeof row?.[f] === "string" && (row[f] as string).trim())
-      .map((f) => `${entity}.${f} [${prov[f]?.status === "VET" ? "VET" : "ANTAR"}]: ${row![f]}`)
+      .map((f) => `${entity}.${f} [${promptStatus(row![f] as string, prov[f])}]: ${row![f]}`)
       .join("\n");
   const evidence = evidenceSummary(tests.map((t) => t.signal));
   const SIGNAL_TEXT: Record<string, string> = { LIKED: "tyckte det var bra", CONTINUE: "vill fortsätta / anmälde sig", HELPING: "hjälper till / tog med någon", PAID: "betalade / lovade att betala" };

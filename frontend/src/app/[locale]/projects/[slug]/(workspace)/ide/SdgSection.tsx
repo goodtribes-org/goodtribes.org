@@ -60,7 +60,7 @@ export default function SdgSection({
           ))
         )}
         <div className="ml-auto">
-          <FieldProvenanceBadge projectSlug={slug} entity="project" field="sdgGoals" info={provenance} hasContent={goals.length > 0} canEdit={false} />
+          <FieldProvenanceBadge projectSlug={slug} entity="project" field="sdgGoals" info={provenance} hasContent={goals.length > 0} canEdit={false} chosen />
         </div>
       </div>
     );
@@ -72,7 +72,7 @@ export default function SdgSection({
         <p className={`text-sm ${selected.size > 5 ? "font-medium text-watermelon" : "text-dark-slate/60"}`}>
           {selected.size > 5 ? t("sdgTooMany", { count: selected.size }) : t("sdgRecommendation")}
         </p>
-        <FieldProvenanceBadge projectSlug={slug} entity="project" field="sdgGoals" info={provenance} hasContent={selected.size > 0} canEdit />
+        <FieldProvenanceBadge projectSlug={slug} entity="project" field="sdgGoals" info={provenance} hasContent={selected.size > 0} canEdit chosen />
       </div>
       <div className="grid grid-cols-3 gap-3 sm:grid-cols-5 md:grid-cols-6">
         {SDG_NUMBERS.map((n) => {

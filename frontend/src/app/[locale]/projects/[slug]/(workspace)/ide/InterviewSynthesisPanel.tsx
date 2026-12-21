@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import type { SynthesisContent } from "@/lib/ideaInsights";
-import { setFieldStatus } from "@/lib/actions/fieldProvenance";
+import { recordTest } from "@/lib/actions/fieldProvenance";
 import { synthesizeInterviews } from "./actions";
 
 const VERDICT_STYLE: Record<string, string> = {
@@ -31,8 +31,7 @@ export default function InterviewSynthesisPanel({
   slug: string;
   interviewCount: number;
   synthesis: SynthesisContent | null;
-  // Field keys still marked ANTAR right now (so a verdict already acted on
-  // shows as done).
+  // Field keys not tested yet (so a verdict already recorded shows as done).
   stillAssumed: string[];
   fieldLabels: Record<string, string>;
   personaById: Record<string, string>;
@@ -55,12 +54,19 @@ export default function InterviewSynthesisPanel({
     });
   }
 
-  function markKnown(key: string) {
-    const [entity, field] = key.split(".");
+  // The interviews tested the assumption: record it as Testat on the box,
+  // with the outcome they showed (supporting or contradicting — Testat means
+  // the test was done, not that it held).
+  function markTested(v: SynthesisContent["verdicts"][number]) {
+    const [entity, field] = v.field.split(".");
+    const outcome = v.verdict === "refuted" ? "CONTRADICTS" : "SUPPORTS";
+    const method = t("testedByInterviews", { count: v.interviewIds.length || synthesis?.interviewCount || 0, reason: v.reason ?? "" }).trim();
     startTransition(async () => {
       try {
-        await setFieldStatus(slug, entity, field, "VET");
-        setMarked((m) => new Set(m).add(key));
+        const res = await recordTest(slug, entity, field, outcome, method);
+        if (!res.ok) throw new Error(res.error);
+        setMarked((m) => new Set(m).add(v.field));
+        router.refresh();
       } catch {
         setError(t("genericError"));
       }
@@ -121,12 +127,12 @@ export default function InterviewSynthesisPanel({
                             : t("basedOnCount", { count: v.interviewIds.length })}
                         </p>
                       )}
-                      {canEdit && v.verdict === "confirmed" && (
+                      {canEdit && v.verdict !== "unclear" && (
                         isKnown ? (
-                          <p className="mt-2 text-xs font-medium text-seagrass">✓ {t("markedKnown")}</p>
+                          <p className="mt-2 text-xs font-medium text-seagrass">✓ {t("markedTested")}</p>
                         ) : (
-                          <button type="button" onClick={() => markKnown(v.field)} disabled={pending} className="mt-2 text-xs font-semibold text-seagrass hover:underline disabled:opacity-60">
-                            {t("markKnown")}
+                          <button type="button" onClick={() => markTested(v)} disabled={pending} className="mt-2 mr-3 text-xs font-semibold text-seagrass hover:underline disabled:opacity-60">
+                            {t("markTested")}
                           </button>
                         )
                       )}

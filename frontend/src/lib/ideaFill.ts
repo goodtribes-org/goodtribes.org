@@ -112,10 +112,12 @@ function proposed(v: unknown): ProposedField {
   return { value: str(o.value), basis: o.basis === "user" ? "user" : "inferred" };
 }
 
-export function statusFor(basis: Basis): FieldKnowledgeStatus {
-  // What the initiativtagare said themselves is known; anything the AI
-  // derived is an assumption until someone confirms it.
-  return basis === "user" ? "VET" : "ANTAR";
+export function statusFor(_basis: Basis): FieldKnowledgeStatus {
+  // Text the AI wrote is a draft (Utkast) until a person confirms it, also
+  // when it retells what the initiativtagare said (Blueprint: AI-utkast is
+  // never an Antagande of its own). Kept as a function so the basis can
+  // matter again without touching the call sites.
+  return "ANTAR";
 }
 
 export type Basics = {
