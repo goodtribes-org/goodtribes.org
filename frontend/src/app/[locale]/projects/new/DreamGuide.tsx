@@ -161,7 +161,7 @@ export default function DreamGuide({
     // Nothing handed over: what this person wrote last time, where they left off.
     const progress = readGuideProgress(userId, GUIDE_KEEP_MS);
     if (progress) {
-      restore(progress as Saved, false);
+      restore(progress as unknown as Saved, false);
       setStep(Math.min(Math.max(0, Number(progress.step) || 0), summaryStep));
       setResumed(true);
     }
