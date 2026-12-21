@@ -5811,7 +5811,11 @@
     "stepOnlyHint": "Markerar du bara steget står korten kvar, och inga Tribe Tokens delas ut.",
     "toReview": "{count, plural, one {Ett kort gick till granskning hos en annan ledare.} other {# kort gick till granskning hos en annan ledare.}}",
     "cardsLeft": "{count, plural, one {ett kort kvar} other {# kort kvar}}",
-    "undoHint": "Ångra gäller bara steget. Flyttade kort och utdelade tokens påverkas inte."
+    "undoHint": "Ångra gäller bara steget. Flyttade kort och utdelade tokens påverkas inte.",
+    "approveAndReview": "{count, plural, one {Godkänn ett kort} other {Godkänn # kort}} och skicka {review} till granskning",
+    "sendToReview": "{count, plural, one {Skicka ett kort till granskning} other {Skicka # kort till granskning}}",
+    "rounded": "Andelar som delas mellan flera personer visas avrundade till en decimal.",
+    "partial": "Steget är klart och {moved, plural, one {ett kort} other {# kort}} godkändes. Ett kort ändrades medan du godkände och står kvar utan utdelning. Se det under uppgifterna."
   },
   "MarketScanTemplate": {
     "recommended": "Rekommenderat",

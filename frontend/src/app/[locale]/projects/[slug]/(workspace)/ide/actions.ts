@@ -591,11 +591,21 @@ async function buildStepDonePreview(projectSlug: string, projectId: string, step
     awaitingDecision: !!c.awaitingDecisionAt,
     needsHelp: !!c.needsHelpAt,
   }));
-  // Everything that changes what happens or who gets paid.
-  const signature = JSON.stringify(
-    rows.map(({ c, outcome, payouts }) => [c.id, c.column, outcome, c.assigneeId, c.createdById, cardWorth(c), payouts.map((p) => [p.userId, p.tokens]), c.subtasks.map((st) => [st.id, st.done, st.completedById]), !!c.awaitingDecisionAt, !!c.needsHelpAt]),
-  );
-  return { cards, signature };
+  // Everything that changes what happens or who gets paid, per card (and
+  // the title the lead read): checked again for each card right before it
+  // moves (Codex, a5b6dd08).
+  const entries = rows.map(({ c, outcome, payouts }) => [c.id, c.title, c.column, outcome, c.assigneeId, c.createdById, cardWorth(c), payouts.map((p) => [p.userId, p.tokens]), c.subtasks.map((st) => [st.id, st.done, st.completedById]), !!c.awaitingDecisionAt, !!c.needsHelpAt]);
+  return { cards, signature: JSON.stringify(entries) };
+}
+
+/** A signature's per-card entries, by card id (the id is each entry's first field). */
+function entriesById(signature: string | undefined): Map<string, string> {
+  try {
+    const list = JSON.parse(signature ?? "[]") as unknown[][];
+    return new Map(list.map((e) => [String(e[0]), JSON.stringify(e)]));
+  } catch {
+    return new Map();
+  }
 }
 
 export async function previewStepDone(projectSlug: string, stepKey: string): Promise<StepDonePreview | { error: string }> {
@@ -619,7 +629,11 @@ export async function setStepDone(
   done: boolean,
   moveCards: boolean,
   signature?: string,
-): Promise<{ ok: true; moved: number; toReview: number; notMoved: string[] } | { changed: StepDonePreview } | { error: string }> {
+): Promise<
+  | { ok: true; moved: number; toReview: number; notMoved: string[] }
+  | { changed: StepDonePreview; partial?: { moved: number; toReview: number; notMoved: string[] } }
+  | { error: string }
+> {
   const session = await auth();
   if (!session?.user?.id) return { error: "Inte inloggad" };
   const project = await prisma.project.findUnique({ where: { slug: projectSlug }, select: { id: true } });
@@ -647,7 +661,17 @@ export async function setStepDone(
   const notMoved: string[] = [];
   if (toMove.length) {
     const { moveKanbanCard } = await import("@/lib/kanbanMove");
+    const seen = entriesById(signature);
     for (const card of toMove) {
+      // Each card exactly as the lead saw it, right before it moves: a card
+      // changed meanwhile stays, unpaid, and the new preview comes back with
+      // what already happened (Codex, a5b6dd08). Cards moved before it are
+      // Done, so a new attempt never pays them twice.
+      const fresh = await buildStepDonePreview(projectSlug, project.id, stepKey, session.user.id);
+      if (entriesById(fresh.signature).get(card.id) !== seen.get(card.id)) {
+        revalidatePath(`/projects/${projectSlug}`, "layout");
+        return { changed: fresh, partial: { moved, toReview, notMoved } };
+      }
       const res = await moveKanbanCard(card.id, "DONE", session.user.id);
       if (res && "error" in res && res.error) notMoved.push(card.title);
       else if (card.outcome === "review") toReview++;

@@ -5811,7 +5811,11 @@
     "stepOnlyHint": "If you only mark the step, the cards stay and no Tribe Tokens are given out.",
     "toReview": "{count, plural, one {One card went to review by another lead.} other {# cards went to review by another lead.}}",
     "cardsLeft": "{count, plural, one {one card left} other {# cards left}}",
-    "undoHint": "Undo only applies to the step. Moved cards and tokens given out are not affected."
+    "undoHint": "Undo only applies to the step. Moved cards and tokens given out are not affected.",
+    "approveAndReview": "{count, plural, one {Approve one card} other {Approve # cards}} and send {review} to review",
+    "sendToReview": "{count, plural, one {Send one card to review} other {Send # cards to review}}",
+    "rounded": "Shares split between several people are shown rounded to one decimal.",
+    "partial": "The step is done and {moved, plural, one {one card was} other {# cards were}} approved. A card changed while you approved and stays, with nothing paid. See it under the tasks."
   },
   "MarketScanTemplate": {
     "recommended": "Recommended",

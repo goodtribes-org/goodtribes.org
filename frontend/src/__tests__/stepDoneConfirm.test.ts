@@ -22,3 +22,22 @@ describe("Klar", () => {
     expect(actions).toMatch(/c\.subtasks\.map\(\(st\) => \[st\.id, st\.done, st\.completedById\]\)/);
   });
 });
+
+describe("Klar, after Codex a5b6dd08", () => {
+  const kanbanMove = readFileSync(join(__dirname, "../lib/kanbanMove.ts"), "utf8");
+
+  it("checks each card as the lead saw it right before it moves", () => {
+    const loop = actions.slice(actions.indexOf("for (const card of toMove)"));
+    const check = loop.indexOf("if (entriesById(fresh.signature).get(card.id) !== seen.get(card.id))");
+    expect(check).toBeGreaterThan(0);
+    expect(check).toBeLessThan(loop.indexOf("await moveKanbanCard(card.id"));
+  });
+
+  it("signs the title the lead read", () => {
+    expect(actions).toMatch(/const entries = rows\.map\(\(\{ c, outcome, payouts \}\) => \[c\.id, c\.title,/);
+  });
+
+  it("only notifies people about their tokens, never an agent", () => {
+    expect(kanbanMove).toMatch(/payees\.filter\(\(p\) => !isAgentEmail\(payeeEmails\.get\(p\.userId\)\)\)/);
+  });
+});
