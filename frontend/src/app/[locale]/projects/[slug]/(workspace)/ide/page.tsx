@@ -61,7 +61,7 @@ import OpenForHelpBox from "./OpenForHelpBox";
 import { isOpenDream } from "@/lib/openDreamRules";
 import ReleaseDream from "./ReleaseDream";
 import { getHandoverStatus } from "@/lib/dreamHandover";
-import { isOnlyGuest, loadGuestLinkState } from "@/lib/projectGuests";
+import { isOnlyGuest, loadGuestLinkState, openGuestLink } from "@/lib/projectGuests";
 import { ideaGateCriteria, type GateBrief } from "@/lib/phaseGate";
 import { currentAssumptions, latestInsight, type CritiqueContent, type SynthesisContent } from "@/lib/ideaInsights";
 import { isAiProjectStartAvailable } from "@/lib/aiProjectStart";
@@ -152,6 +152,9 @@ export default async function IdeaOverviewPage({
   // not the team's cards behind them.
   const onlyGuest = await isOnlyGuest(project.id, session.user.id);
   const inIdeaPhase = project.phase === "IDEA" || project.phase === "SPRINT";
+  // The link to "Dela och få hjälp" on Hem, only when Hem shows the group
+  // (same rule as arbetsyta/page.tsx: the Dröm phase, or something still open).
+  const shareOnHome = canEdit && (inIdeaPhase || !!project.openForHelpAt || !!(await openGuestLink(project.id)));
   const criterionLabel = (key: string) => tCheck(key as Parameters<typeof tCheck>[0]);
   const work = onlyGuest ? null : await getPhaseWork(slug, "IDEA");
   const decisionDate = (d: Date) => d.toLocaleDateString(locale === "sv" ? "sv-SE" : "en-GB", { day: "numeric", month: "short", year: "numeric" });
@@ -352,11 +355,11 @@ export default async function IdeaOverviewPage({
           canEdit={isLead}
           me={isRealMemberHere ? session.user.id : null}
           tools={
-            threeColumns && (nextTools || canEdit) ? (
+            threeColumns && (nextTools || shareOnHome) ? (
               <>
                 {nextTools}
                 {/* Sharing moved to Hem (#851); a way there from the step (Codex, 1e30ee99). */}
-                {canEdit && (
+                {shareOnHome && (
                   <Link href={`/projects/${slug}/arbetsyta#share-and-help-heading`} className="text-sm font-semibold text-seagrass hover:underline">
                     {t("shareOnHome")}
                   </Link>

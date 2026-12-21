@@ -470,7 +470,7 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
   const showGuestBox = inDream || !!guestState?.link;
   const shareTools = threeColumns && isLead && guestState && (showHelpBox || showGuestBox) ? (
     <section aria-labelledby="share-and-help-heading" className="flex flex-col gap-3">
-      <h3 id="share-and-help-heading" className="m-0 text-[15px] font-bold" style={{ color: ACCENT }}>{t("shareAndHelp")}</h3>
+      <h3 id="share-and-help-heading" tabIndex={-1} className="m-0 outline-none text-[15px] font-bold" style={{ color: ACCENT }}>{t("shareAndHelp")}</h3>
       {showHelpBox && <OpenForHelpBox slug={slug} open={!!project.openForHelpAt} />}
       {showGuestBox && (
         <GuestLinkBox
@@ -520,6 +520,7 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
               data={pathData}
               asideTitle={threeColumns ? t("asideTitle") : undefined}
               asideOpenLabel={t("asideOpen")}
+              asideFocusOnHash={shareTools ? "share-and-help-heading" : undefined}
               below={
                 // The feed and its post box, where the team talks (moved from the project page)
                 <div className="mt-10 max-w-[680px]">

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useTranslations } from "next-intl";
 import { PanelRight, X } from "lucide-react";
@@ -23,9 +23,18 @@ const WIDE = "(min-width: 1280px)";
  * nothing when the layout has no right column (flag off), so a page can
  * always include it.
  */
+// Lets content in the sheet close it (a button that leads to the middle,
+// Codex a5b6dd08). In the wide column there's nothing to close.
+const CloseAsideContext = createContext<() => void>(() => {});
+export function useCloseAside() {
+  return useContext(CloseAsideContext);
+}
+
 // openLabel: the narrow screens' button, when "Visa {title}" reads wrong
 // ("Visa stöd i steget", Codex 1e30ee99).
-export default function WorkspaceAside({ title, openLabel, children }: { title: string; openLabel?: string; children: ReactNode }) {
+// focusOnHash: an element id in the content. Arriving with #<id> opens the
+// sheet on narrow screens and moves focus there (a link from elsewhere).
+export default function WorkspaceAside({ title, openLabel, focusOnHash, children }: { title: string; openLabel?: string; focusOnHash?: string; children: ReactNode }) {
   const t = useTranslations("WorkspaceAside");
   const [slot, setSlot] = useState<HTMLElement | null>(null);
   const [openerSlot, setOpenerSlot] = useState<HTMLElement | null>(null);
@@ -66,6 +75,30 @@ export default function WorkspaceAside({ title, openLabel, children }: { title: 
     return () => cancelAnimationFrame(id);
   }, [wide, headingId]);
 
+  // Arriving with #<focusOnHash>: open the sheet (narrow) and focus the target
+  // once it's there (after the sheet has taken focus itself). A plain
+  // arrival leaves the sheet closed.
+  const [hashTarget, setHashTarget] = useState<string | null>(null);
+  useEffect(() => {
+    if (!slot || !focusOnHash || window.location.hash !== `#${focusOnHash}`) return;
+    setHashTarget(focusOnHash);
+    if (!window.matchMedia(WIDE).matches) setOpen(true);
+  }, [slot, focusOnHash]);
+  useEffect(() => {
+    if (!hashTarget || (!wide && !open)) return;
+    let tries = 0;
+    const id = window.setInterval(() => {
+      const el = document.getElementById(hashTarget);
+      if (el || ++tries > 20) {
+        window.clearInterval(id);
+        el?.scrollIntoView({ block: "start" });
+        el?.focus();
+        setHashTarget(null);
+      }
+    }, 100);
+    return () => window.clearInterval(id);
+  }, [hashTarget, wide, open]);
+
   if (!slot) return null;
 
   const body = (
@@ -76,6 +109,7 @@ export default function WorkspaceAside({ title, openLabel, children }: { title: 
   );
 
   if (wide) return createPortal(body, slot);
+  const close = () => setOpen(false);
 
   const opener = (
     <div className="flex justify-end">
@@ -88,7 +122,7 @@ export default function WorkspaceAside({ title, openLabel, children }: { title: 
         <PanelRight aria-hidden className="h-4 w-4" strokeWidth={2} />
         {openLabel ?? t("show", { title })}
       </button>
-      {open && createPortal(<Sheet title={title} onClose={() => setOpen(false)} closeLabel={t("close")}>{body}</Sheet>, document.body)}
+      {open && createPortal(<Sheet title={title} onClose={close} closeLabel={t("close")}><CloseAsideContext.Provider value={close}>{body}</CloseAsideContext.Provider></Sheet>, document.body)}
     </div>
   );
   return openerSlot ? createPortal(opener, openerSlot) : opener;
