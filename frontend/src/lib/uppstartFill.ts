@@ -1,3 +1,4 @@
+import { promptStatus, type StatusInput } from "@/lib/fieldTestRules";
 import { stepKeysFor } from "@/lib/phaseWork";
 import { successCriteriaText } from "@/lib/lanseringFill";
 import { getChecklistForPhase } from "@/lib/projectPhase";
@@ -129,11 +130,11 @@ export async function buildContext(projectId: string, slug: string): Promise<str
     latestInsight<SynthesisContent>(projectId, "INTERVIEW_SYNTHESIS"),
     prisma.phaseGateDecision.findFirst({ where: { projectId, fromPhase: { in: ["IDEA", "SPRINT"] }, outcome: "CONTINUE" }, orderBy: { createdAt: "desc" } }),
   ]);
-  const fields = (entity: string, row: unknown, keys: readonly string[], prov: Record<string, { status: string }>) =>
+  const fields = (entity: string, row: unknown, keys: readonly string[], prov: Record<string, StatusInput>) =>
     keys
       .map((f) => [f, str((row as Record<string, unknown> | null)?.[f])] as const)
       .filter(([, v]) => v)
-      .map(([f, v]) => `${entity}.${f} [${prov[f]?.status === "VET" ? "VET" : "ANTAR"}]: ${v}`)
+      .map(([f, v]) => `${entity}.${f} [${promptStatus(v, prov[f])}]: ${v}`)
       .join("\n");
   return [
     `Projekt: ${project?.title ?? slug} — ${project?.summary ?? ""}`,

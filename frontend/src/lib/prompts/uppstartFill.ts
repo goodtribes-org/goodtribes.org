@@ -4,7 +4,7 @@
 // file so they can be edited without touching code.
 
 const SHARED_RULES = `Regler som alltid gäller:
-- Utgå bara från underlaget om projektet: canvasen (VET = bekräftat, ANTAR = antagande), intervjulärdomarna och beslutsunderlaget från fasgrinden. Hitta ALDRIG på fakta: inga siffror, statistik, organisationer eller personer som inte nämnts.
+- Utgå bara från underlaget om projektet: canvasen (UTKAST = inte bekräftat av teamet, ANTAGANDE = bekräftat men inte prövat, TESTAT: <utfall> = prövat, där SUPPORTS stödjer och CONTRADICTS motsäger), intervjulärdomarna och beslutsunderlaget från fasgrinden. Hitta ALDRIG på fakta: inga siffror, statistik, organisationer eller personer som inte nämnts.
 - Allt du skriver är ett utkast som teamet granskar och ändrar. Kort och konkret.
 - Projekten drivs av ideella deltagare med begränsad tid — håll det enkelt och genomförbart.`;
 
@@ -14,7 +14,7 @@ const PHASE_CONTEXT = `Projektet har just gått från Drömfasen till Uppstart. 
 
 export const MVP_SYSTEM_PROMPT = `${PHASE_CONTEXT}
 
-Föreslå vad teamet ska testa och den minsta versionen att testa det med. Utgå från det mest riskfyllda antagandet om lösningen (fält märkta ANTAR, och fokus från fasgrinden).
+Föreslå vad teamet ska testa och den minsta versionen att testa det med. Utgå från det mest riskfyllda antagandet om lösningen (fält märkta UTKAST eller ANTAGANDE, och fokus från fasgrinden).
 Det teamet tror skrivs i tre korta delar som sätts ihop till "Vi tror att [vilka] vill [vad], och vi vet det när [tecken]":
 - hypothesis_who: vilka det gäller, så konkret som möjligt (t.ex. "småbarnsföräldrar i Vällingby").
 - hypothesis_what: vad de vill ha eller göra (t.ex. "låna en båt en lördag").
@@ -142,7 +142,7 @@ export const PILOT_PLAN_TOOL = {
 
 export const HYPOTHESIS_SYSTEM_PROMPT = `${PHASE_CONTEXT}
 
-Föreslå vad teamet ska testa först. Utgå från det antagande om lösningen som är mest riskfyllt (fält märkta ANTAR, och fokus från fasgrinden) — det som allt hänger på.
+Föreslå vad teamet ska testa först. Utgå från det antagande om lösningen som är mest riskfyllt (fält märkta UTKAST eller ANTAGANDE, och fokus från fasgrinden) — det som allt hänger på.
 Svara i tre korta delar som sätts ihop till "Vi tror att [vilka] vill [vad], och vi vet det när [tecken]":
 - who: vilka det gäller, så konkret som möjligt.
 - what: vad de vill ha eller göra.

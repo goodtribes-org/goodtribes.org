@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
-import { approveAiDraft, confirmAiGuess } from "@/lib/actions/fieldProvenance";
+import { confirmAiGuess } from "@/lib/actions/fieldProvenance";
 
 // One AI guess in "Börja här": Stämmer makes it known, Vet inte keeps it as
 // an assumption to test — both count it as answered, so the page brings up
@@ -47,7 +47,7 @@ export default function GuessCard({
     <li className="rounded-lg border border-amber-200 bg-amber-50/60 p-3">
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-xs font-semibold uppercase tracking-wide text-dark-slate/50">{label}</span>
-        <span className="rounded-full border border-amber-300 bg-amber-100 px-1.5 py-px text-[10px] font-medium text-amber-800">{tProv("aiGuess")}</span>
+        <span className="rounded-full border border-amber-300 bg-amber-100 px-1.5 py-px text-[10px] font-medium text-amber-800">{tProv("draftAi")}</span>
       </div>
       <p className="mt-1 whitespace-pre-line text-sm text-dark-slate/85">{text}</p>
       <div className="mt-2 flex flex-wrap gap-2">
@@ -65,9 +65,11 @@ export default function GuessCard({
         </a>
         <button
           type="button"
-          onClick={() => answer(approveAiDraft)}
+          // Not sure yet: it stays the team's assumption to test (Antagande),
+          // the same status as "Stämmer" — neither is proof.
+          onClick={() => answer(confirmAiGuess)}
           disabled={pending}
-          title={tProv("keepHint")}
+          title={tProv("assumptionHint")}
           className="rounded-md px-3 py-1 text-xs font-medium text-dark-slate/55 hover:text-dark-slate"
         >
           {t("keep")}

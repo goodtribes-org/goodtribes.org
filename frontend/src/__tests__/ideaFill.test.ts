@@ -55,8 +55,8 @@ describe("coerceProposals", () => {
     expect(p).toEqual({ problem: { value: "X", basis: "user" } });
   });
 
-  it("maps basis to vet/antar", () => {
-    expect(statusFor("user")).toBe("VET");
+  it("AI text is a draft whatever its basis (Blueprint: never an Antagande of its own)", () => {
+    expect(statusFor("user")).toBe("ANTAR");
     expect(statusFor("inferred")).toBe("ANTAR");
   });
 });

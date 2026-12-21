@@ -50,9 +50,9 @@ export default function ImpactModelBlock({ projectSlug, field, label, hint, valu
 
   // Border colour = the block's status, as on the Lean Canvas (empty / an
   // assumption / known), following the vet/antar badge as it changes.
-  const [knowledge, setKnowledge] = useState(provenance?.status ?? null);
-  useEffect(() => setKnowledge(provenance?.status ?? null), [provenance?.status]);
-  const status = canvasBlockStatus(value, knowledge);
+  const serverStatus = canvasBlockStatus(value, provenance);
+  const [status, setStatus] = useState(serverStatus);
+  useEffect(() => setStatus(serverStatus), [serverStatus]);
 
   return (
     <div className={`border-2 ${CANVAS_BLOCK_BORDER[status]} ${CANVAS_BLOCK_SHADOW} rounded-lg bg-white p-3 flex flex-col min-h-[150px] transition-colors`}>
@@ -67,9 +67,9 @@ export default function ImpactModelBlock({ projectSlug, field, label, hint, valu
                 entity="impactModel"
                 field={field}
                 info={provenance ?? undefined}
-                hasContent={!!value?.trim()}
+                value={value}
                 canEdit={canEdit}
-                onStatusChange={setKnowledge}
+                onStatusChange={setStatus}
               />
             </div>
           )}

@@ -1,5 +1,6 @@
 import { Prisma, type FieldAuthor, type FieldKnowledgeStatus } from "@prisma/client";
 import { logToolWork } from "@/lib/toolWork";
+import { readTests, sourcesAfterTextChange, sourcesWithTest, sourcesWithoutTest, textHash, normalizeText, METHOD_MAX, type FieldTest, type TestOutcome } from "@/lib/fieldTestRules";
 import { prisma } from "@/lib/prisma";
 import { LEAN_CANVAS_FIELDS } from "@/app/[locale]/projects/[slug]/(workspace)/lean-canvas/fields";
 import { VALUE_PROPOSITION_FIELDS } from "@/app/[locale]/projects/[slug]/(workspace)/value-proposition/fields";
@@ -32,6 +33,10 @@ export type ProvenanceInfo = {
   /** The initiativtagare said the words are right ("Ja, det stämmer"). Still an
    * assumption until tested (Niklas, 19 Dec); goes when the text changes. */
   confirmedByFounder?: boolean;
+  /** The test recorded for a version of the text (Testat only while the text is that version). */
+  test?: FieldTest;
+  /** The test of an earlier version, kept as a reference after the text changed. */
+  earlierTest?: FieldTest;
 };
 
 // Drömguiden's answers carried into the canvas are marked in sources, so the
@@ -50,11 +55,10 @@ export const FOUNDER_CONFIRMED_NOTE = "founderConfirmed";
 export function isFounderConfirmed(sources: unknown): boolean {
   return hasNote(sources, FOUNDER_CONFIRMED_NOTE);
 }
-/** Sources without the guide's and the confirmation's markers (real sources stay). */
+/** Sources without the guide's and the confirmation's markers (real sources
+ * stay); a current test becomes the earlier version's. For changed words. */
 export function withoutMarkers(sources: unknown): Prisma.InputJsonValue | typeof Prisma.DbNull {
-  const rest = Array.isArray(sources)
-    ? sources.filter((s) => !(s && typeof s === "object" && [GUIDE_SOURCE_NOTE, FOUNDER_CONFIRMED_NOTE].includes((s as { note?: unknown }).note as string)))
-    : [];
+  const rest = sourcesAfterTextChange(sources, [GUIDE_SOURCE_NOTE, FOUNDER_CONFIRMED_NOTE]);
   return rest.length ? (rest as Prisma.InputJsonValue) : Prisma.DbNull;
 }
 
@@ -109,7 +113,7 @@ export async function getFieldProvenance(
     where: { projectId, entity },
     select: { field: true, status: true, author: true, sources: true },
   });
-  return Object.fromEntries(rows.map((r) => [r.field, { status: r.status, author: r.author, ...(isFromGuide(r.sources) ? { fromGuide: true } : {}), ...(isFounderConfirmed(r.sources) ? { confirmedByFounder: true } : {}) }]));
+  return Object.fromEntries(rows.map((r) => [r.field, { status: r.status, author: r.author, ...(isFromGuide(r.sources) ? { fromGuide: true } : {}), ...(isFounderConfirmed(r.sources) ? { confirmedByFounder: true } : {}), ...readTests(r.sources) }]));
 }
 
 // Call after a human saves one or more fields. Only fields whose value
@@ -141,7 +145,7 @@ export async function recordHumanEdits(
         where: { projectId_entity_field: { projectId, entity, field } },
         create: { projectId, entity, field, author: next.author, status: next.status, updatedById: userId },
         // Changed words are no longer "from Drömguiden" or confirmed as they were.
-        update: { author: next.author, status: next.status, updatedById: userId, ...(prev?.fromGuide || prev?.confirmedByFounder ? { sources: withoutMarkers(rawSources[field]) } : {}) },
+        update: { author: next.author, status: next.status, updatedById: userId, ...(prev?.fromGuide || prev?.confirmedByFounder || prev?.test ? { sources: withoutMarkers(rawSources[field]) } : {}) },
       });
     }),
   );
@@ -164,10 +168,14 @@ export async function recordAiWrite(
 ): Promise<void> {
   const { projectId, entity, field, status, sources } = params;
   if (!isProvenanceField(entity, field)) throw new Error(`Unknown provenance field ${entity}.${field}`);
+  // A test of the words the AI replaces stays as the earlier version's.
+  const prev = await db.fieldProvenance.findUnique({ where: { projectId_entity_field: { projectId, entity, field } }, select: { sources: true } });
+  const earlier = sourcesAfterTextChange(prev?.sources).filter((s) => s && typeof s === "object" && (s as { note?: unknown }).note === "earlierTest");
+  const merged = earlier.length ? ([...(Array.isArray(sources) ? sources : sources ? [sources] : []), ...earlier] as Prisma.InputJsonValue) : sources;
   await db.fieldProvenance.upsert({
     where: { projectId_entity_field: { projectId, entity, field } },
-    create: { projectId, entity, field, status, author: "AI", sources, updatedById: null },
-    update: { status, author: "AI", sources, updatedById: null },
+    create: { projectId, entity, field, status, author: "AI", sources: merged, updatedById: null },
+    update: { status, author: "AI", sources: merged, updatedById: null },
   });
 }
 
@@ -206,5 +214,69 @@ export async function confirmFieldAsFounder(projectId: string, entity: Provenanc
     where: { projectId_entity_field: { projectId, entity, field } },
     create: { projectId, entity, field, status: "ANTAR", author: "USER", sources, updatedById: userId },
     update: { status: "ANTAR", sources, updatedById: userId },
+  });
+}
+
+// ─── Tests (Testat) ─────────────────────────────────────────────────────────
+
+const TESTABLE: ReadonlySet<ProvenanceEntity> = CONFIRMED_CONTENT;
+
+/** The text of a document field as it is now, for hashing the tested version. */
+async function currentFieldText(projectId: string, entity: ProvenanceEntity, field: string): Promise<string | null> {
+  const project = await prisma.project.findUnique({ where: { id: projectId }, select: { slug: true } });
+  if (!project) return null;
+  const where = { projectSlug: project.slug };
+  const row =
+    entity === "leanCanvas"
+      ? await prisma.leanCanvas.findUnique({ where })
+      : entity === "valueProposition"
+        ? await prisma.valueProposition.findUnique({ where })
+        : entity === "impactModel"
+          ? await prisma.impactModel.findUnique({ where })
+          : null;
+  const v = (row as Record<string, unknown> | null)?.[field];
+  return typeof v === "string" ? v : null;
+}
+
+export class FieldTestError extends Error {}
+
+/**
+ * Records that the field's current text was tested (Testat). The result
+ * holds for this version only. Testing a draft also confirms it: the team
+ * tested it as its assumption.
+ */
+export async function recordFieldTest(
+  projectId: string,
+  entity: ProvenanceEntity,
+  field: string,
+  params: { outcome: TestOutcome; method: string },
+  userId: string,
+): Promise<FieldTest> {
+  if (!isProvenanceField(entity, field) || !TESTABLE.has(entity)) throw new FieldTestError("not_testable");
+  const method = normalizeText(params.method).slice(0, METHOD_MAX);
+  if (!method) throw new FieldTestError("method_required");
+  const text = await currentFieldText(projectId, entity, field);
+  if (!normalizeText(text)) throw new FieldTestError("empty");
+  const test: FieldTest = { outcome: params.outcome, method, at: new Date().toISOString(), hash: textHash(text) };
+  const row = await prisma.fieldProvenance.findUnique({ where: { projectId_entity_field: { projectId, entity, field } }, select: { sources: true, author: true } });
+  const sources = sourcesWithTest(row?.sources, test) as Prisma.InputJsonValue;
+  await prisma.fieldProvenance.upsert({
+    where: { projectId_entity_field: { projectId, entity, field } },
+    create: { projectId, entity, field, status: "VET", author: "USER", sources, updatedById: userId },
+    update: { status: "VET", sources, updatedById: userId, ...(row?.author === "AI" ? { author: "AI_EDITED" as const } : {}) },
+  });
+  await logToolWork(projectId, userId, entity);
+  return test;
+}
+
+/** Undo a recorded test (it was recorded by mistake). Earlier tests stay. */
+export async function removeFieldTest(projectId: string, entity: ProvenanceEntity, field: string, userId: string): Promise<void> {
+  if (!isProvenanceField(entity, field)) throw new FieldTestError("not_testable");
+  const row = await prisma.fieldProvenance.findUnique({ where: { projectId_entity_field: { projectId, entity, field } }, select: { sources: true } });
+  if (!row) return;
+  const rest = sourcesWithoutTest(row.sources);
+  await prisma.fieldProvenance.update({
+    where: { projectId_entity_field: { projectId, entity, field } },
+    data: { sources: rest.length ? (rest as Prisma.InputJsonValue) : Prisma.DbNull, updatedById: userId },
   });
 }

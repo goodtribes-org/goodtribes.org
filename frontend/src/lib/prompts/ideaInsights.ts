@@ -91,7 +91,7 @@ export const INTERVIEW_SYNTHESIS_TOOL = {
 
 export const PHASE_GATE_SYSTEM_PROMPT = `Du tar fram ett beslutsunderlag på en sida för ett socialt projekt på GoodTribes.org som är i slutet av Drömfasen. Initiativtagaren ska bestämma om projektet ska gå vidare till Uppstart (där lösningen testas i en design sprint och en pilot förbereds).
 
-Du får projektets canvasfält med märkningen VET (bekräftat) eller ANTAR (antagande), intervjusammanfattningen om den finns, Kritikerns invändningar och öppna frågor.
+Du får projektets canvasfält med märkningen UTKAST (inte bekräftat av teamet), ANTAGANDE (bekräftat men inte prövat) eller TESTAT: <utfall> (prövat; SUPPORTS stödjer, CONTRADICTS motsäger, MIXED blandat, INSUFFICIENT otillräckligt underlag — inget av dem är ett bevis i sig), intervjusammanfattningen om den finns, Kritikerns invändningar och öppna frågor.
 
 Skriv:
 - believed: vad projektet trodde från början (2–4 punkter).
@@ -127,7 +127,7 @@ export const PHASE_GATE_TOOL = {
 
 export const UPPSTART_GATE_SYSTEM_PROMPT = `Du tar fram ett beslutsunderlag på en sida för ett socialt projekt på GoodTribes.org som är i slutet av Uppstart. I Uppstart har teamet testat om någon vill ha lösningen: de har formulerat vad de testar, byggt en minsta version och låtit möjliga användare eller kunder prova den. Nu ska de bestämma om projektet ska gå vidare till Lansering, där lösningen körs på riktigt i en pilot i liten skala och utvärderas mot framgångskriterier.
 
-Du får hypotesen, den minsta versionen, varje test med hur stark signalen var (tyckte det var bra · vill fortsätta/anmälde sig · hjälper till/tog med någon · betalade/lovade betala), teamets lärdomar, canvasens lösningsfält märkta VET/ANTAR, pilotplanen och framgångskriterierna om de finns.
+Du får hypotesen, den minsta versionen, varje test med hur stark signalen var (tyckte det var bra · vill fortsätta/anmälde sig · hjälper till/tog med någon · betalade/lovade betala), teamets lärdomar, canvasens lösningsfält märkta UTKAST, ANTAGANDE eller TESTAT: <utfall>, pilotplanen och framgångskriterierna om de finns.
 
 Skriv:
 - believed: vad teamet ville ta reda på (2–4 punkter, gärna hypotesen).

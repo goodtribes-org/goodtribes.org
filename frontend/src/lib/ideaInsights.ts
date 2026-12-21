@@ -1,3 +1,4 @@
+import { methodStatus } from "@/lib/fieldTestRules";
 import type Anthropic from "@anthropic-ai/sdk";
 import { wrapUntrusted } from "@/lib/untrusted";
 import type { AiInsightKind, Prisma } from "@prisma/client";
@@ -162,8 +163,9 @@ export async function runCritique(projectId: string, userId: string | null, jobI
   return critique;
 }
 
-// The canvas fields still marked as assumptions (ANTAR, or never marked —
-// untouched text counts as an assumption) that have content.
+// The canvas fields with content that are not tested yet (Utkast or
+// Antagande, lib/fieldTestRules.ts): what interviews and tests should probe.
+// A confirmed assumption is still untested, so it stays on the list.
 export async function currentAssumptions(projectId: string, slug: string): Promise<{ key: string; text: string }[]> {
   const [lc, vp, im, lcProv, vpProv, imProv] = await Promise.all([
     prisma.leanCanvas.findUnique({ where: { projectSlug: slug } }),
@@ -176,15 +178,15 @@ export async function currentAssumptions(projectId: string, slug: string): Promi
   const out: { key: string; text: string }[] = [];
   for (const f of LEAN_CANVAS_FIELDS) {
     const text = str((lc as Record<string, unknown> | null)?.[f]);
-    if (text && lcProv[f]?.status !== "VET") out.push({ key: `leanCanvas.${f}`, text });
+    if (text && methodStatus(text, lcProv[f]) !== "tested") out.push({ key: `leanCanvas.${f}`, text });
   }
   for (const f of VALUE_PROPOSITION_FIELDS) {
     const text = str((vp as Record<string, unknown> | null)?.[f]);
-    if (text && vpProv[f]?.status !== "VET") out.push({ key: `valueProposition.${f}`, text });
+    if (text && methodStatus(text, vpProv[f]) !== "tested") out.push({ key: `valueProposition.${f}`, text });
   }
   for (const f of IMPACT_MODEL_FIELDS) {
     const text = str((im as Record<string, unknown> | null)?.[f]);
-    if (text && imProv[f]?.status !== "VET") out.push({ key: `impactModel.${f}`, text });
+    if (text && methodStatus(text, imProv[f]) !== "tested") out.push({ key: `impactModel.${f}`, text });
   }
   return out;
 }
