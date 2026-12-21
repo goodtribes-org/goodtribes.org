@@ -1,4 +1,4 @@
-import { parseProjectInput } from "@/lib/github";
+import { normalizeItem, parseProjectInput } from "@/lib/github";
 import { columnForItem } from "@/lib/githubSync";
 import { columnForStatus, parseColumnMap, parseStatusOptions } from "@/lib/githubColumnMap";
 import type { GithubBoardItem } from "@/lib/github";
@@ -171,5 +171,25 @@ describe("columnForItem", () => {
 
   it("puts an item with no status in BACKLOG", () => {
     expect(columnForItem(item())).toBe("BACKLOG");
+  });
+});
+
+describe("normalizeItem: private repos never reach a public board", () => {
+  const base = { id: "PVTI_1", isArchived: false, fieldValueByName: { name: "Todo" } };
+  const issue = (isPrivate?: boolean) => ({
+    ...base,
+    content: { __typename: "Issue", number: 9, title: "Ta en pg_dump", body: "x", state: "OPEN", url: "https://github.com/o/r/issues/9", updatedAt: "2026-12-22T00:00:00Z", repository: { nameWithOwner: "o/r", ...(isPrivate === undefined ? {} : { isPrivate }) } },
+  });
+  it("skips an issue from a private repo", () => {
+    expect(normalizeItem(issue(true))).toBeNull();
+  });
+  it("skips an issue when GitHub didn't say the repo is public (fails closed)", () => {
+    expect(normalizeItem(issue(undefined))).toBeNull();
+  });
+  it("keeps an issue from a public repo", () => {
+    expect(normalizeItem(issue(false))?.title).toBe("Ta en pg_dump");
+  });
+  it("keeps draft items, which belong to no repo", () => {
+    expect(normalizeItem({ ...base, content: { __typename: "DraftIssue", title: "Utkast", body: null, updatedAt: "2026-12-22T00:00:00Z" } })?.type).toBe("draft");
   });
 });
