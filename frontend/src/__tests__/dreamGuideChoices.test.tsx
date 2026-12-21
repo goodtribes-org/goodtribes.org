@@ -35,10 +35,13 @@ afterEach(() => {
   act(() => root.unmount());
   localStorage.clear();
   sessionStorage.clear();
+  history.replaceState(null, "", "/");
 });
 async function showSummary(withoutAi = false) {
+  // As the start page hands it over: with its id in the copy and the address.
+  history.replaceState(null, "", "/projects/new?h=t1");
   sessionStorage.setItem("gt:dream-guide", JSON.stringify({
-    answers: { dream }, fromHome: true, withAi: true, at: Date.now(),
+    answers: { dream }, fromHome: true, withAi: true, at: Date.now(), handoff: "t1",
   }));
   await act(async () => root.render(<Guide isLoggedIn aiAvailable withoutAi={withoutAi} />));
   expect(document.querySelector("h1")?.textContent).toBe(t.summary.heading);
@@ -147,7 +150,8 @@ test("Sökfel går att försöka igen och redovisas separat från noll träffar"
 test("Stängd utmaning publicerar inget, svaren står kvar och privat utkast kan väljas", async () => {
   const { createProjectFromGuide } = require("../app/[locale]/projects/new/guide-actions");
   createProjectFromGuide.mockResolvedValueOnce({ targetClosed: "challenge" });
-  sessionStorage.setItem("gt:dream-guide", JSON.stringify({ answers: { dream }, fromHome: true, withAi: false, at: Date.now() }));
+  history.replaceState(null, "", "/projects/new?h=t2");
+  sessionStorage.setItem("gt:dream-guide", JSON.stringify({ answers: { dream }, fromHome: true, withAi: false, at: Date.now(), handoff: "t2" }));
   await act(async () => root.render(<Guide isLoggedIn aiAvailable withoutAi challenge={{ slug: "fiktiv", title: "Fiktiv fråga", organisation: "Övningsföreningen" }} />));
   const shareChoice = [...document.querySelectorAll("button")].find(b => b.textContent.startsWith(t.summary.shareTitle))!;
   await act(async () => shareChoice.click());
@@ -193,4 +197,22 @@ test("Börja om tömmer det sparade", async () => {
   await act(async () => button(t.startOver).click());
   expect(document.querySelector("textarea")!.value).toBe("");
   expect(localStorage.getItem("gt:dream-guide-progress:ali")).toBeNull();
+});
+
+test("En ny dröm från startsidan frågar innan den ersätter en påbörjad", async () => {
+  localStorage.setItem("gt:dream-guide-progress:ali", JSON.stringify({ answers: { dream: "Den gamla drömmen" }, step: 1, at: Date.now() }));
+  history.replaceState(null, "", "/projects/new?h=n1");
+  sessionStorage.setItem("gt:dream-guide", JSON.stringify({ answers: { dream: "Den nya drömmen" }, fromHome: true, partial: true, at: Date.now(), handoff: "n1" }));
+  await act(async () => root.render(<Guide userId="ali" isLoggedIn aiAvailable />));
+  expect(document.body.textContent).toContain(t.choiceKeep);
+  // Nothing saved over the begun one while the choice waits.
+  expect(JSON.parse(localStorage.getItem("gt:dream-guide-progress:ali")!).answers.dream).toBe("Den gamla drömmen");
+  await act(async () => button(t.choiceKeep).click());
+  expect(document.body.textContent).toContain(t.resumed);
+});
+test("En kvarlämnad överlämning utan id följer inte med till nästa person", async () => {
+  sessionStorage.setItem("gt:dream-guide", JSON.stringify({ answers: { dream: "Alis dröm" }, fromHome: true, partial: true, at: Date.now(), handoff: "a1" }));
+  await act(async () => root.render(<Guide userId="sara" isLoggedIn aiAvailable />));
+  expect(document.querySelector("textarea")!.value).toBe("");
+  expect(document.body.textContent).not.toContain("Alis dröm");
 });

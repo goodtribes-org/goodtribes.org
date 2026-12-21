@@ -84,6 +84,8 @@ export default async function NewProjectPage({
           </p>
         )}
         <DreamGuide
+          // A new person in the same tab gets a fresh guide (Codex, afc00e78).
+          key={userId ?? "guest"}
           userId={userId ?? null}
           isLoggedIn={!!userId}
           askName={!!userId && !me?.name?.trim()}

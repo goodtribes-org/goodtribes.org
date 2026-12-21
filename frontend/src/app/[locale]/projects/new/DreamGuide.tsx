@@ -117,10 +117,20 @@ export default function DreamGuide({
   // development check) must not take another tab's copy instead.
   const restored = useRef(false);
   const [resumed, setResumed] = useState(false);
+  // A new dream from the start page while another one was begun: the
+  // person picks (Codex, afc00e78), and nothing is saved over either until then.
+  const [choice, setChoice] = useState<{ saved: GuideInput & { step: number }; incoming: string } | null>(null);
+  const [saveFailed, setSaveFailed] = useState(false);
+  // Saving starts once the restored answers are in state (set together with
+  // them), so the first renders never overwrite or clear what was just read,
+  // also when React runs effects twice in development.
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
     if (restored.current) return;
     restored.current = true;
+    // Batched with whatever is restored below: saving begins on that render.
+    setReady(true);
     // Back from logging in: everything answered, straight to the summary.
     // fromLogin: the answers were saved on the way to logging in (only then
     // is "welcome back" true; a restored guide alone isn't a return).
@@ -153,13 +163,19 @@ export default function DreamGuide({
     const fresh = (g: { at?: number; answers?: unknown } | null) => g && Date.now() - (g.at ?? 0) < GUIDE_KEEP_MS && (hasAnswers(g) || !readGuideProgress(userId, GUIDE_KEEP_MS));
     // Back from logging in: the server copy belongs to this very return.
     if (stashed) return restore(stashed, true);
-    if (own && fresh(own)) return restore(own as Saved, (own as Saved).toLogin === true);
-    if (shared && fresh(shared)) {
-      dropSharedGuideHandoff();
-      return restore(shared as Saved, (shared as Saved).toLogin === true);
+    const progress = readGuideProgress(userId, GUIDE_KEEP_MS);
+    const savedDream = (progress?.answers as { dream?: string } | undefined)?.dream?.trim();
+    const handedOver = (own && fresh(own) ? own : shared && fresh(shared) ? shared : null) as Saved | null;
+    if (handedOver && handedOver === shared) dropSharedGuideHandoff();
+    if (handedOver) {
+      const incoming = handedOver.answers?.dream?.trim();
+      // A different dream than the one begun: ask before replacing it.
+      if (progress && savedDream && incoming && savedDream !== incoming && !handedOver.toLogin) {
+        setChoice({ saved: progress as unknown as GuideInput & { step: number }, incoming });
+      }
+      return restore(handedOver, handedOver.toLogin === true);
     }
     // Nothing handed over: what this person wrote last time, where they left off.
-    const progress = readGuideProgress(userId, GUIDE_KEEP_MS);
     if (progress) {
       restore(progress as unknown as Saved, false);
       setStep(Math.min(Math.max(0, Number(progress.step) || 0), summaryStep));
@@ -195,14 +211,16 @@ export default function DreamGuide({
   // Keep what has been written so far, so stopping halfway and coming back
   // finds it again (lib/guideProgress). Nothing written: nothing kept.
   useEffect(() => {
-    if (!restored.current) return;
+    if (!ready || choice) return;
     const wrote = GUIDE_AREAS.some((a) => answers[a]?.trim()) || unknown.length > 0 || step > 0;
-    if (wrote) saveGuideProgress(userId, input() as unknown as Record<string, unknown>, step);
+    if (wrote) setSaveFailed(!saveGuideProgress(userId, input() as unknown as Record<string, unknown>, step));
     else clearGuideProgress(userId);
     // input() reads the same state as the list below.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [answers, followUps, unknown, conditions, name, withAi, share, microTask, step, userId]);
+  }, [answers, followUps, unknown, conditions, name, withAi, share, microTask, step, userId, choice, ready]);
 
+  // A fresh, private start: nothing shared and no old challenge, call or
+  // model carried over (Codex, afc00e78), only what this page itself asks.
   function startOver() {
     clearGuideProgress(userId);
     setAnswers({});
@@ -210,8 +228,28 @@ export default function DreamGuide({
     setUnknown([]);
     setConditions({});
     setName("");
+    setShare(!!challenge || !!forCall);
+    setChallengeSlug(challenge?.slug);
+    setCallSlug(forCall?.slug);
+    setModelSlug(model?.slug);
+    setWithAi(!withoutAi && (aiAvailable || !isLoggedIn));
     setResumed(false);
     setStep(0);
+  }
+
+  function keepBegun() {
+    if (!choice) return;
+    const g = choice.saved;
+    setAnswers(g.answers ?? {});
+    setFollowUps(g.followUps ?? {});
+    setUnknown(Array.isArray(g.unknown) ? g.unknown : []);
+    setConditions(g.conditions ?? {});
+    setShare(g.share === true);
+    setChallengeSlug(g.challengeSlug ?? challenge?.slug);
+    setCallSlug(g.callSlug ?? forCall?.slug);
+    setStep(Math.min(Math.max(0, Number(g.step) || 0), summaryStep));
+    setResumed(true);
+    setChoice(null);
   }
 
   const go = (s: number) => {
@@ -270,8 +308,12 @@ export default function DreamGuide({
       } catch (e) {
         // A redirect (to the new project) is thrown on purpose.
         if (e && typeof e === "object" && "digest" in e && String((e as { digest: unknown }).digest).startsWith("NEXT_REDIRECT")) {
-          // Made: the project holds it now.
-          clearGuideProgress(userId);
+          // Made: the project holds it now, so both copies go. Not when the
+          // redirect is to logging in (an expired session): then it's kept.
+          if (!String((e as { digest: unknown }).digest).includes("/login")) {
+            clearGuideProgress(userId);
+            clearGuideProgress(null);
+          }
           throw e;
         }
         setError(true);
@@ -289,12 +331,23 @@ export default function DreamGuide({
         <div className="h-full rounded-full bg-seagrass transition-all" style={{ width: `${progress}%` }} />
       </div>
       <p className="mt-1 text-right text-xs text-dark-slate/45">{t("progress", { step: step + 1, total: steps })}</p>
-      {resumed && (
+      {choice ? (
+        <div role="group" aria-labelledby="guide-choice" className="mt-3 rounded-xl border border-seagrass/30 bg-seagrass/5 px-4 py-3 text-sm text-dark-slate">
+          <p id="guide-choice" className="m-0">{t("choice", { saved: choice.saved.answers?.dream ?? "", incoming: choice.incoming })}</p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            <button type="button" onClick={keepBegun} className="rounded-full border border-seagrass px-3 py-1 text-sm font-semibold text-dark-slate hover:bg-white">{t("choiceKeep")}</button>
+            <button type="button" onClick={() => setChoice(null)} className="rounded-full bg-seagrass px-3 py-1 text-sm font-semibold text-white hover:bg-seagrass/90">{t("choiceNew")}</button>
+          </div>
+        </div>
+      ) : resumed ? (
         <div role="status" className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-seagrass/30 bg-seagrass/5 px-4 py-2.5 text-sm text-dark-slate">
           <span>{t("resumed")}</span>
           <button type="button" onClick={startOver} className="text-sm font-semibold text-dark-slate/70 underline underline-offset-2 hover:text-dark-slate">{t("startOver")}</button>
         </div>
+      ) : step === 0 && (
+        <p className="mt-2 text-xs text-dark-slate/60">{t("notPublished")}</p>
       )}
+      {saveFailed && <p role="alert" className="mt-2 text-xs text-[#8A2A0B]">{t("saveFailed")}</p>}
 
       <div className="mt-4 rounded-3xl border border-dark-slate/10 bg-white p-6 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_12px_32px_-16px_rgba(0,0,0,0.15)] sm:p-8">
         {area && (

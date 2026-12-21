@@ -12,11 +12,15 @@ function store(userId: string | null): { key: string; storage: () => Storage } {
   return userId ? { key: `${PREFIX}:${userId}`, storage: () => localStorage } : { key: PREFIX, storage: () => sessionStorage };
 }
 
-export function saveGuideProgress(userId: string | null, data: Record<string, unknown>, step: number) {
+/** False when the browser wouldn't keep it (then the guide says so). */
+export function saveGuideProgress(userId: string | null, data: Record<string, unknown>, step: number): boolean {
   const { key, storage } = store(userId);
   try {
     storage().setItem(key, JSON.stringify({ ...data, step, at: Date.now() }));
-  } catch {}
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 export function readGuideProgress(userId: string | null, maxAgeMs: number): GuideProgress | null {
