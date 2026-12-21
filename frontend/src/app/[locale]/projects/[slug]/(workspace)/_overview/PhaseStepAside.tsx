@@ -1,5 +1,6 @@
 "use client";
 
+import { usePhaseStep } from "@/lib/phaseStepStore";
 import type { ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -32,11 +33,16 @@ export default function PhaseStepAside({
   tools?: ReactNode;
 }) {
   const t = useTranslations("PhaseStepAside");
+  const tStep = useTranslations("ProjectPhaseChecklist");
   const params = useSearchParams();
-  const step = params.get("step") ?? defaultStep;
+  // The step in the middle (PhaseSteps), so both columns agree.
+  const step = usePhaseStep(params.get("step") ?? defaultStep);
 
   return (
-    <WorkspaceAside title={t("title")}>
+    <WorkspaceAside title={t("title")} openLabel={t("open")}>
+      {step && !noTasks.includes(step) && tStep.has(step) && (
+        <p className="m-0 text-sm font-semibold text-dark-slate">{tStep(step)}</p>
+      )}
       {step && !noTasks.includes(step) ? (
         <StepCards key={step} slug={slug} stepKey={step} cards={cardsByStep[step] ?? []} canEdit={canEdit} me={me} inline />
       ) : (

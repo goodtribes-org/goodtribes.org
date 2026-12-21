@@ -149,9 +149,12 @@ export default function StepCards({ slug, stepKey, cards, canEdit, me, inline = 
                 e.preventDefault();
                 add();
               }}
-              className="mt-2 flex gap-2 border-t border-muted-teal/20 pt-2"
+              className="mt-2 flex flex-wrap gap-2 border-t border-muted-teal/20 pt-2"
             >
+              {/* A label that stays when the placeholder goes (Codex, 1e30ee99). */}
+              <label htmlFor={`new-step-card-${stepKey}`} className="w-full text-xs font-semibold text-dark-slate/70">{t("newLabel")}</label>
               <input
+                id={`new-step-card-${stepKey}`}
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder={t("newPlaceholder")}

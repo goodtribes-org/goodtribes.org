@@ -1,5 +1,6 @@
 "use client";
 
+import { usePhaseStep } from "@/lib/phaseStepStore";
 import type { ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -72,7 +73,8 @@ export default function DreamCanvasAside({
   const tField = useTranslations("LeanCanvasHistory");
   const tPage = useTranslations("LeanCanvasPage");
   const params = useSearchParams();
-  const step = params.get("step") ?? defaultStep;
+  // The step in the middle (PhaseSteps), so both columns agree.
+  const step = usePhaseStep(params.get("step") ?? defaultStep);
   const onCanvas = step === CANVAS_STEP;
   const chosen = onCanvas ? (LEAN_CANVAS_BLOCKS.find((b) => b.field === params.get("ruta"))?.field ?? "purpose") : null;
   const here = new Set<string>(onCanvas ? [chosen!] : (STEP_BLOCKS[step ?? ""] ?? []));

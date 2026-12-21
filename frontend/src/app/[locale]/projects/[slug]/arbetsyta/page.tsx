@@ -519,6 +519,7 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
             <WorkspacePath
               data={pathData}
               asideTitle={threeColumns ? t("asideTitle") : undefined}
+              asideOpenLabel={t("asideOpen")}
               below={
                 // The feed and its post box, where the team talks (moved from the project page)
                 <div className="mt-10 max-w-[680px]">

@@ -4537,7 +4537,8 @@
     "createdWithoutSuggestionsLimit": "You've asked for a lot of suggestions in the last hour, so the project was made without them. Your answers are in the description, and everything else works as usual.",
     "tagline": "From dream to business idea",
     "interviewAnswerAnon": "Answer via the form",
-    "guestUnnamed": "A guest"
+    "guestUnnamed": "A guest",
+    "shareOnHome": "Share and get help is on Home →"
   },
   "PhaseGate": {
     "intro": "The Dream phase is done when you know enough to start testing the solution. Here you see what's done, what the evidence says — and you make the call. You can move on even if something is missing; it's just noted.",
@@ -5771,7 +5772,8 @@
       "REVIEW": "In review",
       "DONE": "Done"
     },
-    "start": "I'll start"
+    "start": "I'll start",
+    "newLabel": "New task for the step"
   },
   "StepDone": {
     "markDone": "Done",
@@ -6782,7 +6784,8 @@
     "pathGateTitle": "On to {phase}?",
     "pathGateWhy": "All steps are done. The groundwork is on the phase's page.",
     "asideTitle": "Support for the work",
-    "shareAndHelp": "Share and get help"
+    "shareAndHelp": "Share and get help",
+    "asideOpen": "Show support for the work"
   },
   "ProjectConversation": {
     "commentsTitle": "Comments – {projectTitle}",
@@ -8245,8 +8248,9 @@
   },
   "PhaseStepAside": {
     "title": "Support for the step",
-    "noTasks": "The gate has no tasks of its own. Here the team decides how to go on.",
-    "canvas": "Social Lean Canvas",
-    "canvasHint": "The idea from the Dream phase that this phase builds on."
+    "noTasks": "Here you decide on the next phase. The gate has no tasks of its own.",
+    "canvas": "See the project's idea in Dream",
+    "canvasHint": "The Social Lean Canvas this phase builds on.",
+    "open": "Show support for the step"
   }
 }
