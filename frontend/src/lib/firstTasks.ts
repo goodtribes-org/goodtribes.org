@@ -149,7 +149,8 @@ export type FirstTaskFilters = {
   sdg: number | null;
   form: "nonprofit" | "commercial" | null;
   phase: "IDEA" | "PILOT" | "PRODUCTION" | "ESTABLISH" | "SCALE" | "IMPACT" | null;
-  time: "short" | "recurring" | null;
+  // "quarter" (MIN15 only) is the start page's own, never from the URL.
+  time: "quarter" | "short" | "recurring" | null;
   place: "remote" | "onsite" | null;
 };
 
@@ -204,7 +205,7 @@ function firstTaskWhere(f: FirstTaskFilters, scope: FirstTaskScope = {}): Prisma
     source: { not: "github" },
     ...NOT_BLOCKED,
     project,
-    ...(f.time === "short" ? { firstTaskTime: { in: ["MIN15", "HOUR1"] } } : f.time === "recurring" ? { firstTaskTime: "RECURRING" } : {}),
+    ...(f.time === "quarter" ? { firstTaskTime: "MIN15" } : f.time === "short" ? { firstTaskTime: { in: ["MIN15", "HOUR1"] } } : f.time === "recurring" ? { firstTaskTime: "RECURRING" } : {}),
     ...(f.place === "remote" ? { firstTaskPlace: null } : f.place === "onsite" ? { firstTaskPlace: { not: null } } : {}),
     ...(f.q
       ? {

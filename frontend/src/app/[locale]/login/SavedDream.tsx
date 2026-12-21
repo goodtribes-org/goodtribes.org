@@ -2,9 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
+import { peekGuideHandoff } from "@/lib/guideHandoff";
 
 // The dream the visitor gave in Drömguiden, read back from the guide's
-// localStorage copy ("gt:dream-guide", saved before it sends them here).
+// copy for this tab (lib/guideHandoff, saved before it sends them here).
 // Shows them it's kept, so logging in feels like the next step of what they
 // started, not a wall.
 export default function SavedDream() {
@@ -13,8 +14,7 @@ export default function SavedDream() {
 
   useEffect(() => {
     try {
-      const raw = localStorage.getItem("gt:dream-guide");
-      const dream = raw ? (JSON.parse(raw) as { answers?: { dream?: unknown } }).answers?.dream : null;
+      const dream = (peekGuideHandoff()?.answers as { dream?: unknown } | undefined)?.dream;
       if (typeof dream === "string" && dream.trim()) setText(dream.trim());
     } catch {
       // no storage: just no quote
