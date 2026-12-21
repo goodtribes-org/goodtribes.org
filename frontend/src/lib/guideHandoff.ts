@@ -58,21 +58,21 @@ const matches = (g: GuideHandoff | null, id: string | null) => (g && id && g.han
 
 /** The answers for this page, without taking them (the login page's quote). */
 export function peekGuideHandoff(id: string | null = handoffFromUrl()): GuideHandoff | null {
-  const own = read(() => sessionStorage);
-  // A tab's own copy, unless the address names another one.
-  if (own && (!id || own.handoff === id)) return own;
-  return matches(read(() => localStorage), id);
+  // Only the copy the address names (Codex, afc00e78): a copy left in the
+  // tab by someone else never comes back without its id.
+  return matches(read(() => sessionStorage), id) ?? matches(read(() => localStorage), id);
 }
 
 /**
  * Takes the answers for the guide: the copy the address names, from this
- * tab or the shared store. Without an id in the address, only this tab's
- * own copy. Another tab's shared copy is left alone.
+ * tab or the shared store. Without an id in the address, none (Codex,
+ * afc00e78: a handover left in the tab by someone else came back for the
+ * next person). Another tab's shared copy is left alone.
  */
 export function takeGuideHandoff(id: string | null = handoffFromUrl()): { own: GuideHandoff | null; shared: GuideHandoff | null } {
   const session = read(() => sessionStorage);
   const local = read(() => localStorage);
-  const own = session && (!id || session.handoff === id) ? session : null;
+  const own = matches(session, id);
   if (own) {
     drop(() => sessionStorage);
     if (local && local.handoff === own.handoff) drop(() => localStorage);

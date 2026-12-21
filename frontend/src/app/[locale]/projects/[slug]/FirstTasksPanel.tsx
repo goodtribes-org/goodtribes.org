@@ -154,7 +154,13 @@ export default function FirstTasksPanel({ tasks, slug, projectTitle, userId, tex
   // on a phone, 2026-12-21).
   const takeId = searchParams.get("take");
   useEffect(() => {
-    if (!takeId || handled.current === takeId) return;
+    // A link without take= clears the memory, so the same task's link opens
+    // it again later (Codex, afc00e78: take=X → close → take=X did nothing).
+    if (!takeId) {
+      handled.current = null;
+      return;
+    }
+    if (handled.current === takeId) return;
     handled.current = takeId;
     const rest = new URLSearchParams(searchParams.toString());
     rest.delete("take");
@@ -204,7 +210,9 @@ export default function FirstTasksPanel({ tasks, slug, projectTitle, userId, tex
       </>
       )}
       {open && (
-        <TakeSheet task={open} slug={slug} projectTitle={projectTitle} userId={userId} textLang={textLang} onClose={() => setOpen(null)} onDone={() => router.refresh()} />
+        // Keyed by the task: switching from one to another starts with an
+        // empty message, never the one written to the first (Codex, afc00e78).
+        <TakeSheet key={open.id} task={open} slug={slug} projectTitle={projectTitle} userId={userId} textLang={textLang} onClose={() => setOpen(null)} onDone={() => router.refresh()} />
       )}
     </div>
   );

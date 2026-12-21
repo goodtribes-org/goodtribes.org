@@ -6129,8 +6129,13 @@
     "fromCallIdea": "This idea belongs to the call “{title}” from {funder}. You become project lead and are responsible for the application and the team. The project becomes a private draft only the team sees, since several may apply for the same money. The application is submitted in the name of a GoodTribes entity and is reviewed by GoodTribes first. What you create belongs to the GoodTribes Foundation.",
     "agreementLink": "Read the Participant Agreement",
     "fromModel": "You're starting with {title} as a model. Your project gets their cards and wiki pages, but you write the texts yourself.",
-    "resumed": "You're carrying on where you left off. What you've written stays with you until you choose to share it.",
-    "startOver": "Start over"
+    "resumed": "You're carrying on where you left off. Your idea isn't published. You choose whether to share it.",
+    "startOver": "Start over",
+    "notPublished": "Nothing is published while you answer. You choose if and when to share your idea.",
+    "saveFailed": "Your browser isn't saving your answers, so they only last while this page is open.",
+    "choice": "You have a dream you started: “{saved}”. Do you want to carry on with it, or start with the new one: “{incoming}”?",
+    "choiceKeep": "Carry on with the one I started",
+    "choiceNew": "Start with the new one"
   },
   "FirstTasks": {
     "readTask": "Read about the task",
@@ -6796,7 +6801,8 @@
     "pathGateWhy": "All steps are done. The groundwork is on the phase's page.",
     "asideTitle": "Support for the work",
     "shareAndHelp": "Share and get help",
-    "asideOpen": "Show support for the work"
+    "asideOpen": "Show support for the work",
+    "viewTasks": "View tasks in Work →"
   },
   "ProjectConversation": {
     "commentsTitle": "Comments – {projectTitle}",

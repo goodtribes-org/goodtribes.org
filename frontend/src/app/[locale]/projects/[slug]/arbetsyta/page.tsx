@@ -500,6 +500,9 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
               <Link href={`${base}/invite`} className="rounded-lg border bg-white px-3 py-1 text-sm font-semibold text-dark-slate" style={{ borderColor: LINE }}>{t("invite")}</Link>
             )}
           </div>
+          {/* On a phone the project's rooms are only in the menu: the way to
+              the tasks, visible without scrolling (Codex, afc00e78, deltagartestets uppgift 3). */}
+          <Link href={`${base}/tasks`} className="mt-3 inline-flex text-sm font-semibold text-seagrass underline underline-offset-2 sm:hidden">{t("viewTasks")}</Link>
           {askDream && (
             <div className="mt-5 max-w-[680px]">
               <DreamConfirm slug={slug} purpose={askDream.text} fromGuide={askDream.fromGuide} />
