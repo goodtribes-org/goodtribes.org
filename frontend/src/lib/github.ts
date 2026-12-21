@@ -191,7 +191,7 @@ const BOARD_FRAGMENT = `
         ... on DraftIssue { title body createdAt updatedAt }
         ... on Issue {
           number title body state url updatedAt
-          repository { nameWithOwner }
+          repository { nameWithOwner isPrivate }
           author { login }
           assignees(first: 10) { nodes { login } }
           labels(first: 10) { nodes { name } }
@@ -199,7 +199,7 @@ const BOARD_FRAGMENT = `
         }
         ... on PullRequest {
           number title body state isDraft merged url updatedAt
-          repository { nameWithOwner }
+          repository { nameWithOwner isPrivate }
           author { login }
           assignees(first: 10) { nodes { login } }
           labels(first: 10) { nodes { name } }
@@ -229,7 +229,7 @@ interface RawProject {
   };
 }
 
-interface RawItem {
+export interface RawItem {
   id: string;
   isArchived: boolean;
   fieldValueByName: { name?: string } | null;
@@ -243,7 +243,7 @@ interface RawItem {
     merged?: boolean;
     url?: string;
     updatedAt?: string;
-    repository?: { nameWithOwner: string };
+    repository?: { nameWithOwner: string; isPrivate?: boolean };
     author?: { login: string } | null;
     assignees?: { nodes: { login: string }[] };
     labels?: { nodes: { name: string }[] };
@@ -251,11 +251,15 @@ interface RawItem {
   } | null;
 }
 
-function normalizeItem(raw: RawItem): GithubBoardItem | null {
+export function normalizeItem(raw: RawItem): GithubBoardItem | null {
   const content = raw.content;
   // An item whose content the PAT can't see (private repo outside its scope)
   // comes back with content: null. Skipping beats importing a blank card.
   if (!content || !content.title) return null;
+  // A card on a GoodTribes board is public wherever the project is: an issue
+  // or PR from a private repo (ops work, goodtribes-org/ops) must never be
+  // copied here, even when the PAT can read it. Draft items have no repo.
+  if (content.repository?.isPrivate !== false && content.__typename !== "DraftIssue") return null;
 
   const typename = content.__typename;
   const type: GithubBoardItem["type"] =
