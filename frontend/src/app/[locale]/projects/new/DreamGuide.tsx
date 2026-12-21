@@ -307,6 +307,8 @@ const restore = (g: Saved, fromLogin: boolean) => {
   function create(ai: boolean) {
     setError(false);
     const data = { ...input(), withAi: ai };
+    // The version as the guide saved it, to clear exactly that one after.
+    const saved = input() as unknown as Record<string, unknown>;
     if (!isLoggedIn) {
       const handoff = saveGuideHandoff({ ...data, toLogin: true });
       startCreating(async () => {
@@ -337,8 +339,8 @@ const restore = (g: Saved, fromLogin: boolean) => {
           if (!String((e as { digest: unknown }).digest).includes("/login")) {
             // Exactly this version: a newer one of the same dream in another
             // tab stays (Codex, a2c0dabb8).
-            clearGuideProgressFor(userId, data.answers ?? {});
-            clearGuideProgressFor(null, data.answers ?? {});
+            clearGuideProgressFor(userId, saved);
+            clearGuideProgressFor(null, saved);
           }
           throw e;
         }
