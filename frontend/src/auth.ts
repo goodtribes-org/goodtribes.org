@@ -7,6 +7,7 @@ import { sendEmail } from "@/lib/email";
 import { authConfig } from "@/auth.config";
 import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
 import { logger } from "@/lib/logger";
+import { publicSession } from "@/lib/sessionShape";
 import { emailLocaleFromMagicLink, emailLocaleFromPath, magicLinkEmail, welcomeEmail } from "@/lib/authEmails";
 
 
@@ -78,13 +79,10 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
     }),
   ],
   callbacks: {
+    // Only what the app uses goes out (lib/sessionShape.ts): never the
+    // session row's sessionToken or the rest of the user row.
     session({ session, user }) {
-      session.user.id = user.id;
-      session.user.onboardingDone = (user as { onboardingDone?: boolean }).onboardingDone ?? false;
-      session.user.siteRole = user.siteRole ?? "USER";
-      session.user.needsAgreementConsent =
-        !user.acceptedParticipantAgreementAt || !user.acceptedCodeOfConductAt;
-      return session;
+      return publicSession(session, user) as unknown as typeof session;
     },
   },
   events: {
