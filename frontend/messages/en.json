@@ -5778,20 +5778,38 @@
     "saving": "Saving…",
     "isDone": "This step is done",
     "undo": "Undo",
-    "alsoCards": "Also mark {count, plural, one {the step's open task} other {the step's # open tasks}} as done on the board",
     "moved": "{count, plural, one {# task was} other {# tasks were}} moved to Done on the board.",
     "notMoved": "Couldn't move: {titles}. Finish their subtasks first, or move them on the board.",
     "previewTitle": "Before the step is done",
-    "previewIntro": "{count, plural, one {The step has one open card.} other {The step has # open cards.}} If they move to Done, their tokens are paid out like this:",
-    "payee": "{name} gets {tokens} tokens",
-    "noPayee": "No one responsible: no one gets tokens for the work",
+    "previewIntro": "{count, plural, one {The step has one open card.} other {The step has # open cards.}} This is what happens if you approve:",
     "awaiting": "Waiting for a decision",
     "needsHelp": "Needs help",
-    "bonus": "Whoever created the card also gets {creator} tokens, and you who approve {approver}, per card.",
-    "doneAndMove": "Done, move the cards to Done",
-    "doneKeepCards": "Done, keep the cards",
     "cancel": "Cancel",
-    "unnamed": "A member without a name"
+    "unnamed": "A member without a name",
+    "changed": "Something changed since you looked. This is what holds now. Approve again if it's right.",
+    "column": "In: {column}",
+    "col": {
+      "BACKLOG": "Wishlist",
+      "TODO": "To do",
+      "DOING": "Doing",
+      "REVIEW": "Review"
+    },
+    "payout": {
+      "work": "{name} gets {tokens} tokens for the work",
+      "creator": "{name} gets {tokens} tokens for creating the card",
+      "approver": "{name} gets {tokens} tokens for approving"
+    },
+    "outcome": {
+      "review": "Goes to review by another lead, since your assistant worked on the card. No tokens now.",
+      "otherLead": "Already waits for another lead, since your assistant worked on the card. Stays.",
+      "subtasks": "Has unfinished subtasks. Stays, no tokens."
+    },
+    "approveAndMove": "{count, plural, one {Approve and move one card} other {Approve and move # cards}}",
+    "stepOnly": "Only mark the step as done",
+    "stepOnlyHint": "If you only mark the step, the cards stay and no Tribe Tokens are given out.",
+    "toReview": "{count, plural, one {One card went to review by another lead.} other {# cards went to review by another lead.}}",
+    "cardsLeft": "{count, plural, one {one card left} other {# cards left}}",
+    "undoHint": "Undo only applies to the step. Moved cards and tokens given out are not affected."
   },
   "MarketScanTemplate": {
     "recommended": "Recommended",

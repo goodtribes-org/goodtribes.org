@@ -499,57 +499,127 @@ export async function applyInterviewGuide(projectSlug: string, html: string): Pr
 // Cards move through moveKanbanCard, the board's own path: same membership,
 // subtask and token rules as dragging them there. "Ångra" only un-marks the
 // step; cards stay where they are.
+/** What "Klar" would do with one open card of the step. */
+export type StepDoneOutcome =
+  /** Moves to Done and pays out. */
+  | "done"
+  /** The approver's own assistant worked on it: goes to Review for another lead. */
+  | "review"
+  /** Already waits in Review for another lead (own assistant's card): stays. */
+  | "otherLead"
+  /** Subtasks not done: stays where it is. */
+  | "subtasks";
+
 export type StepDonePreviewCard = {
   id: string;
   title: string;
   column: string;
-  /** Who would get the card's tokens, and how many (rounded to a tenth). */
-  payees: { name: string | null; tokens: number }[];
+  outcome: StepDoneOutcome;
+  /**
+   * Who gets what if the card moves to Done: the work share per person, the
+   * creator's bonus and the approver's bonus, each to its actual recipient
+   * (an agent's share goes to Stiftelsen GoodTribes). Rounded to a tenth.
+   */
+  payouts: { name: string | null; tokens: number; kind: "work" | "creator" | "approver" }[];
   awaitingDecision: boolean;
   needsHelp: boolean;
 };
 
+export type StepDonePreview = { cards: StepDonePreviewCard[]; signature: string };
+
 /**
- * What "Klar" would do to the step's open cards, before anyone presses it
- * (#840): each card, who gets its tokens, and whether it waits for a
- * decision or needs help. The same rules as the move itself
- * (computeCardPayees, cardWorth); nothing is written here.
+ * What "Klar" would do to the step's open cards (#840): each card, what
+ * happens to it, and who gets its tokens, worked out with the move's own
+ * rules (subtasks, another lead for one's own assistant's card,
+ * computeCardPayees, cardWorth, agents' shares to the stewardship account).
+ * The signature lets the confirmation refuse anything the lead didn't see
+ * (Codex, 1e30ee99). Nothing is written here.
  */
-export async function previewStepDone(projectSlug: string, stepKey: string): Promise<{ cards: StepDonePreviewCard[]; bonus: { creator: number; approver: number } } | { error: string }> {
+async function buildStepDonePreview(projectSlug: string, projectId: string, stepKey: string, userId: string): Promise<StepDonePreview> {
+  const [{ computeCardPayees, CREATOR_BONUS_TOKENS, APPROVER_BONUS_TOKENS }, { cardWorth }, { agentUserIds, isAgentEmail, STEWARD }, { anotherLeadMustApprove }] = await Promise.all([
+    import("@/lib/payoutMath"),
+    import("@/lib/projectTimeline"),
+    import("@/lib/aiAgents"),
+    import("@/lib/assistantApprovalRules"),
+  ]);
+  const open = await prisma.kanbanCard.findMany({
+    // "Klar" exists on the Dröm steps (setStepDone checks the key).
+    where: { projectSlug, phase: { in: ["IDEA", "SPRINT"] }, stepKey, column: { not: "DONE" }, source: { not: "github" } },
+    select: {
+      id: true, title: true, column: true, priority: true, lockedTokenValue: true, assigneeId: true, createdById: true, viaAssistantUserId: true,
+      awaitingDecisionAt: true, needsHelpAt: true, subtasks: { select: { id: true, done: true, completedById: true }, orderBy: { id: "asc" } },
+    },
+    orderBy: { createdAt: "asc" },
+  });
+  // Another lead must approve one's own assistant's work, unless one leads alone.
+  const [otherLeads, agents] = await Promise.all([
+    prisma.projectMember.findMany({ where: { projectId, role: { in: [...PROJECT_LEAD_ROLES] }, userId: { not: userId } }, select: { userId: true } }),
+    agentUserIds(),
+  ]);
+  const selfApprovalBlocked = anotherLeadMustApprove(otherLeads.map((m) => m.userId), agents);
+
+  const rows = open.map((c) => {
+    const outcome: StepDoneOutcome = c.subtasks.some((st) => !st.done)
+      ? "subtasks"
+      : c.viaAssistantUserId === userId && selfApprovalBlocked
+        ? c.column === "REVIEW" ? "otherLead" : "review"
+        : "done";
+    const work = outcome === "done" ? computeCardPayees({ tokenValue: cardWorth(c), subtasks: c.subtasks, assigneeId: c.assigneeId }) : [];
+    const payouts =
+      outcome === "done"
+        ? [
+            ...work.map((p) => ({ userId: p.userId, tokens: p.tokens, kind: "work" as const })),
+            { userId: c.createdById, tokens: CREATOR_BONUS_TOKENS, kind: "creator" as const },
+            { userId, tokens: APPROVER_BONUS_TOKENS, kind: "approver" as const },
+          ]
+        : [];
+    return { c, outcome, payouts };
+  });
+  const ids = [...new Set(rows.flatMap((r) => r.payouts.map((p) => p.userId)))];
+  const users = ids.length ? await prisma.user.findMany({ where: { id: { in: ids } }, select: { id: true, name: true, email: true } }) : [];
+  // An agent's tokens land with the stewardship account (payeeFor in lib/tokens.ts).
+  const nameOf = (id: string) => {
+    const u = users.find((x) => x.id === id);
+    return u && isAgentEmail(u.email) && u.email !== STEWARD.email ? STEWARD.name : (u?.name ?? null);
+  };
+  const cards = rows.map(({ c, outcome, payouts }) => ({
+    id: c.id,
+    title: c.title,
+    column: c.column,
+    outcome,
+    payouts: payouts.map((p) => ({ name: nameOf(p.userId), tokens: Math.round(p.tokens * 10) / 10, kind: p.kind })),
+    awaitingDecision: !!c.awaitingDecisionAt,
+    needsHelp: !!c.needsHelpAt,
+  }));
+  // Everything that changes what happens or who gets paid.
+  const signature = JSON.stringify(
+    rows.map(({ c, outcome, payouts }) => [c.id, c.column, outcome, c.assigneeId, c.createdById, cardWorth(c), payouts.map((p) => [p.userId, p.tokens]), c.subtasks.map((st) => [st.id, st.done, st.completedById]), !!c.awaitingDecisionAt, !!c.needsHelpAt]),
+  );
+  return { cards, signature };
+}
+
+export async function previewStepDone(projectSlug: string, stepKey: string): Promise<StepDonePreview | { error: string }> {
   const session = await auth();
   if (!session?.user?.id) return { error: "Inte inloggad" };
   const project = await prisma.project.findUnique({ where: { slug: projectSlug }, select: { id: true } });
   if (!project) return { error: "Projektet hittades inte" };
   if (!(await hasProjectRole(project.id, session.user.id, PROJECT_LEAD_ROLES))) return { error: "Forbidden" };
-  const [{ computeCardPayees, CREATOR_BONUS_TOKENS, APPROVER_BONUS_TOKENS }, { cardWorth }] = await Promise.all([import("@/lib/payoutMath"), import("@/lib/projectTimeline")]);
-  const open = await prisma.kanbanCard.findMany({
-    where: { projectSlug, phase: { in: ["IDEA", "SPRINT"] }, stepKey, column: { not: "DONE" } },
-    select: { id: true, title: true, column: true, priority: true, lockedTokenValue: true, assigneeId: true, awaitingDecisionAt: true, needsHelpAt: true, subtasks: { select: { completedById: true } } },
-    orderBy: { createdAt: "asc" },
-  });
-  const rows = open.map((c) => ({ c, payees: computeCardPayees({ tokenValue: cardWorth(c), subtasks: c.subtasks, assigneeId: c.assigneeId }) }));
-  const ids = [...new Set(rows.flatMap((r) => r.payees.map((p) => p.userId)))];
-  const users = ids.length ? await prisma.user.findMany({ where: { id: { in: ids } }, select: { id: true, name: true } }) : [];
-  const nameOf = (id: string) => users.find((u) => u.id === id)?.name ?? null;
-  return {
-    cards: rows.map(({ c, payees }) => ({
-      id: c.id,
-      title: c.title,
-      column: c.column,
-      payees: payees.map((p) => ({ name: nameOf(p.userId), tokens: Math.round(p.tokens * 10) / 10 })),
-      awaitingDecision: !!c.awaitingDecisionAt,
-      needsHelp: !!c.needsHelpAt,
-    })),
-    bonus: { creator: CREATOR_BONUS_TOKENS, approver: APPROVER_BONUS_TOKENS },
-  };
+  return buildStepDonePreview(projectSlug, project.id, stepKey, session.user.id);
 }
 
+/**
+ * Marks the step done and, with moveCards, approves exactly what the lead
+ * saw: the preview is worked out again and must match `signature`, or
+ * nothing happens and the new preview comes back to look at (Codex,
+ * 1e30ee99: a card changed or added after the preview was paid out).
+ */
 export async function setStepDone(
   projectSlug: string,
   stepKey: string,
   done: boolean,
   moveCards: boolean,
-): Promise<{ ok: true; moved: number; notMoved: string[] } | { error: string }> {
+  signature?: string,
+): Promise<{ ok: true; moved: number; toReview: number; notMoved: string[] } | { changed: StepDonePreview } | { error: string }> {
   const session = await auth();
   if (!session?.user?.id) return { error: "Inte inloggad" };
   const project = await prisma.project.findUnique({ where: { slug: projectSlug }, select: { id: true } });
@@ -561,25 +631,30 @@ export async function setStepDone(
   if (!done) {
     await prisma.initiativeChecklistItem.deleteMany({ where: { projectId: project.id, itemKey: stepKey } });
     revalidatePath(`/projects/${projectSlug}`, "layout");
-    return { ok: true, moved: 0, notMoved: [] };
+    return { ok: true, moved: 0, toReview: 0, notMoved: [] };
+  }
+
+  let toMove: StepDonePreviewCard[] = [];
+  if (moveCards) {
+    const now = await buildStepDonePreview(projectSlug, project.id, stepKey, session.user.id);
+    if (now.signature !== signature) return { changed: now };
+    toMove = now.cards.filter((c) => c.outcome === "done" || c.outcome === "review");
   }
 
   await markChecklistDone(project.id, stepKey, session.user.id);
   let moved = 0;
+  let toReview = 0;
   const notMoved: string[] = [];
-  if (moveCards) {
+  if (toMove.length) {
     const { moveKanbanCard } = await import("@/lib/kanbanMove");
-    const open = await prisma.kanbanCard.findMany({
-      where: { projectSlug, phase: { in: ["IDEA", "SPRINT"] }, stepKey, column: { not: "DONE" } },
-      select: { id: true, title: true },
-    });
-    for (const card of open) {
+    for (const card of toMove) {
       const res = await moveKanbanCard(card.id, "DONE", session.user.id);
       if (res && "error" in res && res.error) notMoved.push(card.title);
+      else if (card.outcome === "review") toReview++;
       else moved++;
     }
   }
   revalidatePath(`/projects/${projectSlug}`, "layout");
-  return { ok: true, moved, notMoved };
+  return { ok: true, moved, toReview, notMoved };
 }
 

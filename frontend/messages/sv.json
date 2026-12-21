@@ -5778,20 +5778,38 @@
     "saving": "Sparar…",
     "isDone": "Steget är klart",
     "undo": "Ångra",
-    "alsoCards": "Markera även {count, plural, one {stegets öppna uppgift} other {stegets # öppna uppgifter}} som klar{count, plural, one {} other {a}} på tavlan",
     "moved": "{count, plural, one {# uppgift flyttades} other {# uppgifter flyttades}} till Klart på tavlan.",
     "notMoved": "Kunde inte flytta: {titles}. Gör klart deluppgifterna först, eller flytta dem på tavlan.",
     "previewTitle": "Innan steget blir klart",
-    "previewIntro": "{count, plural, one {Steget har ett öppet kort.} other {Steget har # öppna kort.}} Flyttas de till Klar betalas deras tokens ut så här:",
-    "payee": "{name} får {tokens} tokens",
-    "noPayee": "Ingen ansvarig: ingen får tokens för arbetet",
+    "previewIntro": "{count, plural, one {Steget har ett öppet kort.} other {Steget har # öppna kort.}} Så här blir det om du godkänner:",
     "awaiting": "Väntar på beslut",
     "needsHelp": "Behöver hjälp",
-    "bonus": "Den som skapade kortet får också {creator} tokens, och du som godkänner {approver}, per kort.",
-    "doneAndMove": "Klart, flytta korten till Klar",
-    "doneKeepCards": "Klart, korten står kvar",
     "cancel": "Avbryt",
-    "unnamed": "En medlem utan namn"
+    "unnamed": "En medlem utan namn",
+    "changed": "Något har ändrats sedan du tittade. Här är det som gäller nu. Godkänn igen om det stämmer.",
+    "column": "Står i: {column}",
+    "col": {
+      "BACKLOG": "Önskelista",
+      "TODO": "Att göra",
+      "DOING": "Pågår",
+      "REVIEW": "Granskning"
+    },
+    "payout": {
+      "work": "{name} får {tokens} tokens för arbetet",
+      "creator": "{name} får {tokens} tokens som skapare av kortet",
+      "approver": "{name} får {tokens} tokens för att godkänna"
+    },
+    "outcome": {
+      "review": "Går till granskning hos en annan ledare, eftersom din assistent har arbetat på kortet. Inga tokens nu.",
+      "otherLead": "Väntar redan på en annan ledare, eftersom din assistent har arbetat på kortet. Står kvar.",
+      "subtasks": "Har ofärdiga deluppgifter. Står kvar, inga tokens."
+    },
+    "approveAndMove": "{count, plural, one {Godkänn och flytta ett kort} other {Godkänn och flytta # kort}}",
+    "stepOnly": "Markera bara steget som klart",
+    "stepOnlyHint": "Markerar du bara steget står korten kvar, och inga Tribe Tokens delas ut.",
+    "toReview": "{count, plural, one {Ett kort gick till granskning hos en annan ledare.} other {# kort gick till granskning hos en annan ledare.}}",
+    "cardsLeft": "{count, plural, one {ett kort kvar} other {# kort kvar}}",
+    "undoHint": "Ångra gäller bara steget. Flyttade kort och utdelade tokens påverkas inte."
   },
   "MarketScanTemplate": {
     "recommended": "Rekommenderat",
