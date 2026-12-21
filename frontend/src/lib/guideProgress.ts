@@ -42,13 +42,27 @@ export function clearGuideProgress(userId: string | null) {
   } catch {}
 }
 
-/** Clears the saved answers only when they are this dream's (another tab's dream stays). */
-export function clearGuideProgressFor(userId: string | null, dream: string) {
+/** The answers as one comparable string: trimmed, empty ones left out, keys in order. */
+function answersKey(answers: Record<string, unknown>): string {
+  return JSON.stringify(
+    Object.keys(answers)
+      .sort()
+      .map((k) => [k, typeof answers[k] === "string" ? (answers[k] as string).trim() : answers[k]])
+      .filter(([, v]) => v !== "" && v !== undefined && v !== null),
+  );
+}
+
+/**
+ * Clears the saved answers only when they are exactly the version that was
+ * made: another dream, or a newer version of the same one in another tab,
+ * stays (Codex, 0ffcf116 and a2c0dabb8).
+ */
+export function clearGuideProgressFor(userId: string | null, answers: Record<string, unknown>) {
   const { key, storage } = store(userId);
   try {
     const raw = storage().getItem(key);
     if (!raw) return;
-    const saved = ((JSON.parse(raw) as { answers?: { dream?: string } }).answers?.dream ?? "").trim();
-    if (!saved || saved === dream.trim()) storage().removeItem(key);
+    const saved = (JSON.parse(raw) as { answers?: Record<string, unknown> }).answers ?? {};
+    if (answersKey(saved) === answersKey(answers)) storage().removeItem(key);
   } catch {}
 }

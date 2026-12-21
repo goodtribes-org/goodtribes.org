@@ -77,11 +77,15 @@ describe("guideHandoff", () => {
 });
 
 describe("clearGuideProgressFor", () => {
-  it("clears only the dream that was made, not another one begun", () => {
+  it("clears only the version that was made, not another dream or a newer version", () => {
     saveGuideProgress("ali", { answers: { dream: "B" } }, 1);
-    clearGuideProgressFor("ali", "A");
+    clearGuideProgressFor("ali", { dream: "A" });
     expect(localStorage.getItem("gt:dream-guide-progress:ali")).not.toBeNull();
-    clearGuideProgressFor("ali", "B");
+    // Same dream, but the saved copy has a newer answer 2 (another tab).
+    saveGuideProgress("ali", { answers: { dream: "B", problem: "nyare svar" } }, 2);
+    clearGuideProgressFor("ali", { dream: "B" });
+    expect(localStorage.getItem("gt:dream-guide-progress:ali")).not.toBeNull();
+    clearGuideProgressFor("ali", { dream: " B ", problem: "nyare svar" });
     expect(localStorage.getItem("gt:dream-guide-progress:ali")).toBeNull();
   });
 });

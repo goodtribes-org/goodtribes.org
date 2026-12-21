@@ -1,5 +1,6 @@
 export const dynamic = "force-dynamic";
 
+import ReturnFocusLink from "@/components/ReturnFocusLink";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { Link } from "@/i18n/navigation";
@@ -502,7 +503,7 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
           </div>
           {/* On a phone the project's rooms are only in the menu: the way to
               the tasks, visible without scrolling (Codex, afc00e78, deltagartestets uppgift 3). */}
-          <Link href={`${base}/tasks`} className="mt-3 inline-flex text-sm font-semibold text-seagrass underline underline-offset-2 sm:hidden">{t("viewTasks")}</Link>
+          <ReturnFocusLink id="visa-uppgifter" href={`${base}/tasks`} className="mt-3 inline-flex text-sm font-semibold text-seagrass underline underline-offset-2 sm:hidden">{t("viewTasks")}</ReturnFocusLink>
           {askDream && (
             <div className="mt-5 max-w-[680px]">
               <DreamConfirm slug={slug} purpose={askDream.text} fromGuide={askDream.fromGuide} />

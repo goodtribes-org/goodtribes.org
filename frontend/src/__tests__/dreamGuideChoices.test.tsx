@@ -249,3 +249,24 @@ test("Valet spärrar guiden och den nya drömmen finns kvar vid omladdning", asy
   expect(document.querySelector("[inert]")).toBeNull();
   expect(sessionStorage.getItem("gt:dream-guide")).toBeNull();
 });
+
+// Codex, a2c0dabb8 (omprov 3 av #900).
+test("En omladdning av inloggningens returlänk behåller det man valt sedan", async () => {
+  localStorage.setItem("gt:dream-guide-progress:ali", JSON.stringify({ answers: { dream: "Läsplatsen" }, microTask: false, stashId: "g1", step: 6, at: Date.now() }));
+  const stashed = { answers: { dream: "Läsplatsen" }, microTask: true, withAi: true };
+  await act(async () => root.render(<Guide userId="ali" isLoggedIn aiAvailable stashed={stashed} stashId="g1" />));
+  expect(JSON.parse(localStorage.getItem("gt:dream-guide-progress:ali")!).microTask).toBe(false);
+});
+test("Den nya drömmen från reservkopian finns kvar vid omladdning före valet", async () => {
+  localStorage.setItem("gt:dream-guide-progress:ali", JSON.stringify({ answers: { dream: "Läsplatsen" }, step: 1, at: Date.now() }));
+  history.replaceState(null, "", "/projects/new?h=x1");
+  // Only the shared copy (a login link opened in a new tab): nothing in this tab.
+  localStorage.setItem("gt:dream-guide", JSON.stringify({ answers: { dream: "Cykelverkstan" }, fromHome: true, partial: true, at: Date.now(), handoff: "x1" }));
+  await act(async () => root.render(<Guide userId="ali" isLoggedIn aiAvailable />));
+  expect(document.body.textContent).toContain(t.choiceKeep);
+  expect(JSON.parse(sessionStorage.getItem("gt:dream-guide")!).answers.dream).toBe("Cykelverkstan");
+  await act(async () => root.unmount());
+  root = createRoot(document.querySelector("main")!);
+  await act(async () => root.render(<Guide userId="ali" isLoggedIn aiAvailable />));
+  expect(document.body.textContent).toContain(t.choiceKeep);
+});
