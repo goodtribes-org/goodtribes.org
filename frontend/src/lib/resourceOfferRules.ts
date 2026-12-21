@@ -13,6 +13,8 @@ export type DeliveryKind = "RECEIVED" | "DISTRIBUTED";
 export type StepTotal = {
   /** The sum of the steps whose quantity is known. */
   known: number;
+  /** How many steps have a quantity (so 0 + unknown reads "0 and unknown"). */
+  knownSteps: number;
   /** How many steps have no quantity. */
   unknown: number;
   /** Whether anything was recorded at all. */
@@ -32,7 +34,7 @@ function total(steps: { quantity: number | null }[]): StepTotal {
     if (s.quantity === null) unknown += 1;
     else known += s.quantity;
   }
-  return { known, unknown, any: steps.length > 0 };
+  return { known, knownSteps: steps.length - unknown, unknown, any: steps.length > 0 };
 }
 
 export function offerChain(offered: number | null, deliveries: { kind: DeliveryKind; quantity: number | null }[]): OfferChain {
