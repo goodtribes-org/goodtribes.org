@@ -6898,9 +6898,8 @@
     "stewardTokens": "Stiftelsen GoodTribes förvaltar {tokens} ✦ för arbete som GoodTribes har gjort i projektet. Kontot har ingen röst och ingen vinstandel.",
     "resourceOfferAs": "Erbjud som",
     "resourceOfferAsSelf": "Mig själv",
-    "resourceOfferAsOrgNote": "Organisationens ägare och administratörer kan följa erbjudandet. De ser inte projektets arbetsyta.",
+    "resourceOfferAsOrgNote": "Ägare och administratörer i {org} kan följa erbjudandet. De ser inte projektets arbetsyta.",
     "resourceQuantity": "Antal",
-    "resourceQuantityOptional": "Valfritt",
     "resourceQuantityUnknown": "okänt",
     "resourceStepKind": "Vad har hänt?",
     "resourceStepReceived": "Mottaget",
@@ -6909,7 +6908,11 @@
     "resourceOrgConfirmed": "bekräftat av organisationen",
     "resourceStepRemoveConfirm": "Ta bort registreringen? Organisationens bekräftelse försvinner med den.",
     "resourceRecordStep": "Registrera mottaget eller utdelat",
-    "resourceForOrg": "för"
+    "resourceForOrg": "för",
+    "resourceQuantityHint": "Lämna tomt om antalet är okänt.",
+    "resourceStepNoteShared": "Anteckning (delas med {org})",
+    "resourceNotRepresentative": "Du kan inte längre företräda {org}.",
+    "resourceFollowOffers": "Följ erbjudanden"
   },
   "SettingsForm": {
     "weeklyTasksTitle": "Uppgifter som passar dig",
@@ -8291,7 +8294,7 @@
     "notImpact": "Visar vad som erbjudits, tagits emot och delats ut, inte vilken effekt det haft."
   },
   "OrgResources": {
-    "heading": "Resurser till projekt",
+    "heading": "Erbjudanden till projekt",
     "intro": "Det organisationen erbjudit projekt, och vad projekten registrerat som mottaget och utdelat. Bara ägare och administratörer ser sidan. Den visar inte projektens interna arbete.",
     "empty": "Organisationen har inte erbjudit något än. Ett erbjudande görs på ett projekts sida Stöd, under Resurser.",
     "toProject": "Till",
@@ -8303,12 +8306,13 @@
     "quantityUnknown": "okänt antal",
     "noSteps": "Projektet har inte registrerat något mottaget än.",
     "confirm": "Stämmer",
-    "unconfirm": "Ta tillbaka",
     "confirmed": "Bekräftat",
     "failed": "Det gick inte. Försök igen.",
-    "orgLinkHeading": "Resurser till projekt",
+    "orgLinkHeading": "Erbjudanden till projekt",
     "orgLinkCount": "{count, plural, one {Ett erbjudande att följa.} other {# erbjudanden att följa.}}",
     "orgLinkEmpty": "Inga erbjudanden än. Följ det ni erbjuder projekt här.",
-    "orgLinkCta": "Visa resurserna"
+    "orgLinkCta": "Följ erbjudanden",
+    "privateNeed": "Ett behov i ett projekt som inte är publikt",
+    "confirmStep": "Stämmer: {step}"
   }
 }

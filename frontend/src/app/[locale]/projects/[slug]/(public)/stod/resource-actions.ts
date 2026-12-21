@@ -101,7 +101,7 @@ export async function offerResource(slug: string, needId: string, message: strin
   const quantity = parseQuantity(opts.quantity);
   if (quantity === "bad") return { error: "quantity" };
   const organisationId = opts.organisationId || null;
-  if (organisationId && !(await representsOrganisation(organisationId, userId))) return { error: "forbidden" };
+  if (organisationId && !(await representsOrganisation(organisationId, userId))) return { error: "notRepresentative" };
   const project = await projectFor(slug);
   if (!project) return { error: "notFound" };
   if (!project.publishedAt || project.hiddenAt) {

@@ -6898,9 +6898,8 @@
     "stewardTokens": "The GoodTribes Foundation holds {tokens} ✦ for work GoodTribes has done in the project. The account has no vote and no profit share.",
     "resourceOfferAs": "Offer as",
     "resourceOfferAsSelf": "Myself",
-    "resourceOfferAsOrgNote": "The organisation's owners and admins can follow the offer. They don't see the project's workspace.",
+    "resourceOfferAsOrgNote": "Owners and admins of {org} can follow the offer. They don't see the project's workspace.",
     "resourceQuantity": "Quantity",
-    "resourceQuantityOptional": "Optional",
     "resourceQuantityUnknown": "unknown",
     "resourceStepKind": "What happened?",
     "resourceStepReceived": "Received",
@@ -6909,7 +6908,11 @@
     "resourceOrgConfirmed": "confirmed by the organisation",
     "resourceStepRemoveConfirm": "Remove this entry? The organisation's confirmation goes with it.",
     "resourceRecordStep": "Record received or passed on",
-    "resourceForOrg": "for"
+    "resourceForOrg": "for",
+    "resourceQuantityHint": "Leave blank if unknown.",
+    "resourceStepNoteShared": "Note (shared with {org})",
+    "resourceNotRepresentative": "You can no longer act on behalf of {org}.",
+    "resourceFollowOffers": "Track offers"
   },
   "SettingsForm": {
     "weeklyTasksTitle": "Tasks that fit you",
@@ -8291,7 +8294,7 @@
     "notImpact": "Shows what was offered, received and passed on, not what difference it made."
   },
   "OrgResources": {
-    "heading": "Resources for projects",
+    "heading": "Offers to projects",
     "intro": "What the organisation has offered to projects, and what the projects recorded as received and passed on. Only owners and admins see this page. It doesn't show the projects' internal work.",
     "empty": "The organisation hasn't offered anything yet. Offers are made on a project's Support page, under Resources.",
     "toProject": "To",
@@ -8303,12 +8306,13 @@
     "quantityUnknown": "unknown quantity",
     "noSteps": "The project hasn't recorded anything received yet.",
     "confirm": "That's right",
-    "unconfirm": "Take back",
     "confirmed": "Confirmed",
     "failed": "That didn't work. Try again.",
-    "orgLinkHeading": "Resources for projects",
+    "orgLinkHeading": "Offers to projects",
     "orgLinkCount": "{count, plural, one {One offer to follow.} other {# offers to follow.}}",
     "orgLinkEmpty": "No offers yet. Follow what you offer projects here.",
-    "orgLinkCta": "See the resources"
+    "orgLinkCta": "Track offers",
+    "privateNeed": "A need in a project that isn't public",
+    "confirmStep": "That's right: {step}"
   }
 }

@@ -5,8 +5,8 @@ describe("offerChain", () => {
   it("30 offered and nothing received stays exactly that", () => {
     const c = offerChain(30, []);
     expect(c.offered).toBe(30);
-    expect(c.received).toEqual({ known: 0, unknown: 0, any: false });
-    expect(c.distributed).toEqual({ known: 0, unknown: 0, any: false });
+    expect(c.received).toEqual({ known: 0, knownSteps: 0, unknown: 0, any: false });
+    expect(c.distributed).toEqual({ known: 0, knownSteps: 0, unknown: 0, any: false });
   });
 
   it("keeps a partial delivery next to what was offered, never folded together", () => {
@@ -22,8 +22,13 @@ describe("offerChain", () => {
       { kind: "DISTRIBUTED", quantity: null },
     ]);
     expect(c.offered).toBeNull();
-    expect(c.received).toEqual({ known: 5, unknown: 1, any: true });
-    expect(c.distributed).toEqual({ known: 0, unknown: 1, any: true });
+    expect(c.received).toEqual({ known: 5, knownSteps: 1, unknown: 1, any: true });
+    expect(c.distributed).toEqual({ known: 0, knownSteps: 0, unknown: 1, any: true });
+  });
+
+  it("keeps a known 0 apart from an unknown quantity (0 and unknown, not just unknown)", () => {
+    const c = offerChain(30, [{ kind: "RECEIVED", quantity: 0 }, { kind: "RECEIVED", quantity: null }]);
+    expect(c.received).toEqual({ known: 0, knownSteps: 1, unknown: 1, any: true });
   });
 
   it("counts a step once, whatever the organisation confirmed", () => {

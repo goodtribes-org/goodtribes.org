@@ -42,7 +42,7 @@ export default async function OrgResourcesPage({ params }: { params: Promise<{ l
         <ul className="m-0 list-none space-y-4 p-0">
           {offers.map((o) => (
             <li key={o.id} className="rounded-2xl border border-[#E4E4DF] bg-white p-4">
-              <h2 className="m-0 text-base font-bold text-dark-slate">{o.needTitle}</h2>
+              <h2 className="m-0 text-base font-bold text-dark-slate">{o.needTitle ?? t("privateNeed")}</h2>
               <p className="m-0 mt-0.5 text-sm text-dark-slate/65">
                 {o.project ? (
                   <>{t("toProject")} <Link href={`/projects/${o.project.slug}`} className="font-semibold text-dark-slate hover:underline">{o.project.title}</Link></>
@@ -54,17 +54,20 @@ export default async function OrgResourcesPage({ params }: { params: Promise<{ l
               <div className="mt-3"><ResourceChain chain={o.chain} /></div>
               {o.steps.length > 0 ? (
                 <>
-                  <h3 className="mb-1 mt-3 text-xs font-bold uppercase tracking-[0.06em] text-dark-slate/55">{t("stepsHeading")}</h3>
+                  <h3 className="mb-1 mt-3 text-xs font-bold uppercase tracking-[0.06em] text-dark-slate/80">{t("stepsHeading")}</h3>
                   <ul className="m-0 list-none space-y-1.5 p-0 text-sm">
-                    {o.steps.map((s) => (
+                    {o.steps.map((s) => {
+                      const what = `${t(s.kind === "RECEIVED" ? "stepReceived" : "stepDistributed")}: ${s.quantity === null ? t("quantityUnknown") : s.quantity}`;
+                      return (
                       <li key={s.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[#FBFAF7] px-3 py-2">
                         <span className="min-w-0 text-dark-slate/80">
-                          {date(s.at)} · {t(s.kind === "RECEIVED" ? "stepReceived" : "stepDistributed")}: {s.quantity === null ? t("quantityUnknown") : s.quantity}
+                          {date(s.at)} · {what}
                           {s.note && <> · {s.note}</>}
                         </span>
-                        <ConfirmStepButton orgSlug={slug} deliveryId={s.id} confirmed={!!s.confirmedAt} />
+                        <ConfirmStepButton orgSlug={slug} deliveryId={s.id} confirmed={!!s.confirmedAt} step={`${what}, ${date(s.at)}`} />
                       </li>
-                    ))}
+                      );
+                    })}
                   </ul>
                 </>
               ) : (

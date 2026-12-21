@@ -8,7 +8,7 @@ export default function ResourceChain({ chain }: { chain: OfferChain }) {
   const t = useTranslations("ResourceChain");
   const step = (s: StepTotal, none: string, unit: "received" | "distributed") => {
     if (!s.any) return none;
-    if (s.known === 0 && s.unknown > 0) return t("unknownOnly", { count: s.unknown });
+    if (s.knownSteps === 0) return t("unknownOnly", { count: s.unknown });
     const base = t(unit, { count: s.known });
     return s.unknown > 0 ? `${base} ${t("plusUnknown", { count: s.unknown })}` : base;
   };
@@ -19,19 +19,19 @@ export default function ResourceChain({ chain }: { chain: OfferChain }) {
     <div className="@container">
       <dl className="m-0 grid grid-cols-1 gap-2 text-sm @md:grid-cols-3">
         <div className={cell}>
-          <dt className="text-[11px] font-bold uppercase tracking-[0.06em] text-dark-slate/55">{t("offeredLabel")}</dt>
+          <dt className="text-[11px] font-bold uppercase tracking-[0.06em] text-dark-slate/80">{t("offeredLabel")}</dt>
           <dd className="m-0 mt-0.5 font-semibold text-dark-slate">{chain.offered === null ? t("notStated") : t("offered", { count: chain.offered })}</dd>
         </div>
         <div className={cell}>
-          <dt className="text-[11px] font-bold uppercase tracking-[0.06em] text-dark-slate/55">{t("receivedLabel")}</dt>
+          <dt className="text-[11px] font-bold uppercase tracking-[0.06em] text-dark-slate/80">{t("receivedLabel")}</dt>
           <dd className="m-0 mt-0.5 font-semibold text-dark-slate">{step(chain.received, t("noneReceived"), "received")}</dd>
         </div>
         <div className={cell}>
-          <dt className="text-[11px] font-bold uppercase tracking-[0.06em] text-dark-slate/55">{t("distributedLabel")}</dt>
+          <dt className="text-[11px] font-bold uppercase tracking-[0.06em] text-dark-slate/80">{t("distributedLabel")}</dt>
           <dd className="m-0 mt-0.5 font-semibold text-dark-slate">{step(chain.distributed, t("noneDistributed"), "distributed")}</dd>
         </div>
       </dl>
-      <p className="m-0 mt-1.5 text-xs text-dark-slate/55">{t("notImpact")}</p>
+      <p className="m-0 mt-1.5 text-xs text-dark-slate/80">{t("notImpact")}</p>
     </div>
   );
 }
