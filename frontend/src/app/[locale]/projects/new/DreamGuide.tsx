@@ -1,6 +1,6 @@
 "use client";
 
-import { takeGuideHandoff, dropSharedGuideHandoff, saveGuideHandoff } from "@/lib/guideHandoff";
+import { takeGuideHandoff, dropSharedGuideHandoff, saveGuideHandoff, HANDOFF_PARAM } from "@/lib/guideHandoff";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
@@ -211,12 +211,15 @@ export default function DreamGuide({
     setError(false);
     const data = { ...input(), withAi: ai };
     if (!isLoggedIn) {
-      saveGuideHandoff({ ...data, toLogin: true });
+      const handoff = saveGuideHandoff({ ...data, toLogin: true });
       startCreating(async () => {
         // Also on the server, so the answers survive a login link that
         // opens on another origin or in another browser.
         const id = await stashGuide(data).catch(() => null);
-        const back = id ? `${pathname}?guide=${id}` : pathname;
+        const params = new URLSearchParams();
+        if (id) params.set("guide", id);
+        if (handoff) params.set(HANDOFF_PARAM, handoff);
+        const back = params.size ? `${pathname}?${params}` : pathname;
         router.push(`/login?from=dream&callbackUrl=${encodeURIComponent(back)}`);
       });
       return;
