@@ -1,4 +1,5 @@
 import { CHALLENGE_CARD_SELECT, canManageChallenges } from "@/lib/challenges";
+import { representsOrganisation } from "@/lib/resourceOffers";
 import { resolveOrgContent } from "@/lib/contentTranslation";
 import ChallengeCard from "@/components/challenges/ChallengeCard";
 import type { Locale } from "next-intl";
@@ -132,6 +133,11 @@ export default async function OrgDetailPage({
   // before it went into this page, målbilden steg B).
   const canAnswerJoins = isOwner || org.members.some((m) => m.userId === userId && m.role === "ADMIN");
 
+  // L6 (#882): the owners and admins follow the resources the organisation
+  // offered to projects on their own page.
+  const representsOrg = await representsOrganisation(org.id, userId);
+  const resourceOfferCount = representsOrg ? await prisma.projectResourceOffer.count({ where: { organisationId: org.id } }) : 0;
+
   // Utmaningar (#228): leads also see their drafts and can start a new one.
   const canStartChallenge = await canManageChallenges(org, userId);
   const orgChallenges = await prisma.challenge.findMany({
@@ -141,6 +147,7 @@ export default async function OrgDetailPage({
     select: CHALLENGE_CARD_SELECT,
   });
   const tChallenges = await getTranslations({ locale, namespace: "Challenges" });
+  const tResources = await getTranslations({ locale, namespace: "OrgResources" });
 
   const [pendingJoinRequests, orgProjects, reviewAgg, recentReviews, orgFiles, orgActivity] = await Promise.all([
     canAnswerJoins
@@ -458,6 +465,14 @@ export default async function OrgDetailPage({
       />
 
       <OrgPeople slug={slug} orgName={org.name} people={contributors} mine={myChoices} />
+
+      {representsOrg && (
+        <section className="mb-10 rounded-2xl border border-[#E4E4DF] bg-white p-4">
+          <h2 className="m-0 text-sm font-semibold text-dark-slate">{tResources("orgLinkHeading")}</h2>
+          <p className="m-0 mt-1 text-sm text-dark-slate/65">{resourceOfferCount > 0 ? tResources("orgLinkCount", { count: resourceOfferCount }) : tResources("orgLinkEmpty")}</p>
+          <Link href={`/org/${slug}/resurser`} className="mt-2 inline-block text-sm font-semibold text-seagrass hover:underline">{tResources("orgLinkCta")} →</Link>
+        </section>
+      )}
 
       {(orgChallenges.length > 0 || canStartChallenge) && (
         <section className="mb-10">

@@ -6834,7 +6834,8 @@
       "tooLong": "The text is too long.",
       "login": "You need to log in.",
       "notFound": "It couldn't be found.",
-      "forbidden": "Only the project's leads can change this."
+      "forbidden": "Only the project's leads can change this.",
+      "quantity": "Enter the quantity as a whole number, or leave it empty."
     }
   },
   "ProjectPublic": {
@@ -6894,7 +6895,21 @@
     "resourceEmptyLead": "Add things the project needs, such as a room, computers or a car. Visitors can then offer them.",
     "moveUp": "Move up",
     "moveDown": "Move down",
-    "stewardTokens": "The GoodTribes Foundation holds {tokens} ✦ for work GoodTribes has done in the project. The account has no vote and no profit share."
+    "stewardTokens": "The GoodTribes Foundation holds {tokens} ✦ for work GoodTribes has done in the project. The account has no vote and no profit share.",
+    "resourceOfferAs": "Offer as",
+    "resourceOfferAsSelf": "Myself",
+    "resourceOfferAsOrgNote": "The organisation's owners and admins can follow the offer. They don't see the project's workspace.",
+    "resourceQuantity": "Quantity",
+    "resourceQuantityOptional": "Optional",
+    "resourceQuantityUnknown": "unknown",
+    "resourceStepKind": "What happened?",
+    "resourceStepReceived": "Received",
+    "resourceStepDistributed": "Passed on",
+    "resourceStepNote": "Note",
+    "resourceOrgConfirmed": "confirmed by the organisation",
+    "resourceStepRemoveConfirm": "Remove this entry? The organisation's confirmation goes with it.",
+    "resourceRecordStep": "Record received or passed on",
+    "resourceForOrg": "for"
   },
   "SettingsForm": {
     "weeklyTasksTitle": "Tasks that fit you",
@@ -8260,5 +8275,40 @@
     "canvas": "See the project's idea in Dream",
     "canvasHint": "The Social Lean Canvas this phase builds on.",
     "open": "Show support for the step"
+  },
+  "ResourceChain": {
+    "offeredLabel": "Offered",
+    "receivedLabel": "Received",
+    "distributedLabel": "Passed on",
+    "notStated": "Quantity not stated",
+    "offered": "{count} offered",
+    "received": "{count} received",
+    "distributed": "{count} passed on",
+    "unknownOnly": "{count, plural, one {Unknown quantity, once} other {Unknown quantity, # times}}",
+    "plusUnknown": "{count, plural, one {and an unknown quantity once} other {and an unknown quantity # times}}",
+    "noneReceived": "Nothing recorded yet",
+    "noneDistributed": "Nothing recorded yet",
+    "notImpact": "Shows what was offered, received and passed on, not what difference it made."
+  },
+  "OrgResources": {
+    "heading": "Resources for projects",
+    "intro": "What the organisation has offered to projects, and what the projects recorded as received and passed on. Only owners and admins see this page. It doesn't show the projects' internal work.",
+    "empty": "The organisation hasn't offered anything yet. Offers are made on a project's Support page, under Resources.",
+    "toProject": "To",
+    "toPrivateProject": "To a project that isn't public",
+    "offeredOn": "offered {date}",
+    "stepsHeading": "Recorded by the project",
+    "stepReceived": "Received",
+    "stepDistributed": "Passed on",
+    "quantityUnknown": "unknown quantity",
+    "noSteps": "The project hasn't recorded anything received yet.",
+    "confirm": "That's right",
+    "unconfirm": "Take back",
+    "confirmed": "Confirmed",
+    "failed": "That didn't work. Try again.",
+    "orgLinkHeading": "Resources for projects",
+    "orgLinkCount": "{count, plural, one {One offer to follow.} other {# offers to follow.}}",
+    "orgLinkEmpty": "No offers yet. Follow what you offer projects here.",
+    "orgLinkCta": "See the resources"
   }
 }

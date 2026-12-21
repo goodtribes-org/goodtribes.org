@@ -5,19 +5,33 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { MAX_RESOURCE_DETAIL, MAX_RESOURCE_OFFER, MAX_RESOURCE_TITLE, MAX_RESOURCE_WHEN } from "@/lib/projectResources";
-import { deleteResourceNeed, moveResourceNeed, offerResource, saveResourceNeed, setResourceNeedFulfilled } from "./resource-actions";
+import { deleteResourceNeed, moveResourceNeed, offerResource, recordResourceDelivery, removeResourceDelivery, saveResourceNeed, setResourceNeedFulfilled } from "./resource-actions";
+import ResourceChain from "@/components/ResourceChain";
+import { MAX_DELIVERY_NOTE, type DeliveryKind, type OfferChain } from "@/lib/resourceOfferRules";
 
 // Resurser under Stöd (#400): the things the project takes in or borrows.
 // Visitors offer something with "Jag kan bidra"; leads write the needs, see
 // the offers under each and close a need when it's solved.
 
-export type ResourceOfferView = { id: string; name: string; userId: string; showProfile: boolean; message: string; when: string };
+export type ResourceOfferView = {
+  id: string;
+  name: string;
+  userId: string;
+  showProfile: boolean;
+  message: string;
+  when: string;
+  // L6 (#882): offered for an organisation, how many, and what came of it.
+  organisation: { name: string; slug: string } | null;
+  quantity: number | null;
+  chain: OfferChain;
+  steps: { id: string; kind: DeliveryKind; quantity: number | null; note: string | null; when: string; confirmed: boolean }[];
+};
 export type ResourceNeedView = { id: string; title: string; detail: string | null; when: string | null; offers: ResourceOfferView[] | null; myOffer: boolean };
 
 const LINE = "#E4E4DF";
 const SUBTLE = "#6B726E";
 const field = "w-full rounded-xl border bg-white px-3 py-2 text-[15px] text-dark-slate outline-none focus:border-[#CFCBC2]";
-const KNOWN_ERRORS = new Set(["empty", "tooLong", "login", "notFound", "forbidden"]);
+const KNOWN_ERRORS = new Set(["empty", "tooLong", "login", "notFound", "forbidden", "quantity"]);
 
 function useErrorText() {
   const t = useTranslations("ProjectConversation");
@@ -62,18 +76,37 @@ function NeedEditor({ slug, need, onDone }: { slug: string; need: { id: string |
   );
 }
 
-function OfferForm({ slug, needId, onDone }: { slug: string; needId: string; onDone: (sent: boolean) => void }) {
+function OfferForm({ slug, needId, myOrgs, onDone }: { slug: string; needId: string; myOrgs: { id: string; name: string }[]; onDone: (sent: boolean) => void }) {
   const t = useTranslations("ProjectPublic");
   const tc = useTranslations("ProjectConversation");
   const errorText = useErrorText();
   const router = useRouter();
   const [text, setText] = useState("");
+  const [orgId, setOrgId] = useState("");
+  const [quantity, setQuantity] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
+  const ids = { as: `offer-as-${needId}`, qty: `offer-qty-${needId}` };
   return (
     <div className="mt-3 space-y-2">
-      <textarea autoFocus value={text} onChange={(e) => setText(e.target.value)} maxLength={MAX_RESOURCE_OFFER} rows={3} placeholder={t("resourceOfferPlaceholder")} className={field} style={{ borderColor: LINE }} />
-      {error && <p className="m-0 text-xs text-[#C8553D]">{error}</p>}
+      <textarea autoFocus value={text} onChange={(e) => setText(e.target.value)} maxLength={MAX_RESOURCE_OFFER} rows={3} placeholder={t("resourceOfferPlaceholder")} aria-label={t("resourceOfferPlaceholder")} className={field} style={{ borderColor: LINE }} />
+      <div className="flex flex-wrap gap-2">
+        {myOrgs.length > 0 && (
+          <label htmlFor={ids.as} className="flex min-w-0 flex-1 flex-col gap-1 text-xs font-semibold text-dark-slate/65">
+            {t("resourceOfferAs")}
+            <select id={ids.as} value={orgId} onChange={(e) => setOrgId(e.target.value)} className={field} style={{ borderColor: LINE }}>
+              <option value="">{t("resourceOfferAsSelf")}</option>
+              {myOrgs.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
+            </select>
+          </label>
+        )}
+        <label htmlFor={ids.qty} className="flex w-32 flex-col gap-1 text-xs font-semibold text-dark-slate/65">
+          {t("resourceQuantity")}
+          <input id={ids.qty} value={quantity} onChange={(e) => setQuantity(e.target.value)} inputMode="numeric" placeholder={t("resourceQuantityOptional")} className={field} style={{ borderColor: LINE }} />
+        </label>
+      </div>
+      {orgId && <p className="m-0 text-xs text-dark-slate/60">{t("resourceOfferAsOrgNote")}</p>}
+      {error && <p role="alert" className="m-0 text-xs text-[#C8553D]">{error}</p>}
       <div className="flex justify-end gap-2">
         <button type="button" onClick={() => onDone(false)} className="rounded-xl px-3 py-1.5 text-sm font-semibold" style={{ color: SUBTLE }}>{tc("cancel")}</button>
         <button
@@ -81,7 +114,7 @@ function OfferForm({ slug, needId, onDone }: { slug: string; needId: string; onD
           disabled={pending || !text.trim()}
           onClick={() =>
             start(async () => {
-              const r = await offerResource(slug, needId, text);
+              const r = await offerResource(slug, needId, text, { organisationId: orgId || null, quantity });
               if ("error" in r) return setError(errorText(r.error));
               onDone(true);
               router.refresh();
@@ -96,18 +129,112 @@ function OfferForm({ slug, needId, onDone }: { slug: string; needId: string; onD
   );
 }
 
+// L6 (#882): the leads record what came in and what went on, one step at a time.
+function DeliveryForm({ slug, offerId, onDone }: { slug: string; offerId: string; onDone: () => void }) {
+  const t = useTranslations("ProjectPublic");
+  const tc = useTranslations("ProjectConversation");
+  const errorText = useErrorText();
+  const router = useRouter();
+  const [kind, setKind] = useState<DeliveryKind>("RECEIVED");
+  const [quantity, setQuantity] = useState("");
+  const [note, setNote] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [pending, start] = useTransition();
+  return (
+    <div className="mt-2 space-y-2 rounded-lg border bg-white p-3" style={{ borderColor: LINE }}>
+      <fieldset className="m-0 flex flex-wrap gap-3 border-0 p-0 text-sm">
+        <legend className="sr-only">{t("resourceStepKind")}</legend>
+        {(["RECEIVED", "DISTRIBUTED"] as const).map((k) => (
+          <label key={k} className="flex items-center gap-1.5">
+            <input type="radio" name={`kind-${offerId}`} checked={kind === k} onChange={() => setKind(k)} />
+            {t(k === "RECEIVED" ? "resourceStepReceived" : "resourceStepDistributed")}
+          </label>
+        ))}
+      </fieldset>
+      <div className="flex flex-wrap gap-2">
+        <label className="flex w-32 flex-col gap-1 text-xs font-semibold text-dark-slate/65">
+          {t("resourceQuantity")}
+          <input autoFocus value={quantity} onChange={(e) => setQuantity(e.target.value)} inputMode="numeric" placeholder={t("resourceQuantityUnknown")} className={field} style={{ borderColor: LINE }} />
+        </label>
+        <label className="flex min-w-0 flex-1 flex-col gap-1 text-xs font-semibold text-dark-slate/65">
+          {t("resourceStepNote")}
+          <input value={note} onChange={(e) => setNote(e.target.value)} maxLength={MAX_DELIVERY_NOTE} className={field} style={{ borderColor: LINE }} />
+        </label>
+      </div>
+      {error && <p role="alert" className="m-0 text-xs text-[#C8553D]">{error}</p>}
+      <div className="flex justify-end gap-2">
+        <button type="button" onClick={onDone} className="rounded-xl px-3 py-1.5 text-sm font-semibold" style={{ color: SUBTLE }}>{tc("cancel")}</button>
+        <button
+          type="button"
+          disabled={pending}
+          onClick={() =>
+            start(async () => {
+              const r = await recordResourceDelivery(slug, offerId, { kind, quantity, note });
+              if ("error" in r) return setError(errorText(r.error));
+              onDone();
+              router.refresh();
+            })
+          }
+          className="rounded-xl bg-seagrass px-4 py-1.5 text-sm font-bold text-white disabled:opacity-50"
+        >
+          {tc("save")}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function OfferItem({ slug, o }: { slug: string; o: ResourceOfferView }) {
+  const t = useTranslations("ProjectPublic");
+  const tc = useTranslations("ProjectConversation");
+  const router = useRouter();
+  const [recording, setRecording] = useState(false);
+  const [pending, start] = useTransition();
+  return (
+    <li className="rounded-lg bg-[#FBFAF7] px-3 py-2 text-sm">
+      <p className="m-0 text-xs text-dark-slate/55">
+        {o.showProfile ? <Link href={`/members/${o.userId}`} className="font-semibold text-dark-slate hover:underline">{o.name}</Link> : <span className="font-semibold text-dark-slate">{o.name}</span>}
+        {o.organisation && <> {t("resourceForOrg")} <Link href={`/org/${o.organisation.slug}`} className="font-semibold text-dark-slate hover:underline">{o.organisation.name}</Link></>} · {o.when}
+      </p>
+      <p className="m-0 mt-0.5 whitespace-pre-line text-dark-slate/80">{o.message}</p>
+      <div className="mt-2"><ResourceChain chain={o.chain} /></div>
+      {o.steps.length > 0 && (
+        <ul className="m-0 mt-2 list-none space-y-1 p-0 text-xs text-dark-slate/70">
+          {o.steps.map((st) => (
+            <li key={st.id} className="flex flex-wrap items-center gap-x-2">
+              <span>
+                {st.when} · {t(st.kind === "RECEIVED" ? "resourceStepReceived" : "resourceStepDistributed")}: {st.quantity === null ? t("resourceQuantityUnknown") : st.quantity}
+                {st.note && <> · {st.note}</>}
+                {st.confirmed && <> · <span className="font-semibold text-seagrass">✓ {t("resourceOrgConfirmed")}</span></>}
+              </span>
+              <button type="button" disabled={pending} onClick={() => { if (confirm(t("resourceStepRemoveConfirm"))) start(async () => { await removeResourceDelivery(slug, st.id); router.refresh(); }); }} className="rounded px-1 font-semibold text-dark-slate/50 hover:text-[#C8553D]">{tc("remove")}</button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {recording ? (
+        <DeliveryForm slug={slug} offerId={o.id} onDone={() => setRecording(false)} />
+      ) : (
+        <button type="button" onClick={() => setRecording(true)} className="mt-2 rounded-lg border border-[#E4E4DF] bg-white px-2.5 py-1 text-xs font-semibold text-dark-slate hover:bg-[#F6F6F3]">{t("resourceRecordStep")}</button>
+      )}
+    </li>
+  );
+}
+
 export default function ResourcesColumn({
   slug,
   needs,
   fulfilled,
   isLead,
+  myOrgs,
   loggedIn,
   loginHref,
 }: {
   slug: string;
   needs: ResourceNeedView[];
-  fulfilled: { id: string; title: string }[];
+  fulfilled: { id: string; title: string; offers: ResourceOfferView[] }[];
   isLead: boolean;
+  myOrgs: { id: string; name: string }[];
   loggedIn: boolean;
   loginHref: string;
 }) {
@@ -146,7 +273,7 @@ export default function ResourcesColumn({
               {sentTo === n.id ? (
                 <p className="m-0 mt-3 text-sm font-semibold text-seagrass">{t("resourceThanks")}</p>
               ) : offering === n.id ? (
-                <OfferForm slug={slug} needId={n.id} onDone={(sent) => { setOffering(null); if (sent) setSentTo(n.id); }} />
+                <OfferForm slug={slug} needId={n.id} myOrgs={myOrgs} onDone={(sent) => { setOffering(null); if (sent) setSentTo(n.id); }} />
               ) : n.myOffer ? (
                 <p className="m-0 mt-3 text-sm text-seagrass">✓ {t("resourceYouOffered")}</p>
               ) : loggedIn ? (
@@ -160,14 +287,7 @@ export default function ResourcesColumn({
                   <p className="m-0 text-xs font-bold uppercase tracking-[0.06em] text-dark-slate/50">{n.offers && n.offers.length > 0 ? t("resourceOffers", { count: n.offers.length }) : t("resourceNoOffers")}</p>
                   {n.offers && n.offers.length > 0 && (
                     <ul className="m-0 mt-2 list-none space-y-2 p-0">
-                      {n.offers.map((o) => (
-                        <li key={o.id} className="rounded-lg bg-[#FBFAF7] px-3 py-2 text-sm">
-                          <p className="m-0 text-xs text-dark-slate/55">
-                            {o.showProfile ? <Link href={`/members/${o.userId}`} className="font-semibold text-dark-slate hover:underline">{o.name}</Link> : <span className="font-semibold text-dark-slate">{o.name}</span>} · {o.when}
-                          </p>
-                          <p className="m-0 mt-0.5 whitespace-pre-line text-dark-slate/80">{o.message}</p>
-                        </li>
-                      ))}
+                      {n.offers.map((o) => <OfferItem key={o.id} slug={slug} o={o} />)}
                     </ul>
                   )}
                   <div className="mt-2 flex flex-wrap gap-1">
@@ -196,9 +316,16 @@ export default function ResourcesColumn({
               <summary className="cursor-pointer text-sm font-semibold text-dark-slate/60">{t("resourceFulfilled", { count: fulfilled.length })}</summary>
               <ul className="m-0 mt-2 list-none space-y-1.5 p-0">
                 {fulfilled.map((f) => (
-                  <li key={f.id} className="flex items-center justify-between gap-2 rounded-lg bg-[#FBFAF7] px-3 py-2 text-sm">
-                    <span className="min-w-0 text-dark-slate/70 line-through">{f.title}</span>
-                    <button type="button" disabled={pending} onClick={() => act(() => setResourceNeedFulfilled(slug, f.id, false))} className={small}>{t("resourceReopen")}</button>
+                  <li key={f.id} id={`resurs-${f.id}`} className="rounded-lg bg-[#FBFAF7] px-3 py-2 text-sm">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="min-w-0 text-dark-slate/70 line-through">{f.title}</span>
+                      <button type="button" disabled={pending} onClick={() => act(() => setResourceNeedFulfilled(slug, f.id, false))} className={small}>{t("resourceReopen")}</button>
+                    </div>
+                    {f.offers.length > 0 && (
+                      <ul className="m-0 mt-2 list-none space-y-2 p-0">
+                        {f.offers.map((o) => <OfferItem key={o.id} slug={slug} o={o} />)}
+                      </ul>
+                    )}
                   </li>
                 ))}
               </ul>

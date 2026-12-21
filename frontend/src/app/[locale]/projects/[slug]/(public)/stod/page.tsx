@@ -12,7 +12,9 @@ import { getProjectRole, isLeadRole, isSiteAdmin } from "@/lib/authz";
 import { getOpenFirstTasks } from "@/lib/firstTasks";
 import { newHomeDisplayFont } from "@/components/ny-startsida/fonts";
 import FirstTasksPanel from "../../FirstTasksPanel";
-import ResourcesColumn, { type ResourceNeedView } from "./ResourcesColumn";
+import ResourcesColumn, { type ResourceNeedView, type ResourceOfferView } from "./ResourcesColumn";
+import { organisationsToOfferFor } from "@/lib/resourceOffers";
+import { offerChain } from "@/lib/resourceOfferRules";
 
 // Stöd (#398): the ways to help a project, side by side — time and know-how
 // (the first tasks and the skills it asks for), money (its funding campaign)
@@ -48,7 +50,19 @@ export default async function SupportPage({ params }: { params: Promise<{ slug: 
           detail: true,
           when: true,
           fulfilledAt: true,
-          offers: { orderBy: { createdAt: "desc" }, select: { id: true, message: true, createdAt: true, userId: true, user: { select: { name: true, showProfile: true } } } },
+          offers: {
+            orderBy: { createdAt: "desc" },
+            select: {
+              id: true,
+              message: true,
+              createdAt: true,
+              userId: true,
+              quantity: true,
+              user: { select: { name: true, showProfile: true } },
+              organisation: { select: { name: true, slug: true } },
+              deliveries: { orderBy: { createdAt: "asc" }, select: { id: true, kind: true, quantity: true, note: true, createdAt: true, orgConfirmedAt: true } },
+            },
+          },
         },
       },
       fundingCampaign: { select: { title: true, description: true, goal: true, currency: true, deadline: true, status: true, pledges: { select: { amount: true, userId: true } } } },
@@ -56,11 +70,12 @@ export default async function SupportPage({ params }: { params: Promise<{ slug: 
   });
   if (!project) notFound();
   const userId = session?.user?.id ?? null;
-  const [role, admin, tasks, columns] = await Promise.all([
+  const [role, admin, tasks, columns, myOrgs] = await Promise.all([
     userId ? getProjectRole(project.id, userId) : null,
     userId ? isSiteAdmin(userId) : false,
     getOpenFirstTasks(slug, userId),
     prisma.kanbanCard.groupBy({ by: ["column", "assigneeId"], where: { projectSlug: slug, source: { not: "github" } }, _count: { _all: true } }),
+    userId ? organisationsToOfferFor(userId) : [],
   ]);
   const isLead = isLeadRole(role) || admin;
   const isMember = !!role && role !== "FOLLOWER";
@@ -75,6 +90,19 @@ export default async function SupportPage({ params }: { params: Promise<{ slug: 
   const base = `/projects/${slug}`;
   // Offers are the leads' to read; a visitor only learns they already offered.
   const offerDate = (d: Date) => d.toLocaleDateString(locale === "sv" ? "sv-SE" : "en-GB", { day: "numeric", month: "short" });
+  type OfferRow = (typeof project.resourceNeeds)[number]["offers"][number];
+  const offerView = (o: OfferRow): ResourceOfferView => ({
+    id: o.id,
+    userId: o.userId,
+    name: o.user.name ?? t("someone"),
+    showProfile: o.user.showProfile,
+    message: o.message,
+    when: offerDate(o.createdAt),
+    organisation: o.organisation,
+    quantity: o.quantity,
+    chain: offerChain(o.quantity, o.deliveries),
+    steps: o.deliveries.map((d) => ({ id: d.id, kind: d.kind, quantity: d.quantity, note: d.note, when: offerDate(d.createdAt), confirmed: !!d.orgConfirmedAt })),
+  });
   const needs: ResourceNeedView[] = project.resourceNeeds
     .filter((n) => !n.fulfilledAt)
     .map((n) => ({
@@ -83,9 +111,11 @@ export default async function SupportPage({ params }: { params: Promise<{ slug: 
       detail: n.detail,
       when: n.when,
       myOffer: !!userId && n.offers.some((o) => o.userId === userId),
-      offers: isLead ? n.offers.map((o) => ({ id: o.id, userId: o.userId, name: o.user.name ?? t("someone"), showProfile: o.user.showProfile, message: o.message, when: offerDate(o.createdAt) })) : null,
+      offers: isLead ? n.offers.map(offerView) : null,
     }));
-  const fulfilled = isLead ? project.resourceNeeds.filter((n) => n.fulfilledAt).map((n) => ({ id: n.id, title: n.title })) : [];
+  // A need is often closed before the things arrive, so the leads keep
+  // recording what came in and went on under the closed ones too (L6, #882).
+  const fulfilled = isLead ? project.resourceNeeds.filter((n) => n.fulfilledAt).map((n) => ({ id: n.id, title: n.title, offers: n.offers.map(offerView) })) : [];
 
   return (
     <div className="mx-auto w-full max-w-[1012px] px-4 pb-16 pt-6 sm:max-w-[1044px] sm:px-8">
@@ -150,6 +180,7 @@ export default async function SupportPage({ params }: { params: Promise<{ slug: 
             needs={needs}
             fulfilled={fulfilled}
             isLead={isLead}
+            myOrgs={myOrgs}
             loggedIn={!!userId}
             loginHref={`/login?callbackUrl=${encodeURIComponent(`${base}/stod`)}`}
           />

@@ -8,6 +8,8 @@ import { guardSocialAction } from "@/lib/socialActionGuard";
 import { createNotification } from "@/lib/notify";
 import { projectLeadIds } from "@/lib/projectConversation";
 import { MAX_RESOURCE_DETAIL, MAX_RESOURCE_OFFER, MAX_RESOURCE_TITLE, MAX_RESOURCE_WHEN } from "@/lib/projectResources";
+import { MAX_DELIVERY_NOTE, parseQuantity, type DeliveryKind } from "@/lib/resourceOfferRules";
+import { representsOrganisation } from "@/lib/resourceOffers";
 
 // Resurser under Stöd (#400). Leads write the needs; anyone logged in offers
 // something on an open one, and the leads are told.
@@ -87,13 +89,19 @@ export async function moveResourceNeed(slug: string, id: string, dir: -1 | 1): P
 
 // "Jag kan bidra": anyone logged in offers something on an open need. Only
 // the leads (and the person offering) ever see it.
-export async function offerResource(slug: string, needId: string, message: string): Promise<Result> {
+// L6 (#882): an owner or admin of an organisation may offer for it, with a
+// quantity if they like; the organisation then follows it at /org/[slug]/resurser.
+export async function offerResource(slug: string, needId: string, message: string, opts: { organisationId?: string | null; quantity?: string | null } = {}): Promise<Result> {
   const session = await auth();
   const userId = session?.user?.id;
   if (!userId) return { error: "login" };
   const text = message.trim();
   if (!text) return { error: "empty" };
   if (text.length > MAX_RESOURCE_OFFER) return { error: "tooLong" };
+  const quantity = parseQuantity(opts.quantity);
+  if (quantity === "bad") return { error: "quantity" };
+  const organisationId = opts.organisationId || null;
+  if (organisationId && !(await representsOrganisation(organisationId, userId))) return { error: "forbidden" };
   const project = await projectFor(slug);
   if (!project) return { error: "notFound" };
   if (!project.publishedAt || project.hiddenAt) {
@@ -105,12 +113,39 @@ export async function offerResource(slug: string, needId: string, message: strin
   const guard = await guardSocialAction(userId, "comment");
   if (!guard.ok) return { error: guard.error };
 
-  await prisma.projectResourceOffer.create({ data: { needId: need.id, userId, message: text } });
+  await prisma.projectResourceOffer.create({ data: { needId: need.id, userId, message: text, organisationId, quantity } });
   const name = session.user?.name ?? "Någon";
   for (const to of await projectLeadIds(project.id)) {
     if (to === userId) continue;
     await createNotification({ userId: to, type: "project_resource_offer", title: `${name} kan bidra med ${need.title}`, body: text.slice(0, 140), url: `/projects/${slug}/stod#resurs-${need.id}` });
   }
+  revalidate(slug);
+  return { ok: true };
+}
+
+// L6 (#882): a lead records what the project received or passed on from an
+// offer, with a quantity or "unknown". A wrong row is removed and recorded
+// again; the organisation's confirmation goes with the row.
+export async function recordResourceDelivery(slug: string, offerId: string, input: { kind: DeliveryKind; quantity: string; note: string }): Promise<Result> {
+  const ctx = await requireLead(slug);
+  if (!ctx) return { error: "forbidden" };
+  if (input.kind !== "RECEIVED" && input.kind !== "DISTRIBUTED") return { error: "notFound" };
+  const quantity = parseQuantity(input.quantity);
+  if (quantity === "bad") return { error: "quantity" };
+  const note = input.note.trim() || null;
+  if ((note?.length ?? 0) > MAX_DELIVERY_NOTE) return { error: "tooLong" };
+  const offer = await prisma.projectResourceOffer.findFirst({ where: { id: offerId, need: { projectId: ctx.project.id } }, select: { id: true } });
+  if (!offer) return { error: "notFound" };
+  await prisma.projectResourceDelivery.create({ data: { offerId: offer.id, kind: input.kind, quantity, note, recordedById: ctx.userId } });
+  revalidate(slug);
+  return { ok: true };
+}
+
+export async function removeResourceDelivery(slug: string, deliveryId: string): Promise<Result> {
+  const ctx = await requireLead(slug);
+  if (!ctx) return { error: "forbidden" };
+  const res = await prisma.projectResourceDelivery.deleteMany({ where: { id: deliveryId, offer: { need: { projectId: ctx.project.id } } } });
+  if (res.count === 0) return { error: "notFound" };
   revalidate(slug);
   return { ok: true };
 }

@@ -41,6 +41,7 @@ model Organisation {
   goals          OrganisationGoal[]
   webhooks    OrgWebhook[]
   translations   OrganisationTranslation[]
+  resourceOffers ProjectResourceOffer[]    @relation("OrganisationResourceOffers")
 }
 
 // The organisation's text in another language (#834), the same shape as

@@ -195,7 +195,42 @@ model ProjectResourceOffer {
   user      User                @relation(fields: [userId], references: [id], onDelete: Cascade)
   message   String
   createdAt DateTime            @default(now())
+  // L6 (#882): offered for an organisation by one of its owners or admins,
+  // who (and whoever holds that role later) follows it at /org/[slug]/resurser
+  // without becoming a member of the project. Null = a private offer.
+  organisationId String?
+  organisation   Organisation? @relation("OrganisationResourceOffers", fields: [organisationId], references: [id], onDelete: SetNull)
+  // How many were offered. Null = not stated, shown as unknown, never as 0.
+  quantity       Int?
+  deliveries     ProjectResourceDelivery[]
 
   @@index([needId])
   @@index([userId])
+  @@index([organisationId])
+}
+
+enum ResourceDeliveryKind {
+  RECEIVED    // the project took it in
+  DISTRIBUTED // the project passed it on (to the people it is for)
+}
+
+// L6 (#882): the chain from offered to passed on. A lead records each step;
+// the organisation can confirm a step ("Stämmer"), which never changes the
+// quantity and is never added to it. A delivery is never an impact claim.
+model ProjectResourceDelivery {
+  id               String               @id @default(cuid())
+  offerId          String
+  offer            ProjectResourceOffer @relation(fields: [offerId], references: [id], onDelete: Cascade)
+  kind             ResourceDeliveryKind
+  // Null = the number isn't known, shown as unknown and not summed.
+  quantity         Int?
+  note             String?
+  recordedById     String?
+  recordedBy       User?                @relation("ResourceDeliveriesRecorded", fields: [recordedById], references: [id], onDelete: SetNull)
+  orgConfirmedAt   DateTime?
+  orgConfirmedById String?
+  orgConfirmedBy   User?                @relation("ResourceDeliveriesConfirmed", fields: [orgConfirmedById], references: [id], onDelete: SetNull)
+  createdAt        DateTime             @default(now())
+
+  @@index([offerId])
 }
