@@ -11,23 +11,39 @@ const KEY = "gt:return-focus";
 
 export default function ReturnFocusLink({ id, href, className, children }: { id: string; href: string; className?: string; children: ReactNode }) {
   useEffect(() => {
+    // The page may come back from Next's own cache still hidden for a few
+    // frames, when focus can't land yet: try for a while, and forget the
+    // click only once the link really has focus.
+    let frame = 0;
+    let tries = 0;
     const restore = () => {
       let marker: string | null = null;
       try {
         marker = sessionStorage.getItem(KEY);
       } catch {}
       if (marker !== `${window.location.pathname}#${id}`) return;
-      try {
-        sessionStorage.removeItem(KEY);
-      } catch {}
-      document.getElementById(id)?.focus({ preventScroll: true });
+      const link = document.getElementById(id);
+      link?.focus({ preventScroll: true });
+      if (link && document.activeElement === link) {
+        try {
+          sessionStorage.removeItem(KEY);
+        } catch {}
+        return;
+      }
+      if (tries++ < 60) frame = requestAnimationFrame(restore);
     };
     restore();
     const onShow = (e: PageTransitionEvent) => {
-      if (e.persisted) restore();
+      if (e.persisted) {
+        tries = 0;
+        restore();
+      }
     };
     window.addEventListener("pageshow", onShow);
-    return () => window.removeEventListener("pageshow", onShow);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("pageshow", onShow);
+    };
   }, [id]);
 
   return (

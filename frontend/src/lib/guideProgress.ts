@@ -42,27 +42,38 @@ export function clearGuideProgress(userId: string | null) {
   } catch {}
 }
 
-/** The answers as one comparable string: trimmed, empty ones left out, keys in order. */
-function answersKey(answers: Record<string, unknown>): string {
-  return JSON.stringify(
-    Object.keys(answers)
+// What is compared to tell two versions apart: everything the person
+// writes or chooses, not when or where it was saved.
+const IGNORED = new Set(["step", "at", "stashId"]);
+
+function normalize(v: unknown): unknown {
+  if (typeof v === "string") return v.trim();
+  if (Array.isArray(v)) return v.map(normalize);
+  if (v && typeof v === "object") {
+    return Object.keys(v as Record<string, unknown>)
       .sort()
-      .map((k) => [k, typeof answers[k] === "string" ? (answers[k] as string).trim() : answers[k]])
-      .filter(([, v]) => v !== "" && v !== undefined && v !== null),
-  );
+      .map((k) => [k, normalize((v as Record<string, unknown>)[k])])
+      .filter(([, x]) => x !== "" && x !== undefined && x !== null);
+  }
+  return v;
+}
+
+function versionKey(data: Record<string, unknown>): string {
+  const kept = Object.fromEntries(Object.entries(data).filter(([k]) => !IGNORED.has(k)));
+  return JSON.stringify(normalize(kept));
 }
 
 /**
- * Clears the saved answers only when they are exactly the version that was
- * made: another dream, or a newer version of the same one in another tab,
- * stays (Codex, 0ffcf116 and a2c0dabb8).
+ * Clears the saved guide only when it is exactly the version that was made:
+ * another dream, or a newer version of the same one in another tab (a later
+ * answer, a new name, another choice), stays (Codex, 0ffcf116, a2c0dabb8 and
+ * 1b3772c57).
  */
-export function clearGuideProgressFor(userId: string | null, answers: Record<string, unknown>) {
+export function clearGuideProgressFor(userId: string | null, made: Record<string, unknown>) {
   const { key, storage } = store(userId);
   try {
     const raw = storage().getItem(key);
     if (!raw) return;
-    const saved = (JSON.parse(raw) as { answers?: Record<string, unknown> }).answers ?? {};
-    if (answersKey(saved) === answersKey(answers)) storage().removeItem(key);
+    if (versionKey(JSON.parse(raw) as Record<string, unknown>) === versionKey(made)) storage().removeItem(key);
   } catch {}
 }

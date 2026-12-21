@@ -79,13 +79,21 @@ describe("guideHandoff", () => {
 describe("clearGuideProgressFor", () => {
   it("clears only the version that was made, not another dream or a newer version", () => {
     saveGuideProgress("ali", { answers: { dream: "B" } }, 1);
-    clearGuideProgressFor("ali", { dream: "A" });
+    clearGuideProgressFor("ali", { answers: { dream: "A" } });
     expect(localStorage.getItem("gt:dream-guide-progress:ali")).not.toBeNull();
     // Same dream, but the saved copy has a newer answer 2 (another tab).
     saveGuideProgress("ali", { answers: { dream: "B", problem: "nyare svar" } }, 2);
-    clearGuideProgressFor("ali", { dream: "B" });
+    clearGuideProgressFor("ali", { answers: { dream: "B" } });
     expect(localStorage.getItem("gt:dream-guide-progress:ali")).not.toBeNull();
-    clearGuideProgressFor("ali", { dream: " B ", problem: "nyare svar" });
+    clearGuideProgressFor("ali", { answers: { dream: " B ", problem: "nyare svar" } });
+    expect(localStorage.getItem("gt:dream-guide-progress:ali")).toBeNull();
+  });
+
+  it("keeps a newer name or choice in another tab (Codex, 1b3772c57)", () => {
+    saveGuideProgress("ali", { answers: { dream: "B" }, name: "Nytt namn", microTask: false }, 6);
+    clearGuideProgressFor("ali", { answers: { dream: "B" }, name: "", microTask: true });
+    expect(localStorage.getItem("gt:dream-guide-progress:ali")).not.toBeNull();
+    clearGuideProgressFor("ali", { answers: { dream: "B" }, name: "Nytt namn", microTask: false });
     expect(localStorage.getItem("gt:dream-guide-progress:ali")).toBeNull();
   });
 });
