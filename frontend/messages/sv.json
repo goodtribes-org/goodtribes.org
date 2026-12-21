@@ -8314,6 +8314,7 @@
     "orgLinkEmpty": "Inga erbjudanden än. Följ det ni erbjuder projekt här.",
     "orgLinkCta": "Följ erbjudanden",
     "privateNeed": "Ett behov i ett projekt som inte är publikt",
-    "confirmStep": "Stämmer: {step}"
+    "confirmStep": "Stämmer: {step}",
+    "delivery": "Leverans {n}"
   }
 }

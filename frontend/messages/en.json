@@ -8314,6 +8314,7 @@
     "orgLinkEmpty": "No offers yet. Follow what you offer projects here.",
     "orgLinkCta": "Track offers",
     "privateNeed": "A need in a project that isn't public",
-    "confirmStep": "That's right: {step}"
+    "confirmStep": "That's right: {step}",
+    "delivery": "Delivery {n}"
   }
 }

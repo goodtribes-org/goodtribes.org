@@ -56,8 +56,10 @@ export default async function OrgResourcesPage({ params }: { params: Promise<{ l
                 <>
                   <h3 className="mb-1 mt-3 text-xs font-bold uppercase tracking-[0.06em] text-dark-slate/80">{t("stepsHeading")}</h3>
                   <ul className="m-0 list-none space-y-1.5 p-0 text-sm">
-                    {o.steps.map((s) => {
-                      const what = `${t(s.kind === "RECEIVED" ? "stepReceived" : "stepDistributed")}: ${s.quantity === null ? t("quantityUnknown") : s.quantity}`;
+                    {o.steps.map((s, i) => {
+                      // Numbered in the order recorded, so two alike steps (12 received
+                      // on the same day) are told apart, on screen and read aloud.
+                      const what = `${t("delivery", { n: i + 1 })} · ${t(s.kind === "RECEIVED" ? "stepReceived" : "stepDistributed")}: ${s.quantity === null ? t("quantityUnknown") : s.quantity}`;
                       return (
                       <li key={s.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[#FBFAF7] px-3 py-2">
                         <span className="min-w-0 text-dark-slate/80">
