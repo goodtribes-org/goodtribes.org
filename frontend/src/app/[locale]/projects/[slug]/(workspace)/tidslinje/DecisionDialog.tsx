@@ -5,7 +5,8 @@
 // answers (or changes it). A meter shows how close objections are to a third
 // of the project's tokens — the line where it becomes a vote.
 
-import { useCallback, useEffect, useState, useTransition } from "react";
+import { useCallback, useEffect, useRef, useState, useTransition } from "react";
+import { useDialogFocus } from "@/lib/useDialogFocus";
 import { useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/navigation";
 import type { DecisionTarget, DecisionView } from "@/lib/decisions";
@@ -43,11 +44,19 @@ export default function DecisionDialog({ slug, target, onClose }: { slug: string
 
   useEffect(() => reload(), [reload]);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  // A real modal (Codex, f053e24b): focus in, Tab kept inside, Escape
+  // closes, and focus back to what opened it. Opened from a link (a
+  // notification, the support's waiting decisions), it goes to the
+  // decision's own row in the timeline, or else the page's heading.
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialogFocus(dialogRef, onClose, () => {
+    const key = "decisionId" in target && target.decisionId ? `beslut:${target.decisionId}` : "gateDecisionId" in target && target.gateDecisionId ? `grind:${target.gateDecisionId}` : null;
+    const row = key ? document.querySelector<HTMLElement>(`[data-decision-target="${CSS.escape(key)}"]`) : null;
+    if (row?.offsetParent) return row;
+    const heading = document.querySelector<HTMLElement>("main h1");
+    if (heading && !heading.hasAttribute("tabindex")) heading.setAttribute("tabindex", "-1");
+    return heading;
+  });
 
   function run(action: () => Promise<{ ok: boolean; reason?: string }>, after?: () => void) {
     setError(null);
@@ -78,9 +87,12 @@ export default function DecisionDialog({ slug, target, onClose }: { slug: string
   return (
     <div className="fixed inset-0 z-[70] flex items-end justify-center bg-[rgba(37,51,49,.18)] sm:items-center" onClick={onClose}>
       <div
+        ref={dialogRef}
         role="dialog"
+        aria-modal="true"
+        tabIndex={-1}
         aria-label={view?.title ?? t("label")}
-        className="flex max-h-[88dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-2xl bg-white text-dark-slate shadow-[0_24px_60px_-16px_rgba(37,51,49,.3)] sm:rounded-2xl"
+        className="flex max-h-[88dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-2xl bg-white focus:outline-none text-dark-slate shadow-[0_24px_60px_-16px_rgba(37,51,49,.3)] sm:rounded-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         {!view ? (

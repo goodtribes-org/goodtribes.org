@@ -215,7 +215,7 @@ function Phase({ phase: p, slug, onOpen, isLead, projectId }: { phase: TimelineP
               <ul className="m-0 mt-1 list-none space-y-1 p-0">
                 {p.gates.map((g) => (
                   <li key={g.id}>
-                    <button type="button" onClick={() => onOpen({ gateDecisionId: g.id })} className="flex w-full items-start gap-2 rounded-lg px-2 py-1.5 text-left text-sm hover:bg-[#F6F6F3]">
+                    <button type="button" data-decision-target={`grind:${g.id}`} onClick={() => onOpen({ gateDecisionId: g.id })} className="flex w-full items-start gap-2 rounded-lg px-2 py-1.5 text-left text-sm hover:bg-[#F6F6F3]">
                       <span className="shrink-0 rounded-full bg-[#12486C] px-2 py-0.5 text-[11px] font-bold text-white">{tGate(`outcome_${g.outcome}`)}</span>
                       <span className="min-w-0 flex-1">
                         {g.note && <span className="block">{g.note}</span>}
@@ -284,7 +284,7 @@ function Decisions({ decisions, onOpen }: { decisions: TimelineDecision[]; onOpe
     <ul className="m-0 mt-1 list-none space-y-0.5 p-0">
       {decisions.map((d) => (
         <li key={d.id}>
-          <button type="button" onClick={() => onOpen({ decisionId: d.id })} className="flex w-full items-start gap-2 rounded-lg px-2 py-1.5 text-left text-sm hover:bg-[#F6F6F3]">
+          <button type="button" data-decision-target={`beslut:${d.id}`} onClick={() => onOpen({ decisionId: d.id })} className="flex w-full items-start gap-2 rounded-lg px-2 py-1.5 text-left text-sm hover:bg-[#F6F6F3]">
             <span className="mt-0.5 shrink-0 rounded-full bg-[#12486C] px-2 py-0.5 text-[10px] font-bold text-white">{t("decision")}</span>
             <span className="min-w-0 flex-1">
               {d.title}

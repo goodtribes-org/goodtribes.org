@@ -2,7 +2,7 @@
 
 import { PHASE_OVERVIEW_PATH, phaseOfStep } from "@/lib/projectPhase";
 import { setOpenCard } from "@/lib/openCard";
-import { useState, useTransition, useEffect, useMemo, useCallback, type ReactNode } from "react";
+import { useState, useTransition, useEffect, useMemo, useCallback, useRef, type ReactNode } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
@@ -147,6 +147,20 @@ export default function KanbanBoard({
     // Once, from the link the page was opened with.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // A card opened from a link (?card=, a step's task list) had no opener on
+  // this page, so closing it left focus nowhere (Codex, f053e24b): back to
+  // the card on the board, or else the named way back.
+  const backLinkRef = useRef<HTMLAnchorElement>(null);
+  function returnFocusAfterCard(cardId: string | undefined) {
+    requestAnimationFrame(() => {
+      const active = document.activeElement;
+      if (active && active !== document.body) return;
+      const onBoard = cardId ? document.querySelector<HTMLElement>(`[data-card-id="${CSS.escape(cardId)}"]`) : null;
+      const target = onBoard && onBoard.tabIndex >= 0 ? onBoard : backLinkRef.current;
+      target?.focus();
+    });
+  }
 
   const [swimlanesOn, setSwimlanesOn] = useState(true);
   const [, startTransition] = useTransition();
@@ -534,7 +548,7 @@ export default function KanbanBoard({
       )}
       {/* Where the person came from (?fran=, #840): a named way back. */}
       {backLink && (
-        <Link href={backLink.href} className="mb-2 inline-flex text-sm font-semibold text-seagrass hover:underline">
+        <Link ref={backLinkRef} href={backLink.href} className="mb-2 inline-flex text-sm font-semibold text-seagrass hover:underline">
           ← {backLink.label}
         </Link>
       )}
@@ -782,7 +796,7 @@ export default function KanbanBoard({
             currentUserId={currentUserId}
             isMember={isMember}
             isLead={isLead}
-            onClose={() => { setEditingCard(null); setIsNewCard(false); }}
+            onClose={() => { const closed = editingCard.id; setEditingCard(null); setIsNewCard(false); returnFocusAfterCard(closed); }}
             onSaved={handleCardSaved}
             onDelete={(cardId) => { handleDelete(cardId); setEditingCard(null); setIsNewCard(false); }}
             onSubtaskAdded={handleSubtaskAdded}

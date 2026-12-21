@@ -93,6 +93,7 @@ export default function KanbanListBody({
                       )}
                       <button
                         type="button"
+                        data-card-id={c.id}
                         onClick={() => onOpenCard(c)}
                         className="flex min-w-0 flex-1 flex-col items-start text-left"
                       >

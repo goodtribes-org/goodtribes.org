@@ -162,6 +162,7 @@ function KanbanCardItemImpl({
     <div className="relative">
     <div
       ref={setNodeRef}
+      data-card-id={card.id}
       style={{ transform: CSS.Transform.toString(transform), transition, opacity: isDragging ? 0.4 : 1, borderBottomColor: priorityMeta.bottomHex }}
       {...(canInteract ? attributes : {})}
       {...(canInteract ? listeners : {})}
