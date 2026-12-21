@@ -28,7 +28,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const {
     userId, projects, ideas, ideaLabels, events, communityEvents, thanks, phases,
     openCalls, openChallenges, firstTasks, memberCount, newMembers, allProjects,
-    totalRaised, completedTasks, totalTokens,
+    totalRaised, completedTasks, totalTokens, heroTask,
   } = await getHomePageData(locale);
 
   return (
@@ -47,7 +47,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       {/* 100vw includes the scrollbar, so the full-bleed wrapper is a few
           pixels wider than the page; clip that instead of letting it scroll. */}
       <style>{`html, body { overflow-x: clip; }`}</style>
-      <HomeScene locale={locale} task={firstTasks.items.find((x) => x.time === "MIN15") ?? firstTasks.items[0] ?? null} />
+      <HomeScene locale={locale} task={heroTask} />
 
       {/* Vår historia, right under the picture (Niklas, 2026-12-20). */}
       <FoundingCard locale={locale} />

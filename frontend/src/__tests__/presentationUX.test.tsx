@@ -5,6 +5,8 @@ import { NextIntlClientProvider } from "next-intl";
 import sv from "../../messages/sv.json";
 import en from "../../messages/en.json";
 import DreamHero from "../components/ny-startsida/DreamHero";
+import HomeDreamBox, { HomeStartProjectLink } from "../components/ny-startsida/HomeDreamBox";
+import { countVisitEvent } from "../components/PageVisitBeacon";
 import HubTabs from "../app/[locale]/projects/[slug]/HubTabs";
 
 // Only client UI. Never call tracking, routing, authentication, AI or server actions.
@@ -57,6 +59,47 @@ describe.each([["sv", sv], ["en", en]] as const)("%s", (locale, messages) => {
       </NextIntlClientProvider>
     ));
   }
+  // The start page's box (#858, Codex 33251781): the active way into the guide.
+  function typeDream(text: string) {
+    const box = container.querySelector<HTMLInputElement>("#home-dream")!;
+    act(() => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(box, text);
+      box.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+  }
+  it("hands the start page's dream to the guide, labelled and counted once", async () => {
+    show(<HomeDreamBox />);
+    const box = container.querySelector<HTMLInputElement>("#home-dream")!;
+    expect(container.querySelector('label[for="home-dream"]')?.textContent).toBe(messages.NewHomePage.scene.dreamPlaceholder);
+    expect(submit().getAttribute("aria-label")).toBe(messages.NewHomePage.scene.dreamSubmit);
+    expect(document.getElementById(box.getAttribute("aria-describedby")!)?.textContent).toBe(messages.NewHomePage.scene.dreamNote);
+    expect(box.maxLength).toBe(2000);
+    typeDream(dream);
+    await click(submit());
+    expect(mockPush.mock.calls).toEqual([["/projects/new"]]);
+    expect(JSON.parse(localStorage.getItem("gt:dream-guide")!)).toMatchObject({ answers: { dream }, fromHome: true, partial: true });
+    expect(countVisitEvent).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps the dream on the page when the browser won't save it", async () => {
+    show(<HomeDreamBox />);
+    typeDream(dream);
+    const setItem = jest.spyOn(Storage.prototype, "setItem").mockImplementation(() => { throw new Error("denied"); });
+    await click(submit());
+    setItem.mockRestore();
+    expect(mockPush).not.toHaveBeenCalled();
+    expect(container.querySelector<HTMLInputElement>("#home-dream")!.value).toBe(dream);
+    expect(container.querySelector('[role="alert"]')?.textContent).toBe(messages.NewHomePage.scene.dreamSaveFailed);
+  });
+
+  it("takes the box's text along from Starta ett projekt too", async () => {
+    show(<><HomeDreamBox /><HomeStartProjectLink label="start" /></>);
+    typeDream(dream);
+    await act(async () => { container.querySelector<HTMLAnchorElement>("a")!.click(); });
+    expect(mockPush.mock.calls).toEqual([["/projects/new"]]);
+    expect(JSON.parse(localStorage.getItem("gt:dream-guide")!).answers).toEqual({ dream });
+  });
+
   it("preserves answers through back, skip and handoff without putting text in the URL", async () => {
     show(<DreamHero />);
     expect(container.textContent).toContain(messages.NewHomePage.hero.intro);

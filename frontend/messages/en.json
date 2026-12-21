@@ -5365,7 +5365,6 @@
       "headingHighlight": "good dreams real",
       "subline": "Start on your own. Go further together.",
       "dreamPlaceholder": "What's your dream?",
-      "dreamLabel": "Write your dream and start",
       "taskHeading": "Make a difference today",
       "taskIn": "A first task in <project></project>",
       "taskCta": "Read about the task",
@@ -5389,7 +5388,12 @@
           "title": "Dream good",
           "body": "Imagine a change you believe in and take the first step towards it."
         }
-      }
+      },
+      "dreamSubmit": "Continue to the dream guide",
+      "dreamNote": "You choose when to share your dream with others.",
+      "dreamLength": "{count} of {max} characters.",
+      "dreamSaveFailed": "Your browser didn't save the dream, so it's still here. Try again, or copy the text before you go on.",
+      "helpInstead": "Help a project looking for people →"
     }
   },
   "HeaderTools": {

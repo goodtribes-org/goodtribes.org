@@ -5365,7 +5365,6 @@
       "headingHighlight": "goda drömmar",
       "subline": "Börja själv. Gå längre tillsammans.",
       "dreamPlaceholder": "Vad är din dröm?",
-      "dreamLabel": "Skriv din dröm och börja",
       "taskHeading": "Gör skillnad i dag",
       "taskIn": "En första uppgift i <project></project>",
       "taskCta": "Läs om uppgiften",
@@ -5389,7 +5388,12 @@
           "title": "Dröm gott",
           "body": "Föreställ dig en förändring du tror på och ta första steget mot den."
         }
-      }
+      },
+      "dreamSubmit": "Fortsätt till Drömguiden",
+      "dreamNote": "Du väljer själv när drömmen ska delas med andra.",
+      "dreamLength": "{count} av {max} tecken.",
+      "dreamSaveFailed": "Webbläsaren sparade inte drömmen, så den står kvar här. Försök igen, eller kopiera texten innan du går vidare.",
+      "helpInstead": "Hjälp ett projekt som söker folk →"
     }
   },
   "HeaderTools": {

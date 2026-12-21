@@ -47,7 +47,7 @@ export async function getHomePageData(locale: Locale) {
 
   const [
     activity, allProjects, projectsBeyondIdea, ideaPhaseProjects,
-    pledgeSum, tokenSum, completedCards, completedSubtasks, memberCount, newMembers, ideas, openChallenges, firstTasks, openCalls,
+    pledgeSum, tokenSum, completedCards, completedSubtasks, memberCount, newMembers, ideas, openChallenges, firstTasks, openCalls, shortTasks,
   ] = await Promise.all([
     fetchActivityItems(15),
     prisma.project.findMany({ where: live, select: { phase: true, title: true, slug: true }, orderBy: { updatedAt: "desc" } }),
@@ -89,6 +89,9 @@ export async function getHomePageData(locale: Locale) {
     searchFirstTasks(parseFirstTaskFilters({}), { take: 5 }),
     // Utlysningar (#344): ten open calls, closing soonest first.
     prisma.fundingCall.findMany({ where: publicCallWhere(), orderBy: CALL_ORDER, take: 10, select: CALL_CARD_SELECT }),
+    // The top's task: a quarter of an hour first, from all short tasks, not
+    // just the five above (Codex, 33251781).
+    searchFirstTasks({ ...parseFirstTaskFilters({}), time: "short" }, { take: 30 }),
   ]);
 
   const cardProjects = [...projectsBeyondIdea, ...ideaPhaseProjects].slice(0, PROJECT_CARDS);
@@ -139,6 +142,7 @@ export async function getHomePageData(locale: Locale) {
   return {
     userId, projects, ideas, ideaLabels, events, communityEvents, thanks, phases,
     openCalls, openChallenges, firstTasks, memberCount, newMembers, allProjects,
+    heroTask: shortTasks.items.find((x) => x.time === "MIN15") ?? shortTasks.items[0] ?? firstTasks.items[0] ?? null,
     totalRaised: pledgeSum._sum.amount ?? 0,
     completedTasks: completedCards + completedSubtasks,
     totalTokens: Math.round(tokenSum._sum.tokens ?? 0),
