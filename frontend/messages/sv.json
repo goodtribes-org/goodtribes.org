@@ -6128,7 +6128,9 @@
     "forCall": "Du delar en idé till utlysningen ”{title}” från {funder}. Beskriv vad en ansökan skulle kunna innehålla. Din idé hamnar på utlysningens sida när du delar den, och vem som helst kan sedan driva den.",
     "fromCallIdea": "Idén hör till utlysningen ”{title}” från {funder}. Du blir projektledare och ansvarar för ansökan och teamet. Projektet blir ett privat utkast som bara teamet ser, eftersom flera kan söka samma pengar. Ansökan lämnas in i en GoodTribes-enhets namn och granskas av GoodTribes först. Det ni skapar tillhör Stiftelsen GoodTribes.",
     "agreementLink": "Läs Deltagaravtalet",
-    "fromModel": "Du startar med {title} som förebild. Ditt projekt får deras kort och wikisidor, men texterna skriver du själv."
+    "fromModel": "Du startar med {title} som förebild. Ditt projekt får deras kort och wikisidor, men texterna skriver du själv.",
+    "resumed": "Du fortsätter där du slutade. Det du skrivit finns bara hos dig tills du väljer att dela det.",
+    "startOver": "Börja om"
   },
   "FirstTasks": {
     "readTask": "Läs om uppgiften",

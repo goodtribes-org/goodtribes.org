@@ -29,13 +29,20 @@ let leaving = false;
 function handOverAndGo(push: (href: string) => void): boolean {
   if (leaving) return true;
   const dream = (document.getElementById(INPUT_ID) as HTMLInputElement | null)?.value.trim() ?? "";
-  const handoff = saveGuideHandoff({ answers: dream ? { dream } : {}, withAi: true, fromHome: true, partial: true });
+  // An empty box hands nothing over, so the guide can bring back what the
+  // person wrote last time (lib/guideProgress) instead of an empty start.
+  if (!dream) {
+    leaving = true;
+    push("/projects/new");
+    return true;
+  }
+  const handoff = saveGuideHandoff({ answers: { dream }, withAi: true, fromHome: true, partial: true });
   if (!handoff) {
     window.dispatchEvent(new Event(SAVE_FAILED));
     return false;
   }
   leaving = true;
-  if (dream) countVisitEvent("dream-box-started");
+  countVisitEvent("dream-box-started");
   // The id (never the text) lets the guide take this copy and no other.
   push(`/projects/new?${HANDOFF_PARAM}=${handoff}`);
   return true;

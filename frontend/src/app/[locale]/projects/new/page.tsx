@@ -84,6 +84,7 @@ export default async function NewProjectPage({
           </p>
         )}
         <DreamGuide
+          userId={userId ?? null}
           isLoggedIn={!!userId}
           askName={!!userId && !me?.name?.trim()}
           aiAvailable={aiAvailable}

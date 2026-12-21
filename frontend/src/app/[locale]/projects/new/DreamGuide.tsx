@@ -1,6 +1,7 @@
 "use client";
 
 import { takeGuideHandoff, dropSharedGuideHandoff, saveGuideHandoff, HANDOFF_PARAM } from "@/lib/guideHandoff";
+import { clearGuideProgress, readGuideProgress, saveGuideProgress } from "@/lib/guideProgress";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
@@ -39,6 +40,7 @@ export type ForChallenge = { slug: string; title: string; organisation: string }
 export type ForCall = { slug: string; title: string; funder: string };
 
 export default function DreamGuide({
+  userId = null,
   isLoggedIn,
   askName = false,
   aiAvailable,
@@ -51,6 +53,8 @@ export default function DreamGuide({
   models = [],
   model = null,
 }: {
+  // Whose answers in progress to keep (lib/guideProgress). Null: logged out.
+  userId?: string | null;
   isLoggedIn: boolean;
   // #269: logged in without a name on the account — ask for one on the
   // summary, so the project shows who has the dream.
@@ -112,6 +116,7 @@ export default function DreamGuide({
   // The saved answers are taken once: a second run of the effect (React's
   // development check) must not take another tab's copy instead.
   const restored = useRef(false);
+  const [resumed, setResumed] = useState(false);
 
   useEffect(() => {
     if (restored.current) return;
@@ -142,13 +147,23 @@ export default function DreamGuide({
     // This tab's own copy first; another tab's copy stays for that tab
     // (Codex, 33251781 and 60b5a475: two tabs, the wrong dream).
     const { own, shared } = takeGuideHandoff();
-    const fresh = (g: { at?: number } | null) => g && Date.now() - (g.at ?? 0) < GUIDE_KEEP_MS;
+    // A handover with no answers in it (an empty box) is no reason to drop
+    // what the person wrote last time.
+    const hasAnswers = (g: { answers?: unknown } | null) => !!g && Object.values((g.answers ?? {}) as Record<string, unknown>).some((v) => typeof v === "string" && v.trim());
+    const fresh = (g: { at?: number; answers?: unknown } | null) => g && Date.now() - (g.at ?? 0) < GUIDE_KEEP_MS && (hasAnswers(g) || !readGuideProgress(userId, GUIDE_KEEP_MS));
     // Back from logging in: the server copy belongs to this very return.
     if (stashed) return restore(stashed, true);
     if (own && fresh(own)) return restore(own as Saved, (own as Saved).toLogin === true);
     if (shared && fresh(shared)) {
       dropSharedGuideHandoff();
       return restore(shared as Saved, (shared as Saved).toLogin === true);
+    }
+    // Nothing handed over: what this person wrote last time, where they left off.
+    const progress = readGuideProgress(userId, GUIDE_KEEP_MS);
+    if (progress) {
+      restore(progress as Saved, false);
+      setStep(Math.min(Math.max(0, Number(progress.step) || 0), summaryStep));
+      setResumed(true);
     }
     // Once, on arrival.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -177,6 +192,28 @@ export default function DreamGuide({
 
   const area: GuideArea | undefined = GUIDE_AREAS[step];
   const input = (): GuideInput => ({ answers, followUps, unknown, conditions, name, withAi, share, microTask, challengeSlug, callSlug, modelSlug: share ? undefined : modelSlug, ...(askName && founderName.trim() ? { founderName: founderName.trim() } : {}) });
+  // Keep what has been written so far, so stopping halfway and coming back
+  // finds it again (lib/guideProgress). Nothing written: nothing kept.
+  useEffect(() => {
+    if (!restored.current) return;
+    const wrote = GUIDE_AREAS.some((a) => answers[a]?.trim()) || unknown.length > 0 || step > 0;
+    if (wrote) saveGuideProgress(userId, input() as unknown as Record<string, unknown>, step);
+    else clearGuideProgress(userId);
+    // input() reads the same state as the list below.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [answers, followUps, unknown, conditions, name, withAi, share, microTask, step, userId]);
+
+  function startOver() {
+    clearGuideProgress(userId);
+    setAnswers({});
+    setFollowUps({});
+    setUnknown([]);
+    setConditions({});
+    setName("");
+    setResumed(false);
+    setStep(0);
+  }
+
   const go = (s: number) => {
     setStep(s);
     window.scrollTo({ top: 0 });
@@ -232,7 +269,11 @@ export default function DreamGuide({
         if (res && "targetClosed" in res) setTargetClosed(res.targetClosed);
       } catch (e) {
         // A redirect (to the new project) is thrown on purpose.
-        if (e && typeof e === "object" && "digest" in e && String((e as { digest: unknown }).digest).startsWith("NEXT_REDIRECT")) throw e;
+        if (e && typeof e === "object" && "digest" in e && String((e as { digest: unknown }).digest).startsWith("NEXT_REDIRECT")) {
+          // Made: the project holds it now.
+          clearGuideProgress(userId);
+          throw e;
+        }
         setError(true);
       }
     });
@@ -248,6 +289,12 @@ export default function DreamGuide({
         <div className="h-full rounded-full bg-seagrass transition-all" style={{ width: `${progress}%` }} />
       </div>
       <p className="mt-1 text-right text-xs text-dark-slate/45">{t("progress", { step: step + 1, total: steps })}</p>
+      {resumed && (
+        <div role="status" className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-seagrass/30 bg-seagrass/5 px-4 py-2.5 text-sm text-dark-slate">
+          <span>{t("resumed")}</span>
+          <button type="button" onClick={startOver} className="text-sm font-semibold text-dark-slate/70 underline underline-offset-2 hover:text-dark-slate">{t("startOver")}</button>
+        </div>
+      )}
 
       <div className="mt-4 rounded-3xl border border-dark-slate/10 bg-white p-6 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_12px_32px_-16px_rgba(0,0,0,0.15)] sm:p-8">
         {area && (

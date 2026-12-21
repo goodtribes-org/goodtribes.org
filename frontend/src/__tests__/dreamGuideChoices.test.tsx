@@ -160,3 +160,37 @@ test("Stängd utmaning publicerar inget, svaren står kvar och privat utkast kan
   expect(button(t.summary.create)).toBeDefined();
   expect(createProjectFromGuide).toHaveBeenCalledTimes(1);
 });
+
+// Deltagartestets uppgift 2 (2026-12-21): sluta halvvägs och hitta tillbaka.
+async function typeAnswer(text: string) {
+  const box = document.querySelector("textarea")!;
+  await act(async () => {
+    Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!.call(box, text);
+    box.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+}
+test("Det man skrivit finns kvar när man kommer tillbaka, bara för samma person", async () => {
+  await act(async () => root.render(<Guide userId="ali" isLoggedIn aiAvailable />));
+  await typeAnswer("En lugn läsplats efter skolan");
+  await act(async () => root.unmount());
+  root = createRoot(document.querySelector("main")!);
+  await act(async () => root.render(<Guide userId="ali" isLoggedIn aiAvailable />));
+  expect(document.body.textContent).toContain(t.resumed);
+  expect(document.querySelector("textarea")!.value).toBe("En lugn läsplats efter skolan");
+
+  await act(async () => root.unmount());
+  root = createRoot(document.querySelector("main")!);
+  await act(async () => root.render(<Guide userId="sara" isLoggedIn aiAvailable />));
+  expect(document.body.textContent).not.toContain(t.resumed);
+  expect(document.querySelector("textarea")!.value).toBe("");
+});
+test("Börja om tömmer det sparade", async () => {
+  await act(async () => root.render(<Guide userId="ali" isLoggedIn aiAvailable />));
+  await typeAnswer("Något att börja om från");
+  await act(async () => root.unmount());
+  root = createRoot(document.querySelector("main")!);
+  await act(async () => root.render(<Guide userId="ali" isLoggedIn aiAvailable />));
+  await act(async () => button(t.startOver).click());
+  expect(document.querySelector("textarea")!.value).toBe("");
+  expect(localStorage.getItem("gt:dream-guide-progress:ali")).toBeNull();
+});

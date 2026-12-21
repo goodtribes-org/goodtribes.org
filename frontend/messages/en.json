@@ -6128,7 +6128,9 @@
     "forCall": "You are sharing an idea for the call “{title}” from {funder}. Describe what an application could contain. Your idea appears on the call's page when you share it, and anyone can then drive it.",
     "fromCallIdea": "This idea belongs to the call “{title}” from {funder}. You become project lead and are responsible for the application and the team. The project becomes a private draft only the team sees, since several may apply for the same money. The application is submitted in the name of a GoodTribes entity and is reviewed by GoodTribes first. What you create belongs to the GoodTribes Foundation.",
     "agreementLink": "Read the Participant Agreement",
-    "fromModel": "You're starting with {title} as a model. Your project gets their cards and wiki pages, but you write the texts yourself."
+    "fromModel": "You're starting with {title} as a model. Your project gets their cards and wiki pages, but you write the texts yourself.",
+    "resumed": "You're carrying on where you left off. What you've written stays with you until you choose to share it.",
+    "startOver": "Start over"
   },
   "FirstTasks": {
     "readTask": "Read about the task",
