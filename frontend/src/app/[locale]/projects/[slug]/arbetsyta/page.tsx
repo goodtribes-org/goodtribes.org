@@ -460,19 +460,28 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
   const threeColumns = await isFeatureEnabled("arbetsyta-tre-kolumner", userId);
   const inboxCount = threeColumns && isLead && userId ? await countProjectInbox({ id: project.id, slug }, userId) : 0;
   // Dela och få hjälp (#617, #619): from the Dröm steps to Hem in the
-  // three-column workspace, for those who may change the project, in the Dröm phase.
-  const canShare = isLead && (project.phase === "IDEA" || project.phase === "SPRINT");
-  const shareTools = threeColumns && canShare ? (
-    <div className="flex flex-col gap-3">
-      {project.publishedAt && !project.removedAt && <OpenForHelpBox slug={slug} open={!!project.openForHelpAt} />}
-      <GuestLinkBox
-        slug={slug}
-        state={await loadGuestLinkState(project.id).then(({ link, guests }) => ({
-          url: link ? `${APP_URL.replace(/\/$/, "")}/${locale}/gast/${link.token}` : null,
-          guests: guests.map((g) => g.name ?? tIdea("guestUnnamed")),
-        }))}
-      />
-    </div>
+  // three-column workspace, for those who may change the project. Offered in
+  // the Dröm phase, and after it for as long as something is still open: a
+  // guest keeps access through an open link whatever the phase, so a lead
+  // must always be able to see the guests and close it (Codex, 1e30ee99).
+  const inDream = project.phase === "IDEA" || project.phase === "SPRINT";
+  const guestState = threeColumns && isLead ? await loadGuestLinkState(project.id) : null;
+  const showHelpBox = (inDream && !!project.publishedAt && !project.removedAt) || !!project.openForHelpAt;
+  const showGuestBox = inDream || !!guestState?.link;
+  const shareTools = threeColumns && isLead && guestState && (showHelpBox || showGuestBox) ? (
+    <section aria-labelledby="share-and-help-heading" className="flex flex-col gap-3">
+      <h3 id="share-and-help-heading" className="m-0 text-[15px] font-bold" style={{ color: ACCENT }}>{t("shareAndHelp")}</h3>
+      {showHelpBox && <OpenForHelpBox slug={slug} open={!!project.openForHelpAt} />}
+      {showGuestBox && (
+        <GuestLinkBox
+          slug={slug}
+          state={{
+            url: guestState.link ? `${APP_URL.replace(/\/$/, "")}/${locale}/gast/${guestState.link.token}` : null,
+            guests: guestState.guests.map((g) => g.name ?? tIdea("guestUnnamed")),
+          }}
+        />
+      )}
+    </section>
   ) : null;
 
   const content = (

@@ -6763,7 +6763,8 @@
     "pathReviewWhy": "{name} is done. When you approve, the card pays out.",
     "pathGateTitle": "On to {phase}?",
     "pathGateWhy": "All steps are done. The groundwork is on the phase's page.",
-    "asideTitle": "Support for the work"
+    "asideTitle": "Support for the work",
+    "shareAndHelp": "Share and get help"
   },
   "ProjectConversation": {
     "commentsTitle": "Comments – {projectTitle}",
