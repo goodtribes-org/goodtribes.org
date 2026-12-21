@@ -5777,7 +5777,8 @@
       "DONE": "Klar"
     },
     "start": "Jag börjar",
-    "newLabel": "Ny uppgift för steget"
+    "newLabel": "Ny uppgift för steget",
+    "startCard": "Jag börjar: {title}"
   },
   "StepDone": {
     "markDone": "Klar",

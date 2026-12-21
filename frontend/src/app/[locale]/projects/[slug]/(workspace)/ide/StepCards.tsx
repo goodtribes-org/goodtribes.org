@@ -23,7 +23,24 @@ export default function StepCards({ slug, stepKey, cards, canEdit, me, inline = 
   const t = useTranslations("StepCards");
   const router = useRouter();
   const [open, setOpen] = useState(inline);
-  const [title, setTitle] = useState("");
+  // A task written but not yet added stays when the support panel closes
+  // (Codex, 16.08): kept for this tab, project and step until it's added or
+  // cleared. Closing never adds it.
+  const draftKey = `gt:step-card-draft:${slug}:${stepKey}`;
+  const [title, setTitleState] = useState("");
+  useEffect(() => {
+    try {
+      const saved = sessionStorage.getItem(draftKey);
+      if (saved) setTitleState(saved);
+    } catch {}
+  }, [draftKey]);
+  const setTitle = (v: string) => {
+    setTitleState(v);
+    try {
+      if (v) sessionStorage.setItem(draftKey, v);
+      else sessionStorage.removeItem(draftKey);
+    } catch {}
+  };
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const ref = useRef<HTMLDivElement>(null);
@@ -119,6 +136,8 @@ export default function StepCards({ slug, stepKey, cards, canEdit, me, inline = 
                 <li key={c.id} className="flex items-center gap-1">
                   <Link href={`/projects/${slug}/tasks?steg=${stepKey}&card=${c.id}&fran=steg`} className="flex min-w-0 flex-1 items-center gap-2 rounded-lg px-2 py-1.5 text-sm hover:bg-dry-sage/20">
                     <span className={`min-w-0 flex-1 truncate ${c.column === "DONE" ? "text-dark-slate/50 line-through" : "text-dark-slate"}`}>{c.title}</span>
+                    {/* A pause between the title and its status when read aloud (Codex, 16.08). */}
+                    <span className="sr-only">, </span>
                     {c.assignee &&
                       (c.assignee.image ? (
                         <img src={c.assignee.image} alt={c.assignee.name ?? ""} className="h-5 w-5 shrink-0 rounded-full object-cover" />
@@ -134,6 +153,7 @@ export default function StepCards({ slug, stepKey, cards, canEdit, me, inline = 
                       type="button"
                       onClick={() => startCard(c.id)}
                       disabled={pending}
+                      aria-label={t("startCard", { title: c.title })}
                       className="shrink-0 rounded-full border border-seagrass/50 px-2 py-0.5 text-[11px] font-semibold text-seagrass hover:bg-seagrass/10 disabled:opacity-40"
                     >
                       {t("start")}

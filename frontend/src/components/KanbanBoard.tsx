@@ -137,7 +137,11 @@ export default function KanbanBoard({
     const sp = new URLSearchParams(window.location.search);
     const from = sp.get("fran");
     const step = sp.get("steg");
-    if (from === "mitt" || from === "mitt-alla") setBackLink({ href: `/my-goodtribes?tab=tasks${from === "mitt-alla" ? "&alla=1" : ""}`, label: t("backToMine") });
+    // Back to the very row of the card that was opened (#kort-<id>), so focus
+    // and scroll follow it even when two projects share a task name (Codex,
+    // a69830cf).
+    const card = sp.get("card");
+    if (from === "mitt" || from === "mitt-alla") setBackLink({ href: `/my-goodtribes?tab=tasks${from === "mitt-alla" ? "&alla=1" : ""}${card ? `#kort-${card}` : ""}`, label: t("backToMine") });
     else if (from === "oversikt") setBackLink({ href: `/projects/${projectSlug}/tidslinje`, label: t("backToOverview") });
     else if (from === "steg" && step) {
       // Back to the step's own phase page (Dröm to Impact), not always Dröm.

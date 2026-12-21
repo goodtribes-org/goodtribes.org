@@ -4,6 +4,7 @@ import { getWaitingOnMe } from "@/lib/waitingOnMe";
 import type { WaitingKind, WaitingRow } from "@/lib/waitingOnMeRules";
 import { Panel, Empty, Row } from "./parts";
 import { Link } from "@/i18n/navigation";
+import ReturnToRow from "./ReturnToRow";
 
 const COLUMN_KEY: Record<string, string> = { BACKLOG: "columnBacklog", TODO: "columnTodo", DOING: "columnDoing", REVIEW: "columnReview" };
 
@@ -36,6 +37,7 @@ export default async function TasksTab({ userId, email, locale, all = false }: {
 
   return (
     <div className="grid gap-5 lg:grid-cols-2">
+      <ReturnToRow />
       {/* Väntar på mig (#776): first, across the width; hidden when nothing waits. */}
       {waiting.total > 0 && (
         <div className="lg:col-span-2">
@@ -83,6 +85,7 @@ export default async function TasksTab({ userId, email, locale, all = false }: {
               return (
                 <Row
                   key={c.id}
+                  anchorId={`kort-${c.id}`}
                   href={from(`/projects/${c.project.slug}/tasks?card=${c.id}`)}
                   title={c.title}
                   dot={overdue ? "#B42318" : "#2F7D3A"}
