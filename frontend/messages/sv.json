@@ -5358,6 +5358,37 @@
       "eyebrow": "Idéer / Utlysningar / Utmaningar",
       "heading": "Hitta något att driva",
       "tabsLabel": "Välj vad du vill se"
+    },
+    "scene": {
+      "heading": "Förverkligar",
+      "headingHighlight": "goda drömmar",
+      "subline": "Börja själv. Gå längre tillsammans.",
+      "dreamPlaceholder": "Vad är din dröm?",
+      "dreamLabel": "Skriv din dröm och börja",
+      "taskHeading": "Gör skillnad i dag",
+      "taskIn": "En första uppgift i <project></project>",
+      "taskCta": "Läs om uppgiften",
+      "moreTasks": "Fler uppgifter →",
+      "startProject": "Starta ett projekt →",
+      "valuesLabel": "Våra värden",
+      "values": {
+        "live": {
+          "title": "Leva gott",
+          "body": "Utveckla dina förmågor och få nya erfarenheter."
+        },
+        "feel": {
+          "title": "Må gott",
+          "body": "Var del av ett sammanhang där du själv styr hur mycket tid du ger."
+        },
+        "do": {
+          "title": "Göra gott",
+          "body": "Bidra till något större än dig själv och se vilken skillnad det gör."
+        },
+        "dream": {
+          "title": "Dröm gott",
+          "body": "Föreställ dig en förändring du tror på och ta första steget mot den."
+        }
+      }
     }
   },
   "HeaderTools": {

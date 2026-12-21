@@ -114,7 +114,9 @@ export default function DreamGuide({
     // Back from logging in: everything answered, straight to the summary.
     // fromLogin: the answers were saved on the way to logging in (only then
     // is "welcome back" true; a restored guide alone isn't a return).
-    const restore = (g: GuideInput & { fromHome?: boolean; toLogin?: boolean }, fromLogin: boolean) => {
+    // partial: the start page's one-line dream box (2026-12-21) gives only
+    // the dream; the guide goes on from its first open question.
+    const restore = (g: GuideInput & { fromHome?: boolean; toLogin?: boolean; partial?: boolean }, fromLogin: boolean) => {
       setAnswers(g.answers ?? {});
       setFollowUps(g.followUps ?? {});
       setUnknown(Array.isArray(g.unknown) ? g.unknown : []);
@@ -128,9 +130,10 @@ export default function DreamGuide({
       setCallSlug(g.callSlug ?? forCall?.slug);
       setModelSlug(g.modelSlug ?? model?.slug);
       setBackFromLogin(isLoggedIn && fromLogin);
-      setStep(summaryStep);
+      const firstOpen = GUIDE_AREAS.findIndex((a) => !g.answers?.[a]?.trim());
+      setStep(g.partial && firstOpen >= 0 ? firstOpen : summaryStep);
     };
-    let local: (GuideInput & { at?: number; fromHome?: boolean; toLogin?: boolean }) | null = null;
+    let local: (GuideInput & { at?: number; fromHome?: boolean; toLogin?: boolean; partial?: boolean }) | null = null;
     try {
       const raw = localStorage.getItem(GUIDE_KEY);
       if (raw) {

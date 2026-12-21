@@ -5358,6 +5358,37 @@
       "eyebrow": "Ideas / Funding calls / Challenges",
       "heading": "Find something to drive",
       "tabsLabel": "Choose what to show"
+    },
+    "scene": {
+      "heading": "Making",
+      "headingHighlight": "good dreams real",
+      "subline": "Start on your own. Go further together.",
+      "dreamPlaceholder": "What's your dream?",
+      "dreamLabel": "Write your dream and start",
+      "taskHeading": "Make a difference today",
+      "taskIn": "A first task in <project></project>",
+      "taskCta": "Read about the task",
+      "moreTasks": "More tasks →",
+      "startProject": "Start a project →",
+      "valuesLabel": "Our values",
+      "values": {
+        "live": {
+          "title": "Live well",
+          "body": "Develop your abilities and gain new experiences."
+        },
+        "feel": {
+          "title": "Feel good",
+          "body": "Be part of a community where you decide how much time you give."
+        },
+        "do": {
+          "title": "Do good",
+          "body": "Contribute to something bigger than yourself and see the difference it makes."
+        },
+        "dream": {
+          "title": "Dream good",
+          "body": "Imagine a change you believe in and take the first step towards it."
+        }
+      }
     }
   },
   "HeaderTools": {
