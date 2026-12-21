@@ -3,16 +3,19 @@
 import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { previewStepDone, setStepDone, type StepDonePreviewCard } from "./actions";
+import { Link } from "@/i18n/navigation";
+import { previewStepDone, setStepDone, type StepDonePreview } from "./actions";
 
 // "Klar", at the bottom of each Idé step, at the right of the step's action
 // row (StepActions) — so it renders row items: the button in the last
-// column, and anything longer (the tasks checkbox, a note) on a full line. Marks the step done
-// everywhere it shows (header bar, step status, phase gate, guide) and, with
-// the box ticked, moves the step's open tasks to Done on the board. Done
-// steps show "Steget är klart" with an Ångra. With open cards, "Klar" first
-// shows what moving them would do (who gets tokens, which wait for a
-// decision), and the person chooses to move them or leave them (#840).
+// column, and anything longer (the preview, a note) on a full line. Marks the
+// step done everywhere it shows (header bar, step status, phase gate, guide).
+// With open cards, "Klar" first shows what would happen to each (moved to
+// Done, sent to another lead, or left because of subtasks) and who gets what
+// tokens, with the move's own rules; the lead then approves exactly that, or
+// marks only the step. If anything changed before the confirmation, nothing
+// happens and the new preview is shown (Codex, 1e30ee99). A done step shows
+// "Steget är klart" with an Ångra that only un-marks the step.
 // `auto`: done because the work itself shows it (e.g. every impact model
 // field filled), not by a click — there's nothing to undo then.
 export default function StepDone({ slug, stepKey, done, auto, openCards }: { slug: string; stepKey: string; done: boolean; auto: boolean; openCards: number }) {
@@ -20,12 +23,12 @@ export default function StepDone({ slug, stepKey, done, auto, openCards }: { slu
   const router = useRouter();
   const [note, setNote] = useState<{ text: string; error: boolean } | null>(null);
   const [pending, startTransition] = useTransition();
-  // What "Klar" would do to the step's open cards, shown before anything
-  // happens (#840): who gets tokens, and which cards wait for a decision.
-  const [preview, setPreview] = useState<{ cards: StepDonePreviewCard[]; bonus: { creator: number; approver: number } } | null>(null);
+  const [preview, setPreview] = useState<StepDonePreview | null>(null);
+  const [changed, setChanged] = useState(false);
 
   function ask() {
     setNote(null);
+    setChanged(false);
     startTransition(async () => {
       const res = await previewStepDone(slug, stepKey);
       if ("error" in res) return setNote({ text: res.error, error: true });
@@ -36,40 +39,59 @@ export default function StepDone({ slug, stepKey, done, auto, openCards }: { slu
 
   function set(next: boolean, moveCards: boolean) {
     setNote(null);
-    setPreview(null);
     startTransition(async () => {
-      const res = await setStepDone(slug, stepKey, next, next && moveCards);
+      const res = await setStepDone(slug, stepKey, next, next && moveCards, preview?.signature);
       if ("error" in res) {
         setNote({ text: res.error, error: true });
         return;
       }
+      if ("changed" in res) {
+        // Something changed after the preview: show what holds now, approve again.
+        setPreview(res.changed);
+        setChanged(true);
+        return;
+      }
+      setPreview(null);
+      setChanged(false);
+      const parts = [
+        res.moved > 0 ? t("moved", { count: res.moved }) : null,
+        res.toReview > 0 ? t("toReview", { count: res.toReview }) : null,
+      ].filter(Boolean);
       if (res.notMoved.length > 0) setNote({ text: t("notMoved", { titles: res.notMoved.join(", ") }), error: true });
-      else if (res.moved > 0) setNote({ text: t("moved", { count: res.moved }), error: false });
+      else if (parts.length) setNote({ text: parts.join(" "), error: false });
       router.refresh();
     });
   }
 
-  // Done, and nothing left on the board: show it. Done but with cards still
-  // open (e.g. the AI wrote it and its card waits in Review, #200): "Klar"
-  // stays, so a lead can approve the work.
-  if (done && openCards === 0) {
+  const tasksHref = `/projects/${slug}/tasks?steg=${stepKey}&fran=steg`;
+
+  if (done) {
     return (
       <>
-        <span className="col-start-3 flex items-center justify-self-end gap-2">
-        <p className="inline-flex items-center gap-2 rounded-full bg-seagrass/10 px-4 py-2 text-sm font-semibold text-seagrass">
-          <span aria-hidden className="flex h-5 w-5 items-center justify-center rounded-full bg-seagrass text-[11px] text-white">✓</span>
-          {t("isDone")}
-        </p>
-        {!auto && (
-          <button type="button" onClick={() => set(false, false)} disabled={pending} className="text-xs text-dark-slate/50 hover:text-dark-slate">
-            {t("undo")}
-          </button>
-        )}
+        <span className="col-start-3 flex flex-wrap items-center justify-self-end gap-2">
+          <p className="inline-flex items-center gap-2 rounded-full bg-seagrass/10 px-4 py-2 text-sm font-semibold text-seagrass">
+            <span aria-hidden className="flex h-5 w-5 items-center justify-center rounded-full bg-seagrass text-[11px] text-white">✓</span>
+            {t("isDone")}
+            {openCards > 0 && (
+              <>
+                {" · "}
+                <Link href={tasksHref} className="underline underline-offset-2">{t("cardsLeft", { count: openCards })}</Link>
+              </>
+            )}
+          </p>
+          {!auto && (
+            <button type="button" onClick={() => set(false, false)} disabled={pending} title={t("undoHint")} className="text-xs text-dark-slate/50 hover:text-dark-slate">
+              {t("undo")}
+            </button>
+          )}
         </span>
+        {!auto && <p className="col-span-3 text-right text-[11px] text-dark-slate/45">{t("undoHint")}</p>}
         {note && <p className={`col-span-3 text-center text-xs ${note.error ? "text-watermelon" : "text-dark-slate/60"}`}>{note.text}</p>}
       </>
     );
   }
+
+  const movable = preview?.cards.filter((c) => c.outcome === "done" || c.outcome === "review").length ?? 0;
 
   return (
     <>
@@ -86,16 +108,22 @@ export default function StepDone({ slug, stepKey, done, auto, openCards }: { slu
       {preview && (
         <div role="group" aria-label={t("previewTitle")} className="col-span-3 rounded-xl border border-seagrass/30 bg-seagrass/5 p-4 text-sm text-dark-slate">
           <p className="m-0 font-semibold">{t("previewTitle")}</p>
+          {changed && <p role="alert" className="m-0 mt-1 rounded-lg bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-900">{t("changed")}</p>}
           <p className="m-0 mt-1 text-xs text-dark-slate/65">{t("previewIntro", { count: preview.cards.length })}</p>
           <ul className="m-0 mt-3 flex list-none flex-col gap-2 p-0">
             {preview.cards.map((c) => (
               <li key={c.id} className="rounded-lg bg-white px-3 py-2">
                 <span className="block font-medium">{c.title}</span>
-                <span className="block text-xs text-dark-slate/65">
-                  {c.payees.length > 0
-                    ? c.payees.map((p) => t("payee", { name: p.name ?? t("unnamed"), tokens: p.tokens })).join(", ")
-                    : t("noPayee")}
-                </span>
+                <span className="block text-xs text-dark-slate/55">{t("column", { column: t(`col.${c.column}` as "col.TODO") })}</span>
+                {c.outcome === "done" ? (
+                  <ul className="m-0 mt-1 list-none p-0 text-xs text-dark-slate/70">
+                    {c.payouts.map((p, i) => (
+                      <li key={i}>{t(`payout.${p.kind}`, { name: p.name ?? t("unnamed"), tokens: p.tokens })}</li>
+                    ))}
+                  </ul>
+                ) : (
+                  <span className="mt-1 block text-xs text-dark-slate/70">{t(`outcome.${c.outcome}`)}</span>
+                )}
                 {(c.awaitingDecision || c.needsHelp) && (
                   <span className="mt-1 block text-xs font-semibold text-amber-800">
                     {[c.awaitingDecision && t("awaiting"), c.needsHelp && t("needsHelp")].filter(Boolean).join(" · ")}
@@ -104,18 +132,20 @@ export default function StepDone({ slug, stepKey, done, auto, openCards }: { slu
               </li>
             ))}
           </ul>
-          <p className="m-0 mt-2 text-xs text-dark-slate/55">{t("bonus", { creator: preview.bonus.creator, approver: preview.bonus.approver })}</p>
           <div className="mt-3 flex flex-wrap gap-2">
-            <button type="button" onClick={() => set(true, true)} disabled={pending} className="rounded-full bg-seagrass px-4 py-2 text-sm font-semibold text-white hover:bg-seagrass/90 disabled:opacity-60">
-              {t("doneAndMove")}
+            {movable > 0 && (
+              <button type="button" onClick={() => set(true, true)} disabled={pending} className="rounded-full bg-seagrass px-4 py-2 text-sm font-semibold text-white hover:bg-seagrass/90 disabled:opacity-60">
+                {t("approveAndMove", { count: movable })}
+              </button>
+            )}
+            <button type="button" onClick={() => set(true, false)} disabled={pending} aria-describedby={`step-only-${stepKey}`} className="rounded-full border border-dark-slate/20 bg-white px-4 py-2 text-sm font-semibold text-dark-slate hover:border-seagrass">
+              {t("stepOnly")}
             </button>
-            <button type="button" onClick={() => set(true, false)} disabled={pending} className="rounded-full border border-dark-slate/20 bg-white px-4 py-2 text-sm font-semibold text-dark-slate hover:border-seagrass">
-              {t("doneKeepCards")}
-            </button>
-            <button type="button" onClick={() => setPreview(null)} disabled={pending} className="px-2 py-2 text-sm text-dark-slate/60 hover:text-dark-slate">
+            <button type="button" onClick={() => { setPreview(null); setChanged(false); }} disabled={pending} className="px-2 py-2 text-sm text-dark-slate/60 hover:text-dark-slate">
               {t("cancel")}
             </button>
           </div>
+          <p id={`step-only-${stepKey}`} className="m-0 mt-2 text-xs text-dark-slate/55">{t("stepOnlyHint")}</p>
         </div>
       )}
       {note && <p className={`col-span-3 text-center text-xs ${note.error ? "text-watermelon" : "text-dark-slate/60"}`}>{note.text}</p>}
