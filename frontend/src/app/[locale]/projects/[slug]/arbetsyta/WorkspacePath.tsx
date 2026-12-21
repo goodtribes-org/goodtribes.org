@@ -9,7 +9,7 @@
 // above the path). Everything here is the project's real data; a tick or a
 // "Ta" goes through the board's own paths (path-actions.ts).
 
-import WorkspaceAside from "@/components/workspace/WorkspaceAside";
+import WorkspaceAside, { useCloseAside } from "@/components/workspace/WorkspaceAside";
 import { useEffect, useLayoutEffect, useRef, useState, useTransition } from "react";
 import Image from "next/image";
 import { Link } from "@/i18n/navigation";
@@ -83,10 +83,21 @@ function Face({ p, size = 20 }: { p: PathPerson; size?: number }) {
   );
 }
 
+// A button inside the right column's sheet that closes the sheet before it
+// acts: it must render inside the sheet to reach its close (useCloseAside).
+function CloseAsideFirst({ onClick, children, className, style }: { onClick: () => void; children: React.ReactNode; className?: string; style?: React.CSSProperties }) {
+  const closeAside = useCloseAside();
+  return (
+    <button type="button" onClick={() => { closeAside(); onClick(); }} className={className} style={style}>
+      {children}
+    </button>
+  );
+}
+
 // asideTitle (#840): in the three-column workspace the coach, the decisions
 // and the tiles go to the real right column (WorkspaceAside), and the path
 // gets the middle to itself.
-export default function WorkspacePath({ data, aside, below, asideTitle, asideOpenLabel }: { data: PathData; aside: React.ReactNode; below?: React.ReactNode; asideTitle?: string; asideOpenLabel?: string }) {
+export default function WorkspacePath({ data, aside, below, asideTitle, asideOpenLabel, asideFocusOnHash }: { data: PathData; aside: React.ReactNode; below?: React.ReactNode; asideTitle?: string; asideOpenLabel?: string; asideFocusOnHash?: string }) {
   const t = useTranslations("WorkspacePath");
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -102,6 +113,15 @@ export default function WorkspacePath({ data, aside, below, asideTitle, asideOpe
   // The level is set in the coach's own panel; here it only decides what the box offers.
   const level: CoachLevel = data.coach?.level ?? "CALM";
   const nowRef = useRef<HTMLDivElement>(null);
+  // From the coach (also in the sheet on narrower screens): the sheet is
+  // closed by CloseAsideFirst, then this scrolls to and focuses the step
+  // that waits (Codex, a5b6dd08).
+  const toNow = () => {
+    window.setTimeout(() => {
+      nowRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+      nowRef.current?.focus({ preventScroll: true });
+    }, 60);
+  };
   const pathRef = useRef<HTMLDivElement>(null);
   const [geo, setGeo] = useState<{ x2: number; y2: number; x3: number; y3: number } | null>(null);
   // On a phone the path is a plain list, 1, 2, 3, with no steps stepping out.
@@ -473,7 +493,7 @@ export default function WorkspacePath({ data, aside, below, asideTitle, asideOpe
       <p className="m-0 text-[13px]">
         {t("hello", { name: first(me.name, "") })}{" "}
         {waiting > 0 ? (
-          <><button onClick={() => nowRef.current?.scrollIntoView({ behavior: "smooth", block: "center" })} className="font-bold underline" style={{ color: ACCENT }}>{t("decisionsCount", { count: waiting })}</button> {t("waitingFor", { solo: String(solo) })}</>
+          <><CloseAsideFirst onClick={toNow} className="font-bold underline" style={{ color: ACCENT }}>{t("decisionsCount", { count: waiting })}</CloseAsideFirst> {t("waitingFor", { solo: String(solo) })}</>
         ) : data.waiting.length === 0 && !nudgeWaits ? t("nothingWaiting") : null}
       </p>
       {data.waiting.length > 0 && (
@@ -620,7 +640,7 @@ export default function WorkspacePath({ data, aside, below, asideTitle, asideOpe
                       const doneHere = n.state === "done" || (n.kind === "gate" && u.idx < curIdx);
                       const inCurrent = u.phase.state === "current";
                       return (
-                        <div key={n.id} data-node={n.id} className="relative" ref={n.state === "current" && inCurrent ? nowRef : undefined}>
+                        <div key={n.id} data-node={n.id} className="relative" ref={n.state === "current" && inCurrent ? nowRef : undefined} tabIndex={n.state === "current" && inCurrent ? -1 : undefined}>
                           {!outOfLine && after && <span className="absolute left-[26px] w-[4px]" style={{ top: centre(n), bottom: -(12 + centre(after)), ...dotsV(doneHere ? color : undefined) }} />}
                           {(() => {
                             // The box that belongs to this step: the latest win after the step before yours,
@@ -654,7 +674,7 @@ export default function WorkspacePath({ data, aside, below, asideTitle, asideOpe
           {below}
         </div>
         {asideTitle ? (
-          <WorkspaceAside title={asideTitle} openLabel={asideOpenLabel}>
+          <WorkspaceAside title={asideTitle} openLabel={asideOpenLabel} focusOnHash={asideFocusOnHash}>
             {/* Under lg the coach and the decisions are already in the middle
                 (above the path): only one copy at a time (Codex, 1e30ee99). */}
             <div className="hidden flex-col gap-3 lg:flex">{coachBox()}{decisionsBox()}</div>
