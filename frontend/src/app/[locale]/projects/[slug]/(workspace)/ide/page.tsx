@@ -351,7 +351,19 @@ export default async function IdeaOverviewPage({
           cardsByStep={cardsByStep}
           canEdit={isLead}
           me={isRealMemberHere ? session.user.id : null}
-          tools={threeColumns && nextTools ? nextTools : undefined}
+          tools={
+            threeColumns && (nextTools || canEdit) ? (
+              <>
+                {nextTools}
+                {/* Sharing moved to Hem (#851); a way there from the step (Codex, 1e30ee99). */}
+                {canEdit && (
+                  <Link href={`/projects/${slug}/arbetsyta#share-and-help-heading`} className="text-sm font-semibold text-seagrass hover:underline">
+                    {t("shareOnHome")}
+                  </Link>
+                )}
+              </>
+            ) : undefined
+          }
         />
       </div>
       {/* Share the phase with guests (#617): leads and site admins. In the

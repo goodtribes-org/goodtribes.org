@@ -23,7 +23,9 @@ const WIDE = "(min-width: 1280px)";
  * nothing when the layout has no right column (flag off), so a page can
  * always include it.
  */
-export default function WorkspaceAside({ title, children }: { title: string; children: ReactNode }) {
+// openLabel: the narrow screens' button, when "Visa {title}" reads wrong
+// ("Visa stöd i steget", Codex 1e30ee99).
+export default function WorkspaceAside({ title, openLabel, children }: { title: string; openLabel?: string; children: ReactNode }) {
   const t = useTranslations("WorkspaceAside");
   const [slot, setSlot] = useState<HTMLElement | null>(null);
   const [openerSlot, setOpenerSlot] = useState<HTMLElement | null>(null);
@@ -84,7 +86,7 @@ export default function WorkspaceAside({ title, children }: { title: string; chi
         className="inline-flex items-center gap-2 rounded-full border border-dark-slate/15 bg-white px-3.5 py-1.5 text-sm font-medium text-dark-slate hover:border-seagrass"
       >
         <PanelRight aria-hidden className="h-4 w-4" strokeWidth={2} />
-        {t("show", { title })}
+        {openLabel ?? t("show", { title })}
       </button>
       {open && createPortal(<Sheet title={title} onClose={() => setOpen(false)} closeLabel={t("close")}>{body}</Sheet>, document.body)}
     </div>

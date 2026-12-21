@@ -86,7 +86,7 @@ function Face({ p, size = 20 }: { p: PathPerson; size?: number }) {
 // asideTitle (#840): in the three-column workspace the coach, the decisions
 // and the tiles go to the real right column (WorkspaceAside), and the path
 // gets the middle to itself.
-export default function WorkspacePath({ data, aside, below, asideTitle }: { data: PathData; aside: React.ReactNode; below?: React.ReactNode; asideTitle?: string }) {
+export default function WorkspacePath({ data, aside, below, asideTitle, asideOpenLabel }: { data: PathData; aside: React.ReactNode; below?: React.ReactNode; asideTitle?: string; asideOpenLabel?: string }) {
   const t = useTranslations("WorkspacePath");
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -654,8 +654,10 @@ export default function WorkspacePath({ data, aside, below, asideTitle }: { data
           {below}
         </div>
         {asideTitle ? (
-          <WorkspaceAside title={asideTitle}>
-            <div className="flex flex-col gap-3">{coachBox()}{decisionsBox()}</div>
+          <WorkspaceAside title={asideTitle} openLabel={asideOpenLabel}>
+            {/* Under lg the coach and the decisions are already in the middle
+                (above the path): only one copy at a time (Codex, 1e30ee99). */}
+            <div className="hidden flex-col gap-3 lg:flex">{coachBox()}{decisionsBox()}</div>
             {aside}
           </WorkspaceAside>
         ) : (

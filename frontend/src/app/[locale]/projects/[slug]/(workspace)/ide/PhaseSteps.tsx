@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useSearchParams } from "next/navigation";
+import { setPhaseStep } from "@/lib/phaseStepStore";
 import { useTranslations } from "next-intl";
 import StepCards, { type StepCard } from "./StepCards";
 
@@ -51,6 +52,11 @@ export default function PhaseSteps({
   const opened = steps.findIndex((s) => s.key === openedOn);
   const current = fromUrl >= 0 ? fromUrl : opened >= 0 ? opened : firstOpen;
   const step = steps[current];
+  // The right column shows the same step (lib/phaseStepStore).
+  useEffect(() => {
+    setPhaseStep(step?.key ?? null);
+  }, [step?.key]);
+  useEffect(() => () => setPhaseStep(null), []);
 
   // Show only the step in focus.
   const focusedRef = useRef<string | null>(null);
