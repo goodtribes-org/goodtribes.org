@@ -6834,7 +6834,8 @@
       "tooLong": "Texten är för lång.",
       "login": "Du behöver logga in.",
       "notFound": "Det gick inte att hitta.",
-      "forbidden": "Bara projektets ledare kan ändra här."
+      "forbidden": "Bara projektets ledare kan ändra här.",
+      "quantity": "Ange antalet som ett heltal, eller lämna fältet tomt."
     }
   },
   "ProjectPublic": {
@@ -6894,7 +6895,21 @@
     "resourceEmptyLead": "Lägg till saker projektet behöver, till exempel en lokal, datorer eller en bil. Besökare kan då erbjuda dem.",
     "moveUp": "Flytta upp",
     "moveDown": "Flytta ner",
-    "stewardTokens": "Stiftelsen GoodTribes förvaltar {tokens} ✦ för arbete som GoodTribes har gjort i projektet. Kontot har ingen röst och ingen vinstandel."
+    "stewardTokens": "Stiftelsen GoodTribes förvaltar {tokens} ✦ för arbete som GoodTribes har gjort i projektet. Kontot har ingen röst och ingen vinstandel.",
+    "resourceOfferAs": "Erbjud som",
+    "resourceOfferAsSelf": "Mig själv",
+    "resourceOfferAsOrgNote": "Organisationens ägare och administratörer kan följa erbjudandet. De ser inte projektets arbetsyta.",
+    "resourceQuantity": "Antal",
+    "resourceQuantityOptional": "Valfritt",
+    "resourceQuantityUnknown": "okänt",
+    "resourceStepKind": "Vad har hänt?",
+    "resourceStepReceived": "Mottaget",
+    "resourceStepDistributed": "Utdelat",
+    "resourceStepNote": "Anteckning",
+    "resourceOrgConfirmed": "bekräftat av organisationen",
+    "resourceStepRemoveConfirm": "Ta bort registreringen? Organisationens bekräftelse försvinner med den.",
+    "resourceRecordStep": "Registrera mottaget eller utdelat",
+    "resourceForOrg": "för"
   },
   "SettingsForm": {
     "weeklyTasksTitle": "Uppgifter som passar dig",
@@ -8260,5 +8275,40 @@
     "canvas": "Se projektets idé i Dröm",
     "canvasHint": "Social Lean Canvas, som fasen bygger på.",
     "open": "Visa stöd i steget"
+  },
+  "ResourceChain": {
+    "offeredLabel": "Erbjudet",
+    "receivedLabel": "Mottaget",
+    "distributedLabel": "Utdelat",
+    "notStated": "Antal inte angivet",
+    "offered": "{count, plural, one {# erbjuden} other {# erbjudna}}",
+    "received": "{count, plural, one {# mottagen} other {# mottagna}}",
+    "distributed": "{count, plural, one {# utdelad} other {# utdelade}}",
+    "unknownOnly": "{count, plural, one {Okänt antal, ett tillfälle} other {Okänt antal, # tillfällen}}",
+    "plusUnknown": "{count, plural, one {och okänt antal vid ett tillfälle} other {och okänt antal vid # tillfällen}}",
+    "noneReceived": "Inget registrerat än",
+    "noneDistributed": "Inget registrerat än",
+    "notImpact": "Visar vad som erbjudits, tagits emot och delats ut, inte vilken effekt det haft."
+  },
+  "OrgResources": {
+    "heading": "Resurser till projekt",
+    "intro": "Det organisationen erbjudit projekt, och vad projekten registrerat som mottaget och utdelat. Bara ägare och administratörer ser sidan. Den visar inte projektens interna arbete.",
+    "empty": "Organisationen har inte erbjudit något än. Ett erbjudande görs på ett projekts sida Stöd, under Resurser.",
+    "toProject": "Till",
+    "toPrivateProject": "Till ett projekt som inte är publikt",
+    "offeredOn": "erbjudet {date}",
+    "stepsHeading": "Registrerat av projektet",
+    "stepReceived": "Mottaget",
+    "stepDistributed": "Utdelat",
+    "quantityUnknown": "okänt antal",
+    "noSteps": "Projektet har inte registrerat något mottaget än.",
+    "confirm": "Stämmer",
+    "unconfirm": "Ta tillbaka",
+    "confirmed": "Bekräftat",
+    "failed": "Det gick inte. Försök igen.",
+    "orgLinkHeading": "Resurser till projekt",
+    "orgLinkCount": "{count, plural, one {Ett erbjudande att följa.} other {# erbjudanden att följa.}}",
+    "orgLinkEmpty": "Inga erbjudanden än. Följ det ni erbjuder projekt här.",
+    "orgLinkCta": "Visa resurserna"
   }
 }

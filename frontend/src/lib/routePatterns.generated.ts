@@ -63,6 +63,7 @@ export const ROUTE_PATTERNS: readonly string[] = [
   "/org/[slug]/challenges/new",
   "/org/[slug]/edit",
   "/org/[slug]/partnerships",
+  "/org/[slug]/resurser",
   "/org/[slug]/webhooks",
   "/org/new",
   "/pages/[slug]",
