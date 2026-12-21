@@ -141,6 +141,15 @@ export default function DreamGuide({
         local = JSON.parse(raw) as GuideInput & { at?: number };
       }
     } catch {}
+    // Back from logging in (the server copy, made on the way there) wins over
+    // a start page dream from another tab, which stays for that tab
+    // (Codex, 33251781: two tabs, the wrong dream).
+    if (stashed && local && !local.toLogin) {
+      try {
+        localStorage.setItem(GUIDE_KEY, JSON.stringify(local));
+      } catch {}
+      return restore(stashed, true);
+    }
     if (local && Date.now() - (local.at ?? 0) < GUIDE_KEEP_MS) return restore(local, local.toLogin === true);
     // The server copy is only made on the way to logging in.
     if (stashed) return restore(stashed, true);

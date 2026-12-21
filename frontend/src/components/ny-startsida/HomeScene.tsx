@@ -4,7 +4,7 @@ import { Link } from "@/i18n/navigation";
 import { Leaf, Smile, Heart, Lightbulb, Timer, ArrowRight } from "lucide-react";
 import type { FirstTaskListItem } from "@/lib/firstTasks";
 import { newHomeDisplayFont } from "./fonts";
-import HomeDreamBox from "./HomeDreamBox";
+import HomeDreamBox, { HomeStartProjectLink } from "./HomeDreamBox";
 import HeaderHeightVar from "./HeaderHeightVar";
 
 // The start page's top (Niklas's sketch, 2026-12-20): a picture the full
@@ -48,11 +48,11 @@ export default async function HomeScene({ locale, task }: { locale: Locale; task
       <div className="relative mx-auto flex w-full max-w-7xl flex-1 flex-col px-5 pb-8 pt-[calc(var(--home-header-h,75px)+32px)] sm:px-6 lg:pt-[calc(var(--home-header-h,75px)+56px)]">
         <div className="flex max-w-[640px] flex-col gap-6">
           <h1 className={`${newHomeDisplayFont.className} text-[42px] font-extrabold leading-[0.95] tracking-tight text-[#1B1F1D] sm:text-[64px] lg:text-[80px]`}>
-            {t("heading")} <span className="block text-[#2E8B57]">{t("headingHighlight")}</span>
+            {t("heading")} <span className="block text-action">{t("headingHighlight")}</span>
           </h1>
           <p className="-mt-2 text-xl font-medium text-[#1F2622] sm:text-2xl">{t("subline")}</p>
 
-          <HomeDreamBox placeholder={t("dreamPlaceholder")} label={t("dreamLabel")} />
+          <HomeDreamBox />
 
           {task && (
             <div className="flex flex-col gap-3 rounded-3xl bg-white/90 p-5 shadow-[0_12px_32px_-16px_rgba(27,31,29,.35)] backdrop-blur sm:flex-row sm:items-center sm:justify-between sm:p-6">
@@ -70,15 +70,17 @@ export default async function HomeScene({ locale, task }: { locale: Locale; task
               </div>
               <Link
                 href={`/projects/${task.project.slug}?take=${task.id}#forsta-uppgifter`}
-                className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-[#2E8B57] px-6 py-3 font-bold text-white hover:bg-[#237047]"
+                className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-action px-6 py-3 font-bold text-white hover:bg-action-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B1F1D]"
               >
                 {t("taskCta")} <ArrowRight className="h-4 w-4" aria-hidden />
               </Link>
             </div>
           )}
           <div className="-mt-2 flex flex-wrap gap-2">
-            <Link href="/micro-tasks" className="rounded-full bg-white/80 px-3 py-1 text-sm font-semibold text-[#1F5E3B] hover:underline">{t("moreTasks")}</Link>
-            <Link href="/projects/new" className="rounded-full bg-white/80 px-3 py-1 text-sm font-semibold text-[#1F5E3B] hover:underline">{t("startProject")}</Link>
+            {/* No first task anywhere: the projects looking for people instead
+                of an empty list (the old start page's helpInstead). */}
+            <Link href={task ? "/micro-tasks" : "/projects"} className="rounded-full bg-white/80 px-3 py-1 text-sm font-semibold text-[#1F5E3B] hover:underline">{task ? t("moreTasks") : t("helpInstead")}</Link>
+            <HomeStartProjectLink label={t("startProject")} className="rounded-full bg-white/80 px-3 py-1 text-sm font-semibold text-[#1F5E3B] hover:underline" />
           </div>
         </div>
       </div>
