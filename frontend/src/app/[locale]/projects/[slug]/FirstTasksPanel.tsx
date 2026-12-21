@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useLocale } from "next-intl";
 import { useDialogFocus } from "@/lib/useDialogFocus";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import type { OpenFirstTask } from "@/lib/firstTasks";
 import { offerFirstTask, takeFirstTask, withdrawOffer } from "./first-task-actions";
@@ -142,23 +142,28 @@ export default function FirstTasksPanel({ tasks, slug, projectTitle, userId, tex
   const router = useRouter();
   const [open, setOpen] = useState<OpenFirstTask | null>(null);
   const [, startTransition] = useTransition();
-  const resumed = useRef(false);
+  const searchParams = useSearchParams();
+  const pathname = usePathname();
+  const handled = useRef<string | null>(null);
 
   // ?take=<card> — back from the login page, or from the list of all first
-  // tasks (#279): open that task.
+  // tasks (#279), or "Läs om uppgiften" on the start page: open that task.
+  // Read from the route's own search params, not window.location: after a
+  // link inside the site the page runs this before the address bar has the
+  // new URL, and the task never opened (found in the participant-test run
+  // on a phone, 2026-12-21).
+  const takeId = searchParams.get("take");
   useEffect(() => {
-    if (resumed.current) return;
-    resumed.current = true;
-    const url = new URL(window.location.href);
-    const id = url.searchParams.get("take");
-    if (!id) return;
-    url.searchParams.delete("take");
-    router.replace(url.pathname + url.search, { scroll: false });
+    if (!takeId || handled.current === takeId) return;
+    handled.current = takeId;
+    const rest = new URLSearchParams(searchParams.toString());
+    rest.delete("take");
+    router.replace(rest.size ? `${pathname}?${rest}` : pathname, { scroll: false });
     // Also when logged out (from the list of all first tasks): they write
     // first and log in when they send.
-    const task = tasks.find((x) => x.id === id);
+    const task = tasks.find((x) => x.id === takeId);
     if (task) setOpen(task);
-  }, [tasks, router]);
+  }, [takeId, tasks, router, pathname, searchParams]);
 
   // With no open tasks left (the last one was just taken) only the sheet's
   // confirmation stays. The sheet keeps its place in the tree either way, so
