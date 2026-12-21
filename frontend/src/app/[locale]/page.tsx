@@ -2,7 +2,6 @@ export const dynamic = "force-dynamic";
 
 import ChallengeCard from "@/components/challenges/ChallengeCard";
 import FundingCallCard from "@/components/fundingCalls/FundingCallCard";
-import { Link } from "@/i18n/navigation";
 import { hasLocale, type Locale } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -11,7 +10,7 @@ import ProjectCard from "@/components/ProjectCard";
 import Community from "@/components/ny-startsida/Community";
 import MonthProgress from "@/components/ny-startsida/MonthProgress";
 import FoundingCard from "@/components/ny-startsida/FoundingCard";
-import DreamHero from "@/components/ny-startsida/DreamHero";
+import HomeScene from "@/components/ny-startsida/HomeScene";
 import FirstTasksSection from "@/components/ny-startsida/FirstTasksSection";
 import OpenDreamCard from "@/components/OpenDreamCard";
 import DiscoverTabs from "@/components/ny-startsida/DiscoverTabs";
@@ -48,26 +47,11 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       {/* 100vw includes the scrollbar, so the full-bleed wrapper is a few
           pixels wider than the page; clip that instead of letting it scroll. */}
       <style>{`html, body { overflow-x: clip; }`}</style>
-      <DreamHero />
-      {/* Other ways in: Drömguiden from its first question (the dream box
-          above answers that one for you), or help out. */}
-      <div className="mx-auto -mt-6 flex max-w-[960px] flex-col justify-center gap-3 px-4 pb-6 sm:flex-row sm:flex-wrap">
-        <Link
-          href="/projects/new"
-          className="gt-control inline-flex items-center justify-center rounded-full px-4 py-2 text-center text-[15px] font-semibold text-action underline underline-offset-4 hover:bg-mint"
-        >
-          {t("hero.startProject")}
-        </Link>
-        <Link
-          href={firstTasks.total > 0 ? "/micro-tasks" : "/projects"}
-          className="gt-control inline-flex items-center justify-center rounded-full border border-action bg-white px-4 py-2 text-center text-[15px] font-semibold text-action hover:bg-mint"
-        >
-          {firstTasks.total > 0 ? t("hero.helpFirstTask") : t("hero.helpInstead")}
-        </Link>
-      </div>
-      <LiveStrip locale={locale} items={events.slice(0, 8).map((a) => ({ project: a.projectName, action: a.action }))} />
+      <HomeScene locale={locale} task={firstTasks.items.find((x) => x.time === "MIN15") ?? firstTasks.items[0] ?? null} />
 
+      {/* Vår historia, right under the picture (Niklas, 2026-12-20). */}
       <FoundingCard locale={locale} />
+      <LiveStrip locale={locale} items={events.slice(0, 8).map((a) => ({ project: a.projectName, action: a.action }))} />
 
       {projects.length > 0 && (
         <section id="projekt" className={`${wrap} flex flex-col gap-6 pt-[48px]`}>
