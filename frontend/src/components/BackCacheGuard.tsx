@@ -3,22 +3,43 @@
 import { useEffect } from "react";
 
 // Private text must not come back with the browser's Back button after
-// someone else has signed in (Codex, #753). Our pages are sent with
+// someone else has signed in (Codex, #753, #884). Our pages are sent with
 // no-store, which keeps them out of most browsers' back/forward cache, but
-// not all. When a page is shown from that cache, ask who is signed in now;
-// if it isn't who the page was made for, load it again from the server.
+// not all. When a page is shown from that cache it is hidden and made inert
+// at once, before anyone can see, focus or hear it (Codex, d986c8a3); then
+// we ask who is signed in now. The same person gets the page back as it
+// was; anyone else, or no answer, gets it loaded again from the server.
+export function hidePage() {
+  document.documentElement.style.visibility = "hidden";
+  document.body.inert = true;
+}
+
+export function showPage() {
+  document.documentElement.style.visibility = "";
+  document.body.inert = false;
+}
+
+export async function checkRestoredPage(userId: string | null, fetchSession: () => Promise<Response>, reload: () => void) {
+  hidePage();
+  try {
+    const res = await fetchSession();
+    const now = ((await res.json()) as { user?: { id?: string } } | null)?.user?.id ?? null;
+    if (now === userId) return showPage();
+  } catch {
+    // Can't tell: stay hidden and reload rather than risk someone else's page.
+  }
+  reload();
+}
+
 export default function BackCacheGuard({ userId }: { userId: string | null }) {
   useEffect(() => {
-    const onShow = async (e: PageTransitionEvent) => {
+    const onShow = (e: PageTransitionEvent) => {
       if (!e.persisted) return;
-      try {
-        const res = await fetch("/api/auth/session", { cache: "no-store", credentials: "same-origin" });
-        const now = ((await res.json()) as { user?: { id?: string } } | null)?.user?.id ?? null;
-        if (now !== userId) window.location.reload();
-      } catch {
-        // Can't tell: reload rather than risk showing someone else's page.
-        window.location.reload();
-      }
+      void checkRestoredPage(
+        userId,
+        () => fetch("/api/auth/session", { cache: "no-store", credentials: "same-origin" }),
+        () => window.location.reload(),
+      );
     };
     window.addEventListener("pageshow", onShow);
     return () => window.removeEventListener("pageshow", onShow);
