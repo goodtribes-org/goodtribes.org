@@ -189,7 +189,14 @@ export async function moveKanbanCard(cardId: string, newColumn: string, userId: 
     });
     // The last of a step's cards in Done: the step is done (#200).
     if (project) await markStepDoneIfCardsDone(project.id, card, userId);
-    for (const payee of payees) {
+    // An agent's share lands with Stiftelsen GoodTribes (payeeFor in
+    // lib/tokens.ts): neither is a person who reads notices, so only people
+    // hear about their tokens (Codex, a5b6dd08).
+    const { isAgentEmail } = await import("@/lib/aiAgents");
+    const payeeEmails = new Map(
+      (await prisma.user.findMany({ where: { id: { in: payees.map((p) => p.userId) } }, select: { id: true, email: true } })).map((u) => [u.id, u.email]),
+    );
+    for (const payee of payees.filter((p) => !isAgentEmail(payeeEmails.get(p.userId)))) {
       await createNotification({
         userId: payee.userId,
         type: "card_tokens_awarded",

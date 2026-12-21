@@ -46,6 +46,15 @@ export default function StepDone({ slug, stepKey, done, auto, openCards }: { slu
         return;
       }
       if ("changed" in res) {
+        if (res.partial) {
+          // A card changed while the others were being approved: the step is
+          // done and those cards moved; the changed one stayed, unpaid.
+          setPreview(null);
+          setChanged(false);
+          setNote({ text: t("partial", { moved: res.partial.moved + res.partial.toReview }), error: true });
+          router.refresh();
+          return;
+        }
         // Something changed after the preview: show what holds now, approve again.
         setPreview(res.changed);
         setChanged(true);
@@ -91,7 +100,11 @@ export default function StepDone({ slug, stepKey, done, auto, openCards }: { slu
     );
   }
 
-  const movable = preview?.cards.filter((c) => c.outcome === "done" || c.outcome === "review").length ?? 0;
+  const toDone = preview?.cards.filter((c) => c.outcome === "done").length ?? 0;
+  const toReviewCount = preview?.cards.filter((c) => c.outcome === "review").length ?? 0;
+  const movable = toDone + toReviewCount;
+  // Shares split between several people can have decimals: say they're rounded.
+  const rounded = preview?.cards.some((c) => c.payouts.some((p) => !Number.isInteger(p.tokens))) ?? false;
 
   return (
     <>
@@ -132,10 +145,15 @@ export default function StepDone({ slug, stepKey, done, auto, openCards }: { slu
               </li>
             ))}
           </ul>
+          {rounded && <p className="m-0 mt-2 text-xs text-dark-slate/55">{t("rounded")}</p>}
           <div className="mt-3 flex flex-wrap gap-2">
             {movable > 0 && (
               <button type="button" onClick={() => set(true, true)} disabled={pending} className="rounded-full bg-seagrass px-4 py-2 text-sm font-semibold text-white hover:bg-seagrass/90 disabled:opacity-60">
-                {t("approveAndMove", { count: movable })}
+                {toReviewCount > 0
+                  ? toDone > 0
+                    ? t("approveAndReview", { count: toDone, review: toReviewCount })
+                    : t("sendToReview", { count: toReviewCount })
+                  : t("approveAndMove", { count: toDone })}
               </button>
             )}
             <button type="button" onClick={() => set(true, false)} disabled={pending} aria-describedby={`step-only-${stepKey}`} className="rounded-full border border-dark-slate/20 bg-white px-4 py-2 text-sm font-semibold text-dark-slate hover:border-seagrass">
