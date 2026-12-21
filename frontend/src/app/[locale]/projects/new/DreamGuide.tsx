@@ -173,21 +173,31 @@ const restore = (g: Saved, fromLogin: boolean) => {
     // Back from logging in: the server copy belongs to this very return.
     const fromLogin = !!stashed;
     const handedOver = (stashed ? stashed : own && fresh(own) ? own : shared && fresh(shared) ? shared : null) as Saved | null;
-    if (handedOver && handedOver === shared) dropSharedGuideHandoff();
     if (handedOver) {
+      // Back from logging in again with the same link (a reload): what was
+      // chosen and written since wins over the server copy (Codex, a2c0dabb8).
+      if (fromLogin && progress && stashId && (progress as { stashId?: string }).stashId === stashId) {
+        if (handedOver === shared) dropSharedGuideHandoff();
+        return resume(progress);
+      }
       const incoming = dreamOf(handedOver);
       const saved = dreamOf(progress);
       if (progress && saved && incoming) {
         // The same dream again: carry on with everything written so far.
-        if (saved === incoming && !fromLogin && !handedOver.toLogin) return resume(progress);
+        if (saved === incoming && !fromLogin && !handedOver.toLogin) {
+          if (handedOver === shared) dropSharedGuideHandoff();
+          return resume(progress);
+        }
         // Another dream (also when coming back from logging in): ask first,
-        // keep both, and keep the new one for a reload until it's settled.
+        // keep both, and keep the new one, also when it came from the shared
+        // copy, for a reload until it's settled (Codex, a2c0dabb8).
         if (saved !== incoming) {
-          if (own === handedOver) keepGuideHandoff(handedOver);
+          if (!stashed) keepGuideHandoff(handedOver);
           setChoice({ saved: progress, incoming: handedOver, incomingFromLogin: fromLogin || handedOver.toLogin === true });
           return restore(handedOver, fromLogin || handedOver.toLogin === true);
         }
       }
+      if (handedOver === shared) dropSharedGuideHandoff();
       return restore(handedOver, fromLogin || handedOver.toLogin === true);
     }
     // Nothing handed over: what this person wrote last time, where they left off.
@@ -224,11 +234,13 @@ const restore = (g: Saved, fromLogin: boolean) => {
   useEffect(() => {
     if (!ready || choice) return;
     const wrote = GUIDE_AREAS.some((a) => answers[a]?.trim()) || unknown.length > 0 || step > 0;
-    if (wrote) setSaveFailed(!saveGuideProgress(userId, input() as unknown as Record<string, unknown>, step));
+    // stashId: which return from logging in this is, so reloading that same
+    // link keeps what was chosen since.
+    if (wrote) setSaveFailed(!saveGuideProgress(userId, { ...(input() as unknown as Record<string, unknown>), ...(stashId ? { stashId } : {}) }, step));
     else clearGuideProgress(userId);
     // input() reads the same state as the list below.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [answers, followUps, unknown, conditions, name, withAi, share, microTask, step, userId, choice, ready]);
+  }, [answers, followUps, unknown, conditions, name, withAi, share, microTask, step, userId, choice, ready, stashId]);
 
   // A fresh, private start: nothing shared and no old challenge, call or
   // model carried over (Codex, afc00e78), only what this page itself asks.
@@ -252,11 +264,13 @@ const restore = (g: Saved, fromLogin: boolean) => {
     if (!choice) return;
     resume(choice.saved);
     dropOwnGuideHandoff();
+    dropSharedGuideHandoff();
     setChoice(null);
   }
 
   function chooseNew() {
     dropOwnGuideHandoff();
+    dropSharedGuideHandoff();
     setChoice(null);
   }
 
@@ -321,9 +335,10 @@ const restore = (g: Saved, fromLogin: boolean) => {
           // Only the copies of the dream just made: another one begun in
           // another tab stays (Codex, 0ffcf116).
           if (!String((e as { digest: unknown }).digest).includes("/login")) {
-            const made = data.answers?.dream?.trim() ?? "";
-            clearGuideProgressFor(userId, made);
-            clearGuideProgressFor(null, made);
+            // Exactly this version: a newer one of the same dream in another
+            // tab stays (Codex, a2c0dabb8).
+            clearGuideProgressFor(userId, data.answers ?? {});
+            clearGuideProgressFor(null, data.answers ?? {});
           }
           throw e;
         }
