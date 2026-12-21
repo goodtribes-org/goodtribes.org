@@ -1,5 +1,6 @@
 "use client";
 
+import { PHASE_OVERVIEW_PATH, phaseOfStep } from "@/lib/projectPhase";
 import { setOpenCard } from "@/lib/openCard";
 import { useState, useTransition, useEffect, useMemo, useCallback, type ReactNode } from "react";
 import { useRouter, usePathname } from "next/navigation";
@@ -138,7 +139,11 @@ export default function KanbanBoard({
     const step = sp.get("steg");
     if (from === "mitt" || from === "mitt-alla") setBackLink({ href: `/my-goodtribes?tab=tasks${from === "mitt-alla" ? "&alla=1" : ""}`, label: t("backToMine") });
     else if (from === "oversikt") setBackLink({ href: `/projects/${projectSlug}/tidslinje`, label: t("backToOverview") });
-    else if (from === "steg" && step) setBackLink({ href: `/projects/${projectSlug}/ide?step=${step}`, label: t("backToStep", { step: tStep(step as Parameters<typeof tStep>[0]) }) });
+    else if (from === "steg" && step) {
+      // Back to the step's own phase page (Dröm to Impact), not always Dröm.
+      const phase = phaseOfStep(step);
+      setBackLink({ href: `/projects/${projectSlug}/${PHASE_OVERVIEW_PATH[phase ?? "IDEA"]}?step=${step}`, label: t("backToStep", { step: tStep(step as Parameters<typeof tStep>[0]) }) });
+    }
     // Once, from the link the page was opened with.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
