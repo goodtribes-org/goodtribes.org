@@ -40,7 +40,7 @@ export default function WorkspaceFrame({
           completedChecklistKeys={completedChecklistKeys}
           roomsInSideNav
         />
-        <div data-three-col className="flex flex-1 lg:-mt-8 lg:-mb-12 lg:min-h-screen" style={{ marginLeft: "calc(50% - 50vw)", width: "100vw" }}>
+        <div data-three-col className="-mt-6 flex flex-1 lg:-mt-8 lg:-mb-12 lg:min-h-screen" style={{ marginLeft: "calc(50% - 50vw)", width: "100vw" }}>
           {/* The old in-page phase bars give way to the phase line, and on wide
               screens the site header gives way to the left column, which holds
               what it held (ProjectSideNav), and the footer goes, so the three
