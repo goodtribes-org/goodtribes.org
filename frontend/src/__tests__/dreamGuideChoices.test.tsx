@@ -34,9 +34,10 @@ beforeEach(() => {
 afterEach(() => {
   act(() => root.unmount());
   localStorage.clear();
+  sessionStorage.clear();
 });
 async function showSummary(withoutAi = false) {
-  localStorage.setItem("gt:dream-guide", JSON.stringify({
+  sessionStorage.setItem("gt:dream-guide", JSON.stringify({
     answers: { dream }, fromHome: true, withAi: true, at: Date.now(),
   }));
   await act(async () => root.render(<Guide isLoggedIn aiAvailable withoutAi={withoutAi} />));
@@ -146,7 +147,7 @@ test("Sökfel går att försöka igen och redovisas separat från noll träffar"
 test("Stängd utmaning publicerar inget, svaren står kvar och privat utkast kan väljas", async () => {
   const { createProjectFromGuide } = require("../app/[locale]/projects/new/guide-actions");
   createProjectFromGuide.mockResolvedValueOnce({ targetClosed: "challenge" });
-  localStorage.setItem("gt:dream-guide", JSON.stringify({ answers: { dream }, fromHome: true, withAi: false, at: Date.now() }));
+  sessionStorage.setItem("gt:dream-guide", JSON.stringify({ answers: { dream }, fromHome: true, withAi: false, at: Date.now() }));
   await act(async () => root.render(<Guide isLoggedIn aiAvailable withoutAi challenge={{ slug: "fiktiv", title: "Fiktiv fråga", organisation: "Övningsföreningen" }} />));
   const shareChoice = [...document.querySelectorAll("button")].find(b => b.textContent.startsWith(t.summary.shareTitle))!;
   await act(async () => shareChoice.click());

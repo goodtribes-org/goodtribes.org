@@ -2,14 +2,19 @@
 // sessionStorage belongs to one tab, so two tabs never take each other's
 // dream (Codex, 33251781 and 60b5a475). localStorage is the fallback for a
 // login link that opens in a new tab when the server copy couldn't be made.
-// Both copies carry the same handoff id, so a tab only clears its own.
+// Both copies carry the same handoff id, so a tab only clears its own, and
+// the shared copy is only used by the page whose address names that id
+// (?h=<id>: an id, never the text), so a stale or another tab's dream never
+// comes back on its own (Codex, b3c1f4b4).
+export const HANDOFF_PARAM = "h";
 export const GUIDE_KEY = "gt:dream-guide";
 
 export type GuideHandoff = Record<string, unknown> & { handoff?: string; at?: number };
 
-/** Saves the answers for the next page in this tab. False when nothing could be saved. */
-export function saveGuideHandoff(data: Record<string, unknown>): boolean {
-  const json = JSON.stringify({ ...data, handoff: `${Date.now()}-${Math.random().toString(36).slice(2)}`, at: Date.now() });
+/** Saves the answers for the next page; its id goes in that page's address. Null when nothing could be saved. */
+export function saveGuideHandoff(data: Record<string, unknown>): string | null {
+  const handoff = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`;
+  const json = JSON.stringify({ ...data, handoff, at: Date.now() });
   let saved = false;
   for (const store of [() => sessionStorage, () => localStorage]) {
     try {
@@ -17,7 +22,21 @@ export function saveGuideHandoff(data: Record<string, unknown>): boolean {
       saved = true;
     } catch {}
   }
-  return saved;
+  return saved ? handoff : null;
+}
+
+/** The id in this page's address, if the shared copy may be used here. */
+export function handoffFromUrl(url: string = typeof window === "undefined" ? "" : window.location.href): string | null {
+  try {
+    const u = new URL(url, "http://x");
+    const direct = u.searchParams.get(HANDOFF_PARAM);
+    if (direct) return direct;
+    // The login page: the id rides in the address it returns to.
+    const back = u.searchParams.get("callbackUrl");
+    return back ? new URL(back, "http://x").searchParams.get(HANDOFF_PARAM) : null;
+  } catch {
+    return null;
+  }
 }
 
 function read(store: () => Storage): GuideHandoff | null {
@@ -35,24 +54,31 @@ function drop(store: () => Storage) {
   } catch {}
 }
 
-/** This tab's answers, without taking them (the login page's quote). */
-export function peekGuideHandoff(): GuideHandoff | null {
-  return read(() => sessionStorage) ?? read(() => localStorage);
+const matches = (g: GuideHandoff | null, id: string | null) => (g && id && g.handoff === id ? g : null);
+
+/** The answers for this page, without taking them (the login page's quote). */
+export function peekGuideHandoff(id: string | null = handoffFromUrl()): GuideHandoff | null {
+  const own = read(() => sessionStorage);
+  // A tab's own copy, unless the address names another one.
+  if (own && (!id || own.handoff === id)) return own;
+  return matches(read(() => localStorage), id);
 }
 
 /**
- * Takes the answers for the guide: this tab's copy first, and the shared
- * copy only when this tab has none. Another tab's shared copy is left alone.
+ * Takes the answers for the guide: the copy the address names, from this
+ * tab or the shared store. Without an id in the address, only this tab's
+ * own copy. Another tab's shared copy is left alone.
  */
-export function takeGuideHandoff(): { own: GuideHandoff | null; shared: GuideHandoff | null } {
-  const own = read(() => sessionStorage);
-  drop(() => sessionStorage);
+export function takeGuideHandoff(id: string | null = handoffFromUrl()): { own: GuideHandoff | null; shared: GuideHandoff | null } {
+  const session = read(() => sessionStorage);
   const local = read(() => localStorage);
+  const own = session && (!id || session.handoff === id) ? session : null;
   if (own) {
+    drop(() => sessionStorage);
     if (local && local.handoff === own.handoff) drop(() => localStorage);
     return { own, shared: null };
   }
-  return { own: null, shared: local };
+  return { own: null, shared: matches(local, id) };
 }
 
 /** Clears the shared copy once the guide has used it. */

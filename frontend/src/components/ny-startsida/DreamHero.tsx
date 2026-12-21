@@ -1,5 +1,6 @@
 "use client";
 
+import { saveGuideHandoff, HANDOFF_PARAM } from "@/lib/guideHandoff";
 import { useRef, useState, useTransition } from "react";
 import { countVisitEvent } from "@/components/PageVisitBeacon";
 import { useTranslations } from "next-intl";
@@ -17,7 +18,6 @@ import { suggestGuideFollowUp } from "@/app/[locale]/projects/new/guide-actions"
 // the guide — under the key it already keeps across the login round trip, so
 // it opens on its summary — and the person leaves the start page. Nothing
 // goes in the URL.
-const GUIDE_KEY = "gt:dream-guide";
 const CONDITIONS_STEP = GUIDE_AREAS.length;
 type FollowUp = { question: string; answer: string };
 
@@ -133,13 +133,8 @@ export default function DreamHero() {
   }
 
   function finish() {
-    try {
-      localStorage.setItem(
-        GUIDE_KEY,
-        JSON.stringify({ answers, followUps, unknown, conditions, name: "", withAi: true, fromHome: true, at: Date.now() }),
-      );
-    } catch {}
-    startTransition(() => router.push("/projects/new"));
+    const handoff = saveGuideHandoff({ answers, followUps, unknown, conditions, name: "", withAi: true, fromHome: true });
+    startTransition(() => router.push(handoff ? `/projects/new?${HANDOFF_PARAM}=${handoff}` : "/projects/new"));
   }
 
   async function submit() {

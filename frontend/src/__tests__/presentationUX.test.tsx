@@ -37,6 +37,7 @@ afterEach(() => {
   act(() => root.unmount());
   container.remove();
   localStorage.clear();
+  sessionStorage.clear();
   Reflect.deleteProperty(globalThis, "IS_REACT_ACT_ENVIRONMENT");
 });
 
@@ -76,8 +77,9 @@ describe.each([["sv", sv], ["en", en]] as const)("%s", (locale, messages) => {
     expect(box.maxLength).toBe(2000);
     typeDream(dream);
     await click(submit());
-    expect(mockPush.mock.calls).toEqual([["/projects/new"]]);
-    expect(JSON.parse(localStorage.getItem("gt:dream-guide")!)).toMatchObject({ answers: { dream }, fromHome: true, partial: true });
+    const saved = JSON.parse(sessionStorage.getItem("gt:dream-guide")!);
+    expect(saved).toMatchObject({ answers: { dream }, fromHome: true, partial: true });
+    expect(mockPush.mock.calls).toEqual([[`/projects/new?h=${saved.handoff}`]]);
     expect(countVisitEvent).toHaveBeenCalledTimes(1);
   });
 
@@ -102,8 +104,9 @@ describe.each([["sv", sv], ["en", en]] as const)("%s", (locale, messages) => {
     expect(mockPush).not.toHaveBeenCalled();
     expect(container.querySelector('[role="alert"]')?.textContent).toBe(messages.NewHomePage.scene.dreamSaveFailed);
     await act(async () => { link.click(); });
-    expect(mockPush.mock.calls).toEqual([["/projects/new"]]);
-    expect(JSON.parse(localStorage.getItem("gt:dream-guide")!).answers).toEqual({ dream });
+    const saved = JSON.parse(localStorage.getItem("gt:dream-guide")!);
+    expect(saved.answers).toEqual({ dream });
+    expect(mockPush.mock.calls).toEqual([[`/projects/new?h=${saved.handoff}`]]);
   });
 
   it("counts and leaves once, however many presses", async () => {
@@ -145,8 +148,9 @@ describe.each([["sv", sv], ["en", en]] as const)("%s", (locale, messages) => {
     expect(submit().textContent).toBe(messages.DreamGuide.conditions.toSummary.replace(/\s*→$/, ""));
     expect(mockPush).not.toHaveBeenCalled();
     await click(submit());
-    expect(mockPush.mock.calls).toEqual([["/projects/new"]]);
-    expect(JSON.parse(localStorage.getItem("gt:dream-guide")!)).toMatchObject({
+    const saved = JSON.parse(localStorage.getItem("gt:dream-guide")!);
+    expect(mockPush.mock.calls).toEqual([[`/projects/new?h=${saved.handoff}`]]);
+    expect(saved).toMatchObject({
       answers: { dream }, unknown: ["problem", "why_you", "idea", "people"], conditions: { time: "low" }, fromHome: true,
     });
     expect(mockFollowUp).not.toHaveBeenCalled();

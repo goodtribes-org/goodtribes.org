@@ -6,7 +6,7 @@ import { Link, useRouter } from "@/i18n/navigation";
 import { Pencil, ArrowRight } from "lucide-react";
 import { countVisitEvent } from "@/components/PageVisitBeacon";
 import { MAX_ANSWER_LENGTH } from "@/lib/dreamGuide";
-import { saveGuideHandoff } from "@/lib/guideHandoff";
+import { saveGuideHandoff, HANDOFF_PARAM } from "@/lib/guideHandoff";
 
 // The start page's one-line dream box (Niklas's sketch, 2026-12-20): the
 // dream, then straight into Drömguiden with the answer kept under the key it
@@ -29,13 +29,15 @@ let leaving = false;
 function handOverAndGo(push: (href: string) => void): boolean {
   if (leaving) return true;
   const dream = (document.getElementById(INPUT_ID) as HTMLInputElement | null)?.value.trim() ?? "";
-  if (!saveGuideHandoff({ answers: dream ? { dream } : {}, withAi: true, fromHome: true, partial: true })) {
+  const handoff = saveGuideHandoff({ answers: dream ? { dream } : {}, withAi: true, fromHome: true, partial: true });
+  if (!handoff) {
     window.dispatchEvent(new Event(SAVE_FAILED));
     return false;
   }
   leaving = true;
   if (dream) countVisitEvent("dream-box-started");
-  push("/projects/new");
+  // The id (never the text) lets the guide take this copy and no other.
+  push(`/projects/new?${HANDOFF_PARAM}=${handoff}`);
   return true;
 }
 
