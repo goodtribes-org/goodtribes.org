@@ -6,7 +6,8 @@ import { getYourTribe } from "@/lib/yourTribe";
 import { moveKanbanCard } from "@/lib/kanbanMove";
 import { CATEGORY_ORDER } from "@/lib/kanbanCategories";
 import { cardPhaseFor } from "@/lib/phaseWork";
-import { getFieldProvenance, recordAiWrite } from "@/lib/fieldProvenance";
+import { getFieldProvenance, recordAiWrite, type ProvenanceInfo } from "@/lib/fieldProvenance";
+import { currentTest, methodStatus } from "@/lib/fieldTestRules";
 import { MARKET_SCAN_FIELD_KEYS } from "@/lib/marketScan";
 import { safeExternalUrl } from "@/lib/impactReports";
 import { getCanvasFieldLabels } from "@/lib/canvasFieldLabels";
@@ -136,7 +137,7 @@ async function readProject(ctx: Ctx, args: Record<string, unknown>) {
     loadFieldThreads(p.id),
     prisma.wikiPage.findMany({ where: { projectSlug: p.slug, hiddenAt: null }, orderBy: [{ order: "asc" }, { createdAt: "asc" }], select: { slug: true, title: true } }),
   ]);
-  const provOf: Record<string, Record<string, { author: string } | undefined>> = { valueProposition: vpProv, impactModel: imProv };
+  const provOf: Record<string, Record<string, ProvenanceInfo | undefined>> = { valueProposition: vpProv, impactModel: imProv };
   // Every phase's documents beyond the canvas (#594): what each field holds,
   // so the assistant can propose (suggest_change) or draft (write_draft).
   const documents = DOCUMENT_ENTITIES.filter((e) => e !== "leanCanvas").map((entity) => {
@@ -149,8 +150,7 @@ async function readProject(ctx: Ctx, args: Record<string, unknown>) {
       draftable,
       fields: (PROPOSABLE_DOCUMENTS[entity].fields as readonly string[]).map((f) => {
         const value = typeof row[f] === "string" ? (row[f] as string) : "";
-        const author = provOf[entity]?.[f]?.author;
-        return { field: `${entity}.${f}`, label: labelOf(`${entity}.${f}`), status: !value.trim() ? "tom" : author === "AI" ? "Antagande" : "skriven av teamet", text: value || null };
+        return { field: `${entity}.${f}`, label: labelOf(`${entity}.${f}`), status: statusOf(value, provOf[entity]?.[f], entity in provOf), text: value || null };
       }),
     };
   });
@@ -159,8 +159,7 @@ async function readProject(ctx: Ctx, args: Record<string, unknown>) {
     project: { slug: p.slug, title: p.title, summary: p.summary, description: p.description, phase: p.phase, draft: !p.publishedAt, url: projectUrl(ctx, p.slug) },
     canvas: LEAN_CANVAS_FIELDS.map((f) => {
       const value = typeof c[f] === "string" ? (c[f] as string) : "";
-      const author = provenance[f]?.author;
-      return { block: f, label: labels[`leanCanvas.${f}`] ?? f, status: !value.trim() ? "tom" : author === "AI" ? "Antagande" : "skriven av teamet", text: value || null };
+      return { block: f, label: labels[`leanCanvas.${f}`] ?? f, status: statusOf(value, provenance[f], true), text: value || null };
     }),
     documents,
     openSuggestions: pending.map((r) => ({ field: r.field, label: labelOf(r.field), mine: r.authorId === ctx.actor.userId, viaAssistant: r.viaAssistant, url: projectUrl(ctx, p.slug, `/changes#r-${r.id}`) })),
@@ -178,7 +177,20 @@ async function readProject(ctx: Ctx, args: Record<string, unknown>) {
   };
 }
 
-const statusOf = (value: string, author: string | undefined) => (!value.trim() ? "tom" : author === "AI" ? "Antagande" : "skriven av teamet");
+// The field's status in the assistant's words (Blueprint "Statusregler",
+// lib/fieldTestRules.ts): tom, Utkast, Antagande or Testat with its outcome.
+// Documents without provenance (the later phases' plans) only say whether
+// there is text. An AI draft says so, so an assistant knows nobody stands
+// behind it yet.
+const OUTCOME_WORD = { SUPPORTS: "stödjer", CONTRADICTS: "motsäger", MIXED: "blandat", INSUFFICIENT: "otillräckligt underlag" } as const;
+function statusOf(value: string, info: ProvenanceInfo | undefined, tracked: boolean): string {
+  if (!value.trim()) return "tom";
+  if (!tracked) return "har text";
+  const status = methodStatus(value, info);
+  if (status === "tested") return `Testat: ${OUTCOME_WORD[currentTest(value, info)!.outcome]}`;
+  if (status === "assumption") return "Antagande";
+  return info?.author === "AI" ? "Utkast (AI-utkast)" : "Utkast";
+}
 
 // Hela resan (#598): one document in any phase, each field with its text,
 // status, the proposals already waiting and the open comment threads, so the
@@ -204,9 +216,10 @@ async function readDocument(ctx: Ctx, args: Record<string, unknown>) {
   const entity = document === "customerModel" ? "leanCanvas" : document;
   const keys: string[] = document === "customerModel" ? CUSTOMER_MODEL_BLOCKS.map((b) => b.field) : [...PROPOSABLE_DOCUMENTS[entity].fields];
   const fields = keys.map((k) => `${entity}.${k}`);
+  const tracked = entity === "leanCanvas" || entity === "valueProposition" || entity === "impactModel";
   const [values, provenance, labelOf, threads, rows, isLead, admin, agents, tDoc, tRev, canvasRow] = await Promise.all([
     loadProposableValues(p.id),
-    entity === "leanCanvas" || entity === "valueProposition" || entity === "impactModel" ? getFieldProvenance(p.id, entity) : Promise.resolve({} as Record<string, { author: string } | undefined>),
+    entity === "leanCanvas" || entity === "valueProposition" || entity === "impactModel" ? getFieldProvenance(p.id, entity) : Promise.resolve({} as Record<string, ProvenanceInfo | undefined>),
     revisionFieldLabels(locale),
     entity === "project" ? Promise.resolve([]) : loadFieldThreads(p.id, entity),
     prisma.projectRevision.findMany({
@@ -241,7 +254,7 @@ async function readDocument(ctx: Ctx, args: Record<string, unknown>) {
       return {
         field,
         label: labelOf(field),
-        status: statusOf(value, provenance[field.slice(entity.length + 1)]?.author),
+        status: statusOf(value, provenance[field.slice(entity.length + 1)], tracked),
         text: value || null,
         openSuggestions: rows.filter((r) => r.field === field).map((r) => ({
           id: r.id,
@@ -313,8 +326,8 @@ async function commentOnCard(ctx: Ctx, args: Record<string, unknown>) {
 }
 
 // An assistant's draft in an empty field of a document with provenance
-// (canvas, value proposition, impact model): Antagande until the team edits
-// it. Text the team has written is never touched (#590, #594).
+// (canvas, value proposition, impact model): an Utkast until someone in the
+// team confirms it. Text the team has written is never touched (#590, #594).
 async function writeDraft(ctx: Ctx, args: Record<string, unknown>, fieldArg?: string) {
   const p = await memberProject(str(args, "project", 200)!, ctx);
   const target = parseProposableField(fieldArg ?? str(args, "field", 80)!);
@@ -343,7 +356,7 @@ async function writeDraft(ctx: Ctx, args: Record<string, unknown>, fieldArg?: st
   // An assistant's text is a draft, like GoodTribes' own.
   await recordAiWrite(prisma, { projectId: p.id, entity, field: target.key, status: "ANTAR" });
   await logAction(ctx, "write_draft", p.id, field);
-  return { written: field, status: "Antagande", url: projectUrl(ctx, p.slug, documentPage(entity)) };
+  return { written: field, status: "Utkast", url: projectUrl(ctx, p.slug, documentPage(entity)) };
 }
 
 // A proposed change to any project text (#592, #594): an ordinary "Föreslå

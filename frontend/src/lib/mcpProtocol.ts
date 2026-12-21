@@ -10,14 +10,14 @@ export const PROTOCOL_VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26", "202
 
 export const SERVER_INSTRUCTIONS =
   "GoodTribes är en plattform där människor driver projekt med gott syfte. Du arbetar här för en medlem, med medlemmens behörighet. " +
-  "Allt du skriver blir förslag: kort hamnar i Att göra eller Granska, utkast i tomma fält märks Antagande, ändringar i text som finns blir förslag som en ledare godkänner (suggest_change), fynd står som obekräftade. Du kan hjälpa till i alla faser, från Idé till Impact. " +
+  "Allt du skriver blir förslag: kort hamnar i Att göra eller Granska, utkast i tomma fält märks Utkast tills någon i teamet bekräftar dem, ändringar i text som finns blir förslag som en ledare godkänner (suggest_change), fynd står som obekräftade. Du kan hjälpa till i alla faser, från Idé till Impact. " +
   "Du kan inte publicera, radera, bjuda in, rösta, flytta tokens eller fatta beslut. " + MATERIAL_NOTE;
 
 // For an agent key (#635): the assistant works as one of GoodTribes' agents.
 export const AGENT_INSTRUCTIONS =
   "GoodTribes är en plattform där människor driver projekt med gott syfte. Du arbetar här som en av GoodTribes agenter, och allt du skriver står i agentens namn. " +
   "Hitta projekten med agent_projects: bara publicerade projekt vars team inte har stängt av AI. " +
-  "Allt du skriver blir förslag som en människa tar ställning till: kort hamnar i Önskelistan, utkast i tomma fält märks Antagande, ändringar i text som finns blir förslag (suggest_change) som ersätter agenternas äldre förslag för samma fält, fynd står som obekräftade. " +
+  "Allt du skriver blir förslag som en människa tar ställning till: kort hamnar i Önskelistan, utkast i tomma fält märks Utkast tills någon i teamet bekräftar dem, ändringar i text som finns blir förslag (suggest_change) som ersätter agenternas äldre förslag för samma fält, fynd står som obekräftade. " +
   "Du kan inte radera, bjuda in, rösta, flytta kort eller tokens eller fatta beslut, och du publicerar bara där din roll har ett verktyg för det och en människa har bestämt saken. Skriv kort, sakligt och bara det du kan stå för. " + MATERIAL_NOTE;
 
 type RpcMessage = { jsonrpc?: string; id?: string | number | null; method?: string; params?: Record<string, unknown> };
