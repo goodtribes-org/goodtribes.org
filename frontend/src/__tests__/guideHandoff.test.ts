@@ -1,4 +1,5 @@
 /** @jest-environment jsdom */
+import { clearGuideProgressFor, saveGuideProgress } from "@/lib/guideProgress";
 import { GUIDE_KEY, handoffFromUrl, peekGuideHandoff, saveGuideHandoff, takeGuideHandoff } from "@/lib/guideHandoff";
 
 // Drömguidens svar per flik (Codex, 33251781 and 60b5a475). jsdom has one
@@ -72,5 +73,15 @@ describe("guideHandoff", () => {
     const setItem = jest.spyOn(Storage.prototype, "setItem").mockImplementation(() => { throw new Error("denied"); });
     expect(saveGuideHandoff({ answers: { dream: "A" } })).toBeNull();
     setItem.mockRestore();
+  });
+});
+
+describe("clearGuideProgressFor", () => {
+  it("clears only the dream that was made, not another one begun", () => {
+    saveGuideProgress("ali", { answers: { dream: "B" } }, 1);
+    clearGuideProgressFor("ali", "A");
+    expect(localStorage.getItem("gt:dream-guide-progress:ali")).not.toBeNull();
+    clearGuideProgressFor("ali", "B");
+    expect(localStorage.getItem("gt:dream-guide-progress:ali")).toBeNull();
   });
 });

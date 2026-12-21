@@ -1,7 +1,7 @@
 "use client";
 
-import { takeGuideHandoff, dropSharedGuideHandoff, saveGuideHandoff, HANDOFF_PARAM } from "@/lib/guideHandoff";
-import { clearGuideProgress, readGuideProgress, saveGuideProgress } from "@/lib/guideProgress";
+import { takeGuideHandoff, dropSharedGuideHandoff, saveGuideHandoff, keepGuideHandoff, dropOwnGuideHandoff, HANDOFF_PARAM } from "@/lib/guideHandoff";
+import { clearGuideProgress, clearGuideProgressFor, readGuideProgress, saveGuideProgress } from "@/lib/guideProgress";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
@@ -119,41 +119,48 @@ export default function DreamGuide({
   const [resumed, setResumed] = useState(false);
   // A new dream from the start page while another one was begun: the
   // person picks (Codex, afc00e78), and nothing is saved over either until then.
-  const [choice, setChoice] = useState<{ saved: GuideInput & { step: number }; incoming: string } | null>(null);
+  type Saved = GuideInput & { at?: number; fromHome?: boolean; toLogin?: boolean; partial?: boolean; step?: number };
+  const [choice, setChoice] = useState<{ saved: Saved; incoming: Saved; incomingFromLogin: boolean } | null>(null);
   const [saveFailed, setSaveFailed] = useState(false);
   // Saving starts once the restored answers are in state (set together with
   // them), so the first renders never overwrite or clear what was just read,
   // also when React runs effects twice in development.
   const [ready, setReady] = useState(false);
 
+  // Back from logging in: everything answered, straight to the summary.
+  // fromLogin: the answers were saved on the way to logging in (only then
+  // is "welcome back" true; a restored guide alone isn't a return).
+  // partial: the start page's one-line dream box (2026-12-21) gives only
+  // the dream; the guide goes on from its first open question.
+const restore = (g: Saved, fromLogin: boolean) => {
+    setAnswers(g.answers ?? {});
+    setFollowUps(g.followUps ?? {});
+    setUnknown(Array.isArray(g.unknown) ? g.unknown : []);
+    setConditions(g.conditions ?? {});
+    setName(typeof g.name === "string" ? g.name : "");
+    // An explicit ?ai=off on this visit wins over the saved choice.
+    setWithAi(!withoutAi && g.withAi !== false && (aiAvailable || !isLoggedIn));
+    setShare(g.share === true);
+    setMicroTask(g.microTask !== false);
+    setChallengeSlug(g.challengeSlug ?? challenge?.slug);
+    setCallSlug(g.callSlug ?? forCall?.slug);
+    setModelSlug(g.modelSlug ?? model?.slug);
+    setBackFromLogin(isLoggedIn && fromLogin);
+    const firstOpen = GUIDE_AREAS.findIndex((a) => !g.answers?.[a]?.trim());
+    setStep(g.partial && firstOpen >= 0 ? firstOpen : summaryStep);
+  };
+  // What was saved while answering, back where it was left (lib/guideProgress).
+  const resume = (g: Saved) => {
+    restore(g, false);
+    setStep(Math.min(Math.max(0, Number(g.step) || 0), summaryStep));
+    setResumed(true);
+  };
+
   useEffect(() => {
     if (restored.current) return;
     restored.current = true;
     // Batched with whatever is restored below: saving begins on that render.
     setReady(true);
-    // Back from logging in: everything answered, straight to the summary.
-    // fromLogin: the answers were saved on the way to logging in (only then
-    // is "welcome back" true; a restored guide alone isn't a return).
-    // partial: the start page's one-line dream box (2026-12-21) gives only
-    // the dream; the guide goes on from its first open question.
-    const restore = (g: GuideInput & { fromHome?: boolean; toLogin?: boolean; partial?: boolean }, fromLogin: boolean) => {
-      setAnswers(g.answers ?? {});
-      setFollowUps(g.followUps ?? {});
-      setUnknown(Array.isArray(g.unknown) ? g.unknown : []);
-      setConditions(g.conditions ?? {});
-      setName(typeof g.name === "string" ? g.name : "");
-      // An explicit ?ai=off on this visit wins over the saved choice.
-      setWithAi(!withoutAi && g.withAi !== false && (aiAvailable || !isLoggedIn));
-      setShare(g.share === true);
-      setMicroTask(g.microTask !== false);
-      setChallengeSlug(g.challengeSlug ?? challenge?.slug);
-      setCallSlug(g.callSlug ?? forCall?.slug);
-      setModelSlug(g.modelSlug ?? model?.slug);
-      setBackFromLogin(isLoggedIn && fromLogin);
-      const firstOpen = GUIDE_AREAS.findIndex((a) => !g.answers?.[a]?.trim());
-      setStep(g.partial && firstOpen >= 0 ? firstOpen : summaryStep);
-    };
-    type Saved = GuideInput & { at?: number; fromHome?: boolean; toLogin?: boolean; partial?: boolean };
     // This tab's own copy first; another tab's copy stays for that tab
     // (Codex, 33251781 and 60b5a475: two tabs, the wrong dream).
     const { own, shared } = takeGuideHandoff();
@@ -161,26 +168,30 @@ export default function DreamGuide({
     // what the person wrote last time.
     const hasAnswers = (g: { answers?: unknown } | null) => !!g && Object.values((g.answers ?? {}) as Record<string, unknown>).some((v) => typeof v === "string" && v.trim());
     const fresh = (g: { at?: number; answers?: unknown } | null) => g && Date.now() - (g.at ?? 0) < GUIDE_KEEP_MS && (hasAnswers(g) || !readGuideProgress(userId, GUIDE_KEEP_MS));
+    const progress = readGuideProgress(userId, GUIDE_KEEP_MS) as Saved | null;
+    const dreamOf = (g: Saved | null) => g?.answers?.dream?.trim() || "";
     // Back from logging in: the server copy belongs to this very return.
-    if (stashed) return restore(stashed, true);
-    const progress = readGuideProgress(userId, GUIDE_KEEP_MS);
-    const savedDream = (progress?.answers as { dream?: string } | undefined)?.dream?.trim();
-    const handedOver = (own && fresh(own) ? own : shared && fresh(shared) ? shared : null) as Saved | null;
+    const fromLogin = !!stashed;
+    const handedOver = (stashed ? stashed : own && fresh(own) ? own : shared && fresh(shared) ? shared : null) as Saved | null;
     if (handedOver && handedOver === shared) dropSharedGuideHandoff();
     if (handedOver) {
-      const incoming = handedOver.answers?.dream?.trim();
-      // A different dream than the one begun: ask before replacing it.
-      if (progress && savedDream && incoming && savedDream !== incoming && !handedOver.toLogin) {
-        setChoice({ saved: progress as unknown as GuideInput & { step: number }, incoming });
+      const incoming = dreamOf(handedOver);
+      const saved = dreamOf(progress);
+      if (progress && saved && incoming) {
+        // The same dream again: carry on with everything written so far.
+        if (saved === incoming && !fromLogin && !handedOver.toLogin) return resume(progress);
+        // Another dream (also when coming back from logging in): ask first,
+        // keep both, and keep the new one for a reload until it's settled.
+        if (saved !== incoming) {
+          if (own === handedOver) keepGuideHandoff(handedOver);
+          setChoice({ saved: progress, incoming: handedOver, incomingFromLogin: fromLogin || handedOver.toLogin === true });
+          return restore(handedOver, fromLogin || handedOver.toLogin === true);
+        }
       }
-      return restore(handedOver, handedOver.toLogin === true);
+      return restore(handedOver, fromLogin || handedOver.toLogin === true);
     }
     // Nothing handed over: what this person wrote last time, where they left off.
-    if (progress) {
-      restore(progress as unknown as Saved, false);
-      setStep(Math.min(Math.max(0, Number(progress.step) || 0), summaryStep));
-      setResumed(true);
-    }
+    if (progress) resume(progress);
     // Once, on arrival.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -239,16 +250,13 @@ export default function DreamGuide({
 
   function keepBegun() {
     if (!choice) return;
-    const g = choice.saved;
-    setAnswers(g.answers ?? {});
-    setFollowUps(g.followUps ?? {});
-    setUnknown(Array.isArray(g.unknown) ? g.unknown : []);
-    setConditions(g.conditions ?? {});
-    setShare(g.share === true);
-    setChallengeSlug(g.challengeSlug ?? challenge?.slug);
-    setCallSlug(g.callSlug ?? forCall?.slug);
-    setStep(Math.min(Math.max(0, Number(g.step) || 0), summaryStep));
-    setResumed(true);
+    resume(choice.saved);
+    dropOwnGuideHandoff();
+    setChoice(null);
+  }
+
+  function chooseNew() {
+    dropOwnGuideHandoff();
     setChoice(null);
   }
 
@@ -310,9 +318,12 @@ export default function DreamGuide({
         if (e && typeof e === "object" && "digest" in e && String((e as { digest: unknown }).digest).startsWith("NEXT_REDIRECT")) {
           // Made: the project holds it now, so both copies go. Not when the
           // redirect is to logging in (an expired session): then it's kept.
+          // Only the copies of the dream just made: another one begun in
+          // another tab stays (Codex, 0ffcf116).
           if (!String((e as { digest: unknown }).digest).includes("/login")) {
-            clearGuideProgress(userId);
-            clearGuideProgress(null);
+            const made = data.answers?.dream?.trim() ?? "";
+            clearGuideProgressFor(userId, made);
+            clearGuideProgressFor(null, made);
           }
           throw e;
         }
@@ -333,10 +344,10 @@ export default function DreamGuide({
       <p className="mt-1 text-right text-xs text-dark-slate/45">{t("progress", { step: step + 1, total: steps })}</p>
       {choice ? (
         <div role="group" aria-labelledby="guide-choice" className="mt-3 rounded-xl border border-seagrass/30 bg-seagrass/5 px-4 py-3 text-sm text-dark-slate">
-          <p id="guide-choice" className="m-0">{t("choice", { saved: choice.saved.answers?.dream ?? "", incoming: choice.incoming })}</p>
+          <p id="guide-choice" className="m-0">{t("choice", { saved: choice.saved.answers?.dream ?? "", incoming: choice.incoming.answers?.dream ?? "" })}</p>
           <div className="mt-2 flex flex-wrap gap-2">
             <button type="button" onClick={keepBegun} className="rounded-full border border-seagrass px-3 py-1 text-sm font-semibold text-dark-slate hover:bg-white">{t("choiceKeep")}</button>
-            <button type="button" onClick={() => setChoice(null)} className="rounded-full bg-seagrass px-3 py-1 text-sm font-semibold text-white hover:bg-seagrass/90">{t("choiceNew")}</button>
+            <button type="button" onClick={chooseNew} className="rounded-full bg-seagrass px-3 py-1 text-sm font-semibold text-white hover:bg-seagrass/90">{t("choiceNew")}</button>
           </div>
         </div>
       ) : resumed ? (
@@ -348,6 +359,8 @@ export default function DreamGuide({
         <p className="mt-2 text-xs text-dark-slate/60">{t("notPublished")}</p>
       )}
       {saveFailed && <p role="alert" className="mt-2 text-xs text-[#8A2A0B]">{t("saveFailed")}</p>}
+      {/* Nothing goes on until the person has chosen which dream (Codex, 0ffcf116). */}
+      <div inert={!!choice} aria-hidden={choice ? true : undefined} className={choice ? "opacity-40" : undefined}>
 
       <div className="mt-4 rounded-3xl border border-dark-slate/10 bg-white p-6 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_12px_32px_-16px_rgba(0,0,0,0.15)] sm:p-8">
         {area && (
@@ -744,6 +757,7 @@ export default function DreamGuide({
           ),
         })}
       </p>
+      </div>
     </div>
   );
 }

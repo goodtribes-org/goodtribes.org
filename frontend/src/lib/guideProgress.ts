@@ -41,3 +41,14 @@ export function clearGuideProgress(userId: string | null) {
     storage().removeItem(key);
   } catch {}
 }
+
+/** Clears the saved answers only when they are this dream's (another tab's dream stays). */
+export function clearGuideProgressFor(userId: string | null, dream: string) {
+  const { key, storage } = store(userId);
+  try {
+    const raw = storage().getItem(key);
+    if (!raw) return;
+    const saved = ((JSON.parse(raw) as { answers?: { dream?: string } }).answers?.dream ?? "").trim();
+    if (!saved || saved === dream.trim()) storage().removeItem(key);
+  } catch {}
+}

@@ -216,3 +216,36 @@ test("En kvarlämnad överlämning utan id följer inte med till nästa person",
   expect(document.querySelector("textarea")!.value).toBe("");
   expect(document.body.textContent).not.toContain("Alis dröm");
 });
+
+// Codex, 0ffcf116 (omprov 2 av #898).
+test("Fortsätt med den påbörjade tar tillbaka allt, även namn och val", async () => {
+  localStorage.setItem("gt:dream-guide-progress:ali", JSON.stringify({ answers: { dream: "Läsplatsen" }, name: "Läsplatsen", withAi: false, microTask: false, step: 1, at: Date.now() }));
+  history.replaceState(null, "", "/projects/new?h=c1");
+  sessionStorage.setItem("gt:dream-guide", JSON.stringify({ answers: { dream: "Cykelverkstan" }, fromHome: true, partial: true, at: Date.now(), handoff: "c1" }));
+  await act(async () => root.render(<Guide userId="ali" isLoggedIn aiAvailable />));
+  await act(async () => button(t.choiceKeep).click());
+  const saved = JSON.parse(localStorage.getItem("gt:dream-guide-progress:ali")!);
+  expect(saved).toMatchObject({ name: "Läsplatsen", withAi: false, microTask: false });
+  expect(saved.answers.dream).toBe("Läsplatsen");
+});
+test("Samma dröm igen från startsidan fortsätter med svaren", async () => {
+  localStorage.setItem("gt:dream-guide-progress:ali", JSON.stringify({ answers: { dream: "Läsplatsen", problem: "Inget lugnt rum" }, step: 2, at: Date.now() }));
+  history.replaceState(null, "", "/projects/new?h=s1");
+  sessionStorage.setItem("gt:dream-guide", JSON.stringify({ answers: { dream: "Läsplatsen" }, fromHome: true, partial: true, at: Date.now(), handoff: "s1" }));
+  await act(async () => root.render(<Guide userId="ali" isLoggedIn aiAvailable />));
+  expect(document.body.textContent).toContain(t.resumed);
+  expect(document.body.textContent).not.toContain(t.choiceKeep);
+  expect(JSON.parse(localStorage.getItem("gt:dream-guide-progress:ali")!).answers.problem).toBe("Inget lugnt rum");
+});
+test("Valet spärrar guiden och den nya drömmen finns kvar vid omladdning", async () => {
+  localStorage.setItem("gt:dream-guide-progress:ali", JSON.stringify({ answers: { dream: "Läsplatsen" }, step: 1, at: Date.now() }));
+  history.replaceState(null, "", "/projects/new?h=r1");
+  sessionStorage.setItem("gt:dream-guide", JSON.stringify({ answers: { dream: "Cykelverkstan" }, fromHome: true, partial: true, at: Date.now(), handoff: "r1" }));
+  await act(async () => root.render(<Guide userId="ali" isLoggedIn aiAvailable />));
+  expect(document.querySelector("[inert]")).not.toBeNull();
+  // A reload before choosing: the new dream is still there to choose.
+  expect(JSON.parse(sessionStorage.getItem("gt:dream-guide")!).answers.dream).toBe("Cykelverkstan");
+  await act(async () => button(t.choiceNew).click());
+  expect(document.querySelector("[inert]")).toBeNull();
+  expect(sessionStorage.getItem("gt:dream-guide")).toBeNull();
+});
