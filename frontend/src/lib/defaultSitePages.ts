@@ -216,7 +216,7 @@ export const DEFAULT_SITE_PAGES: Record<SitePageSlug, Record<Locale, { title: st
         <p><em>Senast uppdaterad: juni 2026</em></p>
         <p>Genom att använda GoodTribes.org godkänner du dessa villkor. GoodTribes drivs av GoodTribes Foundation (Stiftelsen GoodTribes), en ideell organisation.</p>
         <h2>1. Ditt konto</h2>
-        <p>Du ansvarar för att hålla ditt konto säkert och för all aktivitet under det. Du måste vara minst 16 år för att använda plattformen. Du får endast ha ett konto.</p>
+        <p>Du ansvarar för att hålla ditt konto säkert och för all aktivitet under det. Du måste vara minst 13 år för att använda plattformen. Du får endast ha ett konto.</p>
         <h2>2. Vad du får göra</h2>
         <ul>
           <li>Skapa en profil och gå med i eller starta projekt och organisationer.</li>
@@ -250,7 +250,7 @@ export const DEFAULT_SITE_PAGES: Record<SitePageSlug, Record<Locale, { title: st
         <p><em>Last updated: June 2026</em></p>
         <p>By using GoodTribes.org you agree to these terms. GoodTribes is operated by GoodTribes Foundation, a nonprofit organisation.</p>
         <h2>1. Your account</h2>
-        <p>You are responsible for keeping your account secure and for all activity under it. You must be 16 years or older to use this platform. You may only have one account.</p>
+        <p>You are responsible for keeping your account secure and for all activity under it. You must be 13 years or older to use this platform. You may only have one account.</p>
         <h2>2. What you may do</h2>
         <ul>
           <li>Create a profile and join or start projects and organisations.</li>

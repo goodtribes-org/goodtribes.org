@@ -4,7 +4,7 @@ import { routing } from "@/i18n/routing";
 import { sanitizeHtml } from "@/lib/sanitizeHtml";
 import type { Locale } from "next-intl";
 
-// The four boxes (Leva Gott, Må Gott, Göra Gott, Dröm gott) on /about. They
+// The four boxes (Leva Gott, Må Gott, Göra Gott, Dröm gott/stort) on /about. They
 // used to sit at the top of Drömfabriken (/sandbox, removed in #224), which is
 // why they're still stored in SandboxHeroSettings; its heroKicker and
 // heroDescription columns are no longer shown anywhere.
@@ -49,7 +49,7 @@ export async function getAboutPillars(locale: string): Promise<AboutPillarsData>
   }
 
   return {
-    headings: { levaGott: "Leva Gott", maGott: "Må Gott", goraGott: "Göra Gott", dreamGood: "Dröm gott" },
+    headings: { levaGott: "Leva Gott", maGott: "Må Gott", goraGott: "Göra Gott", dreamGood: "Dröm gott/stort" },
     bodies: { levaGott: "", maGott: "", goraGott: "", dreamGood: "" },
   };
 }
