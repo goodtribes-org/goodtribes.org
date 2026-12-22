@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { createProject } from "./actions";
 import FileUpload from "@/components/FileUpload";
@@ -9,6 +9,8 @@ import GuideStepIndicator from "@/components/GuideStepIndicator";
 import { IDEA_GUIDE_STEPS } from "@/lib/ideaGuideSteps";
 import { CATEGORIES, CATEGORY_KEYS } from "@/lib/categories";
 import { CREATABLE_LEGAL_TYPES } from "@/lib/legalType";
+import DraftLimitNotice from "@/components/DraftLimitNotice";
+import { MAX_DRAFTS, type OwnDraft } from "@/lib/draftLimit";
 import FounderVetoChoice from "@/components/FounderVetoChoice";
 import { DEFAULT_FOUNDER_VETO, type FounderVetoMode } from "@/lib/founderVetoRules";
 
@@ -18,17 +20,23 @@ interface Props {
   contextNote?: string;
   // Started via "utan AI": the project is created with AI switched off.
   withoutAi?: boolean;
+  // The drafts this person owns: at MAX_DRAFTS the form says so up front (#921).
+  ownDrafts?: OwnDraft[];
 }
 
 // Step 1 of the idea-phase guide ("Beskriv projektet"/dream_defined) —
 // creates the Project and saves its full description in one submit, so
 // there's no separate bare "just a title" page before the guide begins
 // (see [slug]/guide/IdeaGuide.tsx for the remaining steps).
-export default function NewProjectGuide({ initial = {}, fromThread, contextNote, withoutAi = false }: Props) {
+export default function NewProjectGuide({ initial = {}, fromThread, contextNote, withoutAi = false, ownDrafts = [] }: Props) {
   const t = useTranslations("NewProjectGuide");
   const tCategory = useTranslations("Categories");
   const tChecklist = useTranslations("ProjectPhaseChecklist");
-  const [submitting, setSubmitting] = useState(false);
+  const [submitting, startSubmit] = useTransition();
+  // The button stays usable: a draft may have been published or removed in
+  // another tab since, and the server checks again on every try.
+  const [draftLimit, setDraftLimit] = useState<OwnDraft[] | null>(null);
+  const atLimitFromStart = ownDrafts.length >= MAX_DRAFTS;
   const [founderVeto, setFounderVeto] = useState<FounderVetoMode>(DEFAULT_FOUNDER_VETO);
   const [imageUrl, setImageUrl] = useState(initial.imageUrl ?? "");
   const [description, setDescription] = useState(initial.description ?? "");
@@ -44,15 +52,27 @@ export default function NewProjectGuide({ initial = {}, fromThread, contextNote,
 
       <GuideStepIndicator steps={IDEA_GUIDE_STEPS.map((item) => ({ key: item.key, label: tChecklist(item.key) }))} currentIndex={0} doneKeys={new Set()} />
 
+      {atLimitFromStart && !draftLimit && (
+        <div className="mb-6">
+          <DraftLimitNotice drafts={ownDrafts} newTab />
+        </div>
+      )}
+
       <form
-        action={createProject}
+        // Not `action`: React empties the fields after a form action, and at
+        // the draft limit what the person wrote must stay.
         onSubmit={(e) => {
+          e.preventDefault();
           if (descriptionEmpty) {
-            e.preventDefault();
             setDescriptionError(true);
             return;
           }
-          setSubmitting(true);
+          const data = new FormData(e.currentTarget);
+          setDraftLimit(null);
+          startSubmit(async () => {
+            const res = await createProject(data);
+            if (res?.draftLimit) setDraftLimit(res.draftLimit);
+          });
         }}
         className="flex flex-col gap-5"
       >
@@ -185,6 +205,8 @@ export default function NewProjectGuide({ initial = {}, fromThread, contextNote,
         </div>
 
         <FounderVetoChoice value={founderVeto} onChange={setFounderVeto} />
+
+        {draftLimit && <DraftLimitNotice drafts={draftLimit} newTab />}
 
         <div className="flex justify-end pt-2">
           <button
