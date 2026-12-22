@@ -1,7 +1,7 @@
 "use client";
 
 import { usePhaseStep } from "@/lib/phaseStepStore";
-import type { ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
@@ -41,6 +41,35 @@ const PLACE: Record<string, string> = {
 const ORDER = ["purpose", "impact", "jobs", "solution", "uvp", "advantage", "segments", "metrics", "channels", "cost", "revenue"];
 
 const plain = (s: string) => s.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+
+/** A block's text: four lines in the sheet; in the column as many whole lines
+ *  as the block's height holds. The text never decides the height itself. */
+function BlockText({ text, empty }: { text: string; empty: string }) {
+  const box = useRef<HTMLSpanElement>(null);
+  const inner = useRef<HTMLSpanElement>(null);
+  const [lines, setLines] = useState(4);
+  useEffect(() => {
+    if (!box.current) return;
+    const ro = new ResizeObserver(() => {
+      if (!box.current || !inner.current) return;
+      const style = getComputedStyle(inner.current);
+      setLines(style.position === "absolute" ? Math.max(1, Math.floor(box.current.clientHeight / parseFloat(style.lineHeight))) : 4);
+    });
+    ro.observe(box.current);
+    return () => ro.disconnect();
+  }, []);
+  return (
+    <span ref={box} className="block min-h-0 xl:relative xl:flex-1">
+      <span
+        ref={inner}
+        style={{ WebkitLineClamp: lines }}
+        className={`line-clamp-4 text-[11px] leading-snug xl:absolute xl:inset-x-0 xl:top-0 xl:text-xs xl:leading-snug xl:@min-[760px]:text-sm xl:@min-[760px]:leading-snug ${text ? "text-dark-slate/75" : "italic text-dark-slate/40"}`}
+      >
+        {text || empty}
+      </span>
+    </span>
+  );
+}
 
 /**
  * The right column beside the Dröm phase's steps: the whole Social Lean
@@ -86,7 +115,10 @@ export default function DreamCanvasAside({
 
   return (
     <WorkspaceAside title={t("title")}>
-      <div className="grid grid-cols-10 gap-1.5">
+      {/* In the column the canvas takes the height the rest leaves (#929): the
+          narrow blocks in the middle get twice the height of the wide ones. */}
+      <div className="@container flex flex-col xl:min-h-[30rem] xl:flex-1">
+      <div className="grid grid-cols-10 gap-1.5 xl:flex-1 xl:grid-rows-[minmax(5.5rem,1fr)_minmax(6rem,2fr)_minmax(6rem,2fr)_minmax(5.5rem,1fr)]">
         {blocks.map((b) => {
           const text = plain(canvas?.[b.field] ?? "");
           const isHere = here.has(b.field);
@@ -103,13 +135,14 @@ export default function DreamCanvasAside({
               }`}
             >
               <span className="flex flex-wrap items-center gap-1">
-                <span className="min-w-0 text-[11px] font-bold leading-tight text-dark-slate">{label}</span>
+                <span className="min-w-0 text-[11px] font-bold leading-tight text-dark-slate xl:text-xs xl:@min-[760px]:text-sm">{label}</span>
                 {isHere && <span className="shrink-0 rounded-full bg-seagrass px-1.5 text-[10px] font-semibold text-white">{t("here")}</span>}
               </span>
-              <span className={`line-clamp-4 text-[11px] leading-snug ${text ? "text-dark-slate/75" : "italic text-dark-slate/40"}`}>{text || t("empty")}</span>
+              <BlockText text={text} empty={t("empty")} />
             </Link>
           );
         })}
+      </div>
       </div>
       <p className="text-[11px] text-dark-slate/50">{onCanvas ? t("hintCanvas") : t("hint")}</p>
       <p className="text-[10px] text-dark-slate/40">{tPage("attribution")}</p>
