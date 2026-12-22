@@ -133,6 +133,7 @@ export default async function NewProjectPage({
   }
 
   const fromThreadValid = !!fromThread;
+  const ownDrafts = await listOwnDrafts(userId);
 
   return (
     <div>
@@ -140,6 +141,7 @@ export default async function NewProjectPage({
         initial={initial}
         fromThread={fromThreadValid ? fromThread : undefined}
         withoutAi={withoutAi}
+        ownDrafts={ownDrafts}
         contextNote={fromThreadValid ? t("fromThreadNote") : undefined}
       />
     </div>

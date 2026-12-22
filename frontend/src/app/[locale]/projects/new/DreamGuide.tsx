@@ -22,6 +22,7 @@ import {
 } from "@/lib/dreamGuide";
 import { createProjectFromGuide, similarDreamsForGuide, stashGuide, suggestGuideFollowUp } from "./guide-actions";
 import { MAX_DRAFTS, type OwnDraft } from "@/lib/draftLimit";
+import DraftLimitNotice from "@/components/DraftLimitNotice";
 import FounderVetoChoice from "@/components/FounderVetoChoice";
 import { DEFAULT_FOUNDER_VETO, isFounderVetoMode, type FounderVetoMode } from "@/lib/founderVetoRules";
 
@@ -661,20 +662,10 @@ const restore = (g: Saved, fromLogin: boolean) => {
             )}
 
             {atDraftLimit && (
-              <div className="mt-5 rounded-2xl border border-amber-300 bg-amber-50 p-4">
-                <p className="text-sm font-semibold text-amber-900">{t("summary.draftLimitHeading", { max: MAX_DRAFTS })}</p>
-                <p className="mt-1 text-sm text-amber-900/80">{t("summary.draftLimitBody")}</p>
-                <ul className="mt-3 flex flex-col gap-2">
-                  {draftLimit!.map((d) => (
-                    <li key={d.slug} className="flex items-center justify-between gap-3 rounded-lg bg-white px-3 py-2 text-sm">
-                      <span className="min-w-0 truncate text-dark-slate">{d.title}</span>
-                      <Link href={`/projects/${d.slug}`} className="shrink-0 font-medium text-seagrass hover:underline">
-                        {t("summary.draftLimitOpen")}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-                <p className="mt-3 text-xs text-amber-900/70">{t("summary.draftLimitShareHint")}</p>
+              <div className="mt-5">
+                <DraftLimitNotice drafts={draftLimit!}>
+                  <p className="mt-3 text-xs text-amber-900/70">{t("summary.draftLimitShareHint")}</p>
+                </DraftLimitNotice>
               </div>
             )}
 

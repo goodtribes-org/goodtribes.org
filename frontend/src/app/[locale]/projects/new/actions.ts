@@ -7,6 +7,7 @@ import { getLocale } from "next-intl/server";
 import { suggestSdgGoals } from "@/lib/claude";
 import { logOrgActivity } from "@/lib/activity";
 import { createProjectRecord } from "@/lib/createProject";
+import { DraftLimitError, listOwnDrafts, type OwnDraft } from "@/lib/projectVisibility";
 import { parseProjectInput } from "@/lib/github";
 import { syncProjectBoardInBackground } from "@/lib/githubSync";
 import { markChecklistDone } from "../[slug]/guide/actions";
@@ -22,7 +23,9 @@ export async function getSdgSuggestions(
   return suggestSdgGoals(description, session.user.id, projectId);
 }
 
-export async function createProject(formData: FormData) {
+// Snabbstart. At the draft limit (#226) nothing is created: the drafts come
+// back so the form can show them and keep what the person wrote (#921).
+export async function createProject(formData: FormData): Promise<{ draftLimit: OwnDraft[] } | void> {
   const session = await auth();
   if (!session?.user?.id) redirect(`/${await getLocale()}/login`);
 
@@ -48,12 +51,18 @@ export async function createProject(formData: FormData) {
   // Started via "utan AI" — the project begins with AI switched off.
   const withoutAi = formData.get("aiMode") === "MANUAL";
 
-  const project = await createProjectRecord({
-    title, slogan, summary, description, category, tags, sdgGoals, imageUrl, orgId,
-    legalType: legalTypeRaw, ownerId: userId, skillIds,
-    aiMode: withoutAi ? "MANUAL" : null,
-    founderVeto: (formData.get("founderVeto") as string | null) ?? undefined,
-  });
+  let project;
+  try {
+    project = await createProjectRecord({
+      title, slogan, summary, description, category, tags, sdgGoals, imageUrl, orgId,
+      legalType: legalTypeRaw, ownerId: userId, skillIds,
+      aiMode: withoutAi ? "MANUAL" : null,
+      founderVeto: (formData.get("founderVeto") as string | null) ?? undefined,
+    });
+  } catch (e) {
+    if (e instanceof DraftLimitError) return { draftLimit: await listOwnDrafts(userId) };
+    throw e;
+  }
 
   // This form already covers everything the guide's "Beskriv projektet"
   // step (dream_defined) asks for, so mark it done immediately — the guide
