@@ -18,7 +18,7 @@ export const WORKSPACE_CSS = `
 [data-three-col]:has(#workspace-aside [data-step-support]):has([data-step][data-wide]:not([style*="none"])) { --aside-start: clamp(320px, 22vw, 520px); }
 [data-three-col] [data-legacy-phase-strip] { display: none; }
 [data-aside-resizer]:has(+ aside:empty) { display: none; }
-[data-three-col] [data-phase-page] > :not([data-wide]), [data-three-col] [data-phase-line] { width: 100%; max-width: var(--work-w, 720px); margin-inline: auto; }
+[data-three-col] [data-phase-page] > :not([data-wide]), [data-three-col] [data-phase-line] { width: 100%; max-width: 720px; margin-inline: auto; }
 [data-scene] [data-only] { display: none; }
 [data-three-col]:has(#workspace-aside:not(:empty)) [data-only="aside"] { display: block; }
 @media (min-width: 1024px) {

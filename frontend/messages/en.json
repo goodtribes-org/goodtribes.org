@@ -8317,9 +8317,7 @@
     "resizeHint": "Drag, or use the arrow keys, to change the width. Enter or a double click resets it.",
     "show": "Show {title}",
     "close": "Close",
-    "hide": "Close {title}",
-    "resizeWorkLeft": "Change the width of the work area from its left edge",
-    "resizeWorkRight": "Change the width of the work area from its right edge"
+    "hide": "Close {title}"
   },
   "DreamCanvasAside": {
     "hintCanvas": "Choose a block to write in it. The block you're working on is marked.",
