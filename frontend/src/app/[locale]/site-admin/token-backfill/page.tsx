@@ -1,5 +1,6 @@
 import { getBackfillCandidates } from "./actions";
 import BackfillPanel from "./BackfillPanel";
+import GithubWorkSection from "./GithubWorkSection";
 import { getTranslations } from "next-intl/server";
 import type { Locale } from "next-intl";
 
@@ -76,6 +77,8 @@ export default async function TokenBackfillPage({
           </div>
         ))}
       </div>
+
+      <GithubWorkSection />
     </div>
   );
 }

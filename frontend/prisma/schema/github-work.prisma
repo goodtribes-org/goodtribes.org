@@ -1,0 +1,49 @@
+// GitHub-arbetet räknas (#927, Niklas 2026-12-22): work finished in a public
+// GitHub repo counts in the project, and can give Tribe Tokens. Separate from
+// the board mirror (ProjectGithubBoard): that shows what is on a GitHub board
+// as cards, this counts what a repo has finished without filling the board.
+// Only a site admin connects a repo, since it can pay out tokens.
+
+enum GithubWorkKind {
+  ISSUE
+  PULL_REQUEST
+}
+
+model GithubWorkSource {
+  id        String    @id @default(cuid())
+  projectId String
+  project   Project   @relation("GithubWorkSources", fields: [projectId], references: [id], onDelete: Cascade)
+  repo      String    // "owner/name", always public
+  // { "<github login>": "<userId>" }: who gets the tokens. Set by a site admin.
+  payees    Json      @default("{}")
+  // Set when a site admin turned the payout on; unpaid work is then paid.
+  payFrom   DateTime?
+  syncedAt  DateTime?
+  lastError String?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  works     GithubWork[]
+
+  @@unique([projectId, repo])
+}
+
+// One piece of finished work: a completed issue, or a merged PR that belongs
+// to no issue (a PR that closes an issue is the same work, not counted twice).
+model GithubWork {
+  id         String           @id @default(cuid())
+  sourceId   String
+  source     GithubWorkSource @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+  kind       GithubWorkKind
+  number     Int
+  title      String
+  url        String
+  // Who did it, as GitHub logins: the PR's author, else the assignees.
+  workers    String[]
+  aiAssisted Boolean          @default(false)
+  finishedAt DateTime
+  paidAt     DateTime?
+  createdAt  DateTime         @default(now())
+
+  @@unique([sourceId, number])
+  @@index([sourceId, paidAt])
+}

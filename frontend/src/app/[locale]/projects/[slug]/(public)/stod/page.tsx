@@ -1,6 +1,7 @@
 export const dynamic = "force-dynamic";
 
 import { workSoFar } from "@/lib/workSoFar";
+import { githubWorkCounts } from "@/lib/githubWork";
 import type { Metadata } from "next";
 import { Link } from "@/i18n/navigation";
 import { notFound } from "next/navigation";
@@ -80,7 +81,7 @@ export default async function SupportPage({ params }: { params: Promise<{ slug: 
   ]);
   const isLead = isLeadRole(role) || admin;
   const isMember = !!role && role !== "FOLLOWER";
-  const work = workSoFar(columns.map((c) => ({ ...c, count: c._count._all })));
+  const work = workSoFar(columns.map((c) => ({ ...c, count: c._count._all })), (await githubWorkCounts({ id: project.id, slug })).extraDone);
 
   const campaign = project.fundingCampaign;
   const raised = campaign?.pledges.reduce((n, p) => n + p.amount, 0) ?? 0;

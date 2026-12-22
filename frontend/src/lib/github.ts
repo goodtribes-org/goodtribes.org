@@ -17,6 +17,8 @@
 // failure surfaces on the project's edit page instead of looking like an empty
 // board.
 
+import type { RawIssue, RawPull } from "@/lib/githubWorkRules";
+
 const API = "https://api.github.com";
 const MAX_PAGES = 5;
 const PER_PAGE = 100;
@@ -384,4 +386,64 @@ async function fetchProjectPage(
 
   const owner = ownerType === "user" ? data.user : data.organization;
   return owner?.projectV2 ?? null;
+}
+
+// ─── Finished work in a repo (#927) ─────────────────────────────────────────
+
+const WORK_PAGE = 50;
+const WORK_MAX_PAGES = 60;
+
+const TEXT = `body commits(last: 20) { nodes { commit { message } } }`;
+const WORK_QUERY = {
+  issues: `query($owner: String!, $name: String!, $cursor: String) {
+    repository(owner: $owner, name: $name) {
+      nameWithOwner isPrivate
+      list: issues(first: ${WORK_PAGE}, after: $cursor, orderBy: { field: UPDATED_AT, direction: DESC }) {
+        pageInfo { hasNextPage endCursor }
+        nodes {
+          number title url state stateReason closedAt updatedAt
+          assignees(first: 5) { nodes { login } }
+          closedByPullRequestsReferences(first: 5) { nodes { merged author { __typename login } ${TEXT} } }
+        }
+      }
+    }
+  }`,
+  pulls: `query($owner: String!, $name: String!, $cursor: String) {
+    repository(owner: $owner, name: $name) {
+      nameWithOwner isPrivate
+      list: pullRequests(states: MERGED, first: ${WORK_PAGE}, after: $cursor, orderBy: { field: UPDATED_AT, direction: DESC }) {
+        pageInfo { hasNextPage endCursor }
+        nodes { number title url mergedAt updatedAt author { __typename login } closingIssuesReferences(first: 1) { totalCount } ${TEXT} }
+      }
+    }
+  }`,
+} as const;
+
+/**
+ * A repo's issues and merged PRs changed since `since` (all of them without
+ * it), newest first. A private repo is always refused: what comes from here is
+ * shown in a public project.
+ */
+export async function fetchRepoWork(repo: string, since: Date | null): Promise<{ issues: RawIssue[]; pulls: RawPull[] }> {
+  const [owner, name] = repo.split("/");
+  const all = async <T extends { updatedAt: string }>(query: string): Promise<T[]> => {
+    const rows: T[] = [];
+    let cursor: string | null = null;
+    for (let i = 0; i < WORK_MAX_PAGES; i++) {
+      const data: {
+        repository: { isPrivate: boolean; list: { pageInfo: { hasNextPage: boolean; endCursor: string | null }; nodes: T[] } } | null;
+      } = await githubGraphql(query, { owner, name, cursor });
+      if (!data.repository) throw new GithubError(`Repot ${repo} hittades inte`);
+      if (data.repository.isPrivate !== false) throw new GithubError(`Repot ${repo} är privat och kan inte räknas`);
+      const { nodes, pageInfo } = data.repository.list;
+      rows.push(...nodes.filter((n) => !since || new Date(n.updatedAt) >= since));
+      const reachedOld = !!since && nodes.some((n) => new Date(n.updatedAt) < since);
+      if (reachedOld || !pageInfo.hasNextPage) return rows;
+      cursor = pageInfo.endCursor;
+    }
+    // Never a silent cut: work left out would look like work not done.
+    throw new GithubError(`Repot ${repo} har mer än ${WORK_MAX_PAGES * WORK_PAGE} poster`);
+  };
+  const [issues, pulls] = await Promise.all([all<RawIssue>(WORK_QUERY.issues), all<RawPull>(WORK_QUERY.pulls)]);
+  return { issues, pulls };
 }

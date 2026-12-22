@@ -203,6 +203,7 @@ model Project {
   impactReports      ImpactReport[]       @relation("ProjectImpactReports")
   maturity           ProjectMaturity?     @relation("ProjectMaturity")
   githubBoard        ProjectGithubBoard?  @relation("ProjectGithubBoard")
+  githubWorkSources  GithubWorkSource[]   @relation("GithubWorkSources")
   leanCanvas         LeanCanvas?          @relation("ProjectLeanCanvas")
   impactModel        ImpactModel?         @relation("ProjectImpactModel")
   impactModelVersions ImpactModelVersion[] @relation("ProjectImpactModelVersions")

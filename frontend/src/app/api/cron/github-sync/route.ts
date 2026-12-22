@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { syncAllProjectBoards } from "@/lib/githubSync";
+import { runGithubWork } from "@/lib/githubWork";
 
 export const dynamic = "force-dynamic";
 
@@ -29,5 +30,8 @@ export async function POST(request: Request) {
     }
   }
 
-  return NextResponse.json({ ok: true, boards, results });
+  // Finished work in connected repos: counted, and paid when that is on (#927).
+  const work = await runGithubWork();
+
+  return NextResponse.json({ ok: true, boards, results, work });
 }
