@@ -1,3 +1,4 @@
+import { workSoFar } from "@/lib/workSoFar";
 import { notFoundUnlessVisible } from "@/lib/projectDraftGate";
 import type { Metadata } from "next";
 import { Link } from "@/i18n/navigation";
@@ -296,11 +297,7 @@ export default async function ProjectDetailPage({
   // #383: the visitor's page — one card (picture and the way in), the menu row,
   // then the story with a narrow column of what the project needs. Every part
   // of the old page is still here, only placed anew.
-  const work = {
-    done: kanbanCards.filter((c) => c.column === "DONE").length,
-    doing: kanbanCards.filter((c) => c.column === "DOING" || c.column === "REVIEW").length,
-    free: kanbanCards.filter((c) => c.column === "TODO" && !c.assigneeId).length,
-  };
+  const work = workSoFar(kanbanCards);
   const box = "rounded-2xl border border-[#E4E4DF] bg-white p-4";
   const boxHead = "text-xs font-bold uppercase tracking-[0.08em] text-dark-slate/55";
 

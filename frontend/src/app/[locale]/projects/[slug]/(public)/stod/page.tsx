@@ -1,5 +1,6 @@
 export const dynamic = "force-dynamic";
 
+import { workSoFar } from "@/lib/workSoFar";
 import type { Metadata } from "next";
 import { Link } from "@/i18n/navigation";
 import { notFound } from "next/navigation";
@@ -74,13 +75,12 @@ export default async function SupportPage({ params }: { params: Promise<{ slug: 
     userId ? getProjectRole(project.id, userId) : null,
     userId ? isSiteAdmin(userId) : false,
     getOpenFirstTasks(slug, userId),
-    prisma.kanbanCard.groupBy({ by: ["column", "assigneeId"], where: { projectSlug: slug, source: { not: "github" } }, _count: { _all: true } }),
+    prisma.kanbanCard.groupBy({ by: ["column", "assigneeId", "source"], where: { projectSlug: slug }, _count: { _all: true } }),
     userId ? organisationsToOfferFor(userId) : [],
   ]);
   const isLead = isLeadRole(role) || admin;
   const isMember = !!role && role !== "FOLLOWER";
-  const sum = (f: (c: (typeof columns)[number]) => boolean) => columns.filter(f).reduce((n, c) => n + c._count._all, 0);
-  const work = { done: sum((c) => c.column === "DONE"), doing: sum((c) => c.column === "DOING" || c.column === "REVIEW"), free: sum((c) => c.column === "TODO" && !c.assigneeId) };
+  const work = workSoFar(columns.map((c) => ({ ...c, count: c._count._all })));
 
   const campaign = project.fundingCampaign;
   const raised = campaign?.pledges.reduce((n, p) => n + p.amount, 0) ?? 0;
