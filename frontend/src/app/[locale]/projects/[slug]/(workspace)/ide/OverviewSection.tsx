@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import type { FillState } from "@/lib/ideaFill";
 import { SectionHeaderWithIntro, type SectionIntroKey } from "@/components/help/SectionIntro";
-import WorkGrips from "@/components/workspace/WorkGrips";
 import CollapsibleSection from "./CollapsibleSection";
 
 // One section of the Idé overview: a heading, an optional action (Edit,
@@ -68,8 +67,7 @@ export default function OverviewSection({
       )}
       {/* With the big step title, the title row sits above the white
           frame (same as the canvases) and the frame holds only the content. */}
-      <div className={headerOutside && !bare ? "rounded-3xl border border-dark-slate/10 bg-white p-6 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_12px_32px_-16px_rgba(0,0,0,0.15)] sm:p-8 in-[[data-three-col]]:relative in-[[data-three-col]]:-mt-3 in-[[data-three-col]]:rounded-[22px] in-[[data-three-col]]:border-0 in-[[data-three-col]]:px-4 in-[[data-three-col]]:py-5 in-[[data-three-col]]:shadow-[0_6px_28px_-8px_rgba(27,31,29,.25)] in-[[data-three-col]]:sm:px-10 in-[[data-three-col]]:sm:py-6" : undefined}>
-      {headerOutside && !bare && <WorkGrips />}
+      <div className={headerOutside && !bare ? "rounded-3xl border border-dark-slate/10 bg-white p-6 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_12px_32px_-16px_rgba(0,0,0,0.15)] sm:p-8 in-[[data-three-col]]:-mt-3 in-[[data-three-col]]:rounded-[22px] in-[[data-three-col]]:border-0 in-[[data-three-col]]:px-4 in-[[data-three-col]]:py-5 in-[[data-three-col]]:shadow-[0_6px_28px_-8px_rgba(27,31,29,.25)] in-[[data-three-col]]:sm:px-10 in-[[data-three-col]]:sm:py-6" : undefined}>
       {writing ? (
         <div aria-live="polite" className="flex flex-col gap-2">
           <p className="text-sm text-dark-slate/60">{writingLabel}</p>

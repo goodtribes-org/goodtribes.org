@@ -8317,9 +8317,7 @@
     "resizeHint": "Dra, eller använd piltangenterna, för att ändra bredden. Enter eller dubbelklick återställer.",
     "show": "Visa {title}",
     "close": "Stäng",
-    "hide": "Stäng {title}",
-    "resizeWorkLeft": "Ändra arbetsytans bredd från vänsterkanten",
-    "resizeWorkRight": "Ändra arbetsytans bredd från högerkanten"
+    "hide": "Stäng {title}"
   },
   "DreamCanvasAside": {
     "hintCanvas": "Välj en ruta för att skriva i den. Rutan du arbetar med är markerad.",

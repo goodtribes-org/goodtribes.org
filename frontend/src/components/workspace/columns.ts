@@ -3,12 +3,11 @@
 import { useSyncExternalStore } from "react";
 
 // What the columns of the three-column workspace (#929) share beyond their
-// widths, which are CSS variables on the frame (AsideResizer, WorkGrips):
+// widths, which are CSS variables on the frame (AsideResizer):
 // whether the menu is dragged down to icons, and whether the person has
 // closed the support column. The latter is kept in this browser.
 export const COLUMN_KEYS = {
   rail: "gt:workspace-menu-2",
-  work: "gt:workspace-work-2",
   aside: "gt:workspace-support-2",
   closed: "gt:workspace-support-closed",
 } as const;
