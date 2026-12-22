@@ -180,7 +180,7 @@ export async function moveKanbanCard(cardId: string, newColumn: string, userId: 
       }
 
       return mintCardCompletion(tx, {
-        card: { id: card.id, projectSlug: card.projectSlug, title: card.title, priority: card.priority, createdById: card.createdById },
+        card: { id: card.id, projectSlug: card.projectSlug, title: card.title, priority: card.priority, createdById: card.createdById, viaAssistantUserId: card.viaAssistantUserId },
         tokenValue,
         subtasks: payoutSubtasks,
         assigneeId: payoutAssigneeId,

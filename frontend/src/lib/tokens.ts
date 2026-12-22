@@ -2,7 +2,7 @@ import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { logger } from "@/lib/logger";
 import { agentUserIds, getStewardUser, isAgentEmail, STEWARD } from "@/lib/aiAgents";
-import { computeCardPayees, CREATOR_BONUS_TOKENS, APPROVER_BONUS_TOKENS, type SubtaskForPayout } from "./payoutMath";
+import { cardCompletionPayouts, computeCardPayees, CREATOR_BONUS_TOKENS, APPROVER_BONUS_TOKENS, type SubtaskForPayout } from "./payoutMath";
 
 export { computeCardPayees, CREATOR_BONUS_TOKENS, APPROVER_BONUS_TOKENS, type SubtaskForPayout };
 
@@ -163,43 +163,43 @@ async function writeMintJournalLegs(
 }
 
 // The full payout for a card reaching Done through the normal flow: subtask/
-// assignee payees, plus the one-time creator and approver bonuses. (The
-// site-admin backfill tool deliberately does NOT include the creator/approver
-// bonuses — it calls computeCardPayees directly instead of this.)
+// assignee payees, plus the one-time creator and approver bonuses — never
+// for one's own work (cardCompletionPayouts, #918). (The site-admin backfill
+// tool deliberately does NOT include the creator/approver bonuses — it calls
+// computeCardPayees directly instead of this.)
 export async function mintCardCompletion(
   tx: Prisma.TransactionClient,
   params: {
-    card: { id: string; projectSlug: string; title: string; priority: string; createdById: string };
+    card: { id: string; projectSlug: string; title: string; priority: string; createdById: string; viaAssistantUserId?: string | null };
     tokenValue: number;
     subtasks: SubtaskForPayout[];
     assigneeId: string | null;
     approverId: string;
   }
 ) {
-  const payees = computeCardPayees({ tokenValue: params.tokenValue, subtasks: params.subtasks, assigneeId: params.assigneeId });
-  for (const payee of payees) {
+  const payouts = cardCompletionPayouts({
+    tokenValue: params.tokenValue,
+    subtasks: params.subtasks,
+    assigneeId: params.assigneeId,
+    createdById: params.card.createdById,
+    approverId: params.approverId,
+    viaAssistantUserId: params.card.viaAssistantUserId,
+  });
+  const reasons = {
+    work: `Prioritetsbaserad utbetalning (${params.card.priority}): ${params.card.title}`,
+    creator: `Kortskapare-bonus: ${params.card.title}`,
+    approver: `Godkännande-bonus: ${params.card.title}`,
+  };
+  for (const payout of payouts) {
     await awardTokens(tx, {
-      userId: payee.userId,
+      userId: payout.userId,
       projectSlug: params.card.projectSlug,
       kanbanCardId: params.card.id,
-      tokens: payee.tokens,
-      reason: `Prioritetsbaserad utbetalning (${params.card.priority}): ${params.card.title}`,
+      tokens: payout.tokens,
+      reason: reasons[payout.kind],
     });
   }
-  await awardTokens(tx, {
-    userId: params.card.createdById,
-    projectSlug: params.card.projectSlug,
-    kanbanCardId: params.card.id,
-    tokens: CREATOR_BONUS_TOKENS,
-    reason: `Kortskapare-bonus: ${params.card.title}`,
-  });
-  await awardTokens(tx, {
-    userId: params.approverId,
-    projectSlug: params.card.projectSlug,
-    kanbanCardId: params.card.id,
-    tokens: APPROVER_BONUS_TOKENS,
-    reason: `Godkännande-bonus: ${params.card.title}`,
-  });
+  const payees = payouts.filter((p) => p.kind === "work").map(({ userId, tokens }) => ({ userId, tokens }));
   await warnOnManyPayouts(tx, payees.map((p) => p.userId));
   return payees;
 }

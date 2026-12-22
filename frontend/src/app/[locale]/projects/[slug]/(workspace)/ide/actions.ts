@@ -536,7 +536,7 @@ export type StepDonePreview = { cards: StepDonePreviewCard[]; signature: string 
  * (Codex, 1e30ee99). Nothing is written here.
  */
 async function buildStepDonePreview(projectSlug: string, projectId: string, stepKey: string, userId: string): Promise<StepDonePreview> {
-  const [{ computeCardPayees, CREATOR_BONUS_TOKENS, APPROVER_BONUS_TOKENS }, { cardWorth }, { agentUserIds, isAgentEmail, STEWARD }, { anotherLeadMustApprove }] = await Promise.all([
+  const [{ cardCompletionPayouts }, { cardWorth }, { agentUserIds, isAgentEmail, STEWARD }, { anotherLeadMustApprove }] = await Promise.all([
     import("@/lib/payoutMath"),
     import("@/lib/projectTimeline"),
     import("@/lib/aiAgents"),
@@ -564,14 +564,10 @@ async function buildStepDonePreview(projectSlug: string, projectId: string, step
       : c.viaAssistantUserId === userId && selfApprovalBlocked
         ? c.column === "REVIEW" ? "otherLead" : "review"
         : "done";
-    const work = outcome === "done" ? computeCardPayees({ tokenValue: cardWorth(c), subtasks: c.subtasks, assigneeId: c.assigneeId }) : [];
+    // The same payouts the move mints: no bonus for one's own work (#918).
     const payouts =
       outcome === "done"
-        ? [
-            ...work.map((p) => ({ userId: p.userId, tokens: p.tokens, kind: "work" as const })),
-            { userId: c.createdById, tokens: CREATOR_BONUS_TOKENS, kind: "creator" as const },
-            { userId, tokens: APPROVER_BONUS_TOKENS, kind: "approver" as const },
-          ]
+        ? cardCompletionPayouts({ tokenValue: cardWorth(c), subtasks: c.subtasks, assigneeId: c.assigneeId, createdById: c.createdById, approverId: userId, viaAssistantUserId: c.viaAssistantUserId })
         : [];
     return { c, outcome, payouts };
   });

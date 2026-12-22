@@ -3093,6 +3093,7 @@
     "creatorBonusLabel": "Card creator bonus ({name})",
     "approverBonusLabel": "Approval bonus (you)",
     "unknownMember": "Unknown",
+    "noBonusForOwnWork": "No bonus for one’s own work: whoever the card pays gets neither the creator nor the approver bonus for it.",
     "cancelButton": "Cancel",
     "confirmButton": "Confirm and move to Done"
   },

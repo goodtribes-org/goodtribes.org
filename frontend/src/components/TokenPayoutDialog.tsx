@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { computeCardPayees, CREATOR_BONUS_TOKENS, APPROVER_BONUS_TOKENS } from "@/lib/payoutMath";
+import { cardCompletionPayouts } from "@/lib/payoutMath";
 import { getPriorityTokenValue } from "@/lib/priorityTokens";
 import type { Card, Member } from "./kanbanShared";
 import type { MoveOverrides } from "@/lib/kanbanMove";
@@ -19,11 +19,14 @@ function fmt(tokens: number) {
 export function TokenPayoutDialog({
   card,
   members,
+  approverId,
   onConfirm,
   onCancel,
 }: {
   card: Card;
   members: Member[];
+  /** The lead approving the card: no approver bonus for their own work (#918). */
+  approverId: string | null;
   onConfirm: (overrides: MoveOverrides) => void;
   onCancel: () => void;
 }) {
@@ -38,11 +41,19 @@ export function TokenPayoutDialog({
   const [fallbackAssigneeId, setFallbackAssigneeId] = useState<string | null>(card.assigneeId);
 
   const previewSubtasks = subtasks.map((s) => ({ completedById: subtaskAssignees[s.id] ?? null }));
-  const payees = computeCardPayees({
+  // The same payouts the move mints (cardCompletionPayouts): neither bonus
+  // is paid to someone for their own work (#918).
+  const payouts = cardCompletionPayouts({
     tokenValue,
     subtasks: previewSubtasks,
     assigneeId: fallbackAssigneeId,
+    createdById: card.createdById,
+    approverId: approverId ?? "",
+    viaAssistantUserId: card.viaAssistantUserId,
   });
+  const payees = payouts.filter((p) => p.kind === "work");
+  const creatorBonus = payouts.find((p) => p.kind === "creator");
+  const approverBonus = payouts.find((p) => p.kind === "approver");
 
   function memberName(userId: string) {
     return members.find((m) => m.id === userId)?.name ?? t("unknownMember");
@@ -121,16 +132,25 @@ export function TokenPayoutDialog({
               ))}
             </ul>
           )}
-          <ul className="space-y-1 mt-2 pt-2 border-t border-gray-50">
-            <li className="flex justify-between text-sm text-gray-500">
-              <span>{t("creatorBonusLabel", { name: card.createdBy?.name ?? t("unknownMember") })}</span>
-              <span className="font-semibold">+{CREATOR_BONUS_TOKENS}</span>
-            </li>
-            <li className="flex justify-between text-sm text-gray-500">
-              <span>{t("approverBonusLabel")}</span>
-              <span className="font-semibold">+{APPROVER_BONUS_TOKENS}</span>
-            </li>
-          </ul>
+          {(creatorBonus || approverBonus) && (
+            <ul className="space-y-1 mt-2 pt-2 border-t border-gray-50">
+              {creatorBonus && (
+                <li className="flex justify-between text-sm text-gray-500">
+                  <span>{t("creatorBonusLabel", { name: card.createdBy?.name ?? t("unknownMember") })}</span>
+                  <span className="font-semibold">+{creatorBonus.tokens}</span>
+                </li>
+              )}
+              {approverBonus && (
+                <li className="flex justify-between text-sm text-gray-500">
+                  <span>{t("approverBonusLabel")}</span>
+                  <span className="font-semibold">+{approverBonus.tokens}</span>
+                </li>
+              )}
+            </ul>
+          )}
+          {(!creatorBonus || !approverBonus) && (
+            <p className="text-xs text-gray-400 mt-2">{t("noBonusForOwnWork")}</p>
+          )}
         </div>
 
         <div className="flex items-center justify-end gap-3">

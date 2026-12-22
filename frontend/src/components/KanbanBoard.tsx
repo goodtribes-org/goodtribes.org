@@ -815,6 +815,7 @@ export default function KanbanBoard({
         <TokenPayoutDialog
           card={pendingDonePayout.card}
           members={members}
+          approverId={currentUserId}
           onConfirm={(overrides) => {
             performMove(pendingDonePayout.cardId, pendingDonePayout.sourceCol, "DONE", overrides);
             setPendingDonePayout(null);
