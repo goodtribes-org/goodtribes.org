@@ -9,6 +9,9 @@ jest.mock("../lib/prisma", () => ({
   },
 }));
 
+const notifyUndone = jest.fn();
+jest.mock("../lib/confirmedFieldChange", () => ({ notifyConfirmationsUndone: (...a: unknown[]) => notifyUndone(...a) }));
+
 import { canAiWrite, isProvenanceField, provenanceAfterHumanEdit, recordHumanEdits } from "../lib/fieldProvenance";
 
 describe("canAiWrite — AI never overwrites a human", () => {
@@ -123,5 +126,39 @@ describe("Antagande, bekräftat (Niklas, 19 Dec)", () => {
     const real = { url: "https://example.org", note: "intervju" };
     expect(withoutMarkers([{ note: FOUNDER_CONFIRMED_NOTE }, real])).toEqual([real]);
     expect(withoutMarkers([{ note: GUIDE_SOURCE_NOTE }])).toBe(jest.requireActual("@prisma/client").Prisma.DbNull);
+  });
+});
+
+describe("the team hears when a confirmed box changes (#913)", () => {
+  beforeEach(() => {
+    findMany.mockReset();
+    notifyUndone.mockClear();
+  });
+
+  it("an Antagande that changes is reported, with who confirmed it", async () => {
+    findMany.mockResolvedValue([{ field: "purpose", author: "USER", status: "VET", sources: null, updatedById: "confirmer" }]);
+    await recordHumanEdits("p1", "leanCanvas", { purpose: "Gammal text" }, { purpose: "Ny text" }, "editor");
+    expect(notifyUndone).toHaveBeenCalledWith("p1", "leanCanvas", "editor", [
+      { field: "purpose", was: "assumption", before: "Gammal text", confirmedById: "confirmer" },
+    ]);
+  });
+
+  it("an Utkast that changes is not reported", async () => {
+    findMany.mockResolvedValue([{ field: "purpose", author: "AI", status: "ANTAR", sources: null, updatedById: null }]);
+    await recordHumanEdits("p1", "leanCanvas", { purpose: "AI-text" }, { purpose: "Min text" }, "editor");
+    expect(notifyUndone).not.toHaveBeenCalled();
+  });
+
+  it("the project's own texts are not boxes: no report", async () => {
+    findMany.mockResolvedValue([{ field: "summary", author: "USER", status: "VET", sources: null, updatedById: "x" }]);
+    await recordHumanEdits("p1", "project", { summary: "A" }, { summary: "B" }, "editor");
+    expect(notifyUndone).not.toHaveBeenCalled();
+  });
+
+  it("a failing notification never fails the save", async () => {
+    findMany.mockResolvedValue([{ field: "purpose", author: "USER", status: "VET", sources: null, updatedById: "c" }]);
+    notifyUndone.mockRejectedValueOnce(new Error("down"));
+    await expect(recordHumanEdits("p1", "leanCanvas", { purpose: "A" }, { purpose: "B" }, "editor")).resolves.toBeUndefined();
+    expect(transaction).toHaveBeenCalled();
   });
 });

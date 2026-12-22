@@ -150,6 +150,21 @@ export function methodStatus(
   return isConfirmed(info) ? "assumption" : "draft";
 }
 
+/**
+ * What a change of the text undoes: a box that was Antagande or Testat
+ * becomes an Utkast again, and the team should hear about it (#913). Null
+ * when it was an Utkast (or empty, or unchanged), so nothing is said.
+ */
+export function confirmationUndoneBy(
+  before: string | readonly unknown[] | null | undefined,
+  after: string | readonly unknown[] | null | undefined,
+  info: StatusInput | null | undefined,
+): "assumption" | "tested" | null {
+  if (typeof before === "string" && typeof after === "string" && normalizeText(before) === normalizeText(after)) return null;
+  const was = methodStatus(before, info);
+  return was === "assumption" || was === "tested" ? was : null;
+}
+
 /** A canvas box counts as done (for a phase's counter) when it is Antagande, Testat or Valt. */
 export function isDone(status: MethodStatus): boolean {
   return status === "assumption" || status === "tested" || status === "chosen";

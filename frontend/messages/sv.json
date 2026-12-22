@@ -7809,6 +7809,14 @@
     "pagePending": "{count, plural, one {# förslag väntar i det här dokumentet} other {# förslag väntar i det här dokumentet}}",
     "pagePendingLink": "Granska"
   },
+  "ConfirmedFieldChange": {
+    "someone": "Någon",
+    "titleOne": "{name} ändrade {field} i {project}",
+    "titleMany": "{name} ändrade {count} bekräftade rutor i {project}",
+    "bodyAssumption": "Rutan var ett Antagande och är nu ett Utkast tills någon bekräftar den igen. Förut stod det: \"{before}\"",
+    "bodyTested": "Rutan var testad, men testet gällde förra versionen. Nu är den ett Utkast tills någon bekräftar eller testar den igen. Förut stod det: \"{before}\"",
+    "bodyMany": "De var bekräftade eller testade och är nu Utkast tills någon bekräftar dem igen: {fields}"
+  },
   "FieldComments": {
     "heading": "Kommentarer på fälten",
     "headingWithCount": "{count, plural, one {Kommentarer på fälten · # öppen} other {Kommentarer på fälten · # öppna}}",
