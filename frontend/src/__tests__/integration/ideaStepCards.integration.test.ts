@@ -106,11 +106,12 @@ describe("Idé step cards (#200)", () => {
     const card = await prisma.kanbanCard.findFirstOrThrow({ where: { projectSlug: slug, stepKey: "dream_defined" } });
     await moveKanbanCard(card.id, "DONE", founderId);
     const l = await ledger(card.id);
-    // Half the work each, and no bonus for one's own work (#918): the
-    // founder approved a card they worked on, GoodTribes created one it
-    // worked on.
-    expect(l.byUser[founderId]).toBe(10);
-    expect(l.byUser[ai.id]).toBe(10);
+    // No approver bonus for one's own work (#918): the founder approved a
+    // card they worked on. The creator bonus stays: the AI participant
+    // created the card and another agent did its half, two accounts whose
+    // tokens both land with the stewardship account.
+    expect(l.byUser[founderId]).toBe(10); // half the work
+    expect(l.byUser[ai.id]).toBe(10 + 5); // half the work + creator
   });
 
   it("interviews: the step is ticked only when its last card is done", async () => {
