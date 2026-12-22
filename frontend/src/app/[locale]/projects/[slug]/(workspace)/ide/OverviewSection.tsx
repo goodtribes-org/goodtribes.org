@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { FillState } from "@/lib/ideaFill";
 import { SectionHeaderWithIntro, type SectionIntroKey } from "@/components/help/SectionIntro";
+import WorkGrips from "@/components/workspace/WorkGrips";
 import CollapsibleSection from "./CollapsibleSection";
 
 // One section of the Idé overview: a heading, an optional action (Edit,
@@ -19,6 +20,8 @@ export default function OverviewSection({
   writingLabel,
   failedNote,
   introKey,
+  kicker,
+  lead,
   folded,
   bare = false,
   children,
@@ -33,6 +36,9 @@ export default function OverviewSection({
   writingLabel: string;
   failedNote?: ReactNode;
   introKey?: SectionIntroKey;
+  // Only used in the three-column workspace (SectionIntro.tsx, #929).
+  kicker?: string;
+  lead?: string;
   folded?: { summary: string };
   // Without the white frame, for the big canvases (Lean Canvas, värdeerbjudande,
   // impactmodell): their own blocks are already boxes, so the frame only took
@@ -46,7 +52,7 @@ export default function OverviewSection({
   const section = (
     <section id={folded ? undefined : id} aria-labelledby={`${id}-heading`} className={framed ? "scroll-mt-24 rounded-2xl border border-muted-teal/30 bg-white p-5" : "scroll-mt-24"}>
       {introKey ? (
-        <SectionHeaderWithIntro id={id} title={title} badge={badge} action={writing ? undefined : action} introKey={introKey} />
+        <SectionHeaderWithIntro id={id} title={title} badge={badge} action={writing ? undefined : action} introKey={introKey} kicker={kicker} lead={lead} />
       ) : (
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
@@ -62,7 +68,8 @@ export default function OverviewSection({
       )}
       {/* With the big step title, the title row sits above the white
           frame (same as the canvases) and the frame holds only the content. */}
-      <div className={headerOutside && !bare ? "rounded-3xl border border-dark-slate/10 bg-white p-6 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_12px_32px_-16px_rgba(0,0,0,0.15)] sm:p-8" : undefined}>
+      <div className={headerOutside && !bare ? "rounded-3xl border border-dark-slate/10 bg-white p-6 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_12px_32px_-16px_rgba(0,0,0,0.15)] sm:p-8 in-[[data-three-col]]:relative in-[[data-three-col]]:-mt-3 in-[[data-three-col]]:rounded-[22px] in-[[data-three-col]]:border-0 in-[[data-three-col]]:px-4 in-[[data-three-col]]:py-5 in-[[data-three-col]]:shadow-[0_6px_28px_-8px_rgba(27,31,29,.25)] in-[[data-three-col]]:sm:px-10 in-[[data-three-col]]:sm:py-6" : undefined}>
+      {headerOutside && !bare && <WorkGrips />}
       {writing ? (
         <div aria-live="polite" className="flex flex-col gap-2">
           <p className="text-sm text-dark-slate/60">{writingLabel}</p>

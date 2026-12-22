@@ -5,6 +5,6 @@
 export type RailMode = "full" | "icon";
 
 export const railRowClass = (mode: RailMode) =>
-  `relative flex w-full items-center rounded-lg py-2 text-sm text-dark-slate/65 transition-colors hover:bg-dark-slate/[0.05] hover:text-dark-slate ${
-    mode === "icon" ? "justify-center px-0" : "gap-3 pl-4 pr-2 text-left"
+  `relative flex w-full items-center rounded-xl py-2 text-sm text-dark-slate transition-colors hover:bg-white/80 ${
+    mode === "icon" ? "justify-center px-0" : "gap-2.5 px-2 text-left"
   }`;

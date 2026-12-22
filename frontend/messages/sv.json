@@ -4876,7 +4876,12 @@
     "sketchUploadFailed": "Fotot gick inte att lägga upp — försök igen.",
     "sketchShowHeading": "Skissen att visa",
     "valuePropositionIntro": "Vad erbjuder ni, och vilka problem löser det? Bygg på det ni hörde i intervjuerna. Den minsta versionen ni gör sedan ska pröva det viktigaste här.",
-    "impactModelIntro": "Vilken förändring vill ni se, steg för steg? Impactmodellen blir grunden för vad piloten ska visa — framgångskriterierna i nästa steg."
+    "impactModelIntro": "Vilken förändring vill ni se, steg för steg? Impactmodellen blir grunden för vad piloten ska visa — framgångskriterierna i nästa steg.",
+    "stepOf": "{phase} · Steg {n} av {total}",
+    "aiAsk_mvp_hypothesis": "Föreslå ett test",
+    "aiAsk_mvp_built": "Visa förslag",
+    "aiAsk_mvp_tested": "Skriv ett testmanus",
+    "aiAsk_pilot_planned": "Föreslå en plan"
   },
   "LanseringOverview": {
     "heading": "Lansering",
@@ -5814,7 +5819,8 @@
       "empty": "Inte påbörjat"
     },
     "prevTo": "Föregående: {step}",
-    "nextTo": "Nästa: {step}"
+    "nextTo": "Nästa: {step}",
+    "navLabel": "Steg"
   },
   "CanvasInlineEdit": {
     "clickToEdit": "Klicka för att skriva",
@@ -8308,9 +8314,12 @@
     "resizeMenu": "Ändra bredd på menyn",
     "resize": "Ändra bredd på högerkolumnen",
     "resizeValue": "{width} pixlar bred",
-    "resizeHint": "Dra, eller använd piltangenterna, för att ändra bredden. Home och End ger smalast och bredast. Enter eller dubbelklick återställer.",
+    "resizeHint": "Dra, eller använd piltangenterna, för att ändra bredden. Enter eller dubbelklick återställer.",
     "show": "Visa {title}",
-    "close": "Stäng"
+    "close": "Stäng",
+    "hide": "Stäng {title}",
+    "resizeWorkLeft": "Ändra arbetsytans bredd från vänsterkanten",
+    "resizeWorkRight": "Ändra arbetsytans bredd från högerkanten"
   },
   "DreamCanvasAside": {
     "hintCanvas": "Välj en ruta för att skriva i den. Rutan du arbetar med är markerad.",
@@ -8333,7 +8342,8 @@
     "myProjects": "Mina projekt",
     "siteNav": "GoodTribes",
     "showRooms": "Visa sidorna i {project}",
-    "hideRooms": "Dölj sidorna i {project}"
+    "hideRooms": "Dölj sidorna i {project}",
+    "activeProject": "Aktivt projekt"
   },
   "KanbanList": {
     "reopen": "Öppna {title} igen",
@@ -8412,9 +8422,10 @@
   "PhaseStepAside": {
     "title": "Stöd i steget",
     "noTasks": "Här tar ni ställning till nästa fas. Grinden har inga egna uppgifter.",
-    "canvas": "Se projektets idé i Dröm",
-    "canvasHint": "Social Lean Canvas, som fasen bygger på.",
-    "open": "Visa stöd i steget"
+    "canvas": "Se projektets idé",
+    "canvasHint": "Social Lean Canvas",
+    "open": "Visa stöd i steget",
+    "dream": "Utgå från er dröm"
   },
   "ResourceChain": {
     "offeredLabel": "Erbjudet",
@@ -8452,5 +8463,11 @@
     "privateNeed": "Ett behov i ett projekt som inte är publikt",
     "confirmStep": "Stämmer: {step}",
     "delivery": "Leverans {n}"
+  },
+  "CoachAsk": {
+    "label": "Fråga coachen",
+    "placeholder": "Fråga coachen …",
+    "send": "Skicka frågan",
+    "open": "Öppna coachen"
   }
 }

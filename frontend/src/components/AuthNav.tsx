@@ -51,7 +51,7 @@ export default function AuthNav({ rail }: { rail?: RailMode } = {}) {
           aria-expanded={rail ? open : undefined}
           className={rail ? railRowClass(rail) : "block"}
         >
-          <div className="shrink-0 w-8 h-8 rounded-full bg-dry-sage flex items-center justify-center text-xs font-semibold text-dark-slate overflow-hidden relative ring-2 ring-transparent hover:ring-seagrass transition-all">
+          <div className={`shrink-0 ${rail ? "h-6 w-6 text-[10px]" : "h-8 w-8 text-xs"} rounded-full bg-dry-sage flex items-center justify-center font-semibold text-dark-slate overflow-hidden relative ring-2 ring-transparent hover:ring-seagrass transition-all`}>
             {session.user.image ? (
               <Image src={toProxyUrl(session.user.image)} alt={name} fill className="object-cover" unoptimized />
             ) : (
@@ -62,7 +62,7 @@ export default function AuthNav({ rail }: { rail?: RailMode } = {}) {
         </button>
 
         {open && (
-          <div className={`absolute ${rail ? "left-2 bottom-full mb-2" : "right-0 top-full mt-2"} w-48 bg-white rounded-lg shadow-lg border border-gray-100 py-1 z-50`}>
+          <div className={`absolute ${rail === "icon" ? "!fixed bottom-4 left-16" : rail ? "left-2 bottom-full mb-2" : "right-0 top-full mt-2"} w-48 bg-white rounded-lg shadow-lg border border-gray-100 py-1 z-50`}>
             <div className="px-4 py-2 border-b border-gray-100">
               <p className="text-xs font-semibold text-dark-slate truncate">{name}</p>
             </div>

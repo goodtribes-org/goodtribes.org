@@ -5,6 +5,8 @@ import { createPortal } from "react-dom";
 import { useSearchParams } from "next/navigation";
 import { setPhaseStep } from "@/lib/phaseStepStore";
 import { useTranslations } from "next-intl";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useThreeColumns } from "@/components/workspace/WorkspaceMode";
 import StepCards, { type StepCard } from "./StepCards";
 
 export type PhaseStep = {
@@ -41,6 +43,7 @@ export default function PhaseSteps({
   me?: string | null;
 }) {
   const t = useTranslations("PhaseSteps");
+  const threeColumns = useThreeColumns();
   const searchParams = useSearchParams();
   const [view, setView] = useState(initialView);
   const firstOpen = useMemo(() => Math.max(0, steps.findIndex((s) => s.status !== "done")), [steps]);
@@ -159,6 +162,29 @@ export default function PhaseSteps({
 
   const prevStep = current > 0 ? steps[current - 1] : null;
   const nextStep = current < steps.length - 1 ? steps[current + 1] : null;
+  // The three-column workspace (#929): the steps before and after under the
+  // step's card, by name; the phase line above shows them all.
+  if (threeColumns) {
+    const link = "flex min-h-11 items-center gap-1.5 font-bold text-action underline-offset-4 hover:underline";
+    return (
+      <nav data-keep aria-label={t("navLabel")} className="-mt-2 flex flex-wrap justify-between gap-x-4 sm:px-10">
+        {prevStep ? (
+          <button type="button" onClick={() => go(current - 1)} aria-label={t("prevTo", { step: prevStep.label })} className={`${link} text-left`}>
+            <ChevronLeft aria-hidden className="h-5 w-5 shrink-0" />
+            {prevStep.label}
+          </button>
+        ) : (
+          <span />
+        )}
+        {nextStep && (
+          <button type="button" onClick={() => go(current + 1)} aria-label={t("nextTo", { step: nextStep.label })} className={`${link} ml-auto text-right`}>
+            {nextStep.label}
+            <ChevronRight aria-hidden className="h-5 w-5 shrink-0" />
+          </button>
+        )}
+      </nav>
+    );
+  }
   // ‹ › with the step they lead to written out small beside them (hidden on
   // narrow screens, where the title needs the room). No label at the ends.
   const arrow = (target: PhaseStep | null, dir: "prev" | "next") => {

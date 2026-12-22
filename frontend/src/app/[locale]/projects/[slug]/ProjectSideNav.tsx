@@ -2,7 +2,8 @@
 
 import { Link, usePathname } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
-import { Building2, ChevronDown, Compass, FolderKanban, LayoutGrid, PanelLeftClose, PanelLeftOpen, PinOff, Sprout, type LucideIcon } from "lucide-react";
+import { Building2, ChevronDown, Compass, FolderHeart, LayoutGrid, PanelLeftClose, PanelLeftOpen, PinOff, Sprout, type LucideIcon } from "lucide-react";
+import { railRowClass } from "@/components/workspace/rail";
 import AboutLinks from "@/components/workspace/AboutLinks";
 import { useState } from "react";
 import { buildSimpleProjectNav } from "@/lib/projectSimpleNav";
@@ -13,6 +14,8 @@ import LogoMark from "@/components/LogoMark";
 import SearchButton from "@/components/SearchButton";
 import HeaderMine from "@/components/HeaderMine";
 import AuthNav from "@/components/AuthNav";
+import { useRailIcons } from "@/components/workspace/columns";
+import { newHomeDisplayFont } from "@/components/ny-startsida/fonts";
 import { toProxyUrl } from "@/lib/storageUrl";
 
 /**
@@ -52,6 +55,7 @@ export default function ProjectSideNav({
   const t = useTranslations("ProjectSideNav");
   const pinned = useProjectMenuPinned();
   const iconOnly = useProjectMenuIconOnly();
+  const railIcons = useRailIcons();
   const { data: session } = useSession();
   const tNav = useTranslations("Nav");
   const tRail = useTranslations("WorkspaceRail");
@@ -63,8 +67,8 @@ export default function ProjectSideNav({
     { slug, phase, isOwner, inboxCount, threeColumns: alwaysShown },
   );
 
-  // The three-column workspace always shows labels.
-  const icons = iconOnly && !alwaysShown;
+  // The three-column workspace folds to icons when its handle is dragged shut (#929).
+  const icons = alwaysShown ? railIcons : iconOnly;
   const row = (key: string, label: string, href: string, Icon: LucideIcon, active: boolean, badge?: number) => (
     <Link
       key={key}
@@ -72,16 +76,16 @@ export default function ProjectSideNav({
       aria-current={active ? "page" : undefined}
       title={icons ? label : undefined}
       aria-label={icons ? label : undefined}
-      className={`flex items-center rounded-lg py-2 mx-2 text-sm border-l-4 transition-colors ${icons ? "justify-center px-0" : "gap-3 pl-3 pr-2"} ${
-        active
-          ? alwaysShown
-            ? "border-transparent bg-[#E8F3D6] text-dark-slate font-bold"
-            : "border-coral bg-coral/10 text-dark-slate font-bold"
-          : "border-transparent text-dark-slate/60 hover:bg-dark-slate/[0.05] hover:text-dark-slate"
-      }`}
+      className={
+        alwaysShown
+          ? `${railRowClass(icons ? "icon" : "full")} ${active ? "!bg-[#DDF39B] font-bold" : ""}`
+          : `flex items-center rounded-lg py-2 mx-2 text-sm border-l-4 transition-colors ${icons ? "justify-center px-0" : "gap-3 pl-3 pr-2"} ${
+              active ? "border-coral bg-coral/10 text-dark-slate font-bold" : "border-transparent text-dark-slate/60 hover:bg-dark-slate/[0.05] hover:text-dark-slate"
+            }`
+      }
     >
       <span className="relative shrink-0">
-        <Icon className="w-4 h-4" strokeWidth={2} />
+        <Icon className={alwaysShown ? "h-[18px] w-[18px]" : "w-4 h-4"} strokeWidth={2} />
         {icons && !!badge && <span className="absolute -right-1.5 -top-1.5 h-2 w-2 rounded-full bg-coral" aria-hidden />}
       </span>
       {!icons && <span className="truncate">{label}</span>}
@@ -96,87 +100,56 @@ export default function ProjectSideNav({
   // the menu, the project, its rooms, and at the bottom search, conversations,
   // your page and your profile. Below lg the header and the bottom bar stay.
   if (alwaysShown) {
-    // Niklas's sketch (2026-12-20) with Codex's four ways in (Niklas: "Gör
-    // som codex föreslår"): GoodTribes leads to the start page; then
-    // Upptäck, Förverkliga, Organisationer and Mitt GoodTribes; then this
-    // project, whose name is its Hem (the work overview, with the inbox
-    // count), and its rooms; at the bottom Samtal, Notiser, the profile and
-    // "Om och kontakt". Always with labels: no "Bara symboler" here.
-    const mode = "full" as const;
+    // Niklas's sketches (2026-12-20 and #929) with Codex's four ways in:
+    // GoodTribes leads to the start page; then Upptäck, Förverkliga,
+    // Organisationer and Mitt GoodTribes; then this project and its rooms (the
+    // inbox count on Hem); last Samtal, Notiser, the profile and "Om och
+    // kontakt". Dragged almost shut it's icons only.
+    const mode = icons ? "icon" : "full";
     const site: { key: string; label: string; href: string; Icon: LucideIcon; active: boolean }[] = [
       { key: "discover", label: tNav("discover"), href: "/projects", Icon: Compass, active: pathname === "/projects" },
       { key: "realize", label: tNav("realize"), href: "/projects/new", Icon: Sprout, active: pathname === "/projects/new" },
       { key: "orgs", label: tNav("orgs"), href: "/org", Icon: Building2, active: pathname === "/org" || pathname.startsWith("/org/") },
       { key: "mine", label: tRail("myGoodTribes"), href: "/my-goodtribes", Icon: LayoutGrid, active: pathname.startsWith("/my-goodtribes") },
     ];
-    const home = entries.find((e) => e.key === "home");
-    const rooms = entries.filter((e) => e.key !== "home");
-    const homeActive = !!home?.matches(pathname);
     return (
-      <div
-        className="hidden lg:block relative shrink-0 border-r border-[#E2E2E0] bg-[#FBFBF9]"
-        style={{ width: "var(--rail-w, 16rem)" }}
-      >
-        <div className="sticky top-0 flex h-screen flex-col overflow-y-auto py-4" style={{ scrollbarWidth: "none" }}>
-          <Link href="/" aria-label={tRail("startPage")} className="mb-3 flex items-center gap-2.5 px-4 py-1">
+      // z-20: the profile's and search's own layers go over the middle's cards.
+      <div className="relative z-20 hidden shrink-0 lg:block" style={{ width: "var(--rail-now)" }}>
+        <div className="sticky top-0 flex h-[var(--column-h,100vh)] flex-col overflow-y-auto px-2.5 pb-3 pt-4" style={{ scrollbarWidth: "none" }}>
+          <Link href="/" aria-label={tRail("startPage")} className={`flex items-center gap-2 px-1 ${icons ? "justify-center" : ""}`}>
             <LogoMark size={32} />
-            <span aria-hidden className="text-[21px] font-bold tracking-tight text-dark-slate">GoodTribes</span>
+            {!icons && <span aria-hidden className={`${newHomeDisplayFont.className} truncate text-xl font-extrabold tracking-tight text-dark-slate`}>GoodTribes</span>}
           </Link>
-          <div className="mx-3 mb-3">
+          <div className="mt-3">
             <SearchButton rail={mode} />
           </div>
-          <nav aria-label={tRail("siteNav")} className="space-y-0.5">
+          <nav aria-label={tRail("siteNav")} className="mt-2.5">
             {site.map((e) => row(e.key, e.label, e.href, e.Icon, e.active))}
           </nav>
-          <div className="mt-5">
-            <div className={`mx-2 flex items-center rounded-lg ${homeActive ? "bg-[#E8F3D6]" : ""}`}>
-              <Link
-                href={home?.href ?? `/projects/${slug}`}
-                title={title}
-                aria-current={homeActive ? "page" : undefined}
-                aria-label={`${title}, ${tRail("projectHome")}${home?.badge ? `, ${tRail("inboxCount", { count: home.badge })}` : ""}`}
-                className="flex min-w-0 flex-1 items-center gap-3 py-2 pl-4 text-sm font-bold text-dark-slate"
-              >
-                {logoUrl ? (
-                  <img src={toProxyUrl(logoUrl)} alt="" className="h-5 w-5 shrink-0 rounded object-contain" />
-                ) : (
-                  <FolderKanban aria-hidden className="h-4 w-4 shrink-0 text-seagrass" strokeWidth={2} />
-                )}
-                <span aria-hidden className="min-w-0">
-                  <span className="line-clamp-2 leading-tight">{title}</span>
-                  {/* Where the name leads (Codex, #840): the project's Hem, and how many wait in its inbox. */}
-                  <span className="mt-0.5 flex items-center gap-1.5 text-[11px] font-medium text-dark-slate/55">
-                    {tRail("projectHome")}
-                    {!!home?.badge && (
-                      <span className="rounded-full bg-coral/15 px-1.5 font-bold text-coral">
-                        {tRail("inboxShort")} {home.badge}
-                      </span>
-                    )}
-                  </span>
-                </span>
-              </Link>
-              <button
-                type="button"
-                onClick={() => setRoomsOpen(!roomsOpen)}
-                aria-expanded={roomsOpen}
-                aria-label={roomsOpen ? tRail("hideRooms", { project: title ?? "" }) : tRail("showRooms", { project: title ?? "" })}
-                className="mr-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-dark-slate/60 hover:bg-dark-slate/[0.05] hover:text-dark-slate"
-              >
-                <ChevronDown aria-hidden className={`h-4 w-4 transition-transform ${roomsOpen ? "" : "-rotate-90"}`} strokeWidth={2} />
-              </button>
-            </div>
-            {roomsOpen && (
-              <nav aria-label={t("navGroupsLabel")} className="mt-0.5 space-y-0.5">
-                {rooms.map((e) => row(e.key, e.label, e.href, e.icon, e.matches(pathname), e.badge))}
-              </nav>
-            )}
+          <div className="mt-3 border-t-2 border-[#1F5C70] pt-3">
+            <p className={icons ? "sr-only" : "m-0 px-2 text-[13px] font-bold text-[#1F5C70]"}>{tRail("activeProject")}</p>
+            <button
+              type="button"
+              onClick={() => setRoomsOpen(!roomsOpen)}
+              aria-expanded={roomsOpen}
+              title={title}
+              aria-label={`${title}. ${roomsOpen ? tRail("hideRooms", { project: title ?? "" }) : tRail("showRooms", { project: title ?? "" })}`}
+              className={`${railRowClass(mode)} text-left font-bold`}
+            >
+              {logoUrl ? (
+                <img src={toProxyUrl(logoUrl)} alt="" className="h-5 w-5 shrink-0 rounded object-contain" />
+              ) : (
+                <FolderHeart aria-hidden className="h-[18px] w-[18px] shrink-0 text-action" strokeWidth={2} />
+              )}
+              {!icons && <span aria-hidden className="line-clamp-2 min-w-0 flex-1 hyphens-auto leading-tight [overflow-wrap:anywhere]">{title}</span>}
+              {!icons && <ChevronDown aria-hidden className={`h-4 w-4 shrink-0 transition-transform ${roomsOpen ? "" : "-rotate-90"}`} strokeWidth={2} />}
+            </button>
+            {roomsOpen && <nav aria-label={t("navGroupsLabel")}>{entries.map((e) => row(e.key, e.label, e.href, e.icon, e.matches(pathname), e.badge))}</nav>}
           </div>
-          <div className="mt-auto space-y-0.5 pt-6">
-            <div className="mx-2 space-y-0.5">
-              {session?.user && <HeaderMine rail={mode} />}
-              {session?.user ? <AuthNav rail={mode} /> : <div className="px-2 py-1"><AuthNav /></div>}
-              <AboutLinks />
-            </div>
+          <div className="mt-3 border-t border-[#C5D6E2] pt-2">
+            {session?.user && <HeaderMine rail={mode} />}
+            {session?.user ? <AuthNav rail={mode} /> : <div className="px-2 py-1"><AuthNav /></div>}
+            <AboutLinks rail={mode} />
           </div>
         </div>
       </div>

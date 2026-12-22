@@ -6,12 +6,13 @@ import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import WorkspaceAside from "@/components/workspace/WorkspaceAside";
+import CoachAsk from "@/components/workspace/CoachAsk";
 import StepCards, { type StepCard } from "../ide/StepCards";
 
 /**
  * The right column beside a phase's steps after Dröm (#840): the step's
- * tasks (?step=, or the page's first open step), whatever the page adds
- * (tools), and a way back to the idea the phase builds on. Only in the
+ * way back to the idea the phase builds on, its tasks (?step=, or the page's
+ * first open step), whatever the page adds (tools) and the coach (#929). Only in the
  * three-column workspace; without it the tasks stay under each step.
  */
 export default function PhaseStepAside({
@@ -38,23 +39,32 @@ export default function PhaseStepAside({
   // The step in the middle (PhaseSteps), so both columns agree.
   const step = usePhaseStep(params.get("step") ?? defaultStep);
 
+  const hasTasks = !!step && !noTasks.includes(step);
   return (
-    <WorkspaceAside title={t("title")} openLabel={t("open")}>
-      {step && !noTasks.includes(step) && tStep.has(step) && (
-        <p className="m-0 text-sm font-semibold text-dark-slate">{tStep(step)}</p>
-      )}
-      {step && !noTasks.includes(step) ? (
-        <StepCards key={step} slug={slug} stepKey={step} cards={cardsByStep[step] ?? []} canEdit={canEdit} me={me} inline />
-      ) : (
-        <p className="text-sm text-dark-slate/60">{t("noTasks")}</p>
-      )}
-      {tools && <div className="flex flex-col gap-3 border-t border-[#E2E2E0] pt-4">{tools}</div>}
-      <p className="border-t border-[#E2E2E0] pt-4 text-sm">
-        <Link href={`/projects/${slug}/ide?step=lean_canvas_created#lean-canvas`} className="font-semibold text-seagrass hover:underline">
-          {t("canvas")}
-        </Link>
-        <span className="block text-xs text-dark-slate/55">{t("canvasHint")}</span>
-      </p>
+    <WorkspaceAside title={t("title")} openLabel={t("open")} stepSupport>
+      {/* The step is the heading in the middle; the sheet covers it. */}
+      {hasTasks && tStep.has(step) && <p className="m-0 -mt-3 text-base font-semibold text-dark-slate xl:hidden">{tStep(step)}</p>}
+      <div className="@container">
+        <div className="flex items-stretch overflow-hidden rounded-[20px] bg-[#EFFAD3]">
+          <img src="/img/arbetsyta/tavla.webp" alt="" className="hidden w-[42%] max-w-[190px] shrink-0 self-end @min-[270px]:block" />
+          <div className="flex min-w-0 flex-1 flex-col justify-center gap-1 px-3 py-3">
+            <p className="m-0 text-[17px] font-bold leading-tight text-dark-slate">{t("dream")}</p>
+            <Link href={`/projects/${slug}/ide?step=lean_canvas_created#lean-canvas`} className="text-[15px] font-semibold text-action underline underline-offset-4">
+              {t("canvas")}
+            </Link>
+            <span className="text-sm text-dark-slate/70">{t("canvasHint")}</span>
+          </div>
+        </div>
+      </div>
+      <div className="border-t border-[#C9D9E5] pt-5">
+        {hasTasks ? (
+          <StepCards key={step} slug={slug} stepKey={step} cards={cardsByStep[step] ?? []} canEdit={canEdit} me={me} inline />
+        ) : (
+          <p className="m-0 text-[15px] text-dark-slate/75">{t("noTasks")}</p>
+        )}
+      </div>
+      {tools && <div className="flex flex-col gap-3 border-t border-[#C9D9E5] pt-5">{tools}</div>}
+      <CoachAsk />
     </WorkspaceAside>
   );
 }

@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
+import { useFormLook } from "@/components/workspace/formLook";
 import { saveUppstartPlan, type UppstartPlanPatch } from "./actions";
 
 export type PlanField = {
@@ -33,6 +34,7 @@ export default function PlanFields({
 }) {
   const t = useTranslations("UppstartOverview");
   const router = useRouter();
+  const look = useFormLook();
   const complete = fields.every((f) => !!f.value?.trim());
   const initial = () => Object.fromEntries(fields.map((f) => [f.key, f.value ?? ""])) as Record<string, string>;
   const [editing, setEditing] = useState(canEdit && !complete);
@@ -77,7 +79,7 @@ export default function PlanFields({
     <div className="flex flex-col gap-4">
       {fields.map((f) => (
         <label key={f.key} className="flex flex-col gap-1">
-          <span className="text-xs font-semibold uppercase tracking-wide text-dark-slate/50">{f.label}</span>
+          <span className={look.label ?? "text-xs font-semibold uppercase tracking-wide text-dark-slate/50"}>{f.label}</span>
           {f.options ? (
             <span className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
               {f.options.map((o) => {
@@ -102,13 +104,13 @@ export default function PlanFields({
               onChange={(e) => setValues((v) => ({ ...v, [f.key]: e.target.value }))}
               placeholder={f.placeholder}
               rows={f.rows ?? 2}
-              className="rounded-lg border border-muted-teal/40 px-3 py-2 text-sm text-dark-slate focus:border-seagrass focus:outline-none"
+              className={look.input}
             />
           )}
         </label>
       ))}
       <div className="flex items-center gap-3">
-        <button type="button" onClick={save} disabled={pending} className="rounded-lg bg-seagrass px-4 py-2 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-60">
+        <button type="button" onClick={save} disabled={pending} className={look.save}>
           {pending ? t("saving") : t("save")}
         </button>
         {complete && (

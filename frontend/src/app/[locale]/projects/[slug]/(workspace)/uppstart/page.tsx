@@ -255,7 +255,11 @@ export default async function UppstartOverviewPage({
   // The sketch (#323): the photo is a private project file, only for members.
   const isMember = await isRealMember(project.id, session.user.id);
   const sketchImageUrl = isMember && plan?.mvpSketchImageKey ? `/api/files/${plan.mvpSketchImageKey}` : null;
-  const stepIntro = (text: string) => <p className="mb-4 text-center text-sm text-dark-slate/70">{text}</p>;
+  // In the three-column workspace the intro is under the heading (OverviewSection's lead).
+  const stepIntro = (text: string) => threeColumns ? null : <p className="mb-4 text-center text-sm text-dark-slate/70">{text}</p>;
+  const tPhase = await getTranslations({ locale, namespace: "ProjectPhase" });
+  const kicker = (key: string) => t("stepOf", { phase: tPhase("PILOT"), n: steps.findIndex((s) => s.key === key) + 1, total: steps.filter((s) => s.key !== "gate").length });
+  const focusBox = <FocusBox heading={t("focusHeading")} items={brief?.content.nextFocus ?? []} note={decision?.note} />;
   const draftCta =
     !fillRow && canEdit && aiAvailable && !stillInIdea ? (
       <DraftCta text={t("draftIntro")}>
@@ -285,7 +289,8 @@ export default async function UppstartOverviewPage({
       {isUppstartFillInProgress(fill) && (
         <p data-keep className="rounded-xl border border-seagrass/30 bg-seagrass/5 px-4 py-3 text-sm text-dark-slate/75">{t("introWriting")}</p>
       )}
-      {draftCta && <div data-keep>{draftCta}</div>}
+      {/* The whole phase at once; beside the steps in the three-column workspace, where each step has its own box. */}
+      {draftCta && !threeColumns && <div data-keep>{draftCta}</div>}
       {fill.tasks === "failed" && (
         <p data-keep className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
           {t("failedTasks")}
@@ -305,7 +310,7 @@ export default async function UppstartOverviewPage({
           bare
           id="vardeerbjudande"
           introKey="valueProposition"
-          title={criterionLabel("value_proposition_created")}
+          title={criterionLabel("value_proposition_created")} kicker={kicker("value_proposition_created")} lead={t("valuePropositionIntro")}
           fill={fill.valueProposition}
           writingLabel={writing}
           failedNote={<>{tIdea("failedCanvas")}{retry("valueProposition")}</>}
@@ -326,17 +331,18 @@ export default async function UppstartOverviewPage({
       </div>
 
       <div data-step="mvp_hypothesis" className="flex flex-col gap-5">
-        <FocusBox heading={t("focusHeading")} items={brief?.content.nextFocus ?? []} note={decision?.note} />
-        <OverviewSection id="hypotes" introKey="mvpHypothesis" title={criterionLabel("mvp_hypothesis")} fill={fill.mvp} writingLabel={writing} failedNote={<>{t("failedMvp")}{retry("mvp")}</>}>
+        {!threeColumns && focusBox}
+        <OverviewSection id="hypotes" introKey="mvpHypothesis" title={criterionLabel("mvp_hypothesis")} kicker={kicker("mvp_hypothesis")} lead={t("hypothesisIntro")} fill={fill.mvp} writingLabel={writing} failedNote={<>{t("failedMvp")}{retry("mvp")}</>}>
           {stepIntro(t("hypothesisIntro"))}
           <HypothesisFields key={keyOf(plan?.hypothesis)} slug={slug} value={plan?.hypothesis ?? null} words={hypothesisWords} canEdit={canEdit} />
           {stepTasks("mvp_hypothesis")}
           {stepAi("mvp_hypothesis") && <StepAiHelp slug={slug} step="mvp_hypothesis" words={hypothesisWords} />}
         </OverviewSection>
+        {threeColumns && focusBox}
       </div>
 
       <div data-step="mvp_built" className="flex flex-col gap-5">
-        <OverviewSection id="minsta-version" introKey="mvpBuilt" title={criterionLabel("mvp_built")} fill={fill.mvp} writingLabel={writing} failedNote={<>{t("failedMvp")}{retry("mvp")}</>}>
+        <OverviewSection id="minsta-version" introKey="mvpBuilt" title={criterionLabel("mvp_built")} kicker={kicker("mvp_built")} lead={t("mvpIntro")} fill={fill.mvp} writingLabel={writing} failedNote={<>{t("failedMvp")}{retry("mvp")}</>}>
           {stepIntro(t("mvpIntro"))}
           <PlanFields
             key={keyOf(plan?.mvpType, plan?.mvpDescription)}
@@ -366,7 +372,7 @@ export default async function UppstartOverviewPage({
       </div>
 
       <div data-step="mvp_tested" className="flex flex-col gap-5">
-        <OverviewSection id="tester" introKey="mvpTested" title={criterionLabel("mvp_tested")} writingLabel={writing}>
+        <OverviewSection id="tester" introKey="mvpTested" title={criterionLabel("mvp_tested")} kicker={kicker("mvp_tested")} lead={t("testsIntro", { min: MIN_MVP_TESTS })} writingLabel={writing}>
           {stepIntro(t("testsIntro", { min: MIN_MVP_TESTS }))}
           <div className="mb-4">{evidenceBox}</div>
           <MvpTests slug={slug} tests={tests} canEdit={canEdit} />
@@ -383,7 +389,7 @@ export default async function UppstartOverviewPage({
           bare
           id="impactmodell"
           introKey="impactModel"
-          title={criterionLabel("impact_model_created")}
+          title={criterionLabel("impact_model_created")} kicker={kicker("impact_model_created")} lead={t("impactModelIntro")}
           fill={fill.impactModel}
           writingLabel={writing}
           failedNote={<>{tIdea("failedCanvas")}{retry("impactModel")}</>}
@@ -412,7 +418,7 @@ export default async function UppstartOverviewPage({
       </div>
 
       <div data-step="pilot_planned" className="flex flex-col gap-5">
-        <OverviewSection id="pilot" introKey="pilotPlanned" title={criterionLabel("pilot_planned")} fill={fill.plan} writingLabel={writing} failedNote={<>{t("failedPlan")}{retry("plan")}</>}>
+        <OverviewSection id="pilot" introKey="pilotPlanned" title={criterionLabel("pilot_planned")} kicker={kicker("pilot_planned")} lead={t("pilotIntro")} fill={fill.plan} writingLabel={writing} failedNote={<>{t("failedPlan")}{retry("plan")}</>}>
           {stepIntro(t("pilotIntro"))}
           <PlanFields
             key={keyOf(plan?.pilotWhere, plan?.pilotWho, plan?.pilotDuration, plan?.pilotTeam, plan?.pilotBudget, evaluation?.successCriteria)}
@@ -456,7 +462,7 @@ export default async function UppstartOverviewPage({
 
       {inUppstart ? (
         <div data-step="gate">
-          <OverviewSection id="fasgrind" introKey="uppstartGate" title={t("gateHeading")} writingLabel={writing}>
+          <OverviewSection id="fasgrind" introKey="uppstartGate" kicker={tPhase("PILOT")} title={t("gateHeading")} writingLabel={writing}>
             <div className="mb-5">{evidenceBox}</div>
             <PhaseGateSection
               gate="uppstart"
@@ -494,6 +500,7 @@ export default async function UppstartOverviewPage({
             noTasks={["gate"]}
             canEdit={canEdit}
             me={isMember ? session.user.id : null}
+            tools={draftCta}
           />
         </div>
       )}

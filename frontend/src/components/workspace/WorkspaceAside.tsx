@@ -3,7 +3,9 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useTranslations } from "next-intl";
-import { PanelRight, X } from "lucide-react";
+import { Lightbulb, PanelRight, X } from "lucide-react";
+import { setAsideClosed, useAsideClosed } from "./columns";
+import { newHomeDisplayFont } from "@/components/ny-startsida/fonts";
 import { useDialogFocus } from "@/lib/useDialogFocus";
 
 // The right column of the three-column workspace (#840). Empty in the
@@ -30,15 +32,21 @@ export function useCloseAside() {
   return useContext(CloseAsideContext);
 }
 
+// stepSupport: the short help beside one step (PhaseStepAside, #929), which
+// stays readable in a very wide column instead of filling it.
 // openLabel: the narrow screens' button, when "Visa {title}" reads wrong
 // ("Visa stöd i steget", Codex 1e30ee99).
 // focusOnHash: an element id in the content. Arriving with #<id> opens the
 // sheet on narrow screens and moves focus there (a link from elsewhere).
-export default function WorkspaceAside({ title, openLabel, focusOnHash, children }: { title: string; openLabel?: string; focusOnHash?: string; children: ReactNode }) {
+export default function WorkspaceAside({ title, openLabel, focusOnHash, stepSupport, children }: { title: string; openLabel?: string; stepSupport?: boolean; focusOnHash?: string; children: ReactNode }) {
   const t = useTranslations("WorkspaceAside");
   const [slot, setSlot] = useState<HTMLElement | null>(null);
   const [openerSlot, setOpenerSlot] = useState<HTMLElement | null>(null);
-  const [wide, setWide] = useState(false);
+  const [isWide, setWide] = useState(false);
+  // Closed by the person: the column goes and the "Visa …" button comes, in a
+  // wide window too.
+  const closed = useAsideClosed();
+  const wide = isWide && !closed;
   const [open, setOpen] = useState(false);
   // Whether focus is in the supporting content (the column or the sheet), so
   // it can follow when the window crosses the breakpoint (Codex, #840).
@@ -82,7 +90,8 @@ export default function WorkspaceAside({ title, openLabel, focusOnHash, children
   useEffect(() => {
     if (!slot || !focusOnHash || window.location.hash !== `#${focusOnHash}`) return;
     setHashTarget(focusOnHash);
-    if (!window.matchMedia(WIDE).matches) setOpen(true);
+    if (window.matchMedia(WIDE).matches) setAsideClosed(false);
+    else setOpen(true);
   }, [slot, focusOnHash]);
   useEffect(() => {
     if (!hashTarget || (!wide && !open)) return;
@@ -102,8 +111,21 @@ export default function WorkspaceAside({ title, openLabel, focusOnHash, children
   if (!slot) return null;
 
   const body = (
-    <section aria-label={title} className="flex flex-col gap-3">
-      <h2 id={headingId} tabIndex={-1} className="text-lg font-semibold tracking-tight text-dark-slate outline-none">{title}</h2>
+    <section aria-label={title} data-step-support={stepSupport ? "" : undefined} className={stepSupport ? "flex max-w-[520px] flex-col gap-5 xl:min-h-full" : "flex flex-col gap-3"}>
+      <div className="flex items-center justify-between gap-2">
+        <h2 id={headingId} tabIndex={-1} className={`${newHomeDisplayFont.className} text-[26px] font-extrabold leading-tight tracking-tight text-dark-slate outline-none`}>{title}</h2>
+        {wide && (
+          <button
+            type="button"
+            data-aside-close
+            onClick={() => setAsideClosed(true)}
+            aria-label={t("hide", { title })}
+            className="-mr-2 grid h-10 w-10 shrink-0 place-items-center rounded-full text-dark-slate/70 hover:bg-white hover:text-dark-slate"
+          >
+            <X aria-hidden className="h-5 w-5" />
+          </button>
+        )}
+      </div>
       {children}
     </section>
   );
@@ -116,10 +138,15 @@ export default function WorkspaceAside({ title, openLabel, focusOnHash, children
       <button
         type="button"
         data-aside-opener
-        onClick={() => setOpen(true)}
+        onClick={() => {
+          if (!isWide) return setOpen(true);
+          // Focus follows into the column when it's back.
+          focusInside.current = true;
+          setAsideClosed(false);
+        }}
         className="inline-flex items-center gap-2 rounded-full border border-dark-slate/15 bg-white px-3.5 py-1.5 text-sm font-medium text-dark-slate hover:border-seagrass"
       >
-        <PanelRight aria-hidden className="h-4 w-4" strokeWidth={2} />
+        {stepSupport ? <Lightbulb aria-hidden className="h-4 w-4 text-action" strokeWidth={2} /> : <PanelRight aria-hidden className="h-4 w-4" strokeWidth={2} />}
         {openLabel ?? t("show", { title })}
       </button>
       {open && createPortal(<Sheet title={title} onClose={close} closeLabel={t("close")}><CloseAsideContext.Provider value={close}>{body}</CloseAsideContext.Provider></Sheet>, document.body)}
@@ -164,6 +191,7 @@ function Sheet({ title, onClose, closeLabel, children }: { title: string; onClos
  */
 export function useWideAsideSlot(): HTMLElement | null {
   const [slot, setSlot] = useState<HTMLElement | null>(null);
+  const closed = useAsideClosed();
   useEffect(() => {
     const mq = window.matchMedia(WIDE);
     const update = () => setSlot(mq.matches ? document.getElementById(WORKSPACE_ASIDE_ID) : null);
@@ -171,5 +199,6 @@ export function useWideAsideSlot(): HTMLElement | null {
     mq.addEventListener("change", update);
     return () => mq.removeEventListener("change", update);
   }, []);
-  return slot;
+  // Closed by the person: the caller's own dialog, never a hidden column.
+  return closed ? null : slot;
 }

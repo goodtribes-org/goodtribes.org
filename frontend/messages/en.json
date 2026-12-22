@@ -4876,7 +4876,12 @@
     "sketchUploadFailed": "The photo couldn't be uploaded — try again.",
     "sketchShowHeading": "The sketch to show",
     "valuePropositionIntro": "What do you offer, and which problems does it solve? Build on what you heard in the interviews. The smallest version you make next should test the most important part of it.",
-    "impactModelIntro": "What change do you want to see, step by step? The impact model becomes the ground for what the pilot should show — the success criteria in the next step."
+    "impactModelIntro": "What change do you want to see, step by step? The impact model becomes the ground for what the pilot should show — the success criteria in the next step.",
+    "stepOf": "{phase} · Step {n} of {total}",
+    "aiAsk_mvp_hypothesis": "Suggest a test",
+    "aiAsk_mvp_built": "Show suggestions",
+    "aiAsk_mvp_tested": "Write a test script",
+    "aiAsk_pilot_planned": "Suggest a plan"
   },
   "LanseringOverview": {
     "heading": "Launch",
@@ -5814,7 +5819,8 @@
       "empty": "Not started"
     },
     "prevTo": "Previous: {step}",
-    "nextTo": "Next: {step}"
+    "nextTo": "Next: {step}",
+    "navLabel": "Steps"
   },
   "CanvasInlineEdit": {
     "clickToEdit": "Click to write",
@@ -8308,9 +8314,12 @@
     "resizeMenu": "Resize the menu",
     "resize": "Resize the right column",
     "resizeValue": "{width} pixels wide",
-    "resizeHint": "Drag, or use the arrow keys, to resize. Home and End give the narrowest and widest. Enter or a double-click resets.",
+    "resizeHint": "Drag, or use the arrow keys, to change the width. Enter or a double click resets it.",
     "show": "Show {title}",
-    "close": "Close"
+    "close": "Close",
+    "hide": "Close {title}",
+    "resizeWorkLeft": "Change the width of the work area from its left edge",
+    "resizeWorkRight": "Change the width of the work area from its right edge"
   },
   "DreamCanvasAside": {
     "hintCanvas": "Choose a block to write in it. The block you're working on is marked.",
@@ -8333,7 +8342,8 @@
     "myProjects": "My projects",
     "siteNav": "GoodTribes",
     "showRooms": "Show the pages of {project}",
-    "hideRooms": "Hide the pages of {project}"
+    "hideRooms": "Hide the pages of {project}",
+    "activeProject": "Active project"
   },
   "KanbanList": {
     "reopen": "Reopen {title}",
@@ -8412,9 +8422,10 @@
   "PhaseStepAside": {
     "title": "Support for the step",
     "noTasks": "Here you decide on the next phase. The gate has no tasks of its own.",
-    "canvas": "See the project's idea in Dream",
-    "canvasHint": "The Social Lean Canvas this phase builds on.",
-    "open": "Show support for the step"
+    "canvas": "See the project’s idea",
+    "canvasHint": "Social Lean Canvas",
+    "open": "Show support for the step",
+    "dream": "Start from your dream"
   },
   "ResourceChain": {
     "offeredLabel": "Offered",
@@ -8452,5 +8463,11 @@
     "privateNeed": "A need in a project that isn't public",
     "confirmStep": "That's right: {step}",
     "delivery": "Delivery {n}"
+  },
+  "CoachAsk": {
+    "label": "Ask the coach",
+    "placeholder": "Ask the coach …",
+    "send": "Send the question",
+    "open": "Open the coach"
   }
 }
