@@ -30,3 +30,29 @@ export function computeCardPayees(params: {
   if (params.assigneeId) return [{ userId: params.assigneeId, tokens: params.tokenValue }];
   return [];
 }
+
+export type CardPayout = { userId: string; tokens: number; kind: "work" | "creator" | "approver" };
+
+// Everything a card pays when it lands in Done: the work, plus the creator's
+// and the approver's bonuses. Neither bonus is paid for one's own work
+// (#918): someone the card pays for the work (or whose assistant worked on
+// it) gets no creator bonus for having created it and no approver bonus for
+// approving it — otherwise a lead who leads alone, and anyone creating their
+// own cards, would earn extra for the same work.
+export function cardCompletionPayouts(params: {
+  tokenValue: number;
+  subtasks: SubtaskForPayout[];
+  assigneeId: string | null;
+  createdById: string;
+  approverId: string;
+  viaAssistantUserId?: string | null;
+}): CardPayout[] {
+  const work = computeCardPayees(params);
+  const own = new Set(work.map((p) => p.userId));
+  if (params.viaAssistantUserId) own.add(params.viaAssistantUserId);
+  return [
+    ...work.map((p) => ({ ...p, kind: "work" as const })),
+    ...(own.has(params.createdById) ? [] : [{ userId: params.createdById, tokens: CREATOR_BONUS_TOKENS, kind: "creator" as const }]),
+    ...(own.has(params.approverId) ? [] : [{ userId: params.approverId, tokens: APPROVER_BONUS_TOKENS, kind: "approver" as const }]),
+  ];
+}

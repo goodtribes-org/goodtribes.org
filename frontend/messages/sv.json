@@ -3093,6 +3093,7 @@
     "creatorBonusLabel": "Kortskapare-bonus ({name})",
     "approverBonusLabel": "Godkännande-bonus (du)",
     "unknownMember": "Okänd",
+    "noBonusForOwnWork": "Ingen bonus ges för eget arbete: den som får betalt för kortet får varken kortskapar- eller godkännandebonus för det.",
     "cancelButton": "Avbryt",
     "confirmButton": "Bekräfta och flytta till Done"
   },

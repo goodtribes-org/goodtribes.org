@@ -214,6 +214,7 @@ export default function TaskListView({
         <TokenPayoutDialog
           card={pendingDonePayout}
           members={members}
+          approverId={currentUserId}
           onConfirm={handleConfirmDonePayout}
           onCancel={() => setPendingDonePayout(null)}
         />
