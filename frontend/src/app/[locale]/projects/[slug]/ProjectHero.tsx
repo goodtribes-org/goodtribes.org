@@ -29,7 +29,7 @@ import { toProxyUrl } from "@/lib/storageUrl";
 // goals on the right — over the picture, blurred. It tops every page of the
 // project a visitor reads (the (public) layout); only Arbetsyta has its own.
 export default async function ProjectHero({ slug, locale }: { slug: string; locale: string }) {
-  const [session, t] = await Promise.all([auth(), getTranslations("ProjectDetailPage")]);
+  const [session, t, tVeto] = await Promise.all([auth(), getTranslations("ProjectDetailPage"), getTranslations("FounderVeto")]);
   const project = await prisma.project.findUnique({
     where: { slug },
     include: {
@@ -226,7 +226,13 @@ export default async function ProjectHero({ slug, locale }: { slug: string; loca
                   shareUrl={shareUrl}
                   shareTitle={content.title}
                   shareText={shareText}
+                  founderVeto={project.founderVeto}
                 />
+
+                {/* Grundarens veto (#917): what holds, before anyone joins. */}
+                <p className="text-xs text-dark-slate/60" data-founder-veto={project.founderVeto}>
+                  {tVeto(`badge.${project.founderVeto}`)}
+                </p>
 
                 {sdgGoals.length > 0 && (
                   <div>

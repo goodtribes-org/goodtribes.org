@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { toggleFeedLike } from "@/app/actions";
 import { leaveProject, toggleFollowProject } from "./member-actions";
 import { JoinButton } from "./JoinSection";
+import type { FounderVetoMode } from "@/lib/founderVetoRules";
 import ShareButton from "@/components/ShareButton";
 
 // Top-of-sidebar widget consolidating the ways a visitor interacts with a
@@ -23,6 +24,7 @@ export default function ProjectQuickActions({
   canLeave,
   initialIsFollowing,
   existingJoinStatus,
+  founderVeto,
   initialLikeCount,
   initialLiked,
   shareUrl,
@@ -39,6 +41,8 @@ export default function ProjectQuickActions({
   canLeave: boolean;
   initialIsFollowing: boolean;
   existingJoinStatus: string | null;
+  /** Grundarens veto (#917), repeated in the join request. */
+  founderVeto?: FounderVetoMode;
   initialLikeCount: number;
   initialLiked: boolean;
   shareUrl: string;
@@ -140,6 +144,7 @@ export default function ProjectQuickActions({
             projectId={projectId}
             slug={slug}
             existingStatus={left ? null : existingJoinStatus}
+            founderVeto={founderVeto}
             label={t("joinCta")}
             className="flex w-full justify-center rounded-xl bg-coral py-2.5 text-base font-bold text-white shadow-md transition-colors hover:bg-coral/90"
           />
@@ -239,6 +244,7 @@ export default function ProjectQuickActions({
             projectId={projectId}
             slug={slug}
             existingStatus={left ? null : existingJoinStatus}
+            founderVeto={founderVeto}
             label={t("joinCta")}
             className="flex justify-center w-full py-2 bg-coral text-white rounded-lg font-semibold text-sm hover:bg-coral/90 transition-colors"
           />

@@ -237,6 +237,8 @@ async function createWithAi(input: GuideInput, userId: string, openQuestions: st
         ...(opts.openDream ? { openDream: opts.openDream } : {}),
         // Beslut 8: createProjectFromDream opens the micro task.
         ...(input.microTask ? { microTask: true } : {}),
+        // Grundarens veto (#917): createProjectFromDream passes it on.
+        ...(input.founderVeto ? { founderVeto: input.founderVeto } : {}),
       },
       openQuestions,
     },
@@ -291,6 +293,7 @@ async function createWithoutAi(input: GuideInput, userId: string, t: T, opts: Cr
     aiMode: "MANUAL",
     openDream: opts.openDream,
     microTask: input.microTask,
+    founderVeto: input.founderVeto,
   });
 
   const { time, team, ambition } = input.conditions;

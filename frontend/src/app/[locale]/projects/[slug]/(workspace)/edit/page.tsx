@@ -19,6 +19,8 @@ import { getAiCreditStatus } from "@/lib/aiCredits";
 import { getPersonShareStatus } from "@/lib/aiLimits";
 import AiModeSettings from "./AiModeSettings";
 import ModelSection from "./ModelSection";
+import FounderVetoSection from "./FounderVetoSection";
+import { founderVetoChoices, getFounderVetoState } from "@/lib/founderVeto";
 
 
 export default async function EditProjectPage({
@@ -88,6 +90,8 @@ export default async function EditProjectPage({
     ? await Promise.all([getProjectAiSettings(project.id), getAiCreditStatus(project.id), getPersonShareStatus(project.id, session.user.id), getCreditEvidence({ id: project.id, slug })])
     : [null, null, null, null];
 
+  const [veto, vetoChoice] = await Promise.all([getFounderVetoState(project), founderVetoChoices(project)]);
+
   return (
     <div className="max-w-2xl mx-auto">
       <WorkspacePageHeader title={t("heading")} help={t("helpText")} />
@@ -149,6 +153,15 @@ export default async function EditProjectPage({
           startedCount={await prisma.project.count({ where: { startedFromProjectId: project.id } })}
         />
       )}
+      <FounderVetoSection
+        slug={slug}
+        mode={veto.mode}
+        holds={veto.holds}
+        choices={vetoChoice.choices}
+        isFounder={project.ownerId === session.user.id}
+        freeChoice={vetoChoice.freeChoice}
+        founderName={(await prisma.user.findUnique({ where: { id: project.ownerId }, select: { name: true } }))?.name ?? null}
+      />
       {aiSettings && aiBudget && (
         <AiModeSettings
           slug={slug}

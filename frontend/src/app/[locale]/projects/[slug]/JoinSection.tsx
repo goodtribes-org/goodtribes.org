@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { requestToJoin, respondToJoinRequest } from "./join-actions";
+import type { FounderVetoMode } from "@/lib/founderVetoRules";
 import MessageButton from "@/components/MessageButton";
 
 interface JoinRequest {
@@ -18,14 +19,18 @@ export function JoinButton({
   existingStatus,
   label,
   className,
+  founderVeto,
 }: {
   projectId: string;
   slug: string;
   existingStatus: string | null;
+  /** Grundarens veto (#917): said again where someone asks to join. */
+  founderVeto?: FounderVetoMode;
   label?: string;
   className?: string;
 }) {
   const t = useTranslations("JoinSection");
+  const tVeto = useTranslations("FounderVeto");
   const [sent, setSent] = useState(existingStatus === "pending");
   const [message, setMessage] = useState("");
   const [open, setOpen] = useState(false);
@@ -42,6 +47,7 @@ export function JoinButton({
   return open ? (
     <div className="border border-muted-teal rounded-lg p-4 space-y-3">
       <p className="text-sm font-medium">{t("requestToJoinHeading")}</p>
+      {founderVeto && <p className="text-xs text-dark-slate/60" data-founder-veto={founderVeto}>{tVeto(`badge.${founderVeto}`)}</p>}
       <textarea
         value={message}
         onChange={(e) => setMessage(e.target.value)}

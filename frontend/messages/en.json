@@ -6716,7 +6716,8 @@
       "QUESTION": "Question",
       "OBJECTION": "Objection",
       "ANSWER": "Answer",
-      "CHANGE": "Changed"
+      "CHANGE": "Changed",
+      "VETO": "Veto"
     },
     "answered": "answered",
     "waiting": "waiting for an answer",
@@ -6729,20 +6730,74 @@
       "COMMENT": "Write a comment",
       "QUESTION": "What do you wonder?",
       "OBJECTION": "What can't you live with, and why?",
-      "ANSWER": "Answer the questions and objections"
+      "ANSWER": "Answer the questions and objections",
+      "VETO": "Why are you pushing the decision through? The team sees your reason."
     },
     "send": {
       "COMMENT": "Send",
       "QUESTION": "Ask",
       "OBJECTION": "Object",
-      "ANSWER": "Answer"
+      "ANSWER": "Answer",
+      "VETO": "Push through"
     },
     "asComment": "Write a regular comment instead",
     "error": {
       "not_found": "The decision no longer exists.",
       "not_member": "Only the project's members can do that.",
       "not_allowed": "Only whoever decided, or the project's leads, can do that.",
-      "invalid": "Write something first."
+      "invalid": "Write something first.",
+      "not_founder": "Only the project's founder can use the veto.",
+      "no_veto": "The veto doesn't apply right now.",
+      "no_vote": "The veto applies to decisions that went to a vote.",
+      "already": "The decision has already been pushed through with a veto.",
+      "empty": "Write why you're pushing the decision through.",
+      "too_long": "The reason is too long."
+    },
+    "veto": {
+      "button": "Push through with veto",
+      "vetoed": "The founder pushed the decision through with their veto.",
+      "NONE": "The founder has no veto. The vote decides.",
+      "WHILE_MAJORITY_holds": "The founder has a veto while they've done most of the work, and it applies right now.",
+      "WHILE_MAJORITY_off": "The founder has a veto only while they've done most of the work. Others have contributed more now, so the vote decides.",
+      "ALWAYS": "The founder always has a veto in this project."
+    }
+  },
+  "FounderVeto": {
+    "heading": "The founder's veto",
+    "intro": "How far {name} can push a decision through when the team has voted against it. Everyone sees it, so whoever joins knows what applies.",
+    "theFounder": "the founder",
+    "mode": {
+      "NONE": {
+        "label": "No veto",
+        "body": "The vote decides. The founder's vote weighs as their work."
+      },
+      "WHILE_MAJORITY": {
+        "label": "Veto while the founder has done most of the work",
+        "body": "Applies while the founder holds more than half of the project's Tribe Tokens. When others have contributed more, the veto lets go by itself."
+      },
+      "ALWAYS": {
+        "label": "Veto always",
+        "body": "The founder can always push a decision through, with a reason the team sees."
+      }
+    },
+    "badge": {
+      "NONE": "The founder has no veto",
+      "WHILE_MAJORITY": "The founder has a veto while they've done most of the work",
+      "ALWAYS": "The founder always has a veto"
+    },
+    "holdsNow": "Right now the veto applies: the founder has done most of the work.",
+    "notNow": "Right now the veto doesn't apply: others have contributed more than the founder.",
+    "onlyLoosen": "The veto can only be loosened, never tightened, once others have joined or the project is published.",
+    "freeWhileAlone": "While the project is a draft and nobody else has joined, you can change it freely. After that the veto can only be loosened.",
+    "onlyFounder": "Only the founder can change it, and only towards less veto.",
+    "startHeading": "Your veto in the project",
+    "startIntro": "If the team votes against a decision, should you be able to push it through? Everyone thinking of joining sees your choice.",
+    "teamsAgreement": "Forking is always possible: whoever can't live with a decision can take a copy and carry on.",
+    "error": {
+      "not_found": "The project doesn't exist.",
+      "not_founder": "Only the founder can change the veto.",
+      "invalid": "Pick one of the options.",
+      "not_allowed": "The veto can only be loosened once others have joined or the project is published."
     }
   },
   "ProjectWorkspace": {
@@ -7692,7 +7747,8 @@
       "RESTORED": "{actor} restored the project.",
       "DELETED": "{actor} deleted the project.",
       "ABANDONED": "{actor} marked the project as looking for a new owner.",
-      "UNABANDONED": "{actor} withdrew the request for a new owner."
+      "UNABANDONED": "{actor} withdrew the request for a new owner.",
+      "VETO_CHANGED": "{actor} changed the founder's veto."
     }
   },
   "ApiKeysAdminPage": {

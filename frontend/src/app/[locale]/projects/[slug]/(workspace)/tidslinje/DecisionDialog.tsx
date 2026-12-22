@@ -10,13 +10,14 @@ import { useDialogFocus } from "@/lib/useDialogFocus";
 import { useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/navigation";
 import type { DecisionTarget, DecisionView } from "@/lib/decisions";
-import { answerToDecision, cardFromDecision, loadDecision, reactToDecision, supportDecision, updateDecision } from "./decision-actions";
+import { answerToDecision, cardFromDecision, loadDecision, reactToDecision, supportDecision, updateDecision, vetoDecision } from "./decision-actions";
 
 const GREEN = "#2F6B35";
 const RED = "#B42318";
 const BLUE = "#12486C";
 
-type Mode = "COMMENT" | "QUESTION" | "OBJECTION" | "ANSWER";
+type Mode = "COMMENT" | "QUESTION" | "OBJECTION" | "ANSWER" | "VETO";
+const VETO_COLOR = "#5B3E8C";
 
 export default function DecisionDialog({ slug, target, onClose }: { slug: string; target: DecisionTarget; onClose: () => void }) {
   const t = useTranslations("Decisions");
@@ -72,6 +73,10 @@ export default function DecisionDialog({ slug, target, onClose }: { slug: string
   function send() {
     const body = text.trim();
     if (!body || !view) return;
+    if (mode === "VETO") {
+      if ("decisionId" in target) run(() => vetoDecision(slug, target.decisionId, body), () => { setText(""); setMode("COMMENT"); });
+      return;
+    }
     if (mode === "ANSWER") run(() => answerToDecision(slug, target, body), () => { setText(""); setMode("COMMENT"); });
     else run(() => reactToDecision(slug, target, mode, body), () => { setText(""); setMode("COMMENT"); });
   }
@@ -82,7 +87,16 @@ export default function DecisionDialog({ slug, target, onClose }: { slug: string
     OBJECTION: { label: t("kind.OBJECTION"), bg: "#FBE9E7", fg: RED },
     ANSWER: { label: t("kind.ANSWER"), bg: "#E7F3E8", fg: GREEN },
     CHANGE: { label: t("kind.CHANGE"), bg: "#FDEEE7", fg: "#C2410C" },
+    VETO: { label: t("kind.VETO"), bg: "#EFEAF7", fg: VETO_COLOR },
   };
+  // Grundarens veto (#917): what the founder chose, said on every project decision.
+  const vetoLine = !view?.founderVeto
+    ? null
+    : view.vetoed
+      ? t("veto.vetoed")
+      : view.founderVeto.mode === "WHILE_MAJORITY"
+        ? t(view.founderVeto.holds ? "veto.WHILE_MAJORITY_holds" : "veto.WHILE_MAJORITY_off")
+        : t(`veto.${view.founderVeto.mode}`);
 
   return (
     <div className="fixed inset-0 z-[70] flex items-end justify-center bg-[rgba(37,51,49,.18)] sm:items-center" onClick={onClose}>
@@ -179,6 +193,16 @@ export default function DecisionDialog({ slug, target, onClose }: { slug: string
                     </>
                   ) : null}
                   <p className="m-0 mt-1.5">{view.gate ? t("bonus.voteHint") : t("holds")}</p>
+                  {vetoLine && (
+                    <p className="m-0 mt-1.5" style={view.vetoed ? { color: VETO_COLOR, fontWeight: 600 } : undefined} data-founder-veto={view.founderVeto?.mode}>
+                      {vetoLine}
+                    </p>
+                  )}
+                  {view.canVeto && mode !== "VETO" && (
+                    <button type="button" onClick={() => setMode("VETO")} className="mt-1.5 block font-semibold hover:underline" style={{ color: VETO_COLOR }}>
+                      {t("veto.button")}
+                    </button>
+                  )}
                   {view.poll && (
                     <Link href={`/projects/${slug}/polls/${view.poll.id}`} className="mt-1.5 inline-block font-semibold text-[#C2410C] hover:underline">
                       {t("toVote")}
@@ -245,11 +269,11 @@ export default function DecisionDialog({ slug, target, onClose }: { slug: string
                     value={text}
                     onChange={(e) => setText(e.target.value)}
                     rows={2}
-                    maxLength={2000}
+                    maxLength={mode === "VETO" ? 1000 : 2000}
                     placeholder={t(`placeholder.${mode}`)}
                     className="min-h-[44px] flex-1 resize-none rounded-xl border border-[#E4E4DF] px-3 py-2 text-sm outline-none focus:border-[#E8531F]"
                   />
-                  <button type="button" disabled={pending || !text.trim()} onClick={send} className="rounded-full px-4 py-2 text-sm font-semibold text-white disabled:opacity-40" style={{ background: mode === "OBJECTION" ? RED : "#E8531F" }}>
+                  <button type="button" disabled={pending || !text.trim()} onClick={send} className="rounded-full px-4 py-2 text-sm font-semibold text-white disabled:opacity-40" style={{ background: mode === "OBJECTION" ? RED : mode === "VETO" ? VETO_COLOR : "#E8531F" }}>
                     {t(`send.${mode}`)}
                   </button>
                 </div>
