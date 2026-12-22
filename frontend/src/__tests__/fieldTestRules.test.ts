@@ -7,6 +7,7 @@ import {
   textHash,
   promptStatus,
   isDone,
+  confirmationUndoneBy,
   type FieldTest,
 } from "../lib/fieldTestRules";
 
@@ -55,5 +56,25 @@ describe("fieldTestRules", () => {
     expect(promptStatus("X", null)).toBe("UTKAST");
     expect(promptStatus("X", { status: "VET" })).toBe("ANTAGANDE");
     expect(promptStatus("X", { status: "VET", test: test("X", "SUPPORTS") })).toBe("TESTAT: SUPPORTS");
+  });
+});
+
+describe("confirmationUndoneBy (#913)", () => {
+  const text = "Unga i Storsjön saknar mötesplatser";
+  const test: FieldTest = { outcome: "SUPPORTS", method: "Fem intervjuer", at: "2026-12-21", hash: textHash(text) };
+  it("an Antagande or a current test is undone by a change", () => {
+    expect(confirmationUndoneBy(text, "Ny text", { status: "VET" })).toBe("assumption");
+    expect(confirmationUndoneBy(text, "Ny text", { status: "ANTAR", confirmedByFounder: true })).toBe("assumption");
+    expect(confirmationUndoneBy(text, "Ny text", { status: "VET", test })).toBe("tested");
+  });
+  it("an Utkast, an empty box or an unchanged text undoes nothing", () => {
+    expect(confirmationUndoneBy(text, "Ny text", { status: "ANTAR" })).toBeNull();
+    expect(confirmationUndoneBy(text, "Ny text", null)).toBeNull();
+    expect(confirmationUndoneBy("", "Ny text", { status: "VET" })).toBeNull();
+    expect(confirmationUndoneBy(text, `  ${text} `, { status: "VET" })).toBeNull();
+  });
+  it("a test of an earlier version is no longer Testat, but the confirmation still counts", () => {
+    const old: FieldTest = { ...test, hash: textHash("annan text") };
+    expect(confirmationUndoneBy(text, "Ny text", { status: "VET", test: old })).toBe("assumption");
   });
 });

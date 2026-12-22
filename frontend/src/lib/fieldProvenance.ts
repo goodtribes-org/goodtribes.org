@@ -1,6 +1,7 @@
 import { Prisma, type FieldAuthor, type FieldKnowledgeStatus } from "@prisma/client";
 import { logToolWork } from "@/lib/toolWork";
-import { readTests, sourcesAfterTextChange, sourcesWithTest, sourcesWithoutTest, textHash, normalizeText, METHOD_MAX, type FieldTest, type TestOutcome } from "@/lib/fieldTestRules";
+import { logger } from "@/lib/logger";
+import { confirmationUndoneBy, readTests, sourcesAfterTextChange, sourcesWithTest, sourcesWithoutTest, textHash, normalizeText, METHOD_MAX, type FieldTest, type TestOutcome } from "@/lib/fieldTestRules";
 import { prisma } from "@/lib/prisma";
 import { LEAN_CANVAS_FIELDS } from "@/app/[locale]/projects/[slug]/(workspace)/lean-canvas/fields";
 import { VALUE_PROPOSITION_FIELDS } from "@/app/[locale]/projects/[slug]/(workspace)/value-proposition/fields";
@@ -132,11 +133,20 @@ export async function recordHumanEdits(
     (field) => isProvenanceField(entity, field) && !sameValue(before?.[field] as FieldValue, after[field]),
   );
   if (changed.length === 0) return;
+  const beforeValue = (field: string) => before?.[field] as FieldValue;
 
   const existing = await getFieldProvenance(projectId, entity);
-  const rawSources = Object.fromEntries(
-    (await prisma.fieldProvenance.findMany({ where: { projectId, entity, field: { in: changed } }, select: { field: true, sources: true } })).map((r) => [r.field, r.sources]),
-  );
+  const rows = await prisma.fieldProvenance.findMany({ where: { projectId, entity, field: { in: changed } }, select: { field: true, sources: true, updatedById: true } });
+  const rawSources = Object.fromEntries(rows.map((r) => [r.field, r.sources]));
+  const confirmedBy = Object.fromEntries(rows.map((r) => [r.field, r.updatedById]));
+  // Boxes that were Antagande or Testat and now become an Utkast (#913).
+  const undone = CONFIRMED_CONTENT.has(entity)
+    ? changed.flatMap((field) => {
+        const previous = beforeValue(field);
+        const was = confirmationUndoneBy(previous, after[field] as FieldValue, existing[field]);
+        return was && typeof previous === "string" ? [{ field, was, before: previous, confirmedById: confirmedBy[field] ?? null }] : [];
+      })
+    : [];
   await prisma.$transaction(
     changed.map((field) => {
       const prev = existing[field];
@@ -151,6 +161,15 @@ export async function recordHumanEdits(
   );
   // A human edit is work in the tool — counts in the project's pulse.
   await logToolWork(projectId, userId, entity);
+  if (undone.length) {
+    try {
+      const { notifyConfirmationsUndone } = await import("@/lib/confirmedFieldChange");
+      await notifyConfirmationsUndone(projectId, entity as "leanCanvas" | "valueProposition" | "impactModel", userId, undone);
+    } catch (err) {
+      // The save stands whether or not the team could be told.
+      logger.error("notifyConfirmationsUndone failed", { projectId, entity, error: String(err) });
+    }
+  }
 }
 
 // Call when AI writes a field (always after checking canAiWrite). status

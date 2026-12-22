@@ -7809,6 +7809,14 @@
     "pagePending": "{count, plural, one {# proposal waiting in this document} other {# proposals waiting in this document}}",
     "pagePendingLink": "Review"
   },
+  "ConfirmedFieldChange": {
+    "someone": "Someone",
+    "titleOne": "{name} changed {field} in {project}",
+    "titleMany": "{name} changed {count} confirmed boxes in {project}",
+    "bodyAssumption": "The box was an Assumption and is now a Draft until someone confirms it again. It used to say: \"{before}\"",
+    "bodyTested": "The box was tested, but the test was of the earlier version. It is now a Draft until someone confirms or tests it again. It used to say: \"{before}\"",
+    "bodyMany": "They were confirmed or tested and are now Drafts until someone confirms them again: {fields}"
+  },
   "FieldComments": {
     "heading": "Comments on the fields",
     "headingWithCount": "{count, plural, one {Comments on the fields · # open} other {Comments on the fields · # open}}",
