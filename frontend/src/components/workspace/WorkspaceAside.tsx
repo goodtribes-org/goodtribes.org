@@ -111,7 +111,7 @@ export default function WorkspaceAside({ title, openLabel, focusOnHash, stepSupp
   if (!slot) return null;
 
   const body = (
-    <section aria-label={title} data-step-support={stepSupport ? "" : undefined} className={stepSupport ? "flex max-w-[520px] flex-col gap-5 xl:min-h-full" : "flex flex-col gap-3"}>
+    <section aria-label={title} data-step-support={stepSupport ? "" : undefined} className={stepSupport ? "flex max-w-[520px] flex-col gap-5 xl:min-h-full" : "flex flex-col gap-3 xl:min-h-full"}>
       <div className="flex items-center justify-between gap-2">
         <h2 id={headingId} tabIndex={-1} className={`${newHomeDisplayFont.className} text-[26px] font-extrabold leading-tight tracking-tight text-dark-slate outline-none`}>{title}</h2>
         {wide && (

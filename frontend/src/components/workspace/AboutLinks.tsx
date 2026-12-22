@@ -42,7 +42,7 @@ export default function AboutLinks({ rail = "full" }: { rail?: RailMode }) {
         aria-expanded={open}
         aria-controls="rail-about-links"
         title={rail === "icon" ? tRail("aboutAndContact") : undefined}
-        className={railRowClass(rail)}
+        className={`${railRowClass(rail)} ${rail === "icon" ? "" : "!gap-2 !pr-1"}`}
       >
         <Info aria-hidden className="h-[18px] w-[18px] shrink-0" strokeWidth={2} />
         <span className={rail === "icon" ? "sr-only" : "min-w-0 flex-1 leading-tight"}>{tRail("aboutAndContact")}</span>
