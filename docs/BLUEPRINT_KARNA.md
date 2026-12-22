@@ -185,7 +185,7 @@ Ett begrepp har samma betydelse i gränssnittet, hos AI:n, i dokumentationen och
 
 - **Arbetskort** är det gemensamma objektet för uppgifter, avstämningar och beslut. Kolumnen "Granska" och markeringen "Behöver hjälp" finns i Arbetet.
 - **Väntar på mig** är en gemensam lista för det personen behöver ta ställning till: avstämningar, beslut, granskningar och förfrågningar. Förfrågningar märks "Förfrågan till dig", är frivilliga och visas aldrig som försummade (P1-1).
-- **Fyra beslutsformer:** eget initiativ, delegerat mandat, avstämning och formellt beslut. Ett beslut gäller från det att det fattas, och teamet reagerar efteråt. Arbetet stannar aldrig för att alla ska rösta om allt. När invändningarna väger tillräckligt tungt (en tredjedel av projektets TT) blir det en omröstning, och grundaren kan driva igenom ett beslut med sitt veto (Niklas, 22 december; vetot är inte byggt, #917). Tystnad räknas inte som ett ja, så det finns ingen tidsgräns för godkännande.
+- **Fyra beslutsformer:** eget initiativ, delegerat mandat, avstämning och formellt beslut. Ett beslut gäller från det att det fattas, och teamet reagerar efteråt. Arbetet stannar aldrig för att alla ska rösta om allt. När invändningarna väger tillräckligt tungt (en tredjedel av projektets TT) blir det en omröstning, och grundaren kan driva igenom beslutet om hen valt veto när projektet startade: inget, så länge hen gjort mest av arbetet (förvalt) eller alltid. Valet syns för alla och kan bara lättas senare (Niklas, 22 december; inte byggt, #917). Tystnad räknas inte som ett ja, så det finns ingen tidsgräns för godkännande.
 - **Mandat kan inte härledas ur en roll av sig självt.** Vem som får besluta om vad står i en beslutsordning, som aldrig ändras retroaktivt.
 - **Projektets beslutsordning är TT-viktad:** de som bidragit med godkända insatser väger tyngre i projektets omröstningar (Niklas, 22 december). Utöver det ger ett bidrag ingen beslutanderätt, och AI-agenternas tokens väger inte.
 
@@ -287,7 +287,7 @@ Det här är de beslut som är fattade. De går före allt annat i Blueprint.
 | 2026-12-22 | Statusen per ruta: en bekräftad eller testad ruta blir Utkast igen när texten ändras, och AI-text är Utkast tills en människa bekräftar den. Teamet får en notis när en bekräftad ruta ändras (#909, #914). |
 | 2026-12-22 | Lösningen styrs av målet, inte av juridiken. Där svensk rätt hindrar söks en annan lösning (se 12). |
 | 2026-12-22 | Projektets omröstningar är TT-viktade, och det är projektets beslutsordning. |
-| 2026-12-22 | Beslut gäller direkt. Tillräckliga invändningar leder till omröstning, och grundaren kan driva igenom ett beslut med veto (#917). Ingen tidsgräns där tystnad räknas som ja. |
+| 2026-12-22 | Beslut gäller direkt. Tillräckliga invändningar leder till omröstning. Ingen tidsgräns där tystnad räknas som ja. Grundaren väljer vid starten om hen har veto: inget, så länge hen gjort mest av arbetet (förvalt) eller alltid. Valet syns för alla och kan bara lättas senare (#917). |
 | 2026-12-22 | Det fjärde värdet heter "Dröm gott/stort" ("Dream good/big") överallt (#916). |
 | 2026-12-22 | Åldersgränsen för eget konto är 13 år (#916). |
 
@@ -326,7 +326,7 @@ Niklas tog ställning till de sju motsägelserna den 22 december (se 13):
 
 1. **Åldersgräns:** 13 år.
 2. **Personlig AI-budget:** ingen (beslutet 6 december).
-3. **Avstämningens tidsgräns:** ingen. Beslut gäller direkt, invändningar kan leda till omröstning och grundaren har veto.
+3. **Avstämningens tidsgräns:** ingen. Beslut gäller direkt, invändningar kan leda till omröstning, och grundaren väljer vid starten hur mycket veto hen har.
 4. **Coachen och AI-anrop:** som byggt. En regelbaserad mening i hörnet, och modellen anropas först när dialogen öppnas.
 5. **Det fjärde värdets namn:** "Dröm gott/stort" överallt.
 6. **TT och inflytande:** TT-viktade omröstningar är projektets beslutsordning.
