@@ -185,9 +185,9 @@ Ett begrepp har samma betydelse i gränssnittet, hos AI:n, i dokumentationen och
 
 - **Arbetskort** är det gemensamma objektet för uppgifter, avstämningar och beslut. Kolumnen "Granska" och markeringen "Behöver hjälp" finns i Arbetet.
 - **Väntar på mig** är en gemensam lista för det personen behöver ta ställning till: avstämningar, beslut, granskningar och förfrågningar. Förfrågningar märks "Förfrågan till dig", är frivilliga och visas aldrig som försummade (P1-1).
-- **Fyra beslutsformer:** eget initiativ, delegerat mandat, avstämning och formellt beslut. Ett beslut gäller från det att det fattas, och teamet reagerar efteråt. När invändningarna väger tillräckligt tungt blir det en omröstning.
+- **Fyra beslutsformer:** eget initiativ, delegerat mandat, avstämning och formellt beslut. Ett beslut gäller från det att det fattas, och teamet reagerar efteråt. Arbetet stannar aldrig för att alla ska rösta om allt. När invändningarna väger tillräckligt tungt (en tredjedel av projektets TT) blir det en omröstning, och grundaren kan driva igenom ett beslut med sitt veto (Niklas, 22 december; vetot är inte byggt, #917). Tystnad räknas inte som ett ja, så det finns ingen tidsgräns för godkännande.
 - **Mandat kan inte härledas ur en roll av sig självt.** Vem som får besluta om vad står i en beslutsordning, som aldrig ändras retroaktivt.
-- **Ett bidrag ger inte automatiskt beslutanderätt** (se avsnitt 9 om tokens).
+- **Projektets beslutsordning är TT-viktad:** de som bidragit med godkända insatser väger tyngre i projektets omröstningar (Niklas, 22 december). Utöver det ger ett bidrag ingen beslutanderätt, och AI-agenternas tokens väger inte.
 
 ---
 
@@ -260,7 +260,7 @@ Det fullständiga dokumentet har en samlad lista med omkring 40 juridiska frågo
 | **B** | Före den berörda funktionen aktiveras | betaltjänster och insamling, TT och GT, fördelning av gemensamma medel, fysiska aktiviteter, mentorskap, mötesinspelning, ersättning och skatt, internationell verksamhet |
 | **C** | Före den långsiktiga ekonomiska visionen | bolagsstruktur, ägande och inflytande, överskott, finansiell reglering av framtida värde, personligt framtidskapital, Impact-fondens konstruktion |
 
-**Grind A behöver definieras** (se 15). Sajten är redan publik och används av riktiga människor, och eventet den 27 januari är ingen "första lansering" i dokumentets mening. Förslag: A betyder *före första ekonomiska funktion eller före en bred marknadsföring utanför nätverket*, och det tas fram en kort lista över vad som måste vara löst före eventet.
+**Utgångspunkten (Niklas, 22 december):** "Vi ska utgå från vilken lösning som är bäst för att nå vårt mål och inte juridiken. Om svensk juridik är ett hinder får vi hitta en annan lösning." Målet är världens bästa och effektivaste lösning för att hjälpa människor att göra världen bättre, öppen för alla. Juridiken styr alltså inte hur lösningen utformas. Grindarna är en lista över vad som behöver lösas för att lösningen ska kunna användas lagligt, och där svensk rätt hindrar söks en annan väg, till exempel en annan juridisk konstruktion. Grind A är därmed ingen spärr för att bygga eller visa plattformen.
 
 ---
 
@@ -284,6 +284,12 @@ Det här är de beslut som är fattade. De går före allt annat i Blueprint.
 | 2026-12-19 | Demoprojektet på eventet den 27 januari är GoodTribes.org. Inga testprojekt avpubliceras. |
 | 2026-12-19 / 21 | Det fjärde värdet: "Dröm gott" (19 december), "Dröm gott/stort" och "Dream good/big" på startsidan (21 december). |
 | 2026-12-20 | Arbetsytan i tre kolumner är på för alla. |
+| 2026-12-22 | Statusen per ruta: en bekräftad eller testad ruta blir Utkast igen när texten ändras, och AI-text är Utkast tills en människa bekräftar den. Teamet får en notis när en bekräftad ruta ändras (#909, #914). |
+| 2026-12-22 | Lösningen styrs av målet, inte av juridiken. Där svensk rätt hindrar söks en annan lösning (se 12). |
+| 2026-12-22 | Projektets omröstningar är TT-viktade, och det är projektets beslutsordning. |
+| 2026-12-22 | Beslut gäller direkt. Tillräckliga invändningar leder till omröstning, och grundaren kan driva igenom ett beslut med veto (#917). Ingen tidsgräns där tystnad räknas som ja. |
+| 2026-12-22 | Det fjärde värdet heter "Dröm gott/stort" ("Dream good/big") överallt (#916). |
+| 2026-12-22 | Åldersgränsen för eget konto är 13 år (#916). |
 
 ---
 
@@ -305,7 +311,7 @@ Läget den 21 december 2026 (produktionen kör `main`). **Byggt** betyder att fu
 | Coachen och AI-agenter med krediter, pooler och sajttak | Byggt | Agenterna har sex roller, och Blueprint beskriver fem funktionella roller. |
 | Publikt API, webhooks och egen assistent via MCP | Byggt | |
 | Impactrapporter med verifiering, utan summor | Byggt | En samlad resultatmotor med återkoppling är **målbild**. |
-| TT, fasbonus och omröstningar viktade efter TT | Byggt | Röstvikt efter TT behöver ett ställningstagande (se 15). |
+| TT, fasbonus och omröstningar viktade efter TT | Byggt | TT-viktning är projektets beslutsordning (22 december). Grundarens veto är inte byggt (#917). |
 | Betalningar via Stripe | Målbild | ops#9 |
 | Impact-fonden och personligt framtidskapital | Målbild | Grind C |
 | Gemenskaper, aktiviteter och mentorskap som eget sammanhang | Målbild | |
@@ -316,15 +322,17 @@ Läget den 21 december 2026 (produktionen kör `main`). **Byggt** betyder att fu
 
 ## 15. Att avgöra före v1.0
 
-Det fullständiga dokumentet säger emot sig självt eller mot besluten på följande punkter. Rätta dem i det dokumentet, eller låt den här kärnan gälla.
+Niklas tog ställning till de sju motsägelserna den 22 december (se 13):
 
-1. **Åldersgräns:** dokumentet säger på olika ställen "16 år kvarstår", "18 år i första versionen" och "ingen generell gräns". *Gällande:* beslutet den 19 december (se 13).
-2. **Personlig AI-budget:** den förekommer på flera ställen, men beslutet den 6 december är att det inte ska finnas någon. *Gällande:* ingen personlig budget.
-3. **Avstämningens tidsgräns:** "godkänd om ingen invänder inom tidsgränsen" står på ett ställe, men tidsgränsen är inte beslutad. *Att avgöra:* finns det en tidsgräns, och hur lång är den?
-4. **Coachen och AI-anrop:** "anropar AI när den öppnas" och "att öppna coachen kostar inget" står på olika ställen. *Byggt:* en regelbaserad mening i hörnet, och modellen anropas först när dialogen öppnas.
-5. **Det fjärde värdets namn:** "Drömma gott", "Dröm gott" och nu "Dröm gott/stort". *Att avgöra:* är "Dröm gott/stort" det fasta namnet överallt, även på Om-sidan och i texterna?
-6. **TT och inflytande:** principen säger att bidrag inte ger beslutanderätt av sig självt, men i dag väger TT automatiskt i omröstningar. *Att avgöra:* behålla det som projektets beslutsordning, och dokumentera det som en sådan, eller ändra det?
-7. **Grind A:** vad "första publika lansering" betyder (se 12).
+1. **Åldersgräns:** 13 år.
+2. **Personlig AI-budget:** ingen (beslutet 6 december).
+3. **Avstämningens tidsgräns:** ingen. Beslut gäller direkt, invändningar kan leda till omröstning och grundaren har veto.
+4. **Coachen och AI-anrop:** som byggt. En regelbaserad mening i hörnet, och modellen anropas först när dialogen öppnas.
+5. **Det fjärde värdets namn:** "Dröm gott/stort" överallt.
+6. **TT och inflytande:** TT-viktade omröstningar är projektets beslutsordning.
+7. **Grind A:** målet styr, inte juridiken (se 12).
+
+Kvar att göra: rätta det fullständiga dokumentet efter besluten, och bygga grundarens veto (#917).
 
 ---
 
