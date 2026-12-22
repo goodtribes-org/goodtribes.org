@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { slugify } from "@/lib/slugify";
 import { indexDocuments } from "@/lib/meili";
 import { isCreatableLegalType } from "@/lib/legalType";
+import { isFounderVetoMode } from "@/lib/founderVetoRules";
 import { PROJECTS_LIST_TAG, invalidateListCache } from "@/lib/listCache";
 import { normalizeContentLocale, requestContentLocale } from "@/lib/aiLanguage";
 import { createIdeaStepCards } from "@/lib/ideaStepCards";
@@ -24,6 +25,8 @@ export type CreateProjectParams = {
   sdgGoals?: number[];
   legalType?: string;
   orgId?: string | null;
+  // Grundarens veto (#917); the column's default (WHILE_MAJORITY) otherwise.
+  founderVeto?: string;
   // Every project starts as a draft only its members see (#226), and the
   // owner may have at most MAX_DRAFTS of them. A project that grows out of
   // something already public (an idea someone drives) is published at once
@@ -89,6 +92,7 @@ export async function createProjectRecord(params: CreateProjectParams) {
           ...(publish ? { publishedAt: new Date() } : {}),
           ...(imageUrl ? { imageUrl } : {}),
           ...(orgId ? { orgId } : {}),
+          ...(isFounderVetoMode(params.founderVeto) ? { founderVeto: params.founderVeto } : {}),
           ...(aiMode ? { aiMode } : {}),
           ...(fundingCallId ? { fundingCallId } : {}),
           ...(openDream

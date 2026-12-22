@@ -5,6 +5,7 @@ import { getProjectRole, isLeadRole } from "@/lib/authz";
 import { createNotification } from "@/lib/notify";
 import { PROJECT_PHASE_LABEL } from "@/lib/projectPhase";
 import { bonusWaitsOn, getPhaseBonusView, type PhaseBonusView } from "@/lib/phaseBonus";
+import { checkVeto, vetoHolds, type FounderVetoMode } from "@/lib/founderVetoRules";
 
 const OUTCOME_LABEL: Record<string, string> = { CONTINUE: "Gå vidare", ADJUST: "Justera", PIVOT: "Pivotera", PAUSE: "Pausa" };
 export const gateTitle = (fromPhase: string, outcome: string) => `Fasgrind ${PROJECT_PHASE_LABEL[fromPhase] ?? fromPhase}: ${OUTCOME_LABEL[outcome] ?? outcome}`;
@@ -70,6 +71,12 @@ export type DecisionView = {
   bonus: PhaseBonusView | null;
   canReact: boolean;
   canAnswer: boolean;
+  /** Grundarens veto (#917), project decisions only: what the founder chose and whether it holds now. */
+  founderVeto: { mode: FounderVetoMode; holds: boolean } | null;
+  /** The founder pushed this decision through against the vote. */
+  vetoed: boolean;
+  /** The viewer is the founder and may push it through now (a reason is still needed). */
+  canVeto: boolean;
 };
 
 const person = { select: { id: true, name: true, image: true } } as const;
@@ -77,7 +84,7 @@ const person = { select: { id: true, name: true, image: true } } as const;
 export async function getDecisionView(target: DecisionTarget, userId: string | null): Promise<DecisionView | null> {
   const owner = await ownerOf(target);
   if (!owner) return null;
-  const [base, reactions, holdings, role] = await Promise.all([
+  const [base, reactions, holdings, role, project] = await Promise.all([
     "decisionId" in target
       ? prisma.projectDecision.findUnique({
           where: { id: target.decisionId },
@@ -87,8 +94,13 @@ export async function getDecisionView(target: DecisionTarget, userId: string | n
     prisma.decisionReaction.findMany({ where: where(target), orderBy: { createdAt: "asc" }, select: { id: true, kind: true, text: true, answeredAt: true, createdAt: true, user: person } }),
     tokenHoldings(owner.projectSlug),
     userId ? getProjectRole(owner.projectId, userId) : null,
+    owner.gate ? null : prisma.project.findUnique({ where: { id: owner.projectId }, select: { ownerId: true, founderVeto: true } }),
   ]);
   if (!base) return null;
+  const totalTokens = [...holdings.values()].reduce((n, v) => n + Math.max(0, v), 0);
+  const founderTokens = project ? (holdings.get(project.ownerId) ?? 0) : 0;
+  const vetoed = reactions.some((r) => r.kind === "VETO");
+  const hasVote = "poll" in base && !!base.poll;
   const member = !!role && role !== "FOLLOWER";
   const decidedBy =
     "decidedBy" in base ? base.decidedBy : ((await prisma.user.findUnique({ where: { id: owner.decidedById }, ...person })) ?? { id: owner.decidedById, name: null, image: null });
@@ -113,6 +125,11 @@ export async function getDecisionView(target: DecisionTarget, userId: string | n
     bonus: "gateDecisionId" in target ? await getPhaseBonusView(target.gateDecisionId) : null,
     canReact: member,
     canAnswer: !!userId && (userId === owner.decidedById || isLeadRole(role)),
+    founderVeto: project ? { mode: project.founderVeto, holds: vetoHolds(project.founderVeto, founderTokens, totalTokens) } : null,
+    vetoed,
+    canVeto:
+      !!project &&
+      checkVeto({ isFounder: userId === project.ownerId, mode: project.founderVeto, founderTokens, totalTokens, hasVote, alreadyVetoed: vetoed, reason: "x" }).ok,
   };
 }
 

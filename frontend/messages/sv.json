@@ -6716,7 +6716,8 @@
       "QUESTION": "Fråga",
       "OBJECTION": "Invändning",
       "ANSWER": "Svar",
-      "CHANGE": "Ändrat"
+      "CHANGE": "Ändrat",
+      "VETO": "Veto"
     },
     "answered": "besvarad",
     "waiting": "väntar på svar",
@@ -6729,20 +6730,74 @@
       "COMMENT": "Skriv en kommentar",
       "QUESTION": "Vad undrar du?",
       "OBJECTION": "Vad kan du inte leva med, och varför?",
-      "ANSWER": "Svara på frågorna och invändningarna"
+      "ANSWER": "Svara på frågorna och invändningarna",
+      "VETO": "Varför driver du igenom beslutet? Teamet ser motiveringen."
     },
     "send": {
       "COMMENT": "Skicka",
       "QUESTION": "Fråga",
       "OBJECTION": "Invänd",
-      "ANSWER": "Svara"
+      "ANSWER": "Svara",
+      "VETO": "Driv igenom"
     },
     "asComment": "Skriv som vanlig kommentar i stället",
     "error": {
       "not_found": "Beslutet finns inte längre.",
       "not_member": "Bara projektets medlemmar kan göra det.",
       "not_allowed": "Bara den som beslutade, eller projektets ledare, kan göra det.",
-      "invalid": "Skriv något först."
+      "invalid": "Skriv något först.",
+      "not_founder": "Bara projektets grundare kan använda vetot.",
+      "no_veto": "Vetot gäller inte just nu.",
+      "no_vote": "Vetot gäller beslut som har gått till röstning.",
+      "already": "Beslutet har redan drivits igenom med veto.",
+      "empty": "Skriv varför du driver igenom beslutet.",
+      "too_long": "Motiveringen är för lång."
+    },
+    "veto": {
+      "button": "Driv igenom med veto",
+      "vetoed": "Grundaren drev igenom beslutet med sitt veto.",
+      "NONE": "Grundaren har inget veto. Röstningen avgör.",
+      "WHILE_MAJORITY_holds": "Grundaren har veto så länge hen gjort mest av arbetet, och det gäller just nu.",
+      "WHILE_MAJORITY_off": "Grundaren har veto bara så länge hen gjort mest av arbetet. Andra har bidragit mer nu, så röstningen avgör.",
+      "ALWAYS": "Grundaren har alltid veto i det här projektet."
+    }
+  },
+  "FounderVeto": {
+    "heading": "Grundarens veto",
+    "intro": "Hur mycket {name} kan driva igenom ett beslut när teamet har röstat emot. Det syns för alla, så den som går med vet vad som gäller.",
+    "theFounder": "grundaren",
+    "mode": {
+      "NONE": {
+        "label": "Inget veto",
+        "body": "Röstningen avgör. Grundarens röst väger som hens arbete."
+      },
+      "WHILE_MAJORITY": {
+        "label": "Veto så länge grundaren gjort mest av arbetet",
+        "body": "Gäller så länge grundaren har mer än hälften av projektets Tribe Tokens. När andra har bidragit mer släpper vetot av sig självt."
+      },
+      "ALWAYS": {
+        "label": "Veto alltid",
+        "body": "Grundaren kan alltid driva igenom ett beslut, med en motivering som teamet ser."
+      }
+    },
+    "badge": {
+      "NONE": "Grundaren har inget veto",
+      "WHILE_MAJORITY": "Grundaren har veto så länge hen gjort mest av arbetet",
+      "ALWAYS": "Grundaren har alltid veto"
+    },
+    "holdsNow": "Just nu gäller vetot: grundaren har gjort mest av arbetet.",
+    "notNow": "Just nu gäller inte vetot: andra har bidragit mer än grundaren.",
+    "onlyLoosen": "Vetot kan bara lättas, aldrig skärpas, när andra har gått med eller projektet är publicerat.",
+    "freeWhileAlone": "Medan projektet är ett utkast och ingen annan har gått med kan du ändra fritt. Sedan kan vetot bara lättas.",
+    "onlyFounder": "Bara grundaren kan ändra det, och bara till mindre veto.",
+    "startHeading": "Ditt veto i projektet",
+    "startIntro": "Om teamet röstar emot ett beslut, ska du kunna driva igenom det? Valet syns för alla som funderar på att gå med.",
+    "teamsAgreement": "Fork finns alltid: den som inte kan leva med ett beslut kan ta en kopia och gå vidare.",
+    "error": {
+      "not_found": "Projektet finns inte.",
+      "not_founder": "Bara grundaren kan ändra vetot.",
+      "invalid": "Välj ett av lägena.",
+      "not_allowed": "Vetot kan bara lättas när andra har gått med eller projektet är publicerat."
     }
   },
   "ProjectWorkspace": {
@@ -7692,7 +7747,8 @@
       "RESTORED": "{actor} återställde projektet.",
       "DELETED": "{actor} raderade projektet.",
       "ABANDONED": "{actor} markerade projektet som att det söker en ny ägare.",
-      "UNABANDONED": "{actor} tog tillbaka att projektet söker en ny ägare."
+      "UNABANDONED": "{actor} tog tillbaka att projektet söker en ny ägare.",
+      "VETO_CHANGED": "{actor} ändrade grundarens veto."
     }
   },
   "ApiKeysAdminPage": {

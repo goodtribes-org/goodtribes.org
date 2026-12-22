@@ -22,6 +22,8 @@ import {
 } from "@/lib/dreamGuide";
 import { createProjectFromGuide, similarDreamsForGuide, stashGuide, suggestGuideFollowUp } from "./guide-actions";
 import { MAX_DRAFTS, type OwnDraft } from "@/lib/draftLimit";
+import FounderVetoChoice from "@/components/FounderVetoChoice";
+import { DEFAULT_FOUNDER_VETO, isFounderVetoMode, type FounderVetoMode } from "@/lib/founderVetoRules";
 
 export type ProjectModelOption = { slug: string; title: string };
 
@@ -94,6 +96,7 @@ export default function DreamGuide({
   // "Någon annan får driva det" (#234): share the answers as an idea.
   // Answering a challenge (#228) means sharing, unless you pick otherwise.
   const [share, setShare] = useState(!!challenge || !!forCall);
+  const [founderVeto, setFounderVeto] = useState<FounderVetoMode>(DEFAULT_FOUNDER_VETO);
   // Beslut 8: an open micro task anyone can take, ticked from the start.
   const [microTask, setMicroTask] = useState(true);
   const [challengeSlug, setChallengeSlug] = useState<string | undefined>(challenge?.slug);
@@ -142,6 +145,7 @@ const restore = (g: Saved, fromLogin: boolean) => {
     setWithAi(!withoutAi && g.withAi !== false && (aiAvailable || !isLoggedIn));
     setShare(g.share === true);
     setMicroTask(g.microTask !== false);
+    setFounderVeto(isFounderVetoMode(g.founderVeto) ? g.founderVeto : DEFAULT_FOUNDER_VETO);
     setChallengeSlug(g.challengeSlug ?? challenge?.slug);
     setCallSlug(g.callSlug ?? forCall?.slug);
     setModelSlug(g.modelSlug ?? model?.slug);
@@ -228,7 +232,7 @@ const restore = (g: Saved, fromLogin: boolean) => {
   }
 
   const area: GuideArea | undefined = GUIDE_AREAS[step];
-  const input = (): GuideInput => ({ answers, followUps, unknown, conditions, name, withAi, share, microTask, challengeSlug, callSlug, modelSlug: share ? undefined : modelSlug, ...(askName && founderName.trim() ? { founderName: founderName.trim() } : {}) });
+  const input = (): GuideInput => ({ answers, followUps, unknown, conditions, name, withAi, share, microTask, founderVeto, challengeSlug, callSlug, modelSlug: share ? undefined : modelSlug, ...(askName && founderName.trim() ? { founderName: founderName.trim() } : {}) });
   // Keep what has been written so far, so stopping halfway and coming back
   // finds it again (lib/guideProgress). Nothing written: nothing kept.
   useEffect(() => {
@@ -240,7 +244,7 @@ const restore = (g: Saved, fromLogin: boolean) => {
     else clearGuideProgress(userId);
     // input() reads the same state as the list below.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [answers, followUps, unknown, conditions, name, withAi, share, microTask, step, userId, choice, ready, stashId]);
+  }, [answers, followUps, unknown, conditions, name, withAi, share, microTask, founderVeto, step, userId, choice, ready, stashId]);
 
   // A fresh, private start: nothing shared and no old challenge, call or
   // model carried over (Codex, afc00e78), only what this page itself asks.
@@ -711,6 +715,9 @@ const restore = (g: Saved, fromLogin: boolean) => {
                 {!share && <li>{t("summary.draftNote")}</li>}
               </ul>
             </div>
+
+            {/* Grundarens veto (#917): an open dream is for someone else to drive, so it isn't asked there. */}
+            {!share && <FounderVetoChoice value={founderVeto} onChange={setFounderVeto} />}
 
             {targetClosed && (
               <div role="alert" className="mt-4 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">

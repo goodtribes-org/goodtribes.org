@@ -18,6 +18,7 @@ import { isRealMember } from "@/lib/authz";
 import { cardPhaseFor, isStepOf } from "@/lib/phaseWork";
 import { createCard } from "../kanban/actions";
 import { linkCardAwaitingDecision } from "@/lib/cardAwaiting";
+import { applyFounderVeto, type UseVetoResult } from "@/lib/founderVeto";
 
 // Beslut i tidslinjen (#380). The person always comes from the session; the
 // rules (who may react, answer, change) live in lib/decisions.ts.
@@ -127,4 +128,18 @@ export async function cardFromDecision(slug: string, decisionId: string, title: 
   await prisma.kanbanCard.update({ where: { id: created.cardId }, data: { decisionId } });
   refresh(slug);
   return { ok: true };
+}
+
+/** Grundarens veto (#917): the founder pushes a decision through against its vote. */
+export async function vetoDecision(slug: string, decisionId: string, reason: string): Promise<UseVetoResult> {
+  const userId = await me();
+  if (!userId || typeof decisionId !== "string") return { ok: false, reason: "not_founder" };
+  const d = await prisma.projectDecision.findUnique({ where: { id: decisionId }, select: { project: { select: { slug: true } }, poll: { select: { id: true } } } });
+  if (!d || d.project.slug !== slug) return { ok: false, reason: "not_found" };
+  const res = await applyFounderVeto(userId, decisionId, reason);
+  if (res.ok) {
+    refresh(slug);
+    if (d.poll) revalidatePath(`/projects/${slug}/polls/${d.poll.id}`);
+  }
+  return res;
 }

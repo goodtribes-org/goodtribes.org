@@ -17,7 +17,7 @@ jest.mock("../i18n/navigation", () => ({
   Link: "a", useRouter: () => ({}), usePathname: () => "/projects/new",
 }));
 jest.mock("next-intl", () => ({
-  useTranslations: () => Object.assign((key: string) => key.split(".").reduce((o, k) => o[k], require("../../messages/sv.json").DreamGuide), { rich: (key: string) => key }),
+  useTranslations: (ns?: string) => Object.assign((key: string) => key.split(".").reduce((o, k) => o[k], require("../../messages/sv.json")[ns ?? "DreamGuide"]), { rich: (key: string) => key }),
 }));
 
 const Guide = require("../app/[locale]/projects/new/DreamGuide").default;

@@ -9,6 +9,8 @@ import GuideStepIndicator from "@/components/GuideStepIndicator";
 import { IDEA_GUIDE_STEPS } from "@/lib/ideaGuideSteps";
 import { CATEGORIES, CATEGORY_KEYS } from "@/lib/categories";
 import { CREATABLE_LEGAL_TYPES } from "@/lib/legalType";
+import FounderVetoChoice from "@/components/FounderVetoChoice";
+import { DEFAULT_FOUNDER_VETO, type FounderVetoMode } from "@/lib/founderVetoRules";
 
 interface Props {
   initial?: { title?: string; slogan?: string; description?: string; sdgGoals?: number[]; category?: string; tags?: string[]; imageUrl?: string };
@@ -27,6 +29,7 @@ export default function NewProjectGuide({ initial = {}, fromThread, contextNote,
   const tCategory = useTranslations("Categories");
   const tChecklist = useTranslations("ProjectPhaseChecklist");
   const [submitting, setSubmitting] = useState(false);
+  const [founderVeto, setFounderVeto] = useState<FounderVetoMode>(DEFAULT_FOUNDER_VETO);
   const [imageUrl, setImageUrl] = useState(initial.imageUrl ?? "");
   const [description, setDescription] = useState(initial.description ?? "");
   const [descriptionError, setDescriptionError] = useState(false);
@@ -180,6 +183,8 @@ export default function NewProjectGuide({ initial = {}, fromThread, contextNote,
             />
           </div>
         </div>
+
+        <FounderVetoChoice value={founderVeto} onChange={setFounderVeto} />
 
         <div className="flex justify-end pt-2">
           <button

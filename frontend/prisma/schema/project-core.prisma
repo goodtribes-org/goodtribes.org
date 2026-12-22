@@ -141,6 +141,10 @@ model Project {
   fundingCall              FundingCall?  @relation("FundingCallProjects", fields: [fundingCallId], references: [id], onDelete: SetNull)
   fundingCallReminderStage Int           @default(0)
   legalType   LegalType @default(NONPROFIT_UMBRELLA)
+  // Grundarens veto (#917, Niklas 2026-12-22): chosen at the start, shown to
+  // everyone, and only ever loosened (ALWAYS → WHILE_MAJORITY → NONE),
+  // except in a draft nobody else has joined. See lib/founderVetoRules.ts.
+  founderVeto FounderVeto @default(WHILE_MAJORITY)
   commercialUmbrellaEntityId String?
   commercialUmbrellaEntity   CommercialUmbrellaEntity? @relation(fields: [commercialUmbrellaEntityId], references: [id], onDelete: SetNull)
   // PRD 4f: a permissionless copy of this project, independent of
@@ -588,6 +592,7 @@ enum StewardshipEventKind {
   DELETED
   ABANDONED
   UNABANDONED
+  VETO_CHANGED // the founder loosened (or, in a lone draft, changed) their veto (#917)
 }
 
 model ProjectStewardshipEvent {
@@ -604,4 +609,13 @@ model ProjectStewardshipEvent {
   createdAt    DateTime             @default(now())
 
   @@index([projectId, createdAt])
+}
+
+// How much the founder (Project.ownerId) may push a decision through against
+// a vote (#917): never, while they hold more than half of the project's
+// voting Tribe Tokens, or always.
+enum FounderVeto {
+  NONE
+  WHILE_MAJORITY
+  ALWAYS
 }

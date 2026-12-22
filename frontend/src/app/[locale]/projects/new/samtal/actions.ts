@@ -208,6 +208,8 @@ export async function createProjectFromDream(roomId: string) {
         openDream: openDream ?? undefined,
         // Beslut 8: Drömguiden's micro task, if the founder kept it ticked.
         microTask: (dream.state as { microTask?: unknown } | null)?.microTask === true,
+        // Grundarens veto (#917), chosen on Drömguiden's summary.
+        founderVeto: String((dream.state as { founderVeto?: unknown } | null)?.founderVeto ?? ""),
       });
       if (openDream) await announceOpenDream(project.id, userId);
       // Förebild (#481): the project chosen as a starting point, if any.

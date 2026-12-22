@@ -1,5 +1,6 @@
 import type { ProjectAmbition, TeamMode } from "@prisma/client";
 import type { DreamArea } from "@/lib/dreamConversation";
+import { isFounderVetoMode, type FounderVetoMode } from "@/lib/founderVetoRules";
 
 // Drömguiden (#214): the start of every new project, with fixed questions
 // instead of Drömsamtalet's AI chat. Five of Drömsamtalet's six areas are a
@@ -51,6 +52,8 @@ export type GuideInput = {
   // none yet (a login through the guide never asks). Saved only if the
   // account still has no name; never overwrites one.
   founderName?: string;
+  // Grundarens veto (#917): chosen on the summary; the default applies if not.
+  founderVeto?: FounderVetoMode;
 };
 
 export const MAX_FOUNDER_NAME_LENGTH = 60;
@@ -109,6 +112,7 @@ export function parseGuideInput(raw: unknown): GuideInput {
     callSlug: str(r.callSlug, 120) || undefined,
     modelSlug: str(r.modelSlug, 120) || undefined,
     founderName: str(r.founderName, MAX_FOUNDER_NAME_LENGTH).replace(/\s+/g, " ") || undefined,
+    founderVeto: isFounderVetoMode(r.founderVeto) ? r.founderVeto : undefined,
   };
 }
 

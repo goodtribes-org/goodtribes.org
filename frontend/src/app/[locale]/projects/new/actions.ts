@@ -52,6 +52,7 @@ export async function createProject(formData: FormData) {
     title, slogan, summary, description, category, tags, sdgGoals, imageUrl, orgId,
     legalType: legalTypeRaw, ownerId: userId, skillIds,
     aiMode: withoutAi ? "MANUAL" : null,
+    founderVeto: (formData.get("founderVeto") as string | null) ?? undefined,
   });
 
   // This form already covers everything the guide's "Beskriv projektet"

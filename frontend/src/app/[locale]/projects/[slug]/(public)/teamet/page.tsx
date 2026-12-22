@@ -31,10 +31,11 @@ const ORDER: Record<string, number> = { FOUNDER: 0, ADMIN: 1, MEMBER: 2 };
 export default async function TeamPage({ params }: { params: Promise<{ slug: string; locale: string }> }) {
   const { slug, locale } = await params;
   await notFoundUnlessVisible(slug);
-  const [session, t] = await Promise.all([auth(), getTranslations({ locale, namespace: "ProjectPublic" })]);
+  const [session, t, tVeto] = await Promise.all([auth(), getTranslations({ locale, namespace: "ProjectPublic" }), getTranslations({ locale, namespace: "FounderVeto" })]);
   const project = await prisma.project.findUnique({
     where: { slug },
     select: {
+      founderVeto: true,
       id: true,
       members: {
         orderBy: { joinedAt: "asc" },
@@ -76,6 +77,8 @@ export default async function TeamPage({ params }: { params: Promise<{ slug: str
       </div>
 
       {stewardTokens > 0 && <p className="mt-3 text-xs text-dark-slate/55">{t("stewardTokens", { tokens: stewardTokens })}</p>}
+      {/* Grundarens veto (#917): how decisions are taken here, for everyone. */}
+      <p className="mt-3 text-xs text-dark-slate/55" data-founder-veto={project.founderVeto}>{tVeto(`badge.${project.founderVeto}`)}</p>
 
       <ul className="mt-6 grid list-none gap-4 p-0 sm:grid-cols-2 lg:grid-cols-3">
         {team.map((m) => {
