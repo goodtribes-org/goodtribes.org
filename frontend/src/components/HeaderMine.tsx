@@ -94,10 +94,11 @@ export default function HeaderMine({ rail }: { rail?: RailMode } = {}) {
         type="button"
         onClick={() => openConversations()}
         className={railRowClass(rail)}
+        title={t("title")}
         aria-label={unreadRooms > 0 ? `${t("title")}, ${t("unreadCount", { count: unreadRooms })}` : t("title")}
       >
         <span className="relative shrink-0">
-          <MessageCircle className="h-4 w-4" strokeWidth={1.75} aria-hidden />
+          <MessageCircle className="h-[18px] w-[18px]" strokeWidth={2} aria-hidden />
           {unreadRooms > 0 && <span className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-coral" aria-hidden />}
         </span>
         {rail === "full" && <span aria-hidden>{t("title")}</span>}
@@ -109,7 +110,7 @@ export default function HeaderMine({ rail }: { rail?: RailMode } = {}) {
         title={tNotifications("title")}
       >
         <span className="relative shrink-0">
-          <Bell className="h-4 w-4" strokeWidth={1.75} aria-hidden />
+          <Bell className="h-[18px] w-[18px]" strokeWidth={2} aria-hidden />
           {newCount > 0 && <span className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-coral" aria-hidden />}
         </span>
         {rail === "full" && <span aria-hidden>{tNotifications("title")}</span>}

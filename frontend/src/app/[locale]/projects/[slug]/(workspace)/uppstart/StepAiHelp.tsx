@@ -3,6 +3,8 @@
 import { useState, useTransition, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
+import { Lightbulb } from "lucide-react";
+import { useThreeColumns } from "@/components/workspace/WorkspaceMode";
 import { composeHypothesis, type HypothesisWords } from "@/lib/mvp";
 import type { DraftStep, TestSummary, UppstartDraft } from "@/lib/uppstartDrafts";
 import { saveUppstartPlan, suggestForStep, summarizeTests, type UppstartPlanPatch } from "./actions";
@@ -28,6 +30,7 @@ export default function StepAiHelp({
 }) {
   const t = useTranslations("UppstartOverview");
   const router = useRouter();
+  const threeColumns = useThreeColumns();
   const [draft, setDraft] = useState<UppstartDraft | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
@@ -158,6 +161,27 @@ export default function StepAiHelp({
         {Object.keys(patch).length < fields.filter(([, , v]) => v).length && <p className="text-xs text-dark-slate/50">{t("aiOnlyEmpty")}</p>}
         {actions(Object.keys(patch).length ? () => use(patch) : undefined, t("aiUseEmpty"))}
       </>
+    );
+  }
+
+  // The three-column workspace (#929, Niklas's sketch): one yellow box under
+  // the fields, the only way to a draft of this step.
+  if (threeColumns) {
+    return (
+      <div className={`mt-5 flex flex-col gap-3 rounded-2xl px-5 py-4 ${draft ? "border border-[#E8D9A8] bg-[#FFF8E3]" : "bg-[#FFF6DC]"}`}>
+        {!draft ? (
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+            <Lightbulb aria-hidden strokeWidth={1.75} className="h-10 w-10 shrink-0 text-[#D99A00]" />
+            <p className="m-0 min-w-[10rem] flex-1 text-base font-semibold leading-snug text-dark-slate">{t(`aiIntro_${step}`)}</p>
+            <button type="button" onClick={ask} disabled={pending} className="min-h-11 rounded-full border-2 border-action bg-white px-5 font-bold text-action hover:bg-[#EFFAD3] disabled:opacity-60">
+              {pending ? t("aiThinking") : t(`aiAsk_${step}`)}
+            </button>
+          </div>
+        ) : (
+          body
+        )}
+        {error && <p role="alert" className="m-0 text-sm text-watermelon">{error}</p>}
+      </div>
     );
   }
 

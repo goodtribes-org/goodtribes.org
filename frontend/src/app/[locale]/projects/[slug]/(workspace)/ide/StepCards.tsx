@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { ArrowUpRight, ClipboardCheck, Plus } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { createStepCard, startStepCard } from "./actions";
 import { useThreeColumns } from "@/components/workspace/WorkspaceMode";
@@ -100,17 +101,18 @@ export default function StepCards({ slug, stepKey, cards, canEdit, me, inline = 
   if (threeColumns && !inline) return null;
 
   return (
-    <div ref={ref} className={inline ? "rounded-xl border border-[#E2E2E0] bg-white" : "relative"}>
+    <div ref={ref} className={inline ? "" : "relative"}>
       {inline ? (
         <button
           type="button"
           onClick={() => setOpen((o) => !o)}
           aria-expanded={open}
-          className="flex w-full items-center justify-between gap-2 px-3 py-2.5 text-left text-sm font-semibold text-dark-slate"
+          className="flex min-h-9 w-full items-center gap-3 text-left text-lg font-bold text-dark-slate"
         >
-          <span>
+          <ClipboardCheck aria-hidden className="h-6 w-6 shrink-0 text-action" />
+          <span className="min-w-0 flex-1 leading-tight">
             {t("heading")}
-            <span className="font-normal text-dark-slate/60"> · {cards.length === 0 ? t("noneShort") : openCount === 0 ? t("allDone") : t("left", { count: openCount })}</span>
+            <span className="text-[15px] font-normal text-dark-slate/70"> · {cards.length === 0 ? t("noneShort") : openCount === 0 ? t("allDone") : t("left", { count: openCount })}</span>
           </span>
           <span aria-hidden className={`text-dark-slate/50 transition-transform ${open ? "rotate-180" : ""}`}>▾</span>
         </button>
@@ -128,14 +130,16 @@ export default function StepCards({ slug, stepKey, cards, canEdit, me, inline = 
       </button>
       )}
       {open && (
-        <div className={inline ? "border-t border-[#E2E2E0] p-3 text-left" : "absolute right-0 top-9 z-30 w-80 max-w-[calc(100vw-2rem)] rounded-xl border border-muted-teal/30 bg-white p-3 text-left shadow-lg"}>
+        <div className={inline ? "pt-1 text-left" : "absolute right-0 top-9 z-30 w-80 max-w-[calc(100vw-2rem)] rounded-xl border border-muted-teal/30 bg-white p-3 text-left shadow-lg"}>
+          {!inline && (
           <div className="mb-2 flex items-center justify-between gap-2">
-            {inline ? <span /> : <p className="m-0 text-[11px] font-semibold uppercase tracking-wide text-dark-slate/50">{t("heading")}</p>}
+            <p className="m-0 text-[11px] font-semibold uppercase tracking-wide text-dark-slate/50">{t("heading")}</p>
             {/* L3a (#762): the same cards on the board, filtered on this step. */}
             <Link href={`/projects/${slug}/tasks?steg=${stepKey}&fran=steg`} className="text-xs font-semibold text-action underline underline-offset-2">
               {t("showInWork")}
             </Link>
           </div>
+          )}
           {cards.length === 0 ? (
             <p className="text-sm text-dark-slate/60">{t("empty")}</p>
           ) : (
@@ -177,7 +181,7 @@ export default function StepCards({ slug, stepKey, cards, canEdit, me, inline = 
                 e.preventDefault();
                 add();
               }}
-              className="mt-2 flex flex-wrap gap-2 border-t border-muted-teal/20 pt-2"
+              className={`mt-2 flex flex-wrap gap-2 ${inline ? "" : "border-t border-muted-teal/20 pt-2"}`}
             >
               {/* A label that stays when the placeholder goes (Codex, 1e30ee99). */}
               <label htmlFor={`new-step-card-${stepKey}`} className="w-full text-xs font-semibold text-dark-slate/70">{t("newLabel")}</label>
@@ -186,12 +190,18 @@ export default function StepCards({ slug, stepKey, cards, canEdit, me, inline = 
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder={t("newPlaceholder")}
-                className="min-w-0 flex-1 rounded-lg border border-muted-teal/40 px-2 py-1 text-sm focus:border-seagrass focus:outline-none"
+                className={inline ? "h-11 min-w-0 flex-1 rounded-xl border border-[#B9C6CF] bg-white px-4 text-base focus:border-action focus:outline-none focus:ring-2 focus:ring-action/25" : "min-w-0 flex-1 rounded-lg border border-muted-teal/40 px-2 py-1 text-sm focus:border-seagrass focus:outline-none"}
               />
-              <button type="submit" disabled={pending || !title.trim()} className="rounded-lg bg-dark-slate px-2.5 py-1 text-sm font-medium text-white disabled:opacity-40">
-                {pending ? "…" : t("add")}
+              <button type="submit" disabled={pending || !title.trim()} aria-label={inline ? t("add") : undefined} className={inline ? "grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-action text-white hover:bg-action-hover disabled:opacity-40" : "rounded-lg bg-dark-slate px-2.5 py-1 text-sm font-medium text-white disabled:opacity-40"}>
+                {inline ? <Plus aria-hidden className="h-6 w-6" /> : pending ? "…" : t("add")}
               </button>
             </form>
+          )}
+          {inline && (
+            <Link href={`/projects/${slug}/tasks?steg=${stepKey}&fran=steg`} className="mt-1 inline-flex min-h-11 items-center gap-1.5 text-[15px] font-semibold text-action underline underline-offset-4">
+              {t("showInWork")}
+              <ArrowUpRight aria-hidden className="h-[18px] w-[18px]" />
+            </Link>
           )}
           {error && <p className="mt-1 text-xs text-watermelon">{error}</p>}
         </div>

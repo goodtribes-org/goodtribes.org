@@ -84,12 +84,18 @@ export function SectionHeaderWithIntro({
   badge,
   action,
   introKey,
+  kicker,
+  lead,
 }: {
   id: string;
   title: string;
   badge?: string;
   action?: ReactNode;
   introKey: SectionIntroKey;
+  // The three-column workspace only (#929): the small line above the heading
+  // ("Uppstart · Steg 2 av 6") and one sentence below it.
+  kicker?: string;
+  lead?: string;
 }) {
   const t = useTranslations("SectionIntro");
   const [open, setOpen] = useIntroOpen(introKey);
@@ -100,33 +106,51 @@ export function SectionHeaderWithIntro({
   // question keep their name, smaller.
   if (threeColumns) {
     const question = t.has(`question.${introKey}`) ? t(`question.${introKey}` as never) : null;
+    const heading = question ?? title;
+    const above = kicker ?? (question ? title : null);
     return (
       <>
-        <div className="mb-4 flex flex-col gap-1.5">
-          <div className="flex items-center justify-between gap-3">
-            <p className="m-0 text-xs font-semibold uppercase tracking-wide text-seagrass">{question ? title : ""}</p>
-            <div className="flex items-center gap-1">
-              <span data-nav="prev" className="contents" />
-              <span data-nav="next" className="contents" />
-              <button
-                type="button"
-                onClick={() => setOpen(!open)}
-                aria-expanded={open}
-                aria-label={t("reopen")}
-                title={t("reopen")}
-                className={`ml-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-xs font-semibold hover:border-seagrass hover:text-seagrass ${open ? "border-seagrass text-seagrass" : "border-dark-slate/20 text-dark-slate/50"}`}
+        {/* The heading with the team's picture beside it; the step's card
+            lies over the picture's lower edge. */}
+        <div className="@container">
+          <div className="relative overflow-hidden @min-[600px]:min-h-[132px] @min-[600px]:pb-5">
+            <img
+              src="/img/arbetsyta/team.webp"
+              alt=""
+              className="absolute bottom-0 right-0 hidden h-[124px] w-auto max-w-none [mask-image:linear-gradient(to_right,transparent,black_45%,black_92%,transparent)] @min-[600px]:block"
+            />
+            <div className="relative @min-[600px]:max-w-[calc(100%-300px)] @min-[600px]:pl-10">
+              <div className="flex flex-wrap items-center gap-2">
+                {above && <p className="m-0 rounded-full bg-[#E9F7C4] px-3.5 py-1 text-sm font-bold text-dark-slate">{above}</p>}
+                <button
+                  type="button"
+                  onClick={() => setOpen(!open)}
+                  aria-expanded={open}
+                  aria-label={t("reopen")}
+                  title={t("reopen")}
+                  className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border bg-white text-xs font-semibold hover:border-action hover:text-action ${open ? "border-action text-action" : "border-dark-slate/30 text-dark-slate/70"}`}
+                >
+                  ?
+                </button>
+                {action}
+              </div>
+              <h2
+                id={`${id}-heading`}
+                className={`${newHomeDisplayFont.className} mt-1.5 text-balance font-extrabold leading-[1.05] tracking-tight text-dark-slate [overflow-wrap:anywhere] ${heading.length > 20 ? "text-[30px]" : "text-[34px] @min-[600px]:text-[38px]"}`}
               >
-                ?
-              </button>
-              {action}
+                {heading}
+              </h2>
+              {badge && (
+                <span className="mt-1.5 inline-block rounded-full bg-coral/10 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-coral">{badge}</span>
+              )}
+              {lead && <p className="m-0 mt-1.5 text-base leading-snug text-dark-slate/80">{lead}</p>}
             </div>
+            <img
+              src="/img/arbetsyta/team.webp"
+              alt=""
+              className="ml-auto mt-1 block h-[84px] w-auto max-w-full object-contain object-right-bottom [mask-image:linear-gradient(to_right,transparent,black_45%,black_92%,transparent)] @min-[600px]:hidden"
+            />
           </div>
-          <h2 id={`${id}-heading`} className={`${newHomeDisplayFont.className} text-[1.625rem] font-bold leading-tight tracking-[-0.015em] text-dark-slate [overflow-wrap:anywhere] lg:text-[1.75rem]`}>
-            {question ?? title}
-          </h2>
-          {badge && (
-            <span className="self-start rounded-full bg-coral/10 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-coral">{badge}</span>
-          )}
         </div>
         {open && <IntroBox introKey={introKey} onClose={() => setOpen(false)} />}
       </>

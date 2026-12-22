@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { composeHypothesis, parseHypothesis, type HypothesisParts, type HypothesisWords } from "@/lib/mvp";
+import { useFormLook } from "@/components/workspace/formLook";
 import { saveUppstartPlan } from "./actions";
 
 // "Vad testar vi?" as three short fields that read as one sentence (#320):
@@ -15,6 +16,7 @@ import { saveUppstartPlan } from "./actions";
 export default function HypothesisFields({ slug, value, words, canEdit }: { slug: string; value: string | null; words: HypothesisWords; canEdit: boolean }) {
   const t = useTranslations("UppstartOverview");
   const router = useRouter();
+  const look = useFormLook();
   const parsed = parseHypothesis(value, words);
   const free = !!value?.trim() && !parsed;
   const initial: HypothesisParts = parsed ?? { who: "", what: "", sign: "" };
@@ -55,12 +57,12 @@ export default function HypothesisFields({ slug, value, words, canEdit }: { slug
 
   const field = (key: keyof HypothesisParts, label: string, placeholder: string) => (
     <label className="flex flex-col gap-1">
-      <span className="text-sm font-semibold text-dark-slate">{label}</span>
+      <span className={look.label ?? "text-sm font-semibold text-dark-slate"}>{label}</span>
       <input
         value={parts[key]}
         onChange={(e) => setParts((p) => ({ ...p, [key]: e.target.value }))}
         placeholder={placeholder}
-        className="rounded-lg border border-muted-teal/40 px-3 py-2 text-sm text-dark-slate focus:border-seagrass focus:outline-none"
+        className={look.input}
       />
     </label>
   );
@@ -72,7 +74,7 @@ export default function HypothesisFields({ slug, value, words, canEdit }: { slug
           value={freeText}
           onChange={(e) => setFreeText(e.target.value)}
           rows={3}
-          className="rounded-lg border border-muted-teal/40 px-3 py-2 text-sm text-dark-slate focus:border-seagrass focus:outline-none"
+          className={look.input}
         />
       ) : (
         <>
@@ -85,7 +87,7 @@ export default function HypothesisFields({ slug, value, words, canEdit }: { slug
         </>
       )}
       <div className="flex items-center gap-3">
-        <button type="button" onClick={save} disabled={pending || !ready} className="rounded-lg bg-seagrass px-4 py-2 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-60">
+        <button type="button" onClick={save} disabled={pending || !ready} className={look.save}>
           {pending ? t("saving") : t("save")}
         </button>
         {complete && (
