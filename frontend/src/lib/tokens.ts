@@ -95,6 +95,12 @@ export async function awardTokens(
   return ledgerRow;
 }
 
+// The stewardship account's own share of an award, e.g. the AI half of work
+// done on GitHub (#927). Here, so no caller has to look the account up.
+export async function awardStewardTokens(tx: Prisma.TransactionClient, params: Omit<Parameters<typeof awardTokens>[1], "userId">) {
+  return awardTokens(tx, { ...params, userId: (await getStewardUser()).id });
+}
+
 // An agent's award goes to the stewardship account (steg 14, #526).
 async function payeeFor(tx: Prisma.TransactionClient, userId: string): Promise<string> {
   const user = await tx.user.findUnique({ where: { id: userId }, select: { email: true } });

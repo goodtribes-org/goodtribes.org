@@ -7,6 +7,7 @@ import { Link } from "@/i18n/navigation";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { STEWARD } from "@/lib/aiAgents";
+import { githubWorkCounts } from "@/lib/githubWork";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { notFoundUnlessVisible } from "@/lib/projectDraftGate";
@@ -56,6 +57,7 @@ export default async function TeamPage({ params }: { params: Promise<{ slug: str
     prisma.kanbanCard.groupBy({ by: ["assigneeId"], where: { projectSlug: slug, column: "DONE", assigneeId: { not: null } }, _count: { _all: true } }),
   ]);
   const isLead = isLeadRole(role) || admin;
+  const github = await githubWorkCounts({ id: project.id, slug });
   // What GoodTribes' own work earned sits with the stewardship account (steg 14).
   const steward = await prisma.user.findUnique({ where: { email: STEWARD.email }, select: { id: true } });
   const stewardTokens = steward ? Math.max(0, earned.find((e) => e.userId === steward.id)?._sum.tokens ?? 0) : 0;
@@ -83,7 +85,8 @@ export default async function TeamPage({ params }: { params: Promise<{ slug: str
       <ul className="mt-6 grid list-none gap-4 p-0 sm:grid-cols-2 lg:grid-cols-3">
         {team.map((m) => {
           const tokens = Math.max(0, earned.find((e) => e.userId === m.user.id)?._sum.tokens ?? 0);
-          const cards = doneCards.find((c) => c.assigneeId === m.user.id)?._count._all ?? 0;
+          // Cards here, and finished work on GitHub (#927).
+          const cards = (doneCards.find((c) => c.assigneeId === m.user.id)?._count._all ?? 0) + (github.byUser.get(m.user.id) ?? 0);
           const face = (
             <span className={`relative flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full bg-dry-sage text-xl font-bold text-dark-slate ring-2 ${m.role === "FOUNDER" ? "ring-seagrass" : "ring-white"}`}>
               {m.user.image ? <Image src={m.user.image} alt={m.user.name ?? ""} fill className="object-cover" unoptimized /> : (m.user.name ?? "?").charAt(0).toUpperCase()}
