@@ -3,14 +3,17 @@
 import { useState, useTransition, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { Lightbulb } from "lucide-react";
 import { useThreeColumns } from "@/components/workspace/WorkspaceMode";
+import { AGENT_LOOKS } from "@/lib/agentLooks";
 import { composeHypothesis, type HypothesisWords } from "@/lib/mvp";
 import type { DraftStep, TestSummary, UppstartDraft } from "@/lib/uppstartDrafts";
 import { saveUppstartPlan, suggestForStep, summarizeTests, type UppstartPlanPatch } from "./actions";
 
 const box = "mx-auto mt-6 flex w-full max-w-2xl flex-col gap-3 rounded-2xl border border-seagrass/30 bg-seagrass/5 px-5 py-4";
 const primary = "inline-flex items-center gap-2 self-center rounded-full bg-seagrass px-5 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-seagrass/90 disabled:opacity-60";
+// The idea developer does this work (uppstart.draft in lib/aiTasks.ts), so the
+// offer has their figure (#942).
+const helper = AGENT_LOOKS["idea-developer"];
 const quiet = "text-sm text-dark-slate/60 hover:text-dark-slate";
 
 // "Föreslå med AI" under an Uppstart step (#322), like Idé's AI buttons: the
@@ -164,23 +167,25 @@ export default function StepAiHelp({
     );
   }
 
-  // The three-column workspace (#929, Niklas's sketch): one yellow box under
+  // The three-column workspace (#929, Niklas's sketch): one box under
   // the fields, the only way to a draft of this step.
   if (threeColumns) {
     return (
-      <div className={`mt-5 flex flex-col gap-3 rounded-2xl px-5 py-4 ${draft ? "border border-[#E8D9A8] bg-[#FFF8E3]" : "bg-[#FFF6DC]"}`}>
+      <div className={`mt-5 flex flex-col gap-3 overflow-hidden rounded-2xl px-5 ${draft ? "border py-4" : "pt-3"}`} style={draft ? { background: "#FFF7EF", borderColor: helper.tint } : { background: helper.tint }}>
         {!draft ? (
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-            <Lightbulb aria-hidden strokeWidth={1.75} className="h-10 w-10 shrink-0 text-[#D99A00]" />
+          <div className="flex items-end gap-4">
+            {helper.figure && <img {...helper.figure} alt="" className="h-28 w-auto shrink-0" />}
+            <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-5 gap-y-3 self-center pb-3">
             <p className="m-0 min-w-[10rem] flex-1 text-base font-semibold leading-snug text-dark-slate">{t(`aiIntro_${step}`)}</p>
             <button type="button" onClick={ask} disabled={pending} className="min-h-11 rounded-full border-2 border-action bg-white px-5 font-bold text-action hover:bg-[#EFFAD3] disabled:opacity-60">
               {pending ? t("aiThinking") : t(`aiAsk_${step}`)}
             </button>
+            </div>
           </div>
         ) : (
           body
         )}
-        {error && <p role="alert" className="m-0 text-sm text-watermelon">{error}</p>}
+        {error && <p role="alert" className="m-0 pb-3 text-sm text-watermelon">{error}</p>}
       </div>
     );
   }

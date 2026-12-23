@@ -2,7 +2,12 @@
 
 import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
+import AgentFace from "./AgentFace";
+import { AGENT_LOOKS } from "@/lib/agentLooks";
+import type { AiAgentRole } from "@/lib/aiTasks";
 import { ignoreAiSuggestion, applyAiSuggestion } from "@/lib/actions/aiSuggestions";
+
+const quiet = "min-h-8 rounded-full border border-[#C9D3CD] bg-white px-3 font-semibold text-dark-slate hover:border-action hover:text-action disabled:opacity-50";
 
 /**
  * An AI suggestion shown next to a field instead of written into it
@@ -15,7 +20,7 @@ export default function AiSuggestionBox({
   canEdit,
   onUseParts,
 }: {
-  suggestion: { id: string; content: string; author?: string | null };
+  suggestion: { id: string; content: string; author?: string | null; role?: AiAgentRole | null };
   canEdit: boolean;
   onUseParts: () => void;
 }) {
@@ -35,19 +40,25 @@ export default function AiSuggestionBox({
     });
   }
 
+  // In the colour of the one who suggests (#942), with the arrow at the field.
+  const tint = suggestion.role ? AGENT_LOOKS[suggestion.role].tint : "#FFE5CC";
   return (
-    <div className="mt-2 rounded-md border border-dashed border-coral/50 bg-coral/5 p-2">
-      <p className="text-[10px] font-semibold uppercase tracking-wide text-coral">{suggestion.author ? t("labelFrom", { name: suggestion.author }) : t("label")}</p>
-      <p className="mt-0.5 whitespace-pre-wrap text-xs leading-relaxed text-dark-slate/80">{suggestion.content}</p>
+    <div className="relative mt-3 rounded-2xl p-3 text-dark-slate" style={{ background: tint }}>
+      <span aria-hidden className="absolute -top-1.5 left-6 h-3 w-3 rotate-45" style={{ background: tint }} />
+      <div className="flex items-center gap-2">
+        {suggestion.role && <AgentFace role={suggestion.role} size={32} />}
+        <p className="m-0 min-w-0 text-xs">{suggestion.author ? t("labelFrom", { name: suggestion.author }) : t("label")}</p>
+      </div>
+      <p className="mb-0 mt-1.5 whitespace-pre-wrap text-sm leading-snug">{suggestion.content}</p>
       {canEdit && (
-        <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-[11px] font-medium">
-          <button type="button" disabled={pending} onClick={() => run(() => applyAiSuggestion(suggestion.id))} className="text-coral hover:text-watermelon disabled:opacity-50">
+        <div className="mt-2.5 flex flex-wrap gap-1.5 text-xs">
+          <button type="button" disabled={pending} onClick={() => run(() => applyAiSuggestion(suggestion.id))} className="min-h-8 rounded-full bg-action px-3 font-bold text-white hover:bg-action-hover disabled:opacity-50">
             {t("use")}
           </button>
-          <button type="button" disabled={pending} onClick={onUseParts} className="text-dark-slate/70 hover:text-dark-slate disabled:opacity-50">
+          <button type="button" disabled={pending} onClick={onUseParts} className={quiet}>
             {t("useParts")}
           </button>
-          <button type="button" disabled={pending} onClick={() => run(() => ignoreAiSuggestion(suggestion.id))} className="text-dark-slate/40 hover:text-dark-slate disabled:opacity-50">
+          <button type="button" disabled={pending} onClick={() => run(() => ignoreAiSuggestion(suggestion.id))} className={quiet}>
             {t("ignore")}
           </button>
         </div>

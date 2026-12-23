@@ -16,6 +16,7 @@ import { Link } from "@/i18n/navigation";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import type { CoachLevel } from "@prisma/client";
+import AgentFace from "@/components/ai/AgentFace";
 import { Check, ChevronDown, ChevronUp, Flag, Lock, Sparkles, Sprout, Trophy, Vote, X } from "lucide-react";
 import { openCoachDock, setCoachNudgeOnPage } from "@/components/CoachDock";
 import type { CoachCorner } from "@/app/coach-actions";
@@ -480,7 +481,7 @@ export default function WorkspacePath({ data, aside, below, asideTitle, asideOpe
   const coachBox = () => me && data.canAct ? (
     <section className="rounded-xl border bg-white p-3.5" style={{ borderColor: LINE }}>
       <div className="mb-2 flex items-center gap-2">
-        <span className="flex h-7 w-7 items-center justify-center rounded-full text-white" style={{ background: INK }}><Sparkles size={14} /></span>
+        {hasCoach ? <AgentFace role="coach" size={40} /> : <span className="flex h-7 w-7 items-center justify-center rounded-full text-white" style={{ background: INK }}><Sparkles size={14} /></span>}
         <h3 className="m-0 text-[15px] font-bold">{hasCoach ? t("coachTitle") : t("waitingTitle")}</h3>
       </div>
       {data.main && (

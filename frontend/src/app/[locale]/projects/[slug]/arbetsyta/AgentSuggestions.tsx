@@ -7,16 +7,16 @@ import { useState, useTransition } from "react";
 import { Link } from "@/i18n/navigation";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+import AgentFace from "@/components/ai/AgentFace";
+import type { AiAgentRole } from "@/lib/aiTasks";
 import { acceptAgentSuggestion, dismissAgentSuggestion } from "./agent-actions";
 
-const LINE = "#E4E4DF";
-const SUB = "#6B726E";
-const ACCENT = "#E8531F";
+const SUB = "#4A514D";
 
 export type AgentSuggestionItem = {
   id: string;
   kind: "STUCK_PROJECT" | "STUCK_CARD" | "SUMMARY" | "NEXT_CARD";
-  role: string;
+  role: AiAgentRole | null;
   roleName: string;
   title: string;
   body: string | null;
@@ -63,29 +63,28 @@ export default function AgentSuggestions({ base, items }: { base: string; items:
   };
 
   return (
-    <section className="rounded-xl border bg-white p-4" style={{ borderColor: LINE }} aria-labelledby="agent-suggestions">
-      <div className="flex items-baseline justify-between gap-2">
-        <h2 id="agent-suggestions" className="m-0 text-[15px] font-bold" style={{ color: ACCENT }}>{t("title")}</h2>
-        <span className="text-xs" style={{ color: SUB }}>{t("notHuman")}</span>
-      </div>
-      <ul className="m-0 mt-3 list-none space-y-3 p-0">
+    <section className="rounded-[22px] bg-white p-5 shadow-[0_1px_2px_rgba(18,72,108,.06),0_10px_30px_-14px_rgba(18,72,108,.28)]" aria-labelledby="agent-suggestions">
+      <h2 id="agent-suggestions" className="m-0 text-lg font-bold text-dark-slate">{t("title")}</h2>
+      <p className="m-0 mt-0.5 text-sm" style={{ color: SUB }}>{t("notHuman")}</p>
+      <ul className="m-0 mt-4 list-none space-y-4 p-0">
         {items.map((s) => {
           const { head, sub } = text(s);
           return (
-            <li key={s.id} className="border-t pt-3 first:border-t-0 first:pt-0" style={{ borderColor: "#EFECE5" }}>
-              <p className="m-0 text-xs font-semibold" style={{ color: SUB }}>{s.roleName}</p>
-              <p className="m-0 mt-0.5 text-sm font-semibold text-dark-slate">{head}</p>
-              {sub && <p className="m-0 mt-0.5 text-[13px]" style={{ color: SUB }}>{sub}</p>}
+            <li key={s.id} className="flex gap-3 border-t border-[#DADDD8] pt-4 first:border-t-0 first:pt-0">
+              {s.role && <AgentFace role={s.role} size={44} />}
+              <div className="min-w-0 flex-1">
+              <p className="m-0 text-[13px]" style={{ color: SUB }}>{s.roleName}</p>
+              <p className="m-0 text-[15px] font-semibold leading-snug text-dark-slate">{head}</p>
+              {sub && <p className="m-0 mt-0.5 text-sm leading-snug" style={{ color: SUB }}>{sub}</p>}
               {(s.kind === "SUMMARY" || s.kind === "NEXT_CARD") && s.body && (
-                <p className="m-0 mt-1.5 whitespace-pre-line text-[13px] leading-snug text-dark-slate">{s.body}</p>
+                <p className="m-0 mt-1.5 whitespace-pre-line text-sm leading-snug text-dark-slate">{s.body}</p>
               )}
               <div className="mt-2 flex flex-wrap items-center gap-2">
                 <button
                   type="button"
                   disabled={pending}
                   onClick={() => act(s.id, acceptAgentSuggestion)}
-                  className="rounded-lg px-3 py-1 text-sm font-semibold text-white disabled:opacity-60"
-                  style={{ background: ACCENT }}
+                  className="min-h-9 rounded-full bg-action px-4 text-sm font-bold text-white hover:bg-action-hover disabled:opacity-60"
                 >
                   {busy === s.id ? "…" : acceptLabel[s.kind]}
                 </button>
@@ -93,8 +92,7 @@ export default function AgentSuggestions({ base, items }: { base: string; items:
                   type="button"
                   disabled={pending}
                   onClick={() => act(s.id, dismissAgentSuggestion)}
-                  className="rounded-lg border bg-white px-3 py-1 text-sm font-semibold text-dark-slate disabled:opacity-60"
-                  style={{ borderColor: LINE }}
+                  className="min-h-9 rounded-full border border-[#C9D3CD] bg-white px-4 text-sm font-semibold text-dark-slate hover:border-action hover:text-action disabled:opacity-60"
                 >
                   {t("dismiss")}
                 </button>
@@ -104,6 +102,7 @@ export default function AgentSuggestions({ base, items }: { base: string; items:
                 {s.kind === "STUCK_PROJECT" && (
                   <Link href={`${base}/tasks`} className="text-sm underline" style={{ color: SUB }}>{t("openBoard")}</Link>
                 )}
+              </div>
               </div>
             </li>
           );

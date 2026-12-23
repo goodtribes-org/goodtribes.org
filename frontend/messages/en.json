@@ -5712,7 +5712,7 @@
       "intro_person_month": "You've talked a lot with the coach this month. Open the coach from one of your projects, or carry on next month.",
       "failed": "The coach couldn't answer. Try again."
     },
-    "notHuman": "The coach isn't a person. To talk to someone on the team, find them in your conversations.",
+    "notHuman": "The coach isn't a person. You decide.",
     "sees": {
       "summary": "What does the coach see?",
       "page": "The page you're on now ({page}).",
@@ -7827,8 +7827,8 @@
     "mentorDraft": "Mentors can answer once the project is published."
   },
   "AgentSuggestions": {
-    "title": "Suggestions from the agents",
-    "notHuman": "The agents are not people – you decide.",
+    "title": "Suggestions for you",
+    "notHuman": "From the helpers. They aren't people, and you decide.",
     "stillHead": "Nothing has happened in the project for {days} days.",
     "stillSub": "Want to pick it up again? See what's on the board, or remove this if you're pausing on purpose.",
     "stuckHead": "\"{title}\" has been In progress for two weeks.",

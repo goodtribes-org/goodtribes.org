@@ -2,7 +2,8 @@ import { readdirSync, readFileSync, statSync } from "fs";
 import path from "path";
 jest.mock("../lib/prisma", () => ({ prisma: {} }));
 import { AI_TASKS, type AiTaskKey } from "../lib/aiTasks";
-import { AGENT_ROLES, AGENT_ROLE_KEYS, STEWARD, LEGACY_AI_EMAIL, isAgentEmail, tasksForRole } from "../lib/aiAgents";
+import { AGENT_ROLES, AGENT_ROLE_KEYS, STEWARD, LEGACY_AI_EMAIL, isAgentEmail, roleForEmail, tasksForRole } from "../lib/aiAgents";
+import { AGENT_LOOKS } from "../lib/agentLooks";
 
 // Steg 14 (#526): the AI works in six roles. Every task belongs to one, the
 // agents can't sign in, and they write only through the approval paths:
@@ -69,9 +70,22 @@ describe("agent roles (steg 14)", () => {
     const images = [...AGENT_ROLE_KEYS.map((r) => AGENT_ROLES[r].image), STEWARD.image];
     expect(new Set(images).size).toBe(images.length);
     for (const img of images) {
-      expect(img).toMatch(/^\/agents\/[a-z]+\.svg$/);
+      expect(img).toMatch(/^\/agents\/[a-z]+\.(svg|webp)$/);
       expect(statSync(path.join(__dirname, "..", "..", "public", img)).isFile()).toBe(true);
     }
+  });
+
+  it("the figures are real files with their real role behind them (#942)", () => {
+    for (const role of AGENT_ROLE_KEYS) {
+      const { face, figure } = AGENT_LOOKS[role];
+      expect(AGENT_ROLES[role].image).toBe(face);
+      if (figure) expect(statSync(path.join(__dirname, "..", "..", "public", figure.src)).isFile()).toBe(true);
+      expect(roleForEmail(AGENT_ROLES[role].email)).toBe(role);
+    }
+    expect(roleForEmail(STEWARD.email)).toBeNull();
+    expect(roleForEmail("someone@example.org")).toBeNull();
+    // StepAiHelp shows the idea developer's figure beside this task's button.
+    expect(AI_TASKS["uppstart.draft"].agentRole).toBe("idea-developer");
   });
 
   it("knows every agent account, the old AI participant included", () => {

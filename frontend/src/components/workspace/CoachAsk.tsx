@@ -1,5 +1,6 @@
 "use client";
 
+import AgentFace from "@/components/ai/AgentFace";
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Send } from "lucide-react";
@@ -33,7 +34,8 @@ export default function CoachAsk() {
         setText("");
       }}
     >
-      <div className="flex items-center gap-2 rounded-full bg-white py-1.5 pl-5 pr-1.5 shadow-[0_4px_18px_-4px_rgba(27,31,29,.28)] focus-within:ring-2 focus-within:ring-action">
+      <div className="flex items-center gap-2 rounded-full bg-white py-1.5 pl-1.5 pr-1.5 shadow-[0_4px_18px_-4px_rgba(27,31,29,.28)] focus-within:ring-2 focus-within:ring-action">
+        <AgentFace role="coach" size={44} />
         <input
           value={text}
           onChange={(e) => setText(e.target.value)}
