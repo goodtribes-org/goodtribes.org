@@ -39,26 +39,29 @@ const FIGURES: { image: string; left: string; className: string; pose: string }[
   { image: "ideutvecklaren", left: "calc(100% + clamp(14px, (100vw - 1100px) * 0.27, 440px))", className: "bottom-6 h-[36px] sm:bottom-7 sm:h-[56px] lg:bottom-9 lg:h-[70px]", pose: "rotate(10deg)" },
 ];
 
-// The red one helps with the watering, so it is measured against her picture
-// and scales with it. In front of the people: on a phone the man's hand would
-// otherwise cover its can.
-const HELPER = "absolute bottom-1.5 left-[68.88%] z-[1] h-auto w-[13.81%] max-w-none sm:bottom-3 sm:left-[68.58%] sm:w-[11.93%]";
+// The red one stands on the other side of the plant the woman in red waters,
+// with its drops on the same leaves, so it is measured in % of the row and
+// scales with her. In front of the people: on a phone the man's hand would
+// otherwise cover its can. As tall as the other leaves (Niklas), never more.
+const HELPER = "absolute bottom-0 left-[66%] z-[1] h-auto w-[12.4%] max-w-[108px] translate-y-[6%] sm:left-[66.5%] sm:w-[10.5%]";
 
 export default function FooterScene() {
   const light = LIGHT[lightFor(usePathname())];
   const land = { backgroundImage: "url(/img/arbetsyta/kullar.webp)", filter: light.land };
   const landClass = "absolute inset-x-0 bottom-0 h-[200px] bg-repeat-x [background-position:center_bottom] [background-size:auto_100%] sm:h-[270px] lg:h-[300px]";
   return (
-    <div aria-hidden data-footer-sky className="relative h-[210px] overflow-hidden sm:h-[300px] lg:h-[340px]" style={{ background: light.sky }}>
+    <div aria-hidden data-footer-sky className="relative h-[210px] overflow-hidden sm:h-[300px] lg:h-[310px]" style={{ background: light.sky }}>
       <div className={`${landClass} ${light === LIGHT.open ? "[mask-image:linear-gradient(to_bottom,transparent,black_9%)]" : "[mask-image:linear-gradient(to_bottom,transparent,black_40%)]"}`} style={land} />
       <div data-footer-veil className="absolute inset-0" style={{ background: light.veil }} />
 
-      <div className="absolute inset-x-0 bottom-0 mx-auto h-full max-w-[1300px] px-[8%] sm:px-[7%]">
-        <div className="relative h-full">
+      {/* The margin is on an inner box: in % on the outer one it would follow the
+          window, and past 1300px everyone would slide out of place. */}
+      <div className="absolute inset-x-0 bottom-0 mx-auto h-full max-w-[1300px]">
+        <div className="h-full px-[8%] sm:px-[7%]"><div className="relative h-full">
           {FIGURES.map((f) => (
             <img key={f.image} src={`/img/sidfot/${f.image}.webp`} alt="" loading="lazy" className={`absolute w-auto max-w-none origin-bottom ${f.className}`} style={{ left: f.left, transform: `translateX(-50%) ${f.pose}` }} />
           ))}
-        </div>
+        </div></div>
       </div>
       {/* The nearest grass again, in front of the figures' feet. */}
       <div className="absolute inset-0 [mask-image:linear-gradient(to_top,black_7%,transparent_17%)]">
@@ -66,11 +69,13 @@ export default function FooterScene() {
         <div data-footer-veil className="absolute inset-0" style={{ background: light.veil }} />
       </div>
 
-      <div className="absolute inset-x-0 bottom-1.5 mx-auto flex max-w-[1300px] items-end justify-between px-[8%] sm:bottom-3 sm:px-[7%]">
+      <div className="absolute inset-x-0 bottom-1.5 mx-auto max-w-[1300px] sm:bottom-3">
+        <div className="relative flex items-end justify-between px-[8%] sm:px-[7%]">
         {PEOPLE.map((p) => (
           <img key={p} src={`/img/sidfot/vandrare-${p}.webp`} alt="" loading="lazy" className="h-auto w-[22%] max-w-[215px] sm:w-[19%]" />
         ))}
         <img src="/img/sidfot/vattna-rod.webp" alt="" loading="lazy" className={HELPER} />
+        </div>
       </div>
     </div>
   );

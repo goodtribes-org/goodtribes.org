@@ -311,7 +311,7 @@ export default async function ProjectDetailPage({
       {publishedQr && <PublishedShare url={shareUrl} title={content.title} text={shareText} qr={publishedQr} slug={slug} />}
 
       {/* The story on the left, one narrow box on the right — the same edges as the card */}
-      <div className="mx-auto w-full max-w-[1012px] px-4 pb-14 pt-5 sm:max-w-[1044px] sm:px-8">
+      <div className="mx-auto w-full max-w-[1012px] px-4 pb-6 pt-5 sm:max-w-[1044px] sm:px-8">
         {project.abandonedAt && (
           <div className={`${BOX} mb-5 p-4 [&>div]:mb-0`}>
             <OwnershipBanner

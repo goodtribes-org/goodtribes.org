@@ -20,7 +20,7 @@ export default function ListPage({ value, base, params, heading, body, searchLab
     <>
       {/* Wider than the site's content column, and larger on a very wide window, like the start page. */}
       <style>{`main:has([data-list-page]){max-width:none;padding:0}@media(min-width:2200px){[data-list-page]{zoom:1.3}}`}</style>
-      <div data-list-page className="mx-auto w-full max-w-7xl px-5 pb-20 pt-6 text-[#1B1F1D] sm:px-6">
+      <div data-list-page className="mx-auto w-full max-w-7xl px-5 pb-6 pt-6 text-[#1B1F1D] sm:px-6">
         {tabs && <DiscoverTabs large />}
         <header className={`${tabs ? "mt-5 " : ""}flex overflow-hidden rounded-[24px] md:min-h-[345px] ${v.bg} ${v.ink}`}>
           <div className="flex min-w-0 flex-1 flex-col items-start justify-center p-7 sm:p-10">

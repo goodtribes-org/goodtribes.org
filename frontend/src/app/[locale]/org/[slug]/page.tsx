@@ -257,7 +257,7 @@ export default async function OrgDetailPage({
   return (
     <>
       <style>{`main:has([data-list-page]){max-width:none;padding:0}@media(min-width:2200px){[data-list-page]{zoom:1.3}}`}</style>
-      <div data-list-page className="mx-auto w-full max-w-7xl px-5 pb-20 pt-6 text-[#1B1F1D] sm:px-6">
+      <div data-list-page className="mx-auto w-full max-w-7xl px-5 pb-6 pt-6 text-[#1B1F1D] sm:px-6">
         <OrgTourGate organisationId={org.id} show={isOwner && !org.tourDismissedAt} />
         <Link href="/org" className="mb-3 inline-flex min-h-11 items-center text-base font-semibold text-navy underline underline-offset-4">{t("allOrganisations")}</Link>
 
