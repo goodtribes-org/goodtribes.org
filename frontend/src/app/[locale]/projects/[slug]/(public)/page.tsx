@@ -3,7 +3,7 @@ import { githubWorkCounts } from "@/lib/githubWork";
 import { notFoundUnlessVisible } from "@/lib/projectDraftGate";
 import type { Metadata } from "next";
 import { Link } from "@/i18n/navigation";
-import { Presentation } from "lucide-react";
+import { PenLine, Presentation } from "lucide-react";
 import LatestUpdateBox from "./LatestUpdateBox";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
@@ -17,6 +17,8 @@ import { getFounderWords } from "@/lib/founderWords";
 import { latestInsight, type SynthesisContent } from "@/lib/ideaInsights";
 import ProjectVoice, { FounderQuote } from "../ProjectVoice";
 import StoryText from "../StoryText";
+import StoryPart from "../StoryPart";
+import { loadStoryParts } from "@/lib/projectStory";
 import { ASIDE_HEADING, BOX, DISPLAY } from "../pageStyle";
 import { storyParts, storySays } from "@/lib/storyParts";
 import { sdgLabelsFor, SDG_UN_URLS } from "@/lib/sdg";
@@ -194,6 +196,9 @@ export default async function ProjectDetailPage({
   const feedNewsItems = feedItems.filter((i) => !(i.targetType === "activityEvent" && !!i.activityType && TASK_EVENT_TYPES.has(i.activityType)));
 
   // The project's voice and what it has learned (#275), and the last gate decision.
+  // The parts the team has told since (#968); the dream comes through founderWords.
+  const tStory = await getTranslations("ProjectStory");
+  const toldParts = (await loadStoryParts(project.id)).filter((p) => p.kind !== "DREAM");
   const [synthesis, lastGateDecision] = await Promise.all([
     latestInsight<SynthesisContent>(project.id, "INTERVIEW_SYNTHESIS"),
     prisma.phaseGateDecision.findFirst({ where: { projectId: project.id }, orderBy: { createdAt: "desc" }, select: { outcome: true, createdAt: true } }),
@@ -339,7 +344,7 @@ export default async function ProjectDetailPage({
                 </Link>
               )}
               {story.before && <StoryText text={story.before} lang={content.lang} />}
-              {quote && <FounderQuote quote={quote} by={quoteBy} />}
+              {quote && <FounderQuote quote={quote} by={founderWords.dreamBy ?? quoteBy} />}
               {story.after && <StoryText text={story.after} lang={content.lang} />}
               {!content.description && <p className="text-base italic text-dark-slate/70">{t("noDescriptionYet")}</p>}
               <ProjectVoice
@@ -353,7 +358,22 @@ export default async function ProjectDetailPage({
                   learnedSource: t("learnedSource"),
                 }}
               />
+              {toldParts.map((p) => (
+                <section key={p.id}>
+                  <StoryPart
+                    kind={p.kind}
+                    heading={p.heading ?? tStory(`q.${p.kind}.heading`)}
+                    text={p.text}
+                    by={p.authorName ? tStory("byline", { name: p.authorName, date: p.createdAt.toLocaleDateString(locale === "sv" ? "sv-SE" : "en-GB", { month: "long", year: "numeric" }) }) : null}
+                  />
+                </section>
+              ))}
               <div className="flex flex-wrap items-center gap-3 border-t border-dark-slate/10 pt-5">
+                {(isRealMember || isOwnerOrAdmin) && !project.removedAt && (
+                  <Link href={`/projects/${slug}/beratta`} className="inline-flex items-center gap-1.5 rounded-full border border-[#D5D2CA] bg-white px-3 py-1.5 text-sm font-semibold text-dark-slate hover:bg-dry-sage/40">
+                    <PenLine className="h-4 w-4" aria-hidden /> {tStory("tellMore")}
+                  </Link>
+                )}
                 <Link href={`/projects/${slug}/presentation`} className="inline-flex items-center gap-1.5 rounded-full border border-[#D5D2CA] bg-white px-3 py-1.5 text-sm font-semibold text-dark-slate hover:bg-dry-sage/40">
                   <Presentation className="h-4 w-4" aria-hidden /> {tPres("open")}
                 </Link>

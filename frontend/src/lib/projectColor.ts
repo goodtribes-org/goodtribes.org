@@ -1,3 +1,5 @@
+import { isStoryColor, STORY_COLORS } from "@/lib/storyRules";
+
 // A project's own colour on its page: its first global goal's, deepened where
 // white text on it (the founder's words) would be hard to read. Checked
 // against white in __tests__/projectPage.test.ts.
@@ -9,4 +11,9 @@ const NAVY = "#12486C";
 
 export function projectColor(goals: number[]): string {
   return DEEP[goals[0]] ?? NAVY;
+}
+
+/** The colour the team picked for its page (#968), else its first goal's. */
+export function pageColor(project: { storyColor: string | null; sdgGoals: number[] }): string {
+  return isStoryColor(project.storyColor) ? STORY_COLORS[project.storyColor] : projectColor(project.sdgGoals);
 }

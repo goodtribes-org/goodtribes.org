@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import ProjectHero from "../ProjectHero";
 import ProjectMenuRow from "../ProjectMenuRow";
 import ProjectSky from "../ProjectSky";
-import { projectColor } from "@/lib/projectColor";
+import { pageColor } from "@/lib/projectColor";
 import { toProxyUrl } from "@/lib/storageUrl";
 
 // Every page of a project a visitor reads — Projektet, Stöd, Teamet,
@@ -16,9 +16,9 @@ import { toProxyUrl } from "@/lib/storageUrl";
 export default async function ProjectPublicLayout({ children, params }: { children: React.ReactNode; params: Promise<{ slug: string; locale: string }> }) {
   const { slug, locale } = await params;
   await notFoundUnlessVisible(slug);
-  const project = await prisma.project.findUnique({ where: { slug }, select: { id: true, sdgGoals: true, coverImageUrl: true } });
+  const project = await prisma.project.findUnique({ where: { slug }, select: { id: true, sdgGoals: true, storyColor: true, coverImageUrl: true } });
   if (!project) notFound();
-  const color = projectColor(project.sdgGoals);
+  const color = pageColor(project);
   return (
     <div className="relative -mt-8 flex flex-1 flex-col overflow-x-clip" style={{ "--c": color, "--t": `color-mix(in oklab, ${color} 12%, white)` } as React.CSSProperties}>
       <ProjectSky picture={project.coverImageUrl ? toProxyUrl(project.coverImageUrl) : null} />

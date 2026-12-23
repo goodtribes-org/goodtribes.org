@@ -8631,5 +8631,119 @@
     "placeholder": "Ask the coach …",
     "send": "Send the question",
     "open": "Open the coach"
+  },
+  "ProjectStory": {
+    "pageTitle": "Tell our story – {project}",
+    "back": "To the workspace",
+    "seePage": "See the project page",
+    "someone": "Someone",
+    "notifyTitle": "{name} has written a new part of the story in {project}",
+    "q": {
+      "DREAM": {
+        "label": "The dream",
+        "because": "Your page doesn't say what you dream of yet.",
+        "question": "What is your dream?",
+        "help": "Describe what it looks like if you succeed. It can be big.",
+        "heading": "Our dream"
+      },
+      "WHY": {
+        "label": "Why we do it",
+        "because": "Readers wonder who you are.",
+        "question": "Why are you doing this?",
+        "help": "What have you seen or been through that means you can't let it be?",
+        "heading": "Why we do this"
+      },
+      "MEETING": {
+        "label": "A meeting",
+        "because": "You have talked to someone recently.",
+        "question": "What did someone say that you didn't expect?",
+        "help": "Write it the way you would tell a friend. One sentence is enough.",
+        "heading": "What we didn't expect"
+      },
+      "SETBACK": {
+        "label": "Something that went wrong",
+        "because": "You have changed course recently.",
+        "question": "What didn't turn out as you had planned, and what did you do then?",
+        "help": "This is often what makes people trust you.",
+        "heading": "When it didn't go as planned"
+      },
+      "JOINED": {
+        "label": "Why I'm in",
+        "because": "You're new to the team. Great to have you here!",
+        "question": "What made you join?",
+        "help": "Your answer may give someone else the courage.",
+        "heading": "Why I'm in"
+      },
+      "RESULT": {
+        "label": "What changed",
+        "because": "One of your results has been reviewed.",
+        "question": "How does it show for one single person?",
+        "help": "One person often says more than a number.",
+        "heading": "What changed"
+      }
+    },
+    "picture": {
+      "label": "A picture",
+      "because": "A picture gives your story a face.",
+      "question": "Which picture best shows what you do?",
+      "help": "A phone picture from everyday life beats a fine one without people. Ask the person in it first.",
+      "ideas": "For example",
+      "idea1": "Someone you help, together with you",
+      "idea2": "Hands doing what you do",
+      "idea3": "The whole team"
+    },
+    "color": {
+      "label": "Your colour",
+      "because": "The page is yours. It should feel like you.",
+      "question": "What colour are you?",
+      "help": "You can change it whenever you like.",
+      "lingon": "Lingonberry",
+      "dusk": "Dusk",
+      "sea": "Sea",
+      "moss": "Moss",
+      "clay": "Clay"
+    },
+    "answerPlaceholder": "Write here",
+    "left": "{count} characters left",
+    "show": "Show on the page",
+    "other": "Ask me something else",
+    "draftTitle": "This is how it looks on the page.",
+    "draftWords": "The words are yours. We only suggested a heading.",
+    "draftDream": "The words are yours. They stand large on the page.",
+    "draftPicture": "The picture goes at the top.",
+    "draftColor": "Buttons and quotes get your colour.",
+    "consent": "Do you mention someone? Ask if it's okay, or write for example “a woman, 82”.",
+    "headingLabel": "Heading",
+    "add": "Add it",
+    "send": "Send to a lead",
+    "change": "Change",
+    "cancel": "Cancel",
+    "save": "Save",
+    "remove": "Remove",
+    "removeSure": "Remove this part?",
+    "removeYes": "Yes, remove",
+    "waits": "Waiting for a lead to add it.",
+    "waitsLead": "{name} wrote this. Do you want it on the page?",
+    "sent": "Thank you! A lead will hear about it and can add it.",
+    "added": "Added to your page.",
+    "listTitle": "Your story",
+    "told": "Told",
+    "fromText": "Already there",
+    "doneTitle": "Now you have a story.",
+    "doneText": "We'll ask again when something new has happened.",
+    "previewLabel": "Preview of the project page",
+    "byline": "{name}, {date}",
+    "notNow": "Not now",
+    "tell": "Tell us",
+    "askText": "The answer can be the next part of the story on your page.",
+    "tellMore": "Tell more",
+    "error": {
+      "forbidden": "You can't do this in the project.",
+      "not_found": "This part is no longer there. Reload the page.",
+      "empty": "Write something first.",
+      "tooLong": "The text is too long.",
+      "invalid": "It couldn't be saved. Try again.",
+      "failed": "It couldn't be saved. Try again."
+    }
   }
 }

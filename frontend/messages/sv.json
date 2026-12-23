@@ -8631,5 +8631,119 @@
     "placeholder": "Fråga coachen …",
     "send": "Skicka frågan",
     "open": "Öppna coachen"
+  },
+  "ProjectStory": {
+    "pageTitle": "Berätta vår historia – {project}",
+    "back": "Till arbetsytan",
+    "seePage": "Se projektsidan",
+    "someone": "Någon",
+    "notifyTitle": "{name} har skrivit en ny del av berättelsen i {project}",
+    "q": {
+      "DREAM": {
+        "label": "Drömmen",
+        "because": "Er sida säger inte vad ni drömmer om än.",
+        "question": "Vad är er dröm?",
+        "help": "Beskriv hur det ser ut om ni lyckas. Det får gärna vara stort.",
+        "heading": "Vår dröm"
+      },
+      "WHY": {
+        "label": "Varför vi gör det",
+        "because": "Den som läser undrar vilka ni är.",
+        "question": "Varför gör ni det här?",
+        "help": "Vad har ni sett eller varit med om som gör att ni inte kan låta bli?",
+        "heading": "Varför vi gör det här"
+      },
+      "MEETING": {
+        "label": "Ett möte",
+        "because": "Ni har pratat med någon nyligen.",
+        "question": "Vad sa någon som ni inte väntade er?",
+        "help": "Skriv som ni skulle berätta det för en vän. En mening räcker.",
+        "heading": "Det vi inte väntade oss"
+      },
+      "SETBACK": {
+        "label": "Något som gick snett",
+        "because": "Ni har ändrat väg nyligen.",
+        "question": "Vad blev inte som ni tänkt er, och vad gjorde ni då?",
+        "help": "Det här är ofta det som gör att folk litar på er.",
+        "heading": "När det inte blev som vi tänkt"
+      },
+      "JOINED": {
+        "label": "Varför jag är med",
+        "because": "Du är ny i teamet. Kul att du är här!",
+        "question": "Vad fick dig att gå med?",
+        "help": "Ditt svar kan få någon annan att våga.",
+        "heading": "Därför är jag med"
+      },
+      "RESULT": {
+        "label": "Det som förändrades",
+        "because": "Ett av era resultat är granskat.",
+        "question": "Hur märks det för en enda person?",
+        "help": "En person säger ofta mer än en siffra.",
+        "heading": "Det här förändrades"
+      }
+    },
+    "picture": {
+      "label": "En bild",
+      "because": "En bild ger er berättelse ett ansikte.",
+      "question": "Vilken bild visar bäst vad ni gör?",
+      "help": "En mobilbild från vardagen slår en fin bild utan människor. Fråga den som syns först.",
+      "ideas": "Till exempel",
+      "idea1": "Någon ni hjälper, tillsammans med er",
+      "idea2": "Händer som gör det ni gör",
+      "idea3": "Hela gänget"
+    },
+    "color": {
+      "label": "Er färg",
+      "because": "Sidan är er. Den får gärna kännas som ni.",
+      "question": "Vilken färg är ni?",
+      "help": "Ni kan byta när ni vill.",
+      "lingon": "Lingon",
+      "dusk": "Skymning",
+      "sea": "Hav",
+      "moss": "Mossa",
+      "clay": "Lera"
+    },
+    "answerPlaceholder": "Skriv här",
+    "left": "{count} tecken kvar",
+    "show": "Visa på sidan",
+    "other": "Fråga något annat",
+    "draftTitle": "Så här blir det på sidan.",
+    "draftWords": "Orden är era. Vi har bara föreslagit en rubrik.",
+    "draftDream": "Orden är era. De får stå stort på sidan.",
+    "draftPicture": "Bilden hamnar överst.",
+    "draftColor": "Knappar och citat får er färg.",
+    "consent": "Nämner ni någon? Fråga om det är okej, eller skriv till exempel ”en kvinna, 82”.",
+    "headingLabel": "Rubrik",
+    "add": "Lägg till",
+    "send": "Skicka till en ledare",
+    "change": "Ändra",
+    "cancel": "Avbryt",
+    "save": "Spara",
+    "remove": "Ta bort",
+    "removeSure": "Ta bort den här delen?",
+    "removeYes": "Ja, ta bort",
+    "waits": "Väntar på att en ledare lägger till den.",
+    "waitsLead": "{name} har skrivit det här. Vill ni ha det på sidan?",
+    "sent": "Tack! En ledare får veta och kan lägga till det.",
+    "added": "Tillagt på er sida.",
+    "listTitle": "Er berättelse",
+    "told": "Berättat",
+    "fromText": "Finns redan",
+    "doneTitle": "Nu har ni en berättelse.",
+    "doneText": "Vi frågar igen när något nytt har hänt.",
+    "previewLabel": "Förhandsvisning av projektsidan",
+    "byline": "{name}, {date}",
+    "notNow": "Inte nu",
+    "tell": "Berätta",
+    "askText": "Svaret kan bli nästa del av berättelsen på er sida.",
+    "tellMore": "Berätta mer",
+    "error": {
+      "forbidden": "Du kan inte göra det här i projektet.",
+      "not_found": "Den här delen finns inte längre. Ladda om sidan.",
+      "empty": "Skriv något först.",
+      "tooLong": "Texten är för lång.",
+      "invalid": "Det gick inte att spara. Försök igen.",
+      "failed": "Det gick inte att spara. Försök igen."
+    }
   }
 }
