@@ -113,13 +113,9 @@ export function SectionHeaderWithIntro({
         {/* The heading with the team's picture beside it; the step's card
             lies over the picture's lower edge. */}
         <div className="@container">
-          <div className="relative overflow-hidden @min-[600px]:min-h-[132px] @min-[600px]:pb-5">
-            <img
-              src="/img/arbetsyta/team.webp"
-              alt=""
-              className="absolute bottom-0 right-0 hidden h-[124px] w-auto max-w-none [mask-image:linear-gradient(to_right,transparent,black_45%,black_92%,transparent)] @min-[600px]:block"
-            />
-            <div className="relative @min-[600px]:max-w-[calc(100%-300px)] @min-[600px]:pl-10">
+          <div className="relative overflow-hidden @min-[600px]:min-h-[176px]">
+            <img src="/img/arbetsyta/gruppen.webp" alt="" className="absolute bottom-0 right-0 hidden h-[170px] w-auto max-w-none [mask-image:linear-gradient(to_right,transparent,black_10%)] @min-[600px]:block" />
+            <div className="relative @min-[600px]:max-w-[calc(100%-405px)]">
               <div className="flex flex-wrap items-center gap-2">
                 {above && <p className="m-0 rounded-full bg-[#E9F7C4] px-3.5 py-1 text-sm font-bold text-dark-slate">{above}</p>}
                 <button
@@ -145,11 +141,7 @@ export function SectionHeaderWithIntro({
               )}
               {lead && <p className="m-0 mt-1.5 text-base leading-snug text-dark-slate/80">{lead}</p>}
             </div>
-            <img
-              src="/img/arbetsyta/team.webp"
-              alt=""
-              className="ml-auto mt-1 block h-[84px] w-auto max-w-full object-contain object-right-bottom [mask-image:linear-gradient(to_right,transparent,black_45%,black_92%,transparent)] @min-[600px]:hidden"
-            />
+            <img src="/img/arbetsyta/gruppen.webp" alt="" className="ml-auto mt-2 block h-[120px] w-auto max-w-full object-contain object-right-bottom [mask-image:linear-gradient(to_right,transparent,black_10%)] @min-[600px]:hidden" />
           </div>
         </div>
         {open && <IntroBox introKey={introKey} onClose={() => setOpen(false)} />}

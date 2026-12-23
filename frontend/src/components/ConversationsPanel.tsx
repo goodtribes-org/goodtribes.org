@@ -130,7 +130,7 @@ export default function ConversationsPanel() {
         aria-label={t("title")}
         aria-hidden={!open}
         inert={!open}
-        className={`fixed inset-y-0 right-0 z-[61] flex w-full flex-col border-l border-[#E4E4DF] bg-white text-dark-slate shadow-2xl transition-transform duration-200 sm:w-[400px] ${open ? "translate-x-0" : "pointer-events-none translate-x-full"}`}
+        className={`fixed inset-y-0 right-0 z-[61] flex w-full flex-col border-l border-[#E4E4DF] bg-white text-dark-slate transition-transform duration-200 sm:w-[400px] ${open ? "translate-x-0 shadow-2xl" : "pointer-events-none translate-x-full"}`}
         style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
       >
         <header className="flex items-center gap-2 border-b border-[#E4E4DF] px-4 py-3">
