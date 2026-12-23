@@ -7,6 +7,7 @@
 import { useOptimistic, useTransition } from "react";
 import { Link } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
+import { newHomeDisplayFont } from "@/components/ny-startsida/fonts";
 import { PROJECT_PHASE_COLOR } from "@/lib/projectPhase";
 import { setShowOnOrgPage, setWorkTime } from "./people-actions";
 
@@ -30,36 +31,36 @@ export default function OrgPeople({ slug, orgName, people, mine }: {
   const tPhase = useTranslations("ProjectPhase");
   if (!people.length && !mine) return null;
   return (
-    <section className="mb-10">
-      <h2 className="mb-1 text-sm font-semibold text-dark-slate">{t("heading")}</h2>
-      <p className="mb-3 text-sm text-dark-slate/60">{t("intro", { name: orgName })}</p>
+    <section>
+      <h2 className={`${newHomeDisplayFont.className} text-[32px] font-extrabold leading-tight`}>{t("heading")}</h2>
+      <p className="mb-5 mt-1 text-lg text-[#4A514D]">{t("intro", { name: orgName })}</p>
       {mine && <MyChoicesBox slug={slug} orgName={orgName} mine={mine} />}
       {!people.length ? (
-        <p className="text-sm text-dark-slate/50">{t("empty")}</p>
+        <p className="text-base text-[#4A514D]">{t("empty")}</p>
       ) : (
         <div className="grid gap-3 sm:grid-cols-2">
           {people.map((p) => {
             const name = p.name ?? t("anonymous");
             return (
-              <article key={p.id} className="rounded-lg border border-muted-teal/40 bg-white p-4">
+              <article key={p.id} className="rounded-[20px] border border-[#DEE1DD] bg-white p-4">
                 <div className="mb-2 flex items-center gap-2.5">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-muted-teal/30 text-xs font-bold text-dark-slate">{initials(name)}</span>
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-muted-teal/30 text-[15px] font-bold text-dark-slate">{initials(name)}</span>
                   {p.showProfile
                     ? <Link href={`/members/${p.id}`} className="font-semibold text-dark-slate hover:underline">{name}</Link>
                     : <span className="font-semibold text-dark-slate">{name}</span>}
                 </div>
                 {p.projects.length === 0 ? (
-                  <p className="text-xs text-dark-slate/50">{t("noProjects")}</p>
+                  <p className="text-[15px] text-[#4A514D]">{t("noProjects")}</p>
                 ) : (
                   <ul className="flex flex-col gap-1.5">
                     {p.projects.map((pr) => (
-                      <li key={pr.slug} className="text-sm">
+                      <li key={pr.slug} className="text-base">
                         <p className="flex flex-wrap items-center gap-1.5">
                           <Link href={`/projects/${pr.slug}`} className="font-medium text-dark-slate hover:underline">{pr.title}</Link>
-                          <span className={`rounded px-1.5 py-0.5 text-[11px] ${PROJECT_PHASE_COLOR[pr.phase] ?? ""}`}>{tPhase(pr.phase)}</span>
-                          {pr.onWorkTime && <span className="rounded bg-coral/10 px-1.5 py-0.5 text-[11px] font-semibold text-coral">{t("onWorkTime")}</span>}
+                          <span className={`rounded px-1.5 py-0.5 text-sm ${PROJECT_PHASE_COLOR[pr.phase] ?? ""}`}>{tPhase(pr.phase)}</span>
+                          {pr.onWorkTime && <span className="rounded bg-coral/10 px-1.5 py-0.5 text-sm font-semibold text-coral">{t("onWorkTime")}</span>}
                         </p>
-                        {pr.latestDone && <p className="text-xs text-dark-slate/60">{t("latestDone", { title: pr.latestDone })}</p>}
+                        {pr.latestDone && <p className="text-[15px] text-[#4A514D]">{t("latestDone", { title: pr.latestDone })}</p>}
                       </li>
                     ))}
                   </ul>
@@ -82,16 +83,16 @@ function MyChoicesBox({ slug, orgName, mine }: { slug: string; orgName: string; 
     projects: cur.projects.map((p) => (patch.project && p.id === patch.project.id ? { ...p, onWorkTime: patch.project.on, otherOrg: patch.project.on ? false : p.otherOrg } : p)),
   }));
   return (
-    <div className="mb-4 rounded-lg border border-dashed border-muted-teal/60 bg-dry-sage/20 p-4 text-sm">
+    <div className="mb-4 rounded-lg border border-dashed border-muted-teal/60 bg-dry-sage/20 p-4 text-base">
       <p className="mb-2 font-semibold text-dark-slate">{t("myHeading")}</p>
       <label className="flex items-start gap-2">
         <input type="checkbox" className="mt-0.5" checked={view.showOnPage}
           onChange={(e) => { const v = e.target.checked; start(async () => { setView({ show: v }); await setShowOnOrgPage(slug, v); }); }} />
-        <span>{t("showMe", { name: orgName })}<span className="block text-xs text-dark-slate/50">{t("showMeHint")}</span></span>
+        <span>{t("showMe", { name: orgName })}<span className="block text-[15px] text-[#4A514D]">{t("showMeHint")}</span></span>
       </label>
       {view.projects.length > 0 && (
         <details className="mt-3">
-          <summary className="cursor-pointer text-xs font-semibold text-dark-slate/70">
+          <summary className="cursor-pointer text-[15px] font-semibold text-dark-slate/70">
             {t("workTimeHeading", { name: orgName })}
             {view.projects.some((p) => p.onWorkTime) && ` · ${t("workTimeCount", { count: view.projects.filter((p) => p.onWorkTime).length })}`}
           </summary>
@@ -102,7 +103,7 @@ function MyChoicesBox({ slug, orgName, mine }: { slug: string; orgName: string; 
                   <input type="checkbox" checked={p.onWorkTime}
                     onChange={(e) => { const v = e.target.checked; start(async () => { setView({ project: { id: p.id, on: v } }); await setWorkTime(slug, p.id, v); }); }} />
                   <span>{p.title}</span>
-                  {p.otherOrg && <span className="text-[11px] text-dark-slate/50">{t("otherOrg")}</span>}
+                  {p.otherOrg && <span className="text-sm text-[#4A514D]">{t("otherOrg")}</span>}
                 </label>
               </li>
             ))}

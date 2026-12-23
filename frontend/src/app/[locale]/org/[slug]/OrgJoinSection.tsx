@@ -23,20 +23,20 @@ export function OrgJoinRequestsPanel({
   if (requests.length === 0) return null;
 
   return (
-    <section className="border border-yellow-200 bg-yellow-50 rounded-lg p-5 mb-8">
-      <h3 className="text-sm font-semibold mb-3 text-yellow-800">
+    <section className="border border-yellow-200 bg-yellow-50 rounded-[20px] p-6 mt-5">
+      <h2 className="text-xl font-semibold mb-3 text-yellow-800">
         {t("pendingRequestsHeading", { count: requests.length })}
-      </h3>
+      </h2>
       <div className="space-y-3">
         {requests.map((req) => (
-          <div key={req.id} className="flex items-center gap-3">
+          <div key={req.id} className="flex flex-wrap items-center gap-3">
             {req.user.image && (
               <img src={req.user.image} alt="" className="w-8 h-8 rounded-full flex-shrink-0" />
             )}
-            <p className="text-sm font-medium flex-1 min-w-0 truncate">
+            <p className="text-base font-medium flex-1 min-w-0 truncate">
               {req.user.name ?? t("unknownName")}
             </p>
-            <div className="flex gap-2 flex-shrink-0">
+            <div className="flex flex-wrap items-center gap-2">
               <MessageButton toUserId={req.user.id} toUserName={req.user.name ?? t("unknownPersonFallback")} />
               <button
                 disabled={isPending}
@@ -45,7 +45,7 @@ export function OrgJoinRequestsPanel({
                     await respondToOrgJoinRequest(req.id, "approved", slug);
                   })
                 }
-                className="text-xs font-medium bg-seagrass text-white px-3 py-1 rounded hover:opacity-90 disabled:opacity-60"
+                className="min-h-11 text-base font-semibold bg-seagrass text-white px-5 rounded-full hover:opacity-90 disabled:opacity-60"
               >
                 {t("approveButton")}
               </button>
@@ -56,7 +56,7 @@ export function OrgJoinRequestsPanel({
                     await respondToOrgJoinRequest(req.id, "rejected", slug);
                   })
                 }
-                className="text-xs font-medium border border-muted-teal text-dark-slate/60 px-3 py-1 rounded hover:border-coral hover:text-coral disabled:opacity-60"
+                className="min-h-11 text-base font-semibold border border-muted-teal text-dark-slate px-5 rounded-full hover:border-coral hover:text-coral disabled:opacity-60"
               >
                 {t("declineButton")}
               </button>

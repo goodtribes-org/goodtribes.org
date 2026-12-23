@@ -1,6 +1,6 @@
 import type { ValueKey } from "@/components/ny-startsida/values";
 
-// The public lists (/projects, /micro-tasks, /ideas, /challenges, /utlysningar) look the same, each in
+// The public lists (/projects, /micro-tasks, /ideas, /challenges, /utlysningar, /org) look the same, each in
 // its value's colour on the start page. Whole class names, so Tailwind finds them.
 type Tone = { on: string; hover: string; tint: string; link: string; ring: string };
 const TONES: Record<ValueKey, Tone> = {

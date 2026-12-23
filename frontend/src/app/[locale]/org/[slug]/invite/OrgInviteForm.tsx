@@ -26,7 +26,7 @@ export default function OrgInviteForm({ orgId, slug }: { orgId: string; slug: st
     return (
       <button
         onClick={() => setOpen(true)}
-        className="mt-3 text-xs text-coral hover:underline"
+        className="mt-4 min-h-11 text-base font-semibold text-navy underline underline-offset-4"
       >
         {t("inviteByEmailButton")}
       </button>

@@ -14,7 +14,7 @@ const display = newHomeDisplayFont.className;
 const red = tone("do");
 type Challenge = Prisma.ChallengeGetPayload<{ select: typeof CHALLENGE_CARD_SELECT }>;
 
-// A challenge on /challenges: the question is the picture.
+// A challenge on /challenges and its organisation's page: the question is the picture.
 export function ChallengeListCard({ challenge: c, closed }: { challenge: Challenge; closed?: boolean }) {
   const t = useTranslations("Challenges");
   const text = resolveChallengeContent({ ...c, description: null }, c.translations, useLocale() as Locale);
@@ -30,7 +30,7 @@ export function ChallengeListCard({ challenge: c, closed }: { challenge: Challen
         <span className="text-base font-semibold">{c.organisation.name}</span>
         {c.supportText && !closed && <span className="mt-0.5 text-base leading-snug text-[#4A514D]">{t("hasSupport")}</span>}
         <span className={`mt-auto flex items-center justify-between gap-2 pt-4 text-[15px] font-semibold ${closed ? "text-[#4A514D]" : red.link}`}>
-          {closed ? t("cardClosed", { count }) : t("cardOpen", { days: daysLeft(c.closesAt), count })}
+          {!c.publishedAt ? t("draft") : closed ? t("cardClosed", { count }) : t("cardOpen", { days: daysLeft(c.closesAt), count })}
           <ArrowRight className="h-5 w-5 shrink-0 transition-transform group-hover:translate-x-1 motion-reduce:transition-none" aria-hidden />
         </span>
       </span>
