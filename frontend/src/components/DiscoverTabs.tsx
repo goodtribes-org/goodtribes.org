@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { useState } from "react";
 import { Search } from "lucide-react";
+import TabRow from "@/components/TabRow";
 
 // Upptäck (målbilden, steg B, #685): one page with tabs. The lists stay where
 // they are (their filters, sorting and addresses unchanged); this bar on top
@@ -22,7 +23,7 @@ export function activeDiscoverTab(pathname: string): string | null {
 }
 
 // The line under the tab is in the list's colour (components/listsida).
-const LARGE_LINE: Partial<Record<string, string>> = { projects: "border-navy", tasks: "border-seagrass", dreams: "border-coral", challenges: "border-watermelon", calls: "border-seagrass", finished: "border-watermelon" };
+const LINE: Record<string, string> = { projects: "navy", tasks: "seagrass", dreams: "coral", challenges: "watermelon", calls: "seagrass", finished: "watermelon" };
 
 // search: false on /search itself, which has its own box. large: the start
 // page's look, on the lists that have it (/projects), which bring their own search.
@@ -34,20 +35,7 @@ export default function DiscoverTabs({ query = "", search = true, large = false 
   const active = activeDiscoverTab(pathname);
 
   if (large) {
-    return (
-      <nav aria-label={t("heading")} className="-mx-5 mb-5 flex gap-7 overflow-x-auto px-5 [scrollbar-width:none] sm:mx-0 sm:px-0">
-        {DISCOVER_TABS.map((tab) => (
-          <Link
-            key={tab.key}
-            href={tab.href}
-            aria-current={tab.key === active ? "page" : undefined}
-            className={`shrink-0 border-b-[3px] py-2 text-lg focus-visible:outline focus-visible:outline-[3px] focus-visible:-outline-offset-2 focus-visible:outline-navy ${tab.key === active ? `${LARGE_LINE[tab.key] ?? "border-[#1B1F1D]"} font-bold` : "border-transparent text-[#4A514D] hover:border-[#C9CEC9]"}`}
-          >
-            {t(tab.labelKey)}
-          </Link>
-        ))}
-      </nav>
-    );
+    return <TabRow entries={DISCOVER_TABS.map((tab) => ({ key: tab.key, label: t(tab.labelKey), href: tab.href }))} active={active} label={t("heading")} color={`var(--color-${LINE[active ?? ""] ?? "dark-slate"})`} />;
   }
 
   return (

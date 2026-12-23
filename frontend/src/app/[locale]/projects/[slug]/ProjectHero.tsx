@@ -84,7 +84,7 @@ export default async function ProjectHero({ slug, locale }: { slug: string; loca
         titleInHeader={false}
       />
 
-      <div className="mx-auto w-full max-w-[1012px] px-4 pt-6 sm:max-w-[1044px] sm:px-8">
+      <div className="mx-auto w-full max-w-[1012px] px-4 pt-5 sm:max-w-[1044px] sm:px-8">
           <div className={`${BOX} p-4 sm:p-5`}>
             <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_330px] lg:gap-7">
               {/* The picture — or, without one, the dream in the founder's own words */}

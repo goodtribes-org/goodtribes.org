@@ -8,7 +8,7 @@ import { pageColor } from "@/lib/projectColor";
 import { toProxyUrl } from "@/lib/storageUrl";
 
 // Every page of a project a visitor reads — Projektet, Stöd, Teamet,
-// Kommentarer, Uppdateringar, FAQ — shares the card and the menu row on top;
+// Kommentarer, Uppdateringar, FAQ — shares the menu row and the card on top;
 // on the project's sky and in its own colour (#962);
 // the page itself is only what's under them. Arbetsyta has its own layout.
 // Gated here too: Next renders a layout and its page in parallel, so the
@@ -23,8 +23,8 @@ export default async function ProjectPublicLayout({ children, params }: { childr
     <div className="relative -mt-8 flex flex-1 flex-col overflow-x-clip" style={{ "--c": color, "--t": `color-mix(in oklab, ${color} 12%, white)` } as React.CSSProperties}>
       <ProjectSky picture={project.coverImageUrl ? toProxyUrl(project.coverImageUrl) : null} />
       <div data-project-inner className="flex flex-1 flex-col">
-      <ProjectHero slug={slug} locale={locale} />
       <ProjectMenuRow slug={slug} projectId={project.id} />
+      <ProjectHero slug={slug} locale={locale} />
       {children}
       </div>
     </div>
