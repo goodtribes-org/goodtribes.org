@@ -109,7 +109,7 @@
     {
       "id": 5,
       "type": "timeseries",
-      "title": "Memory (RSS) vs 512Mi limit",
+      "title": "Memory (RSS) vs 768Mi limit",
       "description": "chart/values.yaml frontend.resources.limits.memory",
       "gridPos": { "h": 8, "w": 12, "x": 12, "y": 4 },
       "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
@@ -119,7 +119,7 @@
         { "expr": "nodejs_heap_size_total_bytes{job=\"$job\"}", "legendFormat": "heap total — {{instance}}", "refId": "C" }
       ],
       "fieldConfig": { "defaults": { "unit": "bytes", "custom": { "drawStyle": "line", "fillOpacity": 10 } } },
-      "thresholds": { "steps": [{ "color": "transparent", "value": null }, { "color": "red", "value": 536870912 }] }
+      "thresholds": { "steps": [{ "color": "transparent", "value": null }, { "color": "red", "value": 805306368 }] }
     },
     {
       "id": 6,

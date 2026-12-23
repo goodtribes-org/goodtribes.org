@@ -40,11 +40,17 @@ frontend:
       # timeout. Requests stay at 200m, so this only raises the burst
       # ceiling; it does not reserve more capacity or change scheduling.
       cpu: 2000m
-      # Left at 512Mi deliberately: the pod sits at ~371Mi (72%), which is
-      # snug but has never OOMed (memory.events oom_kill 0), and two
-      # replicas now spread the load. Revisit if oom_kill ever moves.
-      memory: 512Mi
+      # 768Mi with a 448 MB heap (NODE_OPTIONS below), was 512Mi with Node's
+      # own default of ~256 MB (#755). Just having the app loaded takes
+      # ~200 MB of heap, so any burst killed the pod: exit 139, several times
+      # a day. Measured on the production image with 60 concurrent visitors:
+      # dead within 20 s before; after, 712 pages with the whole process at
+      # 588 MB at most. Raise the two together: the process needs ~250 MB on
+      # top of the heap.
+      memory: 768Mi
   env:
+    # The heap limit, tied to resources.limits.memory above (#755).
+    NODE_OPTIONS: "--max-old-space-size=448"
     NEXT_PUBLIC_MEILI_HOST: http://goodtribes-meilisearch:7700
     S3_ENDPOINT: http://goodtribes-minio:9000
     S3_PUBLIC_BUCKET: goodtribes-public
