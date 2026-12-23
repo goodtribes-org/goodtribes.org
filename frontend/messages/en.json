@@ -5321,11 +5321,11 @@
       "now": "Right now · {count, plural, one {# project} other {# projects}}",
       "descriptions": {
         "idea": "Put the dream into words and who it helps.",
-        "startup": "Gather a team and make a plan.",
+        "startup": "Make a plan, on your own or with others.",
         "launch": "Test on a small scale and learn.",
         "establish": "Build routines and find resources.",
         "scale": "Reach more people and places.",
-        "impact": "Measure and show the difference you make."
+        "impact": "Show the difference it made."
       },
       "readMore": "Read more →"
     },
@@ -5435,8 +5435,8 @@
       "tabsLabel": "Choose what to show"
     },
     "scene": {
-      "heading": "Making",
-      "headingHighlight": "good dreams real",
+      "heading": "Making good",
+      "headingHighlight": "dreams real",
       "subline": "Start on your own. Go further together.",
       "dreamPlaceholder": "What's your dream?",
       "taskHeading": "Make a difference today",
@@ -5467,7 +5467,84 @@
       "dreamNote": "You choose when to share your dream with others.",
       "dreamLength": "{count} of {max} characters.",
       "dreamSaveFailed": "Your browser didn't save the dream, so it's still here. Try again, or copy the text before you go on.",
-      "helpInstead": "Help a project looking for people →"
+      "helpInstead": "Help a project looking for people →",
+      "noDream": "No dream of your own? Help for 15 minutes",
+      "noDreamTask": "No dream of your own? Help with a task"
+    },
+    "valueSections": {
+      "live": {
+        "heading": "Learn something new in 15 minutes",
+        "headingAny": "Learn something new by helping out",
+        "body": "Help with someone else's dream, using what you know or want to get better at. When your work is approved you get a vote in the project's decisions.",
+        "cta": "See all tasks"
+      },
+      "feel": {
+        "heading": "Find people to do it with",
+        "body": "Join a project that is already under way. You decide how much time you give.",
+        "cta": "See all projects",
+        "cocreators": "{phase}, {count} co-creators"
+      },
+      "do": {
+        "heading": "See the difference you help make",
+        "body": "It started with computers that were going to be scrapped. Infos Datordonation gave them a new life in schools and non-profits, and that work led to the GoodTribes Foundation.",
+        "cta": "Read the whole story",
+        "photoAlt": "Picture from {project}",
+        "facts": {
+          "units": "computer units donated",
+          "purchaseValue": "million kronor in purchase value",
+          "co2": "tonnes of CO₂ emissions cut",
+          "volunteers": "volunteers"
+        }
+      },
+      "dream": {
+        "heading": "Take a dream further, or start with your own",
+        "body": "These dreams are waiting for someone like you.",
+        "cta": "See all open dreams",
+        "phasesLabel": "From dream to impact",
+        "calls": "Funding you can apply for now",
+        "challenges": "Organisations looking for ideas"
+      },
+      "time": {
+        "MIN15": {
+          "number": "15",
+          "unit": "minutes"
+        },
+        "HOUR1": {
+          "number": "1",
+          "unit": "hour"
+        },
+        "HOURS2_4": {
+          "number": "2–4",
+          "unit": "hours"
+        },
+        "RECURRING": {
+          "number": "↻",
+          "unit": "ongoing"
+        }
+      },
+      "taskMeta": "{project}, {place}",
+      "remote": "remote"
+    },
+    "forOrgs": {
+      "heading": "What can your organisation make possible?",
+      "body": "You have something a dream needs. It doesn't have to be money.",
+      "cta": "For organisations",
+      "challenge": {
+        "title": "A challenge",
+        "body": "Ask a question and get answers from many."
+      },
+      "equipment": {
+        "title": "Equipment",
+        "body": "Share premises, materials or knowledge."
+      },
+      "time": {
+        "title": "Time",
+        "body": "Let your staff contribute what they do best."
+      },
+      "funding": {
+        "title": "Funding",
+        "body": "Support projects that make a difference."
+      }
     }
   },
   "HeaderTools": {

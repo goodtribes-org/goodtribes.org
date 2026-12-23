@@ -5321,11 +5321,11 @@
       "now": "Just nu · {count} projekt",
       "descriptions": {
         "idea": "Formulera drömmen och vem den hjälper.",
-        "startup": "Samla ett team och gör en plan.",
+        "startup": "Gör en plan, själv eller med andra.",
         "launch": "Testa i liten skala och lär dig.",
         "establish": "Bygg rutiner och hitta resurser.",
         "scale": "Nå fler människor och platser.",
-        "impact": "Mät och visa skillnaden ni gör."
+        "impact": "Visa vilken skillnad det gjorde."
       },
       "readMore": "Läs mer →"
     },
@@ -5467,7 +5467,84 @@
       "dreamNote": "Du väljer själv när drömmen ska delas med andra.",
       "dreamLength": "{count} av {max} tecken.",
       "dreamSaveFailed": "Webbläsaren sparade inte drömmen, så den står kvar här. Försök igen, eller kopiera texten innan du går vidare.",
-      "helpInstead": "Hjälp ett projekt som söker folk →"
+      "helpInstead": "Hjälp ett projekt som söker folk →",
+      "noDream": "Ingen egen dröm? Hjälp till i 15 minuter",
+      "noDreamTask": "Ingen egen dröm? Hjälp till med en uppgift"
+    },
+    "valueSections": {
+      "live": {
+        "heading": "Lär dig något nytt på en kvart",
+        "headingAny": "Lär dig något nytt genom att hjälpa till",
+        "body": "Hjälp till i någon annans dröm med det du kan, eller vill bli bättre på. När din insats är godkänd får du en röst i projektets beslut.",
+        "cta": "Se alla uppgifter"
+      },
+      "feel": {
+        "heading": "Hitta människor att göra det med",
+        "body": "Gå med i ett projekt som redan är på gång. Du bestämmer själv hur mycket tid du ger.",
+        "cta": "Se alla projekt",
+        "cocreators": "{phase}, {count} medskapare"
+      },
+      "do": {
+        "heading": "Se skillnaden du är med och gör",
+        "body": "Det började med datorer som skulle skrotas. Infos Datordonation gav dem nytt liv i skolor och ideella organisationer, och ur det arbetet grundades Stiftelsen GoodTribes.",
+        "cta": "Läs hela historien",
+        "photoAlt": "Bild från {project}",
+        "facts": {
+          "units": "datorenheter donerade",
+          "purchaseValue": "miljoner kronor i inköpsvärde",
+          "co2": "ton CO₂ i minskade utsläpp",
+          "volunteers": "frivilliga eldsjälar"
+        }
+      },
+      "dream": {
+        "heading": "Ta en dröm vidare, eller börja med din egen",
+        "body": "De här drömmarna väntar på någon som du.",
+        "cta": "Se alla öppna drömmar",
+        "phasesLabel": "Från dröm till impact",
+        "calls": "Pengar att söka just nu",
+        "challenges": "Organisationer som söker idéer"
+      },
+      "time": {
+        "MIN15": {
+          "number": "15",
+          "unit": "minuter"
+        },
+        "HOUR1": {
+          "number": "1",
+          "unit": "timme"
+        },
+        "HOURS2_4": {
+          "number": "2–4",
+          "unit": "timmar"
+        },
+        "RECURRING": {
+          "number": "↻",
+          "unit": "löpande"
+        }
+      },
+      "taskMeta": "{project}, {place}",
+      "remote": "på distans"
+    },
+    "forOrgs": {
+      "heading": "Vad kan er organisation göra möjligt?",
+      "body": "Ni har något som en dröm behöver. Det behöver inte vara pengar.",
+      "cta": "För organisationer",
+      "challenge": {
+        "title": "En utmaning",
+        "body": "Ställ en fråga och få svar från många."
+      },
+      "equipment": {
+        "title": "Utrustning",
+        "body": "Dela lokaler, material eller kunskap."
+      },
+      "time": {
+        "title": "Tid",
+        "body": "Låt medarbetare bidra med det de kan."
+      },
+      "funding": {
+        "title": "Finansiering",
+        "body": "Stöd projekt som gör skillnad."
+      }
     }
   },
   "HeaderTools": {
