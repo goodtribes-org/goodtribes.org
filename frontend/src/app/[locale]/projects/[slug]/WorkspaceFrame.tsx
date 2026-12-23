@@ -5,7 +5,7 @@ import PhaseProgressStrip from "./PhaseProgressStrip";
 import { isCommercialLegalType } from "@/lib/legalType";
 import { WORKSPACE_ASIDE_ID, WORKSPACE_ASIDE_OPENER_ID } from "@/components/workspace/WorkspaceAside";
 import AsideResizer from "@/components/workspace/AsideResizer";
-import WorkspaceScene, { EndFigure } from "@/components/workspace/WorkspaceScene";
+import ProjectSky from "./ProjectSky";
 import { WORKSPACE_CSS } from "@/components/workspace/workspaceCss";
 import { ThreeColumnMode } from "@/components/workspace/WorkspaceMode";
 import type { LegalType, ProjectPhase } from "@prisma/client";
@@ -42,12 +42,9 @@ export default function WorkspaceFrame({
           completedChecklistKeys={completedChecklistKeys}
           roomsInSideNav
         />
-        <div data-three-col className="relative -mt-6 flex flex-1 lg:-mt-8 lg:-mb-12" style={{ marginLeft: "calc(50% - 50vw)", width: "100vw" }}>
-          {/* On wide screens the footer goes, so the three columns fill the
-              window under the site's header (Niklas, 2026-12-20, 12-23). */}
+        <div data-three-col className="relative -mt-6 flex lg:-mt-8">
           <style>{WORKSPACE_CSS}</style>
-          <WorkspaceScene />
-          <EndFigure />
+          <ProjectSky picture={null} />
           <ProjectSideNav
             slug={slug}
             isOwner={isOwner}

@@ -12,8 +12,8 @@ const PEOPLE = ["gron", "bla", "rod", "orange"] as const;
 
 // Day: the start page, about and the rest. Morning: dreams, projects and your
 // own work. Evening: organisations, challenges and funding calls. Open: a
-// project's own pages, where the page's sky runs on behind the hills (its work
-// rooms do the same from workspaceCss, by data-footer-sky and -veil).
+// project's own pages, where the page's sky runs on behind the hills (ProjectSky,
+// which also makes it see-through in the project's work rooms).
 const LIGHT = {
   open: { sky: "transparent", land: "none", veil: "transparent" },
   day: { sky: "linear-gradient(#FCFCFB, #CFE5FB 45%, #A9D5FB)", land: "none", veil: "transparent" },

@@ -5,7 +5,6 @@ import { useTranslations } from "next-intl";
 import { FolderHeart, PanelLeftClose, PanelLeftOpen, PinOff, type LucideIcon } from "lucide-react";
 import { railItemClass, railSectionClass } from "@/components/workspace/rail";
 import RailChevron from "@/components/workspace/RailChevron";
-import AboutLinks from "@/components/workspace/AboutLinks";
 import { useState } from "react";
 import { buildSimpleProjectNav } from "@/lib/projectSimpleNav";
 import { setProjectMenuIconOnly, setProjectMenuPinned, useProjectMenuIconOnly, useProjectMenuPinned } from "@/lib/projectMenuStore";
@@ -92,10 +91,9 @@ export default function ProjectSideNav({
   const control = "flex items-center gap-1.5 rounded-lg p-1.5 text-[11px] font-medium text-dark-slate/45 hover:bg-dark-slate/[0.05] hover:text-dark-slate";
 
   // The left column of the three-column workspace (#840): this project, its
-  // rooms (the inbox count on Hem) and "Om och kontakt", since the footer isn't
-  // shown there. The site's own menu, search, conversations and profile are in
-  // the header, as on every other page (Niklas, 2026-12-23). Dragged almost shut
-  // it's icons only.
+  // rooms (the inbox count on Hem). The rest is in the site's header and footer,
+  // as on every other page (Niklas, 2026-12-23). Dragged almost shut it's icons
+  // only.
   if (alwaysShown) {
     const mode = icons ? "icon" : "full";
     return (
@@ -124,7 +122,6 @@ export default function ProjectSideNav({
             </button>
             {roomsOpen && <nav aria-label={t("navGroupsLabel")}>{entries.map((e) => row(e.key, e.label, e.href, e.icon, e.matches(pathname), e.badge))}</nav>}
           </div>
-          <AboutLinks rail={mode} />
         </div>
       </div>
     );
