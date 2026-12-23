@@ -18,5 +18,5 @@ export default async function ProjectMenuRow({ slug, projectId }: { slug: string
     { key: "faq", label: t("menuFaq"), href: `${base}/faq`, count: counts.faq },
     { key: "arbetsyta", label: t("menuWorkspace"), href: `${base}/arbetsyta`, divider: true },
   ];
-  return <MenuRowNav slug={slug} entries={entries} label={t("menuProject")} />;
+  return <MenuRowNav slug={slug} entries={entries} label={t("menuLabel")} />;
 }

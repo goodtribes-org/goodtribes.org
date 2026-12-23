@@ -1,6 +1,7 @@
 "use client";
 
 import { usePathname } from "@/i18n/navigation";
+import { isProjectPage } from "@/lib/projectPagePath";
 
 // The four people at the very bottom of every page, in the light of the part
 // of the site you're in (Niklas, 2026-12-23), with the leaf figures small and
@@ -10,14 +11,17 @@ import { usePathname } from "@/i18n/navigation";
 const PEOPLE = ["gron", "bla", "rod", "orange"] as const;
 
 // Day: the start page, about and the rest. Morning: dreams, projects and your
-// own work. Evening: organisations, challenges and funding calls.
+// own work. Evening: organisations, challenges and funding calls. Open: a
+// project's own pages, where the page's sky runs on behind the hills.
 const LIGHT = {
+  open: { sky: "transparent", land: "none", veil: "transparent" },
   day: { sky: "linear-gradient(#FCFCFB, #CFE5FB 45%, #A9D5FB)", land: "none", veil: "transparent" },
   morning: { sky: "linear-gradient(#FCFCFB, #FFEBD6 45%, #FFD3AE)", land: "saturate(1.1)", veil: "linear-gradient(rgba(255,196,130,0), rgba(255,190,120,.42) 45%, rgba(255,200,120,.1) 85%)" },
   evening: { sky: "linear-gradient(#FCFCFB, #EADFF3 40%, #C3B8E8)", land: "saturate(.95) brightness(.95)", veil: "linear-gradient(rgba(150,120,210,0), rgba(150,110,200,.36) 45%, rgba(110,90,180,.16) 85%)" },
 } as const;
 
 function lightFor(path: string): keyof typeof LIGHT {
+  if (isProjectPage(path)) return "open";
   if (/^\/(projects|ideas|ideaverkstad|micro-tasks|dashboard|my-goodtribes)(\/|$)/.test(path)) return "morning";
   if (/^\/(org|challenges|utlysningar)(\/|$)/.test(path)) return "evening";
   return "day";
@@ -26,21 +30,26 @@ function lightFor(path: string): keyof typeof LIGHT {
 // Each one keeps to the person in its own colour (Niklas): green on the
 // outside to the left, blue and red beside theirs, and orange, the one who
 // shows the way, has wandered off to see the world, further the wider the
-// window is. `left` is % of the people's row, by the figure's middle.
+// window is. `left` is % of the people's row, by the figure's middle. Red is
+// drawn apart: it waters the same plant as the woman in red (HELPER).
 const FIGURES: { image: string; left: string; className: string; pose: string }[] = [
   { image: "analytikern", left: "clamp(-46px, -3.8%, -12px)", className: "bottom-4 h-[38px] sm:bottom-6 sm:h-[62px] lg:h-[84px]", pose: "rotate(-7deg)" },
   { image: "coachen", left: "49.6%", className: "bottom-4 h-[28px] sm:bottom-6 sm:h-[44px] lg:h-[58px]", pose: "rotate(-5deg)" },
-  { image: "projektledaren", left: "76.5%", className: "bottom-4 h-[36px] sm:bottom-6 sm:h-[60px] lg:h-[78px]", pose: "rotate(8deg)" },
   { image: "ideutvecklaren", left: "calc(100% + clamp(14px, (100vw - 1100px) * 0.27, 440px))", className: "bottom-6 h-[36px] sm:bottom-7 sm:h-[56px] lg:bottom-9 lg:h-[70px]", pose: "rotate(10deg)" },
 ];
 
+// The red one helps with the watering, so it is measured against her picture
+// and scales with it. In front of the people: on a phone the man's hand would
+// otherwise cover its can.
+const HELPER = "absolute bottom-1.5 left-[68.88%] z-[1] h-auto w-[13.81%] max-w-none sm:bottom-3 sm:left-[68.58%] sm:w-[11.93%]";
+
 export default function FooterScene() {
   const light = LIGHT[lightFor(usePathname())];
-  const land = { backgroundImage: "url(/img/arbetsyta/landskap.webp)", filter: light.land };
+  const land = { backgroundImage: "url(/img/arbetsyta/kullar.webp)", filter: light.land };
   const landClass = "absolute inset-x-0 bottom-0 h-[200px] bg-repeat-x [background-position:center_bottom] [background-size:auto_100%] sm:h-[270px] lg:h-[300px]";
   return (
     <div aria-hidden className="relative h-[210px] overflow-hidden sm:h-[300px] lg:h-[340px]" style={{ background: light.sky }}>
-      <div className={`${landClass} [mask-image:linear-gradient(to_bottom,transparent,black_40%)]`} style={land} />
+      <div className={`${landClass} ${light === LIGHT.open ? "[mask-image:linear-gradient(to_bottom,transparent,black_9%)]" : "[mask-image:linear-gradient(to_bottom,transparent,black_40%)]"}`} style={land} />
       <div className="absolute inset-0" style={{ background: light.veil }} />
 
       <div className="absolute inset-x-0 bottom-0 mx-auto h-full max-w-[1300px] px-[8%] sm:px-[7%]">
@@ -60,6 +69,7 @@ export default function FooterScene() {
         {PEOPLE.map((p) => (
           <img key={p} src={`/img/sidfot/vandrare-${p}.webp`} alt="" loading="lazy" className="h-auto w-[22%] max-w-[215px] sm:w-[19%]" />
         ))}
+        <img src="/img/sidfot/vattna-rod.webp" alt="" loading="lazy" className={HELPER} />
       </div>
     </div>
   );

@@ -119,6 +119,18 @@
 .prose :where(a) { color: var(--color-seagrass, #43aa8b); text-decoration: none; }
 .prose :where(a):hover { text-decoration: underline; }
 
+/* A project's story on its page (#962): large headings, in the project's
+   colour where there is a link or a list. --display and --c come from
+   StoryText and the project's layout. */
+.prose.story { font-size: 18px; line-height: 1.65; color: var(--color-dark-slate); }
+.prose.story :is(h1, h2, h3) { font-family: var(--display); font-size: clamp(26px, 1.5vw + 12px, 30px); font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; text-wrap: balance; margin: 1.1em 0 0.35em; }
+.prose.story > :first-child { margin-top: 0; }
+.prose.story > :last-child { margin-bottom: 0; }
+.prose.story :is(h1, h2, h3) + p { margin-top: 0; }
+.prose.story a { color: var(--c); text-decoration: underline; text-underline-offset: 4px; }
+.prose.story li::marker { color: var(--c); }
+.prose.story img { max-width: 100%; border-radius: 20px; }
+
 .prose :where(code) {
   font-size: 0.875em;
   font-family: ui-monospace, monospace;

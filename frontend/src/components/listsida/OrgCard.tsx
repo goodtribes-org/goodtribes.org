@@ -29,7 +29,7 @@ export default function OrgCard({ org: o, index }: { org: OrgCardData; index: nu
   const t = useTranslations("OrgPage");
   const skills = o.skills.length > MAX_SKILLS ? `${o.skills.slice(0, MAX_SKILLS).join(", ")} +${o.skills.length - MAX_SKILLS}` : o.skills.join(", ");
   const meadow = (
-    <span aria-hidden className="absolute inset-0 flex items-center justify-center bg-repeat-x pb-10" style={{ backgroundImage: "url(/img/arbetsyta/landskap.webp)", backgroundSize: "auto 100%", backgroundPosition: `${(index * 41 + 12) % 100}% 100%` }}>
+    <span aria-hidden className="absolute inset-0 flex items-center justify-center bg-repeat-x pb-10" style={{ backgroundImage: "url(/img/arbetsyta/kullar.webp)", backgroundSize: "auto 100%", backgroundPosition: `${(index * 41 + 12) % 100}% 100%` }}>
       <span className={`${display} flex h-24 w-24 items-center justify-center rounded-full bg-white text-[52px] font-extrabold text-navy shadow-[0_12px_28px_-12px_rgba(18,72,108,.6)]`}>{o.name.trim().charAt(0).toUpperCase()}</span>
     </span>
   );

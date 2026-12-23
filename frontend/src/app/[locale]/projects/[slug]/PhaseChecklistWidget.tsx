@@ -1,9 +1,11 @@
 "use client";
 
-import { useEffect, useMemo, useState, useTransition, type CSSProperties } from "react";
+import { useEffect, useMemo, useState, useTransition } from "react";
+import { Check } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toggleChecklistItem } from "./(workspace)/edit/actions";
-import { getChecklistForPhase, PHASE_COLORS, type ProjectPhaseValue } from "@/lib/projectPhase";
+import { DISPLAY_PHASES, getChecklistForPhase, phaseIndex, type ProjectPhaseValue } from "@/lib/projectPhase";
+import { ASIDE_HEADING } from "./pageStyle";
 
 interface Props {
   slug: string;
@@ -17,12 +19,10 @@ interface Props {
   lastDecision?: string | null;
 }
 
-// Sidebar counterpart to PhaseMenuBar's popover checklist — same underlying
-// InitiativeChecklistItem rows and toggleChecklistItem action, just always
-// visible for the project's current phase instead of tucked behind a click.
-// Styled as "Din fasresa" so it visually pairs with the phase arrows above
-// (same per-phase color from PHASE_COLORS), instead of a generic
-// "Checklista: {phase}" label.
+// Where the project is, in the page's right column (#962): the six phases in
+// the project's colour, what goes on now, and the phase's checklist one click
+// away: the same InitiativeChecklistItem rows and toggleChecklistItem action
+// as PhaseMenuBar (leads tick them).
 export default function PhaseChecklistWidget({ slug, phase, completedKeys, autoDoneKeys = [], canEdit, lastDecision }: Props) {
   const tPhase = useTranslations("ProjectPhase");
   const tWidget = useTranslations("PhaseChecklistWidget");
@@ -41,11 +41,8 @@ export default function PhaseChecklistWidget({ slug, phase, completedKeys, autoD
   const checklist = getChecklistForPhase(phase);
   if (!checklist || checklist.length === 0) return null;
 
-  const doneCount = checklist.filter((item) => doneKeys.has(item.key)).length;
+  const at = phaseIndex(phase);
   const current = checklist.find((item) => !doneKeys.has(item.key));
-  const pct = Math.round((doneCount / checklist.length) * 100);
-  const phaseColor = PHASE_COLORS[phase];
-  const barStyle = { "--phase-color-full": phaseColor } as CSSProperties;
 
   function handleToggle(itemKey: string, done: boolean) {
     if (!canEdit || auto.has(itemKey)) return;
@@ -59,30 +56,25 @@ export default function PhaseChecklistWidget({ slug, phase, completedKeys, autoD
   }
 
   return (
-    <section className="bg-white border border-muted-teal/30 rounded-xl p-4">
-      <h2 className="text-sm font-bold text-dark-slate">{tWidget("heading")}</h2>
-      <div className="flex items-center justify-between mt-1 mb-2">
-        {/* Dark text, not the phase color: the warm scale's yellow and
-            orange are too light to read as text on white. */}
-        <span className="text-xs font-medium text-dark-slate/70">
-          {tWidget("phaseProgress", { phase: tPhase(phase), done: doneCount, total: checklist.length })}
-        </span>
-      </div>
-      <div className="h-1.5 rounded-full bg-muted-teal/15 overflow-hidden mb-3" style={barStyle}>
-        <div
-          className="h-full rounded-full bg-[color:var(--phase-color-full)] transition-all"
-          style={{ width: `${pct}%` }}
-        />
-      </div>
-      <p className="text-xs text-dark-slate">
+    <div>
+      <h2 className={ASIDE_HEADING}>{tWidget("heading")}</h2>
+      <ol className="mt-3 grid grid-cols-3 gap-x-1.5 gap-y-3">
+        {DISPLAY_PHASES.map((p, i) => (
+          <li key={p.value} aria-current={i === at ? "step" : undefined} className={`border-t-[5px] pt-1 text-sm ${i <= at ? "border-[color:var(--c)] font-bold text-dark-slate" : "border-dark-slate/15 text-[#4A514D]"}`}>
+            {i < at && <Check className="mr-0.5 inline h-3.5 w-3.5" aria-label={tWidget("phaseDone")} />}
+            {tPhase(p.value)}
+          </li>
+        ))}
+      </ol>
+      <p className="mt-3 text-base leading-snug text-dark-slate">
         {current ? tWidget.rich("now", { step: tChecklist(current.key), b: (c) => <b>{c}</b> }) : tWidget("allDone")}
       </p>
-      {lastDecision && <p className="mt-1 text-xs text-dark-slate">{tWidget.rich("lastDecision", { decision: lastDecision, b: (c) => <b>{c}</b> })}</p>}
+      {lastDecision && <p className="mt-1 text-sm text-dark-slate/75">{tWidget.rich("lastDecision", { decision: lastDecision, b: (c) => <b>{c}</b> })}</p>}
       <button
         type="button"
         onClick={() => setExpanded((v) => !v)}
         aria-expanded={expanded}
-        className="mt-2 text-xs font-medium text-seagrass hover:underline"
+        className="mt-1 inline-flex min-h-9 items-center text-sm font-semibold text-dark-slate/75 underline underline-offset-4 hover:text-dark-slate"
       >
         {expanded ? tWidget("hideChecklist") : tWidget("showChecklist")}
       </button>
@@ -102,7 +94,7 @@ export default function PhaseChecklistWidget({ slug, phase, completedKeys, autoD
                 onChange={(e) => handleToggle(item.key, e.target.checked)}
                 className="accent-seagrass w-4 h-4 mt-0.5 flex-shrink-0"
               />
-              <span className={`text-xs leading-snug ${done ? "text-dark-slate/30 line-through" : "text-dark-slate/80"}`}>
+              <span className={`text-sm leading-snug ${done ? "text-dark-slate/60 line-through" : "text-dark-slate/80"}`}>
                 {tChecklist(item.key)}
               </span>
             </label>
@@ -110,6 +102,6 @@ export default function PhaseChecklistWidget({ slug, phase, completedKeys, autoD
         })}
       </div>
       )}
-    </section>
+    </div>
   );
 }

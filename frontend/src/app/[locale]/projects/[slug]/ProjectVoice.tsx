@@ -1,41 +1,52 @@
-// "Varför jag gör det här" and "Det här har vi lärt oss" on the project page
-// (#275): the founder's own words from Drömguiden, and what the interviews
+import { handwritingFontThin } from "@/lib/fonts";
+import { DISPLAY } from "./pageStyle";
+
+const HEADING = `${DISPLAY} text-balance text-[26px] font-extrabold leading-[1.1] tracking-tight text-dark-slate sm:text-[30px]`;
+
+// The founder's own words (#275, #962), large and in the project's colour: this
+// is where a project sounds like the people in it.
+export function FounderQuote({ quote, by }: { quote: string; by: string | null }) {
+  return (
+    <blockquote className="rounded-[20px] bg-[color:var(--c)] px-6 py-7 text-white sm:px-9 sm:py-9">
+      <p className={`${handwritingFontThin.className} text-balance text-[28px] leading-tight sm:text-[38px]`}>{quote}</p>
+      {by && <footer className="mt-3 text-base font-semibold">{by}</footer>}
+    </blockquote>
+  );
+}
+
+// "Varför jag gör det här" and "Det här har vi lärt oss" (#275), as chapters of
+// the story: the founder's own words from Drömguiden, and what the interviews
 // taught them (the latest interview synthesis). Renders nothing when neither
 // exists, so a project never shows empty headings.
 export default function ProjectVoice({
   why,
   founderName,
   learnings,
-  accent,
   labels,
 }: {
   why: string | null;
   founderName: string | null;
   learnings: string[];
-  accent: string;
   labels: { why: string; whyBy: string; learned: string; learnedSource: string };
 }) {
-  if (!why && learnings.length === 0) return null;
   return (
-    <div className={`grid gap-4 ${why && learnings.length ? "sm:grid-cols-2" : ""}`}>
+    <>
       {why && (
-        <section className="bg-white border border-muted-teal/30 rounded-xl p-5">
-          <h2 className="text-xs font-bold uppercase tracking-wider text-coral">{labels.why}</h2>
-          <blockquote className="mt-2 border-l-4 pl-3 italic text-dark-slate leading-relaxed" style={{ borderColor: accent }}>
-            ”{why}”
-          </blockquote>
-          {founderName && <p className="mt-1 pl-4 text-xs text-dark-slate/60">{labels.whyBy}</p>}
+        <section>
+          <h2 className={HEADING}>{labels.why}</h2>
+          <blockquote className="mt-3 border-l-4 border-[color:var(--c)] pl-4 text-[18px] leading-[1.65] text-dark-slate">”{why}”</blockquote>
+          {founderName && <p className="mt-1.5 pl-5 text-base text-dark-slate/70">{labels.whyBy}</p>}
         </section>
       )}
       {learnings.length > 0 && (
-        <section className="bg-white border border-muted-teal/30 rounded-xl p-5">
-          <h2 className="text-xs font-bold uppercase tracking-wider text-coral">{labels.learned}</h2>
-          <ul className="mt-2 list-disc pl-4 space-y-1 text-sm text-dark-slate">
+        <section>
+          <h2 className={HEADING}>{labels.learned}</h2>
+          <ul className="mt-3 list-disc space-y-1.5 pl-5 text-[18px] leading-normal text-dark-slate marker:text-[color:var(--c)]">
             {learnings.map((l) => <li key={l}>{l}</li>)}
           </ul>
-          <p className="mt-2 text-xs text-dark-slate/50">{labels.learnedSource}</p>
+          <p className="mt-2 text-sm text-dark-slate/70">{labels.learnedSource}</p>
         </section>
       )}
-    </div>
+    </>
   );
 }

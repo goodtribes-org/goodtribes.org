@@ -3,22 +3,30 @@ import { prisma } from "@/lib/prisma";
 import { notFound } from "next/navigation";
 import ProjectHero from "../ProjectHero";
 import ProjectMenuRow from "../ProjectMenuRow";
+import ProjectSky from "../ProjectSky";
+import { projectColor } from "@/lib/projectColor";
+import { toProxyUrl } from "@/lib/storageUrl";
 
 // Every page of a project a visitor reads — Projektet, Stöd, Teamet,
 // Kommentarer, Uppdateringar, FAQ — shares the card and the menu row on top;
+// on the project's sky and in its own colour (#962);
 // the page itself is only what's under them. Arbetsyta has its own layout.
 // Gated here too: Next renders a layout and its page in parallel, so the
 // card must not leak a draft's name on its own (see projectDraftGate).
 export default async function ProjectPublicLayout({ children, params }: { children: React.ReactNode; params: Promise<{ slug: string; locale: string }> }) {
   const { slug, locale } = await params;
   await notFoundUnlessVisible(slug);
-  const project = await prisma.project.findUnique({ where: { slug }, select: { id: true } });
+  const project = await prisma.project.findUnique({ where: { slug }, select: { id: true, sdgGoals: true, coverImageUrl: true } });
   if (!project) notFound();
+  const color = projectColor(project.sdgGoals);
   return (
-    <div className="flex flex-1 flex-col">
+    <div className="relative -mt-8 flex flex-1 flex-col overflow-x-clip" style={{ "--c": color, "--t": `color-mix(in oklab, ${color} 12%, white)` } as React.CSSProperties}>
+      <ProjectSky picture={project.coverImageUrl ? toProxyUrl(project.coverImageUrl) : null} />
+      <div data-project-inner className="flex flex-1 flex-col">
       <ProjectHero slug={slug} locale={locale} />
       <ProjectMenuRow slug={slug} projectId={project.id} />
       {children}
+      </div>
     </div>
   );
 }

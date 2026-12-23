@@ -5,6 +5,8 @@ import { useLocale } from "next-intl";
 import { useDialogFocus } from "@/lib/useDialogFocus";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { Clock, MapPin } from "lucide-react";
+import { DISPLAY } from "./pageStyle";
 import type { OpenFirstTask } from "@/lib/firstTasks";
 import { offerFirstTask, takeFirstTask, withdrawOffer } from "./first-task-actions";
 import { NEW_ACCOUNT_MAX_OPEN } from "@/lib/firstTaskLimits";
@@ -178,28 +180,29 @@ export default function FirstTasksPanel({ tasks, slug, projectTitle, userId, tex
     <div id="forsta-uppgifter" tabIndex={-1} className="scroll-mt-24 outline-none">
       {tasks.length > 0 && (
       <>
-      <p className="text-sm font-semibold text-dark-slate">
-        {t("panelHeading")} <span className="text-[11px] font-normal text-dark-slate/50">· {t("panelStep")}</span>
-      </p>
-      <p className="mt-0.5 mb-2 text-xs text-dark-slate/60">{t("panelIntro")}</p>
-      <ul className="flex flex-col gap-2">
+      <p className="mb-3 text-sm leading-snug text-dark-slate/75">{t("panelIntro")}</p>
+      <ul className="flex flex-col gap-2.5">
         {tasks.map((task) => (
-          <li key={task.id} className="rounded-lg border border-muted-teal/30 p-2.5">
-            <p lang={textLang} className="text-sm font-semibold leading-tight text-dark-slate">{task.title}</p>
-            {task.why && <p lang={textLang} className="mt-0.5 text-xs text-dark-slate/60 line-clamp-2">{task.why}</p>}
-            <div className="mt-1.5 flex items-center justify-between gap-2">
-              <TaskChips task={task} />
+          <li key={task.id} className="rounded-2xl bg-[color:var(--t)] p-4">
+            {task.time && <p className="mb-1 flex items-center gap-1.5 text-[15px] font-bold text-dark-slate"><Clock className="h-4 w-4" aria-hidden /> {t(`time_${task.time}`)}</p>}
+            <p lang={textLang} className={`${DISPLAY} hyphens-auto break-words text-lg font-bold leading-tight text-dark-slate`}>{task.title}</p>
+            {task.why && <p lang={textLang} className="mt-1 line-clamp-2 text-sm leading-snug text-dark-slate/80">{task.why}</p>}
+            <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-dark-slate/80">
+              <span className="inline-flex items-center gap-1"><MapPin className="h-3.5 w-3.5" aria-hidden /> {task.place ?? t("remote")}</span>
+              <span>{t("tokens", { count: task.tokens })}</span>
+            </p>
+            <div className="mt-2.5">
               {task.myOffer === "PENDING" ? (
-                <span className="flex shrink-0 items-center gap-1.5 text-[11px] font-semibold text-seagrass">
+                <span className="flex items-center gap-1.5 text-sm font-semibold text-dark-slate">
                   ✓ {t("myOffer_PENDING")}
-                  <button type="button" onClick={() => startTransition(async () => { await withdrawOffer(task.id); router.refresh(); })} className="font-normal text-dark-slate/50 underline">
+                  <button type="button" onClick={() => startTransition(async () => { await withdrawOffer(task.id); router.refresh(); })} className="font-normal underline">
                     {t("withdraw")}
                   </button>
                 </span>
               ) : task.full ? (
-                <span className="shrink-0 text-[11px] text-dark-slate/50">{t("full")}</span>
+                <span className="text-sm text-dark-slate/75">{t("full")}</span>
               ) : (
-                <button type="button" data-take-button={task.id} onClick={() => setOpen(task)} className="shrink-0 rounded-full bg-coral px-3 py-1 text-xs font-bold text-white hover:bg-coral/90">
+                <button type="button" data-take-button={task.id} onClick={() => setOpen(task)} className="min-h-9 rounded-full bg-coral px-4 py-1.5 text-sm font-bold text-white hover:bg-coral/90">
                   {t("readTask")}
                 </button>
               )}

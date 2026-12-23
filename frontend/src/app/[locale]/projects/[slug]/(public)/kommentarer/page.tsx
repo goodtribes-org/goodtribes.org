@@ -9,6 +9,7 @@ import { notFoundUnlessVisible } from "@/lib/projectDraftGate";
 import { timeAgo } from "@/lib/timeAgo";
 import { COMMENT_TARGET, REPLY_TARGET } from "@/lib/projectConversation";
 import { newHomeDisplayFont } from "@/components/ny-startsida/fonts";
+import PagePanel from "../PagePanel";
 import CommentsView, { type CommentEntry, type CommentThread } from "./CommentsView";
 
 // Kommentarer (#386): the public conversation about a project. See
@@ -78,11 +79,11 @@ export default async function CommentsPage({ params }: { params: Promise<{ slug:
 
   return (
     <>
-        <div className="mx-auto w-full max-w-[720px] px-4 pb-16 pt-6 sm:px-8">
+        <PagePanel narrow>
           <h1 className={`${newHomeDisplayFont.className} m-0 text-3xl font-bold text-dark-slate`}>{t("commentsHeading")}</h1>
           <p className="m-0 mb-5 mt-2 text-sm text-dark-slate/60">{t("commentsIntro")}</p>
           <CommentsView slug={slug} threads={threads} loggedIn={!!userId} loginHref={`/login?callbackUrl=${encodeURIComponent(`/projects/${slug}/kommentarer`)}`} />
-        </div>
+        </PagePanel>
     </>
   );
 }
