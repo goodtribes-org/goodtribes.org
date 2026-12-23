@@ -149,7 +149,7 @@ export type FirstTaskFilters = {
   sdg: number | null;
   form: "nonprofit" | "commercial" | null;
   phase: "IDEA" | "PILOT" | "PRODUCTION" | "ESTABLISH" | "SCALE" | "IMPACT" | null;
-  // "quarter" (MIN15 only) is the start page's own, never from the URL.
+  // "quarter" is MIN15 only.
   time: "quarter" | "short" | "recurring" | null;
   place: "remote" | "onsite" | null;
 };
@@ -167,7 +167,7 @@ export function parseFirstTaskFilters(sp: Record<string, string | string[] | und
     sdg: Number.isInteger(sdg) && sdg >= 1 && sdg <= 17 ? sdg : null,
     form: pick(one("form"), ["nonprofit", "commercial"] as const),
     phase: pick(one("phase"), PHASE_FILTERS),
-    time: pick(one("time"), ["short", "recurring"] as const),
+    time: pick(one("time"), ["quarter", "short", "recurring"] as const),
     place: pick(one("place"), ["remote", "onsite"] as const),
   };
 }

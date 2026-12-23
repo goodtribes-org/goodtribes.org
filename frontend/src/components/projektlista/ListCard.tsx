@@ -2,6 +2,7 @@ import { useLocale, useTranslations } from "next-intl";
 import type { ProjectPhase } from "@prisma/client";
 import { Hand } from "lucide-react";
 import { Link } from "@/i18n/navigation";
+import { CARD, tone } from "@/components/listsida/styles";
 import { newHomeDisplayFont } from "@/components/ny-startsida/fonts";
 import { htmlToText } from "@/lib/htmlToText";
 import { toDisplayPhase } from "@/lib/projectPhase";
@@ -43,7 +44,7 @@ export default function ListCard({ project: p, index }: { project: ListCardProje
   const phase = p.archivedAt ? tCard("phaseArchived") : tPhase(toDisplayPhase(p.phase));
 
   return (
-    <Link href={`/projects/${p.slug}`} className="group flex h-full flex-col overflow-hidden rounded-[20px] border border-[#DEE1DD] bg-white transition-[border-color,box-shadow] hover:border-[#B9BFB9] hover:shadow-[0_14px_30px_-18px_rgba(27,31,29,.4)] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-navy">
+    <Link href={`/projects/${p.slug}`} className={`${CARD} ${tone("feel").ring}`}>
       <span className="relative block aspect-[2/1] w-full overflow-hidden sm:aspect-[3/2]" style={{ background: `color-mix(in oklab, ${colour} 22%, white)` }}>
         {p.imageUrl ? (
           <img src={toProxyUrl(p.imageUrl)} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none" />

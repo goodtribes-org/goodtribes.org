@@ -1,0 +1,44 @@
+import { useLocale, useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
+import { newHomeDisplayFont } from "@/components/ny-startsida/fonts";
+import type { FirstTaskListItem } from "@/lib/firstTasks";
+import { sdgLabelsFor } from "@/lib/sdg";
+import type { MatchReason } from "@/lib/taskMatchRules";
+import { CARD, tone } from "./styles";
+
+const display = newHomeDisplayFont.className;
+
+// A first task on /micro-tasks. The time leads, as on the start page: it's
+// what decides whether someone can. `reason`: why it fits the signed-in person (#709).
+export default function TaskCard({ task, reason }: { task: FirstTaskListItem; reason?: MatchReason | null }) {
+  const t = useTranslations("FirstTasksDiscover");
+  const tHome = useTranslations("NewHomePage.valueSections");
+  const tTask = useTranslations("FirstTasks");
+  const locale = useLocale();
+  const tint = tone("live").tint;
+  return (
+    <Link href={`/projects/${task.project.slug}?take=${task.id}#forsta-uppgifter`} className={`${CARD} ${tone("live").ring}`}>
+      <span className={`${display} flex h-[104px] items-end gap-2.5 px-4 pb-3 text-seagrass ${tint}`}>
+        {task.time ? (
+          <>
+            <span aria-hidden={task.time === "RECURRING"} className="text-[68px] font-extrabold leading-[.85] tracking-tight">{tHome(`time.${task.time}.number`)}</span>
+            <span className="pb-0.5 text-xl font-bold">{tHome(`time.${task.time}.unit`)}</span>
+          </>
+        ) : (
+          <span className="text-2xl font-bold">{t("ownPace")}</span>
+        )}
+      </span>
+      <span className="flex flex-1 flex-col p-4 pb-5">
+        <span lang={task.project.lang} className={`${display} hyphens-auto break-words text-[21px] font-bold leading-tight group-hover:text-seagrass`}>{task.title}</span>
+        {task.why && <span lang={task.project.lang} className="mt-1.5 line-clamp-3 text-base leading-snug text-[#4A514D]">{task.why}</span>}
+        {reason && (
+          <span className={`mt-3 rounded-xl px-3 py-2 text-[15px] font-semibold leading-snug text-seagrass ${tint}`}>
+            {reason.kind === "skill" ? t("fitsSkill", { skill: reason.skill }) : t("fitsGoal", { goal: reason.goal, label: sdgLabelsFor(locale)[reason.goal] ?? "" })}
+          </span>
+        )}
+        <span lang={task.project.lang} className="mt-auto pt-4 text-[15px] font-semibold leading-snug">{task.project.title}</span>
+        <span className="mt-0.5 text-[15px] font-semibold text-seagrass">{t("placeAndTokens", { place: task.place ?? tTask("remote"), count: task.tokens })}</span>
+      </span>
+    </Link>
+  );
+}

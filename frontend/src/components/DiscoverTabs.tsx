@@ -21,6 +21,9 @@ export function activeDiscoverTab(pathname: string): string | null {
   return DISCOVER_TABS.find((tab) => pathname === tab.href)?.key ?? null;
 }
 
+// The line under the tab is in the list's colour (components/listsida).
+const LARGE_LINE: Partial<Record<string, string>> = { projects: "border-navy", tasks: "border-seagrass", dreams: "border-coral" };
+
 // search: false on /search itself, which has its own box. large: the start
 // page's look, on the lists that have it (/projects), which bring their own search.
 export default function DiscoverTabs({ query = "", search = true, large = false }: { query?: string; search?: boolean; large?: boolean }) {
@@ -38,7 +41,7 @@ export default function DiscoverTabs({ query = "", search = true, large = false 
             key={tab.key}
             href={tab.href}
             aria-current={tab.key === active ? "page" : undefined}
-            className={`shrink-0 border-b-[3px] py-2 text-lg focus-visible:outline focus-visible:outline-[3px] focus-visible:-outline-offset-2 focus-visible:outline-navy ${tab.key === active ? "border-navy font-bold" : "border-transparent text-[#4A514D] hover:border-[#C9CEC9]"}`}
+            className={`shrink-0 border-b-[3px] py-2 text-lg focus-visible:outline focus-visible:outline-[3px] focus-visible:-outline-offset-2 focus-visible:outline-navy ${tab.key === active ? `${LARGE_LINE[tab.key] ?? "border-[#1B1F1D]"} font-bold` : "border-transparent text-[#4A514D] hover:border-[#C9CEC9]"}`}
           >
             {t(tab.labelKey)}
           </Link>

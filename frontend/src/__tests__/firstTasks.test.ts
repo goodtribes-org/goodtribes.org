@@ -57,6 +57,7 @@ describe("parseFirstTaskFilters", () => {
   });
 
   it("drops unknown or malformed values", () => {
+    expect(parseFirstTaskFilters({ time: "quarter" }).time).toBe("quarter");
     expect(parseFirstTaskFilters({ q: "   ", sdg: "18", form: "x", phase: "SPRINT", time: ["short"], place: "moon" })).toEqual({
       q: null, sdg: null, form: null, phase: null, time: null, place: null,
     });
