@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
+import { Share2 } from "lucide-react";
+import { PILL } from "@/components/listsida/styles";
 
 export default function ShareButton({
   url,
@@ -14,7 +16,8 @@ export default function ShareButton({
   text?: string;
   // "header": a plain share icon sized like the site header's other icons.
   // "block": fills its container, sized like the project page's Gilla button.
-  variant?: "icon" | "button" | "header" | "block";
+  // "pill": the round button on a coloured top; its panel hangs from the nearest positioned parent.
+  variant?: "icon" | "button" | "header" | "block" | "pill";
 }) {
   const t = useTranslations("ShareButton");
   const [open, setOpen] = useState(false);
@@ -55,7 +58,7 @@ export default function ShareButton({
   ];
 
   return (
-    <div className={variant === "block" ? "relative block w-full" : "relative inline-block"}>
+    <div className={variant === "pill" ? "contents" : variant === "block" ? "relative block w-full" : "relative inline-block"}>
       {variant === "header" ? (
         <button
           onClick={() => setOpen((o) => !o)}
@@ -70,6 +73,15 @@ export default function ShareButton({
             <circle cx="18" cy="19" r="2.5" />
             <path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4" />
           </svg>
+        </button>
+      ) : variant === "pill" ? (
+        <button
+          type="button"
+          onClick={() => setOpen((o) => !o)}
+          aria-expanded={open}
+          className={`${PILL} gap-2 border-2 border-white/70 hover:bg-white hover:text-[#1B1F1D] focus-visible:outline-current`}
+        >
+          <Share2 className="h-5 w-5" aria-hidden /> {t("shareTitle")}
         </button>
       ) : variant === "icon" ? (
         <button
@@ -97,7 +109,7 @@ export default function ShareButton({
       )}
 
       {open && (
-        <div className="absolute right-0 z-50 mt-2 w-80 border border-muted-teal/40 rounded-lg p-4 bg-white shadow-lg">
+        <div className={`absolute z-50 mt-2 w-80 max-w-full ${variant === "pill" ? "left-0 top-full" : "right-0"} border border-muted-teal/40 rounded-lg p-4 bg-white shadow-lg`}>
           <div className="flex items-center justify-between mb-3">
             <h3 className="text-sm font-semibold text-dark-slate">{t("shareTitle")}</h3>
             <button
