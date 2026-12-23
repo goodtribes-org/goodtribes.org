@@ -1,13 +1,13 @@
 import { auth } from "@/auth";
-import { getUnreadRoomIds } from "@/lib/rooms";
+import { getUnreadCounts } from "@/lib/rooms";
 import { NextResponse } from "next/server";
 
-// Polled by the messages sidebar (every 15s while it's mounted) so unread
-// dots for DMs, groups, and channels update live without a navigation/reload.
+// Read by the header and by Samtal, so their unread numbers follow along
+// without a reload.
 export async function GET() {
   const session = await auth();
-  if (!session?.user?.id) return NextResponse.json({ unreadRoomIds: [] });
+  if (!session?.user?.id) return NextResponse.json({ unreadRoomIds: [], counts: {} });
 
-  const unreadRoomIds = await getUnreadRoomIds(session.user.id);
-  return NextResponse.json({ unreadRoomIds });
+  const counts = await getUnreadCounts(session.user.id);
+  return NextResponse.json({ unreadRoomIds: Object.keys(counts), counts });
 }

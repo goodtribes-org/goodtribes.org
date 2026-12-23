@@ -1,3 +1,4 @@
+import { withTitle } from "@/lib/forumRules";
 import { prisma } from "@/lib/prisma";
 import { htmlToPreviewText } from "@/lib/renderBody";
 import { timeAgo } from "@/lib/timeAgo";
@@ -147,7 +148,7 @@ export async function fetchActivityItems(
         orderBy: { createdAt: "desc" },
         take: LIMIT,
         select: {
-          id: true, body: true, roomId: true, createdAt: true,
+          id: true, title: true, body: true, roomId: true, createdAt: true,
           author: { select: { id: true, name: true, image: true } },
           room: { select: { project: { select: { id: true, title: true, slug: true, imageUrl: true } } } },
         },
@@ -265,8 +266,8 @@ export async function fetchActivityItems(
         actorId: m.author.id, avatarName: m.author.name, avatarImage: m.author.image, projectImage: project.imageUrl,
         projectName: project.title, projectHref: `/projects/${project.slug}`, projectId: project.id,
         action: t("sentMessage"),
-        body: htmlToPreviewText(m.body),
-        href: `/messages/${m.roomId}`, date: m.createdAt,
+        body: htmlToPreviewText(withTitle(m)),
+        href: `/messages/${m.roomId}?m=${m.id}`, date: m.createdAt,
       };
     }),
     ...dedupedKanbanComments.map((c) => ({

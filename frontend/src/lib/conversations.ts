@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { getDirectAndGroupRooms, getProjectChannelGroups, getOrgChannelGroups } from "@/lib/rooms";
+import { withTitle } from "@/lib/forumRules";
 import { htmlToPreviewText } from "@/lib/renderBody";
 import { toProxyUrl } from "@/lib/storageUrl";
 
@@ -47,7 +48,7 @@ export async function getMyConversations(userId: string, take = 30): Promise<Con
         select: {
           id: true,
           lastMessageAt: true,
-          messages: { where: { threadParentId: null, hiddenAt: null }, orderBy: { createdAt: "desc" }, take: 1, select: { body: true } },
+          messages: { where: { threadParentId: null, hiddenAt: null }, orderBy: { createdAt: "desc" }, take: 1, select: { title: true, body: true } },
         },
       })
     : [];
@@ -72,7 +73,7 @@ export async function getMyConversations(userId: string, take = 30): Promise<Con
         title: `#${c.name ?? "kanal"}`,
         context: c.context,
         image: null,
-        preview: preview(meta?.messages[0]?.body),
+        preview: meta?.messages[0] ? preview(withTitle(meta.messages[0])) : null,
         // A channel nobody has written in yet has no "last" time worth showing
         lastAt: meta?.messages[0] ? meta.lastMessageAt.toISOString() : null,
         unread: c.unread,

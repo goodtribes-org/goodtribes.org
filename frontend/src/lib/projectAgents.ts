@@ -1,3 +1,4 @@
+import { withTitle } from "@/lib/forumRules";
 import { prisma } from "@/lib/prisma";
 import type AnthropicSdk from "@anthropic-ai/sdk";
 import { hasPendingAiBatch, runOrQueue } from "@/lib/aiBatch";
@@ -121,10 +122,10 @@ export async function runSummaryJob(p: AgentProject, now = new Date()): Promise<
     where,
     orderBy: { createdAt: "desc" },
     take: 80,
-    select: { body: true, room: { select: { name: true } }, author: { select: { name: true } } },
+    select: { title: true, body: true, room: { select: { name: true } }, author: { select: { name: true } } },
   });
   messages.reverse();
-  const posts = messages.map((m) => `#${m.room.name} ${m.author.name ?? "?"}: ${m.body.replace(/<[^>]*>/g, " ")}`).join("\n");
+  const posts = messages.map((m) => `#${m.room.name} ${m.author.name ?? "?"}: ${withTitle(m).replace(/<[^>]*>/g, " ")}`).join("\n");
   const r = await runOrQueue(
     { task: "agent.summarize-discussion", initiator: "AGENT", jobId: agentJobId(p.id, "summary", now), kind: "assist", userId: null, projectId: p.id, language: "project" },
     {

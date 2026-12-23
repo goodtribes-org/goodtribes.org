@@ -5,6 +5,7 @@ import { getRoomAccess } from "@/lib/roomAuth";
 import { markRoomRead } from "@/lib/rooms";
 import { publishToRoom } from "@/lib/redis";
 import { toProxyUrl } from "@/lib/storageUrl";
+import { withTitle } from "@/lib/forumRules";
 
 // One conversation for the panel: the latest messages (oldest first), whether
 // you can post, and what the composer needs. Opening it marks it read — only
@@ -26,7 +27,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ roomId:
       where: { roomId, threadParentId: null, hiddenAt: null, deletedAt: null },
       orderBy: { createdAt: "desc" },
       take: TAKE,
-      select: { id: true, body: true, createdAt: true, author: { select: { id: true, name: true, image: true } } },
+      select: { id: true, title: true, body: true, createdAt: true, author: { select: { id: true, name: true, image: true } } },
     }),
     access.room.type === "DM" || access.room.type === "GROUP"
       ? prisma.roomParticipant.findMany({ where: { roomId, userId: { not: userId } }, select: { user: { select: { name: true } } } })
@@ -58,7 +59,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ roomId:
     organisationId: room.organisationId,
     messages: latest.reverse().map((m) => ({
       id: m.id,
-      body: m.body,
+      body: withTitle(m),
       createdAt: m.createdAt.toISOString(),
       mine: m.author?.id === userId,
       author: m.author ? { name: m.author.name, image: m.author.image ? toProxyUrl(m.author.image) : null } : null,

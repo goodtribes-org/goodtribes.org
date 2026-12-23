@@ -8,6 +8,8 @@ import { notFound } from "next/navigation";
 import { after } from "next/server";
 import { getTranslations } from "next-intl/server";
 import { auth } from "@/auth";
+import { listTopics } from "@/lib/forum";
+import { topicLines } from "@/lib/forumRules";
 import { prisma } from "@/lib/prisma";
 import { notFoundUnlessVisible } from "@/lib/projectDraftGate";
 import { getProjectRole, isLeadRole, isSiteAdmin } from "@/lib/authz";
@@ -75,7 +77,6 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 }
 
 const firstName = (name: string | null | undefined) => name?.split(" ")[0] ?? "?";
-const plain = (html: string) => html.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
 
 function Face({ name, image, size = 24 }: { name: string | null; image: string | null; size?: number }) {
   return (
@@ -193,7 +194,7 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
   const monthEnd = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59);
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
 
-  const [timeline, ticked, openPolls, coach, todoCards, rooms, messages, monthEvents, upcomingEvents, upcomingMilestones, columns, wikiPages, githubOpen, files] = await Promise.all([
+  const [timeline, ticked, openPolls, coach, todoCards, forum, monthEvents, upcomingEvents, upcomingMilestones, columns, wikiPages, githubOpen, files] = await Promise.all([
     getProjectTimeline(project, userId),
     prisma.initiativeChecklistItem.findMany({ where: { projectId: project.id, completedAt: { not: null } }, select: { itemKey: true } }),
     prisma.poll.findMany({ where: { projectSlug: slug, status: "open" }, orderBy: { createdAt: "desc" }, take: 4, select: { id: true, title: true } }),
@@ -208,28 +209,7 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
       take: 8,
       select: { id: true, title: true, column: true, dueDate: true },
     }),
-    prisma.room.findMany({
-      where: { type: "PROJECT_CHANNEL", projectId: project.id },
-      orderBy: [{ pinned: "desc" }, { lastMessageAt: "desc" }],
-      take: 5,
-      select: {
-        id: true,
-        name: true,
-        _count: { select: { messages: true } },
-        messages: {
-          where: { threadParentId: null },
-          orderBy: { createdAt: "desc" },
-          take: 1,
-          select: { body: true, createdAt: true, author: { select: { name: true, image: true } } },
-        },
-      },
-    }),
-    prisma.message.findMany({
-      where: { room: { type: "PROJECT_CHANNEL", projectId: project.id }, threadParentId: null },
-      orderBy: { createdAt: "desc" },
-      take: 6,
-      select: { id: true, body: true, createdAt: true, author: { select: { name: true, image: true } } },
-    }),
+    prisma.room.findMany({ where: { type: "PROJECT_CHANNEL", projectId: project.id }, select: { id: true } }).then((r) => listTopics(r.map((x) => x.id), 5)),
     prisma.calendarEvent.findMany({ where: { projectSlug: slug, startsAt: { gte: monthStart, lte: monthEnd } }, select: { startsAt: true } }),
     prisma.calendarEvent.findMany({ where: { projectSlug: slug, startsAt: { gte: today } }, orderBy: { startsAt: "asc" }, take: 4, select: { id: true, title: true, startsAt: true } }),
     prisma.milestone.findMany({ where: { projectId: project.id, dueDate: { gte: today } }, orderBy: { dueDate: "asc" }, take: 4, select: { id: true, title: true, dueDate: true } }),
@@ -611,51 +591,19 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
               </div>
             )}
 
-            {/* Forum: the project's channels, newest post on top */}
+            {/* Forum: the topics with the newest messages (#970) */}
             <Tile title={t("forum")} href={`/messages?project=${slug}`}>
-              {rooms.length === 0 ? (
+              {forum.topics.length === 0 ? (
                 <Empty text={t("forumEmpty")} />
               ) : (
-                <>
-                  {rooms[0].messages[0] && (
-                    <div className="mb-3 border-b pb-3" style={{ borderColor: SOFT }}>
-                      <div className="flex items-center gap-2">
-                        <Face name={rooms[0].messages[0].author.name} image={rooms[0].messages[0].author.image} size={28} />
-                        <span className="text-xs" style={{ color: SUBTLE }}>
-                          <strong style={{ color: INK }}>{rooms[0].messages[0].author.name}</strong> · #{rooms[0].name} · {dateFmt(rooms[0].messages[0].createdAt)}
-                        </span>
-                      </div>
-                      <p className="m-0 mt-1.5 line-clamp-3 text-[13px] leading-snug" style={{ color: MUTED }}>{plain(rooms[0].messages[0].body)}</p>
-                    </div>
-                  )}
-                  <ul className="m-0 list-none space-y-2.5 p-0">
-                    {rooms.map((r) => (
-                      <li key={r.id} className="flex items-center gap-2 text-[13px]">
-                        <span className="font-bold" style={{ color: SUBTLE }}>#</span>
-                        <span className="min-w-0 flex-1 truncate font-semibold">{r.name}</span>
-                        <span className="shrink-0 text-[11px]" style={{ color: SUBTLE }}>{t("posts", { count: r._count.messages })}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </>
-              )}
-            </Tile>
-
-            {/* Chatt: the latest messages, oldest first like a conversation */}
-            <Tile title={t("chat")} href={`/messages?project=${slug}`}>
-              {messages.length === 0 ? (
-                <Empty text={t("chatEmpty")} />
-              ) : (
-                <ul className="m-0 list-none space-y-2.5 p-0">
-                  {[...messages].reverse().map((m) => (
-                    <li key={m.id} className="flex items-start gap-2">
-                      <Face name={m.author.name} image={m.author.image} />
-                      <div className="min-w-0">
-                        <p className="m-0 text-[11px]" style={{ color: SUBTLE }}>
-                          <strong style={{ color: INK }}>{firstName(m.author.name)}</strong> {dateFmt(m.createdAt)}
-                        </p>
-                        <p className="m-0 line-clamp-2 rounded-lg px-2.5 py-1 text-[13px] leading-snug" style={{ background: "#F6F4EF" }}>{plain(m.body)}</p>
-                      </div>
+                <ul className="m-0 list-none space-y-3 p-0">
+                  {forum.topics.map((x) => (
+                    <li key={x.id} className="flex items-start gap-2.5">
+                      <Face name={x.author.name} image={x.author.image} size={28} />
+                      <span className="min-w-0 flex-1">
+                        <span className="line-clamp-2 text-[14px] font-semibold leading-snug" style={{ color: INK }}>{x.deleted ? t("forumDeleted") : topicLines(x).heading || t("forumFile")}</span>
+                        <span className="block text-xs" style={{ color: SUBTLE }}>{firstName(x.author.name)} · {x.answers > 0 ? t("forumAnswers", { count: x.answers }) : t("forumWaiting")}</span>
+                      </span>
                     </li>
                   ))}
                 </ul>

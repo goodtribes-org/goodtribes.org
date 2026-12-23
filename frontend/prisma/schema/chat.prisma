@@ -80,6 +80,9 @@ model Message {
   room           Room              @relation(fields: [roomId], references: [id], onDelete: Cascade)
   authorId       String
   author         User              @relation("SentMessages", fields: [authorId], references: [id], onDelete: Cascade)
+  // A topic's heading in a project's or organisation's forum (#970). Only on
+  // top-level messages there; older posts have none and show their first line.
+  title          String?
   body           String            @db.Text
   threadParentId String?
   threadParent   Message?          @relation("MessageThread", fields: [threadParentId], references: [id], onDelete: NoAction, onUpdate: NoAction)

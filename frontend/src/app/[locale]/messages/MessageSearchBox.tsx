@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect } from "react";
 import { Link } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
+import { Search } from "lucide-react";
 import { searchRoomMessages } from "./actions";
 
 type Hit = { id: string; roomId: string; body: string; authorName: string; createdAt: number };
@@ -62,40 +63,42 @@ export function MessageSearchBox({ roomId, placeholder }: Props) {
   }, [open]);
 
   return (
-    <div ref={containerRef} className="relative">
+    <div ref={containerRef} className="relative shrink-0" onKeyDown={(e) => e.key === "Escape" && setOpen(false)}>
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-label={t("searchAriaLabel")}
         title={t("searchAriaLabel")}
-        className="p-1.5 text-dark-slate/50 hover:text-seagrass transition-colors"
+        aria-expanded={open}
+        className="flex h-11 w-11 items-center justify-center rounded-full text-dark-slate hover:bg-[#EEF4F0]"
       >
-        🔍
+        <Search className="h-5 w-5" aria-hidden />
       </button>
       {open && (
-        <div className="absolute right-0 mt-1 w-80 bg-white border border-muted-teal/30 rounded-lg shadow-lg z-30 p-2">
+        <div className="absolute right-0 z-30 mt-1 w-[min(20rem,calc(100vw-56px))] rounded-[20px] border border-[#D5DDD8] bg-white p-3 shadow-xl">
           <input
             autoFocus
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={effectivePlaceholder}
-            className="w-full px-2.5 py-1.5 border border-muted-teal/30 rounded-md text-sm focus:outline-none focus:border-seagrass"
+            aria-label={effectivePlaceholder}
+            className="w-full rounded-2xl border border-[#8FA399] px-3.5 py-2 text-base placeholder:text-dark-slate/70 focus:border-seagrass focus:outline-none focus:ring-2 focus:ring-seagrass/30"
           />
           <div className="mt-2 max-h-72 overflow-y-auto">
-            {loading && <p className="text-xs text-dark-slate/40 px-1 py-2">{t("searching")}</p>}
+            {loading && <p className="px-1 py-2 text-[15px] text-dark-slate/80">{t("searching")}</p>}
             {!loading && query.trim().length >= 2 && results.length === 0 && (
-              <p className="text-xs text-dark-slate/40 px-1 py-2">{t("noResults")}</p>
+              <p className="px-1 py-2 text-[15px] text-dark-slate/80">{t("noResults")}</p>
             )}
             {results.map((hit) => (
               <Link
                 key={hit.id}
                 href={`/messages/${hit.roomId}?m=${hit.id}`}
                 onClick={() => setOpen(false)}
-                className="block px-2 py-1.5 rounded-md hover:bg-dry-sage/20 text-sm"
+                className="block rounded-xl px-2 py-2 text-[15px] hover:bg-[#EEF4F0]"
               >
                 <span className="font-semibold text-dark-slate">{hit.authorName}</span>{" "}
-                <span className="text-dark-slate/60">{snippet(hit.body)}</span>
+                <span className="text-dark-slate/80">{snippet(hit.body)}</span>
               </Link>
             ))}
           </div>
