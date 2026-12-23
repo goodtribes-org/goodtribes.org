@@ -92,7 +92,7 @@ export const AI_TASKS = {
 
   // ─── Phases: fills, drafts and gates ──────────────────────────────────────
   "phase.fill": { feature: "project-plan", category: "planning", tier: "standard", payer: "project", initiators: BACKGROUND, agentRole: "strategist" },
-  "uppstart.draft": { feature: "project-plan", category: "planning", tier: "standard", payer: "project", initiators: USER, agentRole: "strategist" },
+  "uppstart.draft": { feature: "project-plan", category: "planning", tier: "standard", payer: "project", initiators: USER, agentRole: "idea-developer" },
   "uppstart.impact-model": { feature: "impact-model", category: "planning", tier: "fast", payer: "project", initiators: USER, agentRole: "strategist" },
   "lansering.draft": { feature: "project-plan", category: "planning", tier: "standard", payer: "project", initiators: USER, agentRole: "strategist" },
   "lansering.pilot-summary": { feature: "project-plan", category: "analysis", tier: "standard", payer: "project", initiators: USER, agentRole: "analyst" },

@@ -5712,7 +5712,7 @@
       "intro_person_month": "Du har pratat mycket med coachen den här månaden. Öppna coachen från ett av dina projekt, eller fortsätt nästa månad.",
       "failed": "Coachen kunde inte svara. Försök igen."
     },
-    "notHuman": "Coachen är inte en människa. Vill du prata med någon i teamet hittar du dem i dina samtal.",
+    "notHuman": "Coachen är inte en människa. Du bestämmer.",
     "sees": {
       "summary": "Vad ser coachen?",
       "page": "Sidan du står på nu ({page}).",
@@ -7827,8 +7827,8 @@
     "mentorDraft": "Mentorer kan svara först när projektet är publicerat."
   },
   "AgentSuggestions": {
-    "title": "Förslag från agenterna",
-    "notHuman": "Agenterna är inte människor – ni bestämmer.",
+    "title": "Förslag till er",
+    "notHuman": "Från hjälparna. De är inte människor, och ni bestämmer.",
     "stillHead": "Inget har hänt i projektet på {days} dagar.",
     "stillSub": "Vill ni ta upp tråden igen? Se vad som ligger på tavlan, eller ta bort förslaget om ni pausar medvetet.",
     "stuckHead": "\"{title}\" har stått i Pågår i två veckor.",

@@ -12,6 +12,7 @@
 // Since #366 the bar is the phone's way in only: on a computer (md and up) the
 // header's ⌂ icon leads to the same things, so the bar hides.
 
+import AgentFace from "@/components/ai/AgentFace";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
@@ -217,8 +218,8 @@ export default function PersonalBar() {
                 className="relative flex flex-col items-center gap-0.5 px-4 py-2 text-[11px] text-dark-slate/70 hover:text-dark-slate sm:flex-row sm:gap-1.5 sm:px-3 sm:py-3 sm:text-sm"
               >
                 {coachOn ? (
-                  <span className="relative flex h-[18px] w-[18px] items-center justify-center rounded-full bg-[#E8531F] text-[10px] text-white sm:h-4 sm:w-4" aria-hidden="true">
-                    ✦
+                  <span className="relative -mt-1.5 sm:mt-0" aria-hidden="true">
+                    <AgentFace role="coach" size={24} />
                     {coachWaiting && <span className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full border-2 border-white bg-[#F39A3D]" />}
                   </span>
                 ) : (

@@ -2,7 +2,7 @@ import type { AiMode, Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { canAiWrite, isProvenanceField, type ProvenanceEntity, type ProvenanceInfo } from "@/lib/fieldProvenance";
 import { AI_TASKS, type AiTaskKey } from "@/lib/aiTasks";
-import { agentUserIds, getAgentUser } from "@/lib/aiAgents";
+import { agentUserIds, getAgentUser, roleForEmail, type AgentRole } from "@/lib/aiAgents";
 import { parseProposableField } from "@/lib/proposableFields";
 import { loadProposableValues } from "@/lib/proposableFieldStore";
 import { SUPERSEDED_NOTE } from "@/lib/agentRevisions";
@@ -56,7 +56,7 @@ export async function createAiSuggestion(
 
 // "rev:<id>" is an agent's proposed change (#596); a bare id is an old
 // AiFieldSuggestion row, shown until someone handles it.
-export type PendingSuggestion = { id: string; content: string; author?: string | null };
+export type PendingSuggestion = { id: string; content: string; author?: string | null; role?: AgentRole | null };
 
 export const REVISION_PREFIX = "rev:";
 
@@ -74,12 +74,12 @@ export async function getPendingSuggestions(
     prisma.projectRevision.findMany({
       where: { projectId, status: "PENDING", field: { startsWith: `${entity}.` }, authorId: { in: [...agents] } },
       orderBy: { createdAt: "asc" },
-      select: { id: true, field: true, proposedValue: true, author: { select: { name: true } } },
+      select: { id: true, field: true, proposedValue: true, author: { select: { name: true, email: true } } },
     }),
   ]);
   const out: Record<string, PendingSuggestion> = Object.fromEntries(legacy.map((r) => [r.field, { id: r.id, content: r.content }]));
   for (const r of revisions) {
-    out[r.field.slice(entity.length + 1)] = { id: `${REVISION_PREFIX}${r.id}`, content: r.proposedValue, author: r.author.name };
+    out[r.field.slice(entity.length + 1)] = { id: `${REVISION_PREFIX}${r.id}`, content: r.proposedValue, author: r.author.name, role: roleForEmail(r.author.email) };
   }
   return out;
 }

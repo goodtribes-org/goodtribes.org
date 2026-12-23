@@ -292,7 +292,7 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
   const agentItems: AgentSuggestionItem[] = agentSuggestions.map((a) => ({
     id: a.id,
     kind: a.kind,
-    role: a.role,
+    role: a.role in AGENT_ROLES ? (a.role as AgentRole) : null,
     roleName: AGENT_ROLES[a.role as AgentRole]?.name[lang] ?? a.role,
     title: a.title,
     body: a.body,

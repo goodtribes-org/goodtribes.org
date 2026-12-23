@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { AGENT_LOOKS } from "@/lib/agentLooks";
 import { AI_TASKS, type AiAgentRole, type AiTaskKey } from "@/lib/aiTasks";
 
 // AI-motorns plan steg 14 (#526): the AI works in six roles, each with its own
@@ -31,42 +32,42 @@ export const AGENT_ROLES: Record<AgentRole, AgentDefinition> = {
     name: { sv: "Coachen", en: "The coach" },
     tone: "Varm och rak, ställer en fråga i taget och lämnar besluten till människorna.",
     writesThrough: ["svar i samtal", "utkast som en människa sparar"],
-    image: "/agents/coachen.svg",
+    image: AGENT_LOOKS.coach.face,
   },
   strategist: {
     email: "strategen@agent.invalid",
     name: { sv: "Strategen", en: "The strategist" },
     tone: "Saklig och framåtblickande, skiljer på det teamet vet och det som är antaganden.",
     writesThrough: ["fasernas utkast", "underlag inför grindarna", "kort i Review"],
-    image: "/agents/strategen.svg",
+    image: AGENT_LOOKS.strategist.face,
   },
   "project-lead": {
     email: "projektledaren@agent.invalid",
     name: { sv: "Projektledaren", en: "The project lead" },
     tone: "Konkret och kortfattad, bryter ner arbetet i nästa steg.",
     writesThrough: ["förslag på uppgifter", "kort i Review"],
-    image: "/agents/projektledaren.svg",
+    image: AGENT_LOOKS["project-lead"].face,
   },
   "idea-developer": {
     email: "ideutvecklaren@agent.invalid",
     name: { sv: "Idéutvecklaren", en: "The idea developer" },
     tone: "Nyfiken och öppen, bygger vidare på det människorna har sagt.",
     writesThrough: ["inlägg i Idéverkstaden", "utkast i drömfasen", "kort i Review"],
-    image: "/agents/ideutvecklaren.svg",
+    image: AGENT_LOOKS["idea-developer"].face,
   },
   analyst: {
     email: "analytikern@agent.invalid",
     name: { sv: "Analytikern", en: "The analyst" },
     tone: "Noggrann och ärlig, anger källor och säger när underlaget är tunt.",
     writesThrough: ["omvärldsbevakning", "granskningar och sammanställningar", "kostnadsvaktens larm till site-admins (#734, bara förslag, inga AI-anrop)"],
-    image: "/agents/analytikern.svg",
+    image: AGENT_LOOKS.analyst.face,
   },
   communications: {
     email: "kommunikatoren@agent.invalid",
     name: { sv: "Kommunikatören", en: "The communicator" },
     tone: "Tydlig och mänsklig, skriver så att någon utanför projektet förstår.",
     writesThrough: ["utkast till uppdateringar, översättningar och ansökningar"],
-    image: "/agents/kommunikatoren.svg",
+    image: AGENT_LOOKS.communications.face,
   },
 };
 
@@ -87,6 +88,11 @@ const AGENT_EMAILS = [STEWARD.email, LEGACY_AI_EMAIL, ...AGENT_ROLE_KEYS.map((r)
 /** Which tasks a role carries out: read from the registry (lib/aiTasks.ts). */
 export function tasksForRole(role: AgentRole): AiTaskKey[] {
   return (Object.keys(AI_TASKS) as AiTaskKey[]).filter((k) => AI_TASKS[k].agentRole === role);
+}
+
+/** Which role an account is, or null for anyone else. */
+export function roleForEmail(email: string | null | undefined): AgentRole | null {
+  return AGENT_ROLE_KEYS.find((r) => AGENT_ROLES[r].email === email?.toLowerCase()) ?? null;
 }
 
 export function isAgentEmail(email: string | null | undefined): boolean {
@@ -127,10 +133,25 @@ export function getStewardUser(): Promise<AgentUser> {
 let agentIds: { ids: Set<string>; at: number } | null = null;
 const AGENT_IDS_TTL_MS = 60_000;
 
+// An account made before its role got a new picture (#942) is updated the first
+// time anyone meets it, not only when the agent next writes something.
+async function refreshAgentPictures(rows: { id: string; email: string | null; image: string | null }[]) {
+  const stale = rows.flatMap((r) => {
+    const role = roleForEmail(r.email);
+    return role && r.image !== AGENT_ROLES[role].image ? [{ id: r.id, image: AGENT_ROLES[role].image }] : [];
+  });
+  try {
+    await Promise.all(stale.map((r) => prisma.user.update({ where: { id: r.id }, data: { image: r.image } })));
+  } catch {
+    // Only a picture: the next lookup tries again.
+  }
+}
+
 /** Every agent account's id: the roles, the steward and the old AI participant. */
 export async function agentUserIds(): Promise<Set<string>> {
   if (agentIds && Date.now() - agentIds.at < AGENT_IDS_TTL_MS) return agentIds.ids;
-  const rows = await prisma.user.findMany({ where: { email: { in: AGENT_EMAILS } }, select: { id: true } });
+  const rows = await prisma.user.findMany({ where: { email: { in: AGENT_EMAILS } }, select: { id: true, email: true, image: true } });
+  await refreshAgentPictures(rows);
   agentIds = { ids: new Set(rows.map((r) => r.id)), at: Date.now() };
   return agentIds.ids;
 }

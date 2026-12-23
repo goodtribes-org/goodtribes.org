@@ -313,7 +313,7 @@ export default function CoachDock() {
                   ×
                 </button>
               </div>
-              <button type="button" onClick={answer} className="mt-2.5 rounded-full bg-[#E8531F] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#C2410C]">
+              <button type="button" onClick={answer} className="mt-2.5 rounded-full bg-action px-3 py-1.5 text-xs font-semibold text-white hover:bg-action-hover">
                 {t("answer")}
               </button>
             </div>
@@ -324,11 +324,11 @@ export default function CoachDock() {
               type="button"
               onClick={() => show()}
               aria-label={t("openAria")}
-              className="pointer-events-auto hidden items-center gap-2 rounded-full bg-[#253331] py-1.5 pl-1.5 pr-4 text-sm font-semibold text-white shadow-[0_8px_24px_-8px_rgba(37,51,49,.4)] hover:bg-[#1b2624] md:flex"
+              className="pointer-events-auto hidden items-center gap-2 rounded-full border border-[#E4E4DF] bg-white py-1.5 pl-1.5 pr-5 text-[15px] font-semibold text-dark-slate shadow-[0_8px_24px_-8px_rgba(37,51,49,.4)] hover:bg-[#F4FAFF] md:flex"
             >
               <span className="relative">
-                <CoachMark size={30} />
-                {nudge && <span className="absolute -right-0.5 -top-0.5 h-3 w-3 rounded-full border-2 border-[#253331] bg-[#F39A3D]" />}
+                <CoachMark size={44} />
+                {nudge && <span className="absolute -right-0.5 -top-0.5 h-3 w-3 rounded-full border-2 border-white bg-[#ff6600]" />}
               </span>
               {t("corner")}
             </button>
@@ -370,7 +370,7 @@ export default function CoachDock() {
                   aria-pressed={tab === k}
                   className={`gt-control flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm ${tab === k ? "bg-[#F3F1EC] font-semibold" : "text-dark-slate/70 hover:bg-[#F6F6F3] hover:text-dark-slate"}`}
                 >
-                  {k === "coach" && <CoachMark size={20} />}
+                  {k === "coach" && <CoachMark size={24} />}
                   {k === "coach" ? t("tabCoach") : t("tabHelp")}
                 </button>
               ))}

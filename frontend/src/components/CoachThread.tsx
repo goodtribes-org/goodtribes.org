@@ -6,6 +6,8 @@
 // prata med en människa" is always there and takes you to your people in the
 // conversation panel — never "call us".
 
+import AgentFace from "@/components/ai/AgentFace";
+import { AGENT_LOOKS } from "@/lib/agentLooks";
 import { getOpenCard } from "@/lib/openCard";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
@@ -16,14 +18,11 @@ import type { CoachMessageView, CoachState, CoachTurnResult } from "@/lib/coach"
 import type { CoachAction } from "@/lib/coachActions";
 
 const LEVELS: CoachLevel[] = ["OFF", "CALM", "DIRECT", "PUSHY"];
-const ACCENT = "#E8531F";
+const FIGURE = AGENT_LOOKS.coach;
 
+/** The coach's face (#942): the blue leaf figure. */
 export function CoachMark({ size = 36 }: { size?: number }) {
-  return (
-    <span className="flex shrink-0 items-center justify-center rounded-full text-white" style={{ width: size, height: size, background: ACCENT, fontSize: size * 0.45 }} aria-hidden="true">
-      ✦
-    </span>
-  );
+  return <AgentFace role="coach" size={size} />;
 }
 
 // One button: what it does and which card, or, once pressed, what happened
@@ -44,9 +43,9 @@ function ActionButton({ action, busy, disabled, onPress }: { action: CoachAction
       type="button"
       onClick={onPress}
       disabled={disabled}
-      className="max-w-full truncate rounded-full border border-[#E8531F] bg-white px-3 py-1.5 text-left text-xs text-dark-slate hover:bg-[#FDEEE7] disabled:opacity-50"
+      className="max-w-full truncate rounded-full border border-action bg-white px-3 py-1.5 text-left text-xs text-dark-slate hover:bg-[#EFFAD3] disabled:opacity-50"
     >
-      <span className="font-semibold text-[#C2410C]">{busy ? t("busy") : t(what)}</span> · {action.title}
+      <span className="font-semibold text-action">{busy ? t("busy") : t(what)}</span> · {action.title}
     </button>
   );
 }
@@ -126,6 +125,14 @@ export default function CoachThread({
   return (
     <>
       {/* Who the coach is, honestly: a role, not a made-up person — and yours to tune */}
+      <div className="relative h-[132px] shrink-0 overflow-hidden [@media(max-height:600px)]:h-auto" style={{ background: FIGURE.tint }}>
+        {FIGURE.figure && <img {...FIGURE.figure} alt="" className="absolute bottom-0 right-4 h-[118px] w-auto [@media(max-height:600px)]:hidden" />}
+        <div className="relative w-1/2 px-4 py-3 [@media(max-height:600px)]:w-auto">
+          <h2 className="m-0 text-xl font-bold leading-tight">{t("corner")}</h2>
+          {/* Said once, where it's seen: the coach isn't a person (EU AI Act, art. 50). */}
+          <p className="m-0 mt-1 text-[13px] leading-snug">{t("notHuman")}</p>
+        </div>
+      </div>
       <div className="flex flex-wrap items-center gap-2 px-4 pt-3 text-[11px] text-dark-slate/60">
         <span className="flex-1">{t("about")}</span>
         <span className="flex items-center gap-0.5 rounded-full bg-[#F3F1EC] p-0.5" role="radiogroup" aria-label={t("levelLabel")}>
@@ -157,9 +164,9 @@ export default function CoachThread({
             </div>
           ) : (
             <div key={m.id} className="flex items-end gap-2">
-              <CoachMark size={28} />
+              <CoachMark size={36} />
               <div className="max-w-[85%]">
-                <div className={`rounded-2xl rounded-bl-sm px-3 py-2 ${m === last ? "bg-[#FDEEE7] outline outline-2 outline-[#E8531F]" : "bg-[#F3F1EC]"}`}>
+                <div className={`rounded-2xl rounded-bl-sm px-3 py-2 ${m === last ? "bg-[#D3E6F5]" : "bg-[#EAF3FA]"}`}>
                   <p className="m-0 whitespace-pre-wrap">{m.body}</p>
                   {m.draft && (
                     <div className="mt-2 rounded-lg bg-white px-3 py-2 text-[13px] text-dark-slate/80">
@@ -169,7 +176,7 @@ export default function CoachThread({
                         onClick={() => {
                           navigator.clipboard?.writeText(m.draft ?? "").then(() => setCopied(m.id)).catch(() => {});
                         }}
-                        className="mt-1.5 text-xs font-semibold text-[#C2410C] hover:underline"
+                        className="mt-1.5 text-xs font-semibold text-action hover:underline"
                       >
                         {copied === m.id ? t("copied") : t("copy")}
                       </button>
@@ -190,19 +197,19 @@ export default function CoachThread({
         )}
         {(pending || thinking) && (
           <div className="flex items-end gap-2">
-            <CoachMark size={28} />
-            <p className="m-0 rounded-2xl rounded-bl-sm bg-[#F3F1EC] px-3 py-2 text-dark-slate/60">{t("thinking")}</p>
+            <CoachMark size={36} />
+            <p className="m-0 rounded-2xl rounded-bl-sm bg-[#EAF3FA] px-3 py-2 text-dark-slate/60">{t("thinking")}</p>
           </div>
         )}
         {error && <p className="m-0 text-xs text-[#B42318]">{error}</p>}
 
-        <div className="flex flex-wrap gap-2 pl-9 text-xs">
+        <div className="flex flex-wrap gap-2 pl-11 text-xs">
           {offers.map((q, i) => (
             <button
               key={q}
               type="button"
               onClick={() => send(q)}
-              className={`rounded-full px-3 py-1.5 ${i === 0 ? "bg-[#E8531F] font-semibold text-white" : "border border-[#E4E4DF] hover:bg-[#F6F6F3]"}`}
+              className={`rounded-full px-3 py-1.5 ${i === 0 ? "bg-action font-semibold text-white hover:bg-action-hover" : "border border-[#E4E4DF] hover:bg-[#F6F6F3]"}`}
             >
               {q}
             </button>
@@ -215,11 +222,9 @@ export default function CoachThread({
         <div ref={endRef} />
       </div>
 
-      {/* Said quietly, once: the coach isn't a person (EU AI Act, art. 50). */}
-      <p className="m-0 border-t border-[#E4E4DF] px-4 pt-2 text-[11px] text-dark-slate/50">{t("notHuman")}</p>
       {/* What the coach is told (lib/coach.ts coachTurn, lib/coachTools.ts),
           so a person can say what it sees and do it without it (Codex H3). */}
-      <details className="px-4 pt-1 text-[11px] text-dark-slate/60">
+      <details className="border-t border-[#E4E4DF] px-4 pt-1 text-[11px] text-dark-slate/60">
         <summary className="inline-flex min-h-6 cursor-pointer items-center font-semibold hover:text-dark-slate">{t("sees.summary")}</summary>
         <ul className="m-0 mt-1 list-disc space-y-0.5 pl-4">
           <li>{t("sees.page", { page: pathname.replace(/^\/(sv|en)(?=\/|$)/, "") || "/" })}</li>
@@ -243,9 +248,9 @@ export default function CoachThread({
           onChange={(e) => setText(e.target.value)}
           placeholder={t("placeholder")}
           maxLength={2000}
-          className="min-w-0 flex-1 rounded-full bg-[#F3F1EC] px-4 py-2 text-sm outline-none focus:ring-2 focus:ring-[#E8531F]/40"
+          className="min-w-0 flex-1 rounded-full bg-[#F3F1EC] px-4 py-2 text-sm outline-none focus:ring-2 focus:ring-action/40"
         />
-        <button type="submit" disabled={pending || !text.trim()} className="rounded-full bg-[#253331] px-4 py-2 text-sm font-semibold text-white disabled:opacity-40">
+        <button type="submit" disabled={pending || !text.trim()} className="rounded-full bg-action px-4 py-2 text-sm font-semibold text-white disabled:opacity-40">
           {t("send")}
         </button>
       </form>
