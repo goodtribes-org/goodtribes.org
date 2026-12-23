@@ -8505,7 +8505,6 @@
     "projectHome": "Hem",
     "inboxShort": "Inkorg",
     "inboxCount": "{count, plural, one {# väntar i inkorgen} other {# väntar i inkorgen}}",
-    "aboutAndContact": "Om och kontakt",
     "home": "Hem",
     "myProjects": "Mina projekt",
     "showRooms": "Visa sidorna i {project}",

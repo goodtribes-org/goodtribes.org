@@ -8505,7 +8505,6 @@
     "projectHome": "Home",
     "inboxShort": "Inbox",
     "inboxCount": "{count, plural, one {# waiting in the inbox} other {# waiting in the inbox}}",
-    "aboutAndContact": "About and contact",
     "home": "Home",
     "myProjects": "My projects",
     "showRooms": "Show the pages of {project}",
