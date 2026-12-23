@@ -2,7 +2,7 @@ import { activeDiscoverTab, DISCOVER_TABS } from "../components/DiscoverTabs";
 
 // Upptäck (#685): the six lists are the tabs, in the plan's order.
 describe("Upptäck's tabs", () => {
-  it("are Projekt, Uppgifter, Öppna drömmar, Utmaningar, Utlysningar and Avslutade", () => {
+  it("are Projekt, Uppgifter, Öppna drömmar, Utmaningar, Utlysningar and Resultat", () => {
     expect(DISCOVER_TABS.map((t) => t.href)).toEqual(["/projects", "/micro-tasks", "/ideas", "/challenges", "/utlysningar", "/hall-of-impact"]);
   });
 

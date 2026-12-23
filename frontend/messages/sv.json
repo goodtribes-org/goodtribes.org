@@ -3411,15 +3411,36 @@
     "clearFilter": "Rensa filter →"
   },
   "HallOfImpactPage": {
-    "heading": "Våra resultat",
-    "subtitle": "Projekt som förändrat världen",
-    "completedProjects": "Avslutade projekt",
-    "totalContributors": "Bidragsgivare totalt",
-    "impactMetrics": "Impact-mätvärden",
-    "emptyState": "Inga avslutade projekt ännu. De bästa projekten hamnar här.",
-    "agenda2030": "Agenda 2030:",
-    "contributorsCount": "{count} bidragsgivare",
-    "readMore": "Läs mer →"
+    "metaTitle": "Våra resultat",
+    "heading": "Det här har vi gjort verkligt",
+    "body": "Drömmar som blev till något, och vad de har betytt för människor och miljö.",
+    "reviewedHeading": "Resultat vi har granskat",
+    "reviewedBody": "Projekten berättar själva vad de har åstadkommit. Vi går igenom underlaget innan en siffra visas här.",
+    "since": "{project}, sedan {year}",
+    "photoAlt": "Bild från {project}",
+    "approx": "Ca",
+    "atLeast": "Minst",
+    "readStory": "Läs hela historien",
+    "reviewed": "Granskat i {month}",
+    "facts": {
+      "units": "datorer till förskolor, skolor och ideella organisationer",
+      "purchaseValue": "kronor i inköpsvärde för utrustningen",
+      "co2": "ton koldioxid som aldrig släpptes ut, tack vare återbruk",
+      "volunteers": "frivilliga har hjälpts åt"
+    },
+    "projectsHeading": "Projekt som nått fram",
+    "projectsBody": "Några är avslutade, andra lever vidare. Vill du göra samma sak där du bor kan du börja från deras erfarenheter.",
+    "ownFigures": "Siffrorna på korten är projektens egna.",
+    "projectsBodyEmpty": "Här samlas projekten när de är klara eller har börjat ge resultat.",
+    "finished": "Avslutat {year}",
+    "ongoing": "Drivs vidare",
+    "cocreators": "{status}, {count} medskapare",
+    "emptyHeading": "De första är på väg",
+    "emptyBody": "GoodTribes är nytt, och projekten har precis börjat. Kom med redan nu, så är vi några av dem som firar här sedan.",
+    "emptyCta": "Se projekten",
+    "dreamHeading": "Vad gör vi verkligt härnäst?",
+    "dreamBody": "Alla resultat här började som en dröm. Dela din, så hjälps vi åt.",
+    "dreamCta": "Dela en dröm"
   },
   "FeedPage": {
     "pageTitle": "Plattformsflöde",
@@ -8365,7 +8386,7 @@
     "dreams": "Öppna drömmar",
     "challenges": "Utmaningar",
     "calls": "Utlysningar",
-    "finished": "Avslutade"
+    "finished": "Resultat"
   },
   "AgentActionsAdminPage": {
     "heading": "Agenternas logg",

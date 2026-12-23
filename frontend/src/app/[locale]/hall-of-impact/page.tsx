@@ -1,172 +1,62 @@
 export const revalidate = 60;
 
-import { PUBLIC_PROJECT_WHERE } from "@/lib/projectVisibility";
 import type { Metadata } from "next";
-import { Link } from "@/i18n/navigation";
-import { prisma } from "@/lib/prisma"
-import { SdgIcon } from "@/components/SdgIcon";
-import ShareButton from "@/components/ShareButton";
-import { APP_URL, buildMetadata } from "@/lib/metadata";
-import { getTranslations } from "next-intl/server";
-import { resolveProjectContent } from "@/lib/contentTranslation";
-import { routing } from "@/i18n/routing";
 import type { Locale } from "next-intl";
-import DiscoverTabs from "@/components/DiscoverTabs";
+import { getTranslations } from "next-intl/server";
+import { Link } from "@/i18n/navigation";
+import ListPage, { ShareDream } from "@/components/listsida/ListPage";
+import { ResultCard, ReviewedResult } from "@/components/listsida/ResultCards";
+import { GRID, PILL, PILL_DARK, tone } from "@/components/listsida/styles";
+import { newHomeDisplayFont } from "@/components/ny-startsida/fonts";
+import { VALUES } from "@/components/ny-startsida/values";
+import { buildMetadata } from "@/lib/metadata";
+import { getResults } from "@/lib/results";
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ locale: string }>;
-}): Promise<Metadata> {
+type Props = { params: Promise<{ locale: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "HallOfImpactPage" });
-  return buildMetadata({ locale, path: "/hall-of-impact", title: t("heading"), description: t("subtitle") });
+  return buildMetadata({ locale, path: "/hall-of-impact", title: t("metaTitle"), description: t("body") });
 }
 
-export default async function HallOfImpactPage({
-  params,
-}: {
-  params: Promise<{ locale: string }>;
-}) {
-  const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: "HallOfImpactPage" });
-  const projects = await prisma.project.findMany({
-    where: { ...PUBLIC_PROJECT_WHERE, OR: [{ phase: "IMPACT" }, { archivedAt: { not: null } }] },
-    include: {
-      alumni: { select: { id: true } },
-      impactMetrics: {
-        select: { label: true, unit: true, currentValue: true },
-        orderBy: { currentValue: "desc" },
-        take: 2,
-      },
-      _count: { select: { members: true } },
-      translations: locale !== routing.defaultLocale ? { where: { locale } } : false,
-    },
-    // Most recently finished first (målbilden: no maturity score, no ranking).
-    orderBy: [
-      { archivedAt: { sort: "desc", nulls: "last" } },
-      { createdAt: "desc" },
-    ],
-  });
+const H2 = `${newHomeDisplayFont.className} text-[32px] font-extrabold leading-tight`;
+const LEAD = "mb-5 mt-1 max-w-[70ch] text-lg text-[#4A514D]";
 
-  const totalAlumni = await prisma.projectAlumni.count();
+// Våra resultat (2026-12-23): what has been reviewed first, then the projects
+// that are finished or in the Impact phase. No totals across projects.
+export default async function ResultsPage({ params }: Props) {
+  const locale = (await params).locale as Locale;
+  const t = await getTranslations({ locale, namespace: "HallOfImpactPage" });
+  const { reviewed, others } = await getResults(locale);
 
   return (
-    <div className="max-w-5xl space-y-10">
-      <DiscoverTabs />
-      {/* Hero */}
-      <div className="text-center py-8">
-        <h1 className="text-3xl font-bold text-dark-slate mb-2">{t("heading")}</h1>
-        <p className="text-dark-slate/50 text-sm mb-4">{t("subtitle")}</p>
-        <div className="flex justify-center mb-6">
-          <ShareButton url={`${APP_URL}/${locale}/hall-of-impact`} title={`${t("heading")} — GoodTribes.org`} />
-        </div>
-
-        <div className="grid grid-cols-3 gap-3 sm:inline-flex sm:gap-8 bg-dry-sage/30 rounded-xl px-4 sm:px-8 py-4">
-          <div className="text-center">
-            <p className="text-2xl font-bold text-seagrass">{projects.length}</p>
-            <p className="text-xs text-dark-slate/50 mt-0.5">{t("completedProjects")}</p>
-          </div>
-          <div className="hidden sm:block w-px bg-muted-teal/30" />
-          <div className="text-center">
-            <p className="text-2xl font-bold text-seagrass">{totalAlumni}</p>
-            <p className="text-xs text-dark-slate/50 mt-0.5">{t("totalContributors")}</p>
-          </div>
-          <div className="hidden sm:block w-px bg-muted-teal/30" />
-          <div className="text-center">
-            <p className="text-2xl font-bold text-seagrass">
-              {projects.reduce((sum, p) => sum + p.impactMetrics.length, 0)}
-            </p>
-            <p className="text-xs text-dark-slate/50 mt-0.5">{t("impactMetrics")}</p>
-          </div>
-        </div>
-      </div>
-
-      {/* Grid */}
-      {projects.length === 0 ? (
-        <div className="border border-dashed border-muted-teal/40 rounded-xl p-16 text-center">
-          <p className="text-4xl mb-4">🏆</p>
-          <p className="text-dark-slate/40 text-sm">
-            {t("emptyState")}
-          </p>
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5">
-          {projects.map((project) => {
-            const content = resolveProjectContent(project, project.translations, locale as Locale);
-            return (
-            <Link
-              key={project.id}
-              href={`/projects/${project.slug}`}
-              className="flex flex-col border border-muted-teal/40 rounded-xl overflow-hidden bg-white hover:shadow-lg hover:border-muted-teal transition-all group"
-            >
-              {/* Image placeholder */}
-              <div className="aspect-video bg-gradient-to-br from-seagrass/20 to-muted-teal/20 flex items-center justify-center relative overflow-hidden">
-                {project.imageUrl ? (
-                  <img
-                    src={project.imageUrl}
-                    alt={content.title}
-                    className="object-cover w-full h-full"
-                  />
-                ) : (
-                  <span className="text-3xl">🌍</span>
-                )}
-              </div>
-
-              <div className="flex flex-col gap-2 p-4 flex-1">
-                <div className="flex items-start justify-between gap-2">
-                  <p className="font-semibold text-dark-slate text-sm leading-snug group-hover:text-coral transition-colors">
-                    {content.title}
-                  </p>
-                  {project.category && (
-                    <span className="text-[10px] font-semibold uppercase tracking-wide bg-dry-sage/40 text-dark-slate/60 rounded px-1.5 py-0.5 flex-shrink-0">
-                      {project.category}
-                    </span>
-                  )}
-                </div>
-
-                {/* SDG badges */}
-                {project.sdgGoals.length > 0 && (
-                  <div className="flex flex-wrap items-center gap-1">
-                    <span className="text-[9px] font-medium text-dark-slate/40 mr-0.5">{t("agenda2030")}</span>
-                    {project.sdgGoals.slice(0, 7).map((n) => (
-                      <SdgIcon key={n} n={n} size={24} />
-                    ))}
-                  </div>
-                )}
-
-                {/* Impact metrics */}
-                {project.impactMetrics.length > 0 && (
-                  <div className="space-y-1 mt-1">
-                    {project.impactMetrics.map((m) => (
-                      <div key={m.label} className="flex items-center gap-1.5">
-                        <span className="text-seagrass font-bold text-xs">
-                          {m.currentValue.toLocaleString(locale)}
-                        </span>
-                        <span className="text-xs text-dark-slate/50">
-                          {/* "6 familjer familjer som …": the label often starts with the unit already. */}
-                          {m.unit && !m.label.toLowerCase().startsWith(m.unit.toLowerCase()) ? `${m.unit} ` : ""}{m.label.toLowerCase()}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                )}
-
-                {/* Footer */}
-                <div className="mt-auto pt-2 flex items-center justify-between text-xs text-dark-slate/40">
-                  <span>
-                    {t("contributorsCount", { count: project.alumni.length })}
-                  </span>
-                  <span className="text-coral group-hover:underline text-xs font-medium">
-                    {t("readMore")}
-                  </span>
-                </div>
-              </div>
-            </Link>
-            );
-          })}
-        </div>
+    <ListPage value="do" base="/hall-of-impact" params={{}} heading={t("heading")} body={t("body")}>
+      {reviewed.length > 0 && (
+        <section className="mt-12">
+          <h2 className={H2}>{t("reviewedHeading")}</h2>
+          <p className={LEAD}>{t("reviewedBody")}</p>
+          <div className="space-y-6">{reviewed.map((p) => <ReviewedResult key={p.slug} project={p} />)}</div>
+        </section>
       )}
-    </div>
+
+      <section className="mt-16">
+        <h2 className={H2}>{t("projectsHeading")}</h2>
+        <p className={LEAD}>{others.length === 0 ? t("projectsBodyEmpty") : `${t("projectsBody")}${others.some((p) => p.impactMetrics.length > 0) ? ` ${t("ownFigures")}` : ""}`}</p>
+        {others.length > 0 ? (
+          <ul className={GRID}>{others.map((p, i) => <li key={p.slug}><ResultCard project={p} index={i} /></li>)}</ul>
+        ) : (
+          <div className={`flex flex-col items-start gap-6 overflow-hidden rounded-[24px] px-7 pt-8 sm:flex-row sm:items-end sm:justify-between sm:px-10 ${tone("live").tint}`}>
+            <div className="sm:pb-10">
+              <h3 className={`${newHomeDisplayFont.className} text-3xl font-extrabold`}>{t("emptyHeading")}</h3>
+              <p className="mt-2 max-w-[44ch] text-lg">{t("emptyBody")}</p>
+              <Link href="/projects" className={`${PILL} ${PILL_DARK} mt-5`}>{t("emptyCta")}</Link>
+            </div>
+            <img src={VALUES.live.person} alt="" className="h-[220px] w-auto self-center sm:self-end" />
+          </div>
+        )}
+      </section>
+      <ShareDream value="dream" heading={t("dreamHeading")} body={t("dreamBody")} cta={t("dreamCta")} />
+    </ListPage>
   );
 }
