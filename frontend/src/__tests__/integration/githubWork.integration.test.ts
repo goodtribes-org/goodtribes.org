@@ -1,7 +1,7 @@
 // Real Postgres (#927): work on GitHub pays once, only to members, and stays
 // paid when an issue is reopened or the source is connected again.
 import { prisma } from "@/lib/prisma";
-import { githubWorkCounts, payGithubWork, saveRepoWork } from "@/lib/githubWork";
+import { githubExtraDoneBySlug, githubWorkCounts, payGithubWork, saveRepoWork } from "@/lib/githubWork";
 import type { RawIssue } from "@/lib/githubWorkRules";
 import { STEWARD } from "@/lib/aiAgents";
 
@@ -53,6 +53,8 @@ describe("githubWork (integration)", () => {
     await prisma.kanbanCard.create({ data: { projectSlug: slug, title: "x", column: "DONE", source: "github", githubItemId: "i1", githubRepoName: "Org/Repo", githubNumber: 1, createdById: owner.id } });
     const counts = await githubWorkCounts(project);
     expect([counts.extraDone, counts.byUser.get(owner.id)]).toEqual([1, 2]);
+    // The project card in the lists adds the same number.
+    expect((await githubExtraDoneBySlug([project, { id: "none", slug: "none" }])).get(slug)).toBe(1);
   });
 
   it("pays nobody who isn't a member, and nothing while the payout is off", async () => {

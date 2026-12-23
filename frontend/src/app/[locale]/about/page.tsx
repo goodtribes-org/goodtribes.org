@@ -44,7 +44,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
       body={sanitizeHtml(page.body)}
       titleClassName="text-4xl"
       className="max-w-5xl"
-      articleClassName="max-w-2xl"
+      articleClassName="max-w-3xl mx-auto"
       belowTitle={
         <Pillars
           headings={pillars.headings}

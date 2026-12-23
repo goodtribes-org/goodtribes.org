@@ -199,6 +199,11 @@
     "saving": "Saving…",
     "cancel": "Cancel"
   },
+  "Pagination": {
+    "label": "Pages",
+    "previous": "Previous",
+    "next": "Next"
+  },
   "ProjectCard": {
     "seekingHelp": "Looking for help",
     "likesAria": "{count, plural, one {# like} other {# likes}}",

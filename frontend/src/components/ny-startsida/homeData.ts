@@ -6,6 +6,7 @@ import { routing } from "@/i18n/routing";
 import { fetchActivityItems, type PulseItem } from "@/lib/activityFeed";
 import { resolveProjectContent } from "@/lib/contentTranslation";
 import { listOpenDreams } from "@/lib/openDreams";
+import { githubExtraDoneBySlug } from "@/lib/githubWork";
 import { computeTaskProgressByProject } from "@/lib/taskProgress";
 import { getThanksState } from "@/lib/thanks";
 import { DISPLAY_PHASES, toDisplayPhase } from "@/lib/projectPhase";
@@ -96,7 +97,7 @@ export async function getHomePageData(locale: Locale) {
   ]);
 
   const cardProjects = [...projectsBeyondIdea, ...ideaPhaseProjects].slice(0, PROJECT_CARDS);
-  const [likeCounts, taskCards] = await Promise.all([
+  const [likeCounts, taskCards, githubDone] = await Promise.all([
     cardProjects.length
       ? prisma.feedLike.groupBy({
           by: ["targetId"],
@@ -107,12 +108,13 @@ export async function getHomePageData(locale: Locale) {
     cardProjects.length
       ? prisma.kanbanCard.findMany({
           where: { projectSlug: { in: cardProjects.map((p) => p.slug) } },
-          select: { projectSlug: true, column: true, subtasks: { select: { done: true } } },
+          select: { projectSlug: true, column: true },
         })
       : Promise.resolve([]),
+    githubExtraDoneBySlug(cardProjects),
   ]);
   const likesById = new Map(likeCounts.map((g) => [g.targetId, g._count]));
-  const progressBySlug = computeTaskProgressByProject(taskCards);
+  const progressBySlug = computeTaskProgressByProject(taskCards, githubDone);
   const projects = cardProjects.map((p) => ({
     ...p,
     ...resolveProjectContent(p, p.translations, locale),

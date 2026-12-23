@@ -19,7 +19,7 @@ interface Props {
   // Width of the read view; the editor stays max-w-2xl.
   className?: string;
   // Shown between the title and the body when not editing (e.g. /about's
-  // four boxes); the article can then keep a narrower width of its own.
+  // four boxes); the article can then set its own width and text size.
   belowTitle?: ReactNode;
   articleClassName?: string;
 }
@@ -91,7 +91,7 @@ export default function EditableSitePage({ slug, locale, canEdit, title, body, t
       </div>
       {belowTitle && <div className="mb-8">{belowTitle}</div>}
       {display ?? <article
-        className={`prose prose-sm ${articleClassName ?? "max-w-none"} text-dark-slate/80 leading-relaxed
+        className={`prose ${articleClassName ?? "prose-sm max-w-none"} text-dark-slate/80 leading-relaxed
           prose-headings:text-dark-slate
           prose-a:text-coral prose-a:no-underline hover:prose-a:underline
           prose-strong:text-dark-slate`}

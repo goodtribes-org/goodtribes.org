@@ -137,3 +137,10 @@ export async function githubWorkCounts(project: { id: string; slug: string }): P
   }
   return { extraDone, byUser };
 }
+
+/** extraDone per slug for a list of projects. Few projects have a repo, so the rest cost one query together. */
+export async function githubExtraDoneBySlug(projects: readonly { id: string; slug: string }[]): Promise<Map<string, number>> {
+  if (projects.length === 0) return new Map();
+  const connected = new Set((await prisma.githubWorkSource.findMany({ where: { projectId: { in: projects.map((p) => p.id) } }, select: { projectId: true } })).map((s) => s.projectId));
+  return new Map(await Promise.all(projects.filter((p) => connected.has(p.id)).map(async (p) => [p.slug, (await githubWorkCounts(p)).extraDone] as const)));
+}

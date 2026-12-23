@@ -1,37 +1,23 @@
-export type TaskProgressCard = {
-  column: string;
-  subtasks: { done: boolean }[];
-};
+export type TaskProgressCard = { column: string };
 
 export type TaskProgress = { total: number; done: number };
 
-// Canonical "task progress" for a project: every kanban card counts as one
-// unit of work, plus one more unit per subtask on that card. A card counts
-// as done only via its `column`, never inferred from its subtasks (a card
-// can sit in DONE with unchecked subtasks, or vice versa).
+// A project's tasks on its card in the lists: every kanban card counts once.
+// Subtasks don't count, so "done" is the same number as "klara" on the
+// project page and Stöd (lib/workSoFar.ts).
 //
-// TodoItem/TodoList (see schema.prisma) are deliberately excluded from this
-// metric — that model has no dedicated management UI anywhere in the app;
-// its only surface today is due-date entries mixed into the project
-// calendar (see the `(workspace)/calendar/page.tsx` query), not
-// collaborative project work in the way kanban cards and their subtasks are.
-// If TodoList ever gets a real UI, revisit whether it belongs here.
+// TodoItem/TodoList are left out on purpose: their only surface is due dates
+// in the project calendar, not work the project does together.
 export function computeTaskProgress(cards: TaskProgressCard[]): TaskProgress {
-  let total = 0;
-  let done = 0;
-  for (const card of cards) {
-    total += 1 + card.subtasks.length;
-    done += (card.column === "DONE" ? 1 : 0) + card.subtasks.filter((s) => s.done).length;
-  }
-  return { total, done };
+  return { total: cards.length, done: cards.filter((c) => c.column === "DONE").length };
 }
 
-// Batched variant for listing pages showing many projects at once (homepage,
-// sandbox) — groups a single cross-project card fetch by `projectSlug` and
-// reduces each group with `computeTaskProgress`, so the whole page costs one
-// query instead of one per project.
+// For lists with many projects: one query for all their cards, grouped here.
+// extraDone: finished GitHub work per slug that isn't a card (#927), which the
+// project page counts too.
 export function computeTaskProgressByProject(
-  cards: (TaskProgressCard & { projectSlug: string })[]
+  cards: (TaskProgressCard & { projectSlug: string })[],
+  extraDone: ReadonlyMap<string, number> = new Map(),
 ): Map<string, TaskProgress> {
   const bySlug = new Map<string, TaskProgressCard[]>();
   for (const card of cards) {
@@ -40,6 +26,10 @@ export function computeTaskProgressByProject(
     bySlug.set(card.projectSlug, group);
   }
   const result = new Map<string, TaskProgress>();
-  for (const [slug, group] of bySlug) result.set(slug, computeTaskProgress(group));
+  for (const slug of new Set([...bySlug.keys(), ...extraDone.keys()])) {
+    const { total, done } = computeTaskProgress(bySlug.get(slug) ?? []);
+    const extra = extraDone.get(slug) ?? 0;
+    result.set(slug, { total: total + extra, done: done + extra });
+  }
   return result;
 }

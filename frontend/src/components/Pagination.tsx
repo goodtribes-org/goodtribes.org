@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 
 export default function Pagination({
@@ -13,6 +14,7 @@ export default function Pagination({
   searchParams: Record<string, string | undefined>;
   basePath: string;
 }) {
+  const t = useTranslations("Pagination");
   const totalPages = Math.ceil(total / perPage);
   if (totalPages <= 1) return null;
 
@@ -30,19 +32,20 @@ export default function Pagination({
   for (let i = 1; i <= totalPages; i++) pages.push(i);
 
   return (
-    <div className="flex items-center justify-center gap-1 mt-8 pb-4">
+    <nav aria-label={t("label")} className="flex flex-wrap items-center justify-center gap-1 mt-8 pb-4">
       {page > 1 && (
         <Link
           href={href(page - 1)}
           className="px-3 py-1.5 text-sm rounded border border-muted-teal/40 text-dark-slate/60 hover:text-dark-slate hover:border-dark-slate/40 transition-colors"
         >
-          ← Prev
+          ← {t("previous")}
         </Link>
       )}
       {pages.map((p) => (
         <Link
           key={p}
           href={href(p)}
+          aria-current={p === page ? "page" : undefined}
           className={`px-3 py-1.5 text-sm rounded border transition-colors ${
             p === page
               ? "border-coral bg-coral text-white"
@@ -57,9 +60,9 @@ export default function Pagination({
           href={href(page + 1)}
           className="px-3 py-1.5 text-sm rounded border border-muted-teal/40 text-dark-slate/60 hover:text-dark-slate hover:border-dark-slate/40 transition-colors"
         >
-          Next →
+          {t("next")} →
         </Link>
       )}
-    </div>
+    </nav>
   );
 }
