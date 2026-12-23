@@ -5,7 +5,7 @@ import PhaseProgressStrip from "./PhaseProgressStrip";
 import { isCommercialLegalType } from "@/lib/legalType";
 import { WORKSPACE_ASIDE_ID, WORKSPACE_ASIDE_OPENER_ID } from "@/components/workspace/WorkspaceAside";
 import AsideResizer from "@/components/workspace/AsideResizer";
-import WorkspaceScene from "@/components/workspace/WorkspaceScene";
+import WorkspaceScene, { EndFigure } from "@/components/workspace/WorkspaceScene";
 import { WORKSPACE_CSS } from "@/components/workspace/workspaceCss";
 import { ThreeColumnMode } from "@/components/workspace/WorkspaceMode";
 import type { LegalType, ProjectPhase } from "@prisma/client";
@@ -48,6 +48,7 @@ export default function WorkspaceFrame({
               the three columns fill the window (Niklas, 2026-12-20). */}
           <style>{WORKSPACE_CSS}</style>
           <WorkspaceScene />
+          <EndFigure />
           <ProjectSideNav
             slug={slug}
             isOwner={isOwner}

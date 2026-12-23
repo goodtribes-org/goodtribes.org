@@ -14,7 +14,7 @@ export default function HubTabs({ slug, isCommercial, isLead, threeColumns }: { 
   const hub = hubForPath(pathname, base, threeColumns);
   if (!hub) return null;
   return (
-    <nav className="mx-auto mt-4 flex max-w-6xl flex-wrap items-center gap-1 rounded-2xl bg-white p-2 ring-1 ring-dark-slate/10" aria-label={t(hub.labelKey as Parameters<typeof t>[0])}>
+    <nav className={`mx-auto mt-4 flex max-w-6xl flex-wrap items-center gap-1 rounded-2xl bg-white p-2 ring-1 ring-dark-slate/10 ${threeColumns ? "mb-5" : ""}`} aria-label={t(hub.labelKey as Parameters<typeof t>[0])}>
       <span className="mr-2 text-xs font-semibold uppercase tracking-widest text-secondary-ink">{t(hub.labelKey as Parameters<typeof t>[0])}</span>
       {visibleTabs(hub, isCommercial, isLead).map((tab) => {
         const href = tabHref(tab, slug);
