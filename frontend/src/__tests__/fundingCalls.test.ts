@@ -3,7 +3,7 @@ import { parseGdpCalls } from "@/lib/fundingCalls/gdp";
 import { callHash, sourceProvenance } from "@/lib/fundingCalls/import";
 import { acceptSuggestion, isGrounded } from "@/lib/fundingCalls/analyze";
 import { shortQuote, stockholmTime, QUOTE_MAX } from "@/lib/fundingCalls/types";
-import { amountLabel, compactKr } from "@/lib/fundingCalls/public";
+import { amountLabel, compactKr, headlineAmount } from "@/lib/fundingCalls/public";
 
 jest.mock("../lib/prisma", () => ({ prisma: {} }));
 jest.mock("../lib/aiMode", () => ({ getAiClientFor: jest.fn() }));
@@ -135,6 +135,10 @@ describe("public cards", () => {
     expect(amountLabel(null, null, t)).toBeNull();
   });
   it("fits a card's narrow cell", () => {
+    expect(headlineAmount(null, 3500000, "sv")).toEqual({ atMost: true, value: "3,5", millions: true });
+    expect(headlineAmount(1000000, null, "en")).toEqual({ atMost: false, value: "1", millions: true });
+    expect(headlineAmount(null, 750000, "en")).toEqual({ atMost: true, value: "750,000", millions: false });
+    expect(headlineAmount(null, null, "sv")).toBeNull();
     expect(compactKr(500000).replace(/\s/g, " ")).toBe("500 000 kr");
     expect(compactKr(3500000).replace(/\s/g, " ")).toBe("3,5 milj. kr");
     expect(compactKr(800).replace(/\s/g, " ")).toBe("800 kr");

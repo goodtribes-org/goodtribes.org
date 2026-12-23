@@ -1,6 +1,6 @@
 import type { ValueKey } from "@/components/ny-startsida/values";
 
-// The public lists (/projects, /micro-tasks, /ideas) look the same, each in
+// The public lists (/projects, /micro-tasks, /ideas, /challenges, /utlysningar) look the same, each in
 // its value's colour on the start page. Whole class names, so Tailwind finds them.
 type Tone = { on: string; hover: string; tint: string; link: string; ring: string };
 const TONES: Record<ValueKey, Tone> = {
@@ -20,3 +20,5 @@ export const CHIP_ROW = "-mx-5 mt-7 flex gap-2 overflow-x-auto px-5 py-1 [scroll
 export const CONTROL = "h-11 max-w-full rounded-full border border-[#C9CEC9] bg-white px-4 text-base text-[#1B1F1D] hover:border-[#1B1F1D] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-navy";
 export const GRID = "grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4";
 export const CARD = "group flex h-full flex-col overflow-hidden rounded-[20px] border border-[#DEE1DD] bg-white transition-[border-color,box-shadow] hover:border-[#B9BFB9] hover:shadow-[0_14px_30px_-18px_rgba(27,31,29,.4)] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-4";
+export const PILL = "inline-flex min-h-12 items-center rounded-full px-6 py-3 text-base font-bold transition-colors focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2";
+export const PILL_DARK = "bg-[#1B1F1D] text-white hover:bg-[#3A413D] focus-visible:outline-[#1B1F1D]";

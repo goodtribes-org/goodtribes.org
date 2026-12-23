@@ -7,13 +7,13 @@ import { newHomeDisplayFont } from "@/components/ny-startsida/fonts";
 import { VALUES, type ValueKey } from "@/components/ny-startsida/values";
 import { listUrl, type ListParams } from "@/lib/listUrl";
 import ListSearch from "./ListSearch";
-import { chip, tone } from "./styles";
+import { PILL, PILL_DARK, chip, tone } from "./styles";
 
 const display = newHomeDisplayFont.className;
 
 // A public list in the start page's style (Niklas's sketches, 2026-12-23):
 // the tabs, a top in the value's colour with its hiker and the search box.
-export default function ListPage({ value, base, params, heading, body, searchLabel, children }: { value: ValueKey; base: string; params: ListParams; heading: string; body: string; searchLabel: string; children: ReactNode }) {
+export default function ListPage({ value, base, params, heading, body, searchLabel, children }: { value: ValueKey; base: string; params: ListParams; heading: string; body: string; searchLabel?: string; children: ReactNode }) {
   const t = useTranslations("ProjectsPage");
   const v = VALUES[value];
   return (
@@ -25,8 +25,8 @@ export default function ListPage({ value, base, params, heading, body, searchLab
         <header className={`flex overflow-hidden rounded-[24px] md:min-h-[345px] ${v.bg} ${v.ink}`}>
           <div className="flex min-w-0 flex-1 flex-col items-start justify-center p-7 sm:p-10">
             <h1 className={`${display} text-balance text-[36px] font-extrabold leading-[1.03] tracking-tight sm:text-[54px]`}>{heading}</h1>
-            <p className="mb-7 mt-3 max-w-[46ch] text-lg leading-relaxed">{body}</p>
-            <ListSearch key={params.q ?? ""} base={base} params={params} label={searchLabel} submitLabel={t("search")} />
+            <p className="mt-3 max-w-[46ch] text-lg leading-relaxed">{body}</p>
+            {searchLabel && <div className="mt-7 w-full"><ListSearch key={params.q ?? ""} base={base} params={params} label={searchLabel} submitLabel={t("search")} /></div>}
           </div>
           <div aria-hidden className="relative hidden w-[400px] shrink-0 items-end justify-center md:flex lg:w-[460px]">
             <span className="absolute -bottom-[62%] left-1/2 aspect-square w-[118%] -translate-x-1/2 rounded-full" style={{ background: v.tint }} />
@@ -53,11 +53,12 @@ export function ListBar({ value, base, count, filtered, children }: { value: Val
   );
 }
 
-export function EmptyList({ value, person, heading, body }: { value: ValueKey; person: ValueKey; heading: string; body: string }) {
+export function EmptyList({ value, person, heading, body, href, cta }: { value: ValueKey; person: ValueKey; heading: string; body: string; href?: string; cta?: string }) {
   return (
     <div className={`flex flex-col items-center gap-3 rounded-[24px] px-6 pt-10 text-center ${tone(value).tint}`}>
       <h2 className={`${display} text-3xl font-extrabold`}>{heading}</h2>
       <p className="max-w-[44ch] text-lg">{body}</p>
+      {href && <Link href={href} className={`${PILL} ${PILL_DARK} mt-2`}>{cta}</Link>}
       <img src={VALUES[person].person} alt="" className="mt-4 h-[240px] w-auto" />
     </div>
   );
@@ -76,16 +77,16 @@ export function PageNumbers({ value, base, params, page, pages }: { value: Value
   );
 }
 
-// The way on at the end of a list: share a dream.
-export function ShareDream({ value, heading, body, cta }: { value: ValueKey; heading: string; body: string; cta: string }) {
+// The way on at the end of a list: share a dream, or what `href` says.
+export function ShareDream({ value, heading, body, cta, href = "/projects/new" }: { value: ValueKey; heading: string; body: string; cta: string; href?: string }) {
   const v = VALUES[value];
   return (
     <section className={`mt-16 flex flex-col items-start justify-between gap-6 rounded-[24px] p-7 sm:flex-row sm:items-center sm:p-10 ${v.bg} ${v.ink}`}>
       <div>
         <h2 className={`${display} text-[32px] font-extrabold leading-tight sm:text-[40px]`}>{heading}</h2>
-        <p className="mt-2 text-lg">{body}</p>
+        <p className="mt-2 max-w-[60ch] text-lg">{body}</p>
       </div>
-      <Link href="/projects/new" className="shrink-0 rounded-full bg-white px-6 py-3 font-bold text-[#1B1F1D] transition-colors hover:bg-[#1B1F1D] hover:text-white focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-current">{cta}</Link>
+      <Link href={href} className={`${PILL} shrink-0 bg-white text-[#1B1F1D] hover:bg-[#1B1F1D] hover:text-white focus-visible:outline-current`}>{cta}</Link>
     </section>
   );
 }
