@@ -1,16 +1,16 @@
 export const dynamic = "force-dynamic";
 
 import type { Metadata } from "next";
-import { Link } from "@/i18n/navigation";
-import { auth } from "@/auth";
-import { getTranslations } from "next-intl/server";
 import type { Locale } from "next-intl";
-import Pagination from "@/components/Pagination";
-import OpenDreamCard from "@/components/OpenDreamCard";
-import { SdgIcon } from "@/components/SdgIcon";
+import { getTranslations } from "next-intl/server";
+import { Link } from "@/i18n/navigation";
+import DreamCard from "@/components/listsida/DreamCard";
+import GoalSelect from "@/components/listsida/GoalSelect";
+import ListPage, { EmptyList, ListBar, PageNumbers, ShareDream } from "@/components/listsida/ListPage";
+import { CHIP_ROW, GRID, chip } from "@/components/listsida/styles";
+import { listUrl, type ListParams } from "@/lib/listUrl";
 import { buildMetadata } from "@/lib/metadata";
 import { countOpenDreams, listOpenDreams } from "@/lib/openDreams";
-import DiscoverTabs from "@/components/DiscoverTabs";
 
 // Idéflödet went up in the Dröm phase (#619, #620): this page lists the open
 // dreams — projects anyone may help with or take on. The old ideas are
@@ -22,80 +22,46 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: L
   return buildMetadata({ locale, path: "/ideas", title: t("listHeading"), description: t("listIntro") });
 }
 
-const PAGE_SIZE = 20;
+const BASE = "/ideas";
+const PER_PAGE = 16;
+const GOALS = Array.from({ length: 17 }, (_, i) => i + 1);
 
-export default async function OpenDreamsPage({ searchParams }: { searchParams: Promise<{ page?: string; sdg?: string }> }) {
-  const { page: pageStr, sdg } = await searchParams;
-  const page = Math.max(1, parseInt(pageStr ?? "1") || 1);
-  const sdgNum = sdg ? parseInt(sdg) : NaN;
-  const sdgFilter = sdgNum >= 1 && sdgNum <= 17 ? sdgNum : undefined;
+export default async function OpenDreamsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const sp = await searchParams;
+  const one = (k: string) => (typeof sp[k] === "string" ? sp[k] : undefined);
+  const page = Math.max(1, parseInt(one("page") ?? "1") || 1);
+  const goal = Number(one("sdg"));
+  const sdg = GOALS.includes(goal) ? goal : undefined;
+  const q = one("q")?.trim().slice(0, 100) || undefined;
+  const seeksDriver = one("driver") === "1";
+  const params: ListParams = { q, sdg: sdg ? String(sdg) : undefined, driver: seeksDriver ? "1" : undefined };
 
-  const [session, t, tIdeas, total, dreams] = await Promise.all([
-    auth(),
+  const where = { sdg, q, seeksDriver };
+  const [t, total, dreams] = await Promise.all([
     getTranslations("OpenDream"),
-    getTranslations("IdeasPage"),
-    countOpenDreams({ sdg: sdgFilter }),
-    listOpenDreams({ sdg: sdgFilter, take: PAGE_SIZE, skip: (page - 1) * PAGE_SIZE }),
+    countOpenDreams(where),
+    listOpenDreams({ ...where, take: PER_PAGE, skip: (page - 1) * PER_PAGE }),
   ]);
-  const labels = {
-    badge: t("badge"),
-    byAuthor: (name: string) => t("byAuthor", { name }),
-    unknownAuthor: tIdeas("unknownAuthor"),
-    interested: (count: number) => t("interested", { count }),
-    noDescription: tIdeas("noDescriptionYet"),
-  };
+  const filtered = !!(q || sdg || seeksDriver);
 
   return (
-    <div>
-      <DiscoverTabs />
-      <div className="mb-6 flex items-start justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-bold text-dark-slate">{t("listHeading")}</h1>
-          <p className="mt-1 max-w-xl text-sm text-dark-slate/60">{t("listIntro")}</p>
-        </div>
-        <Link
-          href={session?.user?.id ? "/projects/new" : "/login?callbackUrl=/projects/new"}
-          className="flex-shrink-0 rounded-lg bg-coral px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-watermelon"
-        >
-          {t("shareCta")}
-        </Link>
-      </div>
-
-      {/* Filter on one of the global goals: the only thing every dream has. */}
-      <div className="mb-5 flex flex-wrap items-center gap-1.5">
-        <Link
-          href="/ideas"
-          className={`rounded-full px-3 py-1 text-xs font-medium ${sdgFilter ? "border border-dark-slate/15 text-dark-slate/60" : "bg-dark-slate text-white"}`}
-        >
-          {t("allGoals")}
-        </Link>
-        {Array.from({ length: 17 }, (_, i) => i + 1).map((n) => (
-          <Link key={n} href={`/ideas?sdg=${n}`} aria-label={t("goalFilter", { n })} className={`rounded ${sdgFilter === n ? "ring-2 ring-coral ring-offset-1" : "opacity-70 hover:opacity-100"}`}>
-            <SdgIcon n={n} size={24} />
-          </Link>
-        ))}
-        <span className="ml-auto text-xs text-dark-slate/50">{t("count", { count: total })}</span>
-      </div>
-
+    <ListPage value="dream" base={BASE} params={params} heading={t("hero")} body={t("heroBody")} searchLabel={t("searchLabel")}>
+      <nav aria-label={t("choicesLabel")} className={CHIP_ROW}>
+        <Link href={listUrl(BASE, params, { driver: undefined })} aria-current={seeksDriver ? undefined : "true"} className={chip("dream", !seeksDriver)}>{t("allDreams")}</Link>
+        <Link href={listUrl(BASE, params, { driver: "1" })} aria-current={seeksDriver ? "true" : undefined} className={chip("dream", seeksDriver)}>{t("seeksDriver")}</Link>
+      </nav>
+      <ListBar value="dream" base={BASE} count={t("count", { count: total })} filtered={filtered}>
+        <GoalSelect base={BASE} params={params} goals={GOALS} />
+      </ListBar>
       {dreams.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-24 text-center">
-          <p className="mb-4 text-dark-slate/50">{t("none")}</p>
-          <Link href="/projects/new" className="rounded bg-coral px-5 py-2 text-sm font-medium text-white hover:bg-watermelon">
-            {t("shareCta")}
-          </Link>
-        </div>
+        <EmptyList value="dream" person="dream" heading={filtered ? t("emptyHeading") : t("none")} body={filtered ? t("emptyBody") : t("noneBody")} />
       ) : (
-        <>
-          <div className="mb-4 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-            {dreams.map((d) => (
-              <OpenDreamCard key={d.id} dream={d} labels={labels} />
-            ))}
-          </div>
-          <div className="mt-6">
-            <Pagination page={page} total={total} perPage={PAGE_SIZE} searchParams={{ page: pageStr, sdg }} basePath="/ideas" />
-          </div>
-        </>
+        <ul className={GRID}>
+          {dreams.map((d) => <li key={d.id}><DreamCard dream={d} /></li>)}
+        </ul>
       )}
-    </div>
+      <PageNumbers value="dream" base={BASE} params={params} page={page} pages={Math.ceil(total / PER_PAGE)} />
+      <ShareDream value="live" heading={t("shareHeading")} body={t("shareBody")} cta={t("shareCta")} />
+    </ListPage>
   );
 }

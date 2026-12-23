@@ -55,7 +55,7 @@ export const OPEN_DREAM_CARD_SELECT = {
 
 export type OpenDreamCardData = Prisma.ProjectGetPayload<{ select: typeof OPEN_DREAM_CARD_SELECT }>;
 
-type ListOpts = { take?: number; skip?: number; challengeId?: string; fundingCallId?: string; sdg?: number };
+type ListOpts = { take?: number; skip?: number; challengeId?: string; fundingCallId?: string; sdg?: number; q?: string; seeksDriver?: boolean };
 
 function listWhere(opts: ListOpts): Prisma.ProjectWhereInput {
   return {
@@ -63,6 +63,9 @@ function listWhere(opts: ListOpts): Prisma.ProjectWhereInput {
     ...(opts.challengeId ? { challengeId: opts.challengeId } : {}),
     ...(opts.fundingCallId ? { dreamFundingCallId: opts.fundingCallId } : {}),
     ...(opts.sdg ? { sdgGoals: { has: opts.sdg } } : {}),
+    ...(opts.seeksDriver ? { abandonedAt: { not: null } } : {}),
+    // AND, so the search can never replace a filter that also uses OR.
+    ...(opts.q ? { AND: [{ OR: (["title", "summary", "description"] as const).map((k) => ({ [k]: { contains: opts.q, mode: "insensitive" as const } })) }] } : {}),
   };
 }
 
