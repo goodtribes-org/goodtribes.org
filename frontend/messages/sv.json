@@ -199,6 +199,11 @@
     "saving": "Sparar…",
     "cancel": "Avbryt"
   },
+  "Pagination": {
+    "label": "Sidor",
+    "previous": "Föregående",
+    "next": "Nästa"
+  },
   "ProjectCard": {
     "seekingHelp": "Söker hjälp",
     "likesAria": "Gillas av {count}",

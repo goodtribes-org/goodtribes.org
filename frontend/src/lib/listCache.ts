@@ -4,6 +4,7 @@ import type { NeedFilter } from "@/lib/projectNeedRules";
 import type { Prisma, ProjectPhase } from "@prisma/client"
 import { prisma } from "@/lib/prisma"
 import { countByCountry } from "@/lib/geo"
+import { githubExtraDoneBySlug } from "@/lib/githubWork"
 import { computeTaskProgressByProject } from "@/lib/taskProgress"
 import { resolveProjectContent } from "@/lib/contentTranslation"
 import { routing } from "@/i18n/routing"
@@ -85,7 +86,7 @@ export const getCachedProjectsPage = unstable_cache(
 
     const countryCounts = countByCountry(ownerCountries.map((p) => p.owner.country));
 
-    const [projectLikeCounts, taskProgressCards] = await Promise.all([
+    const [projectLikeCounts, taskProgressCards, githubDone] = await Promise.all([
       projects.length
         ? prisma.feedLike.groupBy({
             by: ["targetId"],
@@ -96,12 +97,13 @@ export const getCachedProjectsPage = unstable_cache(
       projects.length
         ? prisma.kanbanCard.findMany({
             where: { projectSlug: { in: projects.map((p) => p.slug) } },
-            select: { projectSlug: true, column: true, subtasks: { select: { done: true } } },
+            select: { projectSlug: true, column: true },
           })
         : Promise.resolve([]),
+      githubExtraDoneBySlug(projects),
     ]);
     const likesByProjectId = new Map(projectLikeCounts.map((g) => [g.targetId, g._count]));
-    const taskProgressBySlug = computeTaskProgressByProject(taskProgressCards);
+    const taskProgressBySlug = computeTaskProgressByProject(taskProgressCards, githubDone);
     const projectsWithLikes = projects.map((p) => ({
       ...p,
       ...resolveProjectContent(p, p.translations, locale),
