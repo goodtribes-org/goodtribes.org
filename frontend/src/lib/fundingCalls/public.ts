@@ -64,6 +64,15 @@ export function amountLabel(min: number | null, max: number | null, t: { upTo: s
   return null;
 }
 
+// The figure a card shows large: the most you can get, or else the least.
+export function headlineAmount(min: number | null, max: number | null, locale: string): { atMost: boolean; value: string; millions: boolean } | null {
+  const n = max || min;
+  if (!n) return null;
+  const millions = n >= 1_000_000;
+  const value = new Intl.NumberFormat(locale === "en" ? "en-GB" : "sv-SE", { maximumFractionDigits: 1 }).format(millions ? n / 1_000_000 : n);
+  return { atMost: !!max, value, millions };
+}
+
 // For a card's narrow cell: "500 000 kr", "3 milj. kr", "3,5 milj. kr"
 // (not "tkr"/"mkr", which readers stumble on — sidgranskningen 2026-12-01).
 export function compactKr(n: number): string {

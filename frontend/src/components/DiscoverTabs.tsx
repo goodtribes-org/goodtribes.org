@@ -22,7 +22,7 @@ export function activeDiscoverTab(pathname: string): string | null {
 }
 
 // The line under the tab is in the list's colour (components/listsida).
-const LARGE_LINE: Partial<Record<string, string>> = { projects: "border-navy", tasks: "border-seagrass", dreams: "border-coral" };
+const LARGE_LINE: Partial<Record<string, string>> = { projects: "border-navy", tasks: "border-seagrass", dreams: "border-coral", challenges: "border-watermelon", calls: "border-seagrass" };
 
 // search: false on /search itself, which has its own box. large: the start
 // page's look, on the lists that have it (/projects), which bring their own search.
