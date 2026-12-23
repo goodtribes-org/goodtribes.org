@@ -44,7 +44,8 @@ describe("org webhook rules", () => {
     expect(encryptSecret(secret)).not.toBe(stored); // a fresh IV each time
     expect(decryptSecret(stored)).toBe(secret);
     const [iv, tag, data] = stored.split(".");
-    expect(() => decryptSecret([iv, tag, data.slice(0, -2) + "AA"].join("."))).toThrow();
+    // Always another first character: the text is random, so a fixed ending can be the one it already had.
+    expect(() => decryptSecret([iv, tag, (data[0] === "A" ? "B" : "A") + data.slice(1)].join("."))).toThrow();
   });
 
   it("switches off after the failure limit, and a success resets the count", () => {
