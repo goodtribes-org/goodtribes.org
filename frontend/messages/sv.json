@@ -87,7 +87,6 @@
     "dismiss": "Stäng"
   },
   "Search": {
-    "railPlaceholder": "Sök i GoodTribes…",
     "ariaLabel": "Sök",
     "placeholder": "Sök…",
     "searching": "Söker…",
@@ -8505,7 +8504,6 @@
   "WorkspaceRail": {
     "projectHome": "Hem",
     "inboxShort": "Inkorg",
-    "startPage": "GoodTribes, startsida",
     "inboxCount": "{count, plural, one {# väntar i inkorgen} other {# väntar i inkorgen}}",
     "aboutAndContact": "Om och kontakt",
     "home": "Hem",

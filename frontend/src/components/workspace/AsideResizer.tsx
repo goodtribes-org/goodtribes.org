@@ -187,7 +187,7 @@ export default function AsideResizer({ side = "right" }: { side?: "left" | "righ
         }`}
       >
         {/* As tall as the column's own content area, so the line stops above the figures. */}
-        <span aria-hidden className="sticky top-0 flex h-[var(--column-h,100vh)] items-center justify-center">
+        <span aria-hidden className="sticky top-[var(--top,0px)] flex h-[var(--column-h,100vh)] items-center justify-center">
           <span className="absolute inset-y-0 w-[3px] bg-[#C5D6E2] transition-colors group-hover:bg-action group-focus-visible:bg-action group-active:bg-action" />
           <span className="relative h-10 w-1.5 rounded-full bg-[#8FA3B0] ring-2 ring-white transition-colors group-hover:bg-action group-focus-visible:bg-action group-active:bg-action" />
         </span>

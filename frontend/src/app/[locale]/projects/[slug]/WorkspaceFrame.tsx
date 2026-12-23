@@ -42,10 +42,9 @@ export default function WorkspaceFrame({
           completedChecklistKeys={completedChecklistKeys}
           roomsInSideNav
         />
-        <div data-three-col className="relative -mt-6 flex flex-1 lg:-mt-8 lg:-mb-12 lg:min-h-screen" style={{ marginLeft: "calc(50% - 50vw)", width: "100vw" }}>
-          {/* On wide screens the site header gives way to the left column,
-              which holds what it held (ProjectSideNav), and the footer goes, so
-              the three columns fill the window (Niklas, 2026-12-20). */}
+        <div data-three-col className="relative -mt-6 flex flex-1 lg:-mt-8 lg:-mb-12" style={{ marginLeft: "calc(50% - 50vw)", width: "100vw" }}>
+          {/* On wide screens the footer goes, so the three columns fill the
+              window under the site's header (Niklas, 2026-12-20, 12-23). */}
           <style>{WORKSPACE_CSS}</style>
           <WorkspaceScene />
           <EndFigure />
@@ -79,7 +78,7 @@ export default function WorkspaceFrame({
           <aside
             id={WORKSPACE_ASIDE_ID}
             style={{ width: "var(--aside-now)" }}
-            className="relative hidden shrink-0 self-start p-5 pt-6 xl:sticky xl:top-0 xl:block xl:h-[var(--column-h,100vh)] xl:overflow-y-auto xl:empty:hidden"
+            className="relative hidden shrink-0 self-start p-5 pt-6 xl:sticky xl:block xl:h-[var(--column-h,100vh)] xl:overflow-y-auto xl:empty:hidden"
           />
         </div>
       </>

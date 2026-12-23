@@ -1,6 +1,5 @@
 "use client";
 
-import { railRowClass, type RailMode } from "@/components/workspace/rail";
 import { useDialogFocus } from "@/lib/useDialogFocus";
 import { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import { useTranslations, useLocale } from "next-intl";
@@ -50,7 +49,7 @@ function inEditor(target: EventTarget | null): boolean {
   return target instanceof HTMLElement && (target.isContentEditable || !!target.closest(".ProseMirror"));
 }
 
-export default function SearchButton({ rail }: { rail?: RailMode } = {}) {
+export default function SearchButton() {
   const t = useTranslations("Search");
   const typeLabel: Record<SearchResult["type"], string> = {
     project: t("typeProject"),
@@ -170,20 +169,13 @@ export default function SearchButton({ rail }: { rail?: RailMode } = {}) {
       <button
         ref={buttonRef}
         onClick={() => setOpen(true)}
-        className={
-          rail === "full"
-            ? "flex w-full items-center gap-2.5 rounded-full border border-dark-slate/15 bg-white px-3.5 py-2 text-left text-sm text-dark-slate/50 shadow-sm transition-colors hover:border-seagrass"
-            : rail
-              ? railRowClass(rail)
-              : "relative p-1 text-dark-slate/60 hover:text-dark-slate transition-colors"
-        }
-        aria-label={rail === "full" ? t("railPlaceholder") : t("ariaLabel")}
+        className="relative p-1 text-dark-slate/60 hover:text-dark-slate transition-colors"
+        aria-label={t("ariaLabel")}
         title={`${t("ariaLabel")} (${isMac ? "⌘" : "Ctrl"}+K)`}
       >
-        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className={rail ? "w-4 h-4 shrink-0" : "w-5 h-5"}>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5">
           <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
         </svg>
-        {rail === "full" && <span aria-hidden className="truncate">{t("railPlaceholder")}</span>}
       </button>
 
       {open && (

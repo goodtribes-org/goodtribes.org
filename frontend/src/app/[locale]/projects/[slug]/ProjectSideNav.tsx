@@ -10,14 +10,7 @@ import { useState } from "react";
 import { buildSimpleProjectNav } from "@/lib/projectSimpleNav";
 import { setProjectMenuIconOnly, setProjectMenuPinned, useProjectMenuIconOnly, useProjectMenuPinned } from "@/lib/projectMenuStore";
 import type { ProjectPhaseValue } from "@/lib/projectPhase";
-import { useSession } from "next-auth/react";
-import LogoMark from "@/components/LogoMark";
-import SideMenu from "@/components/SideMenu";
-import SearchButton from "@/components/SearchButton";
-import HeaderMine from "@/components/HeaderMine";
-import AuthNav from "@/components/AuthNav";
 import { useRailIcons } from "@/components/workspace/columns";
-import { newHomeDisplayFont } from "@/components/ny-startsida/fonts";
 import { toProxyUrl } from "@/lib/storageUrl";
 
 /**
@@ -58,7 +51,6 @@ export default function ProjectSideNav({
   const pinned = useProjectMenuPinned();
   const iconOnly = useProjectMenuIconOnly();
   const railIcons = useRailIcons();
-  const { data: session } = useSession();
   const tRail = useTranslations("WorkspaceRail");
   const [roomsOpen, setRoomsOpen] = useState(true);
   if (!pinned && !alwaysShown) return null;
@@ -99,35 +91,20 @@ export default function ProjectSideNav({
 
   const control = "flex items-center gap-1.5 rounded-lg p-1.5 text-[11px] font-medium text-dark-slate/45 hover:bg-dark-slate/[0.05] hover:text-dark-slate";
 
-  // #840: the whole left column of the three-column workspace. On wide
-  // screens the site header is gone, so what it held lives here: GoodTribes,
-  // the menu, the project, its rooms, and at the bottom search, conversations,
-  // your page and your profile. Below lg the header and the bottom bar stay.
+  // The left column of the three-column workspace (#840): this project, its
+  // rooms (the inbox count on Hem) and "Om och kontakt", since the footer isn't
+  // shown there. The site's own menu, search, conversations and profile are in
+  // the header, as on every other page (Niklas, 2026-12-23). Dragged almost shut
+  // it's icons only.
   if (alwaysShown) {
-    // The same ☰ as on the rest of the site, in the same corner (Niklas,
-    // 2026-12-23), so what's in that menu isn't repeated here. Then search,
-    // this project and its rooms (the inbox count on Hem); last Samtal,
-    // Notiser, the profile and "Om och kontakt". Dragged almost shut it's
-    // icons only.
     const mode = icons ? "icon" : "full";
     return (
-      // z-20: the profile's and search's own layers go over the middle's cards.
+      // z-20: the links' own box goes over the middle's cards.
       <div className="relative z-20 hidden shrink-0 lg:block" style={{ width: "var(--rail-now)" }}>
-        <div data-rail-card={icons ? "icons" : ""} className="sticky top-0 flex h-[var(--column-h,100vh)] flex-col overflow-y-auto px-2.5 pb-3 pt-4" style={{ scrollbarWidth: "none" }}>
-          {/* The same corner as the site header: the menu, then GoodTribes. */}
-          <div className={`flex items-center ${icons ? "flex-col gap-2" : "gap-1.5"}`}>
-            <SideMenu inWorkspace />
-            <Link href="/" aria-label={tRail("startPage")} className="flex min-w-0 items-center gap-1.5">
-              <LogoMark size={icons ? 32 : 28} />
-              {!icons && <span aria-hidden className={`${newHomeDisplayFont.className} truncate text-base font-extrabold tracking-tight text-dark-slate`}>GoodTribes</span>}
-            </Link>
-          </div>
-          <div className="mt-3">
-            <SearchButton rail={mode} />
-          </div>
+        <div data-rail-card={icons ? "icons" : ""} className="sticky top-0 flex h-[var(--column-h,100vh)] flex-col overflow-y-auto px-2.5 py-3" style={{ scrollbarWidth: "none" }}>
           {/* The project is a section like those in the ☰ menu: its name as the
               heading, its rooms indented under it. */}
-          <div className="mt-2">
+          <div>
             <button
               type="button"
               onClick={() => setRoomsOpen(!roomsOpen)}
@@ -147,11 +124,7 @@ export default function ProjectSideNav({
             </button>
             {roomsOpen && <nav aria-label={t("navGroupsLabel")}>{entries.map((e) => row(e.key, e.label, e.href, e.icon, e.matches(pathname), e.badge))}</nav>}
           </div>
-          <div className="mt-2">
-            {session?.user && <HeaderMine rail={mode} />}
-            {session?.user ? <AuthNav rail={mode} /> : <div className="px-3 py-1"><AuthNav /></div>}
-            <AboutLinks rail={mode} />
-          </div>
+          <AboutLinks rail={mode} />
         </div>
       </div>
     );

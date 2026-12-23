@@ -20,6 +20,8 @@ export type ProjectMenuContext = {
   completedChecklistKeys?: string[];
   isOwner?: boolean;
   isCommercial?: boolean;
+  /** The three-column workspace: on wide screens the rooms are a column of their own. */
+  roomsBeside?: boolean;
 };
 
 type Listener = () => void;
