@@ -64,7 +64,7 @@ export default function WorkspaceFrame({
           {/* Three columns only (Niklas, 2026-12-20): the phase line sits at
               the top of the work in the middle, and the right column runs the
               full height beside it. */}
-          <div className="relative min-w-0 flex-1 px-4 pt-3 pb-12 sm:px-6 lg:pt-4 min-[1400px]:px-10">
+          <div data-work className="relative min-w-0 flex-1 px-4 pt-3 pb-12 sm:px-6 lg:pt-4 min-[1400px]:px-10">
             <div data-phase-line className="mb-3">
               <PhaseProgressStrip projectId={project.id} slug={slug} viewing={project.phase} line />
             </div>

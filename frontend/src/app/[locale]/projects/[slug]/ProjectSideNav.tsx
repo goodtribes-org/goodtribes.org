@@ -113,7 +113,7 @@ export default function ProjectSideNav({
     return (
       // z-20: the profile's and search's own layers go over the middle's cards.
       <div className="relative z-20 hidden shrink-0 lg:block" style={{ width: "var(--rail-now)" }}>
-        <div className="sticky top-0 flex h-[var(--column-h,100vh)] flex-col overflow-y-auto px-2.5 pb-3 pt-4" style={{ scrollbarWidth: "none" }}>
+        <div data-rail-card={icons ? "icons" : ""} className="sticky top-0 flex h-[var(--column-h,100vh)] flex-col overflow-y-auto px-2.5 pb-3 pt-4" style={{ scrollbarWidth: "none" }}>
           {/* The same corner as the site header: the menu, then GoodTribes. */}
           <div className={`flex items-center ${icons ? "flex-col gap-2" : "gap-1.5"}`}>
             <SideMenu inWorkspace />
