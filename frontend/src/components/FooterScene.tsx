@@ -12,9 +12,9 @@ const PEOPLE = ["gron", "bla", "rod", "orange"] as const;
 // Day: the start page, about and the rest. Morning: dreams, projects and your
 // own work. Evening: organisations, challenges and funding calls.
 const LIGHT = {
-  day: { sky: "linear-gradient(#FBFBF9, #CFE5FB 45%, #A9D5FB)", land: "none", veil: "transparent" },
-  morning: { sky: "linear-gradient(#FBFBF9, #FFEBD6 45%, #FFD3AE)", land: "saturate(1.1)", veil: "linear-gradient(rgba(255,196,130,0), rgba(255,190,120,.42) 45%, rgba(255,200,120,.1) 85%)" },
-  evening: { sky: "linear-gradient(#FBFBF9, #EADFF3 40%, #C3B8E8)", land: "saturate(.95) brightness(.95)", veil: "linear-gradient(rgba(150,120,210,0), rgba(150,110,200,.36) 45%, rgba(110,90,180,.16) 85%)" },
+  day: { sky: "linear-gradient(#FCFCFB, #CFE5FB 45%, #A9D5FB)", land: "none", veil: "transparent" },
+  morning: { sky: "linear-gradient(#FCFCFB, #FFEBD6 45%, #FFD3AE)", land: "saturate(1.1)", veil: "linear-gradient(rgba(255,196,130,0), rgba(255,190,120,.42) 45%, rgba(255,200,120,.1) 85%)" },
+  evening: { sky: "linear-gradient(#FCFCFB, #EADFF3 40%, #C3B8E8)", land: "saturate(.95) brightness(.95)", veil: "linear-gradient(rgba(150,120,210,0), rgba(150,110,200,.36) 45%, rgba(110,90,180,.16) 85%)" },
 } as const;
 
 function lightFor(path: string): keyof typeof LIGHT {
