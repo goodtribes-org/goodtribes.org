@@ -45,7 +45,7 @@ const PUBLIC_SURFACES = [
   "src/app/[locale]/skill/[slug]/page.tsx",
   // The first-task list and the start page section query through lib/firstTasks.ts (#279).
   "src/lib/firstTasks.ts",
-  "src/app/[locale]/hall-of-impact/page.tsx",
+  "src/lib/results.ts",
   "src/app/[locale]/my-goodtribes/FindTab.tsx",
   "src/app/[locale]/impact-fond/mina-fordelningar/page.tsx",
   "src/app/[locale]/fork/actions.ts",

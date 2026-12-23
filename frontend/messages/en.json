@@ -59,7 +59,7 @@
     "taglineHighlight": "come true",
     "foundationTitle": "GoodTribes Foundation",
     "country": "Sweden",
-    "hallOfImpact": "Hall of Impact",
+    "hallOfImpact": "Our results",
     "shop": "Shop",
     "academy": "Academy",
     "dreamWall": "Dream Wall",
@@ -1535,7 +1535,7 @@
     "tokensEarnedLabel": "{amount} Tribe Tokens",
     "badgeIssuedLabel": "Badge: {date}",
     "alumniBadgeTitle": "Alumni",
-    "backToHallOfImpact": "← Hall of Impact",
+    "backToHallOfImpact": "← Our results",
     "archiveProjectButton": "Archive project",
     "generateReportButton": "Produce final report"
   },
@@ -3411,15 +3411,36 @@
     "clearFilter": "Clear filter →"
   },
   "HallOfImpactPage": {
-    "heading": "Hall of Impact",
-    "subtitle": "Projects that changed the world",
-    "completedProjects": "Completed projects",
-    "totalContributors": "Total contributors",
-    "impactMetrics": "Impact metrics",
-    "emptyState": "No completed projects yet. The best projects end up here.",
-    "agenda2030": "2030 Agenda:",
-    "contributorsCount": "{count} contributors",
-    "readMore": "Read more →"
+    "metaTitle": "Our results",
+    "heading": "This is what we've made real",
+    "body": "Dreams that turned into something, and what they have meant for people and the environment.",
+    "reviewedHeading": "Results we have reviewed",
+    "reviewedBody": "The projects tell us what they have achieved. We go through the evidence before a figure is shown here.",
+    "since": "{project}, since {year}",
+    "photoAlt": "Picture from {project}",
+    "approx": "About",
+    "atLeast": "At least",
+    "readStory": "Read the whole story",
+    "reviewed": "Reviewed in {month}",
+    "facts": {
+      "units": "computers for preschools, schools and nonprofits",
+      "purchaseValue": "kronor in purchase value for the equipment",
+      "co2": "tonnes of carbon dioxide never emitted, thanks to reuse",
+      "volunteers": "volunteers have pitched in"
+    },
+    "projectsHeading": "Projects that got there",
+    "projectsBody": "Some are finished, others live on. If you want to do the same where you live, you can start from their experience.",
+    "ownFigures": "The figures on the cards are the projects' own.",
+    "projectsBodyEmpty": "This is where projects gather when they are finished or have started to give results.",
+    "finished": "Finished {year}",
+    "ongoing": "Still going",
+    "cocreators": "{status}, {count} co-creators",
+    "emptyHeading": "The first ones are on their way",
+    "emptyBody": "GoodTribes is new, and the projects have just begun. Join in now, and we'll be among those celebrating here later.",
+    "emptyCta": "See the projects",
+    "dreamHeading": "What do we make real next?",
+    "dreamBody": "Every result here began as a dream. Share yours, and we'll build it together.",
+    "dreamCta": "Share a dream"
   },
   "FeedPage": {
     "pageTitle": "Platform feed",
@@ -8365,7 +8386,7 @@
     "dreams": "Open dreams",
     "challenges": "Challenges",
     "calls": "Funding calls",
-    "finished": "Finished"
+    "finished": "Results"
   },
   "AgentActionsAdminPage": {
     "heading": "The agents' log",
