@@ -12,7 +12,8 @@ const PEOPLE = ["gron", "bla", "rod", "orange"] as const;
 
 // Day: the start page, about and the rest. Morning: dreams, projects and your
 // own work. Evening: organisations, challenges and funding calls. Open: a
-// project's own pages, where the page's sky runs on behind the hills.
+// project's own pages, where the page's sky runs on behind the hills (its work
+// rooms do the same from workspaceCss, by data-footer-sky and -veil).
 const LIGHT = {
   open: { sky: "transparent", land: "none", veil: "transparent" },
   day: { sky: "linear-gradient(#FCFCFB, #CFE5FB 45%, #A9D5FB)", land: "none", veil: "transparent" },
@@ -48,9 +49,9 @@ export default function FooterScene() {
   const land = { backgroundImage: "url(/img/arbetsyta/kullar.webp)", filter: light.land };
   const landClass = "absolute inset-x-0 bottom-0 h-[200px] bg-repeat-x [background-position:center_bottom] [background-size:auto_100%] sm:h-[270px] lg:h-[300px]";
   return (
-    <div aria-hidden className="relative h-[210px] overflow-hidden sm:h-[300px] lg:h-[340px]" style={{ background: light.sky }}>
+    <div aria-hidden data-footer-sky className="relative h-[210px] overflow-hidden sm:h-[300px] lg:h-[340px]" style={{ background: light.sky }}>
       <div className={`${landClass} ${light === LIGHT.open ? "[mask-image:linear-gradient(to_bottom,transparent,black_9%)]" : "[mask-image:linear-gradient(to_bottom,transparent,black_40%)]"}`} style={land} />
-      <div className="absolute inset-0" style={{ background: light.veil }} />
+      <div data-footer-veil className="absolute inset-0" style={{ background: light.veil }} />
 
       <div className="absolute inset-x-0 bottom-0 mx-auto h-full max-w-[1300px] px-[8%] sm:px-[7%]">
         <div className="relative h-full">
@@ -62,7 +63,7 @@ export default function FooterScene() {
       {/* The nearest grass again, in front of the figures' feet. */}
       <div className="absolute inset-0 [mask-image:linear-gradient(to_top,black_7%,transparent_17%)]">
         <div className={landClass} style={land} />
-        <div className="absolute inset-0" style={{ background: light.veil }} />
+        <div data-footer-veil className="absolute inset-0" style={{ background: light.veil }} />
       </div>
 
       <div className="absolute inset-x-0 bottom-1.5 mx-auto flex max-w-[1300px] items-end justify-between px-[8%] sm:bottom-3 sm:px-[7%]">
