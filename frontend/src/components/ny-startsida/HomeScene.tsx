@@ -11,7 +11,7 @@ const second = "inline-flex items-center justify-center gap-2 self-start rounded
 
 // The start page's top (#939, Niklas's pictures and sketch, 2026-12-23): the
 // hill with the four hikers and the phases' signposts, the promise and the
-// dream box on the left, and the four values in their own colours under it.
+// dream box on the left, and the four values on a dark edge along the bottom.
 // On a phone the picture stands above the text; from 1024 px it lies to the
 // right behind it, at its own proportions so no signpost is cut, with a
 // blurred stretch of the same lake filling the rest of the window.
@@ -28,8 +28,21 @@ export default async function HomeScene({ locale, tasks }: { locale: Locale; tas
       {/* Decorative: the page says everything in words. */}
       <img src={hill} alt="" fetchPriority="high" className="pointer-events-none absolute inset-x-0 top-[var(--home-header-h,75px)] h-[310px] w-full select-none object-cover object-[79%_50%] [mask-image:linear-gradient(to_bottom,black_82%,transparent)] sm:h-[480px] lg:hidden" />
       <img src="/img/home/kullen-sjo.webp" alt="" className="pointer-events-none absolute inset-y-0 left-0 hidden h-full w-full select-none object-cover lg:block" />
-      <div aria-hidden className="pointer-events-none absolute inset-y-0 right-[-12.5vw] top-[38px] hidden [mask-image:linear-gradient(to_bottom,transparent,black_7%)] lg:block xl:right-[-10.5vw] min-[1900px]:right-0">
-        <img src={hill} alt="" className="h-[calc(100%-96px)] w-auto max-w-none select-none [mask-image:linear-gradient(to_right,transparent_2%,black_30%)] min-[1900px]:h-full" />
+      {/* Always whole: its right edge is the window's, and it's never wider than
+          what keeps its first signpost (35 % in) clear of the text column. The
+          wrapper has the exact size, so nothing is worked out from the picture.
+          --edge is the dark edge's height: the picture is lifted just enough
+          for the lowest signpost to stand above it. */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute right-0 hidden aspect-[1669/942] [--edge:156px] [mask-image:linear-gradient(to_bottom,transparent,black_9%,black_90%,transparent)] lg:block xl:[--edge:132px]"
+        style={{
+          ["--w" as string]: "min((100vw - 590px) * 1.54, (50vw + 50px) * 1.54, (min(100svh, 980px) - 170px) * 2.044)",
+          width: "var(--w)",
+          bottom: "max(0px, var(--edge) - var(--w) * 0.075)",
+        }}
+      >
+        <img src={hill} alt="" className="h-full w-full max-w-none select-none [mask-image:linear-gradient(to_right,transparent_2%,black_30%)]" />
       </div>
       <div aria-hidden className="absolute inset-0 hidden bg-gradient-to-r lg:block lg:from-white/85 lg:via-white/35 lg:to-transparent" />
 
@@ -51,22 +64,26 @@ export default async function HomeScene({ locale, tasks }: { locale: Locale; tas
         </div>
       </div>
 
-      <ul aria-label={t("valuesLabel")} className="relative grid grid-cols-2 lg:grid-cols-4">
-        {VALUE_KEYS.map((key) => {
-          const v = VALUES[key];
-          return (
-            <li key={key}>
-              <a href={`#${v.id}`} className={`flex h-full items-start gap-3 px-5 py-5 transition-[filter] hover:brightness-110 focus-visible:outline focus-visible:outline-[3px] focus-visible:-outline-offset-4 focus-visible:outline-current sm:px-7 lg:py-6 ${v.bg} ${v.ink}`}>
-                <v.icon className="mt-0.5 h-7 w-7 shrink-0" aria-hidden />
-                <span>
-                  <span className={`${newHomeDisplayFont.className} block text-xl font-bold leading-tight`}>{t(`values.${key}.title`)}</span>
-                  <span className="mt-1 hidden text-[15px] leading-snug sm:block">{t(`values.${key}.body`)}</span>
-                </span>
-              </a>
-            </li>
-          );
-        })}
-      </ul>
+      {/* The dark, see-through edge along the bottom of the picture (Niklas,
+          2026-12-23: better than four blocks of colour). */}
+      <nav aria-label={t("valuesLabel")} className="relative bg-[#16241B] text-white lg:bg-[#16241B]/70 lg:backdrop-blur-sm">
+        <ul className="mx-auto grid max-w-7xl grid-cols-2 px-2 py-2 sm:px-3 lg:grid-cols-4 lg:divide-x lg:divide-white/25 lg:py-4">
+          {VALUE_KEYS.map((key) => {
+            const v = VALUES[key];
+            return (
+              <li key={key}>
+                <a href={`#${v.id}`} className="group flex h-full items-start gap-3 px-3 py-3 focus-visible:outline focus-visible:outline-[3px] focus-visible:-outline-offset-4 focus-visible:outline-white lg:px-5 lg:py-1">
+                  <v.icon className="mt-0.5 h-8 w-8 shrink-0" style={{ color: v.light }} aria-hidden />
+                  <span>
+                    <span className={`${newHomeDisplayFont.className} block text-xl font-bold leading-tight group-hover:underline group-hover:underline-offset-4`}>{t(`values.${key}.title`)}</span>
+                    <span className="mt-1 hidden text-[15px] leading-snug text-white/90 sm:block">{t(`values.${key}.body`)}</span>
+                  </span>
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
     </section>
   );
 }
