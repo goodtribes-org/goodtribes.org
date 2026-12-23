@@ -47,14 +47,7 @@ function isActive(pathname: string, href: string) {
  * their account) is shown first, and the section containing the current page
  * is highlighted.
  */
-export default function SideMenu({
-  inWorkspace = false,
-}: {
-  // In the workspace's left column (#933) the project's rooms are already
-  // beside the menu, so it holds only the site's own sections, unfolded as on
-  // every other page.
-  inWorkspace?: boolean;
-} = {}) {
+export default function SideMenu() {
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const pathname = usePathname();
@@ -107,6 +100,10 @@ export default function SideMenu({
   // PROTOTYPE: the project page publishes its context (projectMenuStore), so
   // the drawer can hold that project's full, phase-aware tool menu.
   const projectContext = useProjectMenuContext();
+  // In the three-column workspace the project's rooms are already beside the
+  // menu on a wide screen (#933), so it holds only the site's own sections,
+  // unfolded as on every other page.
+  const inWorkspace = open && !!projectContext?.roomsBeside && window.matchMedia("(min-width: 1024px)").matches;
   const pinned = useProjectMenuPinned();
 
   const { data: session } = useSession();

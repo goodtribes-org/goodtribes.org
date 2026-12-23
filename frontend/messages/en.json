@@ -87,7 +87,6 @@
     "dismiss": "Dismiss"
   },
   "Search": {
-    "railPlaceholder": "Search GoodTribes…",
     "ariaLabel": "Search",
     "placeholder": "Search…",
     "searching": "Searching…",
@@ -8505,7 +8504,6 @@
   "WorkspaceRail": {
     "projectHome": "Home",
     "inboxShort": "Inbox",
-    "startPage": "GoodTribes, start page",
     "inboxCount": "{count, plural, one {# waiting in the inbox} other {# waiting in the inbox}}",
     "aboutAndContact": "About and contact",
     "home": "Home",

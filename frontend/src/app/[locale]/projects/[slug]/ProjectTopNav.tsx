@@ -62,10 +62,10 @@ export default function ProjectTopNav({
   // PROTOTYPE: let the ☰ drawer (SideMenu) show this project's full tool menu.
   const checklistKey = (completedChecklistKeys ?? []).join(",");
   useEffect(() => {
-    setProjectMenuContext({ slug, phase, completedChecklistKeys, isOwner, isCommercial });
+    setProjectMenuContext({ slug, phase, completedChecklistKeys, isOwner, isCommercial, roomsBeside: roomsInSideNav });
     return () => setProjectMenuContext(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [slug, phase, checklistKey, isOwner, isCommercial]);
+  }, [slug, phase, checklistKey, isOwner, isCommercial, roomsInSideNav]);
 
   const rooms = buildSimpleProjectNav(t as unknown as (k: string, v?: Record<string, string>) => string, { slug, phase, isOwner });
 

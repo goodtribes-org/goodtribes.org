@@ -11,8 +11,13 @@
 // The phase pages stop the middle card at 1000 px; boards, tables and canvases
 // take the whole width. On a phone the work is one card on the same sky, which
 // goes down behind the footer's hills.
+//
+// The site's header is at the top here as on every other page (Niklas,
+// 2026-12-23) and stays there, since the columns scroll under it: --top is
+// its height, and everything that sticks starts below it.
 export const WORKSPACE_CSS = `
 [data-three-col] {
+  --top: 0px;
   --rail-now: var(--rail-w, 12rem);
   --aside-start: max(320px, min(38vw, 560px, calc(100vw - var(--rail-now) - 580px)));
   --aside-now: min(var(--aside-w, var(--aside-start)), calc(100vw - var(--rail-now) - 340px));
@@ -25,7 +30,13 @@ export const WORKSPACE_CSS = `
 [data-scene] [data-only] { display: none; }
 [data-three-col] [data-step-card] { margin-top: 18px; padding: 0; box-shadow: none; }
 @media (min-width: 1024px) {
-  header[data-site-header], footer[data-site-footer] { display: none; }
+  footer[data-site-footer] { display: none; }
+  body:has([data-three-col]) header[data-site-header] { position: sticky; top: 0; background: #fff; }
+  /* The project is named in the left column, so the header keeps GoodTribes. */
+  body:has([data-three-col]) #project-title-slot { display: none; }
+  body:has([data-three-col]) #site-brand span { display: inline; }
+  [data-three-col] { --top: 75px; --column-h: calc(100vh - var(--top)); min-height: calc(100vh - var(--top)); }
+  #workspace-aside { top: var(--top); }
 }
 @media (max-width: 1023px) {
   body:has([data-three-col]) { background: url(/img/projekt/himmel.webp) center top / 1500px 1500px no-repeat, linear-gradient(#ACD9FC, #C6E5FD 45%, #DDEFFD calc(100% - 560px), #F1F8FD calc(100% - 270px)); }
@@ -35,7 +46,7 @@ export const WORKSPACE_CSS = `
   [data-three-col] [data-work] { margin: 10px 8px 0; border-radius: 22px; background: #fff; box-shadow: 0 10px 30px -14px rgba(18,72,108,.28); }
 }
 @media (min-width: 1024px) and (min-height: 821px) {
-  [data-three-col] { --column-h: calc(100vh - 200px); }
+  [data-three-col] { --column-h: calc(100vh - var(--top) - 200px); }
   [data-three-col] [data-only="menu-figure"] { display: block; }
 }
 @media (min-width: 1280px) and (min-height: 821px) {
@@ -51,7 +62,7 @@ export const WORKSPACE_CSS = `
 }
 @media (min-width: 1024px) {
   [data-three-col] { --rail-now: var(--rail-w, 13.5rem); --card-shadow: 0 1px 2px rgba(18,72,108,.06), 0 10px 30px -14px rgba(18,72,108,.28); }
-  [data-three-col] [data-rail-card] { top: 12px; height: auto; max-height: calc(var(--column-h, 100vh) - 24px); margin: 12px 0 0 14px; border-radius: 22px; background: #fff; box-shadow: var(--card-shadow); }
+  [data-three-col] [data-rail-card] { top: calc(var(--top) + 12px); height: auto; max-height: calc(var(--column-h, 100vh) - 24px); margin: 12px 0 0 14px; border-radius: 22px; background: #fff; box-shadow: var(--card-shadow); }
   [data-three-col] [data-rail-card="icons"] { margin-left: 4px; }
   [data-three-col] [data-work] { margin: 12px 10px 212px; padding-bottom: 20px; align-self: flex-start; border-radius: 22px; background: #fff; box-shadow: var(--card-shadow); }
   [data-three-col] [role="separator"] > span > span:first-child { background: transparent; }
