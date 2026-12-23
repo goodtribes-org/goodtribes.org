@@ -8343,8 +8343,7 @@
     "home": "Home",
     "myProjects": "My projects",
     "showRooms": "Show the pages of {project}",
-    "hideRooms": "Hide the pages of {project}",
-    "activeProject": "Active project"
+    "hideRooms": "Hide the pages of {project}"
   },
   "KanbanList": {
     "reopen": "Reopen {title}",

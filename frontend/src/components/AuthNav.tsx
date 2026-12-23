@@ -51,7 +51,7 @@ export default function AuthNav({ rail }: { rail?: RailMode } = {}) {
           aria-expanded={rail ? open : undefined}
           className={rail ? railRowClass(rail) : "block"}
         >
-          <div className={`shrink-0 ${rail ? "h-6 w-6 text-[10px]" : "h-8 w-8 text-xs"} rounded-full bg-dry-sage flex items-center justify-center font-semibold text-dark-slate overflow-hidden relative ring-2 ring-transparent hover:ring-seagrass transition-all`}>
+          <div className={`shrink-0 ${rail ? "-mx-0.5 h-5 w-5 text-[9px]" : "h-8 w-8 text-xs"} rounded-full bg-dry-sage flex items-center justify-center font-semibold text-dark-slate overflow-hidden relative ring-2 ring-transparent hover:ring-seagrass transition-all`}>
             {session.user.image ? (
               <Image src={toProxyUrl(session.user.image)} alt={name} fill className="object-cover" unoptimized />
             ) : (

@@ -2,8 +2,9 @@
 
 import { Link, usePathname } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
-import { ChevronDown, FolderHeart, PanelLeftClose, PanelLeftOpen, PinOff, type LucideIcon } from "lucide-react";
-import { railRowClass } from "@/components/workspace/rail";
+import { FolderHeart, PanelLeftClose, PanelLeftOpen, PinOff, type LucideIcon } from "lucide-react";
+import { railItemClass, railSectionClass } from "@/components/workspace/rail";
+import RailChevron from "@/components/workspace/RailChevron";
 import AboutLinks from "@/components/workspace/AboutLinks";
 import { useState } from "react";
 import { buildSimpleProjectNav } from "@/lib/projectSimpleNav";
@@ -78,16 +79,19 @@ export default function ProjectSideNav({
       aria-label={icons ? label : undefined}
       className={
         alwaysShown
-          ? `${railRowClass(icons ? "icon" : "full")} ${active ? "!bg-[#DDF39B] font-bold" : ""}`
+          ? railItemClass(icons ? "icon" : "full", active)
           : `flex items-center rounded-lg py-2 mx-2 text-sm border-l-4 transition-colors ${icons ? "justify-center px-0" : "gap-3 pl-3 pr-2"} ${
               active ? "border-coral bg-coral/10 text-dark-slate font-bold" : "border-transparent text-dark-slate/60 hover:bg-dark-slate/[0.05] hover:text-dark-slate"
             }`
       }
     >
-      <span className="relative shrink-0">
-        <Icon className={alwaysShown ? "h-[18px] w-[18px]" : "w-4 h-4"} strokeWidth={2} />
-        {icons && !!badge && <span className="absolute -right-1.5 -top-1.5 h-2 w-2 rounded-full bg-coral" aria-hidden />}
-      </span>
+      {/* The ☰ menu's items have no symbols, only its headings do. */}
+      {(icons || !alwaysShown) && (
+        <span className="relative shrink-0">
+          <Icon className="w-4 h-4" strokeWidth={2} />
+          {icons && !!badge && <span className="absolute -right-1.5 -top-1.5 h-2 w-2 rounded-full bg-coral" aria-hidden />}
+        </span>
+      )}
       {!icons && <span className="truncate">{label}</span>}
       {!icons && !!badge && <span className="ml-auto rounded-full bg-coral/15 px-1.5 text-[11px] font-bold text-coral">{badge}</span>}
     </Link>
@@ -121,29 +125,31 @@ export default function ProjectSideNav({
           <div className="mt-3">
             <SearchButton rail={mode} />
           </div>
-          <div className="mt-3 border-t-2 border-[#1F5C70] pt-3">
-            <p className={icons ? "sr-only" : "m-0 px-2 text-[13px] font-bold text-[#1F5C70]"}>{tRail("activeProject")}</p>
+          {/* The project is a section like those in the ☰ menu: its name as the
+              heading, its rooms indented under it. */}
+          <div className="mt-2">
             <button
               type="button"
               onClick={() => setRoomsOpen(!roomsOpen)}
               aria-expanded={roomsOpen}
               title={title}
               aria-label={`${title}. ${roomsOpen ? tRail("hideRooms", { project: title ?? "" }) : tRail("showRooms", { project: title ?? "" })}`}
-              className={`${railRowClass(mode)} text-left font-bold`}
+              // The name as the team writes it: capitals would cut it short here.
+              className={`${railSectionClass(mode)} ${icons ? "" : "!pr-1.5 !text-[13px] !normal-case !tracking-tight"}`}
             >
               {logoUrl ? (
-                <img src={toProxyUrl(logoUrl)} alt="" className="h-5 w-5 shrink-0 rounded object-contain" />
+                <img src={toProxyUrl(logoUrl)} alt="" className="h-4 w-4 shrink-0 rounded-sm object-contain" />
               ) : (
-                <FolderHeart aria-hidden className="h-[18px] w-[18px] shrink-0 text-action" strokeWidth={2} />
+                <FolderHeart aria-hidden className="h-4 w-4 shrink-0" />
               )}
-              {!icons && <span aria-hidden className="line-clamp-2 min-w-0 flex-1 hyphens-auto leading-tight [overflow-wrap:anywhere]">{title}</span>}
-              {!icons && <ChevronDown aria-hidden className={`h-4 w-4 shrink-0 transition-transform ${roomsOpen ? "" : "-rotate-90"}`} strokeWidth={2} />}
+              {!icons && <span aria-hidden className="line-clamp-2 -mr-2 min-w-0 flex-1 hyphens-auto leading-tight [overflow-wrap:anywhere]">{title}</span>}
+              {!icons && <RailChevron open={roomsOpen} />}
             </button>
             {roomsOpen && <nav aria-label={t("navGroupsLabel")}>{entries.map((e) => row(e.key, e.label, e.href, e.icon, e.matches(pathname), e.badge))}</nav>}
           </div>
-          <div className="mt-3 border-t border-[#C5D6E2] pt-2">
+          <div className="mt-2">
             {session?.user && <HeaderMine rail={mode} />}
-            {session?.user ? <AuthNav rail={mode} /> : <div className="px-2 py-1"><AuthNav /></div>}
+            {session?.user ? <AuthNav rail={mode} /> : <div className="px-3 py-1"><AuthNav /></div>}
             <AboutLinks rail={mode} />
           </div>
         </div>
