@@ -30,6 +30,7 @@ import ResourceLibrary from "@/components/ResourceLibrary";
 import ActivityTimeline, { type EventMeta } from "@/components/ActivityTimeline";
 import OrgTourGate from "@/components/OrgTourGate";
 import { buildMetadata, APP_URL } from "@/lib/metadata";
+import PictureOr from "@/components/listsida/PictureOr";
 import ShareButton from "@/components/ShareButton";
 import LikeCommentBlock from "@/components/LikeCommentBlock";
 import { getLikeCommentData } from "@/lib/socialInteractions";
@@ -246,6 +247,13 @@ export default async function OrgDetailPage({
   ].filter((x) => !!x);
   const whitePill = `${PILL} bg-white text-[#1B1F1D] hover:bg-[#1B1F1D] hover:text-white focus-visible:outline-current`;
 
+  const hiker = (
+    <div aria-hidden className="relative hidden w-[400px] shrink-0 items-end justify-center [clip-path:inset(0_0_0_-200px_round_0_24px_24px_0)] md:flex lg:w-[460px]">
+      <span className="absolute -bottom-[62%] left-1/2 aspect-square w-[118%] -translate-x-1/2 rounded-full" style={{ background: v.tint }} />
+      <img src={v.person} alt="" className="relative h-[300px] w-auto select-none" />
+    </div>
+  );
+
   return (
     <>
       <style>{`main:has([data-list-page]){max-width:none;padding:0}@media(min-width:2200px){[data-list-page]{zoom:1.3}}`}</style>
@@ -278,17 +286,10 @@ export default async function OrgDetailPage({
               {org.isPublic && <ShareButton variant="pill" url={`${APP_URL}/${locale}/org/${slug}`} title={org.name} text={intro ?? undefined} />}
             </div>
           </div>
-          {org.imageUrl ? (
-            <div className="relative hidden w-[44%] shrink-0 overflow-hidden rounded-r-[24px] md:block"><img src={toProxyUrl(org.imageUrl)} alt="" className="absolute inset-0 h-full w-full object-cover" /></div>
-          ) : (
-            <div aria-hidden className="relative hidden w-[400px] shrink-0 items-end justify-center [clip-path:inset(0_0_0_-200px_round_0_24px_24px_0)] md:flex lg:w-[460px]">
-              <span className="absolute -bottom-[62%] left-1/2 aspect-square w-[118%] -translate-x-1/2 rounded-full" style={{ background: v.tint }} />
-              <img src={v.person} alt="" className="relative h-[300px] w-auto select-none" />
-            </div>
-          )}
+          {org.imageUrl ? <PictureOr src={toProxyUrl(org.imageUrl)} frame="relative hidden w-[44%] shrink-0 overflow-hidden rounded-r-[24px] md:block" className="absolute inset-0 h-full w-full object-cover" fallback={hiker} /> : hiker}
         </header>
         {/* On a phone the picture comes under the top instead of beside it. */}
-        {org.imageUrl && <img src={toProxyUrl(org.imageUrl)} alt="" className="mt-5 h-[210px] w-full rounded-[24px] object-cover md:hidden" />}
+        {org.imageUrl && <PictureOr src={toProxyUrl(org.imageUrl)} className="mt-5 h-[210px] w-full rounded-[24px] object-cover md:hidden" fallback={null} />}
 
         {tools.length > 0 && (
           <nav id="verktyg" aria-label={t("toolsLabel")} className="mt-5 flex scroll-mt-24 flex-wrap items-center gap-x-6 gap-y-1 rounded-[20px] bg-[#EDF0EC] px-6 py-3 text-base font-semibold">
