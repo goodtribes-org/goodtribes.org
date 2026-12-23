@@ -45,6 +45,7 @@
     "mySettings": "Inställningar"
   },
   "Account": {
+    "language": "Språk",
     "profileMenu": "Min profil",
     "profile": "Profil",
     "workplace": "Arbetsrum",
@@ -55,8 +56,6 @@
     "findProject": "Hitta ett projekt"
   },
   "Footer": {
-    "taglineStart": "Vi gör goda drömmar",
-    "taglineHighlight": "verkliga",
     "foundationTitle": "Stiftelsen GoodTribes",
     "country": "Sverige",
     "hallOfImpact": "Våra resultat",
@@ -4017,6 +4016,7 @@
     "reminder": "Påminnelse"
   },
   "SettingsPage": {
+    "languageHeading": "Språk",
     "pageTitle": "Inställningar",
     "heading": "Inställningar",
     "profileHeading": "Profil",

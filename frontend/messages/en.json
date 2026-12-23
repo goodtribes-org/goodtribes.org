@@ -45,6 +45,7 @@
     "mySettings": "Settings"
   },
   "Account": {
+    "language": "Language",
     "profileMenu": "My profile",
     "profile": "Profile",
     "workplace": "Workplace",
@@ -55,8 +56,6 @@
     "findProject": "Find a project"
   },
   "Footer": {
-    "taglineStart": "We make good dreams",
-    "taglineHighlight": "come true",
     "foundationTitle": "GoodTribes Foundation",
     "country": "Sweden",
     "hallOfImpact": "Our results",
@@ -4017,6 +4016,7 @@
     "reminder": "Reminder"
   },
   "SettingsPage": {
+    "languageHeading": "Language",
     "pageTitle": "Settings",
     "heading": "Settings",
     "profileHeading": "Profile",
