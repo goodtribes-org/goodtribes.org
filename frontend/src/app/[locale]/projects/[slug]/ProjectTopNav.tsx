@@ -51,8 +51,9 @@ export default function ProjectTopNav({
   // The project home (#383): the project's name, large, in the middle of the
   // site header on the GoodTribes row — no tabs or phase bars up there.
   centerTitle?: boolean;
-  /** With centerTitle: false leaves the header to the logo, for pages that show the name themselves. */
-  titleInHeader?: boolean;
+  /** With centerTitle: "wide" is the public page (#972): the name in the very middle
+      from lg, and in the page's own card below that, where the header has no room. */
+  titleInHeader?: boolean | "wide";
   /** The three-column workspace (#840): on wide screens the rooms are its left column, not header tabs. */
   roomsInSideNav?: boolean;
 }) {
@@ -142,10 +143,14 @@ export default function ProjectTopNav({
           <Link
             href={base}
             title={title}
-            className={`${newHomeDisplayFont.className} flex items-center gap-2.5 self-center px-2 text-[17px] font-bold leading-tight tracking-tight text-dark-slate sm:px-3 sm:text-2xl lg:text-[32px]`}
+            className={`${newHomeDisplayFont.className} items-center gap-2.5 font-bold leading-tight tracking-tight text-dark-slate ${
+              titleInHeader === "wide"
+                ? `absolute left-1/2 top-1/2 hidden max-w-[calc(100%-600px)] -translate-x-1/2 -translate-y-1/2 lg:flex ${title.length > 30 ? "text-xl xl:text-2xl" : "text-[28px]"}`
+                : "flex self-center px-2 text-[17px] sm:px-3 sm:text-2xl lg:text-[32px]"
+            }`}
           >
             {logo("h-8 w-8 sm:h-10 sm:w-10")}
-            <span className="line-clamp-2 break-words sm:line-clamp-1">{title}</span>
+            <span className={titleInHeader === "wide" ? "line-clamp-2 text-balance text-center" : "line-clamp-2 break-words sm:line-clamp-1"}>{title}</span>
           </Link>,
           headerSlot,
         )}
