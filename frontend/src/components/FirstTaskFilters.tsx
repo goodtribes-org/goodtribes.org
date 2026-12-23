@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import type { FirstTaskFilters as Filters } from "@/lib/firstTasks";
 
 // Filters for the list of first tasks (#279), as dropdowns in one row like
-// the project list's (ProjectFilters): global goal, form, phase, time, place,
+// the project list's (components/projektlista/Filters): global goal, form, phase, time, place,
 // and a search box. Each change navigates, so a filtered list is a link.
 
 const SELECT = "max-w-full text-xs border border-muted-teal rounded-lg px-3 py-1.5 bg-white text-dark-slate focus:outline-none focus:ring-2 focus:ring-coral";

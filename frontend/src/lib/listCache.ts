@@ -1,11 +1,10 @@
+import { PROJECTS_PER_PAGE } from "@/lib/projectListUrl";
 import { PUBLIC_PROJECT_WHERE } from "@/lib/projectVisibility";
 import { unstable_cache, revalidateTag } from "next/cache"
 import type { NeedFilter } from "@/lib/projectNeedRules";
 import type { Prisma, ProjectPhase } from "@prisma/client"
 import { prisma } from "@/lib/prisma"
 import { countByCountry } from "@/lib/geo"
-import { githubExtraDoneBySlug } from "@/lib/githubWork"
-import { computeTaskProgressByProject } from "@/lib/taskProgress"
 import { resolveProjectContent } from "@/lib/contentTranslation"
 import { routing } from "@/i18n/routing"
 import type { Locale } from "next-intl"
@@ -35,7 +34,6 @@ export function invalidateListCache(tag: string) {
   revalidateTag(tag, "max")
 }
 
-const PROJECTS_PAGE_SIZE = 15;
 const MEMBERS_PAGE_SIZE = 24;
 
 export const getCachedProjectsPage = unstable_cache(
@@ -55,7 +53,8 @@ export const getCachedProjectsPage = unstable_cache(
         { title: { contains: q, mode: "insensitive" } },
         { description: { contains: q, mode: "insensitive" } },
       ]} : {}),
-      ...(phase ? { phase } : {}),
+      // SPRINT is shown as Dröm everywhere, so Dröm finds both.
+      ...(phase ? { phase: phase === "IDEA" ? { in: ["IDEA", "SPRINT"] } : phase } : {}),
       ...(category ? { category } : {}),
       ...(sdgNum !== undefined && !isNaN(sdgNum) ? { sdgGoals: { has: sdgNum } } : {}),
       // Behov (#708): looking for anyone, or for one form of help.
@@ -72,11 +71,10 @@ export const getCachedProjectsPage = unstable_cache(
       prisma.project.findMany({
         where,
         orderBy,
-        skip: (page - 1) * PROJECTS_PAGE_SIZE,
-        take: PROJECTS_PAGE_SIZE,
+        skip: (page - 1) * PROJECTS_PER_PAGE,
+        take: PROJECTS_PER_PAGE,
         include: {
-          owner: { select: { name: true } },
-          members: { select: { id: true } },
+          members: { where: { role: { not: "FOLLOWER" } }, select: { userId: true } },
           neededSkills: { select: { skill: { select: { name: true } } } },
           translations: locale !== routing.defaultLocale ? { where: { locale } } : false,
         },
@@ -86,34 +84,13 @@ export const getCachedProjectsPage = unstable_cache(
 
     const countryCounts = countByCountry(ownerCountries.map((p) => p.owner.country));
 
-    const [projectLikeCounts, taskProgressCards, githubDone] = await Promise.all([
-      projects.length
-        ? prisma.feedLike.groupBy({
-            by: ["targetId"],
-            where: { targetType: "project", targetId: { in: projects.map((p) => p.id) } },
-            _count: true,
-          })
-        : Promise.resolve([]),
-      projects.length
-        ? prisma.kanbanCard.findMany({
-            where: { projectSlug: { in: projects.map((p) => p.slug) } },
-            select: { projectSlug: true, column: true },
-          })
-        : Promise.resolve([]),
-      githubExtraDoneBySlug(projects),
-    ]);
-    const likesByProjectId = new Map(projectLikeCounts.map((g) => [g.targetId, g._count]));
-    const taskProgressBySlug = computeTaskProgressByProject(taskProgressCards, githubDone);
-    const projectsWithLikes = projects.map((p) => ({
-      ...p,
-      ...resolveProjectContent(p, p.translations, locale),
-      likes: likesByProjectId.get(p.id) ?? 0,
-      taskProgress: taskProgressBySlug.get(p.slug) ?? { total: 0, done: 0 },
-    }));
-
-    return { total, projects: projectsWithLikes, countryCounts };
+    return {
+      total,
+      projects: projects.map((p) => ({ ...p, ...resolveProjectContent(p, p.translations, locale) })),
+      countryCounts,
+    };
   },
-  ["projects-list-page"],
+  ["projects-list-page-2"],
   { tags: [PROJECTS_LIST_TAG], revalidate: LIST_REVALIDATE_SECONDS }
 );
 

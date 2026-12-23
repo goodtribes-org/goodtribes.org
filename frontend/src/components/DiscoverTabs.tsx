@@ -21,13 +21,31 @@ export function activeDiscoverTab(pathname: string): string | null {
   return DISCOVER_TABS.find((tab) => pathname === tab.href)?.key ?? null;
 }
 
-// search: false on /search itself, which has its own box.
-export default function DiscoverTabs({ query = "", search = true }: { query?: string; search?: boolean }) {
+// search: false on /search itself, which has its own box. large: the start
+// page's look, on the lists that have it (/projects), which bring their own search.
+export default function DiscoverTabs({ query = "", search = true, large = false }: { query?: string; search?: boolean; large?: boolean }) {
   const t = useTranslations("DiscoverTabs");
   const pathname = usePathname();
   const router = useRouter();
   const [q, setQ] = useState(query);
   const active = activeDiscoverTab(pathname);
+
+  if (large) {
+    return (
+      <nav aria-label={t("heading")} className="-mx-5 mb-5 flex gap-7 overflow-x-auto px-5 [scrollbar-width:none] sm:mx-0 sm:px-0">
+        {DISCOVER_TABS.map((tab) => (
+          <Link
+            key={tab.key}
+            href={tab.href}
+            aria-current={tab.key === active ? "page" : undefined}
+            className={`shrink-0 border-b-[3px] py-2 text-lg focus-visible:outline focus-visible:outline-[3px] focus-visible:-outline-offset-2 focus-visible:outline-navy ${tab.key === active ? "border-navy font-bold" : "border-transparent text-[#4A514D] hover:border-[#C9CEC9]"}`}
+          >
+            {t(tab.labelKey)}
+          </Link>
+        ))}
+      </nav>
+    );
+  }
 
   return (
     <div className="mb-6 w-full">
