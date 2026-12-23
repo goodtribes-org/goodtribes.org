@@ -77,6 +77,7 @@ export const ROUTE_PATTERNS: readonly string[] = [
   "/projects/[slug]/ai-review",
   "/projects/[slug]/alumni",
   "/projects/[slug]/arbetsyta",
+  "/projects/[slug]/beratta",
   "/projects/[slug]/beslut",
   "/projects/[slug]/calendar",
   "/projects/[slug]/calendar/new",

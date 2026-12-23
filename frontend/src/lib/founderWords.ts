@@ -54,7 +54,22 @@ export function founderWordsFromDescription(html: string, labels: { dream: strin
   return out;
 }
 
-export async function getFounderWords(projectId: string, description: string | null): Promise<FounderWords> {
+// What Drömguiden heard. A project that never answered it may have told its
+// dream since (#968): that is the page's dream too, with `dreamBy` saying who
+// wrote it. Why they do it is then a part of the story of its own, under the
+// name of whoever told it, never the founder's by default.
+export async function getFounderWords(projectId: string, description: string | null): Promise<FounderWords & { dreamBy: string | null }> {
+  const words = await guideWords(projectId, description);
+  if (words.dream) return { ...words, dreamBy: null };
+  const told = await prisma.projectStoryPart.findFirst({
+    where: { projectId, kind: "DREAM", approvedAt: { not: null } },
+    orderBy: { createdAt: "desc" },
+    select: { text: true, author: { select: { name: true } } },
+  });
+  return { ...words, dream: told?.text ?? null, dreamBy: told?.author.name?.trim() || null };
+}
+
+async function guideWords(projectId: string, description: string | null): Promise<FounderWords> {
   const [sv, en, dream] = await Promise.all([
     getTranslations({ locale: "sv", namespace: "DreamGuide" }),
     getTranslations({ locale: "en", namespace: "DreamGuide" }),

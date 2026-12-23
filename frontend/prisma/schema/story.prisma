@@ -1,0 +1,30 @@
+// The project's story in parts (#968, Niklas 2026-12-23): short answers in the
+// team's own words to one question at a time, asked when something has
+// happened. Rules in lib/storyRules.ts, the rest in lib/projectStory.ts.
+
+enum StoryPartKind {
+  DREAM // what we dream of, for a project that never answered Drömguiden
+  WHY // why we do it, the same
+  MEETING // what someone said that we didn't expect
+  SETBACK // what didn't go as planned
+  JOINED // why someone joined, in their own words
+  RESULT // what changed for one person
+}
+
+model ProjectStoryPart {
+  id         String        @id @default(cuid())
+  projectId  String
+  project    Project       @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  kind       StoryPartKind
+  // The team's own heading. Null shows the question's standard heading, in the reader's language.
+  heading    String?
+  text       String        @db.Text
+  authorId   String
+  author     User          @relation("ProjectStoryPartsWritten", fields: [authorId], references: [id], onDelete: Cascade)
+  // When a lead put it on the page. Null: written by a member, waits for a lead.
+  approvedAt DateTime?
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @default(now()) @updatedAt
+
+  @@index([projectId, createdAt])
+}

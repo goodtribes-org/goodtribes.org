@@ -145,6 +145,11 @@ model Project {
   // everyone, and only ever loosened (ALWAYS → WHILE_MAJORITY → NONE),
   // except in a draft nobody else has joined. See lib/founderVetoRules.ts.
   founderVeto FounderVeto @default(WHILE_MAJORITY)
+  // Hjälpen att berätta (#968): the page's own colour, a key in STORY_COLORS
+  // (null = the first global goal's), and when the team may be asked again.
+  storyColor    String?
+  storyAskAfter DateTime?
+  storyParts    ProjectStoryPart[]
   commercialUmbrellaEntityId String?
   commercialUmbrellaEntity   CommercialUmbrellaEntity? @relation(fields: [commercialUmbrellaEntityId], references: [id], onDelete: SetNull)
   // PRD 4f: a permissionless copy of this project, independent of

@@ -41,6 +41,8 @@ import { settlePhaseBonuses } from "@/lib/phaseBonus";
 import { AGENT_ROLES, type AgentRole } from "@/lib/aiAgents";
 import AgentSuggestions, { type AgentSuggestionItem } from "./AgentSuggestions";
 import DreamConfirm from "./DreamConfirm";
+import StoryQuestion from "./StoryQuestion";
+import { storyQuestionFor } from "@/lib/projectStory";
 import { shouldAskDreamConfirm } from "@/lib/dreamConfirm";
 import { isFromGuide, isFounderConfirmed } from "@/lib/fieldProvenance";
 import { mainRecommendation } from "@/lib/homeRecommendation";
@@ -174,6 +176,11 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
           ? { text: c!.purpose!, fromGuide: isFromGuide(prov?.sources) }
           : null;
       })
+    : null;
+  // Hjälpen att berätta (#968): one question when something has happened,
+  // never on top of the dream's own question. A released project isn't asked.
+  const storyQuestion = isRealMember && userId && !askDream && !project.abandonedAt && !project.removedAt
+    ? await storyQuestionFor(project.id, userId, isLead)
     : null;
   // A phase bonus whose week is over is paid when a member drops by (#535).
   if (isRealMember) after(() => settlePhaseBonuses(project.id));
@@ -512,6 +519,11 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
           {isRealMember && userId && (
             <div className="mt-5">
               <WorkspaceHeadsUp project={{ id: project.id, slug, abandonedAt: project.abandonedAt, publishedAt: project.publishedAt }} userId={userId} isLead={isLead} />
+            </div>
+          )}
+          {storyQuestion && (
+            <div className="mt-5 max-w-[680px]">
+              <StoryQuestion slug={slug} kind={storyQuestion} />
             </div>
           )}
           {agentItems.length > 0 && (
