@@ -26,7 +26,7 @@
 # differently (e.g. "goodtribes-frontend", "kubernetes-pods", etc.).
 #
 # Thresholds are derived from chart/values.yaml's frontend.resources block
-# (200m/256Mi request, 1000m/512Mi limit) — revisit if those values change,
+# (200m/256Mi request, 2000m/768Mi limit) — revisit if those values change,
 # per the same "revisit once real metrics exist" caveat already documented
 # throughout this repo's Known Issues log.
 
@@ -62,14 +62,14 @@ groups:
             in MATTIAS_TODO.md).
 
       - alert: FrontendHighMemory
-        expr: process_resident_memory_bytes{job="{{JOB_LABEL}}"} > 0.85 * 512 * 1024 * 1024
+        expr: process_resident_memory_bytes{job="{{JOB_LABEL}}"} > 0.85 * 768 * 1024 * 1024
         for: 10m
         labels:
           severity: warning
         annotations:
           summary: "Frontend pod {{ $labels.instance }} near its memory limit"
           description: >-
-            RSS has been above 85% of the 512Mi container limit
+            RSS has been above 85% of the 768Mi container limit
             (chart/values.yaml frontend.resources.limits.memory) for 10+
             minutes. Sustained pressure here risks an OOM-kill. If this
             fires often under normal load, the limit itself may need
