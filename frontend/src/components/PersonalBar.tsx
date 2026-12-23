@@ -125,8 +125,6 @@ export default function PersonalBar() {
 
   return (
     <>
-      {/* Room at the end of the page, so the bar never covers the footer */}
-      <div aria-hidden="true" className="h-14 md:hidden" />
       <div ref={barRef} className="fixed inset-x-0 bottom-0 z-40" style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}>
         {current && (
           <div role="dialog" aria-label={t(`${current.key}.label`)} className="mx-auto mb-2 w-[calc(100%-1rem)] max-w-lg overflow-hidden rounded-2xl border border-[#E4E4DF] bg-white shadow-2xl">

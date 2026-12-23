@@ -2,7 +2,8 @@ import type { AiAgentRole } from "@/lib/aiTasks";
 
 // What the agents look like (#942, Niklas 2026-12-23): the hikers are the
 // people, the leaf figures are the help. A leaf figure is only shown where an
-// agent did something or offers to help, never as decoration. The strategist
+// agent did something or offers to help, never as decoration,
+// except in the footer (components/FooterScene.tsx). The strategist
 // and the communicator keep their drawn pictures until they get a figure.
 //
 // Kept apart from aiAgents.ts so client components can use it (that one opens
