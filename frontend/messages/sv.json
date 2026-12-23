@@ -8343,8 +8343,7 @@
     "home": "Hem",
     "myProjects": "Mina projekt",
     "showRooms": "Visa sidorna i {project}",
-    "hideRooms": "Dölj sidorna i {project}",
-    "activeProject": "Aktivt projekt"
+    "hideRooms": "Dölj sidorna i {project}"
   },
   "KanbanList": {
     "reopen": "Öppna {title} igen",

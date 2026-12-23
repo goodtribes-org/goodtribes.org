@@ -2,9 +2,10 @@
 
 import { useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { ChevronDown, Info } from "lucide-react";
+import { Info } from "lucide-react";
 import { Link } from "@/i18n/navigation";
-import { railRowClass, type RailMode } from "@/components/workspace/rail";
+import { railItemClass, railSectionClass, type RailMode } from "@/components/workspace/rail";
+import RailChevron from "@/components/workspace/RailChevron";
 
 // "Om och kontakt" at the bottom of the workspace's left column (#840,
 // Codex's answer H, Niklas "Gör som codex föreslår"): the footer's
@@ -23,8 +24,11 @@ export default function AboutLinks({ rail = "full" }: { rail?: RailMode }) {
     { href: "/privacy", label: t("privacy") },
     { href: "/terms", label: t("terms") },
   ];
+  // In the icon column the links open in a box beside it, without the indent.
+  const linkClass = rail === "icon" ? `${railItemClass("full")} !pl-3` : railItemClass("full");
   return (
     <div
+      className="mt-2"
       onKeyDown={(e) => {
         if (e.key === "Escape" && open) {
           e.preventDefault();
@@ -40,23 +44,23 @@ export default function AboutLinks({ rail = "full" }: { rail?: RailMode }) {
         aria-expanded={open}
         aria-controls="rail-about-links"
         title={rail === "icon" ? tRail("aboutAndContact") : undefined}
-        className={`${railRowClass(rail)} ${rail === "icon" ? "" : "!gap-2 !pr-1"}`}
+        className={railSectionClass(rail)}
       >
-        <Info aria-hidden className="h-[18px] w-[18px] shrink-0" strokeWidth={2} />
+        <Info aria-hidden className="h-4 w-4 shrink-0" />
         <span className={rail === "icon" ? "sr-only" : "min-w-0 flex-1 leading-tight"}>{tRail("aboutAndContact")}</span>
-        <ChevronDown aria-hidden className={`${rail === "icon" ? "hidden" : ""} ml-auto h-4 w-4 shrink-0 transition-transform ${open ? "rotate-180" : ""}`} strokeWidth={2} />
+        {rail === "full" && <RailChevron open={open} />}
       </button>
       {open && (
-        <ul id="rail-about-links" className={rail === "icon" ? "fixed bottom-4 left-16 z-50 w-52 space-y-0.5 rounded-xl border border-[#D5DFE6] bg-white p-2 text-sm shadow-lg" : "mb-1 ml-7 space-y-0.5 text-sm"}>
+        <ul id="rail-about-links" className={rail === "icon" ? "fixed bottom-4 left-16 z-50 w-52 space-y-0.5 rounded-xl border border-[#D5DFE6] bg-white p-2 text-sm shadow-lg" : "mb-1"}>
           {links.map((l) => (
             <li key={l.href}>
-              <Link href={l.href} className="block rounded-md px-2 py-1.5 text-dark-slate/65 hover:bg-dark-slate/[0.05] hover:text-dark-slate">
+              <Link href={l.href} className={linkClass}>
                 {l.label}
               </Link>
             </li>
           ))}
           <li>
-            <a href="mailto:info@goodtribes.org" className="block rounded-md px-2 py-1.5 text-dark-slate/65 hover:bg-dark-slate/[0.05] hover:text-dark-slate">
+            <a href="mailto:info@goodtribes.org" className={linkClass}>
               {t("contact")}
             </a>
           </li>

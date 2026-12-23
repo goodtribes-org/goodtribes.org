@@ -7,7 +7,7 @@ const IMG = "/img/arbetsyta";
 export default function WorkspaceScene() {
   return (
     <div aria-hidden data-scene className="pointer-events-none fixed inset-0 hidden bg-white lg:block">
-      <div className="absolute inset-y-0 left-0 bg-gradient-to-b from-[#E6F3FC] to-[#F1F8FE]" style={{ width: "var(--rail-now)" }} />
+      <div className="absolute inset-y-0 left-0 bg-[#FBFBF9]" style={{ width: "var(--rail-now)" }} />
       <div className="absolute inset-y-0 right-0 hidden xl:block">
         <div data-only="aside" className="h-full bg-gradient-to-b from-[#E6F2FC] via-[#F5FAFE] to-[#EEF6FD]" style={{ width: "var(--aside-now)" }} />
       </div>
