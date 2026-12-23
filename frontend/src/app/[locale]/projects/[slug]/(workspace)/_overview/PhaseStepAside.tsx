@@ -51,7 +51,7 @@ export default function PhaseStepAside({
       {hasTasks && tStep.has(step) && <p className="m-0 -mt-3 text-base font-semibold text-dark-slate xl:hidden">{tStep(step)}</p>}
       <div className="@container">
         <div className="flex items-stretch overflow-hidden rounded-[20px] bg-[#DDF3D0]">
-          <img src={READER} width={466} height={536} alt="" className="-mb-1 ml-2 mt-2 hidden h-[150px] w-auto shrink-0 self-end @min-[270px]:block" />
+          <img src={READER} width={466} height={536} alt="" className="-mb-1 mt-2 hidden h-[112px] w-auto shrink-0 self-end @min-[230px]:block @min-[320px]:ml-2 @min-[320px]:h-[150px]" />
           <div className="flex min-w-0 flex-1 flex-col justify-center gap-1 px-3 py-3">
             <p className="m-0 text-[17px] font-bold leading-tight text-dark-slate">{t("dream")}</p>
             <Link href={`/projects/${slug}/ide?step=lean_canvas_created#lean-canvas`} className="text-[15px] font-semibold text-action underline underline-offset-4">
