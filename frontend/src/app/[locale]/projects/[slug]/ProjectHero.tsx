@@ -81,7 +81,8 @@ export default async function ProjectHero({ slug, locale }: { slug: string; loca
         phase={project.phase}
         completedChecklistKeys={ticked.map((c) => c.itemKey)}
         centerTitle
-        titleInHeader={false}
+        titleInHeader="wide"
+        logoUrl={project.logoUrl}
       />
 
       <div className="mx-auto w-full max-w-[1012px] px-4 pt-5 sm:max-w-[1044px] sm:px-8">
@@ -107,13 +108,14 @@ export default async function ProjectHero({ slug, locale }: { slug: string; loca
 
               {/* All the text on the right: the name and what it is, who they are, the way in */}
               <div className="flex min-w-0 flex-col justify-between gap-4 lg:py-1">
-                <div>
-                  <Link href={`/projects/${slug}`} className={`${DISPLAY} flex items-center gap-3 text-[26px] font-bold leading-tight tracking-tight text-dark-slate sm:text-[30px]`}>
+                <div className={content.summary && !summaryOnCover ? undefined : "lg:sr-only"}>
+                  {/* From lg the name is in the header (ProjectTopNav); here it stays as the page's heading. */}
+                  <div className={`${DISPLAY} flex items-center gap-3 text-[26px] font-bold leading-tight tracking-tight text-dark-slate sm:text-[30px] lg:sr-only`}>
                     {/* The project's own logo (#420) — only an uploaded one, never a placeholder */}
                     {project.logoUrl && <img src={toProxyUrl(project.logoUrl)} alt="" className="h-12 w-12 shrink-0 rounded-lg object-contain" />}
                     <h1 lang={content.lang} className="min-w-0 break-words hyphens-auto">{content.title}</h1>
-                  </Link>
-                  {content.summary && !summaryOnCover && <p lang={content.lang} className="mt-2 text-[15px] leading-snug text-dark-slate/75">{content.summary}</p>}
+                  </div>
+                  {content.summary && !summaryOnCover && <p lang={content.lang} className="mt-2 text-[15px] leading-snug text-dark-slate/75 lg:mt-0 lg:text-lg lg:font-medium lg:text-dark-slate">{content.summary}</p>}
                 </div>
                 {members.length > 0 && (
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-2">

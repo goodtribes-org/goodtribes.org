@@ -21,6 +21,8 @@ export default async function ProjectPublicLayout({ children, params }: { childr
   const color = pageColor(project);
   return (
     <div className="relative -mt-8 flex flex-1 flex-col overflow-x-clip" style={{ "--c": color, "--t": `color-mix(in oklab, ${color} 12%, white)` } as React.CSSProperties}>
+      {/* The header with the project's name follows along (Niklas, #972). */}
+      <style>{`@media(min-width:1024px){[data-site-header]{position:sticky;top:0;background:#fff}html{scroll-padding-top:90px}}`}</style>
       <ProjectSky picture={project.coverImageUrl ? toProxyUrl(project.coverImageUrl) : null} />
       <div data-project-inner className="flex flex-1 flex-col">
       <ProjectMenuRow slug={slug} projectId={project.id} />
