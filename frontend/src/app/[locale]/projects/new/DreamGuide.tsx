@@ -763,15 +763,15 @@ const restore = (g: Saved, fromLogin: boolean) => {
         )}
       </div>
 
-      <p className="mt-6 text-center text-xs text-dark-slate/45">
-        {t.rich("formInstead", {
-          link: (chunks) => (
-            <Link href="/projects/new?manual=1" className="text-seagrass hover:underline">
-              {chunks}
-            </Link>
-          ),
-        })}
-      </p>
+      {/* Not for a challenge or a call: the form would lose which one it was. */}
+      {!challengeSlug && !callSlug && (
+        <div className="mt-6 flex flex-col items-center gap-2 text-center sm:flex-row sm:justify-center sm:gap-4">
+          <p className="text-sm text-dark-slate/80">{t("formQuestion")}</p>
+          <Link href="/projects/new?manual=1" className="inline-flex min-h-11 items-center rounded-full border border-[#C9D3CD] bg-white px-5 text-sm font-semibold text-dark-slate transition-colors hover:border-seagrass hover:text-seagrass">
+            {t("formInstead")}
+          </Link>
+        </div>
+      )}
       </div>
     </div>
   );
