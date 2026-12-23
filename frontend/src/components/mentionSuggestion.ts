@@ -10,7 +10,9 @@ function initialsOf(name: string | null) {
 // hood) for positioning/auto-repositioning, so this file only builds and
 // updates the plain-DOM list content — no manual clientRect math needed.
 export function createMentionSuggestion(
-  getItems: (query: string) => MentionItem[]
+  getItems: (query: string) => MentionItem[],
+  // True while there is a name to pick, so the editor leaves Enter to the list.
+  picking?: { current: boolean }
 ): Pick<SuggestionOptions<MentionItem>, "items" | "render"> {
   return {
     items: ({ query }) => getItems(query).slice(0, 8),
@@ -30,6 +32,7 @@ export function createMentionSuggestion(
 
       function renderList() {
         if (!container) return;
+        if (picking) picking.current = currentItems.length > 0;
         container.innerHTML = "";
         if (currentItems.length === 0) {
           const empty = document.createElement("div");
@@ -99,6 +102,7 @@ export function createMentionSuggestion(
             unmount?.();
             unmount = null;
             container = null;
+            if (picking) picking.current = false;
             return true;
           }
           return false;
@@ -107,6 +111,7 @@ export function createMentionSuggestion(
           unmount?.();
           unmount = null;
           container = null;
+          if (picking) picking.current = false;
         },
       };
     },

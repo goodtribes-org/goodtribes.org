@@ -51,6 +51,9 @@ export default function TopicView({ place, roomId, topic: first, answers: initia
     return () => clearTimeout(off);
   }, [focusId]);
 
+  // The report form opens under the message, which may be below the edge.
+  useEffect(() => { if (asking) reveal(asking.id, "nearest"); }, [asking]);
+
   useEffect(() => {
     const es = new EventSource(`/api/rooms/${roomId}/sse`);
     es.addEventListener("message", (e) => {

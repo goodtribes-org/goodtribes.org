@@ -67,6 +67,7 @@ export default function RichTextEditor({
   onChange,
   compact,
   mentionables,
+  autoFocus,
   collapsibleToolbar,
   onSubmit,
   trailingControls,
@@ -89,6 +90,8 @@ export default function RichTextEditor({
   ariaLabel?: string;
   // Shown in the compact field while it is empty.
   placeholder?: string;
+  // Keeps the cursor in the field when it is emptied after sending.
+  autoFocus?: boolean;
 }) {
   const t = useTranslations("RichTextEditor");
   const locale = useLocale();
@@ -97,6 +100,7 @@ export default function RichTextEditor({
   const emojiRef = useRef<HTMLDivElement>(null);
   const mentionablesRef = useRef(mentionables);
   mentionablesRef.current = mentionables;
+  const pickingName = useRef(false);
   const onSubmitRef = useRef(onSubmit);
   onSubmitRef.current = onSubmit;
 
@@ -132,7 +136,8 @@ export default function RichTextEditor({
         suggestion: createMentionSuggestion((query) =>
           (mentionablesRef.current ?? []).filter((m) =>
             (m.name ?? "").toLowerCase().includes(query.toLowerCase())
-          )
+          ),
+          pickingName
         ),
       }),
     ];
@@ -141,6 +146,7 @@ export default function RichTextEditor({
   const isPillMode = !!collapsibleToolbar && !showToolbar;
 
   const editor = useEditor({
+    autofocus: autoFocus ? "end" : false,
     extensions,
     content,
     onUpdate: ({ editor }) => onChange(editor.getHTML()),
@@ -156,7 +162,7 @@ export default function RichTextEditor({
           "prose-strong:text-dark-slate prose-img:rounded-xl prose-img:max-w-full",
       },
       handleKeyDown: (_view, event) => {
-        if (!onSubmitRef.current) return false;
+        if (!onSubmitRef.current || pickingName.current) return false;
         if (event.key === "Enter" && !event.shiftKey) {
           event.preventDefault();
           onSubmitRef.current();

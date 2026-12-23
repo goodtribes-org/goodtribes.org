@@ -113,6 +113,7 @@ export function MessageComposer({ roomId, threadParentId, onSent, mentionables, 
       )}
       <RichTextEditor
         key={editorKey}
+        autoFocus={editorKey > 0}
         content={body}
         onChange={handleChange}
         compact
