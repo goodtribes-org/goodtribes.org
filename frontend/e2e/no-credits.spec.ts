@@ -57,11 +57,10 @@ test.describe("signed in as the lead", () => {
   test("a post lands in the discussion", async ({ page }) => {
     const errors = watchErrors(page);
     const text = `Vem har kontakt med biblioteket? ${Date.now()}`;
-    await page.goto(`/sv/messages/${F.channelId}`);
-    const composer = page.getByLabel("Skriv ett meddelande…");
-    await composer.click();
-    await composer.pressSequentially(text);
-    await composer.press("Enter");
+    await page.goto(`/sv/messages/${F.channelId}?nytt=1`);
+    await page.getByLabel("Vad vill du ta upp?").fill(text);
+    await page.getByRole("button", { name: "Lägg ut i forumet" }).click();
+    await page.waitForURL(/[?&]m=/);
     await expect(page.getByText(text).first()).toBeVisible();
     expect(errors).toEqual([]);
   });

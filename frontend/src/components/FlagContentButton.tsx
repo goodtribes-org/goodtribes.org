@@ -22,10 +22,15 @@ export default function FlagContentButton({
   targetType,
   targetId,
   label,
+  startOpen = false,
+  onClose,
 }: {
   targetType: FlagContentTargetType;
   targetId: string;
   label?: string;
+  /** Opened from a button of the page's own: the form right away, and `onClose` when it is closed. */
+  startOpen?: boolean;
+  onClose?: () => void;
 }) {
   const t = useTranslations("FlagContent");
 
@@ -48,7 +53,7 @@ export default function FlagContentButton({
   };
 
   const buttonLabel = label ?? DEFAULT_LABELS[targetType] ?? t("flagDefault");
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(startOpen);
   const [reason, setReason] = useState<Reason>("OFFENSIVE");
   const [motivering, setMotivering] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -98,7 +103,7 @@ export default function FlagContentButton({
       <div className="flex items-center justify-between mb-3">
         <h3 className="text-sm font-semibold text-dark-slate">{buttonLabel}</h3>
         <button
-          onClick={() => { setOpen(false); setDone(false); setError(null); setMotivering(""); }}
+          onClick={() => { setOpen(false); setDone(false); setError(null); setMotivering(""); onClose?.(); }}
           className="text-dark-slate/40 hover:text-dark-slate text-lg leading-none"
           aria-label={t("close")}
         >
@@ -161,7 +166,7 @@ export default function FlagContentButton({
             </button>
             <button
               type="button"
-              onClick={() => { setOpen(false); setError(null); setMotivering(""); }}
+              onClick={() => { setOpen(false); setError(null); setMotivering(""); onClose?.(); }}
               className="px-4 py-2 rounded border border-muted-teal/50 text-xs text-dark-slate/60 hover:text-dark-slate transition-colors"
             >
               {t("cancel")}

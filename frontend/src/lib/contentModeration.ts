@@ -1,3 +1,5 @@
+import { withTitle } from "@/lib/forumRules";
+import { htmlToPreviewText } from "@/lib/renderBody";
 import { prisma } from "@/lib/prisma";
 import { deleteDocument, indexMessage } from "@/lib/meili";
 import { PROJECTS_LIST_TAG, invalidateListCache } from "@/lib/listCache";
@@ -146,7 +148,7 @@ export async function unhideTarget(targetType: ContentTargetType, targetId: stri
       void indexMessage({
         id: message.id,
         roomId: message.roomId,
-        body: message.body.replace(/<[^>]*>/g, "").trim(),
+        body: htmlToPreviewText(withTitle(message)),
         authorName: message.author.name ?? "Någon",
         createdAt: Math.floor(message.createdAt.getTime() / 1000),
       });
@@ -186,8 +188,8 @@ export async function getTargetPreview(targetType: ContentTargetType, targetId: 
       return row?.body ?? null;
     }
     case "Message": {
-      const row = await prisma.message.findUnique({ where: { id: targetId }, select: { body: true } });
-      return row?.body ?? null;
+      const row = await prisma.message.findUnique({ where: { id: targetId }, select: { title: true, body: true } });
+      return row ? withTitle(row) : null;
     }
     case "DreamWallPost": {
       const row = await prisma.dreamWallPost.findUnique({ where: { id: targetId }, select: { dreamText: true } });

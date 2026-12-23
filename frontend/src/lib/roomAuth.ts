@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
-import { getProjectRole, isLeadRole } from "@/lib/authz";
+import { getProjectRole, isLeadRole, isSiteAdmin } from "@/lib/authz";
+import { PUBLIC_PROJECT_WHERE } from "@/lib/projectVisibility";
 import type { Room } from "@prisma/client";
 
 export type RoomAccess = {
@@ -14,6 +15,15 @@ export type RoomAccess = {
 // of truth for who can read/post. DM/GROUP rooms have no external
 // membership source, so RoomParticipant IS authoritative there.
 //
+// A project's rooms are as open as the project: a published one's are readable
+// by anyone, a draft's, a removed one's or a hidden one's only by its real
+// members and site admins (#970; a draft's rooms used to be readable by link).
+async function canReadProjectRooms(projectId: string, role: string | null, userId: string | null): Promise<boolean> {
+  if (role && role !== "FOLLOWER") return true;
+  if ((await prisma.project.count({ where: { id: projectId, ...PUBLIC_PROJECT_WHERE } })) > 0) return true;
+  return !!userId && isSiteAdmin(userId);
+}
+
 // userId is nullable so logged-out visitors can be checked too: a
 // PROJECT_CHANNEL on a public project is readable by anyone (matching every
 // other project workspace surface — updates, wiki, tasks, etc. — which are
@@ -38,17 +48,13 @@ export async function getRoomAccess(roomId: string, userId: string | null): Prom
 
   if (room.type === "PROJECT_CHANNEL") {
     if (!room.projectId) return { room, canRead: false, canPost: false };
-    const [role, project] = await Promise.all([
-      userId ? getProjectRole(room.projectId, userId) : Promise.resolve(null),
-      prisma.project.findUnique({ where: { id: room.projectId }, select: { hiddenAt: true } }),
-    ]);
-    if (!role) {
-      // Not a member (or not logged in at all) — still readable unless the
-      // project itself is site-admin-hidden, but never postable.
-      return { room, canRead: !project?.hiddenAt, canPost: false };
+    const role = userId ? await getProjectRole(room.projectId, userId) : null;
+    // Not a member (or not logged in at all): readable when the project is, but never postable.
+    if (!role || role === "FOLLOWER") {
+      return { room, canRead: await canReadProjectRooms(room.projectId, role, userId), canPost: false };
     }
     const isLead = isLeadRole(role);
-    const canPost = room.postingPolicy === "LEADS_ONLY" ? isLead : role !== "FOLLOWER";
+    const canPost = room.postingPolicy === "LEADS_ONLY" ? isLead : true;
     return { room, canRead: true, canPost };
   }
 
@@ -59,12 +65,8 @@ export async function getRoomAccess(roomId: string, userId: string | null): Prom
   // registered can start or join a conversation in the open Idéverkstaden.
   if (room.type === "IDEA_THREAD") {
     if (room.projectId) {
-      const [role, project] = await Promise.all([
-        userId ? getProjectRole(room.projectId, userId) : Promise.resolve(null),
-        prisma.project.findUnique({ where: { id: room.projectId }, select: { hiddenAt: true } }),
-      ]);
-      if (!role) return { room, canRead: !project?.hiddenAt, canPost: false };
-      return { room, canRead: true, canPost: role !== "FOLLOWER" };
+      const role = userId ? await getProjectRole(room.projectId, userId) : null;
+      return { room, canRead: await canReadProjectRooms(room.projectId, role, userId), canPost: !!role && role !== "FOLLOWER" };
     }
     return { room, canRead: !!userId, canPost: !!userId };
   }

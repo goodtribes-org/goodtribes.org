@@ -25,7 +25,7 @@ export async function GET(
     // Catch up on anything missed while disconnected, then switch to live delivery.
     try {
       const missed = await prisma.message.findMany({
-        where: { roomId, threadParentId: null, createdAt: { gt: since } },
+        where: { roomId, hiddenAt: null, createdAt: { gt: since } },
         include: {
           author: { select: { id: true, name: true, image: true } },
           reactions: { select: { emoji: true, userId: true } },

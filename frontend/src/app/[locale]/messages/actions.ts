@@ -3,7 +3,7 @@
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
-import { getProjectRole, isLeadRole } from "@/lib/authz";
+import { getProjectRole, isLeadRole, isRealMember } from "@/lib/authz";
 import { getRoomAccess } from "@/lib/roomAuth";
 import { publishToRoom, publishToUser } from "@/lib/redis";
 import { getAiParticipantUser } from "@/lib/aiParticipant";
@@ -18,12 +18,16 @@ import {
   markRoomRead as markRoomReadDb,
   getRoomMentionables,
   getNotificationRecipients,
-  getPublicProjectChannelsBySlug,
-  getPublicProjectChannelsForRoom,
   getSearchableRoomIds,
-  type PublicProjectChannelGroup,
 } from "@/lib/rooms";
+import { areaName, cleanTitle, topicLines, withTitle } from "@/lib/forumRules";
+import { MESSAGE_INCLUDE } from "@/lib/forum";
+import { htmlToPreviewText } from "@/lib/renderBody";
+import { FALLBACK_CARD_CATEGORY } from "@/lib/projectAgentRules";
+import { createCard } from "../projects/[slug]/(workspace)/kanban/actions";
 import type { Room, RoomPostingPolicy } from "@prisma/client";
+
+const isForumRoom = (room: Room) => room.type === "PROJECT_CHANNEL" || room.type === "ORG_CHANNEL";
 
 function assertValidBody(body: string, hasAttachments = false) {
   const stripped = body.replace(/<[^>]*>/g, "").trim();
@@ -46,7 +50,7 @@ function extractMentionedUserIds(body: string): string[] {
   return [...ids];
 }
 
-function buildNotificationCopy(room: Room, senderName: string, body: string, isThread: boolean) {
+function buildNotificationCopy(room: Room, senderName: string, body: string, isThread: boolean, topicTitle: string | null) {
   const preview = body.replace(/<[^>]*>/g, "").trim();
   const trimmed = preview.length > 120 ? `${preview.slice(0, 120)}…` : preview;
 
@@ -55,6 +59,11 @@ function buildNotificationCopy(room: Room, senderName: string, body: string, isT
   }
   if (room.type === "GROUP") {
     return { title: `Nytt meddelande i ${room.name ?? "gruppen"}`, body: `${senderName}: ${trimmed}` };
+  }
+  if (isForumRoom(room) && topicTitle) {
+    return isThread
+      ? { title: `Nytt svar: ${topicTitle}`, body: `${senderName}: ${trimmed}` }
+      : { title: topicTitle, body: `${senderName} skrev i forumet${room.name ? `, ${areaName(room.name)}` : ""}` };
   }
   const label = room.name ? `#${room.name}` : room.type === "ORG_CHANNEL" ? "arbetsrummet" : "kanalen";
   return {
@@ -67,7 +76,9 @@ export async function sendRoomMessage(
   roomId: string,
   body: string,
   threadParentId?: string,
-  attachmentFileIds?: string[]
+  attachmentFileIds?: string[],
+  // A topic's heading in the forum (#970); ignored anywhere else.
+  topicTitle?: string
 ) {
   const session = await auth();
   if (!session?.user?.id) throw new Error("Unauthorized");
@@ -75,13 +86,20 @@ export async function sendRoomMessage(
 
   const access = await getRoomAccess(roomId, userId);
   if (!access?.canPost) throw new Error("Forbidden");
-  assertValidBody(body, (attachmentFileIds?.length ?? 0) > 0);
+  const heading = isForumRoom(access.room) && !threadParentId ? cleanTitle(topicTitle ?? "") || null : null;
+  assertValidBody(body, (attachmentFileIds?.length ?? 0) > 0 || !!heading);
+
+  // An answer belongs to a top-level message in this very room.
+  const parent = threadParentId
+    ? await prisma.message.findFirst({ where: { id: threadParentId, roomId, threadParentId: null, hiddenAt: null }, select: { title: true, body: true } })
+    : null;
+  if (threadParentId && !parent) throw new Error("Not found");
 
   const guard = await guardSocialAction(userId, "message");
   if (!guard.ok) throw new Error(guard.error);
 
   const message = await prisma.message.create({
-    data: { roomId, authorId: userId, body, threadParentId },
+    data: { roomId, authorId: userId, title: heading, body, threadParentId },
     include: {
       author: { select: { id: true, name: true, image: true } },
       reactions: { select: { emoji: true, userId: true } },
@@ -107,7 +125,7 @@ export async function sendRoomMessage(
   void indexMessage({
     id: message.id,
     roomId,
-    body: body.replace(/<[^>]*>/g, "").trim(),
+    body: htmlToPreviewText(withTitle({ title: heading, body })),
     authorName: session.user.name ?? "Någon",
     createdAt: Math.floor(message.createdAt.getTime() / 1000),
   });
@@ -116,7 +134,7 @@ export async function sendRoomMessage(
     targetType: "Message",
     targetId: message.id,
     authorId: userId,
-    text: body.replace(/<[^>]*>/g, ""),
+    text: withTitle({ title: heading, body }).replace(/<[^>]*>/g, " "),
     url: `/messages/${roomId}`,
   });
 
@@ -176,7 +194,7 @@ export async function sendRoomMessage(
     (id) => !mentionedIds.includes(id)
   );
   if (recipients.length > 0) {
-    const { title, body: notifBody } = buildNotificationCopy(access.room, senderName, body, !!threadParentId);
+    const { title, body: notifBody } = buildNotificationCopy(access.room, senderName, body, !!threadParentId, heading ?? (parent ? topicLines(parent).heading || null : null));
     const type = threadParentId ? "room_thread_reply" : "room_message";
     await prisma.notification
       .createMany({
@@ -386,31 +404,27 @@ export async function toggleReaction(messageId: string, roomId: string, emoji: s
 // hasn't been soft-deleted. Deletion is modeled as an "update" too (deletedAt
 // set, body cleared) so the client can reuse the same SSE event type — see
 // publishToRoom below.
-export async function editRoomMessage(roomId: string, messageId: string, body: string) {
+export async function editRoomMessage(roomId: string, messageId: string, body: string, topicTitle?: string) {
   const session = await auth();
   if (!session?.user?.id) throw new Error("Unauthorized");
-  assertValidBody(body);
-
   const existing = await prisma.message.findUnique({ where: { id: messageId } });
   if (!existing || existing.roomId !== roomId) throw new Error("Not found");
   if (existing.authorId !== session.user.id) throw new Error("Forbidden");
   if (existing.deletedAt) throw new Error("Message deleted");
+  // A heading can be changed, not added or taken away.
+  const title = existing.title && topicTitle !== undefined ? cleanTitle(topicTitle) || existing.title : existing.title;
+  assertValidBody(body, !!title);
 
   const message = await prisma.message.update({
     where: { id: messageId },
-    data: { body, editedAt: new Date() },
-    include: {
-      author: { select: { id: true, name: true, image: true } },
-      reactions: { select: { emoji: true, userId: true } },
-      attachments: { select: { id: true, key: true, name: true, mimeType: true, size: true } },
-      _count: { select: { threadReplies: true } },
-    },
+    data: { title, body, editedAt: new Date() },
+    include: MESSAGE_INCLUDE,
   });
 
   void indexMessage({
     id: message.id,
     roomId,
-    body: body.replace(/<[^>]*>/g, "").trim(),
+    body: htmlToPreviewText(withTitle(message)),
     authorName: message.author.name ?? "Någon",
     createdAt: Math.floor(message.createdAt.getTime() / 1000),
   });
@@ -429,13 +443,8 @@ export async function deleteRoomMessage(roomId: string, messageId: string) {
 
   const message = await prisma.message.update({
     where: { id: messageId },
-    data: { body: "", deletedAt: new Date() },
-    include: {
-      author: { select: { id: true, name: true, image: true } },
-      reactions: { select: { emoji: true, userId: true } },
-      attachments: { select: { id: true, key: true, name: true, mimeType: true, size: true } },
-      _count: { select: { threadReplies: true } },
-    },
+    data: { title: null, body: "", deletedAt: new Date() },
+    include: MESSAGE_INCLUDE,
   });
 
   void deleteDocument("messages", messageId);
@@ -444,14 +453,30 @@ export async function deleteRoomMessage(roomId: string, messageId: string) {
   revalidatePath(`/messages/${roomId}`);
 }
 
-// No auth required — used by the sidebar to let a logged-out (or
-// logged-in-but-not-a-member) visitor discover a public project's channels
-// when they land on one directly, since their personal channel list
-// (getProjectChannelGroups) wouldn't otherwise include it.
-export async function getPublicProjectChannels(
-  by: { slug: string } | { roomId: string }
-): Promise<PublicProjectChannelGroup | null> {
-  return "slug" in by ? getPublicProjectChannelsBySlug(by.slug) : getPublicProjectChannelsForRoom(by.roomId);
+// "Gör till uppgift" (#970): a topic in a project's forum becomes an ordinary
+// card in Att göra, through the board's own createCard and as the person who
+// pressed. The card links back to the topic, which is also how a second press
+// finds the card instead of making another.
+export async function topicToCard(messageId: string): Promise<{ href: string } | { error: true }> {
+  const session = await auth();
+  if (!session?.user?.id) return { error: true };
+  const topic = await prisma.message.findFirst({
+    where: { id: messageId, threadParentId: null, hiddenAt: null, deletedAt: null, room: { type: "PROJECT_CHANNEL" } },
+    select: { title: true, body: true, roomId: true, room: { select: { projectId: true, project: { select: { slug: true } } } } },
+  });
+  const slug = topic?.room.project?.slug;
+  if (!topic || !slug || !topic.room.projectId || !(await isRealMember(topic.room.projectId, session.user.id))) return { error: true };
+
+  const link = `/messages/${topic.roomId}?m=${messageId}`;
+  const existing = await prisma.kanbanCard.findFirst({ where: { projectSlug: slug, description: { contains: link } }, select: { id: true } });
+  if (existing) return { href: `/projects/${slug}/tasks?card=${existing.id}` };
+
+  const { heading, rest } = topicLines(topic);
+  if (!heading) return { error: true };
+  const description = [rest.slice(0, 2000), `Från forumet: ${process.env.NEXTAUTH_URL ?? "https://goodtribes.org"}${link}`].filter(Boolean).join("\n\n");
+  await createCard(slug, heading, "TODO", description, undefined, undefined, undefined, undefined, undefined, FALLBACK_CARD_CATEGORY);
+  const card = await prisma.kanbanCard.findFirst({ where: { projectSlug: slug, description: { contains: link } }, select: { id: true } });
+  return card ? { href: `/projects/${slug}/tasks?card=${card.id}` } : { error: true };
 }
 
 export async function markRoomRead(roomId: string) {

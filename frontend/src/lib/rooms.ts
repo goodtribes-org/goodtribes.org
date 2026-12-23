@@ -1,3 +1,4 @@
+import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { getAiParticipantUser } from "@/lib/aiParticipant";
 import type { Room } from "@prisma/client";
@@ -47,57 +48,40 @@ export async function markRoomRead(roomId: string, userId: string): Promise<Date
   return lastReadAt;
 }
 
-export async function isRoomUnread(roomId: string, userId: string, lastReadAt: Date): Promise<boolean> {
-  const unread = await prisma.message.findFirst({
-    where: { roomId, authorId: { not: userId }, createdAt: { gt: lastReadAt } },
-    select: { id: true },
-  });
-  return !!unread;
+/** How many messages others have written in each room since the person last read there. */
+export async function unreadCounts(userId: string, roomIds: string[]): Promise<Map<string, number>> {
+  if (roomIds.length === 0) return new Map();
+  const rows = await prisma.$queryRaw<{ roomId: string; count: number }[]>`
+    SELECT m."roomId", COUNT(*)::int AS count
+    FROM "Message" m
+    LEFT JOIN "RoomParticipant" p ON p."roomId" = m."roomId" AND p."userId" = ${userId}
+    WHERE m."roomId" IN (${Prisma.join(roomIds)}) AND m."authorId" <> ${userId}
+      AND m."hiddenAt" IS NULL AND m."deletedAt" IS NULL
+      AND (p."lastReadAt" IS NULL OR m."createdAt" > p."lastReadAt")
+    GROUP BY m."roomId"`;
+  return new Map(rows.map((r) => [r.roomId, r.count]));
 }
 
-const EPOCH = new Date(0);
-
-// Returns the ids of every room (DM/GROUP + project/org channels) that has a
-// message the user hasn't read yet. Used by the polling endpoint the
-// messages sidebar relies on to keep its per-room unread dots live (see
-// /api/rooms/unread).
-export async function getUnreadRoomIds(userId: string): Promise<string[]> {
-  const [dmGroupParticipations, projectRooms, orgRooms] = await Promise.all([
-    prisma.roomParticipant.findMany({
-      where: { userId, room: { type: { in: ["DM", "GROUP"] } } },
-      select: { roomId: true, lastReadAt: true },
-    }),
-    prisma.room.findMany({
-      where: { type: "PROJECT_CHANNEL", project: { members: { some: { userId, role: { not: "FOLLOWER" } } } } },
-      select: { id: true },
-    }),
-    prisma.room.findMany({
-      where: { type: "ORG_CHANNEL", organisation: { OR: [{ members: { some: { userId } } }, { ownerId: userId }] } },
-      select: { id: true },
-    }),
-  ]);
-
-  const channelRoomIds = [...projectRooms, ...orgRooms].map((r) => r.id);
-  const readMarkers = channelRoomIds.length
-    ? await prisma.roomParticipant.findMany({
-        where: { userId, roomId: { in: channelRoomIds } },
-        select: { roomId: true, lastReadAt: true },
-      })
-    : [];
-  const markerByRoom = new Map(readMarkers.map((m) => [m.roomId, m.lastReadAt]));
-
-  const [dmGroupUnread, channelUnread] = await Promise.all([
-    Promise.all(dmGroupParticipations.map(async (p) => (await isRoomUnread(p.roomId, userId, p.lastReadAt)) ? p.roomId : null)),
-    Promise.all(channelRoomIds.map(async (roomId) => (await isRoomUnread(roomId, userId, markerByRoom.get(roomId) ?? EPOCH)) ? roomId : null)),
-  ]);
-
-  return [...dmGroupUnread, ...channelUnread].filter((id): id is string => id !== null);
+// Unread messages per room (DM/GROUP + project/org channels), only rooms that
+// have any. Feeds the numbers in the header and in Samtal (/api/rooms/unread).
+export async function getUnreadCounts(userId: string): Promise<Record<string, number>> {
+  const rooms = await prisma.room.findMany({
+    where: {
+      OR: [
+        { type: { in: ["DM", "GROUP"] }, participants: { some: { userId } } },
+        { type: "PROJECT_CHANNEL", project: { removedAt: null, members: { some: { userId, role: { not: "FOLLOWER" } } } } },
+        { type: "ORG_CHANNEL", organisation: { OR: [{ members: { some: { userId } } }, { ownerId: userId }] } },
+      ],
+    },
+    select: { id: true },
+  });
+  return Object.fromEntries(await unreadCounts(userId, rooms.map((r) => r.id)));
 }
 
 // Live membership snapshot for chat search's access filter — DM/GROUP/
 // IDEA_THREAD via RoomParticipant (the only roster those types have), plus
 // PROJECT_CHANNEL/ORG_CHANNEL via the same live membership check
-// getUnreadRoomIds uses, so a channel is searchable even before its lazy
+// getUnreadCounts uses, so a channel is searchable even before its lazy
 // RoomParticipant row exists. Computed fresh on every search request
 // (see searchMessages in meili.ts) rather than cached, so losing access
 // to a room immediately stops surfacing its messages.
@@ -124,27 +108,13 @@ export async function getSearchableRoomIds(userId: string): Promise<string[]> {
   ])];
 }
 
-// Attaches a live `unread` flag to each room in a project/org channel group
-// listing, using the same RoomParticipant.lastReadAt + isRoomUnread pattern
-// as getUnreadRoomIds — channels have no default read marker until the user
-// visits one, hence the EPOCH fallback.
+// Adds the unread dot to each channel in a list of projects or organisations.
 async function attachChannelUnread<T extends { rooms: { id: string; name: string | null }[] }>(
   groups: T[],
   userId: string
 ): Promise<(Omit<T, "rooms"> & { rooms: (T["rooms"][number] & { unread: boolean })[] })[]> {
-  const roomIds = groups.flatMap((g) => g.rooms.map((r) => r.id));
-  const markers = roomIds.length
-    ? await prisma.roomParticipant.findMany({
-        where: { userId, roomId: { in: roomIds } },
-        select: { roomId: true, lastReadAt: true },
-      })
-    : [];
-  const markerByRoom = new Map(markers.map((m) => [m.roomId, m.lastReadAt]));
-  const unreadEntries = await Promise.all(
-    roomIds.map(async (id) => [id, await isRoomUnread(id, userId, markerByRoom.get(id) ?? EPOCH)] as const)
-  );
-  const unreadByRoom = new Map(unreadEntries);
-  return groups.map((g) => ({ ...g, rooms: g.rooms.map((r) => ({ ...r, unread: unreadByRoom.get(r.id) ?? false })) }));
+  const unread = await unreadCounts(userId, groups.flatMap((g) => g.rooms.map((r) => r.id)));
+  return groups.map((g) => ({ ...g, rooms: g.rooms.map((r) => ({ ...r, unread: unread.has(r.id) })) }));
 }
 
 export async function getProjectChannelGroups(userId: string) {
@@ -167,40 +137,6 @@ export async function getProjectChannelGroups(userId: string) {
   });
   const groups = memberships.map((m) => m.project).filter((p) => p.rooms.length > 0);
   return attachChannelUnread(groups, userId);
-}
-
-export type PublicProjectChannelGroup = {
-  id: string;
-  slug: string;
-  title: string;
-  rooms: { id: string; name: string | null }[];
-};
-
-// Membership-independent counterpart to getProjectChannelGroups — lists a
-// single public project's channels so the messages sidebar can surface them
-// to a logged-out (or logged-in-but-not-a-member) visitor who lands on that
-// project's channel via a direct link (e.g. from the activity feed) or the
-// project page's "Kommunikation" tab. Site-admin-hidden projects return
-// null: their channels stay discoverable only to members, same as
-// getRoomAccess.
-export async function getPublicProjectChannelsBySlug(slug: string): Promise<PublicProjectChannelGroup | null> {
-  const project = await prisma.project.findUnique({
-    where: { slug },
-    select: {
-      id: true, slug: true, title: true, hiddenAt: true,
-      rooms: { where: { type: "PROJECT_CHANNEL" }, orderBy: { order: "asc" }, select: { id: true, name: true } },
-    },
-  });
-  if (!project || project.hiddenAt || project.rooms.length === 0) return null;
-  return { id: project.id, slug: project.slug, title: project.title, rooms: project.rooms };
-}
-
-export async function getPublicProjectChannelsForRoom(roomId: string): Promise<PublicProjectChannelGroup | null> {
-  const room = await prisma.room.findUnique({ where: { id: roomId }, select: { type: true, projectId: true } });
-  if (!room || room.type !== "PROJECT_CHANNEL" || !room.projectId) return null;
-  const project = await prisma.project.findUnique({ where: { id: room.projectId }, select: { slug: true } });
-  if (!project) return null;
-  return getPublicProjectChannelsBySlug(project.slug);
 }
 
 export async function getOrgChannelGroups(userId: string) {
@@ -381,22 +317,21 @@ export async function getDirectAndGroupRooms(userId: string) {
             where: { userId: { not: userId } },
             select: { user: { select: { id: true, name: true, image: true } } },
           },
-          messages: { orderBy: { createdAt: "desc" }, take: 1, select: { body: true, authorId: true } },
+          messages: { where: { hiddenAt: null, deletedAt: null }, orderBy: { createdAt: "desc" }, take: 1, select: { body: true, authorId: true } },
         },
       },
     },
     orderBy: { room: { lastMessageAt: "desc" } },
   });
 
-  return Promise.all(
-    participations.map(async (p) => ({
-      id: p.room.id,
-      type: p.room.type as "DM" | "GROUP",
-      name: p.room.name,
-      otherUsers: p.room.participants.map((rp) => rp.user),
-      lastMessage: p.room.messages[0] ?? null,
-      lastMessageAt: p.room.lastMessageAt,
-      unread: await isRoomUnread(p.room.id, userId, p.lastReadAt),
-    }))
-  );
+  const unread = await unreadCounts(userId, participations.map((p) => p.room.id));
+  return participations.map((p) => ({
+    id: p.room.id,
+    type: p.room.type as "DM" | "GROUP",
+    name: p.room.name,
+    otherUsers: p.room.participants.map((rp) => rp.user),
+    lastMessage: p.room.messages[0] ?? null,
+    lastMessageAt: p.room.lastMessageAt,
+    unread: unread.has(p.room.id),
+  }));
 }

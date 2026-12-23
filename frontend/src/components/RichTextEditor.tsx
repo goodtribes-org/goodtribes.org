@@ -71,6 +71,7 @@ export default function RichTextEditor({
   onSubmit,
   trailingControls,
   ariaLabel,
+  placeholder,
 }: {
   content: string;
   onChange: (html: string) => void;
@@ -86,6 +87,8 @@ export default function RichTextEditor({
   // Name for screen readers: the editable area is a plain div otherwise,
   // announced as nothing at all.
   ariaLabel?: string;
+  // Shown in the compact field while it is empty.
+  placeholder?: string;
 }) {
   const t = useTranslations("RichTextEditor");
   const locale = useLocale();
@@ -259,7 +262,10 @@ export default function RichTextEditor({
   if (isPillMode) {
     return (
       <div className="flex items-center gap-0.5 rounded-full border border-gray-300 bg-white pl-3 pr-1 py-1 focus-within:border-seagrass focus-within:ring-1 focus-within:ring-seagrass/30 transition-all">
-        <div className="flex-1 min-w-0">
+        <div className="relative flex-1 min-w-0">
+          {placeholder && !/<img|<li/.test(content) && !content.replace(/<[^>]*>/g, "").trim() && (
+            <span aria-hidden className="pointer-events-none absolute inset-0 truncate py-0.5 text-dark-slate/70">{placeholder}</span>
+          )}
           <EditorContent editor={editor} />
         </div>
         <div className="flex items-center gap-0.5 shrink-0">

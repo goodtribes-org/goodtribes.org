@@ -5,11 +5,13 @@ import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
 import { sendRoomMessage, sendTypingSignal } from "../actions";
 import type { MentionItem } from "@/components/mentionSuggestion";
+import { toRow, type MessageRow } from "./types";
 import { AttachmentPicker, type UploadedAttachment } from "./AttachmentPicker";
 
 const TYPING_SIGNAL_THROTTLE_MS = 2000;
 
-const RichTextEditor = dynamic(() => import("@/components/RichTextEditor"), { ssr: false });
+// The field's own height while it loads, so the conversation doesn't jump.
+const RichTextEditor = dynamic(() => import("@/components/RichTextEditor"), { ssr: false, loading: () => <div className="h-[42px] rounded-full border border-gray-300 bg-white" /> });
 
 function isEmpty(html: string) {
   return !html || html.replace(/<[^>]*>/g, "").trim() === "";
@@ -24,13 +26,14 @@ const UNTRANSLATED_ERRORS = new Set(["Forbidden", "Invalid message"]);
 type Props = {
   roomId: string;
   threadParentId?: string;
-  onSent?: () => void;
+  onSent?: (message: MessageRow) => void;
+  placeholder?: string;
   mentionables?: MentionItem[];
   projectId?: string | null;
   organisationId?: string | null;
 };
 
-export function MessageComposer({ roomId, threadParentId, onSent, mentionables, projectId, organisationId }: Props) {
+export function MessageComposer({ roomId, threadParentId, onSent, mentionables, projectId, organisationId, placeholder }: Props) {
   const t = useTranslations("Messages");
   const tComposer = useTranslations("MessageComposer");
   const [body, setBody] = useState("");
@@ -67,8 +70,8 @@ export function MessageComposer({ roomId, threadParentId, onSent, mentionables, 
     setError(null);
     startTransition(async () => {
       try {
-        await sendRoomMessage(roomId, sentBody, threadParentId, sentAttachments.map((a) => a.id));
-        onSent?.();
+        const sent = await sendRoomMessage(roomId, sentBody, threadParentId, sentAttachments.map((a) => a.id));
+        onSent?.(toRow(sent));
       } catch (e) {
         setBody(sentBody);
         setEditorKey((k) => k + 1);
@@ -113,7 +116,8 @@ export function MessageComposer({ roomId, threadParentId, onSent, mentionables, 
         content={body}
         onChange={handleChange}
         compact
-        ariaLabel={t("placeholder")}
+        ariaLabel={placeholder ?? t("placeholder")}
+        placeholder={placeholder ?? t("placeholder")}
         mentionables={mentionables}
         collapsibleToolbar
         onSubmit={submit}
@@ -139,7 +143,7 @@ export function MessageComposer({ roomId, threadParentId, onSent, mentionables, 
               disabled={isPending || (isEmpty(body) && attachments.length === 0)}
               aria-label={tComposer("sendLabel")}
               title={tComposer("sendLabel")}
-              className="w-8 h-8 shrink-0 rounded-full bg-coral text-white flex items-center justify-center hover:bg-watermelon transition-colors disabled:opacity-40"
+              className="w-8 h-8 shrink-0 rounded-full bg-seagrass text-white flex items-center justify-center hover:bg-seagrass/90 transition-colors disabled:opacity-40"
             >
               {isPending ? (
                 <span className="w-3.5 h-3.5 border-2 border-white/60 border-t-white rounded-full animate-spin" />
