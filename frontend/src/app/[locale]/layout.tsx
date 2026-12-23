@@ -193,10 +193,10 @@ export default async function LocaleLayout({
               </nav>
             </SiteHeader>
             <EventBar />
-            <main className="max-w-6xl mx-auto px-6 pt-8 pb-12 w-full flex-1 flex flex-col">{children}</main>
+            <main className="max-w-6xl mx-auto px-6 pt-8 pb-6 w-full flex-1 flex flex-col">{children}</main>
             <SiteFooter>
-              <div className="max-w-6xl mx-auto px-6 pt-12 pb-10">
-                <div className="grid gap-10 md:grid-cols-4 text-sm text-center">
+              <div className="max-w-6xl mx-auto px-6 pt-4 pb-2">
+                <div className="grid gap-6 md:gap-10 md:grid-cols-4 text-sm text-center">
                   <div>
                     <div className="flex items-center justify-center gap-2 mb-1">
                       <div className="rounded-full flex items-center justify-center flex-shrink-0" style={{ width: 26, height: 26, background: "var(--color-leaf)" }}>
@@ -212,7 +212,7 @@ export default async function LocaleLayout({
                   {/* Organisational transparency info (Google for Nonprofits requirement) —
                       locale-invariant facts, hardcoded like the mailto link above rather
                       than run through t(), same as this file's existing convention. */}
-                  <div className="flex flex-col items-center gap-2 text-[13px] text-dark-slate/75">
+                  <div className="flex flex-col items-center gap-1 text-[13px] text-dark-slate/75">
                     <div className="flex items-center justify-center gap-2 mb-1">
                       <div className="rounded-full flex items-center justify-center flex-shrink-0" style={{ width: 26, height: 26, background: "var(--color-navy)" }}>
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
@@ -241,9 +241,8 @@ export default async function LocaleLayout({
                       <p className="font-semibold text-dark-slate uppercase tracking-wider">{t("organisationTitle")}</p>
                     </div>
                     {organisationPages.map((p) => (
-                      <Link key={p.slug} href={p.href} className="py-2 sm:py-1 hover:text-coral transition-colors">{p.title}</Link>
+                      <Link key={p.slug} href={p.href} className="py-2 sm:py-0.5 hover:text-coral transition-colors">{p.title}</Link>
                     ))}
-                    <a href="mailto:info@goodtribes.org" className="py-2 sm:py-1 hover:text-coral transition-colors">{t("contact")}</a>
                   </nav>
 
                   <nav className="flex flex-col items-center gap-1 text-[13px] text-dark-slate/75">
@@ -257,17 +256,17 @@ export default async function LocaleLayout({
                       {canEditFooter && (
                         <FooterPageManager
                           pages={footerPages}
-                          lockedLabels={[t("hallOfImpact"), t("contact"), t("suggestions")]}
+                          lockedLabels={[t("hallOfImpact"), t("suggestions")]}
                           locale={locale as Locale}
                         />
                       )}
                     </div>
-                    <Link href="/hall-of-impact" className="py-2 sm:py-1 hover:text-seagrass transition-colors">{t("hallOfImpact")}</Link>
+                    <Link href="/hall-of-impact" className="py-2 sm:py-0.5 hover:text-seagrass transition-colors">{t("hallOfImpact")}</Link>
                     {/* Academy and Drömväggen are parked (målbilden, beslut 2): src/lib/parkedRoutes.ts. */}
                     {customFooterPages.map((p) => (
-                      <Link key={p.slug} href={p.href} className="py-2 sm:py-1 hover:text-seagrass transition-colors">{p.title}</Link>
+                      <Link key={p.slug} href={p.href} className="py-2 sm:py-0.5 hover:text-seagrass transition-colors">{p.title}</Link>
                     ))}
-                    <Link href="/suggestions" className="py-2 sm:py-1 hover:text-seagrass transition-colors">{t("suggestions")}</Link>
+                    <Link href="/suggestions" className="py-2 sm:py-0.5 hover:text-seagrass transition-colors">{t("suggestions")}</Link>
                   </nav>
                 </div>
               </div>

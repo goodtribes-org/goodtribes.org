@@ -103,7 +103,7 @@ export default async function ValueSections({ locale, data }: { locale: Locale; 
     <>
       {/* A very wide window gets the same page, larger. */}
       <style>{`@media(min-width:2200px){[data-under]{zoom:1.3}}`}</style>
-      <div data-under className="mx-auto w-full max-w-7xl space-y-16 px-5 pb-20 pt-10 sm:space-y-24 sm:px-6 sm:pb-28 sm:pt-16">
+      <div data-under className="mx-auto w-full max-w-7xl space-y-16 px-5 pb-8 pt-10 sm:space-y-24 sm:px-6 sm:pt-16">
         <ValueSection value="live" href="/micro-tasks" copy={{ ...copy("live"), ...(tasks[0]?.time === "MIN15" ? {} : { heading: t("valueSections.live.headingAny") }) }}>
           {tasks.length > 0 && (
             <ul id="uppgifter" className={`${LINES} scroll-mt-20`}>
