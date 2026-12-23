@@ -46,7 +46,14 @@ function isActive(pathname: string, href: string) {
  * their account) is shown first, and the section containing the current page
  * is highlighted.
  */
-export default function SideMenu() {
+export default function SideMenu({
+  inWorkspace = false,
+}: {
+  // In the workspace's left column (#933) the project's rooms are already
+  // beside the menu, so it holds only the site's own sections, unfolded as on
+  // every other page.
+  inWorkspace?: boolean;
+} = {}) {
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const pathname = usePathname();
@@ -218,7 +225,7 @@ export default function SideMenu() {
             <Home className="w-4 h-4" />
             {t("home")}
           </Link>
-          {projectContext && projectContext.slug === slug ? (
+          {inWorkspace ? null : projectContext && projectContext.slug === slug ? (
             <ProjectTools
               ctx={projectContext}
               pinned={pinned}
@@ -239,7 +246,7 @@ export default function SideMenu() {
           {rest.map((s) => (
             // Inside a project the site-wide sections start folded, so the
             // project's tools stay at the top without a long scroll.
-            <MenuSection key={s.key} section={s} activeHref={activeHref} defaultOpen={!projectContext} />
+            <MenuSection key={s.key} section={s} activeHref={activeHref} defaultOpen={inWorkspace || !projectContext} />
           ))}
 
           {/* Signing in and out lives top right (AuthNav: the "Logga in"

@@ -2,7 +2,7 @@
 
 import { Link, usePathname } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
-import { Building2, ChevronDown, Compass, FolderHeart, LayoutGrid, PanelLeftClose, PanelLeftOpen, PinOff, Sprout, type LucideIcon } from "lucide-react";
+import { ChevronDown, FolderHeart, PanelLeftClose, PanelLeftOpen, PinOff, type LucideIcon } from "lucide-react";
 import { railRowClass } from "@/components/workspace/rail";
 import AboutLinks from "@/components/workspace/AboutLinks";
 import { useState } from "react";
@@ -11,6 +11,7 @@ import { setProjectMenuIconOnly, setProjectMenuPinned, useProjectMenuIconOnly, u
 import type { ProjectPhaseValue } from "@/lib/projectPhase";
 import { useSession } from "next-auth/react";
 import LogoMark from "@/components/LogoMark";
+import SideMenu from "@/components/SideMenu";
 import SearchButton from "@/components/SearchButton";
 import HeaderMine from "@/components/HeaderMine";
 import AuthNav from "@/components/AuthNav";
@@ -57,7 +58,6 @@ export default function ProjectSideNav({
   const iconOnly = useProjectMenuIconOnly();
   const railIcons = useRailIcons();
   const { data: session } = useSession();
-  const tNav = useTranslations("Nav");
   const tRail = useTranslations("WorkspaceRail");
   const [roomsOpen, setRoomsOpen] = useState(true);
   if (!pinned && !alwaysShown) return null;
@@ -100,32 +100,27 @@ export default function ProjectSideNav({
   // the menu, the project, its rooms, and at the bottom search, conversations,
   // your page and your profile. Below lg the header and the bottom bar stay.
   if (alwaysShown) {
-    // Niklas's sketches (2026-12-20 and #929) with Codex's four ways in:
-    // GoodTribes leads to the start page; then Upptäck, Förverkliga,
-    // Organisationer and Mitt GoodTribes; then this project and its rooms (the
-    // inbox count on Hem); last Samtal, Notiser, the profile and "Om och
-    // kontakt". Dragged almost shut it's icons only.
+    // The same ☰ as on the rest of the site, in the same corner (Niklas,
+    // 2026-12-23), so what's in that menu isn't repeated here. Then search,
+    // this project and its rooms (the inbox count on Hem); last Samtal,
+    // Notiser, the profile and "Om och kontakt". Dragged almost shut it's
+    // icons only.
     const mode = icons ? "icon" : "full";
-    const site: { key: string; label: string; href: string; Icon: LucideIcon; active: boolean }[] = [
-      { key: "discover", label: tNav("discover"), href: "/projects", Icon: Compass, active: pathname === "/projects" },
-      { key: "realize", label: tNav("realize"), href: "/projects/new", Icon: Sprout, active: pathname === "/projects/new" },
-      { key: "orgs", label: tNav("orgs"), href: "/org", Icon: Building2, active: pathname === "/org" || pathname.startsWith("/org/") },
-      { key: "mine", label: tRail("myGoodTribes"), href: "/my-goodtribes", Icon: LayoutGrid, active: pathname.startsWith("/my-goodtribes") },
-    ];
     return (
       // z-20: the profile's and search's own layers go over the middle's cards.
       <div className="relative z-20 hidden shrink-0 lg:block" style={{ width: "var(--rail-now)" }}>
         <div className="sticky top-0 flex h-[var(--column-h,100vh)] flex-col overflow-y-auto px-2.5 pb-3 pt-4" style={{ scrollbarWidth: "none" }}>
-          <Link href="/" aria-label={tRail("startPage")} className={`flex items-center gap-2 px-1 ${icons ? "justify-center" : ""}`}>
-            <LogoMark size={32} />
-            {!icons && <span aria-hidden className={`${newHomeDisplayFont.className} truncate text-xl font-extrabold tracking-tight text-dark-slate`}>GoodTribes</span>}
-          </Link>
+          {/* The same corner as the site header: the menu, then GoodTribes. */}
+          <div className={`flex items-center ${icons ? "flex-col gap-2" : "gap-1.5"}`}>
+            <SideMenu inWorkspace />
+            <Link href="/" aria-label={tRail("startPage")} className="flex min-w-0 items-center gap-1.5">
+              <LogoMark size={icons ? 32 : 28} />
+              {!icons && <span aria-hidden className={`${newHomeDisplayFont.className} truncate text-base font-extrabold tracking-tight text-dark-slate`}>GoodTribes</span>}
+            </Link>
+          </div>
           <div className="mt-3">
             <SearchButton rail={mode} />
           </div>
-          <nav aria-label={tRail("siteNav")} className="mt-2.5">
-            {site.map((e) => row(e.key, e.label, e.href, e.Icon, e.active))}
-          </nav>
           <div className="mt-3 border-t-2 border-[#1F5C70] pt-3">
             <p className={icons ? "sr-only" : "m-0 px-2 text-[13px] font-bold text-[#1F5C70]"}>{tRail("activeProject")}</p>
             <button
