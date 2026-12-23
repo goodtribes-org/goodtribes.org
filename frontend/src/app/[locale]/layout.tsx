@@ -195,7 +195,7 @@ export default async function LocaleLayout({
             <EventBar />
             <main className="max-w-6xl mx-auto px-6 pt-8 pb-6 w-full flex-1 flex flex-col">{children}</main>
             <SiteFooter>
-              <div className="max-w-6xl mx-auto px-6 pt-4 pb-2">
+              <div className="max-w-6xl mx-auto px-6 pt-10 pb-2">
                 <div className="grid gap-6 md:gap-10 md:grid-cols-4 text-sm text-center">
                   <div>
                     <div className="flex items-center justify-center gap-2 mb-1">
