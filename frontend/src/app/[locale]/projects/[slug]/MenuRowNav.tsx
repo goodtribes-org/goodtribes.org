@@ -25,18 +25,16 @@ export default function MenuRowNav({ slug, entries, label }: { slug: string; ent
   }, [active]);
 
   return (
-    <nav className="sticky top-0 z-20 mt-8 bg-[#FCFCFB]/95 pb-2 backdrop-blur" aria-label={label}>
-      <div ref={ref} className="relative mx-auto flex max-w-[1160px] items-center gap-1 overflow-x-auto px-4 sm:px-8 lg:justify-center lg:gap-1.5" style={{ scrollbarWidth: "none" }}>
+    <nav className="sticky top-2 z-20 mx-auto mt-5 w-full max-w-[1012px] px-4 sm:max-w-[1044px] sm:px-8" aria-label={label}>
+      <div ref={ref} className="relative flex items-center gap-1 overflow-x-auto rounded-[18px] bg-white px-3 shadow-[0_14px_40px_-22px_rgba(18,72,108,.45)] [scrollbar-width:none] sm:px-5 lg:justify-between">
         {entries.map((e) => {
           const on = e.key === active;
           return (
             <span key={e.key} className="contents">
-              {e.divider && <span className="mx-2 h-6 w-px shrink-0 bg-[#D5D2CA]" aria-hidden />}
-              <Link href={e.href} aria-current={on ? "page" : undefined} className={`shrink-0 px-3 pb-2 pt-4 text-[15px] font-semibold ${on ? "text-dark-slate" : "text-[#3E4541] hover:text-dark-slate"}`}>
-                <span className="inline-block pb-1.5" style={{ boxShadow: on ? "inset 0 -3px 0 #E8531F" : "none" }}>
-                  {e.label}
-                  {!!e.count && <span className="ml-1 text-xs font-normal text-[#A3A8A5]">{e.count}</span>}
-                </span>
+              {e.divider && <span className="mx-1 h-6 w-px shrink-0 bg-[#D5D2CA]" aria-hidden />}
+              <Link href={e.href} aria-current={on ? "page" : undefined} className={`shrink-0 whitespace-nowrap border-b-[3px] px-2.5 pb-[9px] pt-3 text-base ${on ? "border-[color:var(--c)] font-bold text-dark-slate" : "border-transparent font-medium text-[#4A514D] hover:text-dark-slate"}`}>
+                {e.label}
+                {!!e.count && <span className="ml-1 text-sm font-normal text-[#5E6561]">{e.count}</span>}
               </Link>
             </span>
           );

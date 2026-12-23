@@ -11,6 +11,7 @@ import { notFoundUnlessVisible } from "@/lib/projectDraftGate";
 import { getProjectRole, isSiteAdmin } from "@/lib/authz";
 import { canWriteUpdateRole } from "@/lib/projectUpdates";
 import { newHomeDisplayFont } from "@/components/ny-startsida/fonts";
+import PagePanel from "../PagePanel";
 import ProjectUpdateStatusBadge from "@/components/ProjectUpdateStatusBadge";
 import ThankButton from "@/components/ThankButton";
 
@@ -52,7 +53,7 @@ export default async function UpdatesPage({ params }: { params: Promise<{ slug: 
   const date = (d: Date) => d.toLocaleDateString(locale === "sv" ? "sv-SE" : "en-GB", { day: "numeric", month: "long", year: "numeric" });
 
   return (
-    <div className="mx-auto w-full max-w-[720px] px-4 pb-16 pt-6 sm:px-8">
+    <PagePanel narrow>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className={`${newHomeDisplayFont.className} text-3xl font-bold text-dark-slate`}>{t("updatesHeading")}</h1>
         {canPost && (
@@ -92,6 +93,6 @@ export default async function UpdatesPage({ params }: { params: Promise<{ slug: 
           ))}
         </ol>
       )}
-    </div>
+    </PagePanel>
   );
 }

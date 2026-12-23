@@ -13,6 +13,7 @@ import { prisma } from "@/lib/prisma";
 import { notFoundUnlessVisible } from "@/lib/projectDraftGate";
 import { getProjectRole, isLeadRole, isSiteAdmin } from "@/lib/authz";
 import { newHomeDisplayFont } from "@/components/ny-startsida/fonts";
+import PagePanel from "../PagePanel";
 
 // Teamet: who is in the project, presented — not managed. Founders first,
 // then the leads, then the co-creators in the order they joined, each with
@@ -67,7 +68,7 @@ export default async function TeamPage({ params }: { params: Promise<{ slug: str
   const since = (d: Date) => d.toLocaleDateString(locale === "sv" ? "sv-SE" : "en-GB", { month: "long", year: "numeric" });
 
   return (
-    <div className="mx-auto w-full max-w-[1012px] px-4 pb-16 pt-6 sm:max-w-[1044px] sm:px-8">
+    <PagePanel>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className={`${newHomeDisplayFont.className} text-3xl font-bold text-dark-slate`}>{t("teamHeading")}</h1>
@@ -127,6 +128,6 @@ export default async function TeamPage({ params }: { params: Promise<{ slug: str
           </li>
         )}
       </ul>
-    </div>
+    </PagePanel>
   );
 }

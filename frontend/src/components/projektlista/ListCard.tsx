@@ -51,7 +51,7 @@ export default function ListCard({ project: p, index }: { project: ListCardProje
         ) : (
           <>
             {/* No picture yet: the meadow from the footer, in the goal's colour. */}
-            <span className="absolute inset-0 bg-repeat-x" style={{ backgroundImage: "url(/img/arbetsyta/landskap.webp)", backgroundSize: "auto 100%", backgroundPosition: `${(index * 37) % 100}% 100%` }} />
+            <span className="absolute inset-0 bg-repeat-x" style={{ backgroundImage: "url(/img/arbetsyta/kullar.webp)", backgroundSize: "auto 100%", backgroundPosition: `${(index * 37) % 100}% 100%` }} />
             <span className="absolute inset-0 opacity-75 mix-blend-color" style={{ background: `linear-gradient(${colour} 45%, transparent 80%)` }} />
             {goal && <img src={sdgIconPath(goal)} alt="" loading="lazy" className="absolute left-1/2 top-[40%] w-16 -translate-x-1/2 -translate-y-1/2 rounded-xl shadow-[0_8px_24px_-8px_rgba(0,0,0,.45)]" />}
           </>

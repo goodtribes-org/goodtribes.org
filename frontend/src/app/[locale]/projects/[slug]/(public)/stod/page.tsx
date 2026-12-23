@@ -13,6 +13,7 @@ import { notFoundUnlessVisible } from "@/lib/projectDraftGate";
 import { getProjectRole, isLeadRole, isSiteAdmin } from "@/lib/authz";
 import { getOpenFirstTasks } from "@/lib/firstTasks";
 import { newHomeDisplayFont } from "@/components/ny-startsida/fonts";
+import PagePanel from "../PagePanel";
 import FirstTasksPanel from "../../FirstTasksPanel";
 import ResourcesColumn, { type ResourceNeedView, type ResourceOfferView } from "./ResourcesColumn";
 import { organisationsToOfferFor } from "@/lib/resourceOffers";
@@ -119,7 +120,7 @@ export default async function SupportPage({ params }: { params: Promise<{ slug: 
   const fulfilled = isLead ? project.resourceNeeds.filter((n) => n.fulfilledAt).map((n) => ({ id: n.id, title: n.title, offers: n.offers.map(offerView) })) : [];
 
   return (
-    <div className="mx-auto w-full max-w-[1012px] px-4 pb-16 pt-6 sm:max-w-[1044px] sm:px-8">
+    <PagePanel>
       <h1 className={`${newHomeDisplayFont.className} text-3xl font-bold text-dark-slate`}>{t("supportHeading")}</h1>
       <p className="mt-2 max-w-2xl text-sm text-dark-slate/65">{isMember ? t("supportIntroMember") : t("supportIntro")}</p>
 
@@ -187,6 +188,6 @@ export default async function SupportPage({ params }: { params: Promise<{ slug: 
           />
         </section>
       </div>
-    </div>
+    </PagePanel>
   );
 }

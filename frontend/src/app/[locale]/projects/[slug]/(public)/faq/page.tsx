@@ -9,6 +9,7 @@ import { notFoundUnlessVisible } from "@/lib/projectDraftGate";
 import { getProjectRole, isLeadRole, isSiteAdmin } from "@/lib/authz";
 import { timeAgo } from "@/lib/timeAgo";
 import { newHomeDisplayFont } from "@/components/ny-startsida/fonts";
+import PagePanel from "../PagePanel";
 import FaqView from "./FaqView";
 
 // FAQ (#386): the team's answers to common questions (ProjectFaq).
@@ -45,7 +46,7 @@ export default async function FaqPage({ params }: { params: Promise<{ slug: stri
 
   return (
     <>
-        <div className="mx-auto w-full max-w-[720px] px-4 pb-16 pt-6 sm:px-8">
+        <PagePanel narrow>
           <h1 className={`${newHomeDisplayFont.className} m-0 mb-5 text-3xl font-bold text-dark-slate`}>{t("faqHeading")}</h1>
           <FaqView
             slug={slug}
@@ -55,7 +56,7 @@ export default async function FaqPage({ params }: { params: Promise<{ slug: stri
             loggedIn={!!userId}
             loginHref={`/login?callbackUrl=${encodeURIComponent(`/projects/${slug}/faq`)}`}
           />
-        </div>
+        </PagePanel>
     </>
   );
 }

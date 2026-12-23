@@ -85,7 +85,7 @@ export function ResultCard({ project: p, index }: { project: ResultProject; inde
         ) : p.imageUrl ? (
           <img src={toProxyUrl(p.imageUrl)} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
         ) : (
-          <span className="absolute inset-0 bg-repeat-x" style={{ backgroundImage: "url(/img/arbetsyta/landskap.webp)", backgroundSize: "auto 100%", backgroundPosition: `${(index * 37) % 100}% 100%` }} />
+          <span className="absolute inset-0 bg-repeat-x" style={{ backgroundImage: "url(/img/arbetsyta/kullar.webp)", backgroundSize: "auto 100%", backgroundPosition: `${(index * 37) % 100}% 100%` }} />
         )}
       </span>
       <span className="flex flex-1 flex-col p-4 pb-5">
