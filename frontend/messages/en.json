@@ -8337,13 +8337,11 @@
   "WorkspaceRail": {
     "projectHome": "Home",
     "inboxShort": "Inbox",
-    "myGoodTribes": "My GoodTribes",
     "startPage": "GoodTribes, start page",
     "inboxCount": "{count, plural, one {# waiting in the inbox} other {# waiting in the inbox}}",
     "aboutAndContact": "About and contact",
     "home": "Home",
     "myProjects": "My projects",
-    "siteNav": "GoodTribes",
     "showRooms": "Show the pages of {project}",
     "hideRooms": "Hide the pages of {project}",
     "activeProject": "Active project"

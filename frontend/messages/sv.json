@@ -8337,13 +8337,11 @@
   "WorkspaceRail": {
     "projectHome": "Hem",
     "inboxShort": "Inkorg",
-    "myGoodTribes": "Mitt GoodTribes",
     "startPage": "GoodTribes, startsida",
     "inboxCount": "{count, plural, one {# väntar i inkorgen} other {# väntar i inkorgen}}",
     "aboutAndContact": "Om och kontakt",
     "home": "Hem",
     "myProjects": "Mina projekt",
-    "siteNav": "GoodTribes",
     "showRooms": "Visa sidorna i {project}",
     "hideRooms": "Dölj sidorna i {project}",
     "activeProject": "Aktivt projekt"

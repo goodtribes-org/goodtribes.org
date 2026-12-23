@@ -16,10 +16,8 @@ export default function AboutLinks({ rail = "full" }: { rail?: RailMode }) {
   const tRail = useTranslations("WorkspaceRail");
   const [open, setOpen] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
-  const tNav = useTranslations("Nav");
-  // Help without starting a conversation with the coach (Codex, #840).
+  // "Så fungerar det" is in the site menu (☰).
   const links = [
-    { href: "/how-it-works", label: tNav("howItWorks") },
     { href: "/suggestions", label: t("suggestions") },
     { href: "/about", label: t("about") },
     { href: "/privacy", label: t("privacy") },
