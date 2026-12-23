@@ -8,6 +8,7 @@ import { Link } from "@/i18n/navigation";
 import Image from "next/image";
 import { getTranslations } from "next-intl/server";
 import { buildMetadata } from "@/lib/metadata";
+import LocaleSwitcher from "@/components/LocaleSwitcher";
 import SettingsForm from "./SettingsForm";
 import type { Locale } from "next-intl";
 
@@ -71,6 +72,12 @@ export default async function SettingsPage({ params }: { params: Promise<{ local
             {t("editProfileLink")}
           </Link>
         </div>
+      </section>
+
+      {/* The way to change language on a phone, where the profile menu isn't shown. */}
+      <section>
+        <h2 className="text-sm font-semibold text-dark-slate/60 uppercase tracking-wide mb-4">{t("languageHeading")}</h2>
+        <LocaleSwitcher />
       </section>
 
       <SettingsForm email={user.email ?? ""} digestOptIn={user.digestOptIn} weeklyTasksOptIn={user.weeklyTasksOptIn} />

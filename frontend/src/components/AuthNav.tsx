@@ -8,6 +8,7 @@ import { useSession, signOut } from "next-auth/react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { toProxyUrl } from "@/lib/storageUrl";
+import LocaleSwitcher from "@/components/LocaleSwitcher";
 import { ACCOUNT_NAV_ITEMS } from "@/lib/accountNav";
 
 export default function AuthNav({ rail }: { rail?: RailMode } = {}) {
@@ -85,7 +86,11 @@ export default function AuthNav({ rail }: { rail?: RailMode } = {}) {
                 {tAccount("admin")}
               </Link>
             )}
-            <div className="border-t border-gray-100 mt-1">
+            <div className="mt-1 flex items-center justify-between border-t border-gray-100 px-4 py-2 text-sm text-dark-slate/70">
+              {tAccount("language")}
+              <LocaleSwitcher />
+            </div>
+            <div className="border-t border-gray-100">
               <button
                 onClick={() => signOut({ callbackUrl: "/" })}
                 className="w-full text-left px-4 py-2 text-sm text-dark-slate/70 hover:bg-dry-sage/30 hover:text-seagrass"

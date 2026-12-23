@@ -7,7 +7,6 @@ import { notFound } from "next/navigation";
 import "../globals.css";
 import { routing } from "@/i18n/routing";
 import { Link } from "@/i18n/navigation";
-import Image from "next/image";
 import SessionProvider from "@/components/SessionProvider";
 import BackCacheGuard from "@/components/BackCacheGuard";
 import AuthNav from "@/components/AuthNav";
@@ -31,7 +30,6 @@ import LogoMark from "@/components/LogoMark";
 import { auth } from "@/auth";
 import { isSiteAdmin } from "@/lib/authz";
 import { getFooterPages } from "@/lib/sitePages";
-import { heroTaglineFont } from "@/lib/fonts";
 
 const APP_URL = process.env.NEXTAUTH_URL ?? "https://goodtribes.org";
 
@@ -184,7 +182,7 @@ export default async function LocaleLayout({
                   style={{ scrollbarWidth: "none" }}
                 />
                 {/* Members: Search · 💬 conversations · ⌂ your page · your picture
-                    (#366). Language lives in the footer, sharing on what you share,
+                    (#366). Language lives in the profile menu and settings, sharing on what you share,
                     the tools inside each project. Visitors keep SV/EN up here —
                     their header has room, and it's how an English visitor finds it. */}
                 {!session?.user && <LocaleSwitcher />}
@@ -198,32 +196,6 @@ export default async function LocaleLayout({
             <main className="max-w-6xl mx-auto px-6 pt-8 pb-12 w-full flex-1 flex flex-col">{children}</main>
             <SiteFooter>
               <div className="max-w-6xl mx-auto px-6 pt-12 pb-10">
-                <div className="flex flex-col items-center justify-center gap-4 mb-12 sm:flex-row">
-                  <Image
-                    src="/img/goodtribes-logo.svg"
-                    alt="GoodTribes.org"
-                    height={90}
-                    width={146}
-                    unoptimized
-                    className="object-contain"
-                  />
-                  {/* On one line from sm up; on a phone it sits under the logo and may
-                      wrap, or the whole page scrolls sideways. */}
-                  <h2 className={`${heroTaglineFont.className} text-dark-slate text-center leading-tight sm:leading-none sm:whitespace-nowrap`} style={{ fontSize: "clamp(26px,3vw,40px)", fontWeight: 400 }}>
-                    {t("taglineStart")}{" "}
-                    <span className="relative inline-block isolate">
-                      <span className="relative z-[1]">{t("taglineHighlight")}</span>
-                      {/* Hand-drawn coral brush stroke, like the underline on goodtribes.org's hero —
-                          drawn behind the word so descenders (the g) stay on top */}
-                      <svg aria-hidden viewBox="0 0 200 20" preserveAspectRatio="none" fill="none" className="absolute left-[-4%] w-[108%] pointer-events-none z-0" style={{ bottom: "-0.26em", height: "0.4em" }}>
-                        <path d="M3 13 C 40 9.5, 90 7, 140 7.5 C 165 7.8, 185 9, 197 10.5" stroke="var(--color-coral)" strokeWidth="5" strokeLinecap="round" />
-                        <path d="M18 15.5 C 70 11.5, 130 10.5, 186 12.5" stroke="var(--color-coral)" strokeWidth="2.6" strokeLinecap="round" opacity="0.75" />
-                      </svg>
-                    </span>
-                    .
-                  </h2>
-                </div>
-
                 <div className="grid gap-10 md:grid-cols-4 text-sm text-center">
                   <div>
                     <div className="flex items-center justify-center gap-2 mb-1">
@@ -297,9 +269,6 @@ export default async function LocaleLayout({
                     ))}
                     <Link href="/suggestions" className="py-2 sm:py-1 hover:text-seagrass transition-colors">{t("suggestions")}</Link>
                   </nav>
-                </div>
-                <div className="mt-10 flex justify-center">
-                  <LocaleSwitcher />
                 </div>
               </div>
             </SiteFooter>

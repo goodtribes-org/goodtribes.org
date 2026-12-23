@@ -247,9 +247,6 @@ export default async function ValueSections({ locale, data }: { locale: Locale; 
           </div>
         </section>
       </div>
-      <div aria-hidden className="grid h-3 grid-cols-4">
-        {Object.values(VALUES).map((v) => <span key={v.id} className={v.bg} />)}
-      </div>
     </>
   );
 }
