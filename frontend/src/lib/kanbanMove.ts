@@ -200,7 +200,7 @@ export async function moveKanbanCard(cardId: string, newColumn: string, userId: 
       await createNotification({
         userId: payee.userId,
         type: "card_tokens_awarded",
-        title: `You were awarded tokens for "${card.title}"`,
+        title: `Du fick Tribe Tokens för ”${card.title}”`,
         url: `/projects/${card.projectSlug}/tokens`,
       });
     }
@@ -216,10 +216,16 @@ export async function moveKanbanCard(cardId: string, newColumn: string, userId: 
       await createNotification({
         userId: revokedUserId,
         type: "card_tokens_revoked",
-        title: `Tokens for "${card.title}" were removed after the card left Done`,
+        title: `Tribe Tokens för ”${card.title}” togs tillbaka när kortet lämnade Klart`,
         url: `/projects/${card.projectSlug}/tokens`,
       });
     }
+  }
+
+  // Handed in: the leads are the ones who can approve it, so tell them.
+  // Best-effort — never undoes the move.
+  if (targetColumn === "REVIEW" && card.column !== "REVIEW" && card.column !== "DONE") {
+    await notifyHandedIn(project.id, card, userId).catch(() => {});
   }
 
   if (targetColumn !== card.column) {
@@ -239,6 +245,26 @@ export async function moveKanbanCard(cardId: string, newColumn: string, userId: 
   revalidatePath(`/projects/${card.projectSlug}/tokens`);
 
   return { ok: true, card: updated };
+}
+
+// The text is Swedish like the board's other notices (cardHelp.ts): the move
+// runs in an API route, which has no language of its own.
+async function notifyHandedIn(projectId: string, card: { id: string; title: string; projectSlug: string }, userId: string) {
+  const [leads, sender] = await Promise.all([
+    prisma.projectMember.findMany({
+      where: { projectId, role: { in: PROJECT_LEAD_ROLES }, userId: { not: userId } },
+      select: { userId: true },
+    }),
+    prisma.user.findUnique({ where: { id: userId }, select: { name: true } }),
+  ]);
+  for (const lead of leads) {
+    await createNotification({
+      userId: lead.userId,
+      type: "card_handed_in",
+      title: `${sender?.name ?? "Någon"} har skickat in ”${card.title}”. Titta och godkänn.`,
+      url: `/projects/${card.projectSlug}/tasks?card=${card.id}`,
+    });
+  }
 }
 
 // A helper's first task landed in Done (#284): ask the leads whether to

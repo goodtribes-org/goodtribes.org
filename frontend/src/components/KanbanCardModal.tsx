@@ -339,7 +339,7 @@ function CardDetailModalImpl({
             </div>
           )}
 
-          {!isNew && !isGithub && !isLead && onHandIn && !!currentUserId && cardAssigneeId === currentUserId && ["TODO", "IN_PROGRESS", "REVIEW"].includes(card.column) && (
+          {!isNew && !isGithub && !isLead && onHandIn && !!currentUserId && cardAssigneeId === currentUserId && ["TODO", "DOING", "REVIEW"].includes(card.column) && (
             <KanbanCardHandIn
               card={card}
               openSubtasks={localSubtasks.filter((s) => !s.done).length}
