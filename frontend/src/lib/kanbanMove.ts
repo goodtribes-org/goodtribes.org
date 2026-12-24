@@ -105,6 +105,29 @@ export async function moveKanbanCard(cardId: string, newColumn: string, userId: 
     }
   }
 
+  // Overrides reassign who gets paid, so every NEW target must be a real
+  // project member: credit (and the tokens that follow it) can't be funneled
+  // to an arbitrary account. Whoever the card already credits stays as they
+  // are — a helper who took an open first task is only a follower, and the
+  // payout dialog always sends the names it shows (#980). Checked before the
+  // card moves, so a refused approval leaves it where it was.
+  if (targetColumn === "DONE" && card.column !== "DONE" && overrides) {
+    const newTargets = new Set<string>();
+    const creditedNow = new Map(subtasks.map((s) => [s.id, s.completedById]));
+    for (const [subtaskId, completedById] of Object.entries(overrides.subtaskCompletedBy ?? {})) {
+      if (completedById && completedById !== creditedNow.get(subtaskId)) newTargets.add(completedById);
+    }
+    if (overrides.assigneeId && overrides.assigneeId !== card.assigneeId) newTargets.add(overrides.assigneeId);
+
+    if (newTargets.size > 0) {
+      const members = await prisma.projectMember.findMany({
+        where: { projectId: project.id, userId: { in: [...newTargets] }, NOT: { role: "FOLLOWER" } },
+        select: { userId: true },
+      });
+      if (members.length < newTargets.size) return { error: "Override target is not a project member" };
+    }
+  }
+
   const maxOrder = await prisma.kanbanCard.aggregate({
     where: { projectSlug: card.projectSlug, column: targetColumn, NOT: { id: cardId } },
     _max: { order: true },
@@ -131,28 +154,6 @@ export async function moveKanbanCard(cardId: string, newColumn: string, userId: 
   // Tokens mint the moment a card actually lands in Done — a lead moving it
   // there (directly, or approving it out of Review) is the approval act.
   if (targetColumn === "DONE" && card.column !== "DONE") {
-    // Overrides reassign who gets paid — validate every target is a real
-    // project member before touching anything, so credit (and the tokens
-    // that follow it) can't be funneled to an arbitrary account.
-    const overrideTargets = new Set<string>();
-    if (overrides?.subtaskCompletedBy) {
-      for (const completedById of Object.values(overrides.subtaskCompletedBy)) {
-        if (completedById) overrideTargets.add(completedById);
-      }
-    }
-    if (overrides?.assigneeId) overrideTargets.add(overrides.assigneeId);
-
-    if (overrideTargets.size > 0) {
-      const members = await prisma.projectMember.findMany({
-        where: { projectId: project.id, userId: { in: Array.from(overrideTargets) }, NOT: { role: "FOLLOWER" } },
-        select: { userId: true },
-      });
-      const memberIds = new Set(members.map((m) => m.userId));
-      if (Array.from(overrideTargets).some((id) => !memberIds.has(id))) {
-        return { error: "Override target is not a project member" };
-      }
-    }
-
     const payees = await prisma.$transaction(async (tx) => {
       const alreadyPaid = await tx.tokenLedger.count({ where: { kanbanCardId: card.id } });
       if (alreadyPaid > 0) return [];

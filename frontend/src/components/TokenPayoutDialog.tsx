@@ -18,7 +18,7 @@ function fmt(tokens: number) {
 // up front (see reverseCardTokens in lib/tokens.ts for the reversal path).
 export function TokenPayoutDialog({
   card,
-  members,
+  members: team,
   approverId,
   onConfirm,
   onCancel,
@@ -31,6 +31,10 @@ export function TokenPayoutDialog({
   onCancel: () => void;
 }) {
   const t = useTranslations("TokenPayoutDialog");
+  // A helper who took an open task isn't in the team's list (#980), but is
+  // the one being paid, so they must be shown and stay selected.
+  const helper = card.assignee;
+  const members = helper && !team.some((m) => m.id === helper.id) ? [...team, helper] : team;
   const tokenValue = card.lockedTokenValue ?? getPriorityTokenValue(card.priority);
   const subtasks = card.subtasks ?? [];
   const hasSubtasks = subtasks.length > 0;
