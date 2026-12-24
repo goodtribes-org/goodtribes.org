@@ -26,11 +26,13 @@ export default async function LoginPage({
   // and existing accounts, so say what happens next instead of a bare
   // "Logga in".
   const fromDream = params.from === "dream";
+  // From "Ta uppgiften" on a first task: the same, what they wrote is kept.
+  const fromTask = params.from === "task";
 
   return (
     <div className="max-w-sm mx-auto mt-16">
-      <h1 className="text-2xl font-bold mb-2">{fromDream ? t("dreamLoginTitle") : t("loginTitle")}</h1>
-      <p className="text-dark-slate/70 mb-8">{fromDream ? t("dreamLoginSubtitle") : t("loginSubtitle")}</p>
+      <h1 className="text-2xl font-bold mb-2">{fromDream ? t("dreamLoginTitle") : fromTask ? t("taskLoginTitle") : t("loginTitle")}</h1>
+      <p className="text-dark-slate/70 mb-8">{fromDream ? t("dreamLoginSubtitle") : fromTask ? t("taskLoginSubtitle") : t("loginSubtitle")}</p>
       {fromDream && <SavedDream />}
 
       {params.error && (
@@ -41,9 +43,9 @@ export default async function LoginPage({
 
       <LoginForm callbackUrl={callbackUrl} />
 
-      {/* Not on the dream version: the same link works for new accounts,
+      {/* Not on the dream and task versions: the same link works for new accounts,
           and a second way in only made people unsure which to take. */}
-      {!fromDream && (
+      {!fromDream && !fromTask && (
       <p className="mt-6 text-sm text-dark-slate/60 text-center">
         {t("newHere")}{" "}
         <Link href={params.callbackUrl ? `/signup?callbackUrl=${encodeURIComponent(params.callbackUrl)}` : "/signup"} className="text-coral hover:text-seagrass underline underline-offset-4">

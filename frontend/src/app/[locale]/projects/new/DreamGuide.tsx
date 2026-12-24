@@ -593,7 +593,7 @@ const restore = (g: Saved, fromLogin: boolean) => {
             </ul>
 
             {currentSearch?.status !== "done" && searchText.length >= 3 && (
-              <div className="mt-5 flex flex-wrap items-center gap-3 rounded-2xl border border-dark-slate/10 p-4">
+              <div className="mt-5 flex flex-col items-start gap-3 rounded-2xl border border-dark-slate/10 p-4 sm:flex-row sm:items-center">
                 <p role={currentSearch?.status === "error" ? "alert" : undefined} className="min-w-0 flex-1 text-sm text-dark-slate/75">
                   {currentSearch?.status === "error" ? t("summary.similarError") : t("summary.similarAsk")}
                 </p>

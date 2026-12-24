@@ -111,6 +111,7 @@ export default function KanbanBoard({
     return () => setOpenCard(null);
   }, [editingCard?.id]);
   const [moveError, setMoveError] = useState<string | null>(null);
+  const [handedIn, setHandedIn] = useState(false);
   const [pendingDonePayout, setPendingDonePayout] = useState<{ cardId: string; sourceCol: string; card: Card } | null>(null);
   const [isNewCard, setIsNewCard] = useState(false);
   const [runningAI, setRunningAI] = useState<Set<string>>(new Set());
@@ -428,12 +429,22 @@ export default function KanbanBoard({
         }
       } catch (e) {
         if (previousColumns) setColumns(previousColumns);
+        setHandedIn(false);
         // Say why instead of a silent jump back (e.g. open subtasks).
         // A network failure (TypeError from fetch) has no reason worth showing.
         const reason = e instanceof Error && !(e instanceof TypeError) ? e.message : "";
         setMoveError(reason ? t("moveFailed", { reason }) : t("moveFailedUnknown"));
       }
     })();
+  }
+
+  // "Skicka in" on the card: the same move as dragging it to Granskning.
+  function handIn(cardId: string) {
+    const source = findCardColumn(cardId);
+    if (!source || source === "REVIEW" || source === "DONE") return;
+    setMoveError(null);
+    setHandedIn(true);
+    performMove(cardId, source, "REVIEW");
   }
 
   // The list's box (#840): the same rules as dragging. A member sends a card
@@ -548,6 +559,12 @@ export default function KanbanBoard({
         <div role="alert" className="mb-2 flex items-start justify-between gap-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-dark-slate">
           <span>{moveError}</span>
           <button type="button" onClick={() => setMoveError(null)} className="shrink-0 text-dark-slate/60 hover:text-dark-slate">{t("dismiss")}</button>
+        </div>
+      )}
+      {handedIn && (
+        <div role="status" className="mb-2 flex items-start justify-between gap-3 rounded-lg bg-seagrass/10 px-3 py-2 text-sm text-dark-slate">
+          <span>{t("handedIn")}</span>
+          <button type="button" onClick={() => setHandedIn(false)} className="shrink-0 text-dark-slate/70 hover:text-dark-slate">{t("dismiss")}</button>
         </div>
       )}
       {/* Where the person came from (?fran=, #840): a named way back. */}
@@ -803,6 +820,7 @@ export default function KanbanBoard({
             onClose={() => { const closed = editingCard.id; setEditingCard(null); setIsNewCard(false); returnFocusAfterCard(closed); }}
             onSaved={handleCardSaved}
             onDelete={(cardId) => { handleDelete(cardId); setEditingCard(null); setIsNewCard(false); }}
+            onHandIn={handIn}
             onSubtaskAdded={handleSubtaskAdded}
             onSubtasksChanged={handleCardSubtasksSynced}
             isNew={isNewCard}

@@ -164,6 +164,9 @@
     "abandonErrorNotYours": "This isn't your task to release."
   },
   "Auth": {
+    "emailPlaceholder": "name@example.com",
+    "taskLoginTitle": "Log in and we'll carry on with the task",
+    "taskLoginSubtitle": "What you wrote is saved. Enter your email and we'll send you a link. It works whether you're new or already have an account.",
     "loginTitle": "Log in",
     "loginSubtitle": "Enter your email address and we will send you a login link.",
     "signupTitle": "Create your account",
@@ -332,7 +335,7 @@
   },
   "NotFound": {
     "heading": "Page not found",
-    "body": "This page doesn't exist, has been moved or isn't published yet. Try the projects or ideas instead.",
+    "body": "This page doesn't exist, has been moved or isn't published yet. Try the projects or the open dreams instead.",
     "projects": "Browse projects",
     "ideas": "See the open dreams"
   },
@@ -1740,6 +1743,7 @@
     "generatePlanCta": "Create my plan"
   },
   "KanbanBoard": {
+    "handedIn": "Handed in! One of the project's leads will look at it and get back to you.",
     "cardUnavailable": "This task can't be opened. It may have been removed, or you no longer have access to it.",
     "backToMine": "Back to my tasks",
     "backToOverview": "Back to the Overview",
@@ -1776,6 +1780,14 @@
     "dismiss": "Close"
   },
   "KanbanCardModal": {
+    "handInHeading": "Your task",
+    "handInInfo": "Do the task at your own pace. Then tell us how it went and hand it in. You get your tokens once a lead has approved it.",
+    "handInLabel": "What did you find or do? (optional)",
+    "handInSubtasks": "{count, plural, one {One subtask is left to tick off before you can hand it in.} other {# subtasks are left to tick off before you can hand it in.}}",
+    "handInError": "It couldn't be sent. Try again.",
+    "handInButton": "I'm done, hand it in",
+    "handInPending": "Sending…",
+    "handInWaiting": "The task is handed in. One of the project's leads will look at it.",
     "openStep": "Open the step {step}",
     "newCardBadge": "New card",
     "closeAria": "Close",
@@ -6317,6 +6329,7 @@
     "choiceNew": "Start with the new one"
   },
   "FirstTasks": {
+    "alreadyTaken": "Someone else got to this task first. Have a look at the other tasks.",
     "readTask": "Read about the task",
     "someone": "Someone",
     "notifyTaken": "{name} took the task “{task}”",
@@ -8413,6 +8426,11 @@
       "awaiting": "Waiting for a decision: {title}",
       "answered": "Answer linked: {title}"
     }
+  },
+  "VolunteerTour": {
+    "menu": { "title": "The menu", "body": "Here you find projects, tasks, open dreams and organisations." },
+    "messages": { "title": "Conversations", "body": "The projects' forums and your private conversations." },
+    "account": { "title": "Your account", "body": "Here you find your profile, your settings and where to log out." }
   },
   "SpotlightTour": {
     "skip": "Skip",

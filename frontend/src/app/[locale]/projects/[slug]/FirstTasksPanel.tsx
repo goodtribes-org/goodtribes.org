@@ -73,12 +73,16 @@ function TakeSheet({ task, slug, projectTitle, userId, textLang, onClose, onDone
     setError(null);
     if (!userId) {
       try { localStorage.setItem(draftKey(task.id), JSON.stringify({ answer, message })); } catch {}
-      window.location.assign(`/${locale}/login?callbackUrl=${encodeURIComponent(`/${locale}/projects/${slug}?take=${task.id}`)}`);
+      window.location.assign(`/${locale}/login?from=task&callbackUrl=${encodeURIComponent(`/${locale}/projects/${slug}?take=${task.id}`)}`);
       return;
     }
     startTransition(async () => {
       const res = task.choose ? await offerFirstTask(task.id, answer, message) : await takeFirstTask(task.id, message);
-      if ("error" in res) return setError(res.error === "new_account_cap" ? t("newAccountCap", { count: NEW_ACCOUNT_MAX_OPEN }) : t("error"));
+      if ("error" in res) {
+        // Someone else was quicker: trying again won't help, so say so.
+        const gone = res.error === "Someone already took this task" || res.error === "This task isn't open any more";
+        return setError(res.error === "new_account_cap" ? t("newAccountCap", { count: NEW_ACCOUNT_MAX_OPEN }) : gone ? t("alreadyTaken") : t("error"));
+      }
       try { localStorage.removeItem(draftKey(task.id)); } catch {}
       setSent(true);
       onDone();

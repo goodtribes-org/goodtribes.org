@@ -164,6 +164,9 @@
     "abandonErrorNotYours": "Det här är inte din uppgift att lämna tillbaka."
   },
   "Auth": {
+    "emailPlaceholder": "namn@exempel.se",
+    "taskLoginTitle": "Logga in så fortsätter vi med uppgiften",
+    "taskLoginSubtitle": "Det du skrev är sparat. Ange din e-post så skickar vi en länk. Den fungerar både om du är ny och om du redan har ett konto.",
     "loginTitle": "Logga in",
     "loginSubtitle": "Ange din e-postadress så skickar vi en inloggningslänk.",
     "signupTitle": "Skapa ditt konto",
@@ -332,7 +335,7 @@
   },
   "NotFound": {
     "heading": "Sidan finns inte",
-    "body": "Sidan finns inte, har flyttats eller är inte publicerad än. Titta bland projekten eller idéerna i stället.",
+    "body": "Sidan finns inte, har flyttats eller är inte publicerad än. Titta bland projekten eller de öppna drömmarna i stället.",
     "projects": "Se projekten",
     "ideas": "Se de öppna drömmarna"
   },
@@ -1740,6 +1743,7 @@
     "generatePlanCta": "Skapa min plan"
   },
   "KanbanBoard": {
+    "handedIn": "Inskickat! En av projektets ledare tittar på det och hör av sig.",
     "cardUnavailable": "Uppgiften går inte att öppna. Den kan ha tagits bort, eller så har du inte längre tillgång till den.",
     "backToMine": "Tillbaka till mina uppgifter",
     "backToOverview": "Tillbaka till Översikten",
@@ -1776,6 +1780,14 @@
     "dismiss": "Stäng"
   },
   "KanbanCardModal": {
+    "handInHeading": "Din uppgift",
+    "handInInfo": "Gör uppgiften i din takt. Berätta sedan hur det gick och skicka in. När en ledare har godkänt den får du dina tokens.",
+    "handInLabel": "Vad kom du fram till? (valfritt)",
+    "handInSubtasks": "{count, plural, one {En deluppgift är kvar att bocka av innan du kan skicka in.} other {# deluppgifter är kvar att bocka av innan du kan skicka in.}}",
+    "handInError": "Det gick inte att skicka. Försök igen.",
+    "handInButton": "Jag är klar, skicka in",
+    "handInPending": "Skickar…",
+    "handInWaiting": "Uppgiften är inskickad. En av projektets ledare tittar på den.",
     "openStep": "Öppna steget {step}",
     "newCardBadge": "Nytt kort",
     "closeAria": "Stäng",
@@ -6317,6 +6329,7 @@
     "choiceNew": "Börja med den nya"
   },
   "FirstTasks": {
+    "alreadyTaken": "Någon annan hann ta uppgiften. Titta gärna på de andra uppgifterna.",
     "readTask": "Läs om uppgiften",
     "someone": "Någon",
     "notifyTaken": "{name} tog uppgiften ”{task}”",
@@ -8413,6 +8426,11 @@
       "awaiting": "Väntar på beslut: {title}",
       "answered": "Svar finns: {title}"
     }
+  },
+  "VolunteerTour": {
+    "menu": { "title": "Menyn", "body": "Här hittar du projekt, uppgifter, öppna drömmar och organisationer." },
+    "messages": { "title": "Samtal", "body": "Projektens forum och dina privata samtal." },
+    "account": { "title": "Ditt konto", "body": "Här hittar du din profil, dina inställningar och var du loggar ut." }
   },
   "SpotlightTour": {
     "skip": "Hoppa över",
