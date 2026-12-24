@@ -19,6 +19,7 @@ import GithubCardMeta, { isGithubCard } from "@/components/GithubCardMeta";
 import KanbanCardModalComments from "@/components/KanbanCardModalComments";
 import KanbanCardModalSubtasks from "@/components/KanbanCardModalSubtasks";
 import KanbanCardModalFooter from "@/components/KanbanCardModalFooter";
+import KanbanCardHandIn from "@/components/KanbanCardHandIn";
 import CardHelpToggle from "@/components/CardHelpToggle";
 import CardAwaitingDecision from "@/components/CardAwaitingDecision";
 import FirstTaskEditor from "@/components/FirstTaskEditor";
@@ -55,6 +56,7 @@ function CardDetailModalImpl({
   onClose,
   onSaved,
   onDelete,
+  onHandIn,
   onSubtaskAdded,
   onSubtasksChanged,
   isNew,
@@ -73,6 +75,8 @@ function CardDetailModalImpl({
   onClose: () => void;
   onSaved: (cardId: string, patch: Partial<Card>) => void;
   onDelete: (cardId: string) => void;
+  // Sends the card to Review for whoever has it but can't approve it.
+  onHandIn?: (cardId: string) => void;
   onSubtaskAdded?: (cardId: string, subtask: Subtask) => void;
   onSubtasksChanged?: (cardId: string, subtasks: Subtask[]) => void;
   isNew?: boolean;
@@ -335,13 +339,23 @@ function CardDetailModalImpl({
             </div>
           )}
 
+          {!isNew && !isGithub && !isLead && onHandIn && !!currentUserId && cardAssigneeId === currentUserId && ["TODO", "IN_PROGRESS", "REVIEW"].includes(card.column) && (
+            <KanbanCardHandIn
+              card={card}
+              openSubtasks={localSubtasks.filter((s) => !s.done).length}
+              onSaved={(patch) => onSaved(card.id, patch)}
+              // save() keeps what was changed in the other fields and closes.
+              onHandIn={() => { save(); onHandIn(card.id); }}
+            />
+          )}
+
           {/* Title */}
           <textarea
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             disabled={!canEdit}
             rows={1}
-            className="w-full text-lg font-semibold text-gray-900 resize-none border-0 border-b border-transparent hover:border-gray-200 focus:border-blue-400 outline-none bg-white placeholder-gray-300 focus:ring-0 leading-tight transition-colors"
+            className="w-full [field-sizing:content] text-lg font-semibold text-gray-900 resize-none border-0 border-b border-transparent hover:border-gray-200 focus:border-blue-400 outline-none bg-white placeholder-gray-300 focus:ring-0 leading-tight transition-colors"
             placeholder={tCard("titlePlaceholder")}
           />
 

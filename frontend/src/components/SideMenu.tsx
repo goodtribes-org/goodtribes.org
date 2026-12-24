@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslations } from "next-intl";
-import { useSession } from "next-auth/react";
+import { signOut, useSession } from "next-auth/react";
 import { Link, usePathname } from "@/i18n/navigation";
 import {
   Menu,
@@ -17,6 +17,7 @@ import {
   Pin,
   PinOff,
   type LucideIcon,
+  LogOut,
 } from "lucide-react";
 import RailChevron from "@/components/workspace/RailChevron";
 import { buildSimpleProjectNav } from "@/lib/projectSimpleNav";
@@ -248,7 +249,17 @@ export default function SideMenu() {
           ))}
 
           {/* Signing in and out lives top right (AuthNav: the "Logga in"
-              button, or the profile menu) — this menu is for getting around. */}
+              button, or the profile menu). The profile menu isn't shown on a
+              phone, so there the way out is here. */}
+          {loggedIn && (
+            <button
+              type="button"
+              onClick={() => signOut({ callbackUrl: "/" })}
+              className="mx-2 mb-3 mt-4 flex min-h-11 items-center gap-3 rounded-lg px-3 text-left text-sm text-dark-slate/80 hover:bg-dry-sage/30 md:hidden"
+            >
+              <LogOut className="h-4 w-4" aria-hidden /> {t("logOut")}
+            </button>
+          )}
         </nav>
       </aside>
     </div>

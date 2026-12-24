@@ -117,15 +117,22 @@ export function parseGuideInput(raw: unknown): GuideInput {
 }
 
 // Without AI the dream itself names the project until the founder picks a
-// name: its first words, cut at a word boundary.
+// name: the whole of it when it's short, otherwise up to where a sentence or
+// clause ends ("…promenera med varje vecka", not "…med varje"), and only
+// without such a place at a word boundary.
+const TITLE_MAX = 70;
+const TITLE_MIN = 15;
 export function fallbackTitle(input: GuideInput): string {
   if (input.name) return input.name;
   const source = input.answers.dream ?? input.answers.idea ?? input.answers.problem ?? "";
-  const words = source.replace(/\s+/g, " ").split(" ");
-  let title = "";
-  for (const w of words) {
-    if ((title + " " + w).trim().length > 60) break;
-    title = (title + " " + w).trim();
+  const text = source.replace(/\s+/g, " ").trim();
+  let title = text;
+  if (text.length > TITLE_MAX) {
+    const breaks = [...text.matchAll(/[.,;:!?](?=\s)|\s(?=(?:så att|för att|eftersom|so that|because)\s)/g)]
+      .map((m) => m.index)
+      .filter((i) => i >= TITLE_MIN && i <= TITLE_MAX);
+    const words = text.slice(0, TITLE_MAX + 1);
+    title = text.slice(0, breaks.length > 0 ? breaks[breaks.length - 1] : words.lastIndexOf(" ") > 0 ? words.lastIndexOf(" ") : TITLE_MAX);
   }
   return title.replace(/[.,;:!?]+$/, "") || "Mitt projekt";
 }

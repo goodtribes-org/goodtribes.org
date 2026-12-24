@@ -49,12 +49,24 @@ describe("fallbackTitle", () => {
     expect(fallbackTitle(parseGuideInput({ answers: { dream: "Något" }, name: "Mitt namn" }))).toBe("Mitt namn");
   });
 
-  it("cuts the dream at a word boundary and drops trailing punctuation", () => {
+  it("keeps a short dream whole", () => {
+    expect(fallbackTitle(parseGuideInput({ answers: { dream: "Att alla barn i Gottsunda ska få läxhjälp." } }))).toBe("Att alla barn i Gottsunda ska få läxhjälp");
+  });
+
+  it("falls back to a word boundary, also for one long word", () => {
+    const t1 = fallbackTitle(parseGuideInput({ answers: { dream: "Att alla barn i hela Gottsunda och Valsätra ska få gratis läxhjälp varje vardag efter skolan" } }));
+    expect(t1).toBe("Att alla barn i hela Gottsunda och Valsätra ska få gratis läxhjälp");
+    expect(fallbackTitle(parseGuideInput({ answers: { dream: "a".repeat(200) } })).length).toBe(70);
+  });
+
+  it("cuts a long dream where a clause ends and drops trailing punctuation", () => {
+    expect(fallbackTitle(parseGuideInput({ answers: { dream: "Att äldre i Hässelby ska ha någon att promenera med varje vecka, så att ingen är ensam" } }))).toBe(
+      "Att äldre i Hässelby ska ha någon att promenera med varje vecka",
+    );
     const title = fallbackTitle(
       parseGuideInput({ answers: { dream: "Att inga äldre i Gottsunda ska känna sig utanför för att de inte kan använda datorn." } }),
     );
-    expect(title).toBe("Att inga äldre i Gottsunda ska känna sig utanför för att de");
-    expect(title.length).toBeLessThanOrEqual(60);
+    expect(title).toBe("Att inga äldre i Gottsunda ska känna sig utanför");
   });
 });
 

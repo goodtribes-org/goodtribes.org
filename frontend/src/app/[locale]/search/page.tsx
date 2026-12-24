@@ -6,6 +6,7 @@ import { multiSearch, SearchResult } from "@/lib/meili";
 import { getLocale, getTranslations } from "next-intl/server";
 import { buildMetadata } from "@/lib/metadata";
 import type { Locale } from "next-intl";
+import { plainText } from "@/lib/shareCard";
 import DiscoverTabs from "@/components/DiscoverTabs";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }): Promise<Metadata> {
@@ -121,7 +122,7 @@ export default async function SearchPage({
                         <p className="text-sm font-medium text-dark-slate">{r.title}</p>
                         {r.description && (
                           <p className="text-xs text-dark-slate/50 mt-0.5 line-clamp-2">
-                            {r.description}
+                            {plainText(r.description)}
                           </p>
                         )}
                       </div>
