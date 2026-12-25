@@ -12,6 +12,7 @@ import { isLeadRole } from "@/lib/authz";
 import { formatCurrency, formatSecondaryConversion, suggestCurrencyForCountry } from "@/lib/currency";
 import { createCampaign, pledge, closeCampaign, addExpense } from "./actions";
 import PledgeForm from "./PledgeForm";
+import { isOpenCampaignType } from "@/lib/campaignTypes";
 import ConnectStripeButton from "./ConnectStripeButton";
 import WorkspacePageHeader from "@/components/WorkspacePageHeader";
 import { formatDate } from "@/lib/formatDate";
@@ -183,7 +184,6 @@ export default async function FundingPage({ params }: { params: Promise<{ slug: 
                 >
                   <option value="donation">{t("campaignTypeDonation")}</option>
                   <option value="reward">{t("campaignTypeReward")}</option>
-                  <option value="token">{t("campaignTypeToken")}</option>
                 </select>
               </div>
               <div>
@@ -194,21 +194,6 @@ export default async function FundingPage({ params }: { params: Promise<{ slug: 
                   className="w-full border border-muted-teal/60 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-seagrass"
                 />
               </div>
-            </div>
-
-            {/* Token exchange rate (only meaningful for token-based campaigns) */}
-            <div>
-              <label className="block text-xs font-medium text-dark-slate/60 mb-1">
-                {t("tokenExchangeRateLabel")}
-              </label>
-              <input
-                name="tokenExchangeRate"
-                type="number"
-                min="1"
-                step="0.01"
-                placeholder={t("tokenExchangeRatePlaceholder")}
-                className="w-full border border-muted-teal/60 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-seagrass"
-              />
             </div>
 
             {/* Platform fee (read-only) */}
@@ -385,7 +370,9 @@ export default async function FundingPage({ params }: { params: Promise<{ slug: 
             {/* Pledge section */}
             {campaign.status === "active" && (
               <div className="border-t border-muted-teal/20 pt-5">
-                {!userId ? (
+                {!isOpenCampaignType(campaign.campaignType) ? (
+                  <p className="text-sm text-dark-slate">{t("tokenCampaignClosed")}</p>
+                ) : !userId ? (
                   <p className="text-sm text-dark-slate/50">
                     <a href="/login" className="text-coral hover:underline">{t("loginPrompt")}</a> {t("loginToSupportSuffix")}
                   </p>
@@ -412,7 +399,6 @@ export default async function FundingPage({ params }: { params: Promise<{ slug: 
                           : undefined
                       }
                       platformFee={campaign.platformFee}
-                      tokenExchangeRate={campaign.tokenExchangeRate ?? undefined}
                     />
                   </>
                 ) : (

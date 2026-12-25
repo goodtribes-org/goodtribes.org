@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma"
 import Stripe from "stripe";
+import { isOpenCampaignType } from "@/lib/campaignTypes";
 
 
 export async function POST(request: NextRequest) {
@@ -37,6 +38,11 @@ export async function POST(request: NextRequest) {
 
   if (!campaign) {
     return NextResponse.json({ error: "Kampanj hittades inte" }, { status: 404 });
+  }
+
+  // No payment starts for a campaign that would give votes for money (#982).
+  if (!isOpenCampaignType(campaign.campaignType)) {
+    return NextResponse.json({ error: "Insamlingen är stängd för stöd just nu", code: "campaign_closed" }, { status: 409 });
   }
 
   if (!campaign.stripeAccountId || campaign.stripeOnboardingStatus !== "complete") {
@@ -91,8 +97,6 @@ export async function POST(request: NextRequest) {
         rewardTierId: rewardTierId ?? "",
         message: message ?? "",
         platformFeeAmount: platformFeeAmount.toString(),
-        campaignType: campaign.campaignType,
-        tokenExchangeRate: campaign.tokenExchangeRate?.toString() ?? "",
       },
     });
   } catch (err) {
