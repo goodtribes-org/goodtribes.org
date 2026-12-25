@@ -6,6 +6,7 @@ import { getTranslations } from "next-intl/server";
 import { buildMetadata } from "@/lib/metadata";
 import NewProjectGuide from "./NewProjectGuide";
 import DreamGuide from "./DreamGuide";
+import ProjectSky from "../[slug]/ProjectSky";
 import { isStashId, readStashedGuideInput } from "@/lib/dreamGuideStash";
 import { Link } from "@/i18n/navigation";
 import { isAiProjectStartAvailable } from "@/lib/aiProjectStart";
@@ -72,8 +73,9 @@ export default async function NewProjectPage({
       : await Promise.all([usableModelBySlug(modelParam ?? stashed?.modelSlug), listProjectModels()]);
     return (
       <div>
+        <ProjectSky picture={null} />
         {inProgress && (
-          <p className="mx-auto mt-4 max-w-2xl rounded-xl bg-seagrass/5 px-4 py-2 text-sm text-dark-slate/75">
+          <p className="mx-auto mt-4 max-w-2xl rounded-xl bg-white px-4 py-2 text-sm text-dark-slate/75">
             {tg.rich("resume", {
               link: (chunks) => (
                 <Link href={`/projects/new/samtal/${inProgress.roomId}`} className="font-medium text-seagrass hover:underline">
