@@ -18,7 +18,6 @@ type Props = {
   currency: string;
   rewardTiers?: RewardTier[];
   platformFee: number;
-  tokenExchangeRate?: number;
 };
 
 export default function PledgeForm({
@@ -26,7 +25,6 @@ export default function PledgeForm({
   currency,
   rewardTiers,
   platformFee,
-  tokenExchangeRate,
 }: Props) {
   const locale = useLocale();
   const t = useTranslations("FundingPage");
@@ -174,11 +172,6 @@ export default function PledgeForm({
               {fmt(selectedAmount - feeAmount, currency)}
             </span>{" "}
             netto till projektet
-          </p>
-        )}
-        {tokenExchangeRate && selectedAmount > 0 && (
-          <p className="text-xs text-seagrass mt-1 font-medium">
-            Du får ≈ {(selectedAmount / tokenExchangeRate).toFixed(2)} Tribe Tokens
           </p>
         )}
       </div>

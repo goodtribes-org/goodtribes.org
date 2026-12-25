@@ -8,7 +8,7 @@ import { redirect } from "next/navigation";
 import { sendEmail } from "@/lib/email";
 import { formatCurrency } from "@/lib/currency";
 import { hasProjectRole, PROJECT_LEAD_ROLES } from "@/lib/authz";
-import { awardTokens } from "@/lib/tokens";
+import { isOpenCampaignType } from "@/lib/campaignTypes";
 
 const APP_URL = process.env.NEXTAUTH_URL ?? "https://goodtribes.org";
 
@@ -26,14 +26,9 @@ export async function createCampaign(projectId: string, slug: string, formData: 
   const deadlineRaw = formData.get("deadline") as string | null;
   const deadline = deadlineRaw ? new Date(deadlineRaw) : null;
   const platformFee = parseFloat((formData.get("platformFee") as string) || "5");
-  const tokenExchangeRateRaw = parseFloat((formData.get("tokenExchangeRate") as string) || "");
-  const tokenExchangeRate =
-    campaignType === "token" && !isNaN(tokenExchangeRateRaw) && tokenExchangeRateRaw > 0
-      ? tokenExchangeRateRaw
-      : null;
 
   if (!title || isNaN(goal) || goal <= 0) return;
-  if (campaignType === "token" && !tokenExchangeRate) return;
+  if (!isOpenCampaignType(campaignType)) return;
 
   // Parse reward tiers for reward-type campaigns
   const tierTitles = formData.getAll("tierTitle") as string[];
@@ -62,7 +57,6 @@ export async function createCampaign(projectId: string, slug: string, formData: 
       goal,
       currency,
       campaignType,
-      tokenExchangeRate,
       deadline,
       platformFee,
       ...(rewardTiers.length > 0 && {
@@ -98,26 +92,10 @@ export async function pledge(campaignId: string, slug: string, formData: FormDat
       },
     },
   });
-  if (!campaign) return;
+  if (!campaign || !isOpenCampaignType(campaign.campaignType)) return;
 
-  await prisma.$transaction(async (tx) => {
-    const pledgeRow = await tx.fundingPledge.create({
-      data: { campaignId, userId: session.user!.id, amount, message },
-    });
-
-    if (campaign.campaignType === "token" && campaign.tokenExchangeRate) {
-      const tokens = amount / campaign.tokenExchangeRate;
-      const ledgerRow = await awardTokens(tx, {
-        userId: session.user!.id,
-        projectSlug: campaign.project.slug,
-        tokens,
-        reason: `Token-baserad finansiering: ${campaign.title}`,
-      });
-      await tx.fundingPledge.update({
-        where: { id: pledgeRow.id },
-        data: { tokenLedgerId: ledgerRow.id },
-      });
-    }
+  await prisma.fundingPledge.create({
+    data: { campaignId, userId: session.user.id, amount, message },
   });
 
   const pledger = await prisma.user.findUnique({ where: { id: session.user.id }, select: { name: true } });

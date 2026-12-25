@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma"
-import { awardTokens } from "@/lib/tokens";
 import Stripe from "stripe";
 import { Prisma } from "@prisma/client";
 
@@ -50,7 +49,7 @@ export async function POST(request: NextRequest) {
     const session = event.data.object as Stripe.Checkout.Session;
     const meta = session.metadata ?? {};
 
-    const { campaignId, userId, amount, rewardTierId, message, campaignType, tokenExchangeRate } = meta;
+    const { campaignId, userId, amount, rewardTierId, message } = meta;
 
     if (!campaignId || !userId || !amount) {
       return NextResponse.json(
@@ -66,47 +65,22 @@ export async function POST(request: NextRequest) {
     const paymentMethodType = paymentIntent?.payment_method_types?.[0] ?? null;
 
     try {
-      await prisma.$transaction(async (tx) => {
-        const pledge = await tx.fundingPledge.create({
-          data: {
-            campaignId,
-            userId,
-            amount: parseInt(amount, 10),
-            message: message || null,
-            rewardTierId: rewardTierId || null,
-            stripeSessionId: session.id,
-            pledgeStatus: "confirmed",
-            paymentMethodType,
-          },
-        });
-
-        if (campaignType === "token" && tokenExchangeRate) {
-          const campaign = await tx.fundingCampaign.findUniqueOrThrow({
-            where: { id: campaignId },
-            include: { project: { select: { slug: true } } },
-          });
-          const tokens = parseInt(amount, 10) / parseFloat(tokenExchangeRate);
-          const ledgerRow = await awardTokens(tx, {
-            userId,
-            projectSlug: campaign.project.slug,
-            tokens,
-            reason: `Token-baserad finansiering: ${campaign.title}`,
-            // Belt-and-suspenders alongside the stripeSessionId unique
-            // constraint on FundingPledge below: that one only protects
-            // *this* transaction from a redelivered webhook, but the ledger
-            // shouldn't have to depend on some other table's constraint to
-            // stay correct on its own.
-            idempotencyKey: session.id,
-          });
-          await tx.fundingPledge.update({
-            where: { id: pledge.id },
-            data: { tokenLedgerId: ledgerRow.id },
-          });
-        }
+      // A pledge never gives Tribe Tokens: money doesn't buy votes (#982).
+      await prisma.fundingPledge.create({
+        data: {
+          campaignId,
+          userId,
+          amount: parseInt(amount, 10),
+          message: message || null,
+          rewardTierId: rewardTierId || null,
+          stripeSessionId: session.id,
+          pledgeStatus: "confirmed",
+          paymentMethodType,
+        },
       });
     } catch (err) {
       // stripeSessionId is unique — a redelivered webhook hits this and should
-      // no-op rather than create a second pledge / double-mint tokens.
+      // no-op rather than create a second pledge.
       if (!(err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002")) {
         throw err;
       }
