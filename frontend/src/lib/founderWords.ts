@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { prisma } from "@/lib/prisma";
+import { GUIDE_AREAS, type GuideArea } from "@/lib/dreamGuide";
 
 // The founder's own words from Drömguiden — the dream ("Vad vill du
 // förändra?") and why they do it ("Vad driver dig…") — for the project page
@@ -21,37 +22,43 @@ const text = (html: string) =>
 const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
 
 // With AI: the founder's message right after the AI asked the question.
-export function founderWordsFromMessages(messages: { body: string; isAi: boolean }[], labels: Labels): FounderWords {
-  const out: FounderWords = { dream: null, why: null };
+function answersInMessages<K extends string>(messages: { body: string; isAi: boolean }[], questions: Record<K, string[]>, unknown: string[]): Partial<Record<K, string>> {
+  const out: Partial<Record<K, string>> = {};
   for (let i = 0; i < messages.length - 1; i++) {
     const m = messages[i];
     const next = messages[i + 1];
     if (!m.isAi || next.isAi) continue;
     const q = text(m.body);
     const answer = text(next.body);
-    if (!answer || labels.unknown.some((u) => same(u, answer))) continue;
-    if (!out.dream && labels.dream.some((l) => same(l, q))) out.dream = answer;
-    if (!out.why && labels.why.some((l) => same(l, q))) out.why = answer;
+    if (!answer || unknown.some((u) => same(u, answer))) continue;
+    for (const key of Object.keys(questions) as K[]) if (!out[key] && questions[key].some((l) => same(l, q))) out[key] = answer;
   }
   return out;
+}
+
+export function founderWordsFromMessages(messages: { body: string; isAi: boolean }[], labels: Labels): FounderWords {
+  const { dream, why } = answersInMessages(messages, { dream: labels.dream, why: labels.why }, labels.unknown);
+  return { dream: dream ?? null, why: why ?? null };
 }
 
 // Without AI: the text under the "Drömmen" / "Varför du" headings, up to the
 // next heading. A follow-up answer sits in the same section; only the first
 // paragraph is the answer itself.
-export function founderWordsFromDescription(html: string, labels: { dream: string[]; why: string[] }): FounderWords {
-  const out: FounderWords = { dream: null, why: null };
-  const sections = html.split(/<h3[^>]*>/i).slice(1);
-  for (const s of sections) {
+function answersInDescription<K extends string>(html: string, headings: Record<K, string[]>): Partial<Record<K, string>> {
+  const out: Partial<Record<K, string>> = {};
+  for (const s of html.split(/<h3[^>]*>/i).slice(1)) {
     const [heading, rest = ""] = s.split(/<\/h3>/i);
-    const first = rest.match(/<p[^>]*>([\s\S]*?)<\/p>/i)?.[1] ?? rest;
-    const answer = text(first);
+    const answer = text(rest.match(/<p[^>]*>([\s\S]*?)<\/p>/i)?.[1] ?? rest);
     if (!answer) continue;
     const h = text(heading);
-    if (!out.dream && labels.dream.some((l) => same(l, h))) out.dream = answer;
-    if (!out.why && labels.why.some((l) => same(l, h))) out.why = answer;
+    for (const key of Object.keys(headings) as K[]) if (!out[key] && headings[key].some((l) => same(l, h))) out[key] = answer;
   }
   return out;
+}
+
+export function founderWordsFromDescription(html: string, labels: { dream: string[]; why: string[] }): FounderWords {
+  const { dream, why } = answersInDescription(html, { dream: labels.dream, why: labels.why });
+  return { dream: dream ?? null, why: why ?? null };
 }
 
 // What Drömguiden heard. A project that never answered it may have told its
@@ -70,12 +77,19 @@ export async function getFounderWords(projectId: string, description: string | n
 }
 
 async function guideWords(projectId: string, description: string | null): Promise<FounderWords> {
+  const { dream, why_you } = await getGuideAnswers(projectId, description);
+  return { dream: dream ?? null, why: why_you ?? null };
+}
+
+/** Each question the founder answered in Drömguiden, in their own words (#984). "Vet inte än" is no answer. */
+export async function getGuideAnswers(projectId: string, description: string | null): Promise<Partial<Record<GuideArea, string>>> {
   const [sv, en, dream] = await Promise.all([
     getTranslations({ locale: "sv", namespace: "DreamGuide" }),
     getTranslations({ locale: "en", namespace: "DreamGuide" }),
     prisma.dreamConversation.findUnique({ where: { projectId }, select: { roomId: true } }),
   ]);
-  const both = (key: string) => [sv(key), en(key)];
+  const labels = (what: "title" | "area") =>
+    Object.fromEntries(GUIDE_AREAS.map((a) => [a, [sv(`questions.${a}.${what}`), en(`questions.${a}.${what}`)]])) as Record<GuideArea, string[]>;
   if (dream) {
     const messages = await prisma.message.findMany({
       where: { roomId: dream.roomId },
@@ -83,15 +97,8 @@ async function guideWords(projectId: string, description: string | null): Promis
       select: { body: true, isAi: true },
       take: 40,
     });
-    const words = founderWordsFromMessages(messages, {
-      dream: both("questions.dream.title"),
-      why: both("questions.why_you.title"),
-      unknown: both("unknownAnswer"),
-    });
-    if (words.dream || words.why) return words;
+    const told = answersInMessages(messages, labels("title"), [sv("unknownAnswer"), en("unknownAnswer")]);
+    if (Object.keys(told).length > 0) return told;
   }
-  if (description?.includes("<h3")) {
-    return founderWordsFromDescription(description, { dream: both("questions.dream.area"), why: both("questions.why_you.area") });
-  }
-  return { dream: null, why: null };
+  return description?.includes("<h3") ? answersInDescription(description, labels("area")) : {};
 }

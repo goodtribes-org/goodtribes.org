@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
-import { Link, useRouter } from "@/i18n/navigation";
+import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { publishProject } from "./publish-actions";
 import { deleteProject } from "./leave-actions";
 
@@ -22,8 +22,11 @@ export default function DraftBanner({
 }) {
   const t = useTranslations("ProjectDraft");
   const router = useRouter();
+  const path = usePathname();
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
+  // The first questions (#984) say themselves that only you see it; there is nothing to publish yet.
+  if (path === `/projects/${slug}/borja`) return null;
 
   function publish() {
     setError(null);

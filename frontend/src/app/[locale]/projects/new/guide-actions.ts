@@ -178,7 +178,7 @@ export async function createProjectFromGuide(raw: unknown, stashId?: string): Pr
     // Steg 12 (#524): nobody has to try twice to get started. If the gate
     // wouldn't let the project be written up (the introduction pool is empty,
     // the site is paused, a limit is reached), the project is made without
-    // AI straight away and the Idé page says so. Asking costs nothing: no
+    // AI straight away and the first-questions page says so. Asking costs nothing: no
     // call is made until the gate lets one through, and the question doesn't
     // take a place in the hourly limit (#571) — the real call asks again.
     const gate = await getAiClientFor({ task: "dream.create-project", initiator: "USER", kind: "assist", userId, projectId: null, probe: true });
@@ -329,8 +329,8 @@ async function createWithoutAi(input: GuideInput, userId: string, t: T, opts: Cr
   // Förebild (#481): the cards' and wiki's shape from the chosen project.
   if (input.modelSlug) await applyProjectModel({ projectId: project.id, projectSlug: project.slug, ownerId: userId, modelSlug: input.modelSlug });
   await markChecklistDone(project.id, "dream_defined", userId);
-  // ?skapad=1: the Idé page greets the new dream with the first-task question (#284).
-  redirect(await localized(`/projects/${project.slug}/ide?skapad=1${opts.withoutSuggestions === "limit" ? "&utanForslag=grans" : opts.withoutSuggestions ? "&utanForslag=1" : ""}`));
+  // ?skapad=1: the page with one open question at a time (#984).
+  redirect(await localized(`/projects/${project.slug}/borja?skapad=1${opts.withoutSuggestions === "limit" ? "&utanForslag=grans" : opts.withoutSuggestions ? "&utanForslag=1" : ""}`));
 }
 
 function conditionsText(input: GuideInput, t: T): string {

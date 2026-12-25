@@ -44,7 +44,7 @@ async function showSummary(withoutAi = false) {
     answers: { dream }, fromHome: true, withAi: true, at: Date.now(), handoff: "t1",
   }));
   await act(async () => root.render(<Guide isLoggedIn aiAvailable withoutAi={withoutAi} />));
-  expect(document.querySelector("h1")?.textContent).toBe(t.summary.heading);
+  expect(document.querySelector("h1")?.textContent).toBe(t.summary.dreamHeading);
   expect(document.body.textContent).toContain(dream);
 }
 function button(label: string) {
@@ -62,7 +62,8 @@ test("Privata svar används först efter ett aktivt sökval", async () => {
 });
 test("Utan AI förblir valt när svar från startsidan återställs", async () => {
   await showSummary(true);
-  expect(button(t.summary.withoutAi).getAttribute("aria-pressed")).toBe("true");
+  const draft = [...document.querySelectorAll("label")].find((l) => l.textContent!.startsWith(t.summary.withAi))!;
+  expect(draft.querySelector("input")!.checked).toBe(false);
 });
 test("Utan AI ger lokal följdfråga utan att anropa tjänsten", async () => {
   await act(async () => root.render(<Guide isLoggedIn aiAvailable withoutAi />));
@@ -82,21 +83,12 @@ const press = async (label: string) => {
 };
 async function reviseDream(skip = false) {
   window.scrollTo = jest.fn();
-  await press(t.change);
+  await press(`${t.change} ${t.questions.dream.area}`);
   const box = document.querySelector<HTMLTextAreaElement>("#guide-dream")!;
   expect(box.value).toBe(dream);
-  if (!skip) {
-    act(() => {
-      Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!.call(
-        box, "Vi vill ge fler barn möjlighet att odla tillsammans på skolgården.",
-      );
-      box.dispatchEvent(new Event("input", { bubbles: true }));
-    });
-  }
-  await press(skip ? t.unknown : t.next);
-  for (let n = 0; n < 10 && document.querySelector("textarea"); n++) await press(t.unknown);
-  await press(t.conditions.toSummary);
-  expect(document.querySelector("h1")?.textContent).toBe(t.summary.heading);
+  await typeAnswer(skip ? "" : "Vi vill ge fler barn möjlighet att odla tillsammans på skolgården.");
+  if (!skip) await press(t.summary.dreamDone);
+  expect(document.querySelector("h1")?.textContent).toBe(t.summary.dreamHeading);
 }
 const oldHit = { slug: "fiktiv", title: "Låna skolmaterial i kvarteret" };
 test("Sökval → noll träffar utan AI eller projektskapande", async () => {
@@ -153,8 +145,7 @@ test("Stängd utmaning publicerar inget, svaren står kvar och privat utkast kan
   history.replaceState(null, "", "/projects/new?h=t2");
   sessionStorage.setItem("gt:dream-guide", JSON.stringify({ answers: { dream }, fromHome: true, withAi: false, at: Date.now(), handoff: "t2" }));
   await act(async () => root.render(<Guide isLoggedIn aiAvailable withoutAi challenge={{ slug: "fiktiv", title: "Fiktiv fråga", organisation: "Övningsföreningen" }} />));
-  const shareChoice = [...document.querySelectorAll("button")].find(b => b.textContent.startsWith(t.summary.shareTitle))!;
-  await act(async () => shareChoice.click());
+  await act(async () => document.querySelectorAll<HTMLInputElement>('input[name="guide-share"]')[1].click());
   await press(t.summary.shareDreamButton);
   expect(createProjectFromGuide).toHaveBeenCalledTimes(1);
   expect(document.querySelector('[role="alert"]')?.textContent).toContain(t.summary.challengeClosed);
@@ -269,4 +260,36 @@ test("Den nya drömmen från reservkopian finns kvar vid omladdning före valet"
   root = createRoot(document.querySelector("main")!);
   await act(async () => root.render(<Guide userId="ali" isLoggedIn aiAvailable />));
   expect(document.body.textContent).toContain(t.choiceKeep);
+});
+
+// #984: one answer is enough, the rest is asked once the project exists.
+test("Drömmen från startsidan går rakt till sammanfattningen och kan bli ett projekt", async () => {
+  history.replaceState(null, "", "/projects/new?h=k1");
+  sessionStorage.setItem("gt:dream-guide", JSON.stringify({ answers: { dream }, fromHome: true, partial: true, at: Date.now(), handoff: "k1" }));
+  await act(async () => root.render(<Guide isLoggedIn aiAvailable />));
+  expect(document.querySelector("h1")?.textContent).toBe(t.summary.dreamHeading);
+  expect(button(t.summary.create).disabled).toBe(false);
+  // Closed, but it says what applies.
+  expect(document.querySelector<HTMLElement>("#guide-more")!.hidden).toBe(true);
+  expect(document.body.textContent).toContain("{choices}");
+});
+test("Svara nu tar de öppna frågorna i rad och slutar på sammanfattningen", async () => {
+  window.scrollTo = jest.fn();
+  await showSummary(true);
+  await press(t.summary.answerNow);
+  const long = "Barn på vår gata saknar en trygg plats att läsa läxor på efter skolan.";
+  await typeAnswer(long);
+  await press(t.next);
+  expect(document.querySelector("h1")?.textContent).toBe(t.questions.why_you.title);
+  await press(t.unknown);
+  await press(t.unknown);
+  await press(t.unknown);
+  expect(document.querySelector("h1")?.textContent).toBe(t.summary.dreamHeading);
+  expect(document.body.textContent).toContain(long);
+});
+test("Vet inte än på drömmen leder till en annan fråga, inte till ett tomt projekt", async () => {
+  window.scrollTo = jest.fn();
+  await act(async () => root.render(<Guide isLoggedIn aiAvailable withoutAi />));
+  await press(t.unknown);
+  expect(document.querySelector("h1")?.textContent).toBe(t.questions.problem.title);
 });

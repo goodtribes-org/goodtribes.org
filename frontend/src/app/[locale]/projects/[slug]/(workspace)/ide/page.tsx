@@ -5,6 +5,7 @@ import { notFoundUnlessVisible } from "@/lib/projectDraftGate";
 import { decidedSince, lastRestartAt } from "@/lib/phaseRestart";
 import OptionalHelp from "../../OptionalHelp";
 import NextStepBox from "./NextStepBox";
+import { loadStartQuestions } from "@/lib/startQuestions";
 import { canSeeInterviewNotes } from "@/lib/interviewAccess";
 import { notFound, redirect } from "next/navigation";
 import { STEP_PAGES } from "@/lib/phaseProgress";
@@ -92,11 +93,11 @@ export default async function IdeaOverviewPage({
   searchParams,
 }: {
   params: Promise<{ locale: Locale; slug: string }>;
-  searchParams: Promise<{ view?: string; skapad?: string; utanForslag?: string; step?: string }>;
+  searchParams: Promise<{ view?: string; step?: string }>;
 }) {
   const { locale, slug } = await params;
   await notFoundUnlessVisible(slug, "dreamGuest");
-  const { view, skapad, utanForslag, step } = await searchParams;
+  const { view, step } = await searchParams;
   const session = await auth();
   if (!session?.user?.id) redirect("/login");
   const [project] = await Promise.all([
@@ -316,6 +317,8 @@ export default async function IdeaOverviewPage({
       <GuestLinkBox slug={slug} state={await guestBoxState()} />
     </div>
   ) : null;
+  // What Drömguiden asks once the project exists (#984), still unanswered.
+  const openStart = canEdit && inIdeaPhase && !project.removedAt ? (await loadStartQuestions({ id: project.id, slug, description: project.description })).questions.filter((x) => x.state !== "answered").length : 0;
   const nextTools =
     canEdit && inIdeaPhase && !project.removedAt ? (
       <div data-keep className="flex flex-col gap-3">
@@ -323,7 +326,7 @@ export default async function IdeaOverviewPage({
           locale={locale}
           slug={slug}
           summary={project.summary}
-          created={skapad === "1"}
+          openQuestions={openStart}
           aiAvailable={aiAvailable}
           next={nextOpen ? { key: nextOpen.key, label: nextOpen.label } : null}
           confirmDescription={!checked.some((c) => c.itemKey === "dream_defined") && !!(project.summary?.trim() || project.description?.trim())}
@@ -377,13 +380,6 @@ export default async function IdeaOverviewPage({
         <p data-keep className="rounded-2xl border border-seagrass/40 bg-seagrass/5 px-4 py-3 text-sm text-dark-slate/80">
           {tOpen("visitorNote")}{" "}
           <Link href={`/projects/${slug}`} className="font-medium text-seagrass hover:underline">{tOpen("visitorLink")}</Link>
-        </p>
-      )}
-      {/* Drömguiden made the project without suggestions because they were paused (steg 12, #524). */}
-      {/* "grans": the person's own hourly limit, not a pause (#571). */}
-      {skapad === "1" && (utanForslag === "1" || utanForslag === "grans") && canEdit && (
-        <p data-keep role="status" className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-dark-slate">
-          {t(utanForslag === "grans" ? "createdWithoutSuggestionsLimit" : "createdWithoutSuggestions")}
         </p>
       )}
       {!threeColumns && nextTools}

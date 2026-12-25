@@ -9,7 +9,7 @@ export default async function NextStepBox({
   locale,
   slug,
   summary,
-  created,
+  openQuestions,
   aiAvailable,
   next,
   confirmDescription = false,
@@ -17,7 +17,8 @@ export default async function NextStepBox({
   locale: string;
   slug: string;
   summary: string | null;
-  created: boolean;
+  /** Drömguiden's questions nobody has answered yet (#984). */
+  openQuestions: number;
   aiAvailable: boolean;
   next: { key: string; label: string } | null;
   // The description exists but no lead has said it holds yet (#706). The
@@ -29,7 +30,6 @@ export default async function NextStepBox({
   const goal = summary?.trim() ?? "";
   return (
     <section className="rounded-2xl border border-seagrass/30 bg-seagrass/5 p-5">
-      {created && <p className="mb-2 text-lg font-bold text-dark-slate">{t("created")}</p>}
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <h2 className="text-xs font-semibold uppercase tracking-wide text-seagrass">{t("goalHeading")}</h2>
@@ -56,6 +56,11 @@ export default async function NextStepBox({
           <p className="mt-1 text-sm text-dark-slate/65">{aiAvailable ? t("ownWay") : t("ownWayManual")}</p>
         </div>
       </div>
+      {openQuestions > 0 && (
+        <p className="mb-0 mt-4 border-t border-seagrass/20 pt-3 text-sm">
+          <Link href={`/projects/${slug}/borja`} className="font-medium text-seagrass hover:underline">{t("openQuestions", { count: openQuestions })}</Link>
+        </p>
+      )}
     </section>
   );
 }

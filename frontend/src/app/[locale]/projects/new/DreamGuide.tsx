@@ -23,7 +23,7 @@ import {
 import { createProjectFromGuide, similarDreamsForGuide, stashGuide, suggestGuideFollowUp } from "./guide-actions";
 import { MAX_DRAFTS, type OwnDraft } from "@/lib/draftLimit";
 import DraftLimitNotice from "@/components/DraftLimitNotice";
-import FounderVetoChoice from "@/components/FounderVetoChoice";
+import GuideSummary from "./GuideSummary";
 import { DEFAULT_FOUNDER_VETO, isFounderVetoMode, type FounderVetoMode } from "@/lib/founderVetoRules";
 
 export type ProjectModelOption = { slug: string; title: string };
@@ -83,10 +83,11 @@ export default function DreamGuide({
   const t = useTranslations("DreamGuide");
   const router = useRouter();
   const pathname = usePathname();
-  const steps = GUIDE_AREAS.length + 2; // + conditions + summary
-  const summaryStep = steps - 1;
+  const summaryStep = GUIDE_AREAS.length + 1; // after the conditions
 
   const [step, setStep] = useState(0);
+  // "Svara nu" on the summary: the open questions in a row, then back there.
+  const [walking, setWalking] = useState(false);
   const [answers, setAnswers] = useState<Partial<Record<GuideArea, string>>>({});
   const [followUps, setFollowUps] = useState<Partial<Record<GuideArea, FollowUp>>>({});
   const [unknown, setUnknown] = useState<GuideArea[]>([]);
@@ -134,9 +135,8 @@ export default function DreamGuide({
   // Back from logging in: everything answered, straight to the summary.
   // fromLogin: the answers were saved on the way to logging in (only then
   // is "welcome back" true; a restored guide alone isn't a return).
-  // partial: the start page's one-line dream box (2026-12-21) gives only
-  // the dream; the guide goes on from its first open question.
-const restore = (g: Saved, fromLogin: boolean) => {
+  // The start page's one-line dream box (2026-12-21) gives only the dream.
+  const restore = (g: Saved, fromLogin: boolean) => {
     setAnswers(g.answers ?? {});
     setFollowUps(g.followUps ?? {});
     setUnknown(Array.isArray(g.unknown) ? g.unknown : []);
@@ -151,8 +151,8 @@ const restore = (g: Saved, fromLogin: boolean) => {
     setCallSlug(g.callSlug ?? forCall?.slug);
     setModelSlug(g.modelSlug ?? model?.slug);
     setBackFromLogin(isLoggedIn && fromLogin);
-    const firstOpen = GUIDE_AREAS.findIndex((a) => !g.answers?.[a]?.trim());
-    setStep(g.partial && firstOpen >= 0 ? firstOpen : summaryStep);
+    // One answer is enough (#984): the rest is asked once the project exists.
+    setStep(GUIDE_AREAS.some((a) => g.answers?.[a]?.trim()) || g.unknown?.length ? summaryStep : 0);
   };
   // What was saved while answering, back where it was left (lib/guideProgress).
   const resume = (g: Saved) => {
@@ -302,7 +302,14 @@ const restore = (g: Saved, fromLogin: boolean) => {
         return;
       }
     }
-    go(Math.min(step + 1, summaryStep));
+    goOn(walking);
+  }
+
+  // After a question: the next open one when answering them in a row,
+  // otherwise the summary.
+  function goOn(inARow: boolean) {
+    const following = inARow ? GUIDE_AREAS.findIndex((a, i) => i > step && !answers[a]?.trim() && !unknown.includes(a)) : -1;
+    go(following >= 0 ? following : summaryStep);
   }
 
   function markUnknown(a: GuideArea, value: boolean) {
@@ -354,16 +361,20 @@ const restore = (g: Saved, fromLogin: boolean) => {
     });
   }
 
-  const progress = Math.round(((step + 1) / steps) * 100);
+  // What the person has said, a follow-up answer with it; "Vet inte än" is nothing said.
+  const said = Object.fromEntries(
+    GUIDE_AREAS.filter((a) => !unknown.includes(a) && answers[a]?.trim()).map((a) => [a, [answers[a], followUps[a]?.answer].filter((x) => x?.trim()).join("\n")]),
+  ) as Partial<Record<GuideArea, string>>;
+  const conditionsText = [
+    name.trim(),
+    conditions.time && t(`conditions.timeOptions.${conditions.time}`),
+    conditions.team && t(`conditions.teamOptions.${conditions.team}`),
+    conditions.ambition && t(`conditions.ambitionOptions.${conditions.ambition}`),
+  ].filter(Boolean).join(" · ");
   const answeredAny = GUIDE_AREAS.some((a) => answers[a]?.trim() && !unknown.includes(a));
 
   return (
-    <div className="mx-auto max-w-2xl py-6">
-      <p className="text-xs font-semibold uppercase tracking-[0.12em] text-dark-slate/45">{t("overline")}</p>
-      <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-dark-slate/10">
-        <div className="h-full rounded-full bg-seagrass transition-all" style={{ width: `${progress}%` }} />
-      </div>
-      <p className="mt-1 text-right text-xs text-dark-slate/45">{t("progress", { step: step + 1, total: steps })}</p>
+    <div className="mx-auto max-w-[760px] px-4 pb-12">
       {choice ? (
         <div role="group" aria-labelledby="guide-choice" className="mt-3 rounded-xl border border-seagrass/30 bg-seagrass/5 px-4 py-3 text-sm text-dark-slate">
           <p id="guide-choice" className="m-0">{t("choice", { saved: choice.saved.answers?.dream ?? "", incoming: choice.incoming.answers?.dream ?? "" })}</p>
@@ -384,7 +395,7 @@ const restore = (g: Saved, fromLogin: boolean) => {
       {/* Nothing goes on until the person has chosen which dream (Codex, 0ffcf116). */}
       <div inert={!!choice} aria-hidden={choice ? true : undefined} className={choice ? "opacity-40" : undefined}>
 
-      <div className="mt-4 rounded-3xl border border-dark-slate/10 bg-white p-6 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_12px_32px_-16px_rgba(0,0,0,0.15)] sm:p-8">
+      <div className="mt-4 rounded-[28px] bg-white p-6 shadow-[0_12px_40px_rgba(20,60,90,.12)] sm:p-9">
         {area && (
           <>
             {step === 0 && forCall && (
@@ -454,7 +465,7 @@ const restore = (g: Saved, fromLogin: boolean) => {
               </>
             )}
             <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-              <button type="button" onClick={() => go(step - 1)} disabled={step === 0} className="min-h-6 text-sm text-dark-slate/60 hover:text-dark-slate disabled:opacity-30">
+              <button type="button" onClick={() => go(summaryStep)} disabled={!answeredAny} className="min-h-6 text-sm text-dark-slate/60 hover:text-dark-slate disabled:opacity-30">
                 {t("back")}
               </button>
               <span className="flex items-center gap-4">
@@ -463,7 +474,10 @@ const restore = (g: Saved, fromLogin: boolean) => {
                     type="button"
                     onClick={() => {
                       markUnknown(area, true);
-                      go(step + 1);
+                      // Nothing said yet: another question may be easier.
+                      const row = walking || !GUIDE_AREAS.some((a) => a !== area && answers[a]?.trim());
+                      setWalking(row);
+                      goOn(row);
                     }}
                     className="min-h-6 text-sm text-dark-slate/55 hover:text-dark-slate"
                   >
@@ -514,10 +528,7 @@ const restore = (g: Saved, fromLogin: boolean) => {
                 className="mt-1 w-full rounded-xl border border-dark-slate/20 px-4 py-2.5 text-sm focus:border-seagrass focus:outline-none"
               />
             </label>
-            <div className="mt-6 flex items-center justify-between">
-              <button type="button" onClick={() => go(step - 1)} className="text-sm text-dark-slate/60 hover:text-dark-slate">
-                {t("back")}
-              </button>
+            <div className="mt-6 flex justify-end">
               <button type="button" onClick={() => go(summaryStep)} className="rounded-full bg-seagrass px-6 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-seagrass/90">
                 {t("conditions.toSummary")}
               </button>
@@ -526,240 +537,146 @@ const restore = (g: Saved, fromLogin: boolean) => {
         )}
 
         {step === summaryStep && (
-          <>
-            {backFromLogin && <p className="mb-3 rounded-xl bg-seagrass/5 p-3 text-sm text-dark-slate/75">{t("summary.welcomeBack")}</p>}
-            {askName && (
-              <div className="mb-5 rounded-2xl border border-seagrass/30 bg-seagrass/5 p-4">
-                <label htmlFor="dream-founder-name" className="text-sm font-semibold text-dark-slate">
-                  {t("summary.yourNameHeading")}
-                </label>
-                <p className="mt-0.5 text-xs text-dark-slate/60">{t("summary.yourNameHint")}</p>
-                <input
-                  id="dream-founder-name"
-                  type="text"
-                  autoComplete="given-name"
-                  value={founderName}
-                  maxLength={MAX_FOUNDER_NAME_LENGTH}
-                  onChange={(e) => setFounderName(e.target.value)}
-                  placeholder={t("summary.yourNamePlaceholder")}
-                  className="mt-2 w-full rounded-xl border border-dark-slate/15 bg-white px-3 py-2 text-sm text-dark-slate focus:border-seagrass focus:outline-none"
-                />
-              </div>
-            )}
-            <p className="text-xs font-semibold uppercase tracking-wide text-seagrass">{t("summary.area")}</p>
-            <h1 className={`${newHomeDisplayFont.className} mt-1 text-2xl font-bold text-dark-slate sm:text-3xl`}>{t("summary.heading")}</h1>
-            <ul className="mt-4 flex flex-col gap-3">
-              {GUIDE_AREAS.map((a, i) => (
-                <li key={a} className="rounded-xl border border-dark-slate/10 bg-dry-sage/5 p-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <p className="text-[11px] font-semibold uppercase tracking-wide text-dark-slate/50">{t(`questions.${a}.area`)}</p>
-                    <button type="button" onClick={() => go(i)} className="text-xs text-seagrass hover:underline">
-                      {t("change")}
+          <GuideSummary
+            top={
+              <>
+                {backFromLogin && <p className="mb-3 rounded-xl bg-seagrass/5 p-3 text-sm text-dark-slate/75">{t("summary.welcomeBack")}</p>}
+                {askName && (
+                  <div className="mb-5 rounded-2xl border border-seagrass/30 bg-seagrass/5 p-4">
+                    <label htmlFor="dream-founder-name" className="text-sm font-semibold text-dark-slate">
+                      {t("summary.yourNameHeading")}
+                    </label>
+                    <p className="mt-0.5 text-xs text-dark-slate/60">{t("summary.yourNameHint")}</p>
+                    <input
+                      id="dream-founder-name"
+                      type="text"
+                      autoComplete="given-name"
+                      value={founderName}
+                      maxLength={MAX_FOUNDER_NAME_LENGTH}
+                      onChange={(e) => setFounderName(e.target.value)}
+                      placeholder={t("summary.yourNamePlaceholder")}
+                      className="mt-2 w-full rounded-xl border border-dark-slate/15 bg-white px-3 py-2 text-sm text-dark-slate focus:border-seagrass focus:outline-none"
+                    />
+                  </div>
+                )}
+              </>
+            }
+            notices={
+              <>
+                {atDraftLimit && (
+                  <div className="mt-5">
+                    <DraftLimitNotice drafts={draftLimit!}>
+                      <p className="mt-3 text-xs text-amber-900/70">{t("summary.draftLimitShareHint")}</p>
+                    </DraftLimitNotice>
+                  </div>
+                )}
+                {targetClosed && (
+                  <div role="alert" className="mt-4 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+                    <p>{targetClosed === "challenge" ? t("summary.challengeClosed") : t("summary.callClosed")}</p>
+                    <div className="mt-2 flex flex-wrap gap-3">
+                      <button type="button" onClick={() => { setTargetClosed(null); go(0); }} className="font-semibold text-seagrass hover:underline">
+                        {t("summary.backToAnswers")}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => { setTargetClosed(null); setShare(false); setChallengeSlug(undefined); setCallSlug(undefined); }}
+                        className="font-semibold text-seagrass hover:underline"
+                      >
+                        {t("summary.continueAsDraft")}
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {share && openDreamLimit && (
+                  <div className="mt-4 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+                    {t("summary.openDreamLimit", { max: openDreamLimit })}
+                  </div>
+                )}
+
+                {error && (
+                  <div className="mt-4 rounded-xl border border-coral/40 bg-coral/5 p-3 text-sm text-dark-slate/80">
+                    {share ? t("summary.errorShare") : t("summary.error")}
+                    {withAi && (
+                      <button type="button" onClick={() => create(false)} className="ml-2 font-medium text-seagrass hover:underline">
+                        {t("summary.retryWithoutAi")}
+                      </button>
+                    )}
+                  </div>
+                )}
+              </>
+            }
+            similar={
+              <>
+                {currentSearch?.status !== "done" && searchText.length >= 3 && (
+                  <div className="flex flex-col items-start gap-3 rounded-2xl border border-dark-slate/10 p-4 sm:flex-row sm:items-center">
+                    <p role={currentSearch?.status === "error" ? "alert" : undefined} className="min-w-0 flex-1 text-sm text-dark-slate/75">
+                      {currentSearch?.status === "error" ? t("summary.similarError") : t("summary.similarAsk")}
+                    </p>
+                    <button type="button" onClick={searchSimilar} disabled={currentSearch?.status === "searching"} className="gt-control rounded-full border border-action px-4 py-2 text-sm font-semibold text-action hover:bg-mint disabled:opacity-60">
+                      {currentSearch?.status === "searching" ? t("summary.similarSearching") : t("summary.similarSearch")}
                     </button>
                   </div>
-                  {unknown.includes(a) ? (
-                    <p className="mt-1 text-sm text-[#9a5f00]">{t("unknownSummary")}</p>
-                  ) : (
-                    <p className="mt-1 whitespace-pre-line text-sm text-dark-slate/80">
-                      {[answers[a], followUps[a]?.answer].filter((s) => s?.trim()).join("\n") || <span className="text-dark-slate/35">{t("noAnswer")}</span>}
-                    </p>
-                  )}
-                </li>
-              ))}
-              {/* Only for running it yourself: dimmed when sharing, not
-                  removed, so nothing is lost if the choice changes back. */}
-              <li className={`rounded-xl border border-dark-slate/10 bg-dry-sage/5 p-3 text-sm text-dark-slate/80 transition-opacity ${share ? "opacity-45" : ""}`}>
-                <div className="flex items-center justify-between gap-2">
-                  <p className="text-[11px] font-semibold uppercase tracking-wide text-dark-slate/50">{t("conditions.area")}</p>
-                  {share ? (
-                    <span className="text-xs text-dark-slate/50">{t("summary.conditionsDriveOnly")}</span>
-                  ) : (
-                    <button type="button" onClick={() => go(GUIDE_AREAS.length)} className="text-xs text-seagrass hover:underline">
-                      {t("change")}
-                    </button>
-                  )}
-                </div>
-                <p className="mt-1">
-                  {[
-                    conditions.time && t(`conditions.timeOptions.${conditions.time}`),
-                    conditions.team && t(`conditions.teamOptions.${conditions.team}`),
-                    conditions.ambition && t(`conditions.ambitionOptions.${conditions.ambition}`),
-                    name.trim(),
-                  ]
-                    .filter(Boolean)
-                    .join(" · ") || "—"}
-                </p>
-              </li>
-            </ul>
-
-            {currentSearch?.status !== "done" && searchText.length >= 3 && (
-              <div className="mt-5 flex flex-col items-start gap-3 rounded-2xl border border-dark-slate/10 p-4 sm:flex-row sm:items-center">
-                <p role={currentSearch?.status === "error" ? "alert" : undefined} className="min-w-0 flex-1 text-sm text-dark-slate/75">
-                  {currentSearch?.status === "error" ? t("summary.similarError") : t("summary.similarAsk")}
-                </p>
-                <button type="button" onClick={searchSimilar} disabled={currentSearch?.status === "searching"} className="gt-control rounded-full border border-action px-4 py-2 text-sm font-semibold text-action hover:bg-mint disabled:opacity-60">
-                  {currentSearch?.status === "searching" ? t("summary.similarSearching") : t("summary.similarSearch")}
-                </button>
-              </div>
-            )}
-            {currentSearch?.status === "done" && similar.length === 0 && (
-              <p role="status" className="mt-5 text-sm text-dark-slate/65">{t("summary.similarNone")}</p>
-            )}
-            {similar.length > 0 && (
-              <div className="mt-5 rounded-2xl border border-[#E08A00]/30 bg-[#E08A00]/5 p-4">
-                <p className="text-sm font-semibold text-dark-slate">{t("summary.similarHeading")}</p>
-                <ul className="mt-2 flex flex-col gap-2">
-                  {similar.map((s) => (
-                    <li key={s.slug} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white p-3">
-                      <span className="min-w-0 text-sm font-medium text-dark-slate">{s.title}</span>
-                      {/* New tab, so the answers here aren't lost. */}
-                      <span className="flex gap-3 text-xs font-medium">
-                        <a href={`/projects/${s.slug}`} target="_blank" rel="noopener" className="text-seagrass hover:underline">
-                          {t("summary.similarRead")}
-                        </a>
-                        <a href={`/projects/${s.slug}/ide`} target="_blank" rel="noopener" className="text-seagrass hover:underline">
-                          {t("summary.similarHelp")}
-                        </a>
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-
-            <p className="mt-6 text-sm font-semibold text-dark-slate">{t("summary.choiceHeading")}</p>
-            <div className="mt-2 flex flex-col gap-3 sm:flex-row">
-              <ChoiceCard active={!share} onClick={() => setShare(false)} title={t("summary.driveTitle")} body={t("summary.driveBody")} />
-              <ChoiceCard active={share} onClick={() => setShare(true)} title={t("summary.shareTitle")} body={t("summary.shareBody")} />
-            </div>
-
-            <label className="mt-4 flex items-start gap-3 rounded-xl border border-dark-slate/10 bg-white p-3 text-sm text-dark-slate/80">
-              <input type="checkbox" checked={microTask} onChange={(e) => setMicroTask(e.target.checked)} className="mt-0.5 h-4 w-4 accent-seagrass" />
-              <span>
-                <span className="block font-semibold text-dark-slate">{t("summary.microTaskLabel")}</span>
-                <span className="mt-0.5 block text-xs text-dark-slate/60">{t("summary.microTaskHint")}</span>
-              </span>
-            </label>
-
-            {/* Förebild (#481): only for a project of your own. */}
-            {!share && (models.length > 0 || model) && (
-              <label className="mt-6 block">
-                <span className="text-sm font-semibold text-dark-slate">{t("summary.modelHeading")}</span>
-                <span className="mt-0.5 block text-xs text-dark-slate/60">{t("summary.modelHint")}</span>
-                <select
-                  value={modelSlug ?? ""}
-                  onChange={(e) => setModelSlug(e.target.value || undefined)}
-                  className="mt-2 w-full rounded-xl border border-dark-slate/15 bg-white px-3 py-2 text-sm text-dark-slate"
-                >
-                  <option value="">{t("summary.modelNone")}</option>
-                  {[...(model && !models.some((m) => m.slug === model.slug) ? [model] : []), ...models].map((m) => (
-                    <option key={m.slug} value={m.slug}>
-                      {m.title}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            )}
-
-            {atDraftLimit && (
-              <div className="mt-5">
-                <DraftLimitNotice drafts={draftLimit!}>
-                  <p className="mt-3 text-xs text-amber-900/70">{t("summary.draftLimitShareHint")}</p>
-                </DraftLimitNotice>
-              </div>
-            )}
-
-            <div className="mt-5 rounded-2xl border border-dark-slate/10 p-4">
-              <p className="text-sm font-semibold text-dark-slate">{share ? t("summary.whatHappensShareDream") : t("summary.whatHappens")}</p>
-              {isLoggedIn && !aiAvailable ? (
-                <p className="mt-2 text-xs text-dark-slate/55">{t("summary.aiUnavailable")}</p>
-              ) : (
-                <div className="mt-2 flex gap-2 text-xs">
-                  <button type="button" aria-pressed={withAi} onClick={() => setWithAi(true)} className={`rounded-full px-3 py-1 ${withAi ? "bg-seagrass text-white" : "border border-dark-slate/15 text-dark-slate/60"}`}>
-                    {t("summary.withAi")}
-                  </button>
-                  <button type="button" aria-pressed={!withAi} onClick={() => setWithAi(false)} className={`rounded-full px-3 py-1 ${!withAi ? "bg-seagrass text-white" : "border border-dark-slate/15 text-dark-slate/60"}`}>
-                    {t("summary.withoutAi")}
-                  </button>
-                </div>
-              )}
-              <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-dark-slate/75">
-                {share ? (
-                  <>
-                    <li>{t("summary.shareDream1")}</li>
-                    <li>{t("summary.shareDream2")}</li>
-                    {withAi && (!isLoggedIn || aiAvailable) && <li>{t("summary.shareDreamAi")}</li>}
-                    <li>{t("summary.shareDream3")}</li>
-                  </>
-                ) : withAi ? (
-                  <>
-                    <li>{t("summary.ai1")}</li>
-                    <li>{t("summary.ai2")}</li>
-                  </>
-                ) : (
-                  <>
-                    <li>{t("summary.manual1")}</li>
-                    <li>{t("summary.manual2")}</li>
-                  </>
                 )}
-                <li>{t("summary.openQuestions")}</li>
-                {!share && <li>{t("summary.draftNote")}</li>}
-              </ul>
-            </div>
-
-            {/* Grundarens veto (#917): an open dream is for someone else to drive, so it isn't asked there. */}
-            {!share && <FounderVetoChoice value={founderVeto} onChange={setFounderVeto} />}
-
-            {targetClosed && (
-              <div role="alert" className="mt-4 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
-                <p>{targetClosed === "challenge" ? t("summary.challengeClosed") : t("summary.callClosed")}</p>
-                <div className="mt-2 flex flex-wrap gap-3">
-                  <button type="button" onClick={() => { setTargetClosed(null); go(0); }} className="font-semibold text-seagrass hover:underline">
-                    {t("summary.backToAnswers")}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => { setTargetClosed(null); setShare(false); setChallengeSlug(undefined); setCallSlug(undefined); }}
-                    className="font-semibold text-seagrass hover:underline"
-                  >
-                    {t("summary.continueAsDraft")}
-                  </button>
-                </div>
-              </div>
-            )}
-
-            {share && openDreamLimit && (
-              <div className="mt-4 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
-                {t("summary.openDreamLimit", { max: openDreamLimit })}
-              </div>
-            )}
-
-            {error && (
-              <div className="mt-4 rounded-xl border border-coral/40 bg-coral/5 p-3 text-sm text-dark-slate/80">
-                {share ? t("summary.errorShare") : t("summary.error")}
-                {withAi && (
-                  <button type="button" onClick={() => create(false)} className="ml-2 font-medium text-seagrass hover:underline">
-                    {t("summary.retryWithoutAi")}
-                  </button>
+                {currentSearch?.status === "done" && similar.length === 0 && (
+                  <p role="status" className="text-sm text-dark-slate/65">{t("summary.similarNone")}</p>
                 )}
-              </div>
-            )}
-
-            <div className="mt-6 flex items-center justify-between">
-              <button type="button" onClick={() => go(step - 1)} className="text-sm text-dark-slate/60 hover:text-dark-slate">
-                {t("back")}
-              </button>
-              <button
-                type="button"
-                onClick={() => create(withAi)}
-                disabled={creating || !answeredAny || atDraftLimit}
-                className="rounded-full bg-seagrass px-6 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-seagrass/90 disabled:opacity-60"
-              >
-                {share ? (creating ? t("summary.sharing") : t("summary.shareDreamButton")) : creating ? t("summary.creating") : t("summary.create")}
-              </button>
-            </div>
-            {!isLoggedIn && <p className="mt-3 text-right text-xs text-dark-slate/50">{share ? t("summary.loginNoteShare") : t("summary.loginNote")}</p>}
-          </>
+                {similar.length > 0 && (
+                  <div className="rounded-2xl border border-[#E08A00]/30 bg-[#E08A00]/5 p-4">
+                    <p className="text-sm font-semibold text-dark-slate">{t("summary.similarHeading")}</p>
+                    <ul className="mt-2 flex flex-col gap-2">
+                      {similar.map((s) => (
+                        <li key={s.slug} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white p-3">
+                          <span className="min-w-0 text-sm font-medium text-dark-slate">{s.title}</span>
+                          {/* New tab, so the answers here aren't lost. */}
+                          <span className="flex gap-3 text-xs font-medium">
+                            <a href={`/projects/${s.slug}`} target="_blank" rel="noopener" className="text-seagrass hover:underline">
+                              {t("summary.similarRead")}
+                            </a>
+                            <a href={`/projects/${s.slug}/ide`} target="_blank" rel="noopener" className="text-seagrass hover:underline">
+                              {t("summary.similarHelp")}
+                            </a>
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </>
+            }
+            answers={said}
+            onDream={(dream) => {
+              setAnswers({ ...answers, dream });
+              // The whole text is in the box, its follow-up answer included.
+              setFollowUps({ ...followUps, dream: undefined });
+              markUnknown("dream", false);
+            }}
+            onChange={(a) => { setWalking(false); go(GUIDE_AREAS.indexOf(a)); }}
+            onAnswerOpen={() => {
+              const first = GUIDE_AREAS.findIndex((a) => a !== "dream" && !said[a]);
+              markUnknown(GUIDE_AREAS[first], false);
+              setWalking(true);
+              go(first);
+            }}
+            onConditions={() => go(GUIDE_AREAS.length)}
+            conditions={conditionsText}
+            share={share}
+            setShare={setShare}
+            draft={withAi}
+            draftAvailable={!isLoggedIn || aiAvailable}
+            setDraft={setWithAi}
+            microTask={microTask}
+            setMicroTask={setMicroTask}
+            veto={founderVeto}
+            setVeto={setFounderVeto}
+            models={[...(model && !models.some((m) => m.slug === model.slug) ? [model] : []), ...models]}
+            modelSlug={modelSlug}
+            setModelSlug={setModelSlug}
+            isLoggedIn={isLoggedIn}
+            creating={creating}
+            disabled={creating || !answeredAny || atDraftLimit}
+            onCreate={() => create(withAi)}
+          />
         )}
       </div>
 
@@ -774,25 +691,6 @@ const restore = (g: Saved, fromLogin: boolean) => {
       )}
       </div>
     </div>
-  );
-}
-
-function ChoiceCard({ active, onClick, title, body }: { active: boolean; onClick: () => void; title: string; body: string }) {
-  return (
-    <button
-      type="button"
-      aria-pressed={active}
-      onClick={onClick}
-      className={`flex flex-1 items-start gap-3 rounded-2xl border-2 p-4 text-left transition-colors ${active ? "border-seagrass bg-seagrass/5" : "border-dark-slate/15 hover:border-dark-slate/30"}`}
-    >
-      <span className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 ${active ? "border-seagrass" : "border-dark-slate/25"}`}>
-        {active && <span className="h-2.5 w-2.5 rounded-full bg-seagrass" />}
-      </span>
-      <span>
-        <span className="block text-sm font-semibold text-dark-slate">{title}</span>
-        <span className="mt-1 block text-[13px] leading-snug text-dark-slate/65">{body}</span>
-      </span>
-    </button>
   );
 }
 

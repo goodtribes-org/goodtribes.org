@@ -8,10 +8,10 @@ import { closeGuestLinkAction, shareGuestLink } from "./guest-link-actions";
 // Gästlänken till Drömfasen (#617): a lead shares one link; whoever opens it
 // and logs in can read the phase's pages and comment on the canvas, even on
 // a draft. Closing the link shuts everyone who used it out again.
-export default function GuestLinkBox({ slug, state }: { slug: string; state: { url: string | null; guests: string[] } }) {
+export default function GuestLinkBox({ slug, state, startOpen = false }: { slug: string; state: { url: string | null; guests: string[] }; startOpen?: boolean }) {
   const t = useTranslations("ProjectGuest");
   const router = useRouter();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(startOpen);
   const [pending, start] = useTransition();
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState<string | null>(null);
