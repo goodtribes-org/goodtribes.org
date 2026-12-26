@@ -1,3 +1,4 @@
+import { isForOthers } from "@/lib/microTask";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { hasProjectRole, isCardClaimant, isRealMember, PROJECT_LEAD_ROLES } from "@/lib/authz";
@@ -84,6 +85,7 @@ type CardRow = {
 const CARD_SELECT = {
   id: true,
   title: true,
+  createdById: true,
   projectSlug: true,
   column: true,
   assigneeId: true,
@@ -96,6 +98,7 @@ const CARD_SELECT = {
 // Whether this person could press this button right now, and how it reads.
 async function check(kind: CoachActionKind, card: CardRow | null, userId: string): Promise<CoachAction | null> {
   if (!card || card.source === "github") return null;
+  if (!card.assigneeId && isForOthers(card, userId)) return null;
   const member = await isRealMember(card.project.id, userId);
   const base = { kind, cardId: card.id, projectSlug: card.projectSlug, title: card.title };
   if (kind === "take_card") {

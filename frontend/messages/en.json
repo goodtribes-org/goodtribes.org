@@ -8998,7 +8998,9 @@
     "error_gone": "someone else got there first, so the task is no longer waiting.",
     "error_words": "first write how it went.",
     "error_onCard": "the task has steps left. Open it and finish it there.",
-    "error_changed": "the task changed just now. Try again."
+    "error_changed": "the task changed just now. Try again.",
+    "forOthers": "For someone with fresh eyes",
+    "error_own_dream": "it is for someone other than whoever wrote the dream."
   },
   "MyDay": {
     "onlyYou": "Only you see this order. The tasks are still in their projects.",
@@ -9154,7 +9156,10 @@
     "howSaved": "It becomes a comment on the task, which everyone who sees the board can read.",
     "not_yours": "Someone else is responsible for the task now, so nothing was handed in.",
     "yourText": "What you wrote",
-    "openTask": "Open the task"
+    "openTask": "Open the task",
+    "forOthers": "This one is for someone other than you",
+    "own_dream": "You wrote the dream, so let someone read it with fresh eyes. The project moves on even if nobody takes it.",
+    "inviteSomeone": "Invite someone"
   },
   "NewTask": {
     "question": "What needs doing?",

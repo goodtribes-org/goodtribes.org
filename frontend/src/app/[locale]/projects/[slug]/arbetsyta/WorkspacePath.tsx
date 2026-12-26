@@ -28,7 +28,7 @@ import CoachOffers, { type OffersData } from "./CoachOffers";
 import type { Recommendation } from "@/lib/homeRecommendation";
 
 export type PathPerson = { id: string; name: string | null; image: string | null };
-export type PathCard = { id: string; title: string; column: string; done: boolean; worth: number; assignee: PathPerson | null; earned: { person: PathPerson; tokens: number }[]; review?: PathReview; /** Finishing is asked on the card itself (finishOnCard). */ onCard?: boolean };
+export type PathCard = { id: string; title: string; column: string; done: boolean; worth: number; assignee: PathPerson | null; earned: { person: PathPerson; tokens: number }[]; review?: PathReview; /** Finishing is asked on the card itself (finishOnCard). */ onCard?: boolean; extra?: "own" | "free" };
 export type PathStep = { key: string; label: string; done: boolean; here: boolean; cards: PathCard[]; decision: string | null };
 export type PathPhase = { key: string; label: string; color: string; state: "done" | "current" | "next"; steps: PathStep[]; guide: string };
 /** key: the decision's key in Tidsplanen (lib/decisionDates.ts); none for a card to approve. */
@@ -228,7 +228,7 @@ export default function WorkspacePath({ data, aside, below, asideTitle, asideOpe
           {review && <span className="block text-[11px]" style={{ color: ACCENT }}>{t("waitingApproval")}</span>}
         </span>
         {g.worth > 0 && <span className="text-[12px] font-bold" style={{ color: g.done ? GREEN : "#9A5B10" }}>{g.worth} ✦</span>}
-        {g.assignee ? <Face p={g.assignee} /> : data.canAct && !g.done ? <button disabled={pending} onClick={() => take(g)} className="text-[12px] font-bold" style={{ color: ACCENT }}>{t("take")}</button> : null}
+        {g.assignee ? <Face p={g.assignee} /> : data.canAct && !g.done && g.extra !== "own" ? <button disabled={pending} onClick={() => take(g)} className="text-[12px] font-bold" style={{ color: ACCENT }}>{t("take")}</button> : null}
       </li>
     );
   };

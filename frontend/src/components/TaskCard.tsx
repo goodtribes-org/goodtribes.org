@@ -14,6 +14,7 @@ import { newHomeDisplayFont } from "@/components/ny-startsida/fonts";
 import { abandonCard, approveHandIn, claimCard, handInFromCard, loadCardNow, sendBackCard, setCardOpenToPublic, toggleSubtask, updateCard } from "@/app/[locale]/projects/[slug]/(workspace)/kanban/actions";
 import { setCardNeedsHelp } from "@/app/[locale]/projects/[slug]/(workspace)/kanban/help-actions";
 import { saveFirstTask } from "@/app/[locale]/projects/[slug]/first-task-actions";
+import { isForOthers } from "@/lib/microTask";
 import { takeCard } from "@/app/[locale]/projects/[slug]/arbetsyta/path-actions";
 import CardAwaitingDecision from "@/components/CardAwaitingDecision";
 import CardDialog from "@/components/CardDialog";
@@ -83,6 +84,7 @@ function TaskCardImpl({ card, project, members, currentUserId, isMember, isLead,
   const steps = useMemo(() => c.subtasks ?? [], [c.subtasks]);
   const view = taskView(c, currentUserId, isLead);
   const locked = view === "github";
+  const forOthers = isForOthers(c, currentUserId);
   const mine = !!currentUserId && c.assigneeId === currentUserId;
   const canWork = !locked && (isMember || (mine && !!c.openToPublic));
   const canDelete = !locked && !!currentUserId && (currentUserId === c.createdById || isLead);
@@ -108,7 +110,7 @@ function TaskCardImpl({ card, project, members, currentUserId, isMember, isLead,
   };
   const open = (p: Panel | undefined, keep = "") => { setAsk(p); setText(keep); setError(undefined); };
   // The board's own sentences are Swedish; its codes are English and say nothing to a reader.
-  const why = (e: unknown) => (e === "gone" || e === "changed" || e === "not_yours" ? t(e) : typeof e === "string" && locale === "sv" && /[åäö]/i.test(e) ? e : t("failed"));
+  const why = (e: unknown) => (e === "gone" || e === "changed" || e === "not_yours" || e === "own_dream" ? t(e) : typeof e === "string" && locale === "sv" && /[åäö]/i.test(e) ? e : t("failed"));
 
   /** Runs something against the server; it returns an error to show, or nothing. */
   async function run(act: () => Promise<string | void>) {
@@ -321,7 +323,7 @@ function TaskCardImpl({ card, project, members, currentUserId, isMember, isLead,
                         <Field label={t("whoDoes")}>
                           <select value={c.assigneeId ?? ""} onChange={(e) => { const id = e.target.value || null; void choose({ assigneeId: id }, { assigneeId: id, assignee: members.find((m) => m.id === id) ?? null }); }} className={FIELD}>
                             <option value="">{t("whoever")}</option>
-                            {members.map((m) => <option key={m.id} value={m.id}>{m.name ?? t("someone")}</option>)}
+                            {members.filter((m) => m.id === c.assigneeId || !isForOthers(c, m.id)).map((m) => <option key={m.id} value={m.id}>{m.name ?? t("someone")}</option>)}
                             {/* A helper or an agent isn't in the team's list, but has the card. */}
                             {c.assigneeId && !members.some((m) => m.id === c.assigneeId) && <option value={c.assigneeId}>{who}</option>}
                           </select>
@@ -393,7 +395,14 @@ function TaskCardImpl({ card, project, members, currentUserId, isMember, isLead,
             {error && <p role="alert" className="m-0 mb-3 text-[15px] font-semibold text-[#A12B1B]">{error}</p>}
             {/* The card is someone else's now: what was written can still be copied. */}
             {error && text && view !== (ask === "back" ? "approve" : "mine") && <textarea readOnly aria-label={t("yourText")} value={text} rows={3} className={`${FIELD} mb-3 w-full py-2.5`} />}
-            {showFooter && view === "free" && (isMember || (currentUserId && !c.firstTaskChoose) ? (
+            {showFooter && view === "free" && forOthers && (
+              <>
+                <p className={`m-0 text-[17px] font-bold ${INK}`}>{t("forOthers")}</p>
+                <p className={`m-0 mb-3 mt-0.5 text-[15px] ${INK}`}>{t("own_dream")}</p>
+                {isLead && <Link href={`/projects/${card.projectSlug}/members#bjud-in`} className={SOLID}>{t("inviteSomeone")}</Link>}
+              </>
+            )}
+            {showFooter && view === "free" && !forOthers && (isMember || (currentUserId && !c.firstTaskChoose) ? (
               <>
                 <div className="flex flex-wrap items-center gap-2"><button type="button" disabled={busy} onClick={take} className={SOLID}>{t("take")}</button>{isMember && <button type="button" onClick={() => talk.current?.focus()} className={SOFT}><MessageCircle aria-hidden className="h-5 w-5" />{t("askFirst")}</button>}</div>
                 <p className="m-0 mt-2 text-[14px] text-[#56605B]">{t("canGiveBack")}</p>

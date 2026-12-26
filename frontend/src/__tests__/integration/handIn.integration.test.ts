@@ -12,6 +12,10 @@ import { loadFirstHelp } from "@/lib/firstHelp";
 import { loadStartNow } from "@/lib/startNow";
 import { moveFromBoard, moveKanbanCard } from "@/lib/kanbanMove";
 
+import { microTaskText, OWN_DREAM_MESSAGE } from "@/lib/microTask";
+import { countOpenPhaseTasks, getPhaseCardCounts, getPhaseWork } from "@/lib/phaseWork";
+import { markStepDoneIfCardsDone } from "@/lib/ideaStepCards";
+
 const s = `${process.pid}-hand-in`;
 const slug = `test-${s}`;
 
@@ -127,6 +131,30 @@ describe("handing in with how it went", () => {
     expect(await moveFromBoard(c.id, "DONE", lead, { assigneeId: friend })).toEqual({ error: "changed" });
     expect(await now(c.id)).toMatchObject({ column: "REVIEW", assigneeId: lead2 });
     expect(await prisma.tokenLedger.count({ where: { kanbanCardId: c.id } })).toBe(0);
+  });
+
+  it("keeps the task of reading the dream for someone else, and never waits for it (#1004)", async () => {
+    const c = await card({ title: microTaskText("sv").title, phase: "IDEA", stepKey: "ai_reviewed", openToPublic: true });
+    // Nobody has taken it: not left to do, for the phase, the gate or its step.
+    expect(await getPhaseWork(slug, "IDEA")).toMatchObject({ open: 0, openCards: [] });
+    expect((await getPhaseCardCounts(slug)).IDEA).toBeUndefined();
+    expect(await countOpenPhaseTasks(prisma, slug, "IDEA")).toBe(0);
+    const step = { projectSlug: slug, phase: "IDEA", stepKey: "ai_reviewed" };
+    expect(await markStepDoneIfCardsDone(projectId, step, lead)).toBe(true);
+    // Whoever wrote the dream can't finish it, for themselves or for nobody.
+    for (const to of [undefined, { assigneeId: lead }, { assigneeId: null }]) expect(await moveKanbanCard(c.id, "DONE", lead, to)).toEqual({ error: OWN_DREAM_MESSAGE });
+    const sub = await prisma.kanbanCardSubtask.create({ data: { cardId: c.id, title: "Läs", order: 0, done: true, completedById: lead } });
+    expect(await moveKanbanCard(c.id, "DONE", lead)).toEqual({ error: OWN_DREAM_MESSAGE });
+    await prisma.kanbanCardSubtask.delete({ where: { id: sub.id } });
+    expect(await prisma.tokenLedger.count({ where: { kanbanCardId: c.id } })).toBe(0);
+    // Taken, it counts, and it pays the one who read it.
+    await prisma.kanbanCard.update({ where: { id: c.id }, data: { assigneeId: friend } });
+    expect(await getPhaseWork(slug, "IDEA")).toMatchObject({ open: 1 });
+    await handInCard(c.id, friend, "Fint");
+    expect(await moveKanbanCard(c.id, "DONE", lead)).toMatchObject({ ok: true });
+    expect(await getPhaseWork(slug, "IDEA")).toMatchObject({ open: 0, done: 1 });
+    expect(await prisma.tokenLedger.findFirst({ where: { kanbanCardId: c.id, userId: friend } })).toMatchObject({ tokens: 20 });
+    await prisma.initiativeChecklistItem.deleteMany({ where: { projectId } });
   });
 
   it("refuses a slow drag that would take back an approval or move the next hand-in", async () => {

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
+import { isForOthers } from "@/lib/microTask";
 import { cardCompletionPayouts } from "@/lib/payoutMath";
 import { getPriorityTokenValue } from "@/lib/priorityTokens";
 import type { Card, Member } from "./kanbanShared";
@@ -34,7 +35,7 @@ export function TokenPayoutDialog({
   // A helper who took an open task isn't in the team's list (#980), but is
   // the one being paid, so they must be shown and stay selected.
   const helper = card.assignee;
-  const members = helper && !team.some((m) => m.id === helper.id) ? [...team, helper] : team;
+  const members = (helper && !team.some((m) => m.id === helper.id) ? [...team, helper] : team).filter((m) => m.id === card.assigneeId || !isForOthers(card, m.id));
   const tokenValue = card.lockedTokenValue ?? getPriorityTokenValue(card.priority);
   const subtasks = card.subtasks ?? [];
   const hasSubtasks = subtasks.length > 0;

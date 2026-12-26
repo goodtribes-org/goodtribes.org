@@ -1,3 +1,4 @@
+import { isForOthers, isMicroTask } from "@/lib/microTask";
 import type { PhaseGateOutcome, ProjectPhase } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { canViewDraft } from "@/lib/projectVisibility";
@@ -26,6 +27,8 @@ export type TimelineCard = {
   earned: { person: TimelinePerson; tokens: number }[];
   assignee: TimelinePerson | null;
   due: string | null;
+  /** "Läs drömmen" with nobody on it: never waited for. "own": the viewer wrote the dream, so it is for someone else. */
+  extra?: "own" | "free";
 };
 // A decision (#380) with its reactions counted: support, and questions or
 // objections still waiting for an answer.
@@ -66,6 +69,7 @@ export function cardWorth(card: { lockedTokenValue: number | null; priority: str
 }
 
 export type RawCard = {
+  extra?: TimelineCard["extra"];
   id: string;
   title: string;
   column: string;
@@ -101,6 +105,7 @@ function toCard(c: RawCard): TimelineCard {
     earned: done ? [...byUser.values()].filter((e) => e.tokens > 0) : [],
     assignee: c.assignee,
     due: c.dueDate ? c.dueDate.toISOString().slice(0, 10) : null,
+    ...(c.extra ? { extra: c.extra } : {}),
   };
 }
 
@@ -178,6 +183,7 @@ export async function getProjectTimeline(project: { id: string; slug: string; ph
         priority: true,
         lockedTokenValue: true,
         dueDate: true,
+        createdById: true,
         assignee: { select: { id: true, name: true, image: true } },
         tokenLedger: { select: { tokens: true, reason: true, user: { select: { id: true, name: true, image: true } } } },
       },
@@ -209,7 +215,7 @@ export async function getProjectTimeline(project: { id: string; slug: string; ph
   const closed = { by: null, support: 0, objections: 0, open: 0 };
   const built = buildTimeline({
     currentPhase: project.phase,
-    cards: cards.map(({ tokenLedger, ...c }) => ({ ...c, ledger: tokenLedger })),
+    cards: cards.map(({ tokenLedger, createdById, ...c }) => ({ ...c, ledger: tokenLedger, ...(isMicroTask(c) && !c.assignee && c.column !== "DONE" ? { extra: isForOthers({ title: c.title, createdById }, userId) ? ("own" as const) : ("free" as const) } : {}) })),
     doneKeys: new Set([...checklist.map((c) => c.itemKey), ...autoDone]),
     gates: gates.map((g) => ({ id: g.id, outcome: g.outcome, note: g.note, by: deciders.get(g.decidedById) ?? null, openTaskCount: g.openTaskCount, fromPhase: g.fromPhase, createdAt: g.createdAt, bonus: g.phaseBonus ? { status: g.phaseBonus.status, dueAt: g.phaseBonus.dueAt.toISOString().slice(0, 10), total: g.phaseBonus.totalTokens } : null, ...countReactions(g.reactions), ...(inside ? {} : { ...closed, note: null, openTaskCount: null, bonus: null }) })),
     decisions: decisions.map((d) => ({ id: d.id, title: d.title, why: d.why, phase: d.phase, stepKey: d.stepKey, by: d.decidedBy.name, date: swedishDay(d.createdAt), ...countReactions(d.reactions), ...(inside ? {} : { ...closed, why: null }) })),

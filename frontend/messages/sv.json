@@ -8998,7 +8998,9 @@
     "error_gone": "någon annan hann före, så uppgiften väntar inte längre.",
     "error_words": "skriv först hur det gick.",
     "error_onCard": "uppgiften har steg kvar. Öppna den och gör klart där.",
-    "error_changed": "uppgiften ändrades just nu. Försök igen."
+    "error_changed": "uppgiften ändrades just nu. Försök igen.",
+    "forOthers": "Till någon med nya ögon",
+    "error_own_dream": "den är till för någon annan än den som skrev drömmen."
   },
   "MyDay": {
     "onlyYou": "Bara du ser den här ordningen. Uppgifterna finns kvar i projekten.",
@@ -9154,7 +9156,10 @@
     "howSaved": "Det blir en kommentar på uppgiften, som alla som ser tavlan kan läsa.",
     "not_yours": "Uppgiften har fått en ny ansvarig, så inget skickades in.",
     "yourText": "Det du skrev",
-    "openTask": "Öppna uppgiften"
+    "openTask": "Öppna uppgiften",
+    "forOthers": "Den här är till för någon annan än du",
+    "own_dream": "Du skrev drömmen, så låt någon läsa den med nya ögon. Projektet går vidare även om ingen tar den.",
+    "inviteSomeone": "Bjud in någon"
   },
   "NewTask": {
     "question": "Vad behöver bli gjort?",
