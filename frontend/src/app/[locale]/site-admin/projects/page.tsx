@@ -23,7 +23,7 @@ export default async function AdminProjectsPage({
       title: true,
       hiddenAt: true,
       removedAt: true,
-      _count: { select: { flags: true, members: true } },
+      _count: { select: { flags: true, members: { where: { role: { not: "FOLLOWER" } } } } },
     },
     orderBy: { title: "asc" },
     take: 50,

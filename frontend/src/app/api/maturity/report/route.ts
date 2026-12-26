@@ -32,7 +32,7 @@ export async function POST(req: Request) {
       alumni: { select: { id: true } },
       impactMetrics: { select: { label: true, unit: true, currentValue: true } },
       maturity: { select: { score: true } },
-      _count: { select: { members: true } },
+      _count: { select: { members: { where: { role: { not: "FOLLOWER" } } } } },
     },
   });
 

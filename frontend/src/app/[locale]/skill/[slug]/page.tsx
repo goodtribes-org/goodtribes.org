@@ -53,7 +53,7 @@ export default async function SkillDetailPage({
               title: true,
               phase: true,
               description: true,
-              _count: { select: { members: true } },
+              _count: { select: { members: { where: { role: { not: "FOLLOWER" } } } } },
             },
           },
         },
