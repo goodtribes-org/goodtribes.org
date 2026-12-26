@@ -11,20 +11,14 @@ import {
 } from "@/app/[locale]/projects/[slug]/(workspace)/kanban/actions";
 import type { Card, Subtask } from "./kanbanShared";
 
-// Extracted from KanbanCardModal — this widget owns all subtask-list-only
-// interaction state (new-subtask input, per-row menu, inline edit) and the
-// handlers that operate on it. The `subtasks` array itself stays owned by
-// the parent (via `subtasks`/`onChange`) since the parent's save() also
-// reads it (to seed a new card's initial subtasks) and its onSubtasksChanged
-// effect needs to observe it — this widget is a controlled component, not
-// the source of truth.
+// The steps of a task while they are being changed (TaskCard). The list itself
+// belongs to the card, so this is a controlled component.
 export default function KanbanCardModalSubtasks({
   subtasks,
   onChange,
   newSubtaskInput,
   onNewSubtaskInputChange,
   canEdit,
-  isNew,
   cardId,
   currentUserId,
   canDeleteSubtask,
@@ -32,12 +26,10 @@ export default function KanbanCardModalSubtasks({
 }: {
   subtasks: Subtask[];
   onChange: Dispatch<SetStateAction<Subtask[]>>;
-  // Controlled from the parent (not owned here) — save()'s isNew path needs
-  // to read whatever's typed but not yet added when creating a new card.
+  // Controlled from the parent, like the list itself.
   newSubtaskInput: string;
   onNewSubtaskInputChange: (v: string) => void;
   canEdit: boolean;
-  isNew?: boolean;
   cardId: string;
   currentUserId: string | null;
   canDeleteSubtask: (s: Subtask) => boolean;
@@ -61,7 +53,7 @@ export default function KanbanCardModalSubtasks({
   }
 
   async function handlePromoteSubtask(s: Subtask) {
-    if (isNew || s.id.startsWith("temp-")) return;
+    if (s.id.startsWith("temp-")) return;
     onChange((prev) => prev.filter((t) => t.id !== s.id));
     const result = await promoteSubtaskToCard(s.id);
     if (result && "card" in result && result.card) {
@@ -114,12 +106,10 @@ export default function KanbanCardModalSubtasks({
     const tempId = `temp-${Date.now()}`;
     onChange((prev) => [...prev, { id: tempId, title, done: false, order: prev.length }]);
     onNewSubtaskInputChange("");
-    if (!isNew) {
-      const result = await addSubtask(cardId, title);
-      if (result && "subtask" in result && result.subtask) {
-        const newSubtask = result.subtask as Subtask;
-        onChange((prev) => prev.map((s) => s.id === tempId ? newSubtask : s));
-      }
+    const result = await addSubtask(cardId, title);
+    if (result && "subtask" in result && result.subtask) {
+      const newSubtask = result.subtask as Subtask;
+      onChange((prev) => prev.map((s) => s.id === tempId ? newSubtask : s));
     }
   }
 
@@ -132,7 +122,7 @@ export default function KanbanCardModalSubtasks({
       <div className="flex items-center justify-between mb-2">
         <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider">{tCard("subtasksLabel")}</p>
         <div className="flex items-center gap-3">
-          {subtasks.length > 0 && canEdit && !isNew && (
+          {subtasks.length > 0 && canEdit && (
             <button
               type="button"
               onClick={() => {
@@ -167,7 +157,6 @@ export default function KanbanCardModalSubtasks({
                 key={s.id}
                 s={s}
                 canEdit={canEdit}
-                isNew={isNew}
                 canDelete={canDeleteSubtask(s)}
                 menuOpen={subtaskMenuOpen === s.id}
                 editing={editingSubtaskId === s.id}
@@ -217,7 +206,6 @@ export default function KanbanCardModalSubtasks({
 function SubtaskRow({
   s,
   canEdit,
-  isNew,
   canDelete,
   menuOpen,
   editing,
@@ -235,7 +223,6 @@ function SubtaskRow({
 }: {
   s: Subtask;
   canEdit: boolean;
-  isNew?: boolean;
   canDelete: boolean;
   menuOpen: boolean;
   editing: boolean;
@@ -313,7 +300,7 @@ function SubtaskRow({
                 {tCard("subtaskDelete")}
               </button>
             )}
-            {!isNew && !s.id.startsWith("temp-") && (
+            {!s.id.startsWith("temp-") && (
               <button
                 type="button"
                 onClick={onPromote}

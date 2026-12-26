@@ -89,6 +89,7 @@ export default function TaskListView({
   projectSlug,
   initialColumns,
   isLoggedIn,
+  isMember,
   currentUserId,
   isLead,
   members,
@@ -97,6 +98,7 @@ export default function TaskListView({
   projectSlug: string;
   initialColumns: Columns;
   isLoggedIn: boolean;
+  isMember: boolean;
   currentUserId: string | null;
   isLead: boolean;
   members: Member[];
@@ -192,6 +194,7 @@ export default function TaskListView({
           col={{ ...col, label: tShared(COLUMN_LABEL_KEYS[col.key]) }}
           cards={stepFilter ? columns[col.key as keyof Columns].filter((c) => c.stepKey === stepFilter) : columns[col.key as keyof Columns]}
           isLoggedIn={isLoggedIn}
+          isMember={isMember}
           currentUserId={currentUserId}
           isLead={isLead}
           isCollapsed={!!collapsed[col.key]}
@@ -227,6 +230,7 @@ function SectionGroup({
   col,
   cards,
   isLoggedIn,
+  isMember,
   currentUserId,
   isLead,
   isCollapsed,
@@ -244,6 +248,7 @@ function SectionGroup({
   col: { key: string; label: string; color: string };
   cards: Card[];
   isLoggedIn: boolean;
+  isMember: boolean;
   currentUserId: string | null;
   isLead: boolean;
   isCollapsed: boolean;
@@ -324,7 +329,7 @@ function SectionGroup({
             />
           ))}
 
-          {isLoggedIn && (
+          {isMember && (
             isAddingHere ? (
               <InlineAddRow
                 projectSlug={projectSlug}
@@ -528,7 +533,7 @@ function InlineAddRow({
   }
 
   function submit() {
-    if (!title.trim() || !category) return;
+    if (!title.trim()) return;
     const allSubs = subtaskInput.trim() ? [...subtasks, subtaskInput.trim()] : subtasks;
     const optimistic: Card = {
       id: `temp-${Date.now()}`,
@@ -539,7 +544,7 @@ function InlineAddRow({
       column,
       order: 9999,
       priority: "normal",
-      category,
+      category: category || null,
       assigneeId: null,
       assignee: null,
       createdById: "",
@@ -550,7 +555,7 @@ function InlineAddRow({
     };
     const t = title.trim();
     onAdd(optimistic);
-    startTransition(async () => { await createCard(projectSlug, t, column, undefined, undefined, undefined, undefined, undefined, allSubs.length ? allSubs : undefined, category); });
+    startTransition(async () => { await createCard(projectSlug, t, column, undefined, undefined, undefined, undefined, undefined, allSubs.length ? allSubs : undefined, category || undefined); });
     setTitle("");
     setCategory("");
     setSubtasks([]);
@@ -577,12 +582,11 @@ function InlineAddRow({
         <select
           value={category}
           onChange={(e) => setCategory(e.target.value)}
-          title={!category ? t("categoryRequiredTitle") : undefined}
           className={`text-xs border rounded-md px-1.5 py-1 bg-white focus:outline-none focus:border-blue-400 ${
-            category ? "border-gray-200 text-gray-600" : "border-red-300 text-red-500"
+            category ? "border-gray-200 text-gray-600" : "border-gray-200 text-gray-500"
           }`}
         >
-          <option value="" disabled>{t("categoryOption")}</option>
+          <option value="">{t("categoryOption")}</option>
           {CATEGORY_ORDER.map((key) => (
             <option key={key} value={key}>{tShared(CATEGORY_LABEL_KEYS[key])}</option>
           ))}
@@ -620,8 +624,7 @@ function InlineAddRow({
       <div className="flex items-center gap-2 justify-end">
         <button
           onClick={submit}
-          disabled={!title.trim() || !category}
-          title={!category ? t("selectCategoryTitle") : undefined}
+          disabled={!title.trim()}
           className="text-xs font-medium bg-seagrass text-white px-3 py-1 rounded-md hover:bg-seagrass/80 disabled:opacity-40 transition-colors"
         >
           {t("addButton")}

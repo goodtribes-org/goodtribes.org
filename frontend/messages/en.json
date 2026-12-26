@@ -1747,7 +1747,7 @@
     "stepFilterEmpty": "No cards in this step yet. Add one, or show all steps.",
     "stepFilterClear": "Show all steps",
     "stepFilter": "Step: {step}",
-    "addCardButton": "Add card",
+    "addCardButton": "Add task",
     "allCategories": "All categories",
     "allPriorities": "All priorities",
     "allAssignees": "All assignees",
@@ -1767,23 +1767,9 @@
   },
   "KanbanCardModal": {
     "openStep": "Open the step {step}",
-    "newCardBadge": "New card",
     "closeAria": "Close",
     "githubMirroredNotice": "Mirrored from GitHub and updated automatically — changes are made in the repo.",
-    "titlePlaceholder": "Card title",
-    "priorityLabel": "Priority",
-    "priorityOptionTokens": "{label} ({tokens} tokens)",
-    "priorityDisplay": "{label} ({tokens} tokens)",
-    "categoryLabel": "Category",
-    "categoryRequiredMark": "*",
     "categoryNone": "None",
-    "categoryRequiredHint": "Choose a category to be able to create the card.",
-    "categoryRequiredTitle": "Choose a category to be able to create the card",
-    "assigneeLabel": "Assignee",
-    "assigneeNoneOption": "— none —",
-    "startDateLabel": "Start date",
-    "dueDateLabel": "Due date",
-    "descriptionLabel": "Description",
     "subtasksLabel": "Subtasks",
     "convertAllToCardsTitle": "Turn all subtasks into their own kanban cards",
     "convertAllToCardsButton": "Convert all to cards",
@@ -1795,10 +1781,7 @@
     "subtaskConvertToOwnCard": "Own card",
     "subtaskAddPlaceholder": "Add subtask...",
     "subtaskAddAria": "Add subtask",
-    "createCardError": "Could not create the card. Please try again.",
     "deleteSubtaskError": "Could not delete the subtask. You must be the card's creator, an admin, or the founder.",
-    "saveButtonCreate": "Create card",
-    "cancelButton": "Cancel",
     "stepNone": "No phase",
     "stepPhaseOnly": "The whole phase"
   },
@@ -1937,10 +1920,8 @@
     "showSubtasksAria": "Show subtasks",
     "deleteTaskAria": "Delete task",
     "taskNamePlaceholder": "Task name...",
-    "categoryRequiredTitle": "Category required to add the task",
     "categoryOption": "Category *",
     "addSubtaskPlaceholder": "Add subtask...",
-    "selectCategoryTitle": "Select a category to add the task",
     "addButton": "Add",
     "cancelButton": "Cancel"
   },
@@ -7599,16 +7580,14 @@
     "removeNotFound": "The answer doesn't exist or has already been removed."
   },
   "CardTemplates": {
-    "heading": "Start from a template",
-    "clear": "Blank",
     "interview": {
-      "name": "Target group interview",
-      "title": "Interview someone in the target group",
-      "description": "<p>Talk to a person who has the problem you want to solve. Ask how things are today, not about your idea. Write down what they actually say.</p>",
+      "name": "Talk to someone",
+      "title": "Talk to someone we want to help",
+      "why": "We need to hear how things are today, in their own words.",
       "subtasks": [
         "Find someone to talk to and book a time",
-        "Write 5–7 questions about how things are today",
-        "Do the interview",
+        "Write five questions about how things are today, not about our idea",
+        "Have the conversation",
         "Write down what you heard, quotes are good",
         "Share the key points with the team"
       ]
@@ -7616,10 +7595,10 @@
     "grant": {
       "name": "Apply for a grant",
       "title": "Apply for a grant",
-      "description": "<p>See open funding calls under Funding calls on GoodTribes. Start by reading who may apply and what the money may be used for.</p>",
+      "why": "With funding we can do more of what we have planned.",
       "subtasks": [
-        "Read the call and its requirements",
-        "Check that we may apply",
+        "Find a funding call, for example under Funding calls on GoodTribes",
+        "Read who may apply and what the money may be used for",
         "Write a draft application",
         "Make a budget",
         "Ask someone to read it through",
@@ -7627,12 +7606,12 @@
       ]
     },
     "event": {
-      "name": "Plan an event",
-      "title": "Plan an event",
-      "description": "<p>Decide what the event should lead to, and the rest gets easier to choose.</p>",
+      "name": "Arrange a get-together",
+      "title": "Arrange a get-together",
+      "why": "Helping each other is easier once we have met.",
       "subtasks": [
-        "Set date and place",
-        "Make a simple programme",
+        "Decide what it should lead to",
+        "Set the date and place",
         "Send invitations",
         "Sort out the practical things: snacks, materials, keys",
         "Send a reminder the day before",
@@ -7640,15 +7619,15 @@
       ]
     },
     "recruit": {
-      "name": "Recruit co-creators",
-      "title": "Find more co-creators",
-      "description": "<p>Write concretely what you need help with. A first task people can start on right away makes it easy to say yes.</p>",
+      "name": "Find more people",
+      "title": "Find more people who want to join",
+      "why": "More of us can help each other.",
       "subtasks": [
         "Write what we need help with",
-        "Post a first task",
+        "Post a first task people can start on right away",
         "Share it in our channels",
         "Reply to everyone who gets in touch",
-        "Welcome newcomers in the chat"
+        "Welcome newcomers in the forum"
       ]
     }
   },
@@ -9062,5 +9041,39 @@
     "doneOther": "{name} is done and got {count} TT.",
     "failed": "That didn't work. Try again.",
     "stepsOther": "The steps"
+  },
+  "NewTask": {
+    "question": "What needs doing?",
+    "placeholder": "For example: Put up notes at the library",
+    "ready": "Or start from something ready-made",
+    "whyPlaceholder": "What gets better once it is done?",
+    "addWhy": "Say why it is needed",
+    "steps": "How to do it",
+    "step": "Step {number}",
+    "newStep": "New step",
+    "stepFirst": "What comes first?",
+    "stepNext": "And then?",
+    "addStep": "Add the step",
+    "removeStep": "Remove step {number}",
+    "removePart": "Remove: {part}",
+    "me": "Me",
+    "otherPerson": "Someone else …",
+    "when": "When?",
+    "when_any": "No hurry",
+    "when_week": "This week",
+    "when_month": "This month",
+    "when_day": "Pick a day",
+    "whereWeAre": "Where we are now",
+    "add": "Add the task",
+    "worth": "{count} TT when it is done",
+    "failed": "The task could not be added. What you wrote is still here, so please try again.",
+    "leaveTitle": "Discard what you have written?",
+    "stay": "No, keep writing",
+    "leave": "Yes, discard",
+    "added": "The task is added",
+    "free": "Free, anyone who wants can take it",
+    "stepCount": "{count, plural, one {# step} other {# steps}}",
+    "oneMore": "Add another",
+    "open": "Open the task"
   }
 }

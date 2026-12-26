@@ -10,7 +10,7 @@ export default function CardDialog({ label, panel, onClose, children }: { label:
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const opener = document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : null;
-    box.current?.focus();
+    (box.current?.querySelector<HTMLElement>("[data-autofocus]") ?? box.current)?.focus();
     const trap = (e: KeyboardEvent) => {
       const d = box.current;
       if (e.key !== "Tab" || !d || panel) return;

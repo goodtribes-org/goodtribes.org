@@ -51,12 +51,18 @@ export async function createCard(
   // Mallar för kort (#479): a card from a template is tied to the template's
   // step in the project's current phase, when it has one there.
   templateKey?: string,
+  // Why it is needed (shown on the card), and whether anyone may take it
+  // (leads only, like setCardOpenToPublic).
+  extra?: { why?: string; openToPublic?: boolean },
 ) {
   const session = await auth();
   if (!session?.user?.id) return { error: "Not logged in" };
-  if (!category || !isValidCategory(category)) return { error: "Kategori krävs" };
+  if (!title.trim()) return { error: "Title required" };
+  if (category && !isValidCategory(category)) return { error: "Unknown category" };
 
   const project = await prisma.project.findUnique({ where: { slug: projectSlug }, select: { id: true, phase: true } });
+  if (!project || !(await isRealMember(project.id, session.user.id))) return { error: "Only project members can add tasks" };
+  if (assigneeId && !(await isRealMember(project.id, assigneeId))) return { error: "Not a member of the project" };
   const template = findCardTemplate(templateKey);
   const currentPhase = project ? cardPhaseFor(project.phase) : null;
   const cardStep =
@@ -89,6 +95,8 @@ export async function createCard(
       priority: canSetPriority ? (priority || "normal") : "normal",
       category: category || null,
       assigneeId: assigneeId || null,
+      firstTaskWhy: extra?.why?.trim().slice(0, 500) || null,
+      openToPublic: canSetPriority && !!extra?.openToPublic,
       ...cardStep,
     },
   });
@@ -156,7 +164,7 @@ export async function promoteSubtaskToCard(subtaskId: string) {
   if (!subtask) return { error: "Subtask not found" };
   const locked = await assertNotGithubSubtask(subtaskId);
   if (locked) return { error: locked };
-
+  if (!(await mayWorkOn(subtask.card, session.user.id))) return { error: "Not authorized to update this card" };
 
   const maxOrder = await prisma.kanbanCard.aggregate({
     where: { projectSlug: subtask.card.projectSlug, column: subtask.card.column },

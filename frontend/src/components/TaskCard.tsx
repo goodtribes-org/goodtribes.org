@@ -2,7 +2,7 @@
 
 // A task on its card (#990): what is to be done first, one clear button by
 // state, and the settings last under Fler val. New cards have their own form
-// (KanbanCardModal). Every write goes through the board's own actions, so who
+// (NewCardForm). Every write goes through the board's own actions, so who
 // may do what and what is paid is decided there, never here.
 
 import React, { useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";

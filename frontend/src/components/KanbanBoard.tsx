@@ -563,17 +563,17 @@ export default function KanbanBoard({
       {/* Toolbar: title+help, add button, filters centered, view toggle */}
       <div className="flex items-center gap-3 mb-2 flex-wrap">
         {leading}
-        {isLoggedIn && (
+        {isMember && (
           <button
             type="button"
-            onClick={() => openNewCard("BACKLOG")}
+            onClick={() => openNewCard("TODO")}
             className="flex items-center gap-1.5 text-sm font-medium px-3 py-1.5 rounded-lg bg-coral text-white hover:bg-watermelon transition-colors shrink-0"
           >
             <span className="text-base leading-none font-light">+</span> {t("addCardButton")}
           </button>
         )}
 
-        {/* Its own full-width row on a phone, so the filters never crowd the title or "Lägg till kort". */}
+        {/* Its own full-width row on a phone, so the filters never crowd the title or the add button. */}
         <div className="flex basis-full sm:basis-auto flex-1 items-center justify-start sm:justify-center gap-2 flex-wrap min-w-0">
           {scopes && currentUserId && (
             <div role="group" aria-label={t("scopeLabel")} className="flex overflow-hidden rounded-lg border border-gray-200 text-xs">
@@ -739,7 +739,7 @@ export default function KanbanBoard({
                         isMember={isMember}
                         isLead={isLead}
                         currentUserId={currentUserId}
-                        onOpenModal={(colKey) => openNewCard(colKey, laneKey === "none" ? null : laneKey)}
+                        onOpenModal={isMember ? (colKey) => openNewCard(colKey, laneKey === "none" ? null : laneKey) : undefined}
                         onDelete={handleDelete}
                         onOpenCard={setEditingCard}
                         onAddCard={handleAdd}
@@ -768,7 +768,7 @@ export default function KanbanBoard({
                   isMember={isMember}
                   isLead={isLead}
                   currentUserId={currentUserId}
-                  onOpenModal={openNewCard}
+                  onOpenModal={isMember ? openNewCard : undefined}
                   onDelete={handleDelete}
                   onOpenCard={setEditingCard}
                   onAddCard={handleAdd}
@@ -796,7 +796,7 @@ export default function KanbanBoard({
       <ChunkErrorBoundary>
         {editingCard && (asideSlot ? (ui: React.ReactElement) => createPortal(ui, asideSlot) : (ui: React.ReactElement) => ui)(
           isNewCard ? (
-            <NewCardForm key="new" panel={!!asideSlot} card={editingCard} members={members} isLead={isLead} onClose={closeCard} onAdd={handleAdd} />
+            <NewCardForm key="new" panel={!!asideSlot} card={editingCard} project={project} members={members} currentUserId={currentUserId} isLead={isLead} onClose={closeCard} onAdd={handleAdd} onOpen={(c) => { setIsNewCard(false); setEditingCard(c); }} />
           ) : (
             <TaskCard
               key={editingCard.id}

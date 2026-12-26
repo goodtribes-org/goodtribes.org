@@ -23,15 +23,14 @@ describe("card templates (#479)", () => {
     expect(findCardTemplate(undefined)).toBeNull();
   });
 
-  it("has a name, title, description and subtasks in both languages", () => {
+  it("has a name, title, why and subtasks in both languages", () => {
     for (const messages of [sv, en] as Record<string, Record<string, unknown>>[]) {
-      const ns = messages.CardTemplates as Record<string, { name: string; title: string; description: string; subtasks: string[] }>;
+      const ns = messages.CardTemplates as Record<string, { name: string; title: string; why: string; subtasks: string[] }>;
       for (const tpl of CARD_TEMPLATES) {
         const m = ns[tpl.key];
-        expect(m.name && m.title && m.description).toBeTruthy();
+        expect(m.name && m.title && m.why).toBeTruthy();
         expect(Array.isArray(m.subtasks) && m.subtasks.length).toBeGreaterThan(2);
       }
-      expect(ns.heading).toBeTruthy();
     }
     expect(sv.CardTemplates.grant.subtasks.length).toBe(en.CardTemplates.grant.subtasks.length);
   });
