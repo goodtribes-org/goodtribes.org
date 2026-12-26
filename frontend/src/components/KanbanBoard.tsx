@@ -1,6 +1,6 @@
 "use client";
 
-import { isNotWaitedFor } from "@/lib/microTask";
+import { isNotWaitedFor, staysPut } from "@/lib/microTask";
 import { PHASE_OVERVIEW_PATH, phaseOfStep } from "@/lib/projectPhase";
 import { setOpenCard } from "@/lib/openCard";
 import { useState, useTransition, useEffect, useMemo, useCallback, useRef, type ReactNode } from "react";
@@ -494,7 +494,7 @@ export default function KanbanBoard({
     if (source === "DONE") return performMove(card, source, "TODO");
     const target = isLead ? "DONE" : "REVIEW";
     if (source === target) return;
-    if (card.forMany) return setMoveError(tCard("for_many"));
+    if (staysPut(card)) return setMoveError(tCard("for_many"));
     if (target === "DONE") return askPayout(card, source);
     performMove(card, source, target);
   }
@@ -556,7 +556,7 @@ export default function KanbanBoard({
     const card = activeCard ?? (columns[sourceCol as keyof Columns] as Card[]).find((c) => c.id === cardId);
     if (!card) return;
     // Open to several (#1010): it stays where it can be taken, and never pays.
-    if (card.forMany && targetCol !== "BACKLOG" && targetCol !== "TODO") return setMoveError(tCard("for_many"));
+    if (staysPut(card) && (!card.forMany || (targetCol !== "BACKLOG" && targetCol !== "TODO"))) return setMoveError(tCard("for_many"));
     if (targetCol === "DONE") return askPayout(card, sourceCol);
     performMove(card, sourceCol, targetCol);
   }

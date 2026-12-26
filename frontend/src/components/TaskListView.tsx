@@ -1,5 +1,6 @@
 "use client";
 
+import { staysPut } from "@/lib/microTask";
 import { useState, useTransition, useEffect, useRef } from "react";
 import { useTranslations } from "next-intl";
 import { useRouter, usePathname } from "next/navigation";
@@ -328,7 +329,7 @@ function SectionGroup({
                   // Regular members can't mark a card done directly — it goes to Review for a lead to approve.
                   const target: keyof Columns = isLead ? "DONE" : "REVIEW";
                   if (target === card.column) return;
-                  if ((card as BoardCard).forMany) return onForMany();
+                  if (staysPut(card as BoardCard)) return onForMany();
                   if (target === "DONE") {
                     onRequestDonePayout(card);
                     return;
