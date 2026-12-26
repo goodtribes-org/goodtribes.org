@@ -6,6 +6,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 GoodTribes.org — a platform connecting skilled volunteers with impact-driven organisations. This repo is the `goodtribes-org/goodtribes.org` GitHub repo (not the agent repo).
 
+**Product direction from Niklas, 2026-12-26.** [Resan genom GoodTribes](docs/RESAN.md) describes the journey metaphor across the platform. Keep curiosity, courage, playfulness and learning together in mind when designing the first visit, project workspace and coaching. Keep actions and consequences clear, especially for money and decisions. See [the handoff](docs/handoff/2026-12-26.md).
+
 Stack: Next.js 16 (App Router) frontend + PostgreSQL + Meilisearch, deployed to Kubernetes via GitOps.
 
 ## How we work (since 2026-10-03 — applies to every account and session)

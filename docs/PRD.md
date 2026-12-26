@@ -1,9 +1,12 @@
 # Product Requirements Document
 ## GoodTribes — Collaborative Impact Platform
 
-**Version:** 4.28 (Draft)
-**Datum:** 2026-12-05
+**Version:** 4.29 (Draft)
+**Datum:** 2026-12-26
 **Status:** Under utveckling
+
+**Ändringar i v4.29**
+- Avsnitt 1 och 4 beskriver [Resan genom GoodTribes](RESAN.md) som gemensam riktning för produkt, språk och design.
 
 **Ändringar i v4.28:**
 - **Förslag (ej beslutat):** Nytt avsnitt 4i, Unga, mentorer och erfarenhet som syns. Personligt mentorskap (även från företag), profilen som visar bekräftad erfarenhet för arbetsgivare, och skydd för unga under 18. Två öppna frågor tillagda i punkt 10.
@@ -229,6 +232,14 @@ GoodTribes är en global plattform som tar användare hela vägen — **från id
 
 GoodTribes vill ge alla människor möjlighet att förverkliga sina idéer och sin fulla potential, samtidigt som de bidrar till en långsiktigt hållbar miljö- och samhällsutveckling. Plattformen — "drömfabriken" — utgår från samma goda drivkrafter som driver utvecklingen av fri programvara (öppenhet, samverkan, viljan att bidra och Må Gott/Göra Gott), men ger dessutom alla som bidrar möjligheten att tjäna pengar på sina insatser (Leva Gott).
 
+**Resan genom GoodTribes**
+
+Förebilden är vanliga människor i alla åldrar som ger sig ut i världen med ett ungdomligt sinne. Vi möter nya människor, idéer och kulturer, delar med oss av det vi kan och låter mötena ändra våra planer. GoodTribes ska göra det lätt att själv delta och lära tillsammans med andra.
+
+En resa kan börja med en dröm, en fråga eller en stund över för att hjälpa till. Vi vill att människor ska våga prova, upptäcka vad de kan och utvecklas i en öppen gemenskap. Vi ska kunna välja olika vägar, ta en paus, komma tillbaka och lämna över det vi har lärt oss.
+
+[Resan genom GoodTribes](RESAN.md) beskriver hur **min resa**, **vår resa** och **världens resa** hänger ihop, från personlig utveckling och gemensamt arbete till den förändring som människor faktiskt upplever.
+
 Plattformen kombinerar det bästa från:
 - **GitHub** — transparens, versionshistorik, öppen samarbetskultur
 - **Basecamp** — strukturerad projekthantering utan komplexitet
@@ -290,6 +301,12 @@ Plattformen är global med stöd för flera språk och valutor.
 - **Ansvar** — tydliga roller, deadlines och progress
 - **Impact** — fokus på verklig förändring, inte bara idéer
 - **Agenda 2030** — alla projekt kopplas mot FN:s globala mål
+
+**Resan som vägledning för produktbeslut**
+
+Låt mod, nyfikenhet, upptäckarlust, lekfullhet och generositet märkas i vad människor kan göra tillsammans. Ge plats för både den som vill utforska och den som redan har ett mål. Behåll tydliga ord för handlingar, ansvar, pengar och beslut.
+
+*Gör det här människor lite modigare, lite mer nyfikna och lite mer benägna att göra något meningsfullt tillsammans?*
 
 **Nyckeltal — hur framgång mäts**
 
