@@ -27,6 +27,10 @@ import { loadGuestLinkState } from "@/lib/projectGuests";
 import { APP_URL } from "@/lib/metadata";
 import GuestLinkBox from "../(workspace)/ide/GuestLinkBox";
 import OpenForHelpBox from "../(workspace)/ide/OpenForHelpBox";
+import ProjectMap, { Faces } from "./ProjectMap";
+import { getFounderWords } from "@/lib/founderWords";
+import { hubsFor, tabHref, visibleTabs } from "@/lib/projectSimpleNav";
+import { pageColor } from "@/lib/projectColor";
 import WorkspacePath, { type PathCard, type PathData, type PathDecision } from "./WorkspacePath";
 import { loadCoachCorner } from "@/app/coach-actions";
 import WorkspaceHeadsUp from "./WorkspaceHeadsUp";
@@ -144,6 +148,8 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
       logoUrl: true,
       phase: true,
       legalType: true,
+      sdgGoals: true,
+      storyColor: true,
       abandonedAt: true,
       publishedAt: true,
       removedAt: true,
@@ -445,6 +451,7 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
   const tokensOut = Math.round(tokenSum?._sum.tokens ?? 0);
 
   // #840: Hem in the three-column workspace (flag), its old look for everyone else.
+  // Kartan (#988): the middle of Hem in the three-column workspace.
   const threeColumns = await isFeatureEnabled("arbetsyta-tre-kolumner", userId);
   const inboxCount = threeColumns && isLead && userId ? await countProjectInbox({ id: project.id, slug }, userId) : 0;
   // Dela och få hjälp (#617, #619): from the Dröm steps to Hem in the
@@ -472,8 +479,111 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
     </section>
   ) : null;
 
-  const content = (
+  const dreamBox = askDream && <DreamConfirm slug={slug} purpose={askDream.text} fromGuide={askDream.fromGuide} />;
+  // What else Hem has for the team: under the map, above the old path.
+  const extras = (
     <>
+          {isRealMember && userId && (
+            <div className="mt-5">
+              <WorkspaceHeadsUp project={{ id: project.id, slug, abandonedAt: project.abandonedAt, publishedAt: project.publishedAt }} userId={userId} isLead={isLead} />
+            </div>
+          )}
+          {storyQuestion && (
+            <div className="mt-5 max-w-[680px]">
+              <StoryQuestion slug={slug} kind={storyQuestion} />
+            </div>
+          )}
+          {agentItems.length > 0 && (
+            <div className="mt-5 max-w-[680px]">
+              <AgentSuggestions base={base} items={agentItems} />
+            </div>
+          )}
+    </>
+  );
+  const color = pageColor(project);
+  let map: React.ReactNode = null;
+  let mapAside: React.ReactNode = null;
+  let teamNow: React.ReactNode = null;
+  if (threeColumns) {
+    const [tMap, tNav, words, made] = await Promise.all([
+      getTranslations({ locale, namespace: "ProjectMap" }),
+      getTranslations({ locale, namespace: "ProjectSideNav" }),
+      getFounderWords(project.id, project.description),
+      prisma.kanbanCard.findMany({ where: { projectSlug: slug, column: "DONE" }, orderBy: { updatedAt: "desc" }, take: 5, select: { id: true, title: true, assignee: { select: { id: true, name: true, image: true } } } }),
+    ]);
+    const open = allCards.filter(({ c }) => !c.done);
+    // What each one is doing: what's in progress before what's only taken.
+    const doing = (id: string) => ["DOING", "REVIEW", "TODO"].map((col) => open.find(({ c }) => c.assignee?.id === id && c.column === col)?.c).find(Boolean);
+    const h3 = "m-0 text-[16px] font-bold text-[#1D2B26]";
+    map = (
+      <ProjectMap
+        data={{
+          base, slug, title: project.title,
+          dream: shareDescription({ summary: project.summary, dream: words.dream, description: project.description }),
+          main, me: userId, canAct: isRealMember, isLead,
+          phases: phases.map((p, i) => ({ ...p, loose: timeline.phases[i].loose.map(toPathCard) })),
+          untagged: timeline.untagged.map(toPathCard),
+          team: team.map((m) => m.user),
+        }}
+        now={dreamBox || undefined}
+        tail={
+          <>
+            {extras}
+            <nav aria-label={tMap("moreHere")} className="mt-6 flex flex-wrap gap-x-5 border-t border-[#E1E6E3] pt-2">
+              {visibleTabs(hubsFor(true)[0], isCommercialLegalType(project.legalType), isLead).filter((tab) => tab.key !== "overview").map((tab) => (
+                <Link key={tab.key} href={tabHref(tab, slug)} className="inline-flex min-h-11 items-center text-[15px] font-semibold text-[var(--c)] hover:underline">
+                  {tNav(tab.labelKey as Parameters<typeof tNav>[0])}{tab.key === "inbox" && inboxCount > 0 ? ` (${inboxCount})` : ""}
+                </Link>
+              ))}
+            </nav>
+          </>
+        }
+      />
+    );
+    teamNow = (
+        <section style={{ "--c": color } as React.CSSProperties}>
+          <div className="flex items-center justify-between gap-2">
+            <h3 className={h3}>{tMap("teamNow")}</h3>
+            {isLead && <Link href={`${base}/invite`} className="inline-flex min-h-11 items-center text-[14px] font-bold text-[var(--c)] underline">{tMap("teamInvite")}</Link>}
+          </div>
+          <ul className="m-0 list-none divide-y divide-[#E6EAE7] p-0">
+            {team.slice(0, 8).map((m) => {
+              const c = doing(m.user.id);
+              return (
+                <li key={m.user.id} className="flex items-center gap-3 py-2.5">
+                  <Faces who={[m.user]} size={36} />
+                  <span className="min-w-0 flex-1">
+                    <b className="block text-[15px] text-[#1D2B26]">{m.user.id === userId ? tMap("you") : m.user.name}</b>
+                    {c ? <Link href={`${base}/tasks?card=${c.id}&fran=karta`} className="block truncate text-[14px] text-[#56605B] hover:underline">{c.title}</Link> : <span className="block text-[14px] text-[#56605B]">{tMap("teamFree")}</span>}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+          {team.length > 8 && <Link href={`${base}/members`} className="inline-flex min-h-11 items-center text-[14px] font-bold text-[var(--c)]">{tMap("teamAll")}</Link>}
+        </section>
+    );
+    mapAside = made.length > 0 && (
+          <section>
+            <h3 className={h3}>{tMap("made")}</h3>
+            <ul className="m-0 mt-1 list-none p-0">
+              {made.map((c) => (
+                <li key={c.id}>
+                  <Link href={`${base}/tasks?card=${c.id}&fran=karta`} className="flex min-h-11 items-center gap-2.5 rounded-xl py-1.5 text-[15px] leading-snug text-[#1D2B26] hover:underline">
+                    <span className="min-w-0 flex-1">{c.title}</span>
+                    {c.assignee && <Faces who={[c.assignee]} />}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+    );
+  }
+
+  const content = (
+    <div style={{ "--c": color, "--t": `color-mix(in oklab, ${color} 12%, white)` } as React.CSSProperties}>
+          {!threeColumns && (
+            <>
           {/* Above the tiles: who's in, and where the project is */}
           <div className="flex items-center justify-between gap-3">
             <Link href={`${base}/members`} className="flex items-center gap-2">
@@ -491,28 +601,14 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
           {/* On a phone the project's rooms are only in the menu: the way to
               the tasks, visible without scrolling (Codex, afc00e78, deltagartestets uppgift 3). */}
           <ReturnFocusLink id="visa-uppgifter" href={`${base}/tasks`} className="mt-3 inline-flex text-sm font-semibold text-seagrass underline underline-offset-2 sm:hidden">{t("viewTasks")}</ReturnFocusLink>
-          {askDream && (
-            <div className="mt-5 max-w-[680px]">
-              <DreamConfirm slug={slug} purpose={askDream.text} fromGuide={askDream.fromGuide} />
-            </div>
+          {dreamBox && <div className="mt-5 max-w-[680px]">{dreamBox}</div>}
+          {extras}
+            </>
           )}
-          {isRealMember && userId && (
-            <div className="mt-5">
-              <WorkspaceHeadsUp project={{ id: project.id, slug, abandonedAt: project.abandonedAt, publishedAt: project.publishedAt }} userId={userId} isLead={isLead} />
-            </div>
-          )}
-          {storyQuestion && (
-            <div className="mt-5 max-w-[680px]">
-              <StoryQuestion slug={slug} kind={storyQuestion} />
-            </div>
-          )}
-          {agentItems.length > 0 && (
-            <div className="mt-5 max-w-[680px]">
-              <AgentSuggestions base={base} items={agentItems} />
-            </div>
-          )}
-          <div className="mt-7">
+          <div className={threeColumns ? "" : "mt-7"}>
             <WorkspacePath
+              map={map}
+              asideTop={teamNow}
               data={pathData}
               asideTitle={threeColumns ? t("asideTitle") : undefined}
               asideOpenLabel={t("asideOpen")}
@@ -527,6 +623,7 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
                 <>
             {/* Dela och få hjälp (#840): moved here from the Dröm steps in the three-column workspace. */}
             {threeColumns && shareTools}
+            {mapAside}
             {/* Todo: for the team, your own list (#421), your subtasks and your cards; for visitors, the free cards */}
             {myTodos ? (
               <div>
@@ -637,8 +734,8 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
               </ul>
             </Tile>
 
-            {/* Kanban: its columns in colour, with the number of cards */}
-            <Tile title={t("kanban")} href={`${base}/tasks`}>
+            {/* Kanban: its columns in colour, with the number of cards. The map has its own way to the board. */}
+            {!threeColumns && <Tile title={t("kanban")} href={`${base}/tasks`}>
               <div className="grid w-full flex-1 grid-cols-4 gap-1.5">
                 {kanban.map((k) => {
                   const n = count(k.key);
@@ -653,7 +750,7 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
                   );
                 })}
               </div>
-            </Tile>
+            </Tile>}
 
             {/* Dokument och filer: the wiki and the files, newest first */}
             <Tile title={t("docs")} href={`${base}/wiki`}>
@@ -749,7 +846,7 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
               }
             />
           </div>
-    </>
+    </div>
   );
 
   if (threeColumns) {

@@ -98,7 +98,7 @@ function CloseAsideFirst({ onClick, children, className, style }: { onClick: () 
 // asideTitle (#840): in the three-column workspace the coach, the decisions
 // and the tiles go to the real right column (WorkspaceAside), and the path
 // gets the middle to itself.
-export default function WorkspacePath({ data, aside, below, asideTitle, asideOpenLabel, asideFocusOnHash }: { data: PathData; aside: React.ReactNode; below?: React.ReactNode; asideTitle?: string; asideOpenLabel?: string; asideFocusOnHash?: string }) {
+export default function WorkspacePath({ data, aside, below, asideTitle, asideOpenLabel, asideFocusOnHash, map, asideTop }: { data: PathData; aside: React.ReactNode; below?: React.ReactNode; asideTitle?: string; asideOpenLabel?: string; asideFocusOnHash?: string; /** Kartan (#988) in the three-column workspace: takes the middle instead of the path. */ map?: React.ReactNode; /** First in the right column: what the team is doing now. */ asideTop?: React.ReactNode }) {
   const t = useTranslations("WorkspacePath");
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -119,8 +119,9 @@ export default function WorkspacePath({ data, aside, below, asideTitle, asideOpe
   // that waits (Codex, a5b6dd08).
   const toNow = () => {
     window.setTimeout(() => {
-      nowRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
-      nowRef.current?.focus({ preventScroll: true });
+      const el = map ? document.getElementById("nu") : nowRef.current;
+      el?.scrollIntoView({ behavior: "smooth", block: "center" });
+      el?.focus({ preventScroll: true });
     }, 60);
   };
   const pathRef = useRef<HTMLDivElement>(null);
@@ -484,7 +485,8 @@ export default function WorkspacePath({ data, aside, below, asideTitle, asideOpe
         {hasCoach ? <AgentFace role="coach" size={40} /> : <span className="flex h-7 w-7 items-center justify-center rounded-full text-white" style={{ background: INK }}><Sparkles size={14} /></span>}
         <h3 className="m-0 text-[15px] font-bold">{hasCoach ? t("coachTitle") : t("waitingTitle")}</h3>
       </div>
-      {data.main && (
+      {/* On the map the next step stands under the dream already. */}
+      {data.main && !map && (
         <div className="mb-3 rounded-xl border p-3" style={{ borderColor: "#B9DCC9", background: "#EEF8F2" }}>
           <p className="m-0 text-[11px] font-bold uppercase tracking-wider" style={{ color: SUB }}>{t("mainTitle")}</p>
           <Link href={data.main.href} className="mt-1 block text-[15px] font-bold leading-snug hover:underline" style={{ color: INK }}>{data.main.title} →</Link>
@@ -557,12 +559,13 @@ export default function WorkspacePath({ data, aside, below, asideTitle, asideOpe
           <button onClick={() => setError(null)} aria-label={t("close")}><X size={14} /></button>
         </div>
       )}
-      {intro}
+      {!map && intro}
       <div className={asideTitle ? "grid gap-6" : "grid gap-6 lg:grid-cols-[1fr_300px]"}>
         <div className="min-w-0">
-          <div className="mb-6 flex flex-col gap-3 lg:hidden">{coachBox()}{decisionsBox()}</div>
+          {map}
+          <div className={`${map ? "mt-8" : "mb-6"} flex flex-col gap-3 lg:hidden`}>{coachBox()}{decisionsBox()}</div>
           {/* The path itself, on white in its own frame, like the boxes beside it. */}
-          <div className="rounded-xl border bg-white px-3 py-5 sm:px-5" style={{ borderColor: LINE }}>
+          {!map && <div className="rounded-xl border bg-white px-3 py-5 sm:px-5" style={{ borderColor: LINE }}>
           {units.map((u) => {
             const color = u.phase.state === "next" ? GREY : u.phase.color;
             const folded = (i: number) => (i === curIdx) === flipped.has(i);
@@ -671,13 +674,14 @@ export default function WorkspacePath({ data, aside, below, asideTitle, asideOpe
               </section>
             );
           })}
-          </div>
+          </div>}
           {below}
         </div>
         {asideTitle ? (
           <WorkspaceAside title={asideTitle} openLabel={asideOpenLabel} focusOnHash={asideFocusOnHash}>
             {/* Under lg the coach and the decisions are already in the middle
                 (above the path): only one copy at a time (Codex, 1e30ee99). */}
+            {asideTop}
             <div className="hidden flex-col gap-3 lg:flex">{coachBox()}{decisionsBox()}</div>
             {aside}
           </WorkspaceAside>
