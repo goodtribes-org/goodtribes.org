@@ -13,7 +13,7 @@ export default function CardDialog({ label, panel, onClose, children }: { label:
     (box.current?.querySelector<HTMLElement>("[data-autofocus]") ?? box.current)?.focus();
     const trap = (e: KeyboardEvent) => {
       const d = box.current;
-      if (e.key !== "Tab" || !d || panel) return;
+      if (e.key !== "Tab" || !d || panel || document.querySelector("[data-payout-dialog]")) return;
       const items = [...d.querySelectorAll<HTMLElement>('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),summary,[contenteditable="true"],[tabindex]:not([tabindex="-1"])')].filter((el) => el.offsetParent !== null);
       if (items.length === 0) return;
       const first = items[0], last = items[items.length - 1];

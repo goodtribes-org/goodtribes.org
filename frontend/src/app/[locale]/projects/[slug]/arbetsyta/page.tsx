@@ -310,7 +310,7 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
   const handedIn = isLeadRole(role)
     ? await prisma.kanbanCard.findMany({
         where: { projectSlug: slug, column: "REVIEW" },
-        select: { id: true, assigneeId: true, column: true, handedInAt: true, handInCommentId: true, subtasks: { select: { id: true, completedById: true } }, comments: { where: { hiddenAt: null }, select: { id: true, body: true } } },
+        select: { id: true, assigneeId: true, column: true, handedInAt: true, handInCommentId: true, subtasks: { select: { id: true, completedById: true } }, comments: { where: { hiddenAt: null }, select: { id: true, body: true, author: { select: { id: true, name: true, image: true } } } } },
       })
     : [];
   const waitingCards = new Map(handedIn.map((c) => [c.id, c]));
@@ -319,7 +319,9 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
     if (!w) return undefined;
     const words = resultComment(w, w.comments);
     const paid = { ...w, tokens: c.worth, steps: w.subtasks };
-    return { by: person(c.assignee), text: words ? htmlToPreviewText(words.body) : null, pays: onePayee(paid)?.tokens ?? null, seen: handInSeen(paid) };
+    // Shown as whoever wrote it. Someone else gets the pay by now: that is sorted out on the card.
+    const own = !words || words.author.id === w.assigneeId;
+    return { by: person(words?.author ?? c.assignee), text: words ? htmlToPreviewText(words.body) : null, pays: own ? (onePayee(paid)?.tokens ?? null) : null, seen: handInSeen({ ...paid, handInCommentId: words?.id ?? null }) };
   };
   // My cards that are finished on the card itself, where the steps show.
   const mineWithSteps = isRealMember && userId

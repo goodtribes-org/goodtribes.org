@@ -18,7 +18,7 @@ import {
   useSensors,
 } from "@dnd-kit/core";
 import { sortableKeyboardCoordinates } from "@dnd-kit/sortable";
-import { deleteCard } from "@/app/[locale]/projects/[slug]/(workspace)/kanban/actions";
+import { deleteCard, handInFromCard, loadCardNow, moveCard } from "@/app/[locale]/projects/[slug]/(workspace)/kanban/actions";
 import {
   ChunkErrorBoundary,
   CATEGORY_META,
@@ -28,8 +28,10 @@ import {
   COLUMNS,
   COLUMN_ORDER,
   categoryRank,
+  cardSeen,
   upsertCard,
   type Card,
+  type PayoutAnswer,
   type Columns,
   type Member,
   type Subtask,
@@ -118,7 +120,7 @@ export default function KanbanBoard({
     return () => setOpenCard(null);
   }, [editingCard?.id]);
   const [moveError, setMoveError] = useState<string | null>(null);
-  const [pendingDonePayout, setPendingDonePayout] = useState<{ cardId: string; sourceCol: string; card: Card } | null>(null);
+  const [pendingDonePayout, setPendingDonePayout] = useState<{ sourceCol: string; card: Card; seen: string; handIn?: string; answer?: (a: PayoutAnswer) => void } | null>(null);
   const [isNewCard, setIsNewCard] = useState(false);
   const [runningAI, setRunningAI] = useState<Set<string>>(new Set());
   const [filterQuery, setFilterQuery] = useState("");
@@ -416,7 +418,7 @@ export default function KanbanBoard({
   // Shared by the normal drag flow and the payout dialog's confirm button —
   // optimistic column update + the actual /api/kanban/move call, with
   // rollback on failure.
-  function performMove(cardId: string, sourceCol: string, targetCol: string, overrides?: MoveOverrides) {
+  function performMove(cardId: string, sourceCol: string, targetCol: string, overrides?: MoveOverrides, seen?: string) {
     let previousColumns: Columns | undefined;
     setColumns((prev) => {
       previousColumns = prev;
@@ -433,7 +435,7 @@ export default function KanbanBoard({
         const res = await fetch("/api/kanban/move", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ cardId, newColumn: targetCol, overrides }),
+          body: JSON.stringify({ cardId, newColumn: targetCol, overrides, from: sourceCol, seen }),
           keepalive: true,
         });
         if (!res.ok) {
@@ -444,6 +446,13 @@ export default function KanbanBoard({
         if (previousColumns) setColumns(previousColumns);
         // Say why instead of a silent jump back (e.g. open subtasks).
         // A network failure (TypeError from fetch) has no reason worth showing.
+        const code = e instanceof Error ? e.message : "";
+        if (code === "gone" || code === "changed") {
+          const now = await loadCardNow(cardId).catch(() => null);
+          if (now) setColumns((prev) => upsertCard(prev, now as Card));
+          setMoveError(t("moveChanged"));
+          return;
+        }
         const reason = e instanceof Error && !(e instanceof TypeError) ? e.message : "";
         setMoveError(reason ? t("moveFailed", { reason }) : t("moveFailedUnknown"));
       }
@@ -467,11 +476,41 @@ export default function KanbanBoard({
     if (source === "DONE") return performMove(card.id, source, "TODO");
     const target = isLead ? "DONE" : "REVIEW";
     if (source === target) return;
-    if (target === "DONE") return setPendingDonePayout({ cardId: card.id, sourceCol: source, card });
+    if (target === "DONE") return askPayout(card, source);
     performMove(card.id, source, target);
   }
 
+  function askPayout(card: Card, sourceCol: string) {
+    setMoveError(null);
+    setPendingDonePayout({ card, sourceCol, seen: cardSeen(card) });
+  }
+
+  // From the open card, which stays behind the dialog and hears how it went,
+  // so nothing written there is lost.
+  function payoutFromCard(card: Card, seen: string, handIn?: string): Promise<PayoutAnswer> {
+    return new Promise((answer) => setPendingDonePayout({ card, sourceCol: card.column, seen, handIn, answer }));
+  }
+
+  async function confirmPayout(overrides: MoveOverrides) {
+    if (!pendingDonePayout) return;
+    const { card, sourceCol, seen, handIn, answer } = pendingDonePayout;
+    setPendingDonePayout(null);
+    if (!answer) return performMove(card.id, sourceCol, "DONE", overrides, seen);
+    const res = await (handIn === undefined
+      ? moveCard(card.id, "DONE", overrides, { from: sourceCol, seen })
+      : handInFromCard(card.id, handIn, seen, overrides)
+    ).catch(() => ({ error: "failed" }));
+    answer("error" in res ? { error: String(res.error) } : { column: "column" in res ? res.column : res.card.column });
+  }
+
+  function cancelPayout() {
+    pendingDonePayout?.answer?.({ cancelled: true });
+    setPendingDonePayout(null);
+  }
+
   function closeCard() {
+    // Escape answers the dialog on top, not the card behind it.
+    if (pendingDonePayout) return cancelPayout();
     const closed = editingCard?.id;
     setEditingCard(null);
     setIsNewCard(false);
@@ -496,7 +535,7 @@ export default function KanbanBoard({
     // before the card actually moves, instead of moving it right away.
     if (targetCol === "DONE") {
       const card = (columns[sourceCol as keyof Columns] as Card[]).find((c) => c.id === cardId);
-      if (card) setPendingDonePayout({ cardId, sourceCol, card });
+      if (card) askPayout(card, sourceCol);
       return;
     }
 
@@ -819,7 +858,7 @@ export default function KanbanBoard({
               onClose={closeCard}
               onSaved={handleCardSaved}
               onMoved={handleCardMoved}
-              onPayout={(card) => setPendingDonePayout({ cardId: card.id, sourceCol: findCardColumn(card.id) ?? card.column, card })}
+              onPayout={payoutFromCard}
               onDelete={(cardId) => { handleDelete(cardId); setEditingCard(null); }}
               onAdd={handleAdd}
             />
@@ -832,11 +871,8 @@ export default function KanbanBoard({
           card={pendingDonePayout.card}
           members={members}
           approverId={currentUserId}
-          onConfirm={(overrides) => {
-            performMove(pendingDonePayout.cardId, pendingDonePayout.sourceCol, "DONE", overrides);
-            setPendingDonePayout(null);
-          }}
-          onCancel={() => setPendingDonePayout(null)}
+          onConfirm={(overrides) => void confirmPayout(overrides)}
+          onCancel={cancelPayout}
         />
       )}
     </div>

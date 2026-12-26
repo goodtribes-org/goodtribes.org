@@ -64,6 +64,16 @@ export type MoveOpts = {
 
 class StaleCard extends Error {}
 
+/**
+ * A move asked for from the board or a list: Done pays, so it must say what
+ * the lead had in front of them. A dialog left open never pays for anything else.
+ */
+export async function moveFromBoard(cardId: string, newColumn: string, userId: string, overrides?: MoveOverrides, held?: { from?: unknown; seen?: unknown }) {
+  if (newColumn !== "DONE") return moveKanbanCard(cardId, newColumn, userId, overrides);
+  if (typeof held?.from !== "string" || typeof held.seen !== "string") return { error: "changed" };
+  return moveKanbanCard(cardId, newColumn, userId, overrides, { from: held.from, seen: held.seen });
+}
+
 export const SELF_APPROVAL_MESSAGE = "Din assistent har arbetat på kortet, så en annan ledare godkänner det.";
 
 export async function moveKanbanCard(cardId: string, newColumn: string, userId: string, overrides?: MoveOverrides, opts: MoveOpts = {}) {
@@ -88,11 +98,14 @@ export async function moveKanbanCard(cardId: string, newColumn: string, userId: 
   const allowed = (await isRealMember(project.id, userId)) || isCardClaimant(card, userId);
   if (!allowed) return { error: "Not authorized" };
 
-  const subtasks = (await prisma.kanbanCardSubtask.findMany({
+  const steps = await prisma.kanbanCardSubtask.findMany({
     where: { cardId: card.id },
     orderBy: { order: "asc" },
     select: { id: true, title: true, done: true, completedById: true },
-  })).map((s) => (opts.handIn && !s.done ? { ...s, done: true, completedById: userId } : s));
+  });
+  // Handing in ticks these and no others: one added meanwhile is refused by `seen`.
+  const stillOpen = opts.handIn ? steps.filter((s) => !s.done).map((s) => s.id) : [];
+  const subtasks = steps.map((s) => (stillOpen.includes(s.id) ? { ...s, done: true, completedById: userId } : s));
 
   // A card with subtasks can't reach Review or Done until every subtask is
   // checked off — that's the only signal we have for "who actually did this".
@@ -175,11 +188,15 @@ export async function moveKanbanCard(cardId: string, newColumn: string, userId: 
     });
     if (moved.count === 0) throw new StaleCard();
     if (opts.seen !== undefined) {
-      const steps = await tx.kanbanCardSubtask.findMany({ where: { cardId }, select: { id: true, completedById: true } });
-      if (handInSeen({ ...card, tokens: tokenValue, steps }) !== opts.seen) throw new StaleCard();
+      const [steps, words] = await Promise.all([
+        tx.kanbanCardSubtask.findMany({ where: { cardId }, select: { id: true, completedById: true } }),
+        // Words hidden or deleted since are no longer there to approve.
+        card.handInCommentId ? tx.kanbanCardComment.count({ where: { id: card.handInCommentId, cardId, hiddenAt: null } }) : 0,
+      ]);
+      if (handInSeen({ ...card, handInCommentId: words ? card.handInCommentId : null, tokens: tokenValue, steps }) !== opts.seen) throw new StaleCard();
     }
     let comment: Awaited<ReturnType<typeof writeHandIn>> = null;
-    if (opts.handIn) comment = await writeHandIn(tx, cardId, userId, opts.handIn.text, entersReview);
+    if (opts.handIn) comment = await writeHandIn(tx, cardId, userId, opts.handIn.text, stillOpen, entersReview);
 
     let payees: { userId: string }[] = [];
     if (landsInDone) {
@@ -292,8 +309,8 @@ export async function moveKanbanCard(cardId: string, newColumn: string, userId: 
 
 // The words and the ticked steps go in with the move, so a hand-in that
 // loses to another leaves nothing behind.
-async function writeHandIn(tx: Prisma.TransactionClient, cardId: string, userId: string, text: string, entersReview: boolean) {
-  await tx.kanbanCardSubtask.updateMany({ where: { cardId, done: false }, data: { done: true, completedById: userId, completedAt: new Date() } });
+async function writeHandIn(tx: Prisma.TransactionClient, cardId: string, userId: string, text: string, stepIds: string[], entersReview: boolean) {
+  await tx.kanbanCardSubtask.updateMany({ where: { cardId, id: { in: stepIds } }, data: { done: true, completedById: userId, completedAt: new Date() } });
   if (!text) return null;
   const comment = await tx.kanbanCardComment.create({ data: { cardId, authorId: userId, body: text }, include: { author: { select: { id: true, name: true } } } });
   if (entersReview) await tx.kanbanCard.update({ where: { id: cardId }, data: { handInCommentId: comment.id } });

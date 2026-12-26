@@ -3,7 +3,8 @@
 import React, { useState } from "react";
 import type { useTranslations } from "next-intl";
 import { toProxyUrl } from "@/lib/storageUrl";
-import { PRIORITY_TOKEN_VALUES } from "@/lib/priorityTokens";
+import { getPriorityTokenValue, PRIORITY_TOKEN_VALUES } from "@/lib/priorityTokens";
+import { handInSeen } from "@/lib/taskCardRules";
 
 export type CardCreator = { name: string | null; image?: string | null };
 
@@ -148,6 +149,15 @@ import { COLUMN_ORDER as BOARD_COLUMNS } from "@/lib/kanbanColumns";
 // Puts a card in its column, replacing any copy with the same id (in any
 // column). A published row may lack relations, so it's merged onto the copy
 // the board already has, keeping avatar/subtasks/comments.
+/** What this card shows of its hand-in and pay (handInSeen), sent along when it is approved or handed in. */
+export function cardSeen(c: Card): string {
+  const words = c.comments?.some((x) => x.id === c.handInCommentId) ? c.handInCommentId : null;
+  return handInSeen({ ...c, handInCommentId: words, tokens: c.lockedTokenValue ?? getPriorityTokenValue(c.priority), steps: c.subtasks ?? [] });
+}
+
+/** What the payout dialog is asked about: the card, as it was when it opened, and how it went if a lead finishes it. */
+export type PayoutAnswer = { error?: string; column?: string; cancelled?: true };
+
 export function upsertCard(prev: Columns, incoming: Card): Columns {
   const existing = Object.values(prev).flat().find((c) => c.id === incoming.id);
   const merged = existing ? { ...existing, ...incoming } : incoming;

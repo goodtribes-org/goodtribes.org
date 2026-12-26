@@ -202,7 +202,7 @@ export default function MyDay({ day, decide, decideTotal, request, empty, projec
       )}
       {finishing && (
         <div className="contents" style={{ "--c": finishing.project.color, "--t": `color-mix(in oklab, ${finishing.project.color} 12%, white)` } as CSSProperties}>
-          <HowDidItGo title={finishing.title} isLead={finishing.isLead} onClose={() => setFinishing(undefined)} send={(text) => handIn(finishing, text)} />
+          <HowDidItGo cardId={finishing.id} href={finishing.href} title={finishing.title} isLead={finishing.isLead} onClose={() => setFinishing(undefined)} send={(text) => handIn(finishing, text)} />
         </div>
       )}
       {!empty && <p className={`m-0 mt-4 text-[14px] ${QUIET}`}>{t("ttMeans")} <Link href="/how-it-works" className="font-semibold underline underline-offset-2">{t("ttMore")}</Link></p>}
