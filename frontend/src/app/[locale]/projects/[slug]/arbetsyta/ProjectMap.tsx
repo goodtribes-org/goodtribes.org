@@ -182,7 +182,7 @@ export default function ProjectMap({ data, now, news, tail }: { data: MapData; n
   const doneCards = cards.filter((c) => c.done).length;
   const cardHref = (id: string) => `${base}/tasks?card=${id}&fran=karta`;
 
-  const errorText = (error: string) => tPath("error", { error: ["not_allowed", "not_yours", "taken", "gone", "words", "onCard", "changed", "own_dream"].includes(error) ? t(`error_${error}` as "error_taken") : error });
+  const errorText = (error: string) => tPath("error", { error: ["not_allowed", "not_yours", "taken", "gone", "words", "onCard", "changed", "own_dream", "blocked"].includes(error) ? t(`error_${error}` as "error_taken") : error });
   const onApproved = (c: PathCard & { review: PathReview }) => {
     setReviewing(null);
     setSaid(null);
@@ -209,6 +209,8 @@ export default function ProjectMap({ data, now, news, tail }: { data: MapData; n
       try {
         const res = await fn();
         if (!res.ok) setSaid({ bad: true, text: errorText(res.error) });
+        // Open to several (#1010): one's own card opens.
+        else if (res.cardId) router.push(cardHref(res.cardId));
         else {
           if (res.column === "DONE") setSaid({ text: worth > 0 ? t("landedWorth", { worth }) : t("landed") });
           if (res.column === "REVIEW") setSaid({ text: tPath("sentForApproval") });

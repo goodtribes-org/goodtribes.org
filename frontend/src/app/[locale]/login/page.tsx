@@ -27,12 +27,14 @@ export default async function LoginPage({
   // "Logga in".
   const fromDream = params.from === "dream";
   // From "Ta uppgiften" on a first task: the same, what they wrote is kept.
-  const fromTask = params.from === "task";
+  // "many" is a task open to several, where nothing is written before (#1010).
+  const fromMany = params.from === "many";
+  const fromTask = params.from === "task" || fromMany;
 
   return (
     <div className="max-w-sm mx-auto mt-16">
       <h1 className="text-2xl font-bold mb-2">{fromDream ? t("dreamLoginTitle") : fromTask ? t("taskLoginTitle") : t("loginTitle")}</h1>
-      <p className="text-dark-slate/70 mb-8">{fromDream ? t("dreamLoginSubtitle") : fromTask ? t("taskLoginSubtitle") : t("loginSubtitle")}</p>
+      <p className="text-dark-slate/70 mb-8">{fromDream ? t("dreamLoginSubtitle") : fromMany ? t("manyLoginSubtitle") : fromTask ? t("taskLoginSubtitle") : t("loginSubtitle")}</p>
       {fromDream && <SavedDream />}
 
       {params.error && (

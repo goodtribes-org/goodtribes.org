@@ -73,7 +73,7 @@ function TakeSheet({ task, slug, projectTitle, userId, textLang, onClose, onDone
     setError(null);
     if (!userId) {
       try { localStorage.setItem(draftKey(task.id), JSON.stringify({ answer, message })); } catch {}
-      window.location.assign(`/${locale}/login?from=task&callbackUrl=${encodeURIComponent(`/${locale}/projects/${slug}?take=${task.id}`)}`);
+      window.location.assign(`/${locale}/login?from=${task.many ? "many" : "task"}&callbackUrl=${encodeURIComponent(`/${locale}/projects/${slug}?take=${task.id}`)}`);
       return;
     }
     startTransition(async () => {
@@ -101,7 +101,7 @@ function TakeSheet({ task, slug, projectTitle, userId, textLang, onClose, onDone
                 <p className="text-xs font-bold uppercase tracking-wider text-coral">{t("sheetEyebrow", { project: projectTitle })}</p>
                 <p id={`take-sheet-${task.id}`} lang={textLang} className="mt-1 text-2xl font-bold leading-tight text-dark-slate">{task.title}</p>
               </div>
-              <button type="button" onClick={onClose} className="text-2xl leading-none text-dark-slate/40" aria-label={t("close")}>×</button>
+              <button type="button" onClick={onClose} className="-mr-3 -mt-2 grid h-11 w-11 shrink-0 place-items-center text-2xl leading-none text-dark-slate/70" aria-label={t("close")}>×</button>
             </div>
             {task.why && <p lang={textLang} className="text-sm text-dark-slate/70">{task.why}</p>}
             <TaskChips task={task} />
@@ -128,7 +128,7 @@ function TakeSheet({ task, slug, projectTitle, userId, textLang, onClose, onDone
             </label>}
             {error && <p className="text-sm text-watermelon">{error}</p>}
             <button type="button" onClick={submit} disabled={pending} className="rounded-full bg-coral px-4 py-3 font-bold text-white hover:bg-coral/90 disabled:opacity-60">
-              {pending ? t("sending") : t(task.choose ? "submitOffer" : task.many ? "submitMany" : "submitTake")}
+              {pending ? t("sending") : t(task.choose ? "submitOffer" : task.many ? (userId ? "submitMany" : "submitManyLogin") : "submitTake")}
             </button>
             {!userId && <p className="text-center text-xs text-dark-slate/50">{t(task.many ? "loginNoteMany" : "loginNote")}</p>}
           </div>

@@ -1,4 +1,4 @@
-import { isForOthers, isMicroTask } from "@/lib/microTask";
+import { isForOthers, isNotWaitedFor } from "@/lib/microTask";
 import type { PhaseGateOutcome, ProjectPhase } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { canViewDraft } from "@/lib/projectVisibility";
@@ -218,7 +218,7 @@ export async function getProjectTimeline(project: { id: string; slug: string; ph
   const built = buildTimeline({
     currentPhase: project.phase,
     // Not waited for (NOT_WAITED_FOR): the reading task nobody has taken, and a task open to several with everyone at it.
-    cards: cards.map(({ tokenLedger, createdById, forMany, forManyFromId, ...c }) => ({ ...c, ledger: tokenLedger, ...(c.column !== "DONE" && (forMany || forManyFromId || (isMicroTask(c) && !c.assignee)) ? { extra: !c.assignee && isForOthers({ title: c.title, createdById }, userId) ? ("own" as const) : ("free" as const) } : {}) })),
+    cards: cards.map(({ tokenLedger, createdById, forMany, forManyFromId, ...c }) => ({ ...c, ledger: tokenLedger, ...(isNotWaitedFor({ ...c, assigneeId: c.assignee?.id, forMany, forManyFromId }) ? { extra: !c.assignee && isForOthers({ title: c.title, createdById }, userId) ? ("own" as const) : ("free" as const) } : {}) })),
     doneKeys: new Set([...checklist.map((c) => c.itemKey), ...autoDone]),
     gates: gates.map((g) => ({ id: g.id, outcome: g.outcome, note: g.note, by: deciders.get(g.decidedById) ?? null, openTaskCount: g.openTaskCount, fromPhase: g.fromPhase, createdAt: g.createdAt, bonus: g.phaseBonus ? { status: g.phaseBonus.status, dueAt: g.phaseBonus.dueAt.toISOString().slice(0, 10), total: g.phaseBonus.totalTokens } : null, ...countReactions(g.reactions), ...(inside ? {} : { ...closed, note: null, openTaskCount: null, bonus: null }) })),
     decisions: decisions.map((d) => ({ id: d.id, title: d.title, why: d.why, phase: d.phase, stepKey: d.stepKey, by: d.decidedBy.name, date: swedishDay(d.createdAt), ...countReactions(d.reactions), ...(inside ? {} : { ...closed, why: null }) })),

@@ -174,7 +174,8 @@
     "agreeCodeOfConduct": "Jag har läst och godkänner <link>GoodTribes uppförandekod</link>",
     "dreamLoginTitle": "Logga in så skapas ditt projekt",
     "dreamLoginSubtitle": "Dina svar är sparade. Ange din e-post så skickar vi en länk – den fungerar både om du är ny och om du redan har ett konto. När du klickat på den kommer du tillbaka till dina svar och skapar projektet.",
-    "dreamSaved": "Din dröm är sparad"
+    "dreamSaved": "Din dröm är sparad",
+    "manyLoginSubtitle": "Ange din e-post så skickar vi en länk som leder tillbaka till uppgiften. Den fungerar både om du är ny och om du redan har ett konto."
   },
   "SitePageEditor": {
     "edit": "Redigera",
@@ -6327,7 +6328,7 @@
     "whoMany": "Flera, var för sig",
     "whoManyHelp": "Uppgiften ligger kvar, och var och en som tar den får ett eget kort. Bra när ni vill ha svar från många.",
     "saveFailed": "Det gick inte att spara. Ladda om sidan och försök igen.",
-    "sheetWhoSeesMany": "Du får ett eget kort på projektets uppgiftstavla, som alla besökare kan se med ditt namn och det du skriver. Skriv inget privat om dig själv eller andra. Du börjar följa projektet och kan lämna uppgiften när du vill.",
+    "sheetWhoSeesMany": "Du får ett eget kort och börjar följa projektet. Alla besökare kan se ditt namn och det du skriver på kortet, så skriv inget privat. Du kan lämna tillbaka uppgiften tills du har skickat in den.",
     "submitMany": "Jag gör den",
     "loginNoteMany": "Inte inloggad? Du loggar in med din e-post och kommer tillbaka hit.",
     "continueMine": "Fortsätt med din uppgift",
@@ -6338,7 +6339,8 @@
     "help_HOUR1": "Hjälp till en timme",
     "help_HOURS2_4": "Hjälp till några timmar",
     "help_RECURRING": "Hjälp till då och då",
-    "help_ANY": "Hjälp till med en uppgift"
+    "help_ANY": "Hjälp till med en uppgift",
+    "submitManyLogin": "Logga in och fortsätt"
   },
   "FirstTasksDiscover": {
     "readTask": "Läs om uppgiften",
@@ -9020,7 +9022,8 @@
     "error_onCard": "uppgiften har steg kvar. Öppna den och gör klart där.",
     "error_changed": "uppgiften ändrades just nu. Försök igen.",
     "forOthers": "För en annan läsare · frivillig",
-    "error_own_dream": "den är till för någon annan än den som skrev drömmen."
+    "error_own_dream": "den är till för någon annan än den som skrev drömmen.",
+    "error_blocked": "den väntar på en annan uppgift."
   },
   "MyDay": {
     "onlyYou": "Bara du ser den här ordningen. Uppgifterna finns kvar i projekten.",
@@ -9181,7 +9184,8 @@
     "own_dream": "Den som läser den för första gången ser om den går fram. Du kan fortsätta även om ingen tar uppgiften.",
     "inviteSomeone": "Bjud in någon",
     "statusMany": "Öppen för flera",
-    "for_many": "Uppgiften är öppen för flera, så ingen får själva uppgiften. Den som tar den får ett eget kort."
+    "for_many": "Uppgiften är öppen för flera, så ingen får själva uppgiften. Den som tar den får ett eget kort.",
+    "blocked": "Uppgiften väntar på en annan uppgift. Prova igen när den är klar."
   },
   "NewTask": {
     "question": "Vad behöver bli gjort?",

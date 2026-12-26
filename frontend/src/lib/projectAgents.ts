@@ -1,3 +1,4 @@
+import { NOT_WAITED_FOR } from "@/lib/microTask";
 import { withTitle } from "@/lib/forumRules";
 import { prisma } from "@/lib/prisma";
 import type AnthropicSdk from "@anthropic-ai/sdk";
@@ -160,7 +161,7 @@ export async function handleSummaryAnswer(message: AnthropicSdk.Message, payload
 export async function runNextCardsJob(p: AgentProject, now = new Date()): Promise<number> {
   const phase = cardPhaseFor(p.phase);
   const [openCards, ticked, last, openSuggestions] = await Promise.all([
-    prisma.kanbanCard.count({ where: { projectSlug: p.slug, phase, column: { in: ["TODO", "DOING", "REVIEW"] } } }),
+    prisma.kanbanCard.count({ where: { projectSlug: p.slug, phase, column: { in: ["TODO", "DOING", "REVIEW"] }, ...NOT_WAITED_FOR } }),
     prisma.initiativeChecklistItem.findMany({ where: { projectId: p.id, completedAt: { not: null } }, select: { itemKey: true } }),
     prisma.agentSuggestion.findFirst({ where: { projectId: p.id, kind: "NEXT_CARD" }, orderBy: { createdAt: "desc" }, select: { createdAt: true } }),
     prisma.agentSuggestion.count({ where: { projectId: p.id, kind: "NEXT_CARD", status: "OPEN" } }),

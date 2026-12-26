@@ -72,8 +72,12 @@ export async function saveFirstTask(cardId: string, open: boolean, raw: unknown)
 
   const f = parseFirstTaskFields(raw);
   const many = open && f.many;
-  // Only a task nobody has begun can be open to several (#1010).
-  if (many && (card.assigneeId || card.forManyFromId || (card.column !== "TODO" && card.column !== "BACKLOG"))) return { error: FOR_MANY };
+  // Only a task nobody has begun can be open to several (#1010), and someone's
+  // own card of one is never opened again.
+  if (card.forManyFromId || (many && (card.assigneeId || (card.column !== "TODO" && card.column !== "BACKLOG")))) return { error: FOR_MANY };
+  // Somebody made it open to several after this form was opened: an old copy
+  // must not take that back without knowing (Codex, f6a5f8ab0).
+  if (card.forMany && !many && (raw as { wasMany?: unknown } | null)?.wasMany !== true) return { error: "changed" };
   const updated = await prisma.kanbanCard.update({
     where: { id: cardId },
     data: {
@@ -125,11 +129,11 @@ export async function takeFirstTask(cardId: string, message: unknown): Promise<R
   const card = await cardWithProject(cardId);
   if (!card) return { error: "Card not found" };
   if (card.firstTaskChoose) return { error: "The project chooses among sign-ups" };
-  const problem = await checkHelper(card, user.id);
-  if (problem) return { error: problem };
   // Open to several: they already have their own card, so just show it.
   const before = card.forMany ? await myCardFrom(cardId, user.id) : null;
   if (before) return { ok: true, cardId: before.id };
+  const problem = await checkHelper(card, user.id);
+  if (problem) return { error: problem };
   if (await atNewAccountCap(user.id)) return { error: "new_account_cap" };
   if (card.forMany) return takeMany(card, user);
 
