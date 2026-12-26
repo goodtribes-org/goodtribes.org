@@ -11,6 +11,7 @@ import { isRealMember, isCardClaimant, hasProjectRole, PROJECT_LEAD_ROLES } from
 import { createNotification } from "@/lib/notify";
 import { isValidCategory } from "@/lib/kanbanCategories";
 import { publishToKanban } from "@/lib/redis";
+import { handInCard } from "@/lib/handIn";
 import { moveKanbanCard, type MoveOverrides } from "@/lib/kanbanMove";
 import {
   assertNotGithubCard,
@@ -379,19 +380,34 @@ export async function deleteComment(commentId: string) {
 }
 
 /** "Något saknas" (#990): a lead sends a handed-in card back and says what is missing. */
-export async function sendBackCard(cardId: string, text: string) {
+/** A lead approves what they have read (#1000): refused when it has changed since, or another lead got there first. */
+export async function approveHandIn(cardId: string, seen: string) {
+  const session = await auth();
+  if (!session?.user?.id) return { error: "Not logged in" };
+  const card = await prisma.kanbanCard.findUnique({ where: { id: cardId }, select: { projectSlug: true } });
+  if (!card || !(await isProjectLead(card.projectSlug, session.user.id))) return { error: "Not authorized" };
+  return moveKanbanCard(cardId, "DONE", session.user.id, undefined, { from: "REVIEW", seen: String(seen) });
+}
+
+/** "Jag är klar" on the card itself, where the steps still open are shown first (lib/handIn.ts). */
+export async function handInFromCard(cardId: string, text: string) {
+  const session = await auth();
+  if (!session?.user?.id) return { ok: false as const, error: "Not logged in" };
+  return handInCard(cardId, session.user.id, text, { tickSteps: true });
+}
+
+export async function sendBackCard(cardId: string, text: string, seen: string) {
   const session = await auth();
   if (!session?.user?.id) return { error: "Not logged in" };
   const userId = session.user.id;
   const body = text.trim();
   if (!body) return { error: "Empty" };
 
-  const card = await prisma.kanbanCard.findUnique({ where: { id: cardId }, select: { projectSlug: true, title: true, column: true, assigneeId: true } });
+  const card = await prisma.kanbanCard.findUnique({ where: { id: cardId }, select: { projectSlug: true, title: true, assigneeId: true } });
   if (!card) return { error: "Card not found" };
   if (!(await isProjectLead(card.projectSlug, userId))) return { error: "Not authorized" };
-  if (card.column !== "REVIEW") return { error: "Not in review" };
 
-  const moved = await moveKanbanCard(cardId, "DOING", userId);
+  const moved = await moveKanbanCard(cardId, "DOING", userId, undefined, { from: "REVIEW", seen: String(seen) });
   if ("error" in moved) return { error: moved.error };
   const added = await addComment(cardId, body);
   if ("error" in added) return { error: added.error };

@@ -62,6 +62,7 @@ export default function MyDay({ day, decide, decideTotal, request, empty, projec
   const reason = (e: string) => (e === "gone" ? t("gone") : locale === "sv" && /[åäö]| /i.test(e) ? e : "");
   const [finishing, setFinishing] = useState<Item>();
   const finish = (x: Item) => {
+    if (x.onCard) return router.push(x.href);
     if (x.kind !== "own") return setFinishing(x);
     run(async () => {
       return (await setTodoDone(x.id, true)).ok ? { text: t("noteDone", { title: x.title }) } : { bad: "" };
@@ -69,8 +70,6 @@ export default function MyDay({ day, decide, decideTotal, request, empty, projec
   };
   const handIn = async (x: Item, text: string): Promise<string | void> => {
     const res = await finishMyCard(x.id, text);
-    // Several share the pay: the card shows who gets what first.
-    if (!res.ok && res.error === "shared") return router.push(x.href);
     if (!res.ok) return `${t("failed")} ${reason(res.error)}`.trim();
     setFinishing(undefined);
     run(async () => ({ text: t(res.column === "DONE" ? "cardDone" : "cardReview", { title: x.title }) }));

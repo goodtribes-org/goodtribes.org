@@ -57,6 +57,9 @@ export type Card = {
   createdByAi?: boolean;
   // Created or sent to Review by a member's own assistant (#590).
   viaAssistantUserId?: string | null;
+  // The last hand-in and its words (#1000).
+  handedInAt?: Date | string | null;
+  handInCommentId?: string | null;
   // "Behöver hjälp" (steg 14b): a marker, the card keeps its column.
   needsHelpAt?: Date | string | null;
   needsHelpNote?: string | null;

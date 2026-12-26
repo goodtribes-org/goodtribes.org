@@ -66,6 +66,7 @@ export default function KanbanBoard({
   onRequestAddDone,
   requestOpenCardId,
   initialStepFilter = null,
+  showFree = false,
   leading,
   viewToggle,
   layout = "board",
@@ -89,6 +90,8 @@ export default function KanbanBoard({
   requestOpenCardId?: string | null;
   // L3a (#762): show only the cards for this journey step (?steg=).
   initialStepFilter?: string | null;
+  /** ?visa=lediga: the visit starts at Lediga. */
+  showFree?: boolean;
   leading?: ReactNode;
   viewToggle?: ReactNode;
 }) {
@@ -128,7 +131,7 @@ export default function KanbanBoard({
   // Alla / Mina / Lediga, chosen once when the page opens (startScope).
   const [scope, setScope] = useState<TaskScope>(() =>
     scopes
-      ? startScope(Object.values(initialColumns).flat() as Card[], currentUserId, isMember, { directLink: !!requestOpenCardId || !!initialStepFilter })
+      ? startScope(Object.values(initialColumns).flat() as Card[], currentUserId, isMember, { directLink: !!requestOpenCardId || !!initialStepFilter, free: showFree })
       : "all",
   );
   const locale = useLocale();

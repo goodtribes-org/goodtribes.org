@@ -181,7 +181,7 @@ export default function ProjectMap({ data, now, news, tail }: { data: MapData; n
   const doneCards = cards.filter((c) => c.done).length;
   const cardHref = (id: string) => `${base}/tasks?card=${id}&fran=karta`;
 
-  const errorText = (error: string) => tPath("error", { error: ["not_allowed", "not_yours", "taken", "gone", "words"].includes(error) ? t(`error_${error}` as "error_taken") : error });
+  const errorText = (error: string) => tPath("error", { error: ["not_allowed", "not_yours", "taken", "gone", "words", "onCard", "changed"].includes(error) ? t(`error_${error}` as "error_taken") : error });
   const onApproved = (c: PathCard & { review: PathReview }) => {
     setReviewing(null);
     setSaid(null);
@@ -191,6 +191,13 @@ export default function ProjectMap({ data, now, news, tail }: { data: MapData; n
   const onSentBack = (c: PathCard & { review: PathReview }) => {
     setReviewing(null);
     setSaid({ text: t("sentBack", { name: first(c.review.by?.name ?? null) }) });
+    router.refresh();
+  };
+  const onStale = (gone: boolean) => {
+    if (gone) {
+      setReviewing(null);
+      setSaid({ bad: true, text: errorText("gone") });
+    }
     router.refresh();
   };
   const hasReview = (c: PathCard | undefined): c is PathCard & { review: PathReview } => !!c?.review;
@@ -216,7 +223,7 @@ export default function ProjectMap({ data, now, news, tail }: { data: MapData; n
     if (!data.canAct) return null;
     const mine = !!data.me && c.assignee?.id === data.me;
     if (c.column === "REVIEW") return data.isLead && hasReview(c) ? <button type="button" disabled={pending} aria-label={t("approveAria", { title: c.title })} onClick={() => setReviewing(c.id)} className={LINE_BTN}>{t("approve")}</button> : null;
-    if (mine) return <button type="button" disabled={pending} aria-label={t("finishAria", { title: c.title })} onClick={() => setFinishing(c)} className={LINE_BTN}>{t("finish")}</button>;
+    if (mine) return <button type="button" disabled={pending} aria-label={t("finishAria", { title: c.title })} onClick={() => (c.onCard ? router.push(cardHref(c.id)) : setFinishing(c))} className={LINE_BTN}>{t("finish")}</button>;
     if (!c.assignee) return <button type="button" disabled={pending} aria-label={t("takeAria", { title: c.title })} onClick={() => run(() => takeCard(c.id))} className={LINE_BTN}>{t("take")}</button>;
     return null;
   };
@@ -328,7 +335,7 @@ export default function ProjectMap({ data, now, news, tail }: { data: MapData; n
       )}
       {now ? <div className="mt-4">{now}</div> : data.review ? (
         <section id="nu" tabIndex={-1} className="mt-4 rounded-[22px] bg-[var(--t)] px-5 py-5 outline-none sm:px-6">
-          <ReviewBox key={data.review.id} card={data.review} href={cardHref(data.review.id)} onApproved={() => onApproved(data.review!)} onSentBack={() => onSentBack(data.review!)} />
+          <ReviewBox key={data.review.id} card={data.review} href={cardHref(data.review.id)} onApproved={() => onApproved(data.review!)} onSentBack={() => onSentBack(data.review!)} onStale={onStale} />
         </section>
       ) : main && (
         <section id="nu" tabIndex={-1} aria-labelledby="nu-rubrik" className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-3 rounded-[22px] bg-[var(--t)] px-5 py-4 outline-none">
@@ -421,8 +428,6 @@ export default function ProjectMap({ data, now, news, tail }: { data: MapData; n
           send={async (text) => {
             const c = finishing;
             const res = await finishCard(c.id, text);
-            // Several share the pay: the card shows who gets what first.
-            if (!res.ok && res.error === "shared") { router.push(cardHref(c.id)); return; }
             if (!res.ok) return errorText(res.error);
             setFinishing(null);
             run(async () => res, c.worth);
@@ -433,7 +438,7 @@ export default function ProjectMap({ data, now, news, tail }: { data: MapData; n
         <CardDialog label={t("approveAria", { title: toReview.title })} panel={false} onClose={() => setReviewing(null)}>
           <div className="overflow-y-auto bg-[var(--t)] p-5 pt-3 sm:p-8 sm:pt-4">
             <div className="flex justify-end"><button type="button" onClick={() => setReviewing(null)} aria-label={tPath("close")} className="-mr-2 grid h-11 w-11 place-items-center rounded-full bg-white hover:bg-white/60"><X aria-hidden className="h-5 w-5" /></button></div>
-            <ReviewBox card={toReview} href={cardHref(toReview.id)} onApproved={() => onApproved(toReview)} onSentBack={() => onSentBack(toReview)} />
+            <ReviewBox card={toReview} href={cardHref(toReview.id)} onApproved={() => onApproved(toReview)} onSentBack={() => onSentBack(toReview)} onStale={onStale} />
           </div>
         </CardDialog>
       )}

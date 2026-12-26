@@ -35,7 +35,7 @@ import StartNowBox from "./StartNowBox";
 import { loadStartNow } from "@/lib/startNow";
 import { loadFirstHelp } from "@/lib/firstHelp";
 import { agentUserIds } from "@/lib/aiAgents";
-import { onePayee, resultComment } from "@/lib/taskCardRules";
+import { finishOnCard, handInSeen, onePayee, resultComment } from "@/lib/taskCardRules";
 import { htmlToPreviewText } from "@/lib/renderBody";
 import { getFounderWords } from "@/lib/founderWords";
 import { hubsFor, tabHref, visibleTabs } from "@/lib/projectSimpleNav";
@@ -307,10 +307,10 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
   const stepName = (key: string) => (tStep.has(key) ? tStep(key) : key);
   const person = (p: { id: string; name: string | null; image: string | null } | null) => (p ? { id: p.id, name: p.name, image: p.image } : null);
   // What the person wrote when they handed it in, for the lead who approves it (#1000).
-  const handedIn = isLead
+  const handedIn = isLeadRole(role)
     ? await prisma.kanbanCard.findMany({
         where: { projectSlug: slug, column: "REVIEW" },
-        select: { id: true, assigneeId: true, column: true, subtasks: { select: { completedById: true } }, comments: { orderBy: { createdAt: "asc" }, select: { authorId: true, body: true } } },
+        select: { id: true, assigneeId: true, column: true, handedInAt: true, handInCommentId: true, subtasks: { select: { id: true, completedById: true } }, comments: { where: { hiddenAt: null }, select: { id: true, body: true } } },
       })
     : [];
   const waitingCards = new Map(handedIn.map((c) => [c.id, c]));
@@ -318,9 +318,15 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
     const w = waitingCards.get(c.id);
     if (!w) return undefined;
     const words = resultComment(w, w.comments);
-    return { by: person(c.assignee), text: words ? htmlToPreviewText(words.body) : null, pays: onePayee({ assigneeId: w.assigneeId, tokens: c.worth, steps: w.subtasks })?.tokens ?? null };
+    const paid = { ...w, tokens: c.worth, steps: w.subtasks };
+    return { by: person(c.assignee), text: words ? htmlToPreviewText(words.body) : null, pays: onePayee(paid)?.tokens ?? null, seen: handInSeen(paid) };
   };
-  const toPathCard = (c: TimelineCard): PathCard => ({ id: c.id, title: c.title, column: c.column, done: c.done, worth: c.worth, assignee: person(c.assignee), earned: c.earned, review: reviewOf(c) });
+  // My cards that are finished on the card itself, where the steps show.
+  const mineWithSteps = isRealMember && userId
+    ? await prisma.kanbanCard.findMany({ where: { projectSlug: slug, assigneeId: userId, column: { notIn: ["REVIEW", "DONE"] }, subtasks: { some: {} } }, select: { id: true, subtasks: { select: { done: true, completedById: true } } } })
+    : [];
+  const onCard = new Set(mineWithSteps.filter((c) => finishOnCard(c.subtasks, userId!, isLeadRole(role))).map((c) => c.id));
+  const toPathCard = (c: TimelineCard): PathCard => ({ id: c.id, title: c.title, column: c.column, done: c.done, worth: c.worth, assignee: person(c.assignee), earned: c.earned, review: reviewOf(c), onCard: onCard.has(c.id) });
   const phases: PathData["phases"] = timeline.phases.map((p) => ({
     key: p.phase,
     label: tPhase(p.phase),

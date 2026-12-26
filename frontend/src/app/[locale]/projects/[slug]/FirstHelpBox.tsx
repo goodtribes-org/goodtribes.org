@@ -12,6 +12,7 @@ const LINK = "inline-flex min-h-11 items-center text-[15px] font-bold text-[var(
 export default async function FirstHelpBox({ slug, help, name }: { slug: string; help: FirstHelp; name: string | null }) {
   const [t, tFirst] = await Promise.all([getTranslations("FirstHelp"), getTranslations("FirstTasks")]);
   const board = `/projects/${slug}/tasks`;
+  const free = `${board}?visa=lediga`;
   const story = `/projects/${slug}#berattelsen`;
   return (
     <section aria-labelledby="first-help" className="order-first rounded-[20px] bg-[var(--t)] p-4 text-[#1D2B26] sm:p-5 lg:order-none">
@@ -32,8 +33,8 @@ export default async function FirstHelpBox({ slug, help, name }: { slug: string;
       <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1">
         {help.state === "offer" && <Link href={`${board}?card=${help.card.id}`} className={SOLID}>{t("show")}</Link>}
         {help.state === "mine" && <Link href={`${board}?card=${help.card.id}`} className={SOLID}>{t("toTask")}</Link>}
-        {help.state === "offer" && help.more && <Link href={board} className={LINK}>{t("more")}</Link>}
-        {help.state === "others" && <Link href={board} className={SOLID}>{t("free")}</Link>}
+        {help.state === "offer" && help.more && <Link href={free} className={LINK}>{t("more")}</Link>}
+        {help.state === "others" && <Link href={free} className={SOLID}>{t("free")}</Link>}
         {help.state === "none" && <Link href={story} className={SOLID}>{t("read")}</Link>}
       </div>
     </section>

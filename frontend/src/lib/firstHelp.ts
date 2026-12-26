@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import type { FirstTaskTime } from "@prisma/client";
 import { NOT_BLOCKED } from "@/lib/firstTasks";
+import { TAKEABLE } from "@/lib/taskScope";
 import { cardWorth } from "@/lib/projectTimeline";
 
 // A new member's way in (#1000): one open first task (#277), before the
@@ -18,7 +19,7 @@ export async function loadFirstHelp(projectSlug: string, userId: string): Promis
   const mine = await prisma.kanbanCard.findMany({ where: { projectSlug, assigneeId: userId }, select: { id: true, title: true, column: true }, orderBy: { createdAt: "asc" }, take: 20 });
   if (mine.some((c) => c.column === "REVIEW" || c.column === "DONE")) return null;
   if (mine.length) return { state: "mine", card: { id: mine[0].id, title: mine[0].title } };
-  const free = { projectSlug, assigneeId: null, column: { in: ["TODO", "DOING"] }, source: { not: "github" }, ...NOT_BLOCKED };
+  const free = { projectSlug, assigneeId: null, column: { in: TAKEABLE }, source: { not: "github" }, ...NOT_BLOCKED };
   const [first, count] = await Promise.all([
     prisma.kanbanCard.findMany({
       where: { ...free, openToPublic: true },

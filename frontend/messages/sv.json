@@ -858,7 +858,8 @@
     "stayPrivate": "Fortsätt privat",
     "publishYes": "Publicera",
     "heading": "📝 Utkast",
-    "bodyLead": "Bara projektets medlemmar ser det här. När ni är nöjda publicerar ni projektet, så att alla kan hitta det och vara med."
+    "bodyLead": "Bara projektets medlemmar ser det här. När ni är nöjda publicerar ni projektet, så att alla kan hitta det och vara med.",
+    "youAndLink": "Du och den som får din länk ser det."
   },
   "ProjectSideNav": {
     "navTasksThree": "Uppgifter",
@@ -8991,8 +8992,10 @@
     "thanksApproved": "Tack! {name} fick {worth} TT",
     "answerToTask": "Gör en ny uppgift av svaret",
     "taskAdded": "Uppgiften ligger under Fler uppgifter.",
-    "error_gone": "uppgiften är redan inlämnad eller har ändrats.",
-    "error_words": "skriv först hur det gick."
+    "error_gone": "någon annan hann före, så uppgiften väntar inte längre.",
+    "error_words": "skriv först hur det gick.",
+    "error_onCard": "uppgiften har steg kvar. Öppna den och gör klart där.",
+    "error_changed": "uppgiften ändrades just nu. Försök igen."
   },
   "MyDay": {
     "onlyYou": "Bara du ser den här ordningen. Uppgifterna finns kvar i projekten.",
@@ -9142,7 +9145,10 @@
     "doneYou": "Du är klar och fick {count} TT. Tack!",
     "doneOther": "{name} är klar och fick {count} TT.",
     "failed": "Det gick inte. Försök igen.",
-    "stepsOther": "Stegen"
+    "stepsOther": "Stegen",
+    "gone": "Uppgiften är redan godkänd eller tillbakaskickad. Ladda om sidan.",
+    "changed": "Uppgiften har ändrats sedan du läste den. Läs igen innan du svarar.",
+    "howSaved": "Det blir en kommentar på uppgiften, som alla som ser tavlan kan läsa."
   },
   "NewTask": {
     "question": "Vad behöver bli gjort?",

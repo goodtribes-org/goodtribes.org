@@ -63,6 +63,7 @@ export default function TasksPage({
   milestones,
   openCardId,
   stepFilter = null,
+  showFree = false,
 }: {
   projectSlug: string;
   project: { title: string; color: string };
@@ -76,6 +77,7 @@ export default function TasksPage({
   openCardId?: string | null;
   // L3a (#762): the step whose cards to show, from Resan (?steg=).
   stepFilter?: string | null;
+  showFree?: boolean;
 }) {
   const t = useTranslations("TasksPage");
   // #840 (Codex and Claude's recommendation, Niklas "Ja, bygg den"): in the
@@ -104,8 +106,8 @@ export default function TasksPage({
     }
     const saved = localStorage.getItem(storageKey);
     if (saved === "list" || saved === "board" || saved === "gantt") setView(saved);
-    else if (stepFilter) setView("board");
-  }, [storageKey, openCardId, stepFilter, threeColumns]);
+    else if (stepFilter || showFree) setView("board");
+  }, [storageKey, openCardId, stepFilter, showFree, threeColumns]);
 
   function switchView(v: View) {
     setView(v);
@@ -171,6 +173,7 @@ export default function TasksPage({
         onRequestAddDone={() => setAddColKey(null)}
         requestOpenCardId={openCardId}
         initialStepFilter={stepFilter}
+          showFree={showFree}
         leading={titleAndHelp}
         viewToggle={viewToggle}
         layout={view === "list" ? "list" : "board"}
@@ -205,6 +208,7 @@ export default function TasksPage({
           onRequestAddDone={() => setAddColKey(null)}
           requestOpenCardId={openCardId}
           initialStepFilter={stepFilter}
+          showFree={showFree}
           leading={titleAndHelp}
           viewToggle={viewToggle}
         />

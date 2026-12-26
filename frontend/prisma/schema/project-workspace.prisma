@@ -76,6 +76,12 @@ model KanbanCard {
   // That person can't approve it to Done; another lead does.
   viaAssistantUserId String?
 
+  // When the card last went to Review, and the comment that said how it went
+  // (#1000; plain id, null when handed in without words). An approval names
+  // both, so nobody approves something other than what they read.
+  handedInAt      DateTime?
+  handInCommentId String?
+
   // Which phase and step of the journey this card is work for (stepKey =
   // an INITIATIVE_CHECKLIST_ITEMS key of that phase). Lets a phase gate show
   // the work behind it, not just the documents. Null = not tied to a phase

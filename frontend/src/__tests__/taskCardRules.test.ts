@@ -1,4 +1,4 @@
-import { isLastStep, onePayee, resultComment, taskView } from "@/lib/taskCardRules";
+import { finishOnCard, handInSeen, isLastStep, onePayee, resultComment, taskView } from "@/lib/taskCardRules";
 
 describe("Uppgiftskortet", () => {
   it("shows one view per state and reader", () => {
@@ -24,9 +24,23 @@ describe("Uppgiftskortet", () => {
     expect(onePayee({ assigneeId: "ali", tokens: 20, steps: [{ completedById: "eva" }] })).toBeNull();
     expect(onePayee({ assigneeId: null, tokens: 20, steps: [] })).toBeNull();
   });
-  it("puts the doer's last words first, only while it waits", () => {
-    const list = [{ authorId: "ali", n: 1 }, { authorId: "ali", n: 2 }, { authorId: "eva", n: 3 }];
-    expect(resultComment({ column: "REVIEW", assigneeId: "ali" }, list)).toEqual({ authorId: "ali", n: 2 });
-    expect(resultComment({ column: "DOING", assigneeId: "ali" }, list)).toBeNull();
+  it("puts the words of this hand-in first, only while it waits, and never an earlier comment", () => {
+    const list = [{ id: "a" }, { id: "b" }];
+    expect(resultComment({ column: "REVIEW", handInCommentId: "a" }, list)).toEqual({ id: "a" });
+    expect(resultComment({ column: "REVIEW", handInCommentId: null }, list)).toBeNull();
+    expect(resultComment({ column: "REVIEW", handInCommentId: "hidden" }, list)).toBeNull();
+    expect(resultComment({ column: "DOING", handInCommentId: "a" }, list)).toBeNull();
+  });
+  it("tells one hand-in from the next, and one payout from another", () => {
+    const at = new Date("2026-12-26T15:00:00.000Z");
+    const read = { handedInAt: at, handInCommentId: "a", assigneeId: "ali", tokens: 20, steps: [{ id: "1", completedById: "ali" }, { id: "2", completedById: "eva" }] };
+    expect(handInSeen({ ...read, handedInAt: at.toISOString(), steps: [...read.steps].reverse() })).toBe(handInSeen(read));
+    for (const change of [{ handedInAt: new Date() }, { handInCommentId: "b" }, { assigneeId: "eva" }, { tokens: 40 }, { steps: [] }]) expect(handInSeen({ ...read, ...change })).not.toBe(handInSeen(read));
+  });
+  it("sends finishing to the card when steps are left or a lead shares the pay", () => {
+    expect(finishOnCard([], "ali", true)).toBe(false);
+    expect(finishOnCard([{ done: false }], "ali", false)).toBe(true);
+    const shared = [{ done: true, completedById: "eva" }];
+    expect([finishOnCard(shared, "ali", true), finishOnCard(shared, "ali", false)]).toEqual([true, false]);
   });
 });

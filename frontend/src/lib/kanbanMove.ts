@@ -1,3 +1,4 @@
+import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { markStepDoneIfCardsDone } from "@/lib/ideaStepCards";
 import { revalidatePath } from "next/cache";
@@ -10,6 +11,7 @@ import { createNotification } from "@/lib/notify";
 import { GITHUB_CARD_LOCKED_MESSAGE } from "@/lib/githubSync";
 import { agentUserIds } from "@/lib/aiAgents";
 import { anotherLeadMustApprove } from "@/lib/assistantApprovalRules";
+import { handInSeen } from "@/lib/taskCardRules";
 
 async function updateStreak(userId: string, projectSlug: string) {
   const project = await prisma.project.findUnique({
@@ -50,11 +52,24 @@ export type MoveOverrides = {
   assigneeId?: string | null;
 };
 
+/** What a caller holds the move to (#1000). */
+export type MoveOpts = {
+  /** The column the card must still be in; otherwise "gone". */
+  from?: string;
+  /** What the lead had in front of them (handInSeen); otherwise "changed". */
+  seen?: string;
+  /** Handing in: what is left on the list counts as done by the mover, and the words are kept as a comment. */
+  handIn?: { text: string };
+};
+
+class StaleCard extends Error {}
+
 export const SELF_APPROVAL_MESSAGE = "Din assistent har arbetat på kortet, så en annan ledare godkänner det.";
 
-export async function moveKanbanCard(cardId: string, newColumn: string, userId: string, overrides?: MoveOverrides) {
+export async function moveKanbanCard(cardId: string, newColumn: string, userId: string, overrides?: MoveOverrides, opts: MoveOpts = {}) {
   const card = await prisma.kanbanCard.findUnique({ where: { id: cardId } });
   if (!card) return { error: "Card not found" };
+  if (opts.from && card.column !== opts.from) return { error: "gone" };
   // A GitHub-mirrored card's column is derived from the issue's state, and this
   // path mints tokens on completion — moving one would pay out for work the app
   // does not own, and the next sync would undo the move anyway.
@@ -73,11 +88,11 @@ export async function moveKanbanCard(cardId: string, newColumn: string, userId: 
   const allowed = (await isRealMember(project.id, userId)) || isCardClaimant(card, userId);
   if (!allowed) return { error: "Not authorized" };
 
-  const subtasks = await prisma.kanbanCardSubtask.findMany({
+  const subtasks = (await prisma.kanbanCardSubtask.findMany({
     where: { cardId: card.id },
     orderBy: { order: "asc" },
     select: { id: true, title: true, done: true, completedById: true },
-  });
+  })).map((s) => (opts.handIn && !s.done ? { ...s, done: true, completedById: userId } : s));
 
   // A card with subtasks can't reach Review or Done until every subtask is
   // checked off — that's the only signal we have for "who actually did this".
@@ -140,54 +155,87 @@ export async function moveKanbanCard(cardId: string, newColumn: string, userId: 
   const shouldLockPriority = (targetColumn === "DOING" || targetColumn === "DONE") && !card.priorityLockedAt;
   const tokenValue = card.lockedTokenValue ?? getPriorityTokenValue(card.priority);
 
-  const updated = await prisma.kanbanCard.update({
-    where: { id: cardId },
-    data: {
-      column: targetColumn,
-      order: (maxOrder._max.order ?? -1) + 1,
-      ...(shouldLockPriority ? { priorityLockedAt: new Date(), lockedTokenValue: tokenValue } : {}),
-    },
+  const entersReview = targetColumn === "REVIEW" && card.column !== "REVIEW";
+  const landsInDone = targetColumn === "DONE" && card.column !== "DONE";
+  const leavesDone = card.column === "DONE" && targetColumn !== "DONE";
+
+  // The move and what it pays (or takes back) are one: two leads answering
+  // the same card at once can't both get through (#1000). The update waits
+  // for the other one and then finds the card changed.
+  const result = await prisma.$transaction(async (tx) => {
+    const moved = await tx.kanbanCard.updateMany({
+      where: { id: cardId, column: card.column, assigneeId: card.assigneeId, priority: card.priority, lockedTokenValue: card.lockedTokenValue, handedInAt: card.handedInAt },
+      data: {
+        column: targetColumn,
+        order: (maxOrder._max.order ?? -1) + 1,
+        ...(shouldLockPriority ? { priorityLockedAt: new Date(), lockedTokenValue: tokenValue } : {}),
+        // Without words an earlier comment must not stand in for them.
+        ...(entersReview ? { handedInAt: new Date(), handInCommentId: null } : {}),
+      },
+    });
+    if (moved.count === 0) throw new StaleCard();
+    if (opts.seen !== undefined) {
+      const steps = await tx.kanbanCardSubtask.findMany({ where: { cardId }, select: { id: true, completedById: true } });
+      if (handInSeen({ ...card, tokens: tokenValue, steps }) !== opts.seen) throw new StaleCard();
+    }
+    let comment: Awaited<ReturnType<typeof writeHandIn>> = null;
+    if (opts.handIn) comment = await writeHandIn(tx, cardId, userId, opts.handIn.text, entersReview);
+
+    let payees: { userId: string }[] = [];
+    if (landsInDone) {
+      const alreadyPaid = await tx.tokenLedger.count({ where: { kanbanCardId: card.id } });
+      if (alreadyPaid === 0) {
+        // Apply any reassignments made in the payout preview dialog — persisted
+        // for real (not just this one payout) so the subtask/card keep showing
+        // the corrected credit afterwards.
+        let payoutSubtasks = subtasks;
+        let payoutAssigneeId = card.assigneeId;
+
+        if (overrides?.subtaskCompletedBy) {
+          const reassignments = Object.entries(overrides.subtaskCompletedBy);
+          for (const [subtaskId, completedById] of reassignments) {
+            await tx.kanbanCardSubtask.update({ where: { id: subtaskId }, data: { completedById } });
+          }
+          const bySubtaskId = new Map(reassignments);
+          payoutSubtasks = subtasks.map((s) => (bySubtaskId.has(s.id) ? { ...s, completedById: bySubtaskId.get(s.id)! } : s));
+        }
+
+        if (overrides?.assigneeId !== undefined && !payoutSubtasks.some((s) => s.completedById)) {
+          payoutAssigneeId = overrides.assigneeId;
+          if (overrides.assigneeId !== card.assigneeId) {
+            await tx.kanbanCard.update({ where: { id: card.id }, data: { assigneeId: overrides.assigneeId } });
+          }
+        }
+
+        payees = await mintCardCompletion(tx, {
+          card: { id: card.id, projectSlug: card.projectSlug, title: card.title, priority: card.priority, createdById: card.createdById, viaAssistantUserId: card.viaAssistantUserId },
+          tokenValue,
+          subtasks: payoutSubtasks,
+          assigneeId: payoutAssigneeId,
+          approverId: userId,
+        });
+      }
+    }
+    // Moving a card back out of Done means its completion no longer stands —
+    // any tokens it paid out are reversed so re-completing it later mints a
+    // fresh payout instead of leaving the original one to stand unearned.
+    const revokedUserIds = leavesDone ? await reverseCardTokens(tx, card.id) : [];
+    return { updated: await tx.kanbanCard.findUniqueOrThrow({ where: { id: cardId } }), comment, payees, revokedUserIds };
+  }).catch((e) => {
+    if (e instanceof StaleCard) return null;
+    throw e;
   });
+  if (!result) {
+    const now = await prisma.kanbanCard.findUnique({ where: { id: cardId }, select: { column: true } });
+    return { error: now?.column === card.column ? "changed" : "gone" };
+  }
+  const { updated, comment, payees, revokedUserIds } = result;
 
   await updateStreak(userId, card.projectSlug);
 
   // Tokens mint the moment a card actually lands in Done — a lead moving it
   // there (directly, or approving it out of Review) is the approval act.
-  if (targetColumn === "DONE" && card.column !== "DONE") {
-    const payees = await prisma.$transaction(async (tx) => {
-      const alreadyPaid = await tx.tokenLedger.count({ where: { kanbanCardId: card.id } });
-      if (alreadyPaid > 0) return [];
-
-      // Apply any reassignments made in the payout preview dialog — persisted
-      // for real (not just this one payout) so the subtask/card keep showing
-      // the corrected credit afterwards.
-      let payoutSubtasks = subtasks;
-      let payoutAssigneeId = card.assigneeId;
-
-      if (overrides?.subtaskCompletedBy) {
-        const reassignments = Object.entries(overrides.subtaskCompletedBy);
-        for (const [subtaskId, completedById] of reassignments) {
-          await tx.kanbanCardSubtask.update({ where: { id: subtaskId }, data: { completedById } });
-        }
-        const bySubtaskId = new Map(reassignments);
-        payoutSubtasks = subtasks.map((s) => (bySubtaskId.has(s.id) ? { ...s, completedById: bySubtaskId.get(s.id)! } : s));
-      }
-
-      if (overrides?.assigneeId !== undefined && !payoutSubtasks.some((s) => s.completedById)) {
-        payoutAssigneeId = overrides.assigneeId;
-        if (overrides.assigneeId !== card.assigneeId) {
-          await tx.kanbanCard.update({ where: { id: card.id }, data: { assigneeId: overrides.assigneeId } });
-        }
-      }
-
-      return mintCardCompletion(tx, {
-        card: { id: card.id, projectSlug: card.projectSlug, title: card.title, priority: card.priority, createdById: card.createdById, viaAssistantUserId: card.viaAssistantUserId },
-        tokenValue,
-        subtasks: payoutSubtasks,
-        assigneeId: payoutAssigneeId,
-        approverId: userId,
-      });
-    });
+  if (landsInDone) {
     // The last of a step's cards in Done: the step is done (#200).
     if (project) await markStepDoneIfCardsDone(project.id, card, userId);
     // An agent's share lands with Stiftelsen GoodTribes (payeeFor in
@@ -208,19 +256,13 @@ export async function moveKanbanCard(cardId: string, newColumn: string, userId: 
     if (card.openToPublic) await suggestInvite(project.id, card.id);
   }
 
-  // Moving a card back out of Done means its completion no longer stands —
-  // any tokens it paid out are reversed so re-completing it later mints a
-  // fresh payout instead of leaving the original one to stand unearned.
-  if (card.column === "DONE" && targetColumn !== "DONE") {
-    const revokedUserIds = await prisma.$transaction((tx) => reverseCardTokens(tx, card.id));
-    for (const revokedUserId of revokedUserIds) {
-      await createNotification({
-        userId: revokedUserId,
-        type: "card_tokens_revoked",
-        title: `Tribe Tokens för ”${card.title}” togs tillbaka när kortet lämnade Klart`,
-        url: `/projects/${card.projectSlug}/tokens`,
-      });
-    }
+  for (const revokedUserId of revokedUserIds) {
+    await createNotification({
+      userId: revokedUserId,
+      type: "card_tokens_revoked",
+      title: `Tribe Tokens för ”${card.title}” togs tillbaka när kortet lämnade Klart`,
+      url: `/projects/${card.projectSlug}/tokens`,
+    });
   }
 
   // Handed in: the leads are the ones who can approve it, so tell them.
@@ -245,7 +287,17 @@ export async function moveKanbanCard(cardId: string, newColumn: string, userId: 
   revalidatePath(`/projects/${card.projectSlug}/tasks`);
   revalidatePath(`/projects/${card.projectSlug}/tokens`);
 
-  return { ok: true, card: updated };
+  return { ok: true, card: updated, comment };
+}
+
+// The words and the ticked steps go in with the move, so a hand-in that
+// loses to another leaves nothing behind.
+async function writeHandIn(tx: Prisma.TransactionClient, cardId: string, userId: string, text: string, entersReview: boolean) {
+  await tx.kanbanCardSubtask.updateMany({ where: { cardId, done: false }, data: { done: true, completedById: userId, completedAt: new Date() } });
+  if (!text) return null;
+  const comment = await tx.kanbanCardComment.create({ data: { cardId, authorId: userId, body: text }, include: { author: { select: { id: true, name: true } } } });
+  if (entersReview) await tx.kanbanCard.update({ where: { id: cardId }, data: { handInCommentId: comment.id } });
+  return comment;
 }
 
 // The text is Swedish like the board's other notices (cardHelp.ts): the move
