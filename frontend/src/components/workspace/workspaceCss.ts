@@ -21,6 +21,10 @@ export const WORKSPACE_CSS = `
 [data-three-col] [data-legacy-phase-strip] { display: none; }
 [data-aside-resizer]:has(+ aside:empty) { display: none; }
 [data-three-col] [data-phase-page] > :not([data-wide]), [data-three-col] [data-phase-line] { width: 100%; max-width: 720px; margin-inline: auto; }
+/* Kartan (#988) shows the journey itself, so Hem has no phase line above it, and
+   the room's other pages are links under the map instead of a second row of tabs. */
+[data-three-col]:has([data-project-map]) [data-phase-line]:not([id]), [data-three-col]:has([data-project-map]) [data-hub-tabs] { display: none; }
+[data-three-col]:has([data-project-map]) { --aside-start: clamp(320px, 27vw, 480px); }
 [data-three-col] [data-step-card] { margin-top: 18px; padding: 0; box-shadow: none; }
 @media (min-width: 1024px) {
   body:has([data-three-col]) header[data-site-header] { position: sticky; top: 0; background: #fff; }

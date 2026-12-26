@@ -130,7 +130,7 @@ export default function KanbanBoard({
   );
   const locale = useLocale();
   const tStep = useTranslations("ProjectPhaseChecklist");
-  // ?fran=mitt (Mitt GoodTribes), oversikt (Resan's Översikt) or steg (a
+  // ?fran=mitt (Mitt GoodTribes), karta (Hem), oversikt (Resan's Översikt) or steg (a
   // step's task list, with ?steg=): the way back, read once from the link
   // after hydration (the server doesn't see it).
   const [backLink, setBackLink] = useState<{ href: string; label: string } | null>(null);
@@ -143,6 +143,7 @@ export default function KanbanBoard({
     // a69830cf).
     const card = sp.get("card");
     if (from === "mitt" || from === "mitt-alla") setBackLink({ href: `/my-goodtribes?tab=tasks${from === "mitt-alla" ? "&alla=1" : ""}${card ? `#kort-${card}` : ""}`, label: t("backToMine") });
+    else if (from === "karta") setBackLink({ href: `/projects/${projectSlug}/arbetsyta`, label: t("backToMap") });
     else if (from === "oversikt") setBackLink({ href: `/projects/${projectSlug}/tidslinje`, label: t("backToOverview") });
     else if (from === "steg" && step) {
       // Back to the step's own phase page (Dröm to Impact), not always Dröm.
