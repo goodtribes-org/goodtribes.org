@@ -110,7 +110,7 @@ function TaskCardImpl({ card, project, members, currentUserId, isMember, isLead,
   };
   const open = (p: Panel | undefined, keep = "") => { setAsk(p); setText(keep); setError(undefined); };
   // The board's own sentences are Swedish; its codes are English and say nothing to a reader.
-  const why = (e: unknown) => (e === "gone" || e === "changed" || e === "not_yours" || e === "own_dream" ? t(e) : typeof e === "string" && locale === "sv" && /[åäö]/i.test(e) ? e : t("failed"));
+  const why = (e: unknown) => (e === "gone" || e === "changed" || e === "not_yours" || e === "own_dream" || e === "for_many" ? t(e) : typeof e === "string" && locale === "sv" && /[åäö]/i.test(e) ? e : t("failed"));
 
   /** Runs something against the server; it returns an error to show, or nothing. */
   async function run(act: () => Promise<string | void>) {
@@ -138,13 +138,21 @@ function TaskCardImpl({ card, project, members, currentUserId, isMember, isLead,
     const res = isMember ? await takeCard(card.id) : await claimCard(card.id);
     const bad = failed(res);
     if (bad) return "error" in res && ["taken", "Someone already claimed this task"].includes(String(res.error)) ? t("taken") : bad;
+    // Open to several (#1010): this one stays, and one's own card opens.
+    if (c.forMany) {
+      const own = "cardId" in res ? res.cardId : "card" in res ? res.card?.id : undefined;
+      window.location.assign(`/${locale}/projects/${card.projectSlug}/tasks?card=${own ?? card.id}`);
+      return;
+    }
     const me = members.find((m) => m.id === currentUserId) ?? null;
     patch({ assigneeId: currentUserId, assignee: me ?? (currentUserId ? { id: currentUserId, name: t("you") } : null) });
   });
   const giveBack = () => run(async () => {
-    const res = isMember ? await updateCard(card.id, { assigneeId: null }) : await abandonCard(card.id);
+    const res = isMember && !c.forManyFromId ? await updateCard(card.id, { assigneeId: null }) : await abandonCard(card.id);
     const bad = failed(res);
     if (bad) return bad;
+    // The task is still open for others; one's own card of it is gone.
+    if (c.forManyFromId) return window.location.assign(`/${locale}/projects/${card.projectSlug}/tasks`);
     patch({ assigneeId: null, assignee: null, claimedAt: null });
   });
 
@@ -221,7 +229,7 @@ function TaskCardImpl({ card, project, members, currentUserId, isMember, isLead,
   };
   const choose = (data: Parameters<typeof updateCard>[1], p: Partial<Card>) => keep(p, () => updateCard(card.id, data));
 
-  const status = { github: "GitHub", free: t(c.column === "BACKLOG" ? "statusWish" : "statusFree"), mine: t("statusMine"), theirs: t("statusTheirs", { name: who }), handedIn: t("statusHandedIn"), approve: t("statusApprove"), done: t("statusDone") }[view];
+  const status = { github: "GitHub", free: t(c.forMany ? "statusMany" : c.column === "BACKLOG" ? "statusWish" : "statusFree"), mine: t("statusMine"), theirs: t("statusTheirs", { name: who }), handedIn: t("statusHandedIn"), approve: t("statusApprove"), done: t("statusDone") }[view];
   const wrap = panel ? "px-5" : "px-5 sm:px-8";
   const showFooter = !editing && !locked && ((view === "free" && (canWork || !!c.openToPublic)) || view === "mine" || view === "approve" || (view === "handedIn" && mine));
 
@@ -243,7 +251,7 @@ function TaskCardImpl({ card, project, members, currentUserId, isMember, isLead,
               if (bad) return bad;
               patch({ title, description: description || null });
               if (isLead && reason !== (c.firstTaskWhy ?? "")) {
-                const no = failed(await saveFirstTask(card.id, !!c.openToPublic, { why: reason, time: c.firstTaskTime, place: c.firstTaskPlace, choose: !!c.firstTaskChoose, question: c.firstTaskQuestion, maxOffers: c.firstTaskMaxOffers }));
+                const no = failed(await saveFirstTask(card.id, !!c.openToPublic, { why: reason, time: c.firstTaskTime, place: c.firstTaskPlace, choose: !!c.firstTaskChoose, question: c.firstTaskQuestion, maxOffers: c.firstTaskMaxOffers, many: !!c.forMany }));
                 if (no) return no;
                 patch({ firstTaskWhy: reason || null });
               }
@@ -320,14 +328,14 @@ function TaskCardImpl({ card, project, members, currentUserId, isMember, isLead,
                   <div className={`grid gap-4 pb-2 pt-2 ${panel ? "" : "sm:grid-cols-2"}`}>
                     {isMember && (
                       <>
-                        <Field label={t("whoDoes")}>
+                        {!c.forMany && <Field label={t("whoDoes")}>
                           <select value={c.assigneeId ?? ""} onChange={(e) => { const id = e.target.value || null; void choose({ assigneeId: id }, { assigneeId: id, assignee: members.find((m) => m.id === id) ?? null }); }} className={FIELD}>
-                            <option value="">{t("whoever")}</option>
+                            {!c.forManyFromId && <option value="">{t("whoever")}</option>}
                             {members.filter((m) => m.id === c.assigneeId || !isForOthers(c, m.id)).map((m) => <option key={m.id} value={m.id}>{m.name ?? t("someone")}</option>)}
                             {/* A helper or an agent isn't in the team's list, but has the card. */}
                             {c.assigneeId && !members.some((m) => m.id === c.assigneeId) && <option value={c.assigneeId}>{who}</option>}
                           </select>
-                        </Field>
+                        </Field>}
                         <Field label={t("partOf")}>
                           <select value={c.phase ? (c.stepKey ? `${c.phase}:${c.stepKey}` : c.phase) : ""} onChange={(e) => { const [phase, stepKey] = e.target.value.split(":"); const s = { phase: phase || null, stepKey: stepKey || null }; void choose({ step: s }, s); }} className={FIELD}>
                             <option value="">{tOld("stepNone")}</option>
@@ -360,7 +368,7 @@ function TaskCardImpl({ card, project, members, currentUserId, isMember, isLead,
                       {isLead && (
                         <div>
                           <label className={`flex min-h-11 cursor-pointer items-center gap-3 text-[16px] ${INK}`}>
-                            <input type="checkbox" checked={!!c.openToPublic} className="h-5 w-5 accent-[var(--c)]" onChange={(e) => { const next = e.target.checked; void keep({ openToPublic: next }, () => setCardOpenToPublic(card.id, next)); }} />
+                            <input type="checkbox" checked={!!c.openToPublic} className="h-5 w-5 accent-[var(--c)]" onChange={(e) => { const next = e.target.checked; void keep({ openToPublic: next, ...(next ? {} : { forMany: false }) }, () => setCardOpenToPublic(card.id, next)); }} />
                             {t("openToAll")}
                           </label>
                           {c.openToPublic && <FirstTaskEditor card={c} onSaved={patch} />}

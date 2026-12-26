@@ -5496,6 +5496,10 @@
           "number": "15",
           "unit": "minutes"
         },
+        "MIN30": {
+          "number": "30",
+          "unit": "minutes"
+        },
         "HOUR1": {
           "number": "1",
           "unit": "hour"
@@ -6230,6 +6234,7 @@
     "myOffer_WITHDRAWN": "You withdrew",
     "withdraw": "Undo",
     "time_MIN15": "15 min",
+    "time_MIN30": "30 min",
     "time_HOUR1": "≈1 h",
     "time_HOURS2_4": "2–4 h",
     "time_RECURRING": "Recurring",
@@ -6318,7 +6323,22 @@
     "newAccountCap": "New accounts can have at most {count} first tasks going at once. Finish one, or wait until a project has answered your sign-up.",
     "newAccount": "New account ({days, plural, =0 {today} one {# day} other {# days}})",
     "createdHeading": "Your dream is created 🎉",
-    "createdLater": "Later"
+    "createdLater": "Later",
+    "whoMany": "Several people, each on their own",
+    "whoManyHelp": "The task stays open, and everyone who takes it gets a card of their own. Good when you want answers from many people.",
+    "saveFailed": "It couldn't be saved. Reload the page and try again.",
+    "sheetWhoSeesMany": "You get a card of your own on the project's task board, which every visitor can see with your name and what you write. Don't write anything private about yourself or others. You start following the project and can leave the task whenever you like.",
+    "submitMany": "I'll do it",
+    "loginNoteMany": "Not logged in? You log in with your email and come back here.",
+    "continueMine": "Continue your task",
+    "seeMine": "See what you wrote",
+    "moreTasks": "More ways to help",
+    "help_MIN15": "Help out for 15 minutes",
+    "help_MIN30": "Help out for half an hour",
+    "help_HOUR1": "Help out for an hour",
+    "help_HOURS2_4": "Help out for a few hours",
+    "help_RECURRING": "Help out now and then",
+    "help_ANY": "Help out with a task"
   },
   "FirstTasksDiscover": {
     "readTask": "Read about the task",
@@ -9159,7 +9179,9 @@
     "openTask": "Open the task",
     "forOthers": "Let someone else read your dream",
     "own_dream": "Someone reading it for the first time sees whether it comes across. You can carry on even if nobody takes the task.",
-    "inviteSomeone": "Invite someone"
+    "inviteSomeone": "Invite someone",
+    "statusMany": "Open to several",
+    "for_many": "This task is open to several people, so nobody is given the task itself. Whoever takes it gets a card of their own."
   },
   "NewTask": {
     "question": "What needs doing?",

@@ -13,7 +13,7 @@ export type FirstHelp =
   | { state: "others" }
   | { state: "none" };
 
-const TIMES: (FirstTaskTime | null)[] = ["MIN15", "HOUR1", "HOURS2_4", "RECURRING", null];
+const TIMES: (FirstTaskTime | null)[] = ["MIN15", "MIN30", "HOUR1", "HOURS2_4", "RECURRING", null];
 
 export async function loadFirstHelp(projectSlug: string, userId: string): Promise<FirstHelp | null> {
   const mine = await prisma.kanbanCard.findMany({ where: { projectSlug, assigneeId: userId }, select: { id: true, title: true, column: true }, orderBy: { createdAt: "asc" }, take: 20 });

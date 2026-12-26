@@ -84,6 +84,8 @@ function TakeSheet({ task, slug, projectTitle, userId, textLang, onClose, onDone
         return setError(res.error === "new_account_cap" ? t("newAccountCap", { count: NEW_ACCOUNT_MAX_OPEN }) : gone ? t("alreadyTaken") : t("error"));
       }
       try { localStorage.removeItem(draftKey(task.id)); } catch {}
+      // Open to several (#1010): straight to one's own card, where it is done.
+      if (task.many) return window.location.assign(`/${locale}/projects/${slug}/tasks?card=${res.cardId ?? task.id}`);
       setSent(true);
       onDone();
     });
@@ -103,25 +105,32 @@ function TakeSheet({ task, slug, projectTitle, userId, textLang, onClose, onDone
             </div>
             {task.why && <p lang={textLang} className="text-sm text-dark-slate/70">{task.why}</p>}
             <TaskChips task={task} />
+            {task.steps.length > 0 && (
+              <ol lang={textLang} className="flex flex-col gap-2.5">
+                {task.steps.map((s, i) => (
+                  <li key={i} className="flex gap-3 text-[16px] leading-snug text-dark-slate"><span aria-hidden className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[color:var(--t)] text-sm font-bold text-[color:var(--c)]">{i + 1}</span><span className="min-w-0 break-words pt-0.5">{s}</span></li>
+                ))}
+              </ol>
+            )}
             <p className="rounded-2xl bg-seagrass/10 p-3 text-sm text-seagrass">
               {t("sheetInfo")} {task.choose && t("sheetInfoChoose")}
             </p>
-            <p className="text-sm text-dark-slate/70">{task.choose ? t("sheetWhoSeesChoose") : t("sheetWhoSeesTake")}</p>
+            <p className="text-sm text-dark-slate/70">{t(task.choose ? "sheetWhoSeesChoose" : task.many ? "sheetWhoSeesMany" : "sheetWhoSeesTake")}</p>
             {task.choose && task.question && (
               <label className="flex flex-col gap-1.5 text-sm font-semibold text-dark-slate">
                 {t("questionLabel", { question: task.question })}
                 <textarea value={answer} onChange={(e) => setAnswer(e.target.value)} rows={2} placeholder={t("answerPlaceholder")} className="rounded-xl border border-muted-teal/40 p-3 text-sm font-normal" />
               </label>
             )}
-            <label className="flex flex-col gap-1.5 text-sm font-semibold text-dark-slate">
+            {!task.many && <label className="flex flex-col gap-1.5 text-sm font-semibold text-dark-slate">
               {t("messageLabel")}
               <textarea value={message} onChange={(e) => setMessage(e.target.value)} rows={2} placeholder={t("messagePlaceholder")} className="rounded-xl border border-muted-teal/40 p-3 text-sm font-normal" />
-            </label>
+            </label>}
             {error && <p className="text-sm text-watermelon">{error}</p>}
             <button type="button" onClick={submit} disabled={pending} className="rounded-full bg-coral px-4 py-3 font-bold text-white hover:bg-coral/90 disabled:opacity-60">
-              {pending ? t("sending") : task.choose ? t("submitOffer") : t("submitTake")}
+              {pending ? t("sending") : t(task.choose ? "submitOffer" : task.many ? "submitMany" : "submitTake")}
             </button>
-            {!userId && <p className="text-center text-xs text-dark-slate/50">{t("loginNote")}</p>}
+            {!userId && <p className="text-center text-xs text-dark-slate/50">{t(task.many ? "loginNoteMany" : "loginNote")}</p>}
           </div>
         ) : (
           <div className="flex flex-col items-center gap-3 py-4 text-center">
@@ -151,6 +160,11 @@ export default function FirstTasksPanel({ tasks, slug, projectTitle, userId, tex
   const searchParams = useSearchParams();
   const pathname = usePathname();
   const handled = useRef<string | null>(null);
+  const locale = useLocale();
+  // With a task open to several (#1010) that one leads, and the rest are a short list.
+  const lead = tasks[0]?.many ? tasks[0] : null;
+  const boxes = lead ? [lead] : tasks;
+  const rows = lead ? tasks.slice(1) : [];
 
   // ?take=<card> — back from the login page, or from the list of all first
   // tasks (#279), or "Läs om uppgiften" on the start page: open that task.
@@ -174,8 +188,10 @@ export default function FirstTasksPanel({ tasks, slug, projectTitle, userId, tex
     // Also when logged out (from the list of all first tasks): they write
     // first and log in when they send.
     const task = tasks.find((x) => x.id === takeId);
-    if (task) setOpen(task);
-  }, [takeId, tasks, router, pathname, searchParams]);
+    // Their own card, if they already have one of it.
+    if (task?.mine) window.location.assign(`/${locale}/projects/${slug}/tasks?card=${task.mine.id}`);
+    else if (task) setOpen(task);
+  }, [takeId, tasks, router, pathname, searchParams, locale, slug]);
 
   // With no open tasks left (the last one was just taken) only the sheet's
   // confirmation stays. The sheet keeps its place in the tree either way, so
@@ -186,7 +202,7 @@ export default function FirstTasksPanel({ tasks, slug, projectTitle, userId, tex
       <>
       <p className="mb-3 text-sm leading-snug text-dark-slate/75">{t("panelIntro")}</p>
       <ul className="flex flex-col gap-2.5">
-        {tasks.map((task) => (
+        {boxes.map((task) => (
           <li key={task.id} className="rounded-2xl bg-[color:var(--t)] p-4">
             {task.time && <p className="mb-1 flex items-center gap-1.5 text-[15px] font-bold text-dark-slate"><Clock className="h-4 w-4" aria-hidden /> {t(`time_${task.time}`)}</p>}
             <p lang={textLang} className={`${DISPLAY} hyphens-auto break-words text-lg font-bold leading-tight text-dark-slate`}>{task.title}</p>
@@ -196,7 +212,9 @@ export default function FirstTasksPanel({ tasks, slug, projectTitle, userId, tex
               <span>{t("tokens", { count: task.tokens })}</span>
             </p>
             <div className="mt-2.5">
-              {task.myOffer === "PENDING" ? (
+              {task.mine ? (
+                <a href={`/${locale}/projects/${slug}/tasks?card=${task.mine.id}`} className="inline-flex min-h-11 items-center rounded-full bg-coral px-4 py-1.5 text-sm font-bold text-white hover:bg-coral/90">{t(task.mine.handedIn ? "seeMine" : "continueMine")}</a>
+              ) : task.myOffer === "PENDING" ? (
                 <span className="flex items-center gap-1.5 text-sm font-semibold text-dark-slate">
                   ✓ {t("myOffer_PENDING")}
                   <button type="button" onClick={() => startTransition(async () => { await withdrawOffer(task.id); router.refresh(); })} className="font-normal underline">
@@ -214,6 +232,21 @@ export default function FirstTasksPanel({ tasks, slug, projectTitle, userId, tex
           </li>
         ))}
       </ul>
+      {rows.length > 0 && (
+        <>
+          <p className="mt-5 text-[16px] font-bold text-dark-slate">{t("moreTasks")}</p>
+          <ul className="mt-1">
+            {rows.map((task) => (
+              <li key={task.id} className="border-b border-dark-slate/10 last:border-0">
+                <button type="button" data-take-button={task.id} disabled={task.full && task.myOffer !== "PENDING"} onClick={() => setOpen(task)} className="min-h-11 w-full py-2.5 text-left text-[15px] leading-snug text-dark-slate hover:underline disabled:no-underline">
+                  <span lang={textLang} className="hyphens-auto break-words font-semibold">{task.title}</span>
+                  <span className="block text-sm text-dark-slate/80">{[task.time && t(`time_${task.time}`), task.myOffer === "PENDING" ? t("myOffer_PENDING") : task.full ? t("full") : null].filter(Boolean).join(" · ")}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
       </>
       )}
       {open && (

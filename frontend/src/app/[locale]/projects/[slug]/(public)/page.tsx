@@ -293,6 +293,8 @@ export default async function ProjectDetailPage({
   // own story in one white box, and one narrow box with how to join in, where
   // they are, what they work for and how they decide.
   const github = await githubWorkCounts({ id: project.id, slug });
+  // A task open to several is the way in (#1010).
+  const wayIn = openFirstTasks[0]?.many ? openFirstTasks[0] : null;
   const work = workSoFar(kanbanCards, github.extraDone);
   // Without a picture the dream already stands in the picture's place (ProjectHero).
   const quote = project.imageUrl ? founderWords.dream : null;
@@ -650,7 +652,7 @@ export default async function ProjectDetailPage({
       {!isRealMember && (
         <div className="sticky z-30 flex items-center gap-3 border-t border-[#E4E4DF] bg-white px-4 py-3 lg:hidden" style={{ bottom: "var(--personal-bar-h, 0px)" }}>
           <p className="min-w-0 flex-1 text-xs text-dark-slate/60">{t("mobileHelpNote")}</p>
-          <Link href={`/projects/${slug}/stod`} className="rounded-xl bg-coral px-5 py-2.5 font-bold text-white">{t("mobileHelpCta")}</Link>
+          <Link href={!wayIn ? `/projects/${slug}/stod` : wayIn.mine ? `/projects/${slug}/tasks?card=${wayIn.mine.id}` : `/projects/${slug}?take=${wayIn.id}`} className="rounded-xl bg-coral px-5 py-2.5 font-bold text-white">{t("mobileHelpCta")}</Link>
         </div>
       )}
     </div>

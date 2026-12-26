@@ -176,7 +176,7 @@ async function writeMintJournalLegs(
 export async function mintCardCompletion(
   tx: Prisma.TransactionClient,
   params: {
-    card: { id: string; projectSlug: string; title: string; priority: string; createdById: string; viaAssistantUserId?: string | null };
+    card: { id: string; projectSlug: string; title: string; priority: string; createdById: string; viaAssistantUserId?: string | null; forManyFromId?: string | null };
     tokenValue: number;
     subtasks: SubtaskForPayout[];
     assigneeId: string | null;
@@ -191,6 +191,7 @@ export async function mintCardCompletion(
     createdById: params.card.createdById,
     approverId: params.approverId,
     viaAssistantUserId: params.card.viaAssistantUserId,
+    forManyFromId: params.card.forManyFromId,
   });
   const reasons = {
     work: `Prioritetsbaserad utbetalning (${params.card.priority}): ${params.card.title}`,

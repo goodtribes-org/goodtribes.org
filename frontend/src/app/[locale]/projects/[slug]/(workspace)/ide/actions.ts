@@ -249,13 +249,21 @@ export async function startStepCard(projectSlug: string, cardId: string): Promis
   const session = await auth();
   if (!session?.user?.id) return { error: "Inte inloggad" };
   const userId = session.user.id;
-  const card = await prisma.kanbanCard.findUnique({ where: { id: cardId }, select: { projectSlug: true, column: true, assigneeId: true, title: true, createdById: true } });
+  const card = await prisma.kanbanCard.findUnique({ where: { id: cardId }, select: { projectSlug: true, column: true, assigneeId: true, title: true, createdById: true, forMany: true } });
   if (!card || card.projectSlug !== projectSlug) return { error: "Uppgiften finns inte." };
   if (!card.assigneeId && isForOthers(card, userId)) return { error: OWN_DREAM_MESSAGE };
   const project = await prisma.project.findUnique({ where: { slug: projectSlug }, select: { id: true } });
   if (!project || !(await isRealMember(project.id, userId))) return { error: "Bara projektets medlemmar kan ta uppgiften." };
   if (card.assigneeId && card.assigneeId !== userId) return { error: "Någon annan har redan uppgiften." };
   if (card.column !== "TODO" && card.column !== "BACKLOG") return { error: "Uppgiften är redan påbörjad." };
+  if (card.forMany) {
+    // Open to several (#1010): one's own card, which is what gets started.
+    const own = await (await import("@/lib/forMany")).takeForMany(cardId, userId);
+    if (!own) return { error: "Någon annan har redan uppgiften." };
+    if (own.isNew) await (await import("@/lib/kanbanMove")).moveKanbanCard(own.cardId, "DOING", userId);
+    revalidatePath(`/projects/${projectSlug}`, "layout");
+    return { ok: true };
+  }
   const { moveKanbanCard } = await import("@/lib/kanbanMove");
   if (!card.assigneeId) await prisma.kanbanCard.update({ where: { id: cardId }, data: { assigneeId: userId } });
   const moved = await moveKanbanCard(cardId, "DOING", userId);
@@ -548,7 +556,7 @@ async function buildStepDonePreview(projectSlug: string, projectId: string, step
     // "Klar" exists on the Dröm steps (setStepDone checks the key).
     where: { projectSlug, phase: { in: ["IDEA", "SPRINT"] }, stepKey, column: { not: "DONE" }, source: { not: "github" }, ...NOT_WAITED_FOR },
     select: {
-      id: true, title: true, column: true, priority: true, lockedTokenValue: true, assigneeId: true, createdById: true, viaAssistantUserId: true,
+      id: true, title: true, column: true, priority: true, lockedTokenValue: true, assigneeId: true, createdById: true, viaAssistantUserId: true, forManyFromId: true,
       awaitingDecisionAt: true, needsHelpAt: true, subtasks: { select: { id: true, done: true, completedById: true }, orderBy: { id: "asc" } },
     },
     orderBy: { createdAt: "asc" },
@@ -569,7 +577,7 @@ async function buildStepDonePreview(projectSlug: string, projectId: string, step
     // The same payouts the move mints: no bonus for one's own work (#918).
     const payouts =
       outcome === "done"
-        ? cardCompletionPayouts({ title: c.title, tokenValue: cardWorth(c), subtasks: c.subtasks, assigneeId: c.assigneeId, createdById: c.createdById, approverId: userId, viaAssistantUserId: c.viaAssistantUserId })
+        ? cardCompletionPayouts({ title: c.title, tokenValue: cardWorth(c), subtasks: c.subtasks, assigneeId: c.assigneeId, createdById: c.createdById, approverId: userId, viaAssistantUserId: c.viaAssistantUserId, forManyFromId: c.forManyFromId })
         : [];
     return { c, outcome, payouts };
   });

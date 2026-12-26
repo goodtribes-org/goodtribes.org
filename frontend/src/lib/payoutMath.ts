@@ -42,7 +42,8 @@ export type CardPayout = { userId: string; tokens: number; kind: "work" | "creat
 // approving it — otherwise a lead who leads alone, and anyone creating their
 // own cards, would earn extra for the same work. "Läs drömmen" is made for
 // every new project, so nobody gets a creator bonus for it either; whoever
-// approves the answer still does (Niklas, 2026-12-26).
+// approves the answer still does (Niklas, 2026-12-26). The same goes for a
+// task several people do (#1010): written once, not once per person.
 export function cardCompletionPayouts(params: {
   title: string;
   tokenValue: number;
@@ -51,13 +52,14 @@ export function cardCompletionPayouts(params: {
   createdById: string;
   approverId: string;
   viaAssistantUserId?: string | null;
+  forManyFromId?: string | null;
 }): CardPayout[] {
   const work = computeCardPayees(params);
   const own = new Set(work.map((p) => p.userId));
   if (params.viaAssistantUserId) own.add(params.viaAssistantUserId);
   return [
     ...work.map((p) => ({ ...p, kind: "work" as const })),
-    ...(own.has(params.createdById) || isMicroTask(params) ? [] : [{ userId: params.createdById, tokens: CREATOR_BONUS_TOKENS, kind: "creator" as const }]),
+    ...(own.has(params.createdById) || isMicroTask(params) || params.forManyFromId ? [] : [{ userId: params.createdById, tokens: CREATOR_BONUS_TOKENS, kind: "creator" as const }]),
     ...(own.has(params.approverId) ? [] : [{ userId: params.approverId, tokens: APPROVER_BONUS_TOKENS, kind: "approver" as const }]),
   ];
 }

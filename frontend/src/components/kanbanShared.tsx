@@ -54,6 +54,9 @@ export type Card = {
   firstTaskChoose?: boolean;
   firstTaskQuestion?: string | null;
   firstTaskMaxOffers?: number | null;
+  // Open to several, each on a card of their own; that card says where it came from (#1010).
+  forMany?: boolean;
+  forManyFromId?: string | null;
   createdById: string;
   createdByAi?: boolean;
   // Created or sent to Review by a member's own assistant (#590).

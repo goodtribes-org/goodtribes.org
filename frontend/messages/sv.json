@@ -5496,6 +5496,10 @@
           "number": "15",
           "unit": "minuter"
         },
+        "MIN30": {
+          "number": "30",
+          "unit": "minuter"
+        },
         "HOUR1": {
           "number": "1",
           "unit": "timme"
@@ -6230,6 +6234,7 @@
     "myOffer_WITHDRAWN": "Du ångrade din anmälan",
     "withdraw": "Ångra",
     "time_MIN15": "15 min",
+    "time_MIN30": "30 min",
     "time_HOUR1": "≈1 h",
     "time_HOURS2_4": "2–4 h",
     "time_RECURRING": "Återkommande",
@@ -6318,7 +6323,22 @@
     "newAccountCap": "Nya konton kan ha högst {count} första uppgifter på gång samtidigt. Gör klart en, eller vänta tills ett projekt har svarat på din anmälan.",
     "newAccount": "Nytt konto ({days, plural, =0 {i dag} one {# dag} other {# dagar}})",
     "createdHeading": "Din dröm är skapad 🎉",
-    "createdLater": "Senare"
+    "createdLater": "Senare",
+    "whoMany": "Flera, var för sig",
+    "whoManyHelp": "Uppgiften ligger kvar, och var och en som tar den får ett eget kort. Bra när ni vill ha svar från många.",
+    "saveFailed": "Det gick inte att spara. Ladda om sidan och försök igen.",
+    "sheetWhoSeesMany": "Du får ett eget kort på projektets uppgiftstavla, som alla besökare kan se med ditt namn och det du skriver. Skriv inget privat om dig själv eller andra. Du börjar följa projektet och kan lämna uppgiften när du vill.",
+    "submitMany": "Jag gör den",
+    "loginNoteMany": "Inte inloggad? Du loggar in med din e-post och kommer tillbaka hit.",
+    "continueMine": "Fortsätt med din uppgift",
+    "seeMine": "Se det du skrev",
+    "moreTasks": "Fler sätt att hjälpa till",
+    "help_MIN15": "Hjälp till en kvart",
+    "help_MIN30": "Hjälp till en halvtimme",
+    "help_HOUR1": "Hjälp till en timme",
+    "help_HOURS2_4": "Hjälp till några timmar",
+    "help_RECURRING": "Hjälp till då och då",
+    "help_ANY": "Hjälp till med en uppgift"
   },
   "FirstTasksDiscover": {
     "readTask": "Läs om uppgiften",
@@ -9159,7 +9179,9 @@
     "openTask": "Öppna uppgiften",
     "forOthers": "Låt någon annan läsa din dröm",
     "own_dream": "Den som läser den för första gången ser om den går fram. Du kan fortsätta även om ingen tar uppgiften.",
-    "inviteSomeone": "Bjud in någon"
+    "inviteSomeone": "Bjud in någon",
+    "statusMany": "Öppen för flera",
+    "for_many": "Uppgiften är öppen för flera, så ingen får själva uppgiften. Den som tar den får ett eget kort."
   },
   "NewTask": {
     "question": "Vad behöver bli gjort?",

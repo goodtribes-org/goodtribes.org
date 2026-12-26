@@ -1,6 +1,7 @@
 "use server";
 
 import { isForOthers } from "@/lib/microTask";
+import { FOR_MANY, myCardFrom, takeForMany } from "@/lib/forMany";
 import { revalidatePath } from "next/cache";
 import { getTranslations } from "next-intl/server";
 import { auth } from "@/auth";
@@ -20,7 +21,7 @@ import { atNewAccountCap, getHelpersToInvite, getTrackRecords, isBlockedCard, is
 // the same assignment claimCard makes; tokens come later, when the card lands
 // in Done through moveKanbanCard, as for every card.
 
-type Result = { ok: true } | { error: string };
+type Result = { ok: true; /** One's own card, when the task is open to several. */ cardId?: string } | { error: string };
 
 const text = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim().slice(0, MAX_OFFER_TEXT) : null);
 
@@ -33,7 +34,7 @@ async function cardWithProject(cardId: string) {
   return prisma.kanbanCard.findUnique({
     where: { id: cardId },
     select: {
-      id: true, title: true, createdById: true, projectSlug: true, openToPublic: true, assigneeId: true, column: true, source: true,
+      id: true, title: true, createdById: true, projectSlug: true, openToPublic: true, assigneeId: true, column: true, source: true, forMany: true, forManyFromId: true,
       firstTaskChoose: true, firstTaskMaxOffers: true, firstTaskQuestion: true,
       project: {
         select: {
@@ -70,6 +71,9 @@ export async function saveFirstTask(cardId: string, open: boolean, raw: unknown)
   if (!(await hasProjectRole(card.project.id, user.id, PROJECT_LEAD_ROLES))) return { error: "Not authorized" };
 
   const f = parseFirstTaskFields(raw);
+  const many = open && f.many;
+  // Only a task nobody has begun can be open to several (#1010).
+  if (many && (card.assigneeId || card.forManyFromId || (card.column !== "TODO" && card.column !== "BACKLOG"))) return { error: FOR_MANY };
   const updated = await prisma.kanbanCard.update({
     where: { id: cardId },
     data: {
@@ -80,6 +84,7 @@ export async function saveFirstTask(cardId: string, open: boolean, raw: unknown)
       firstTaskChoose: f.choose,
       firstTaskQuestion: f.question,
       firstTaskMaxOffers: f.maxOffers,
+      forMany: many,
     },
   });
   publishToKanban(card.projectSlug, { action: "updated", card: updated });
@@ -99,6 +104,20 @@ async function checkHelper(card: NonNullable<Awaited<ReturnType<typeof cardWithP
   return null;
 }
 
+// Open to several (#1010): a card of one's own. The leads hear when it is
+// handed in, not each time somebody begins.
+async function takeMany(card: NonNullable<Awaited<ReturnType<typeof cardWithProject>>>, user: { id: string }): Promise<Result> {
+  const own = await takeForMany(card.id, user.id);
+  if (!own) return { error: "This task isn't open any more" };
+  await followProject(card.project.id, user.id);
+  if (own.isNew) {
+    await logActivity(card.project.id, user.id, "task_claimed", { title: card.title, cardId: own.cardId });
+    await logEventAction("TAKE", user.id, { cardId: own.cardId, projectId: card.project.id });
+  }
+  refresh(card.projectSlug);
+  return { ok: true, cardId: own.cardId };
+}
+
 // First come, first served: the card is yours.
 export async function takeFirstTask(cardId: string, message: unknown): Promise<Result> {
   const user = await sessionUser();
@@ -108,7 +127,11 @@ export async function takeFirstTask(cardId: string, message: unknown): Promise<R
   if (card.firstTaskChoose) return { error: "The project chooses among sign-ups" };
   const problem = await checkHelper(card, user.id);
   if (problem) return { error: problem };
+  // Open to several: they already have their own card, so just show it.
+  const before = card.forMany ? await myCardFrom(cardId, user.id) : null;
+  if (before) return { ok: true, cardId: before.id };
   if (await atNewAccountCap(user.id)) return { error: "new_account_cap" };
+  if (card.forMany) return takeMany(card, user);
 
   const claimed = await prisma.kanbanCard.updateMany({
     where: { id: cardId, assigneeId: null, openToPublic: true },

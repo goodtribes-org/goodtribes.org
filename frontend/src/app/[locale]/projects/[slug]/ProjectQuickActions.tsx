@@ -32,6 +32,7 @@ export default function ProjectQuickActions({
   shareText,
   firstTasks,
   hasFirstTasks = false,
+  taskCta = null,
   variant = "box",
 }: {
   projectId: string;
@@ -51,6 +52,8 @@ export default function ProjectQuickActions({
   // Step 2 for visitors (#277): the project's open first tasks.
   firstTasks?: React.ReactNode;
   hasFirstTasks?: boolean;
+  /** The way in when a task is open to several (#1010): it leads, and Gå med stands beside Följ. */
+  taskCta?: { href: string; label: string } | null;
   // "hero": the project card's way in (#383) — Gå med (or Lämna) on top, then
   // Gilla · Följ · Dela in one row. First tasks live in the page's own column.
   variant?: "box" | "hero";
@@ -127,6 +130,13 @@ export default function ProjectQuickActions({
 
   if (variant === "hero") {
     const rowBtn = "flex items-center justify-center gap-1 whitespace-nowrap rounded-lg border px-1 py-1.5 text-[13px] font-semibold transition-colors cursor-pointer";
+    const join = taskCta ? `${rowBtn} w-full border-muted-teal/40 text-dark-slate hover:border-coral/40 hover:text-coral` : "flex w-full justify-center rounded-xl bg-coral py-2.5 text-base font-bold text-white shadow-md transition-colors hover:bg-coral/90";
+    const joinNode = effectiveIsRealMember ? null : userId ? (
+      <JoinButton projectId={projectId} slug={slug} existingStatus={left ? null : existingJoinStatus} founderVeto={founderVeto} label={t("joinCta")} className={join} />
+    ) : (
+      <Link href={`/login?callbackUrl=${encodeURIComponent(`/projects/${slug}`)}`} className={join}>{t("joinCta")}</Link>
+    );
+    const leads = !effectiveIsRealMember && !!taskCta;
     return (
       <div>
         {effectiveIsRealMember ? (
@@ -139,24 +149,13 @@ export default function ProjectQuickActions({
               {t("leaveProjectButton")}
             </button>
           )
-        ) : userId ? (
-          <JoinButton
-            projectId={projectId}
-            slug={slug}
-            existingStatus={left ? null : existingJoinStatus}
-            founderVeto={founderVeto}
-            label={t("joinCta")}
-            className="flex w-full justify-center rounded-xl bg-coral py-2.5 text-base font-bold text-white shadow-md transition-colors hover:bg-coral/90"
-          />
-        ) : (
-          <Link
-            href={`/login?callbackUrl=${encodeURIComponent(`/projects/${slug}`)}`}
-            className="flex w-full justify-center rounded-xl bg-coral py-2.5 text-base font-bold text-white shadow-md transition-colors hover:bg-coral/90"
-          >
-            {t("joinCta")}
+        ) : leads ? (
+          <Link href={taskCta!.href} className="flex min-h-12 w-full items-center justify-center rounded-xl bg-coral px-3 py-2.5 text-center text-base font-bold text-white shadow-md transition-colors hover:bg-coral/90">
+            {taskCta!.label}
           </Link>
-        )}
-        <div className="mt-2 grid grid-cols-3 gap-1.5">
+        ) : joinNode}
+        <div className={`mt-2 grid gap-1.5 ${leads ? "grid-cols-2 [&>*]:min-h-11 [&>div>button]:min-h-11" : "grid-cols-3"}`}>
+          {leads && joinNode}
           <button
             onClick={handleLike}
             title={!userId ? tLike("likeTooltipLoginRequired") : liked ? tLike("likeTooltipRemove") : tLike("likeTooltipAdd")}
