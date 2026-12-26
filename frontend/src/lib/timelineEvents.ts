@@ -122,7 +122,7 @@ export async function getTimelineEvents(
   if (end && after && swedishDay(end) >= today) events.push({ id: "gate", kind: "decision", day: swedishDay(end), at: null, title: t("ready", { phase: phaseName(after) }), note: t("readyNote"), who: [] });
 
   const shown = events.filter((e) => e.day >= start && (forTeam || e.kind !== "person"));
-  return { events: forTeam ? shown : shown.map((e) => ({ ...e, note: null, who: [] })), phases: marks, start, today };
+  return { events: forTeam ? shown : shown.map((e) => ({ ...e, note: null, who: [], target: undefined })), phases: marks, start, today };
 }
 
 /** From when things are new to the person, or null the first time. Unread: not yet seen on the timeline. */

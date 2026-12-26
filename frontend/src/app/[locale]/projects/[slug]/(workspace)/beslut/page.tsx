@@ -3,6 +3,9 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { prisma } from "@/lib/prisma";
 import { notFoundUnlessVisible } from "@/lib/projectDraftGate";
+import { auth } from "@/auth";
+import { canViewDraft } from "@/lib/projectVisibility";
+import { swedishDay } from "@/lib/timelineRules";
 import { Link } from "@/i18n/navigation";
 import WorkspacePageHeader from "@/components/WorkspacePageHeader";
 import BeslutSearch from "./BeslutSearch";
@@ -22,7 +25,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 // every decision the team has taken, newest first, searchable, under Pengar
 // och beslut. Read only: each row opens the decision where it lives, in the
 // phase overview (/tidslinje?beslut=… or ?grind=…), where people react and
-// the decider answers. The same visibility as that overview.
+// the decider answers. Outside the team (Niklas, 2026-12-26) a row is what was
+// decided and when, and leads to that week.
 export default async function DecisionRegisterPage({ params }: { params: Promise<{ slug: string; locale: string }> }) {
   const { slug, locale } = await params;
   await notFoundUnlessVisible(slug);
@@ -33,6 +37,8 @@ export default async function DecisionRegisterPage({ params }: { params: Promise
     getTranslations({ locale, namespace: "ProjectPhaseChecklist" }),
   ]);
   if (!project) notFound();
+  const inside = await canViewDraft(project.id, (await auth())?.user?.id ?? null);
+  const weekHref = (d: Date) => `/projects/${slug}/tidslinje?vecka=${swedishDay(d)}`;
 
   const [decisions, gates] = await Promise.all([
     prisma.projectDecision.findMany({
@@ -64,19 +70,19 @@ export default async function DecisionRegisterPage({ params }: { params: Promise
       return {
         id: `d-${d.id}`,
         at: d.createdAt,
-        href: `/projects/${slug}/tidslinje?beslut=${d.id}`,
+        href: inside ? `/projects/${slug}/tidslinje?beslut=${d.id}` : weekHref(d.createdAt),
         title: d.title,
-        text: d.why ?? "",
+        text: (inside && d.why) || "",
         where: [d.phase ? tPhase(d.phase) : null, d.stepKey ? tStep(d.stepKey as Parameters<typeof tStep>[0]) : null].filter(Boolean).join(" · "),
-        meta: [d.decidedBy.name, objections ? t("objections", { count: objections }) : null, questions ? t("questions", { count: questions }) : null].filter(Boolean).join(" · "),
+        meta: !inside ? "" : [d.decidedBy.name, objections ? t("objections", { count: objections }) : null, questions ? t("questions", { count: questions }) : null].filter(Boolean).join(" · "),
       };
     }),
     ...gates.map((g) => ({
       id: `g-${g.id}`,
       at: g.createdAt,
-      href: `/projects/${slug}/tidslinje?grind=${g.id}`,
+      href: inside ? `/projects/${slug}/tidslinje?grind=${g.id}` : weekHref(g.createdAt),
       title: t("gateTitle", { phase: tPhase(g.fromPhase), outcome: t(`outcome.${g.outcome}`) }),
-      text: g.note ?? "",
+      text: (inside && g.note) || "",
       where: tPhase(g.fromPhase),
       meta: t("gateMeta"),
     })),
@@ -86,7 +92,7 @@ export default async function DecisionRegisterPage({ params }: { params: Promise
 
   return (
     <div className="max-w-3xl">
-      <WorkspacePageHeader title={t("heading")} help={t("helpText")} />
+      <WorkspacePageHeader title={t("heading")} help={t(inside ? "helpText" : "helpTextOutside")} />
       {rows.length === 0 ? (
         <p className="rounded-xl border border-dashed border-dark-slate/20 px-4 py-6 text-center text-sm text-dark-slate/70">
           {t("empty")}{" "}

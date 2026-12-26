@@ -12,6 +12,7 @@ import { settlePhaseBonuses } from "@/lib/phaseBonus";
 import { getProjectRole, isLeadRole } from "@/lib/authz";
 import { stepKeysFor } from "@/lib/phaseWork";
 import WorkspacePageHeader from "@/components/WorkspacePageHeader";
+import { canViewDraft } from "@/lib/projectVisibility";
 import { awaitingCardsIn } from "@/lib/cardAwaiting";
 import { getTimelineEvents, lastVisitBefore } from "@/lib/timelineEvents";
 import { pageColor } from "@/lib/projectColor";
@@ -55,7 +56,9 @@ export default async function TimelinePage({
   // A link from a notification or the coach opens that decision.
   const initialTarget = beslut ? { decisionId: beslut } : grind ? { gateDecisionId: grind } : null;
   const isMember = !!role && role !== "FOLLOWER";
-  const [weeks, visit] = await Promise.all([getTimelineEvents(project, locale, isMember), isMember && userId ? lastVisitBefore(project.id, userId) : null]);
+  // The team (and site admins) can open a decision; others see what was decided and when.
+  const inside = await canViewDraft(project.id, userId);
+  const [weeks, visit] = await Promise.all([getTimelineEvents(project, locale, inside), isMember && userId ? lastVisitBefore(project.id, userId) : null]);
   const color = pageColor(project);
   // Cards waiting for a decision (#845): a new decision can answer them.
   const awaitingCards = isMember ? await awaitingCardsIn(project.slug, kort) : [];
@@ -73,7 +76,8 @@ export default async function TimelinePage({
         isLead={isLeadRole(role)}
         projectId={project.id}
         currentSteps={stepKeysFor(project.phase)}
-        initialTarget={initialTarget}
+        initialTarget={inside ? initialTarget : null}
+        canOpen={inside}
         awaitingCards={awaitingCards}
         answerCard={answerCard}
         weeks={{ ...weeks, since: visit?.since?.toISOString() ?? null, me: userId }}

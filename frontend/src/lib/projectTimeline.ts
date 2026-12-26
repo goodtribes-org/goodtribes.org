@@ -1,5 +1,6 @@
 import type { PhaseGateOutcome, ProjectPhase } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
+import { canViewDraft } from "@/lib/projectVisibility";
 import { DISPLAY_PHASES, getChecklistForPhase, phaseIndex } from "@/lib/projectPhase";
 import { cardPhaseFor, type CardPhase } from "@/lib/phaseWork";
 import { getPriorityTokenValue } from "@/lib/priorityTokens";
@@ -163,7 +164,7 @@ export function countReactions(rs: { kind: string; answeredAt: Date | null }[]):
 
 export async function getProjectTimeline(project: { id: string; slug: string; phase: ProjectPhase }, userId: string | null): Promise<Timeline> {
   const reactionCounts = { select: { kind: true, answeredAt: true } } as const;
-  const [cards, wishlist, checklist, autoDone, gates, holdings, decisions, targets, milestones] = await Promise.all([
+  const [cards, wishlist, checklist, autoDone, gates, holdings, decisions, targets, milestones, inside] = await Promise.all([
     prisma.kanbanCard.findMany({
       where: { projectSlug: project.slug, source: { not: "github" }, column: { not: "BACKLOG" } },
       orderBy: [{ createdAt: "asc" }],
@@ -196,17 +197,21 @@ export async function getProjectTimeline(project: { id: string; slug: string; ph
       orderBy: [{ dueDate: { sort: "asc", nulls: "last" } }, { createdAt: "asc" }],
       select: { id: true, title: true, dueDate: true, status: true },
     }),
+    canViewDraft(project.id, userId),
   ]);
   const deciders = gates.length
     ? new Map((await prisma.user.findMany({ where: { id: { in: [...new Set(gates.map((g) => g.decidedById))] } }, select: { id: true, name: true } })).map((u) => [u.id, u.name]))
     : new Map<string, string | null>();
 
+  // Outside the team a decision is what was decided and when. Why, by whom and
+  // what people answered never leaves the server (Niklas, 2026-12-26).
+  const closed = { by: null, support: 0, objections: 0, open: 0 };
   const built = buildTimeline({
     currentPhase: project.phase,
     cards: cards.map(({ tokenLedger, ...c }) => ({ ...c, ledger: tokenLedger })),
     doneKeys: new Set([...checklist.map((c) => c.itemKey), ...autoDone]),
-    gates: gates.map((g) => ({ id: g.id, outcome: g.outcome, note: g.note, by: deciders.get(g.decidedById) ?? null, openTaskCount: g.openTaskCount, fromPhase: g.fromPhase, createdAt: g.createdAt, bonus: g.phaseBonus ? { status: g.phaseBonus.status, dueAt: g.phaseBonus.dueAt.toISOString().slice(0, 10), total: g.phaseBonus.totalTokens } : null, ...countReactions(g.reactions) })),
-    decisions: decisions.map((d) => ({ id: d.id, title: d.title, why: d.why, phase: d.phase, stepKey: d.stepKey, by: d.decidedBy.name, date: d.createdAt.toISOString().slice(0, 10), ...countReactions(d.reactions) })),
+    gates: gates.map((g) => ({ id: g.id, outcome: g.outcome, note: g.note, by: deciders.get(g.decidedById) ?? null, openTaskCount: g.openTaskCount, fromPhase: g.fromPhase, createdAt: g.createdAt, bonus: g.phaseBonus ? { status: g.phaseBonus.status, dueAt: g.phaseBonus.dueAt.toISOString().slice(0, 10), total: g.phaseBonus.totalTokens } : null, ...countReactions(g.reactions), ...(inside ? {} : { ...closed, note: null, openTaskCount: null, bonus: null }) })),
+    decisions: decisions.map((d) => ({ id: d.id, title: d.title, why: d.why, phase: d.phase, stepKey: d.stepKey, by: d.decidedBy.name, date: d.createdAt.toISOString().slice(0, 10), ...countReactions(d.reactions), ...(inside ? {} : { ...closed, why: null }) })),
     targets,
   });
   const total = holdings.reduce((n, h) => n + Math.max(0, h._sum.tokens ?? 0), 0);

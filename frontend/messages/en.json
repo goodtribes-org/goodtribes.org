@@ -8439,6 +8439,7 @@
     "pageTitle": "Decisions – {projectTitle}",
     "heading": "Decisions",
     "helpText": "Every decision the team has taken, newest first. Click one to read it where it was taken, react or see the answers.",
+    "helpTextOutside": "What the team has decided, newest first. Only the team sees why and who decided.",
     "searchLabel": "Search the decisions",
     "searchPlaceholder": "Search the decisions …",
     "count": "{shown} of {total} decisions",

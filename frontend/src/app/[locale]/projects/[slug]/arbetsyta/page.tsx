@@ -206,7 +206,7 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
   const [timeline, ticked, openPolls, coach, todoCards, forum, monthEvents, upcomingEvents, upcomingMilestones, columns, wikiPages, githubOpen, files] = await Promise.all([
     getProjectTimeline(project, userId),
     prisma.initiativeChecklistItem.findMany({ where: { projectId: project.id, completedAt: { not: null } }, select: { itemKey: true } }),
-    prisma.poll.findMany({ where: { projectSlug: slug, status: "open" }, orderBy: { createdAt: "desc" }, take: 4, select: { id: true, title: true } }),
+    prisma.poll.findMany({ where: { projectSlug: slug, status: "open", ...(isRealMember ? {} : { decision: null, gateDecision: null }) }, orderBy: { createdAt: "desc" }, take: 4, select: { id: true, title: true } }),
     // The coach's one sentence for the box at the top: rules over your own data, no model call.
     isRealMember ? loadCoachCorner(locale) : Promise.resolve(null),
     // Todo: my open cards; a visitor (or a member with none) sees the free ones

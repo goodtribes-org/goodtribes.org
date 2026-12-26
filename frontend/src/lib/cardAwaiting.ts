@@ -149,7 +149,7 @@ export async function getAwaitingView(cardId: string, userId: string | null): Pr
   const a = await access(card, userId);
   // Nothing about the wait (question, names, state) for someone who can't see the project.
   if (!a.canRead) return null;
-  const [link, leads, marker] = await Promise.all([
+  const [found, leads, marker] = await Promise.all([
     card.awaitingDecisionAt ? loadLink(card) : null,
     prisma.projectMember.findMany({
       // The leads who got the question: never the one who asked.
@@ -159,6 +159,8 @@ export async function getAwaitingView(cardId: string, userId: string | null): Pr
     }),
     card.awaitingDecisionById ? prisma.user.findUnique({ where: { id: card.awaitingDecisionById }, select: { name: true } }) : null,
   ]);
+  // Questions, objections and the vote they led to stay in the team.
+  const link = found && found.kind !== "poll" && !(await canViewDraft(card.project.id, userId)) ? { ...found, openQuestions: 0, openObjections: 0, poll: null } : found;
   const st = awaitingState(card, link);
   return {
     state: st.state,
