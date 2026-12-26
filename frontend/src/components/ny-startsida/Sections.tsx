@@ -7,7 +7,7 @@ import { newHomeDisplayFont } from "./fonts";
 // Sections of the new start page (/ny-startsida), following the design
 // proposal "Startsida – förslag med delar från gamla sidorna" (1440 px wide,
 // 64 px side padding). Everything here is server rendered; only the dream
-// box is a client component (DreamHero).
+// box is a client component (HomeDreamBox).
 
 // Palette from the design.
 export const INK = "#1B1F1D";

@@ -1,4 +1,4 @@
-import { GUIDE_CANVAS_FIELD, fallbackTitle, guideCanvasValues, isVagueAnswer, parseGuideInput } from "../lib/dreamGuide";
+import { GUIDE_CANVAS_FIELD, fallbackTitle, guideCanvasValues, parseGuideInput } from "../lib/dreamGuide";
 import { LEAN_CANVAS_FIELDS } from "../app/[locale]/projects/[slug]/(workspace)/lean-canvas/fields";
 
 describe("parseGuideInput", () => {
@@ -67,21 +67,6 @@ describe("fallbackTitle", () => {
       parseGuideInput({ answers: { dream: "Att inga äldre i Gottsunda ska känna sig utanför för att de inte kan använda datorn." } }),
     );
     expect(title).toBe("Att inga äldre i Gottsunda ska känna sig utanför");
-  });
-});
-
-describe("isVagueAnswer", () => {
-  it("flags short and sweeping answers, not empty or concrete ones", () => {
-    expect(isVagueAnswer("")).toBe(false);
-    expect(isVagueAnswer("Hjälpa folk")).toBe(true);
-    expect(isVagueAnswer("Att alla ska få det bättre i hela världen genom teknik och omtanke")).toBe(true);
-    expect(isVagueAnswer("Äldre i Gottsunda. Bostadsbolaget kan stödja. Pensionerade IT-folk som faddrar.")).toBe(false);
-    expect(isVagueAnswer("Min granne på 82 kan inte boka vårdtid längre sedan allt blev digitalt")).toBe(false);
-  });
-
-  it("doesn't flag a long, concrete answer just because it says folk or många", () => {
-    expect(isVagueAnswer("Jag har jobbat som undersköterska i 25 år och sett hur mycket en enkel promenad betyder. Jag känner folk i Hembygdsföreningen och kyrkan i Hässelby.")).toBe(false);
-    expect(isVagueAnswer("Volontärer får en fast promenadvän som de träffar samma dag varje vecka. I dag finns bara kommunens träffpunkt som många inte orkar ta sig till.")).toBe(false);
   });
 });
 

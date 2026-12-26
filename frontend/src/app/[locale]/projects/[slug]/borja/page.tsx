@@ -16,7 +16,7 @@ import Questions from "./Questions";
 // Where a new project begins (#984, Niklas's sketch 2026-12-25): the dream and
 // one open question at a time, not the whole Dröm phase at once. Leads only.
 
-type Props = { params: Promise<{ slug: string; locale: string }>; searchParams: Promise<{ skapad?: string; utanForslag?: string }> };
+type Props = { params: Promise<{ slug: string; locale: string }>; searchParams: Promise<{ skapad?: string; sparad?: string; utanForslag?: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug, locale } = await params;
@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function StartPage({ params, searchParams }: Props) {
-  const [{ slug, locale }, { skapad, utanForslag }] = await Promise.all([params, searchParams]);
+  const [{ slug, locale }, { skapad, sparad, utanForslag }] = await Promise.all([params, searchParams]);
   await notFoundUnlessVisible(slug);
   const userId = (await auth())?.user?.id;
   const project = await prisma.project.findUnique({
@@ -52,7 +52,7 @@ export default async function StartPage({ params, searchParams }: Props) {
       <ProjectSky picture={null} />
       <Questions
         slug={slug}
-        heading={skapad === "1" ? (project.openForHelpAt ? t("shared") : t("created")) : t("later")}
+        heading={sparad === "1" ? t("savedHeading") : skapad === "1" ? (project.openForHelpAt ? t("shared") : t("created")) : t("later")}
         dream={start.dream ?? project.summary?.trim() ?? project.title}
         questions={start.questions}
         published={!!project.publishedAt}

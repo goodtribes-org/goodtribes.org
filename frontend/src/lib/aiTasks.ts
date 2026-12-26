@@ -69,7 +69,8 @@ const AGENT = ["AGENT"] as const;
 
 export const AI_TASKS = {
   // ─── Introduction ─────────────────────────────────────────────────────────
-  "dream.guide-follow-up": { feature: "dream-conversation", category: "introduction", tier: "fast", payer: "intro-pool", initiators: USER, agentRole: "coach" },
+  // Drömsamtalet at the start of a project (#984). Logged in only.
+  "dream.talk": { feature: "dream-conversation", category: "introduction", tier: "fast", payer: "intro-pool", initiators: USER, agentRole: "coach", openConversation: true },
   "dream.reply": { feature: "dream-conversation", category: "introduction", tier: "standard", payer: "intro-pool", initiators: USER, agentRole: "coach", openConversation: true },
   "dream.create-project": { feature: "dream-conversation", category: "introduction", tier: "standard", payer: "intro-pool", initiators: USER, agentRole: "coach" },
 

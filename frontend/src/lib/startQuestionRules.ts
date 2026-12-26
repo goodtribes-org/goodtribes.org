@@ -5,7 +5,7 @@ import { MAX_STORY_TEXT } from "@/lib/storyRules";
 // one at a time, in the order Niklas saw them. Pure rules: what is open, what
 // has a draft to look at first, what a person already said.
 
-export const START_AREAS = ["problem", "people", "idea", "why_you"] as const satisfies readonly GuideArea[];
+export const START_AREAS = ["people", "problem", "idea", "why_you"] as const satisfies readonly GuideArea[];
 export type StartArea = (typeof START_AREAS)[number];
 export const isStartArea = (v: unknown): v is StartArea => typeof v === "string" && (START_AREAS as readonly string[]).includes(v);
 

@@ -5474,7 +5474,7 @@
       "heading": "Förverkligar",
       "headingHighlight": "goda drömmar",
       "subline": "Börja själv. Gå längre tillsammans.",
-      "dreamPlaceholder": "Vad är din dröm?",
+      "dreamPlaceholder": "Vad drömmer du om? Berätta med dina egna ord …",
       "taskHeading": "Gör skillnad i dag",
       "taskIn": "En första uppgift i <project></project>",
       "taskCta": "Läs om uppgiften",
@@ -5499,8 +5499,8 @@
           "body": "Föreställ dig en förändring du tror på och ta första steget mot den."
         }
       },
-      "dreamSubmit": "Fortsätt till Drömguiden",
-      "dreamNote": "Du väljer själv när drömmen ska delas med andra.",
+      "dreamSubmit": "Berätta",
+      "dreamNote": "Du bestämmer vem som får se drömmen.",
       "dreamLength": "{count} av {max} tecken.",
       "dreamSaveFailed": "Webbläsaren sparade inte drömmen, så den står kvar här. Försök igen, eller kopiera texten innan du går vidare.",
       "helpInstead": "Hjälp ett projekt som söker folk →",
@@ -6160,61 +6160,43 @@
   },
   "DreamGuide": {
     "pageTitle": "Starta ett projekt",
-    "boxProgress": "{area} – steg {step} av {total}",
-    "fromIdea": "Du driver idén ”{title}” av {author}. Svaren är ifyllda från idén — ändra och fyll på så att de blir dina.",
-    "fromIdeaShort": "Du driver en delad idé. Ändra och fyll på svaren så att de blir dina.",
-    "intro": "Börja med drömmen. Resten kan du svara på nu eller när projektet finns.",
     "examplePrefix": "Till exempel: {example}",
-    "back": "← Tillbaka",
-    "next": "Nästa →",
     "unknown": "Vet inte än",
-    "unknownNote": "Okej — det blir en öppen fråga att ta reda på, och ett kort på projektets tavla.",
-    "answerAnyway": "Svara ändå",
     "unknownAnswer": "Vet inte än.",
-    "change": "Ändra",
-    "followUpThinking": "Funderar på en följdfråga …",
-    "followUpHint": "Svara gärna, eller gå vidare med Nästa.",
-    "boxFollowUpHint": "Svara gärna, eller gå vidare med pilen.",
     "openQuestionCard": "Öppen fråga från Drömguiden. Ta reda på det här under Drömfasen.",
     "questions": {
       "dream": {
         "area": "Drömmen",
         "title": "Vad är din dröm?",
         "help": "Beskriv hur det ser ut om du lyckas. Det får gärna vara stort.",
-        "example": "Att inga äldre i Gottsunda ska känna sig utanför för att de inte kan använda datorn.",
-        "followUp": "Hur märks det i vardagen när du har lyckats? Vad har ändrats för någon?"
+        "example": "Att inga äldre i Gottsunda ska känna sig utanför för att de inte kan använda datorn."
       },
       "problem": {
         "area": "Problemet",
         "title": "Vem drabbas i dag, och vad har du själv sett?",
         "help": "Ju mer konkret, desto bättre blir allt du bygger vidare på.",
-        "example": "Min granne på 82 kan inte boka vårdtid längre sedan allt blev digitalt. Hon har ingen att fråga.",
-        "followUp": "Vem mer precist? Tänk på en person du har mött."
+        "example": "Min granne på 82 kan inte boka vårdtid längre sedan allt blev digitalt. Hon har ingen att fråga."
       },
       "why_you": {
         "area": "Varför du",
         "title": "Vad driver dig, och vad har du med dig?",
         "help": "Erfarenhet, kunskap, ett nätverk — allt som gör att just du kan göra det här.",
-        "example": "Jag har jobbat med IT-support i 20 år och känner föreningarna i området.",
-        "followUp": "Finns det något du har gjort förut som liknar det här?"
+        "example": "Jag har jobbat med IT-support i 20 år och känner föreningarna i området."
       },
       "idea": {
         "area": "Idén",
         "title": "Hur tänker du lösa det? Hur gör folk i dag?",
         "help": "Det behöver inte vara färdigt. Skriv också vad som finns redan.",
-        "example": "En datorfadder per person i tre månader. I dag finns bara kommunens drop-in två timmar i veckan.",
-        "followUp": "Vad gör din idé som det som finns i dag inte gör?"
+        "example": "En datorfadder per person i tre månader. I dag finns bara kommunens drop-in två timmar i veckan."
       },
       "people": {
         "area": "Människorna",
         "title": "Vem ska använda det, vem kan stödja det, och vem kan hjälpa till?",
         "help": "Användare, de som kan betala eller ge stöd, och de som kan bli en del av teamet.",
-        "example": "Äldre i Gottsunda. Bostadsbolaget och kommunen kan stödja. Pensionerade IT-folk som faddrar.",
-        "followUp": "Vem är den första du skulle ringa?"
+        "example": "Äldre i Gottsunda. Bostadsbolaget och kommunen kan stödja. Pensionerade IT-folk som faddrar."
       }
     },
     "conditions": {
-      "area": "Förutsättningar",
       "heading": "Hur ser det ut för dig just nu?",
       "time": "Tid i veckan",
       "timeOptions": {
@@ -6233,40 +6215,22 @@
         "HOBBY": "Ett projekt vid sidan av",
         "VENTURE": "Kan bli en egen verksamhet"
       },
-      "name": "Projektnamn",
       "nameLabel": "Har projektet ett namn?",
-      "nameOptional": "(valfritt, kan ändras)",
-      "toSummary": "Visa sammanfattningen →"
+      "nameOptional": "(valfritt, kan ändras)"
     },
     "summary": {
-      "welcomeBack": "Välkommen tillbaka! Dina svar finns kvar — titta igenom dem och gör klart.",
       "yourNameHeading": "Vad heter du?",
       "yourNameHint": "Så att andra ser vem som har drömmen. Förnamnet räcker.",
       "yourNamePlaceholder": "Förnamn",
       "withAi": "Gör ett första utkast åt mig",
-      "aiUnavailable": "Utkasten är inte tillgängliga just nu, så projektet skapas av dina svar.",
-      "create": "Skapa projektet",
-      "creating": "Skapar projektet …",
-      "loginNote": "Du loggar in med din e-post, och dina svar följer med.",
       "error": "Något gick fel när projektet skapades. Dina svar finns kvar — försök igen.",
       "retryWithoutAi": "Skapa av mina svar i stället",
-      "drivingIdea": "Du driver en delad idé. Projektet länkas till idén, och idégivaren får en notis och en inbjudan som rådgivare.",
       "similarAsk": "Vill du se om det redan finns liknande öppna drömmar? Bara rubriker från publika drömmar visas, och din text sparas inte.",
       "similarSearch": "Sök liknande drömmar",
       "similarSearching": "Söker…",
       "similarError": "Sökningen gick inte just nu. Dina svar finns kvar, så du kan försöka igen.",
       "similarNone": "Inga liknande öppna drömmar hittades.",
       "similarHeading": "Liknande idéer finns redan",
-      "similarRead": "Läs",
-      "similarHelp": "Bidra till den i stället",
-      "choiceHeading": "Hur vill du göra?",
-      "driveTitle": "Jag vill driva den",
-      "driveBody": "Du startar ett projekt och bjuder in andra när du vill.",
-      "shareTitle": "Någon annan får driva den",
-      "shareBody": "Alla ser drömmen och kan erbjuda sig att driva den. Du väljer vem, och du står som den som drömde den.",
-      "share": "Dela min idé",
-      "sharing": "Delar idén …",
-      "loginNoteShare": "Du loggar in med din e-post, och dina svar följer med.",
       "errorShare": "Något gick fel när drömmen skulle delas. Dina svar finns kvar — försök igen.",
       "draftLimitHeading": "Du har redan {max} utkast",
       "draftLimitBody": "Publicera eller ta bort ett av dem innan du startar ett nytt projekt.",
@@ -6275,49 +6239,20 @@
       "modelHeading": "Utgå från ett projekt som fungerat (valfritt)",
       "modelHint": "Du får förebildens kort och wikisidor att börja från. Texterna, medlemmarna och tokens följer inte med.",
       "modelNone": "Ingen förebild, börja från början",
-      "shareDreamButton": "Dela drömmen",
       "challengeClosed": "Utmaningen har stängt. Inget har publicerats. Dina svar finns kvar här.",
       "callClosed": "Utlysningen har stängt. Inget har publicerats. Dina svar finns kvar här.",
-      "backToAnswers": "Tillbaka till mina svar",
       "continueAsDraft": "Fortsätt som privat utkast",
       "openDreamLimit": "Du har redan {max} delade drömmar som ingen annan har gått med i. Vänta tills någon hakar på en av dem, eller driv den här själv.",
       "microTaskLabel": "Öppna en liten uppgift som vem som helst kan ta",
-      "microTaskHint": "”Läs drömmen och säg vad du tycker”, 15 minuter. Den syns för andra när drömmen är publicerad, och du kan ta bort den på tavlan.",
-      "dreamHeading": "Din dröm",
-      "dreamDone": "Klar",
-      "noDream": "Drömmen är inte skriven än.",
-      "openLater": "{count, plural, one {En fråga är öppen än. Vi tar den när projektet finns.} other {# frågor är öppna än. Vi tar dem en i taget när projektet finns.}}",
-      "openLaterShare": "{count, plural, one {En fråga är öppen än. Vi tar den när drömmen är delad.} other {# frågor är öppna än. Vi tar dem en i taget när drömmen är delad.}}",
-      "answerNow": "Svara nu",
-      "seenByYou": "Bara du ser projektet tills du bjuder in någon eller publicerar det.",
-      "seenByAll": "Alla kan se drömmen när du har delat den.",
-      "more": "Fler val",
-      "now": "Nu: {choices}.",
-      "nowDraft": "ett första utkast",
-      "nowOwnWords": "bara dina egna ord",
-      "nowTask": "en liten uppgift andra kan ta",
-      "nowVeto": {
-        "NONE": "inget veto",
-        "WHILE_MAJORITY": "veto så länge du gjort mest av arbetet",
-        "ALWAYS": "veto alltid"
-      },
-      "nowModel": "{title} som förebild",
-      "withAiBody": "Du får namn, beskrivning och en första plan att ändra i. Allt märks som utkast.",
-      "conditionsHeading": "Namn, tid och team",
-      "conditionsHint": "Om projektet har ett namn, och hur det ser ut för dig just nu.",
-      "conditionsAdd": "Fyll i"
+      "withAiBody": "Du får namn, beskrivning och en första plan att ändra i. Allt märks som utkast."
     },
     "resume": "Du har ett påbörjat Drömsamtal: <link>fortsätt det</link>",
     "formQuestion": "Har du redan en färdig text?",
     "formInstead": "Fyll i ett formulär i stället",
     "forChallenge": "Du svarar på utmaningen ”{title}” från {organisation}. Din idé hamnar i utmaningen när du delar den.",
     "forCall": "Du delar en idé till utlysningen ”{title}” från {funder}. Beskriv vad en ansökan skulle kunna innehålla. Din idé hamnar på utlysningens sida när du delar den, och vem som helst kan sedan driva den.",
-    "fromCallIdea": "Idén hör till utlysningen ”{title}” från {funder}. Du blir projektledare och ansvarar för ansökan och teamet. Projektet blir ett privat utkast som bara teamet ser, eftersom flera kan söka samma pengar. Ansökan lämnas in i en GoodTribes-enhets namn och granskas av GoodTribes först. Det ni skapar tillhör Stiftelsen GoodTribes.",
-    "agreementLink": "Läs Deltagaravtalet",
     "fromModel": "Du startar med {title} som förebild. Ditt projekt får deras kort och wikisidor, men texterna skriver du själv.",
-    "resumed": "Du fortsätter där du slutade. Din idé är inte publicerad. Du väljer själv om du vill dela den.",
     "startOver": "Börja om",
-    "notPublished": "Inget publiceras medan du svarar. Du väljer själv om och när du delar din idé.",
     "saveFailed": "Webbläsaren sparar inte dina svar, så de finns kvar bara så länge sidan är öppen.",
     "choice": "Du har en påbörjad dröm: ”{saved}”. Vill du fortsätta med den, eller börja med den nya: ”{incoming}”?",
     "choiceKeep": "Fortsätt med den påbörjade",
@@ -8833,7 +8768,7 @@
     "later": "Din dröm",
     "drafting": "Ett första utkast skrivs just nu. Du kan svara så länge.",
     "saved": "Sparat under {area}.",
-    "whyPublic": "Svaret visas på projektets sida.",
+    "whyPublic": "Frivilligt. Svaret blir en del av berättelsen på projektets sida.",
     "draftHeading": "Så här står det i utkastet",
     "draftRight": "Det stämmer",
     "draftReplaced": "Ditt svar ersätter utkastet. Det gamla finns kvar i historiken.",
@@ -8855,6 +8790,108 @@
     "srDone": ", klart",
     "srOpen": ", öppen",
     "workspace": "Se hela arbetsytan",
-    "private": "Bara du och de du bjuder in ser projektet än."
+    "private": "Bara du och de du bjuder in ser projektet än.",
+    "savedHeading": "Drömmen är sparad. Bara du ser den.",
+    "ask": {
+      "people": "Vilka vill vi nå?",
+      "problem": "Hur är det för dem i dag?",
+      "idea": "Vad kan vi prova?",
+      "why_you": "Vad vill du berätta om varför du började?"
+    }
+  },
+  "DreamTalk": {
+    "title": "Vad drömmer du om?",
+    "intro": "Berätta med dina egna ord. Den behöver inte vara färdig, vi pratar oss fram tillsammans.",
+    "placeholder": "Jag drömmer om att …",
+    "placeholderAnswer": "Skriv som du skulle berätta för en vän",
+    "placeholderOther": "Något annat jag vill förändra …",
+    "yourAnswer": "Ditt svar",
+    "send": "Skicka",
+    "label": "Vi pratar om din dröm",
+    "coach": "Coachen",
+    "private": "Coachen är inte en människa. Samtalet sparas bara i din webbläsare.",
+    "whoReads": "Coachen är inte en människa. Det du skriver skickas till vår AI-leverantör för att få ett svar. Inget visas för andra.",
+    "whoReadsFixed": "Coachen är inte en människa. Det du skriver stannar i din webbläsare tills du väljer att spara.",
+    "reading": "Coachen läser …",
+    "unknown": "Vet inte än",
+    "enough": "Det räcker så",
+    "saveForLater": "Spara drömmen till senare",
+    "ask": {
+      "dream": "Vad drömmer du om?",
+      "more": "Berätta lite till. Vad skulle bli annorlunda om drömmen blev verklig?",
+      "people": "Vem skulle märka skillnad om drömmen blev verklig?",
+      "problem": "Hur är det för dem i dag?"
+    },
+    "mirror": "Tack för att du berättade. Så här har jag förstått det. Stämmer det?",
+    "nothing": "Det är ingen brådska. Skriv när du vill, ett par ord räcker.",
+    "save": "Det är ingen brådska. Du kan spara det du har nu och fortsätta en annan dag, eller berätta mer.",
+    "fixedFrom": "Vi fortsätter med några fasta frågor.",
+    "crisis": "Det du skriver gör mig orolig för dig, så vi lägger drömmen åt sidan en stund. Jag är inte en människa, och du förtjänar att få prata med en.\n\nÄr det akut, ring 112.\nMind Självmordslinjen: 90101, dygnet runt.\nSjukvårdsrådgivningen: 1177.\n\nFinns det någon nära dig som du kan ringa eller gå till nu?",
+    "goOn": "Jag vill fortsätta med drömmen",
+    "afterCrisis": "Vi tar det i din takt. Vad drömmer du om?",
+    "parts": {
+      "dream": "Din dröm",
+      "people": "Vem det gäller",
+      "problem": "Hur det är i dag"
+    },
+    "onlyThis": "Bara det här följer med. Resten av samtalet gör det inte. Ta bort sådant som andra inte ska läsa, till exempel namn.",
+    "right": "Ja, precis så",
+    "rightSaid": "Ja, precis så.",
+    "change": "Ändra",
+    "beforeBegin": "Fint, då har vi något att börja med. Nu undrar jag en sak.",
+    "begin": {
+      "title": "Vill du vara den som förverkligar drömmen?",
+      "lead": {
+        "title": "Ja",
+        "body": "Jag vill driva drömmen framåt. Vi startar ett privat projekt som bara du ser.",
+        "said": "Ja, jag vill driva drömmen framåt."
+      },
+      "share": {
+        "title": "Nej",
+        "body": "Andra får gärna ta den vidare. Vi visar drömmen för alla.",
+        "said": "Nej, andra får gärna ta den vidare."
+      },
+      "later": {
+        "title": "Vet inte än",
+        "body": "Vi sparar drömmen privat. Du bestämmer senare.",
+        "said": "Jag vet inte än."
+      }
+    },
+    "end": {
+      "lead": {
+        "title": "Då startar vi",
+        "body": "Du får ett eget projekt och en första fråga att börja med. Du behöver inte göra det ensam, du bjuder in andra när du vill.",
+        "button": "Starta projektet"
+      },
+      "share": {
+        "title": "Så här visas drömmen",
+        "body": "Den hamnar bland Öppna drömmar, där andra kan hjälpa till eller ta den vidare.",
+        "button": "Visa drömmen för alla"
+      },
+      "later": {
+        "title": "Vi sparar den åt dig",
+        "body": "Drömmen blir ett privat utkast. Fortsätt när du vill, visa den eller ta bort den.",
+        "button": "Spara drömmen"
+      }
+    },
+    "shownAs": "Rubrik: {title}",
+    "withYourName": "Ditt namn visas som den som hade drömmen.",
+    "microTaskHint": "”Läs drömmen och säg vad du tycker”, 15 minuter. Du kan ta bort den på tavlan.",
+    "seenByYou": "Bara du ser drömmen tills du bjuder in någon eller visar den.",
+    "seenByAll": "Alla kan läsa drömmen, även utan konto. Du kan dölja den igen så länge ingen annan har gått med.",
+    "emailLabel": "Vilken e-post har du?",
+    "emailHelp": "Vi skickar en länk. När du klickar på den är du inloggad och drömmen väntar på dig. Det fungerar lika bra om du är ny.",
+    "sendLink": "Skicka länken",
+    "working": "Vänta lite …",
+    "sentTitle": "Titta i din e-post",
+    "sentBody": "Vi har skickat en länk till {email}. Klicka på den för att göra klart. Inget har visats för någon än.",
+    "wrongAddress": "Fel adress? Skriv en annan",
+    "mailError": "Länken kunde inte skickas. Din dröm finns kvar här. Kontrollera adressen och försök igen.",
+    "welcomeBack": "Välkommen tillbaka! Drömmen finns kvar. Titta igenom den och gör klart.",
+    "keepPrivate": "Starta ett privat projekt i stället",
+    "otherChoice": "Välj något annat",
+    "more": "Fler val",
+    "resumed": "Du fortsätter där du slutade. Inget har visats för andra.",
+    "microTaskHintPrivate": "”Läs drömmen och säg vad du tycker”, 15 minuter. Andra ser den först när du visar projektet."
   }
 }

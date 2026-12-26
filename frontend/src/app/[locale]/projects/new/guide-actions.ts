@@ -1,7 +1,6 @@
 "use server";
 
 import { auth } from "@/auth";
-import { wrapUntrusted } from "@/lib/untrusted";
 import { prisma } from "@/lib/prisma";
 import { redirect } from "next/navigation";
 import { headers } from "next/headers";
@@ -18,6 +17,7 @@ import { saveGuideAnswersToCanvas } from "@/lib/guideCanvas";
 import { escapeHtml } from "@/lib/renderBody";
 import { markChecklistDone } from "@/app/[locale]/projects/[slug]/guide/actions";
 import { createProjectFromDream } from "./samtal/actions";
+import { talkAboutDream } from "./talk-actions";
 import { checkRateLimit } from "@/lib/rateLimit";
 import { announceOpenDream } from "@/lib/openDreamAnnounce";
 import { dropStashedGuideInput, stashGuideInput } from "@/lib/dreamGuideStash";
@@ -30,15 +30,10 @@ import {
   MAX_ANSWER_LENGTH,
   WEEKLY_HOURS,
   fallbackTitle,
-  isVagueAnswer,
   parseGuideInput,
   type GuideArea,
   type GuideInput,
 } from "@/lib/dreamGuide";
-import { TASK_MODEL } from "@/lib/aiModels";
-import { GUIDE_FOLLOW_UP_SYSTEM, NO_FOLLOW_UP } from "@/lib/prompts/guideFollowUp";
-
-const FOLLOW_UP_MODEL = TASK_MODEL;
 
 async function localized(path: string): Promise<string> {
   return `/${await getLocale()}${path}`;
@@ -50,48 +45,6 @@ function paragraphs(text: string): string {
     .split(/\n{2,}/)
     .map((p) => `<p>${escapeHtml(p.trim()).replace(/\n/g, "<br>")}</p>`)
     .join("");
-}
-
-// A follow-up on a vague answer. With AI, the model words it from the
-// answer (one small call, only for answers isVagueAnswer flags) or says none
-// is needed; without AI, or logged out, null — the guide then shows its fixed
-// follow-up. Logged-out visitors never trigger an AI call: there is no user
-// to rate-limit.
-export async function suggestGuideFollowUp(
-  area: string,
-  answer: string,
-  dream?: string,
-): Promise<{ question: string } | { none: true } | null> {
-  if (!(GUIDE_AREAS as readonly string[]).includes(area)) return null;
-  const text = answer.trim().slice(0, MAX_ANSWER_LENGTH);
-  if (!isVagueAnswer(text)) return null;
-  const session = await auth();
-  const userId = session?.user?.id;
-  if (!userId || !(await isAiProjectStartAvailable(userId))) return null;
-
-  const gate = await getAiClientFor({ task: "dream.guide-follow-up", initiator: "USER", kind: "assist", userId, projectId: null });
-  if (!gate.ok) return null;
-  const t = await getTranslations("DreamGuide");
-  // The dream itself, so the follow-up can be about it (place, who) and not generic.
-  const dreamText = area !== "dream" ? dream?.trim().slice(0, MAX_ANSWER_LENGTH) : "";
-  const dreamContext = dreamText ? `Drömmen: ${dreamText}\n` : "";
-  try {
-    const response = await gate.client.messages.create(
-      {
-        model: FOLLOW_UP_MODEL,
-        max_tokens: 200,
-        system: GUIDE_FOLLOW_UP_SYSTEM,
-        messages: [{ role: "user", content: `Fråga: ${t(`questions.${area as GuideArea}.title`)}\n${wrapUntrusted("svaret", `${dreamContext}Svar: ${text}`)}` }],
-      },
-      { timeout: 20_000, maxRetries: 0 },
-    );
-    const block = response.content.find((b) => b.type === "text");
-    const question = block && block.type === "text" ? block.text.trim().slice(0, 300) : "";
-    if (question.replace(/[^\p{L}]/gu, "").toUpperCase() === NO_FOLLOW_UP) return { none: true };
-    return question ? { question } : null;
-  } catch {
-    return null;
-  }
 }
 
 // Before a logged-out visitor goes to log in: keeps the answers on the
@@ -120,7 +73,7 @@ export async function similarDreamsForGuide(text: string): Promise<SimilarDream[
 
 // "Skapa mitt projekt". Login happens here, not before the questions: the
 // guide keeps the answers through the login round trip and calls this again.
-export async function createProjectFromGuide(raw: unknown, stashId?: string): Promise<{ draftLimit: OwnDraft[] } | { openDreamLimit: number } | { targetClosed: "challenge" | "call" } | void> {
+export async function createProjectFromGuide(raw: unknown, stashId?: string): Promise<{ draftLimit: OwnDraft[] } | { openDreamLimit: number } | { targetClosed: "challenge" | "call" } | { declined: string } | void> {
   const session = await auth();
   const userId = session?.user?.id;
   if (!userId) redirect(await localized(`/login?callbackUrl=${encodeURIComponent(await localized("/projects/new"))}`));
@@ -155,6 +108,13 @@ export async function createProjectFromGuide(raw: unknown, stashId?: string): Pr
   if (openDream && input.challengeSlug && !challenge) return { targetClosed: "challenge" };
   const call = openDream && input.callSlug ? await openCallBySlug(input.callSlug) : null;
   if (openDream && input.callSlug && !call) return { targetClosed: "call" };
+  // The dream may have been rewritten after the Coach read it, or never read
+  // at all (#984). What it says no to isn't made; when it can't answer,
+  // nothing is stopped here.
+  if (input.withAi) {
+    const heard = await talkAboutDream([{ from: "you", text: GUIDE_AREAS.map((a) => input.answers[a]).filter(Boolean).join("\n\n") }]);
+    if (heard?.kind === "decline") return { declined: heard.reply };
+  }
   // #269: a name for an account that has none, so the project shows who has
   // the dream instead of "?" or "Okänd". Never overwrites a name.
   if (input.founderName) {
@@ -174,7 +134,10 @@ export async function createProjectFromGuide(raw: unknown, stashId?: string): Pr
       }
     : {};
 
-  if (input.withAi && (await isAiProjectStartAvailable(userId))) {
+  // A shared dream shows exactly what the person saw before sharing, and one
+  // kept for later is only kept (#984): neither is written up by AI.
+  if (openDream || input.later) return createWithoutAi(input, userId, t, dreamOpts);
+  if (input.withAi && input.draft && (await isAiProjectStartAvailable(userId))) {
     // Steg 12 (#524): nobody has to try twice to get started. If the gate
     // wouldn't let the project be written up (the introduction pool is empty,
     // the site is paused, a limit is reached), the project is made without
@@ -290,9 +253,10 @@ async function createWithoutAi(input: GuideInput, userId: string, t: T, opts: Cr
     ownerId: userId,
     summary: input.answers.dream?.slice(0, 300) ?? null,
     description: sections.join(""),
-    aiMode: "MANUAL",
+    // Off only for someone who chose their own words; not decided otherwise.
+    aiMode: input.withAi ? null : "MANUAL",
     openDream: opts.openDream,
-    microTask: input.microTask,
+    microTask: input.microTask && !input.later,
     founderVeto: input.founderVeto,
   });
 
@@ -330,7 +294,7 @@ async function createWithoutAi(input: GuideInput, userId: string, t: T, opts: Cr
   if (input.modelSlug) await applyProjectModel({ projectId: project.id, projectSlug: project.slug, ownerId: userId, modelSlug: input.modelSlug });
   await markChecklistDone(project.id, "dream_defined", userId);
   // ?skapad=1: the page with one open question at a time (#984).
-  redirect(await localized(`/projects/${project.slug}/borja?skapad=1${opts.withoutSuggestions === "limit" ? "&utanForslag=grans" : opts.withoutSuggestions ? "&utanForslag=1" : ""}`));
+  redirect(await localized(`/projects/${project.slug}/borja?${input.later ? "sparad" : "skapad"}=1${opts.withoutSuggestions === "limit" ? "&utanForslag=grans" : opts.withoutSuggestions ? "&utanForslag=1" : ""}`));
 }
 
 function conditionsText(input: GuideInput, t: T): string {

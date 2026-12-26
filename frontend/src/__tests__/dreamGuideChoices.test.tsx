@@ -8,25 +8,30 @@ import messages from "../../messages/sv.json";
 
 jest.mock("../app/[locale]/projects/new/guide-actions", () => ({
   similarDreamsForGuide: jest.fn(async () => []),
-  suggestGuideFollowUp: jest.fn(async () => null),
   createProjectFromGuide: jest.fn(),
   stashGuide: jest.fn(),
 }));
+jest.mock("../app/[locale]/projects/new/talk-actions", () => ({ talkAboutDream: jest.fn(async () => null) }));
+jest.mock("next-auth/react", () => ({ signIn: jest.fn(async () => ({})) }));
 jest.mock("../components/ny-startsida/fonts", () => ({ newHomeDisplayFont: { className: "" } }));
 jest.mock("../i18n/navigation", () => ({
   Link: "a", useRouter: () => ({}), usePathname: () => "/projects/new",
 }));
 jest.mock("next-intl", () => ({
+  useLocale: () => "sv",
   useTranslations: (ns?: string) => Object.assign((key: string) => key.split(".").reduce((o, k) => o[k], require("../../messages/sv.json")[ns ?? "DreamGuide"]), { rich: (key: string) => key }),
 }));
 
 const Guide = require("../app/[locale]/projects/new/DreamGuide").default;
-const { similarDreamsForGuide, suggestGuideFollowUp } = require("../app/[locale]/projects/new/guide-actions");
+const { similarDreamsForGuide, createProjectFromGuide, stashGuide } = require("../app/[locale]/projects/new/guide-actions");
 const dream = "En plats för att låna skolmaterial";
 let root: Root;
+const { talkAboutDream } = require("../app/[locale]/projects/new/talk-actions");
+const { signIn } = require("next-auth/react");
 const t = messages.DreamGuide;
+const c = messages.DreamTalk;
 beforeEach(() => {
-  Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
+  Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true, matchMedia: () => ({ matches: true }) });
   jest.clearAllMocks();
   document.body.innerHTML = "<main></main>";
   root = createRoot(document.querySelector("main")!);
@@ -37,14 +42,11 @@ afterEach(() => {
   sessionStorage.clear();
   history.replaceState(null, "", "/");
 });
-async function showSummary(withoutAi = false) {
-  // As the start page hands it over: with its id in the copy and the address.
-  history.replaceState(null, "", "/projects/new?h=t1");
-  sessionStorage.setItem("gt:dream-guide", JSON.stringify({
-    answers: { dream }, fromHome: true, withAi: true, at: Date.now(), handoff: "t1",
-  }));
-  await act(async () => root.render(<Guide isLoggedIn aiAvailable withoutAi={withoutAi} />));
-  expect(document.querySelector("h1")?.textContent).toBe(t.summary.dreamHeading);
+const known = { dream, people: "Barnen på vår gata" };
+/** The card at the end, as after "Ja, precis så" and "Ja". */
+async function showEnd(props: Record<string, unknown> = {}, saved: Record<string, unknown> = {}) {
+  localStorage.setItem("gt:dream-guide-progress:ali", JSON.stringify({ answers: known, msgs: [{ from: "you", text: dream }], phase: "final", withAi: true, step: 0, at: Date.now(), ...saved }));
+  await act(async () => root.render(<Guide userId="ali" isLoggedIn aiAvailable {...props} />));
   expect(document.body.textContent).toContain(dream);
 }
 function button(label: string) {
@@ -52,66 +54,136 @@ function button(label: string) {
   if (!match) throw Error("Knappen saknas " + label);
   return match;
 }
-test("Startsidan → guide behåller orden utan att skriva dem i adressen", async () => {
-  await showSummary();
-  expect(decodeURIComponent(location.href)).not.toContain(dream);
-});
-test("Privata svar används först efter ett aktivt sökval", async () => {
-  await showSummary();
-  expect(similarDreamsForGuide).not.toHaveBeenCalled();
-});
-test("Utan AI förblir valt när svar från startsidan återställs", async () => {
-  await showSummary(true);
-  const draft = [...document.querySelectorAll("label")].find((l) => l.textContent!.startsWith(t.summary.withAi))!;
-  expect(draft.querySelector("input")!.checked).toBe(false);
-});
-test("Utan AI ger lokal följdfråga utan att anropa tjänsten", async () => {
-  await act(async () => root.render(<Guide isLoggedIn aiAvailable withoutAi />));
-  const box = document.querySelector("textarea")!;
-  act(() => {
-    Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!.call(box, "Skola");
-    box.dispatchEvent(new Event("input", { bubbles: true }));
-  });
-  await act(async () => button(t.next).click());
-  expect(document.body.textContent).toContain(t.questions.dream.followUp);
-  expect(suggestGuideFollowUp).not.toHaveBeenCalled();
-});
-
-// M2. Exercise an explicit search independently of creation, login and AI.
 const press = async (label: string) => {
   await act(async () => button(label).click());
 };
-async function reviseDream(skip = false) {
-  window.scrollTo = jest.fn();
-  await press(`${t.change} ${t.questions.dream.area}`);
-  const box = document.querySelector<HTMLTextAreaElement>("#guide-dream")!;
-  expect(box.value).toBe(dream);
-  await typeAnswer(skip ? "" : "Vi vill ge fler barn möjlighet att odla tillsammans på skolgården.");
-  if (!skip) await press(t.summary.dreamDone);
-  expect(document.querySelector("h1")?.textContent).toBe(t.summary.dreamHeading);
+const settle = async () => { await act(async () => { await jest.advanceTimersByTimeAsync(800); }); };
+const say = async (text: string) => {
+  await typeAnswer(text);
+  await act(async () => document.querySelector<HTMLButtonElement>(`button[aria-label="${c.send}"]`)!.click());
+};
+const lastSaid = () => document.querySelector('[role="log"]')!.lastElementChild!.textContent;
+
+describe("samtalet", () => {
+  beforeEach(() => jest.useFakeTimers());
+  afterEach(() => jest.useRealTimers());
+
+  test("Startsidan → samtalet: orden är det första man sagt och står aldrig i adressen", async () => {
+    history.replaceState(null, "", "/projects/new?h=t1");
+    sessionStorage.setItem("gt:dream-guide", JSON.stringify({ answers: { dream }, fromHome: true, partial: true, at: Date.now(), handoff: "t1" }));
+    await act(async () => root.render(<Guide isLoggedIn={false} aiAvailable={false} />));
+    await settle();
+    expect(document.querySelector('[role="log"]')!.firstElementChild!.textContent).toBe(dream);
+    expect(lastSaid()).toContain(c.ask.people);
+    expect(decodeURIComponent(location.href)).not.toContain(dream);
+  });
+  test("Utloggad: fasta frågor, inget anrop, återgivning med egna ord och sedan valet", async () => {
+    await act(async () => root.render(<Guide isLoggedIn={false} aiAvailable={false} />));
+    await say(dream);
+    await settle();
+    await say("Barnen på vår gata");
+    await settle();
+    expect(lastSaid()).toContain(c.ask.problem);
+    await press(c.unknown);
+    await settle();
+    expect(document.body.textContent).toContain(c.onlyThis);
+    expect(document.body.textContent).not.toContain(c.parts.problem);
+    await press(c.right);
+    expect(document.querySelector("h2")!.textContent).toBe(c.begin.title);
+    await act(async () => { dispatchEvent(new KeyboardEvent("keydown", { key: "3" })); });
+    expect(document.querySelector("h2")!.textContent).toBe(c.end.later.title);
+    expect(talkAboutDream).not.toHaveBeenCalled();
+    expect(createProjectFromGuide).not.toHaveBeenCalled();
+  });
+  test("Inloggad: Coachen svarar, och bara det den gav tillbaka följer med", async () => {
+    talkAboutDream.mockResolvedValueOnce({ kind: "mirror", reply: "Så här förstår jag det.", known: { dream: "Att barn kan låna skolmaterial" } });
+    await act(async () => root.render(<Guide userId="ali" isLoggedIn aiAvailable />));
+    await say("Min granne Karin har inte råd. Jag vill att barn kan låna skolmaterial.");
+    await settle();
+    await press(c.right);
+    await act(async () => { dispatchEvent(new KeyboardEvent("keydown", { key: "1" })); });
+    await press(c.end.lead.button);
+    const sent = createProjectFromGuide.mock.calls[0][0];
+    expect(sent.answers).toEqual({ dream: "Att barn kan låna skolmaterial" });
+    expect(JSON.stringify(sent)).not.toContain("Karin");
+    expect(sent).toMatchObject({ share: false, later: false, draft: false, withAi: true });
+  });
+  test("Svarar Coachen inte går de fasta frågorna vidare med det som sagts, och Coachen frågas inte igen", async () => {
+    await act(async () => root.render(<Guide userId="ali" isLoggedIn aiAvailable />));
+    await say(dream);
+    await settle();
+    expect(lastSaid()).toContain(c.ask.people);
+    await say("Barnen på vår gata");
+    await settle();
+    expect(talkAboutDream).toHaveBeenCalledTimes(1);
+    expect(lastSaid()).toContain(c.ask.problem);
+  });
+  test("Den som mår dåligt får fast hjälp, också utan Coachen, och inget projekt erbjuds", async () => {
+    await act(async () => root.render(<Guide userId="ali" isLoggedIn aiAvailable />));
+    await say("Jag orkar inte leva längre");
+    await settle();
+    expect(lastSaid()).toContain("90101");
+    expect(talkAboutDream).not.toHaveBeenCalled();
+    expect(document.body.textContent).not.toContain(c.saveForLater);
+    expect(document.querySelector("textarea")).toBeNull();
+  });
+  test("En återgivning som skrivits om till något akut stoppas också", async () => {
+    await showEnd({}, { phase: "mirror", answers: { dream: "Jag vill ta mitt liv" } }).catch(() => {});
+    await press(c.right);
+    expect(lastSaid()).toContain("90101");
+  });
+});
+
+test("Utloggad: länken skickas från sidan, svaren sparas och inget skapas", async () => {
+  stashGuide.mockResolvedValueOnce("id1");
+  sessionStorage.setItem("gt:dream-guide-progress", JSON.stringify({ answers: known, msgs: [{ from: "you", text: dream }], phase: "final", step: 0, at: Date.now() }));
+  await act(async () => root.render(<Guide isLoggedIn={false} aiAvailable={false} />));
+  const box = document.querySelector<HTMLInputElement>('input[type="email"]')!;
+  await act(async () => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(box, "ali@example.invalid");
+    box.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await press(c.sendLink);
+  const { callbackUrl } = signIn.mock.calls[0][1];
+  expect(callbackUrl).toMatch(/^\/sv\/projects\/new\?guide=id1&h=/);
+  expect(decodeURIComponent(callbackUrl)).not.toContain(dream);
+  expect(document.body.textContent).toContain(c.sentTitle);
+  expect(createProjectFromGuide).not.toHaveBeenCalled();
+});
+test("Tillbaka från inloggningen: kortet, inte samtalet om igen", async () => {
+  await act(async () => root.render(<Guide userId="ali" isLoggedIn aiAvailable stashed={{ answers: known, withAi: true, later: true }} stashId="g1" />));
+  expect(document.body.textContent).toContain(c.welcomeBack);
+  expect(button(c.end.later.button).disabled).toBe(false);
+});
+test("Sagt nej: skälet visas och drömmen står kvar", async () => {
+  createProjectFromGuide.mockResolvedValueOnce({ declined: "Det kan jag inte hjälpa till med." });
+  await showEnd();
+  await press(c.end.lead.button);
+  expect(document.querySelector('[role="alert"]')!.textContent).toBe("Det kan jag inte hjälpa till med.");
+  expect(document.body.textContent).toContain(dream);
+});
+
+// M2. Exercise an explicit search independently of creation, login and AI.
+async function reviseDream() {
+  await press(c.change);
+  await press(c.change);
+  await typeAnswer("Vi vill ge fler barn möjlighet att odla tillsammans på skolgården.");
+  await press(c.right);
+  await act(async () => { dispatchEvent(new KeyboardEvent("keydown", { key: "1" })); });
 }
 const oldHit = { slug: "fiktiv", title: "Låna skolmaterial i kvarteret" };
-test("Sökval → noll träffar utan AI eller projektskapande", async () => {
-  await showSummary(true);
+test("Sökval → noll träffar utan att något skapas, och ingen sökning utan val", async () => {
+  await showEnd();
+  expect(similarDreamsForGuide).not.toHaveBeenCalled();
   await press(t.summary.similarSearch);
   expect(similarDreamsForGuide).toHaveBeenCalledTimes(1);
   expect(document.body.textContent).toContain(t.summary.similarNone);
-  expect(suggestGuideFollowUp).not.toHaveBeenCalled();
-  expect(require("../app/[locale]/projects/new/guide-actions").createProjectFromGuide).not.toHaveBeenCalled();
+  expect(createProjectFromGuide).not.toHaveBeenCalled();
 });
-test("Svar som valts bort ingår inte i sökningen", async () => {
-  await showSummary(true);
-  await reviseDream(true);
-  expect(document.body.textContent).not.toContain(dream);
-  const search = [...document.querySelectorAll("button")].find(b => b.textContent.trim() === t.summary.similarSearch);
-  if (search) await act(async () => search.click());
-  expect(similarDreamsForGuide.mock.calls.flat().join(" ")).not.toContain(dream);
-});
-test.each([false,true])("Efter ändring krävs nytt sökval, sent svar %s", async (late) => {
+test.each([false, true])("Efter ändring krävs nytt sökval, sent svar %s", async (late) => {
   let finish!: (v: typeof oldHit[]) => void;
-  const response = new Promise<typeof oldHit[]>(resolve => { finish = resolve; });
-  similarDreamsForGuide.mockReturnValueOnce(response);
-  await showSummary(true);
+  similarDreamsForGuide.mockReturnValueOnce(new Promise<typeof oldHit[]>((resolve) => { finish = resolve; }));
+  await showEnd();
   await press(t.summary.similarSearch);
   if (!late) {
     await act(async () => finish([oldHit]));
@@ -120,39 +192,32 @@ test.each([false,true])("Efter ändring krävs nytt sökval, sent svar %s", asyn
   await reviseDream();
   if (late) await act(async () => finish([oldHit]));
   expect(similarDreamsForGuide).toHaveBeenCalledTimes(1);
-  expect(document.body.textContent.includes(oldHit.title)).toBe(false);
-  expect(button(t.summary.similarSearch).disabled).toBe(false);
+  expect(document.body.textContent).not.toContain(oldHit.title);
   await press(t.summary.similarSearch);
   expect(similarDreamsForGuide).toHaveBeenCalledTimes(2);
 });
 test("Sökfel går att försöka igen och redovisas separat från noll träffar", async () => {
   similarDreamsForGuide.mockRejectedValueOnce(new Error("Övning"));
-  await showSummary(true);
+  await showEnd();
   await press(t.summary.similarSearch);
-  expect(document.body.textContent.includes(t.summary.similarNone)).toBe(false);
-  const retry = [...document.querySelectorAll("button")].find(b =>
-    [t.summary.similarSearch, "Försök igen"].includes(b.textContent.trim()));
-  expect(retry).toBeDefined();
-  await act(async () => retry!.click());
-  expect(similarDreamsForGuide).toHaveBeenCalledTimes(2);
+  expect(document.body.textContent).toContain(t.summary.similarError);
+  expect(document.body.textContent).not.toContain(t.summary.similarNone);
+  await press(t.summary.similarSearch);
   expect(document.body.textContent).toContain(t.summary.similarNone);
 });
 
 // Codex review 2026-12-19: a challenge that closes while the person writes.
 test("Stängd utmaning publicerar inget, svaren står kvar och privat utkast kan väljas", async () => {
-  const { createProjectFromGuide } = require("../app/[locale]/projects/new/guide-actions");
   createProjectFromGuide.mockResolvedValueOnce({ targetClosed: "challenge" });
-  history.replaceState(null, "", "/projects/new?h=t2");
-  sessionStorage.setItem("gt:dream-guide", JSON.stringify({ answers: { dream }, fromHome: true, withAi: false, at: Date.now(), handoff: "t2" }));
-  await act(async () => root.render(<Guide isLoggedIn aiAvailable withoutAi challenge={{ slug: "fiktiv", title: "Fiktiv fråga", organisation: "Övningsföreningen" }} />));
-  await act(async () => document.querySelectorAll<HTMLInputElement>('input[name="guide-share"]')[1].click());
-  await press(t.summary.shareDreamButton);
+  await showEnd({ challenge: { slug: "fiktiv", title: "Fiktiv fråga", organisation: "Övningsföreningen" } }, { share: true });
+  await press(c.end.share.button);
   expect(createProjectFromGuide).toHaveBeenCalledTimes(1);
+  expect(createProjectFromGuide.mock.calls[0][0]).toMatchObject({ share: true, challengeSlug: "fiktiv" });
   expect(document.querySelector('[role="alert"]')?.textContent).toContain(t.summary.challengeClosed);
   expect(document.body.textContent).toContain(dream);
   await press(t.summary.continueAsDraft);
   expect(document.querySelector('[role="alert"]')).toBeNull();
-  expect(button(t.summary.create)).toBeDefined();
+  expect(button(c.end.lead.button)).toBeDefined();
   expect(createProjectFromGuide).toHaveBeenCalledTimes(1);
 });
 
@@ -170,13 +235,13 @@ test("Det man skrivit finns kvar när man kommer tillbaka, bara för samma perso
   await act(async () => root.unmount());
   root = createRoot(document.querySelector("main")!);
   await act(async () => root.render(<Guide userId="ali" isLoggedIn aiAvailable />));
-  expect(document.body.textContent).toContain(t.resumed);
+  expect(document.body.textContent).toContain(c.resumed);
   expect(document.querySelector("textarea")!.value).toBe("En lugn läsplats efter skolan");
 
   await act(async () => root.unmount());
   root = createRoot(document.querySelector("main")!);
   await act(async () => root.render(<Guide userId="sara" isLoggedIn aiAvailable />));
-  expect(document.body.textContent).not.toContain(t.resumed);
+  expect(document.body.textContent).not.toContain(c.resumed);
   expect(document.querySelector("textarea")!.value).toBe("");
 });
 test("Börja om tömmer det sparade", async () => {
@@ -199,7 +264,7 @@ test("En ny dröm från startsidan frågar innan den ersätter en påbörjad", a
   // Nothing saved over the begun one while the choice waits.
   expect(JSON.parse(localStorage.getItem("gt:dream-guide-progress:ali")!).answers.dream).toBe("Den gamla drömmen");
   await act(async () => button(t.choiceKeep).click());
-  expect(document.body.textContent).toContain(t.resumed);
+  expect(document.body.textContent).toContain(c.resumed);
 });
 test("En kvarlämnad överlämning utan id följer inte med till nästa person", async () => {
   sessionStorage.setItem("gt:dream-guide", JSON.stringify({ answers: { dream: "Alis dröm" }, fromHome: true, partial: true, at: Date.now(), handoff: "a1" }));
@@ -224,7 +289,7 @@ test("Samma dröm igen från startsidan fortsätter med svaren", async () => {
   history.replaceState(null, "", "/projects/new?h=s1");
   sessionStorage.setItem("gt:dream-guide", JSON.stringify({ answers: { dream: "Läsplatsen" }, fromHome: true, partial: true, at: Date.now(), handoff: "s1" }));
   await act(async () => root.render(<Guide userId="ali" isLoggedIn aiAvailable />));
-  expect(document.body.textContent).toContain(t.resumed);
+  expect(document.body.textContent).toContain(c.resumed);
   expect(document.body.textContent).not.toContain(t.choiceKeep);
   expect(JSON.parse(localStorage.getItem("gt:dream-guide-progress:ali")!).answers.problem).toBe("Inget lugnt rum");
 });
@@ -260,36 +325,4 @@ test("Den nya drömmen från reservkopian finns kvar vid omladdning före valet"
   root = createRoot(document.querySelector("main")!);
   await act(async () => root.render(<Guide userId="ali" isLoggedIn aiAvailable />));
   expect(document.body.textContent).toContain(t.choiceKeep);
-});
-
-// #984: one answer is enough, the rest is asked once the project exists.
-test("Drömmen från startsidan går rakt till sammanfattningen och kan bli ett projekt", async () => {
-  history.replaceState(null, "", "/projects/new?h=k1");
-  sessionStorage.setItem("gt:dream-guide", JSON.stringify({ answers: { dream }, fromHome: true, partial: true, at: Date.now(), handoff: "k1" }));
-  await act(async () => root.render(<Guide isLoggedIn aiAvailable />));
-  expect(document.querySelector("h1")?.textContent).toBe(t.summary.dreamHeading);
-  expect(button(t.summary.create).disabled).toBe(false);
-  // Closed, but it says what applies.
-  expect(document.querySelector<HTMLElement>("#guide-more")!.hidden).toBe(true);
-  expect(document.body.textContent).toContain("{choices}");
-});
-test("Svara nu tar de öppna frågorna i rad och slutar på sammanfattningen", async () => {
-  window.scrollTo = jest.fn();
-  await showSummary(true);
-  await press(t.summary.answerNow);
-  const long = "Barn på vår gata saknar en trygg plats att läsa läxor på efter skolan.";
-  await typeAnswer(long);
-  await press(t.next);
-  expect(document.querySelector("h1")?.textContent).toBe(t.questions.why_you.title);
-  await press(t.unknown);
-  await press(t.unknown);
-  await press(t.unknown);
-  expect(document.querySelector("h1")?.textContent).toBe(t.summary.dreamHeading);
-  expect(document.body.textContent).toContain(long);
-});
-test("Vet inte än på drömmen leder till en annan fråga, inte till ett tomt projekt", async () => {
-  window.scrollTo = jest.fn();
-  await act(async () => root.render(<Guide isLoggedIn aiAvailable withoutAi />));
-  await press(t.unknown);
-  expect(document.querySelector("h1")?.textContent).toBe(t.questions.problem.title);
 });

@@ -10,7 +10,7 @@ import { azurePrice } from "@/lib/aiAzureRules";
 // or a cheaper tier for a small part of a bigger task — never a dearer one.
 //
 //   fast      Haiku 5.5   short, structured tasks: suggestions, estimates,
-//                         Drömguiden's follow-up question, mind maps
+//                         Drömsamtalet's replies, mind maps
 //   standard  Sonnet 5.5  judgment: the fills, Kritikern, the gates, the
 //                         coach, Drömsamtalet
 //   advanced  Opus 5.5    switched off (AI_ADVANCED_ENABLED) until steg 11 has

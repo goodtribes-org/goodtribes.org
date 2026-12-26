@@ -66,9 +66,9 @@ export default function Questions({ slug, heading, dream, questions, published, 
           {(problem === "changed" || problem === "taken") && <p role="alert" className="mb-3 mt-0 text-sm font-semibold text-[#8A2A0B]">{t(problem)}</p>}
           {q ? (
             <form onSubmit={(e) => { e.preventDefault(); if (text.trim()) send(q.area, () => saveStartAnswer(slug, q.area, text, draft)); }}>
-              <label htmlFor="start-answer" className="block text-lg font-bold">{tGuide(`questions.${q.area}.title`)}</label>
+              <label htmlFor="start-answer" className="block text-lg font-bold">{t(`ask.${q.area}`)}</label>
               <p id="start-help" className="mb-3 mt-1 text-[15px] text-[#4B5F57]">
-                {tGuide(`questions.${q.area}.help`)}{q.area === "why_you" && ` ${t("whyPublic")}`}
+                {q.area === "why_you" ? t("whyPublic") : tGuide(`questions.${q.area}.help`)}
               </p>
               {draft && (
                 <div className="mb-4 rounded-2xl border border-[#B9CBC2] bg-white p-4 text-[15px]">
