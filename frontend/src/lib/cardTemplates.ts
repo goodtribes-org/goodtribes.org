@@ -1,5 +1,5 @@
 // Mallar för kort (#479, förslag 5): a new card can start from a template
-// that fills in its title, description, category and subtasks. Plain data —
+// that fills in its title, why, category and steps. Plain data —
 // importable from the card modal and from createCard. The texts live in
 // messages (CardTemplates.<key>), so a template reads right in sv and en;
 // what the person saves is ordinary card text they can change.

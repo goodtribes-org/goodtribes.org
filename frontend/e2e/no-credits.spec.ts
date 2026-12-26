@@ -46,10 +46,11 @@ test.describe("signed in as the lead", () => {
     const errors = watchErrors(page);
     const title = `Ring biblioteket ${Date.now()}`;
     await page.goto(`${P}/tasks`);
-    await page.getByRole("button", { name: /Lägg till kort/ }).click();
-    await page.getByPlaceholder("Kortets titel").fill(title);
-    await page.getByRole("button", { name: "Community", exact: true }).click();
-    await page.getByRole("button", { name: "Skapa kort" }).click();
+    await page.getByRole("button", { name: /Lägg till uppgift/ }).click();
+    await page.getByRole("textbox", { name: "Vad behöver bli gjort?" }).fill(title);
+    await page.getByRole("button", { name: "Lägg till uppgiften" }).click();
+    await expect(page.getByRole("heading", { name: "Uppgiften är tillagd" })).toBeVisible();
+    await page.keyboard.press("Escape");
     await expect(page.getByText(title).first()).toBeVisible();
     expect(errors).toEqual([]);
   });

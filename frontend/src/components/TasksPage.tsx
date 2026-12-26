@@ -215,6 +215,7 @@ export default function TasksPage({
             projectSlug={projectSlug}
             initialColumns={initialColumns}
             isLoggedIn={isLoggedIn}
+            isMember={isMember}
             currentUserId={currentUserId}
             isLead={isLead}
             members={members}

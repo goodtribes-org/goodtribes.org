@@ -1747,7 +1747,7 @@
     "stepFilterEmpty": "Inga kort i det här steget än. Lägg till ett, eller visa alla steg.",
     "stepFilterClear": "Visa alla steg",
     "stepFilter": "Steg: {step}",
-    "addCardButton": "Lägg till kort",
+    "addCardButton": "Lägg till uppgift",
     "allCategories": "Alla kategorier",
     "allPriorities": "Alla prioriteter",
     "allAssignees": "Alla ansvariga",
@@ -1767,23 +1767,9 @@
   },
   "KanbanCardModal": {
     "openStep": "Öppna steget {step}",
-    "newCardBadge": "Nytt kort",
     "closeAria": "Stäng",
     "githubMirroredNotice": "Speglas från GitHub och uppdateras automatiskt — ändringar görs i repot.",
-    "titlePlaceholder": "Kortets titel",
-    "priorityLabel": "Prioritet",
-    "priorityOptionTokens": "{label} ({tokens} tokens)",
-    "priorityDisplay": "{label} ({tokens} tokens)",
-    "categoryLabel": "Kategori",
-    "categoryRequiredMark": "*",
     "categoryNone": "Ingen",
-    "categoryRequiredHint": "Välj en kategori för att kunna skapa kortet.",
-    "categoryRequiredTitle": "Välj en kategori för att kunna skapa kortet",
-    "assigneeLabel": "Ansvarig",
-    "assigneeNoneOption": "— ingen —",
-    "startDateLabel": "Startdatum",
-    "dueDateLabel": "Slutdatum",
-    "descriptionLabel": "Beskrivning",
     "subtasksLabel": "Deluppgifter",
     "convertAllToCardsTitle": "Gör om alla deluppgifter till egna kanban-kort",
     "convertAllToCardsButton": "Gör om alla till kort",
@@ -1795,10 +1781,7 @@
     "subtaskConvertToOwnCard": "Eget kort",
     "subtaskAddPlaceholder": "Lägg till deluppgift...",
     "subtaskAddAria": "Lägg till deluppgift",
-    "createCardError": "Kunde inte skapa kortet. Försök igen.",
     "deleteSubtaskError": "Kunde inte ta bort deluppgiften. Du måste vara den som skapade kortet, admin eller founder.",
-    "saveButtonCreate": "Skapa kort",
-    "cancelButton": "Avbryt",
     "stepNone": "Ingen fas",
     "stepPhaseOnly": "Hela fasen"
   },
@@ -1937,10 +1920,8 @@
     "showSubtasksAria": "Visa deluppgifter",
     "deleteTaskAria": "Ta bort uppgift",
     "taskNamePlaceholder": "Uppgiftsnamn...",
-    "categoryRequiredTitle": "Kategori krävs för att kunna lägga till uppgiften",
     "categoryOption": "Kategori *",
     "addSubtaskPlaceholder": "Lägg till deluppgift...",
-    "selectCategoryTitle": "Välj en kategori för att kunna lägga till uppgiften",
     "addButton": "Lägg till",
     "cancelButton": "Avbryt"
   },
@@ -7599,27 +7580,25 @@
     "removeNotFound": "Svaret finns inte, eller är redan borttaget."
   },
   "CardTemplates": {
-    "heading": "Börja från en mall",
-    "clear": "Tom",
     "interview": {
-      "name": "Intervju med målgruppen",
-      "title": "Intervju med någon i målgruppen",
-      "description": "<p>Prata med en person som har problemet ni vill lösa. Fråga om hur det är i dag, inte om er idé. Skriv ned vad hen faktiskt säger.</p>",
+      "name": "Prata med någon",
+      "title": "Prata med någon som vi vill hjälpa",
+      "why": "Vi behöver höra hur det är i dag, med deras egna ord.",
       "subtasks": [
         "Hitta någon att prata med och boka en tid",
-        "Skriv 5–7 frågor om hur det är i dag",
-        "Genomför intervjun",
+        "Skriv fem frågor om hur det är i dag, inte om vår idé",
+        "Ha samtalet",
         "Skriv ned vad du hörde, gärna med citat",
         "Dela det viktigaste med teamet"
       ]
     },
     "grant": {
-      "name": "Ansök om bidrag",
+      "name": "Ansöka om bidrag",
       "title": "Ansök om bidrag",
-      "description": "<p>Se öppna utlysningar under Utlysningar på GoodTribes. Börja med att läsa vem som får söka och vad pengarna får användas till.</p>",
+      "why": "Med pengar kan vi göra mer av det vi har planerat.",
       "subtasks": [
-        "Läs utlysningen och kraven",
-        "Kolla att vi får söka",
+        "Hitta en utlysning, till exempel under Utlysningar på GoodTribes",
+        "Läs vem som får söka och vad pengarna får användas till",
         "Skriv ett utkast till ansökan",
         "Gör en budget",
         "Be någon läsa igenom",
@@ -7627,12 +7606,12 @@
       ]
     },
     "event": {
-      "name": "Planera ett event",
-      "title": "Planera ett event",
-      "description": "<p>Bestäm vad eventet ska leda till, så blir resten lättare att välja.</p>",
+      "name": "Ordna en träff",
+      "title": "Ordna en träff",
+      "why": "Det är lättare att hjälpas åt när vi har träffats.",
       "subtasks": [
-        "Bestäm datum och plats",
-        "Gör ett enkelt program",
+        "Bestäm vad träffen ska leda till",
+        "Bestäm dag och plats",
         "Bjud in",
         "Fixa det praktiska: fika, material, nycklar",
         "Påminn dagen före",
@@ -7640,15 +7619,15 @@
       ]
     },
     "recruit": {
-      "name": "Rekrytera medskapare",
-      "title": "Hitta fler medskapare",
-      "description": "<p>Skriv konkret vad ni behöver hjälp med. En första uppgift som går att börja på direkt gör det lätt att säga ja.</p>",
+      "name": "Hitta fler som är med",
+      "title": "Hitta fler som vill vara med",
+      "why": "Vi blir fler som hjälps åt.",
       "subtasks": [
         "Skriv vad vi behöver hjälp med",
-        "Lägg upp en första uppgift",
+        "Lägg upp en första uppgift som går att börja på direkt",
         "Dela i våra kanaler",
         "Svara alla som hör av sig",
-        "Välkomna nya i chatten"
+        "Välkomna nya i forumet"
       ]
     }
   },
@@ -9062,5 +9041,39 @@
     "doneOther": "{name} är klar och fick {count} TT.",
     "failed": "Det gick inte. Försök igen.",
     "stepsOther": "Stegen"
+  },
+  "NewTask": {
+    "question": "Vad behöver bli gjort?",
+    "placeholder": "Till exempel: Sätt upp lappar på biblioteket",
+    "ready": "Eller börja från något färdigt",
+    "whyPlaceholder": "Vad blir bättre när den är gjord?",
+    "addWhy": "Berätta varför den behövs",
+    "steps": "Så här gör man",
+    "step": "Steg {number}",
+    "newStep": "Nytt steg",
+    "stepFirst": "Vad gör man först?",
+    "stepNext": "Och sedan?",
+    "addStep": "Lägg till steget",
+    "removeStep": "Ta bort steg {number}",
+    "removePart": "Ta bort: {part}",
+    "me": "Jag",
+    "otherPerson": "Någon annan …",
+    "when": "När?",
+    "when_any": "Ingen brådska",
+    "when_week": "Den här veckan",
+    "when_month": "Den här månaden",
+    "when_day": "Välj dag",
+    "whereWeAre": "Där vi är nu",
+    "add": "Lägg till uppgiften",
+    "worth": "{count} TT när den är gjord",
+    "failed": "Det gick inte att lägga till uppgiften. Det du skrev finns kvar, så försök igen.",
+    "leaveTitle": "Vill du kasta det du har skrivit?",
+    "stay": "Nej, fortsätt skriva",
+    "leave": "Ja, kasta",
+    "added": "Uppgiften är tillagd",
+    "free": "Ledig, den som vill kan ta den",
+    "stepCount": "{count} steg",
+    "oneMore": "Lägg till en till",
+    "open": "Öppna uppgiften"
   }
 }
