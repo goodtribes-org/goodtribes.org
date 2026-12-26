@@ -3,7 +3,8 @@
 // The project timeline (#379): phases and their steps in order, the board's
 // cards under the step they're work for, with what each is worth in tokens
 // (open) or who got them (done). The current phase is open, the others fold.
-// A card opens on the board, so a change there shows here too.
+// A card opens on the board, so a change there shows here too. That is "Fas
+// och steg"; what happened when is "Vecka för vecka" (TimelineWeeks, #996).
 
 import { useRef, useState, useTransition } from "react";
 import { useDialogFocus } from "@/lib/useDialogFocus";
@@ -11,7 +12,9 @@ import { useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/navigation";
 import type { Timeline, TimelineCard, TimelineDecision, TimelineMilestone, TimelinePerson, TimelinePhase } from "@/lib/projectTimeline";
 import type { DecisionTarget } from "@/lib/decisions";
+import { PHASE_ICONS } from "@/components/phaseIcons";
 import DecisionDialog from "./DecisionDialog";
+import TimelineWeeks, { type WeeksData } from "./TimelineWeeks";
 import { newDecision } from "./decision-actions";
 import { createMilestone, toggleMilestone } from "../milestones/actions";
 import { upsertPhaseTarget } from "../roadmap/actions";
@@ -31,8 +34,12 @@ export default function TimelineView({
   initialTarget,
   awaitingCards = [],
   answerCard = null,
+  weeks,
+  initialView = "weeks",
 }: {
   slug: string;
+  weeks: WeeksData;
+  initialView?: "weeks" | "steps";
   timeline: Timeline;
   commercial: boolean;
   isMember: boolean;
@@ -51,6 +58,12 @@ export default function TimelineView({
   const t = useTranslations("ProjectTimeline");
   const [target, setTarget] = useState<DecisionTarget | null>(initialTarget);
   const [creating, setCreating] = useState(!!answerCard && isMember);
+  const [view, setView] = useState(initialView);
+  const show = (v: "weeks" | "steps") => {
+    setView(v);
+    // A reload, or the way back from a card, keeps the view.
+    window.history.replaceState(null, "", v === "steps" ? "?vy=steg" : window.location.pathname);
+  };
   // Cards ticked in "Nytt beslut" that couldn't be linked (#845): said out loud.
   const [notLinked, setNotLinked] = useState<{ id: string; title: string }[]>([]);
   const router = useRouter();
@@ -60,49 +73,60 @@ export default function TimelineView({
 
   return (
     <div className="text-dark-slate">
-      <p className="m-0 rounded-xl bg-[#F6F6F3] px-4 py-3 text-sm text-dark-slate/70">
-        {share.mine > 0 && (
-          <>
-            {t.rich("share", { pct, mine: Math.round(share.mine), total: Math.round(share.total), strong: (c) => <strong className="text-dark-slate">{c}</strong> })}{" "}
-          </>
-        )}
-        {commercial ? t("tokensCommercial") : t("tokensNonprofit")}
-      </p>
-
-      {isMember && (
-        <div className="mt-4">
-          <button type="button" data-new-decision onClick={() => setCreating(true)} className="rounded-full border border-[#E4E4DF] bg-white px-4 py-1.5 text-sm font-semibold hover:border-[#E8531F]">
+      <div className="flex flex-wrap items-center gap-3">
+        <div role="group" aria-label={t("viewLabel")} className="flex w-full max-w-[440px] gap-1 rounded-full bg-[#EEF1EF] p-1 sm:w-auto sm:min-w-[340px]">
+          {(["weeks", "steps"] as const).map((v) => (
+            <button key={v} type="button" aria-pressed={view === v} onClick={() => show(v)} className={`min-h-11 flex-1 rounded-full px-3 text-[15px] font-bold ${view === v ? "bg-white text-[#1D2B26] shadow-sm" : "text-[#56605B] hover:text-[#1D2B26]"}`}>{t(`view.${v}`)}</button>
+          ))}
+        </div>
+        {isMember && (
+          <button type="button" data-new-decision onClick={() => setCreating(true)} className="min-h-11 rounded-full border-2 border-[var(--c)] bg-white px-4 text-[15px] font-bold text-[var(--c)] hover:bg-[var(--t)] sm:ml-auto">
             + {t("newDecision")}
           </button>
+        )}
+      </div>
+
+      {view === "weeks" && <TimelineWeeks slug={slug} data={weeks} onOpen={setTarget} />}
+
+      {view === "steps" && (
+        <div className="mt-5 max-w-3xl">
+          <p className="m-0 rounded-xl bg-[#F6F6F3] px-4 py-3 text-sm text-dark-slate/70">
+            {share.mine > 0 && (
+              <>
+                {t.rich("share", { pct, mine: Math.round(share.mine), total: Math.round(share.total), strong: (c) => <strong className="text-dark-slate">{c}</strong> })}{" "}
+              </>
+            )}
+            {commercial ? t("tokensCommercial") : t("tokensNonprofit")}
+          </p>
+
+          <Milestones milestones={timeline.milestones} isLead={isLead} projectId={projectId} slug={slug} />
+
+          {nothing && (
+            <p className="mt-6 text-sm text-dark-slate/60">
+              {t("empty")}{" "}
+              <Link href={`/projects/${slug}/tasks`} className="font-semibold text-[#C2410C] hover:underline">
+                {t("toBoard")}
+              </Link>
+            </p>
+          )}
+
+          <ol className="m-0 mt-6 list-none space-y-4 p-0">
+            {timeline.phases.map((p) => (
+              <Phase key={p.phase} phase={p} slug={slug} onOpen={setTarget} isLead={isLead} projectId={projectId} />
+            ))}
+          </ol>
+
+          {timeline.untagged.length > 0 && <Untagged cards={timeline.untagged} slug={slug} />}
+
+          {timeline.wishlist > 0 && (
+            <p className="mt-4 text-xs text-dark-slate/60">
+              {t("wishlist", { count: timeline.wishlist })}{" "}
+              <Link href={`/projects/${slug}/tasks`} className="font-semibold text-[#C2410C] hover:underline">
+                {t("toBoard")}
+              </Link>
+            </p>
+          )}
         </div>
-      )}
-
-      <Milestones milestones={timeline.milestones} isLead={isLead} projectId={projectId} slug={slug} />
-
-      {nothing && (
-        <p className="mt-6 text-sm text-dark-slate/60">
-          {t("empty")}{" "}
-          <Link href={`/projects/${slug}/tasks`} className="font-semibold text-[#C2410C] hover:underline">
-            {t("toBoard")}
-          </Link>
-        </p>
-      )}
-
-      <ol className="m-0 mt-6 list-none space-y-4 p-0">
-        {timeline.phases.map((p) => (
-          <Phase key={p.phase} phase={p} slug={slug} onOpen={setTarget} isLead={isLead} projectId={projectId} />
-        ))}
-      </ol>
-
-      {timeline.untagged.length > 0 && <Untagged cards={timeline.untagged} slug={slug} />}
-
-      {timeline.wishlist > 0 && (
-        <p className="mt-4 text-xs text-dark-slate/60">
-          {t("wishlist", { count: timeline.wishlist })}{" "}
-          <Link href={`/projects/${slug}/tasks`} className="font-semibold text-[#C2410C] hover:underline">
-            {t("toBoard")}
-          </Link>
-        </p>
       )}
 
       {target && <DecisionDialog slug={slug} target={target} onClose={() => setTarget(null)} />}
@@ -148,12 +172,13 @@ function Phase({ phase: p, slug, onOpen, isLead, projectId }: { phase: TimelineP
   const tGate = useTranslations("PhaseGate");
   const [open, setOpen] = useState(p.status === "current");
   const doneSteps = p.steps.filter((s) => s.done).length;
+  const Icon = PHASE_ICONS[p.phase as keyof typeof PHASE_ICONS];
 
   return (
     <li>
       <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="flex w-full items-center gap-2 text-left">
-        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-bold text-white" style={{ background: p.status === "current" ? ACCENT : p.status === "done" ? GREEN : GREY }}>
-          {p.status === "done" ? "✓" : tPhase(p.phase)[0]}
+        <span className="-ml-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-white" style={{ background: p.status === "current" ? ACCENT : p.status === "done" ? GREEN : GREY }}>
+          <Icon aria-hidden className="h-4 w-4" />
         </span>
         <span className="text-base font-bold">{tPhase(p.phase)}</span>
         <span
@@ -252,7 +277,7 @@ function Cards({ cards, slug }: { cards: TimelineCard[]; slug: string }) {
         const earned = c.earned.reduce((n, e) => n + e.tokens, 0);
         return (
           <li key={c.id}>
-            <Link href={`/projects/${slug}/tasks?card=${c.id}&fran=oversikt`} className="flex items-start gap-2 rounded-lg px-2 py-1.5 text-sm hover:bg-[#F6F6F3]">
+            <Link href={`/projects/${slug}/tasks?card=${c.id}&fran=steg`} className="flex items-start gap-2 rounded-lg px-2 py-1.5 text-sm hover:bg-[#F6F6F3]">
               <Column column={c.column} />
               <span className={`min-w-0 flex-1 ${c.done ? "text-dark-slate/50 line-through" : ""}`}>{c.title}</span>
               <span className="flex shrink-0 items-center gap-1.5 text-[11px] text-dark-slate/60">

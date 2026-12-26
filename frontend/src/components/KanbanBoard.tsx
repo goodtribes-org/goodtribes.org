@@ -148,6 +148,7 @@ export default function KanbanBoard({
     if (from === "mitt" || from === "mitt-alla") setBackLink({ href: `/my-goodtribes?tab=tasks${from === "mitt-alla" ? "&alla=1" : ""}${card ? `#kort-${card}` : ""}`, label: t("backToMine") });
     else if (from === "karta") setBackLink({ href: `/projects/${projectSlug}/arbetsyta`, label: t("backToMap") });
     else if (from === "oversikt") setBackLink({ href: `/projects/${projectSlug}/tidslinje`, label: t("backToOverview") });
+    else if (from === "steg") setBackLink({ href: `/projects/${projectSlug}/tidslinje?vy=steg`, label: t("backToOverview") });
     else if (from === "steg" && step) {
       // Back to the step's own phase page (Dröm to Impact), not always Dröm.
       const phase = phaseOfStep(step);

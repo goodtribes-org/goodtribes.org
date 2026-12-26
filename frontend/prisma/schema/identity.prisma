@@ -93,6 +93,7 @@ model User {
   meetingsCreated         ProjectMeeting[]          @relation("MeetingsCreated")
   meetingItemsHandled     MeetingItem[]             @relation("MeetingItemsHandled")
   todoSnoozes             TodoSnooze[]              @relation("TodoSnoozes")
+  projectVisits           ProjectVisit[]            @relation("ProjectVisits")
   pageReviewsOwned        PageReview[]              @relation("PageReviewsOwned")
   pageReviewsDone         PageReview[]              @relation("PageReviewsDone")
   fieldComments           FieldComment[]            @relation("FieldCommentAuthor")

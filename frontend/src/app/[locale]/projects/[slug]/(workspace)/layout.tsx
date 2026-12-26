@@ -13,6 +13,7 @@ import { isOnlyGuest } from "@/lib/projectGuests";
 import GuestNav from "../GuestNav";
 import { isFeatureEnabled } from "@/lib/featureFlags";
 import WorkspaceFrame from "../WorkspaceFrame";
+import VisitMark from "../VisitMark";
 
 export default async function WorkspaceLayout({
   children,
@@ -69,6 +70,7 @@ export default async function WorkspaceLayout({
 
   return (
     <>
+      <VisitMark slug={slug} />
       <ProjectTopNav
         slug={slug}
         title={project.title}

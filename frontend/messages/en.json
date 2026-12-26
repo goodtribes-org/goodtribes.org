@@ -853,7 +853,7 @@
     "navTasksThree": "Tasks",
     "navPlanning": "Planning",
     "navDecisions": "Decisions",
-    "navJourneyOverview": "Overview",
+    "navJourneyOverview": "The timeline",
     "navHome": "Home",
     "navTasks": "Tasks",
     "navCalendar": "Calendar",
@@ -1731,7 +1731,7 @@
   "KanbanBoard": {
     "cardUnavailable": "This task can't be opened. It may have been removed, or you no longer have access to it.",
     "backToMine": "Back to My day",
-    "backToOverview": "Back to the Overview",
+    "backToOverview": "Back to the timeline",
     "backToStep": "Back to {step}",
     "scopeLabel": "Show tasks",
     "scopeAll": "All",
@@ -6655,14 +6655,12 @@
     "objection": "{name} has an objection to “{decision}” in {project}. Will you answer?"
   },
   "ProjectTimeline": {
-    "overviewHeading": "Overview",
-    "overviewHelpText": "The project's work by phase and step, with the decisions where they were taken. An open card shows what it pays when done, a done card who got tokens for it. All decisions are also gathered under Money and decisions → Decisions.",
     "bonusPending": "phase bonus on {date}",
     "bonusPaid": "phase bonus {total} paid",
     "bonusCancelled": "no phase bonus",
     "pageTitle": "Timeline – {projectTitle}",
-    "heading": "Timeline",
-    "helpText": "The board's cards sorted by phase and step. An open card shows how many tokens it pays when done, and a done card who got them. Click a card to open it on the board.",
+    "heading": "The timeline",
+    "helpText": "See what happened when and what is planned, one week at a time. Phase and step has the same tasks in the order we work, with what they give and who got it.",
     "share": "Your share: <strong>{pct}%</strong> of the project's tokens ({mine} of {total}).",
     "tokensCommercial": "Tokens give you a voice in the project's decisions and a share of the profit if the project makes a profit.",
     "tokensNonprofit": "Tokens give you a voice in the project's decisions.",
@@ -6721,7 +6719,72 @@
     "notLinkedHint": "Someone linked another answer first, or the question changed. Open the card to see where it stands.",
     "titleLabel": "Decision",
     "whyLabel": "Why (optional)",
-    "stepLabel": "Step"
+    "stepLabel": "Step",
+    "viewLabel": "Show the timeline as",
+    "view": {
+      "weeks": "Week by week",
+      "steps": "Phase and step"
+    }
+  },
+  "TimelineWeeks": {
+    "started": "The dream was born",
+    "restarted": "We started over in {phase}",
+    "movedOn": "We moved on to {phase}",
+    "joined": "{name} joined",
+    "ready": "Are we ready for {phase}?",
+    "readyNote": "We decide that together.",
+    "figure": {
+      "AT_LEAST": "At least",
+      "APPROXIMATE": "About"
+    },
+    "kind": {
+      "start": "The beginning",
+      "done": "Done",
+      "decision": "Decision",
+      "person": "New in the team",
+      "event": "In the calendar",
+      "milestone": "Milestone",
+      "result": "Reviewed result",
+      "update": "News from the team"
+    },
+    "count": {
+      "start": "the beginning",
+      "done": "{n, plural, one {# task done} other {# tasks done}}",
+      "decision": "{n, plural, one {# decision} other {# decisions}}",
+      "person": "{n, plural, one {# new person in the team} other {# new people in the team}}",
+      "event": "{n} in the calendar",
+      "milestone": "{n, plural, one {# milestone} other {# milestones}}",
+      "result": "{n, plural, one {# reviewed result} other {# reviewed results}}",
+      "update": "{n, plural, one {# update from the team} other {# updates from the team}}"
+    },
+    "planned": "Planned",
+    "toDecide": "To decide",
+    "new": "New to you",
+    "welcome": "Welcome back!",
+    "summary": "Since {date}: {list}.",
+    "showNew": "Show what's new",
+    "sinceTitle": "Since {date}",
+    "phases": "The project's phases",
+    "phase": {
+      "done": "done",
+      "current": "we are here now",
+      "coming": "comes later"
+    },
+    "weeks": "Choose a week",
+    "weekLabel": "What happened",
+    "thisWeek": "This week",
+    "now": "Now",
+    "things": "{n, plural, =0 {quiet} one {# thing} other {# things}}",
+    "legendHappened": "Event",
+    "legendDecision": "Decision",
+    "legendPlanned": "Planned",
+    "back": "Back in time",
+    "forward": "Forward in time",
+    "quiet": "Nothing to show this week.",
+    "skips": "{n, plural, one {A quiet week comes next. The forward arrow skips it.} other {# quiet weeks come next. The forward arrow skips them.}}",
+    "toNow": "To this week",
+    "decided": "We have decided: {title}",
+    "onHome": "Since last time: {list}."
   },
   "Decisions": {
     "bonus": {
@@ -8328,7 +8391,7 @@
     }
   },
   "PhaseLine": {
-    "overview": "Overview",
+    "overview": "The timeline",
     "navLabel": "The project's phases",
     "progress": "{done} of {total} steps done",
     "projectIsHere": "The project is in this phase",
@@ -8379,8 +8442,8 @@
     "searchLabel": "Search the decisions",
     "searchPlaceholder": "Search the decisions …",
     "count": "{shown} of {total} decisions",
-    "empty": "No decisions yet. Decisions are taken in the Overview, in the phase and step they concern.",
-    "emptyLink": "To the Overview",
+    "empty": "No decisions yet. Decisions are taken on the timeline, in the phase and step they concern.",
+    "emptyLink": "To the timeline",
     "objections": "{count, plural, one {# objection} other {# objections}}",
     "questions": "{count, plural, one {# question} other {# questions}}",
     "gateTitle": "Phase gate {phase}: {outcome}",
@@ -8407,11 +8470,11 @@
     "voteClosed": "The vote has closed, read the result",
     "askedLeads": "The question went to {names}.",
     "askedNoLeads": "No other lead in the project got the question.",
-    "anyMember": "Anyone in the team can take an ordinary decision in the Overview.",
+    "anyMember": "Anyone in the team can take an ordinary decision on the timeline.",
     "ownRules": "If the question is about a phase gate, a vote or money, those have their own rules and places.",
     "readThen": "Read the decision. Then you can carry on with the task, or add material and leave the question open.",
     "continue": "Carry on with the task",
-    "toOverview": "To the Overview",
+    "toOverview": "To the timeline",
     "link": "Link the answer",
     "changeLink": "Change link",
     "unlink": "Remove the link",
@@ -8432,7 +8495,7 @@
     "statePollClosed": "The vote has closed. Read the result.",
     "readThenPoll": "Read the result. Then you can carry on with the task, or add material and leave the question open.",
     "continueHint": "The marker is removed for everyone, the leads too.",
-    "newInOverview": "New decision in the Overview",
+    "newInOverview": "New decision on the timeline",
     "changed": "The card has changed since you opened it. Read the question and the link again before you go on.",
     "savedQuestion": "Saved question now: “{question}” Your draft stays in the field.",
     "noQuestion": "no text"
@@ -8890,7 +8953,8 @@
     "ofTasksRead": "{done} of {total} tasks done",
     "theDream": "The dream",
     "dotMeans": "Each dot is a task. It lights up when the task is done.",
-    "dotShared": "Where there are many tasks, one dot stands for several."
+    "dotShared": "Where there are many tasks, one dot stands for several.",
+    "seeNews": "See what has happened"
   },
   "MyDay": {
     "onlyYou": "Only you see this order. The tasks are still in their projects.",

@@ -6,6 +6,7 @@ import { isCommercialLegalType } from "@/lib/legalType";
 import { WORKSPACE_ASIDE_ID, WORKSPACE_ASIDE_OPENER_ID } from "@/components/workspace/WorkspaceAside";
 import AsideResizer from "@/components/workspace/AsideResizer";
 import ProjectSky from "./ProjectSky";
+import VisitMark from "./VisitMark";
 import { WORKSPACE_CSS } from "@/components/workspace/workspaceCss";
 import { ThreeColumnMode } from "@/components/workspace/WorkspaceMode";
 import type { LegalType, ProjectPhase } from "@prisma/client";
@@ -45,6 +46,7 @@ export default function WorkspaceFrame({
         <div data-three-col className="relative -mt-6 flex lg:-mt-8">
           <style>{WORKSPACE_CSS}</style>
           <ProjectSky picture={null} />
+          <VisitMark slug={slug} />
           <ProjectSideNav
             slug={slug}
             isOwner={isOwner}
