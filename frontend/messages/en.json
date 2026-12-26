@@ -6206,7 +6206,11 @@
     "saveFailed": "Your browser isn't saving your answers, so they only last while this page is open.",
     "choice": "You have a dream you started: “{saved}”. Do you want to carry on with it, or start with the new one: “{incoming}”?",
     "choiceKeep": "Carry on with the one I started",
-    "choiceNew": "Start with the new one"
+    "choiceNew": "Start with the new one",
+    "lost": "We can't find what you wrote before you signed in. The link may be too old, or it couldn't be fetched right now.",
+    "lostOlder": "You also have another dream you had started on: “{saved}”.",
+    "lostRetry": "Try again",
+    "lostNew": "Tell it again"
   },
   "FirstTasks": {
     "alreadyTaken": "Someone else got to this task first. Have a look at the other tasks.",
@@ -9229,6 +9233,7 @@
     "continue": "Accept and continue",
     "saving": "Saving …",
     "failed": "It couldn't be saved. Please try again.",
-    "logOut": "Log out"
+    "logOut": "Log out",
+    "signedInAs": "You are signed in as {email}"
   }
 }

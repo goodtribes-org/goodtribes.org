@@ -3,7 +3,6 @@ import { auth } from "@/auth";
 import { Link } from "@/i18n/navigation";
 import { getTranslations } from "next-intl/server";
 import { acceptInvite, declineInvite } from "./actions";
-import ConsentWaits from "@/components/ConsentWaits";
 import SignOutButton from "./SignOutButton";
 import type { Locale } from "next-intl";
 
@@ -48,7 +47,6 @@ export default async function AcceptInvitePage({ params }: { params: Promise<{ l
 
   return (
     <div className="max-w-md mx-auto mt-24">
-      <ConsentWaits kind="invite" text={invite.project.title} />
       <div className="border border-muted-teal/40 rounded-xl p-8 text-center">
         <p className="text-sm text-dark-slate/50 mb-1">{t("invitedBy", { name: invite.createdBy.name ?? t("unknownInviter") })}</p>
         <h1 className="text-2xl font-bold text-dark-slate mb-2">{invite.project.title}</h1>

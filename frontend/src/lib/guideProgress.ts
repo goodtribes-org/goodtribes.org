@@ -4,6 +4,7 @@
 // skrivit för den här personen: inloggad i webbläsaren under nyckeln med
 // personens id (finns kvar i en ny flik, syns aldrig för någon annan som
 // loggar in på samma dator), utloggad bara i fliken. Aldrig i adressen.
+export const GUIDE_KEEP_MS = 24 * 60 * 60 * 1000;
 const PREFIX = "gt:dream-guide-progress";
 
 export type GuideProgress = Record<string, unknown> & { step: number; at: number };

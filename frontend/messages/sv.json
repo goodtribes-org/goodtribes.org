@@ -6206,7 +6206,11 @@
     "saveFailed": "Webbläsaren sparar inte dina svar, så de finns kvar bara så länge sidan är öppen.",
     "choice": "Du har en påbörjad dröm: ”{saved}”. Vill du fortsätta med den, eller börja med den nya: ”{incoming}”?",
     "choiceKeep": "Fortsätt med den påbörjade",
-    "choiceNew": "Börja med den nya"
+    "choiceNew": "Börja med den nya",
+    "lost": "Vi hittar inte det du skrev innan du loggade in. Länken kan vara för gammal, eller så gick det inte att hämta just nu.",
+    "lostOlder": "Du har också en annan påbörjad dröm: ”{saved}”.",
+    "lostRetry": "Försök igen",
+    "lostNew": "Berätta på nytt"
   },
   "FirstTasks": {
     "alreadyTaken": "Någon annan hann ta uppgiften. Titta gärna på de andra uppgifterna.",
@@ -9229,6 +9233,7 @@
     "continue": "Godkänn och fortsätt",
     "saving": "Sparar …",
     "failed": "Det gick inte att spara. Försök igen.",
-    "logOut": "Logga ut"
+    "logOut": "Logga ut",
+    "signedInAs": "Du är inloggad som {email}"
   }
 }

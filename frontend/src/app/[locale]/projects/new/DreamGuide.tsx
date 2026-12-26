@@ -5,14 +5,13 @@ import { signIn } from "next-auth/react";
 import { useLocale, useTranslations } from "next-intl";
 import { Lock, Users } from "lucide-react";
 import { Link } from "@/i18n/navigation";
-import ConsentWaits from "@/components/ConsentWaits";
 import DraftLimitNotice from "@/components/DraftLimitNotice";
 import { newHomeDisplayFont } from "@/components/ny-startsida/fonts";
 import { MAX_DRAFTS, type OwnDraft } from "@/lib/draftLimit";
 import { MAX_FOUNDER_NAME_LENGTH, fallbackTitle, type GuideInput } from "@/lib/dreamGuide";
 import { TALK_AREAS, parseTalk, type TalkKnown, type TalkMsg } from "@/lib/dreamTalkRules";
 import { takeGuideHandoff, dropSharedGuideHandoff, saveGuideHandoff, keepGuideHandoff, dropOwnGuideHandoff, HANDOFF_PARAM } from "@/lib/guideHandoff";
-import { clearGuideProgress, clearGuideProgressFor, readGuideProgress, saveGuideProgress } from "@/lib/guideProgress";
+import { GUIDE_KEEP_MS, clearGuideProgress, clearGuideProgressFor, readGuideProgress, saveGuideProgress } from "@/lib/guideProgress";
 import DreamTalk, { PRIMARY, QUIET, type Intent, type TalkPhase } from "./DreamTalk";
 import { createProjectFromGuide, similarDreamsForGuide, stashGuide } from "./guide-actions";
 
@@ -22,7 +21,6 @@ import { createProjectFromGuide, similarDreamsForGuide, stashGuide } from "./gui
 // need no account, the login comes when something is saved.
 
 export type ProjectModelOption = { slug: string; title: string };
-const GUIDE_KEEP_MS = 24 * 60 * 60 * 1000;
 const PHASES: readonly TalkPhase[] = ["talk", "mirror", "begin", "final"];
 const FIELD = "min-h-12 w-full rounded-2xl border border-[#7a938b] bg-white px-4 text-base text-[#17302a]";
 
@@ -33,7 +31,7 @@ export type ForCall = { slug: string; title: string; funder: string };
 
 export default function DreamGuide({
   userId = null,
-  mustConsent = false,
+  lostId,
   isLoggedIn,
   askName = false,
   aiAvailable,
@@ -59,9 +57,8 @@ export default function DreamGuide({
   // dreamGuideStash.ts), for when this origin's localStorage doesn't have them.
   stashed?: GuideInput | null;
   stashId?: string;
-  // The two agreements are still open on top of this (ConsentGate): the
-  // dream isn't sent to the Coach until they are accepted.
-  mustConsent?: boolean;
+  // The link back from the mail names answers that can't be read any more.
+  lostId?: string;
   // Logged in: the drafts this person owns (#226). At MAX_DRAFTS, a new
   // project needs one of them published or removed first.
   ownDrafts?: OwnDraft[] | null;
@@ -118,6 +115,9 @@ export default function DreamGuide({
   // person picks (Codex, afc00e78), and nothing is saved over either until then.
   type Saved = GuideInput & { at?: number; fromHome?: boolean; toLogin?: boolean; partial?: boolean; msgs?: unknown; typed?: unknown; phase?: unknown };
   const [choice, setChoice] = useState<{ saved: Saved; incoming: Saved; incomingFromLogin: boolean } | null>(null);
+  // Never an older dream in the place of the one the link was about: say so,
+  // and let the person pick (Codex, 0814fa3e2).
+  const [lost, setLost] = useState<{ older: Saved | null } | null>(null);
   const [saveFailed, setSaveFailed] = useState(false);
   // Saving starts once the restored answers are in state (set together with
   // them), so the first renders never overwrite or clear what was just read,
@@ -200,6 +200,7 @@ export default function DreamGuide({
       if (handedOver === shared) dropSharedGuideHandoff();
       return restore(handedOver, fromLogin || handedOver.toLogin === true);
     }
+    if (lostId && (progress as { stashId?: string } | null)?.stashId !== lostId) return setLost({ older: toldIn(progress) ? progress : null });
     // Nothing handed over: what this person wrote last time, where they left off.
     if (progress) resume(progress);
     // Once, on arrival.
@@ -227,14 +228,14 @@ export default function DreamGuide({
   // Keep the conversation, so stopping halfway and coming back finds it again
   // (lib/guideProgress). Nothing written: nothing kept.
   useEffect(() => {
-    if (!ready || choice) return;
+    if (!ready || choice || lost) return;
     // stashId: which return from logging in this is, so reloading that same
     // link keeps what was chosen since.
-    if (msgs.length || answers.dream || typed.trim()) setSaveFailed(!saveGuideProgress(userId, { ...(input() as unknown as Record<string, unknown>), msgs, typed, phase, ...(stashId ? { stashId } : {}) }, 0));
+    if (msgs.length || answers.dream || typed.trim()) setSaveFailed(!saveGuideProgress(userId, { ...(input() as unknown as Record<string, unknown>), msgs, typed, phase, ...(stashId || lostId ? { stashId: stashId ?? lostId } : {}) }, 0));
     else clearGuideProgress(userId);
     // input() reads the same state as the list below.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [msgs, typed, phase, answers, name, withAi, draft, intent, microTask, modelSlug, userId, choice, ready, stashId]);
+  }, [msgs, typed, phase, answers, name, withAi, draft, intent, microTask, modelSlug, userId, choice, lost, ready, stashId, lostId]);
 
   // A fresh, private start: nothing shared and no old challenge, call or
   // model carried over (Codex, afc00e78), only what this page itself asks.
@@ -472,13 +473,21 @@ export default function DreamGuide({
   const NOTE = "rounded-2xl bg-white/90 px-4 py-3 text-left text-sm text-[#17302a]";
   return (
     <div className="mx-auto max-w-[840px] px-4 pb-16 pt-4">
-      {!choice && <ConsentWaits kind="dream" text={answers.dream ?? ""} />}
       {choice ? (
         <div role="group" aria-labelledby="guide-choice" className={`${NOTE} mb-4`}>
           <p id="guide-choice" className="m-0">{tg("choice", { saved: toldIn(choice.saved), incoming: toldIn(choice.incoming) })}</p>
           <div className="mt-2 flex flex-wrap gap-x-5">
             <button type="button" onClick={keepBegun} className={QUIET}>{tg("choiceKeep")}</button>
             <button type="button" onClick={chooseNew} className={QUIET}>{tg("choiceNew")}</button>
+          </div>
+        </div>
+      ) : lost ? (
+        <div role="group" aria-labelledby="guide-lost" className={`${NOTE} mb-4`}>
+          <p id="guide-lost" className="m-0">{tg("lost")}{lost.older && <> {tg("lostOlder", { saved: toldIn(lost.older) })}</>}</p>
+          <div className="mt-2 flex flex-wrap gap-x-5">
+            <button type="button" onClick={() => window.location.reload()} className={QUIET}>{tg("lostRetry")}</button>
+            {lost.older && <button type="button" onClick={() => { resume(lost.older!); setLost(null); }} className={QUIET}>{tg("choiceKeep")}</button>}
+            <button type="button" onClick={() => setLost(null)} className={QUIET}>{tg("lostNew")}</button>
           </div>
         </div>
       ) : resumed && (
@@ -489,7 +498,7 @@ export default function DreamGuide({
       )}
       {saveFailed && <p role="alert" className={`${NOTE} mb-4`}>{tg("saveFailed")}</p>}
       {/* Nothing goes on until the person has chosen which dream (Codex, 0ffcf116). */}
-      <div inert={!!choice} aria-hidden={choice ? true : undefined} className={choice ? "opacity-40" : undefined}>
+      <div inert={!!(choice || lost)} aria-hidden={choice || lost ? true : undefined} className={choice || lost ? "opacity-40" : undefined}>
         <DreamTalk
           msgs={msgs}
           setMsgs={setMsgs}
@@ -500,7 +509,7 @@ export default function DreamGuide({
           known={answers}
           setKnown={setAnswers}
           coach={isLoggedIn && aiAvailable && withAi}
-          paused={!!choice || !ready || mustConsent}
+          paused={!!choice || !ready || !!lost}
           target={target}
           onIntent={setIntent}
           notice={aboutThis && <p className={`${NOTE} mb-0 mt-5`}>{aboutThis}</p>}

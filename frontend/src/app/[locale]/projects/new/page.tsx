@@ -90,12 +90,12 @@ export default async function NewProjectPage({
           key={userId ?? "guest"}
           userId={userId ?? null}
           isLoggedIn={!!userId}
-          mustConsent={!!session?.user?.needsAgreementConsent}
           askName={!!userId && !me?.name?.trim()}
           aiAvailable={aiAvailable}
           withoutAi={ai === "off"}
           stashed={stashed}
           stashId={stashed ? guide : undefined}
+          lostId={!stashed && isStashId(guide) ? guide : undefined}
           ownDrafts={ownDrafts}
           challenge={challenge ? { slug: challenge.slug, title: challenge.translations.find((r) => r.locale === locale)?.title || challenge.title, organisation: challenge.organisation.name } : null}
           forCall={forCall ? { slug: forCall.slug!, title: forCall.title, funder: forCall.fundingSource.name } : null}
