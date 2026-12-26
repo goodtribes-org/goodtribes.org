@@ -49,6 +49,7 @@ export function TokenPayoutDialog({
   // The same payouts the move mints (cardCompletionPayouts): neither bonus
   // is paid to someone for their own work (#918).
   const payouts = cardCompletionPayouts({
+    title: card.title,
     tokenValue,
     subtasks: previewSubtasks,
     assigneeId: fallbackAssigneeId,

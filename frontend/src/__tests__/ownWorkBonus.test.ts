@@ -1,9 +1,10 @@
+import { microTaskText } from "../lib/microTask";
 import { cardCompletionPayouts, CREATOR_BONUS_TOKENS, APPROVER_BONUS_TOKENS } from "../lib/payoutMath";
 
 // #918 (Niklas, 2026-12-22): nobody gets the creator or approver bonus for
 // their own work. Leads still approve their own cards.
 describe("cardCompletionPayouts", () => {
-  const base = { tokenValue: 30, subtasks: [], assigneeId: "doer", createdById: "creator", approverId: "lead" };
+  const base = { title: "Uppgift", tokenValue: 30, subtasks: [], assigneeId: "doer", createdById: "creator", approverId: "lead" };
 
   it("pays work and both bonuses when three different people are involved", () => {
     expect(cardCompletionPayouts(base)).toEqual([
@@ -41,6 +42,14 @@ describe("cardCompletionPayouts", () => {
   it("still pays the creator who approves someone else's work both bonuses", () => {
     const payouts = cardCompletionPayouts({ ...base, createdById: "lead" });
     expect(payouts.map((p) => `${p.userId}:${p.kind}`)).toEqual(["doer:work", "lead:creator", "lead:approver"]);
+  });
+
+  it("pays no creator bonus for the task of reading the dream, only for approving the answer", () => {
+    for (const locale of ["sv", "en"]) {
+      const card = { ...base, title: microTaskText(locale).title };
+      expect(cardCompletionPayouts({ ...card, createdById: "lead" }).map((p) => `${p.userId}:${p.kind}:${p.tokens}`)).toEqual(["doer:work:30", "lead:approver:5"]);
+      expect(cardCompletionPayouts(card).map((p) => p.userId)).toEqual(["doer", "lead"]);
+    }
   });
 
   it("pays both bonuses when nobody is paid for the work", () => {
