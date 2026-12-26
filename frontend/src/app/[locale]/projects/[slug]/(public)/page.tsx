@@ -307,6 +307,11 @@ export default async function ProjectDetailPage({
   const asideLink = "inline-flex min-h-9 items-center text-base font-semibold underline underline-offset-4";
 
   return (
+    <>
+    {/* Next only scrolls up for a page whose top is out of sight, and this one
+        starts under the layout's card: without a mark at the very top, opening
+        a project from a list left the card above the screen (#998). */}
+    <span aria-hidden className="pointer-events-none absolute left-0 top-0 h-px w-px" />
     <div className="flex flex-1 flex-col">
       {publishedQr && <PublishedShare url={shareUrl} title={content.title} text={shareText} qr={publishedQr} slug={slug} />}
 
@@ -649,5 +654,6 @@ export default async function ProjectDetailPage({
         </div>
       )}
     </div>
+    </>
   );
 }

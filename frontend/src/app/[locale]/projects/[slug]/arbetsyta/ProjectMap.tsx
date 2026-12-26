@@ -255,6 +255,7 @@ export default function ProjectMap({ data, now, news, tail }: { data: MapData; n
   const main = data.main;
   const bare = (x: string) => x.toLowerCase().replace(/[.!…\s]+$/, "");
   const sameWords = !!data.dream && bare(data.dream) === bare(data.title);
+  const saidInDream = !!data.dream && bare(data.dream).startsWith(bare(data.title));
   const after = data.phases[at + 1];
   const left = data.phases[at].steps.filter((s) => !s.done).length;
 
@@ -262,7 +263,7 @@ export default function ProjectMap({ data, now, news, tail }: { data: MapData; n
     <div data-project-map>
       <header>
         {/* A new project is often named after its dream: said once. */}
-        <h1 className={sameWords ? "sr-only" : "m-0 text-[15px] font-bold text-[var(--c)]"}>{data.title}</h1>
+        <h1 className={saidInDream ? "sr-only" : "m-0 text-[15px] font-bold text-[var(--c)]"}>{data.title}</h1>
         {data.dream ? (
           <p aria-hidden={sameWords || undefined} className={`${display} m-0 mt-1 break-words font-bold leading-[1.15] ${INK} ${data.dream.length > 110 ? "text-[20px] sm:text-[26px]" : "text-[23px] sm:text-[32px]"}`}>{data.dream}</p>
         ) : data.canAct ? (

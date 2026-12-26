@@ -268,7 +268,7 @@ export default async function CalendarPage({
     if (!t.dueDate) continue;
     addEntry(t.dueDate, {
       id: t.id, title: t.title, type: "todo", color: TYPE_COLORS.todo,
-      href: `/projects/${slug}/todos`,
+      href: `/projects/${slug}/tasks`,
       tooltip: [t.title],
     });
   }

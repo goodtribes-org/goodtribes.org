@@ -556,7 +556,7 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
         <section style={{ "--c": color } as React.CSSProperties}>
           <div className="flex items-center justify-between gap-2">
             <h3 className={h3}>{tMap("teamNow")}</h3>
-            {isLead && <Link href={`${base}/invite`} className="inline-flex min-h-11 items-center text-[14px] font-bold text-[var(--c)] underline">{tMap("teamInvite")}</Link>}
+            {isLead && <Link href={`${base}/members#bjud-in`} className="inline-flex min-h-11 items-center text-[14px] font-bold text-[var(--c)] underline">{tMap("teamInvite")}</Link>}
           </div>
           <ul className="m-0 list-none divide-y divide-[#E6EAE7] p-0">
             {team.slice(0, 8).map((m) => {
@@ -607,7 +607,7 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
               <span className="text-sm" style={{ color: SUBTLE }}>{t("teamLine", { members: team.length, followers })}</span>
             </Link>
             {isLead && (
-              <Link href={`${base}/invite`} className="rounded-lg border bg-white px-3 py-1 text-sm font-semibold text-dark-slate" style={{ borderColor: LINE }}>{t("invite")}</Link>
+              <Link href={`${base}/members#bjud-in`} className="rounded-lg border bg-white px-3 py-1 text-sm font-semibold text-dark-slate" style={{ borderColor: LINE }}>{t("invite")}</Link>
             )}
           </div>
           {/* On a phone the project's rooms are only in the menu: the way to

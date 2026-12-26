@@ -9,13 +9,15 @@ type Props = {
   accept?: string;
   currentImageUrl?: string;
   previewClassName?: string;
+  /** For a picture nobody has to add: an outlined button instead of the page's strongest one. */
+  quiet?: boolean;
 };
 
 const IMAGE_MIME_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "image/gif"]);
 const IMAGE_SIZE_LIMIT = 5 * 1024 * 1024;
 const DOC_SIZE_LIMIT = 20 * 1024 * 1024;
 
-export default function FileUpload({ onUpload, visibility, accept = "image/*", currentImageUrl, previewClassName = "w-24 h-24 rounded-full" }: Props) {
+export default function FileUpload({ onUpload, visibility, accept = "image/*", currentImageUrl, previewClassName = "w-24 h-24 rounded-full", quiet = false }: Props) {
   const t = useTranslations("FileUpload");
   const inputRef = useRef<HTMLInputElement>(null);
   const [preview, setPreview] = useState<string | null>(null);
@@ -91,9 +93,9 @@ export default function FileUpload({ onUpload, visibility, accept = "image/*", c
         type="button"
         disabled={uploading}
         onClick={() => inputRef.current?.click()}
-        className="bg-coral text-white rounded-md px-4 py-2 text-sm font-medium hover:bg-watermelon transition-colors disabled:opacity-50"
+        className={quiet ? "min-h-11 rounded-full border border-seagrass px-4 text-sm font-semibold text-seagrass hover:bg-seagrass/5 disabled:opacity-50" : "bg-coral text-white rounded-md px-4 py-2 text-sm font-medium hover:bg-watermelon transition-colors disabled:opacity-50"}
       >
-        {uploading ? t("uploadingButton") : t("chooseFileButton")}
+        {uploading ? t("uploadingButton") : quiet ? t("chooseImageButton") : t("chooseFileButton")}
       </button>
 
       {error && <p className="text-xs text-watermelon">{error}</p>}

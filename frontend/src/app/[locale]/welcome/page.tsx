@@ -36,12 +36,15 @@ export default async function WelcomePage({
 
   const back = safeCallbackPath(sp.callbackUrl, APP_URL);
   const user = await prisma.user.findUnique({ where: { id: session.user.id }, select: { name: true, image: true, bio: true } });
-  const heading = back && !isStartPage(back) ? t("headingContinue") : t("heading");
+  // Named after what waits: the dream someone just told, or the invitation.
+  const to = back?.replace(/^\/(sv|en)(?=\/)/, "") ?? "";
+  const kind = to.startsWith("/projects/new") ? "Dream" : to.startsWith("/invite/") ? "Invite" : null;
+  const heading = kind ? t(`heading${kind}`) : back && !isStartPage(back) ? t("headingContinue") : t("heading");
 
   return (
     <div className="mx-auto mt-12 max-w-md px-4">
       <h1 className="text-2xl font-bold text-dark-slate">{heading}</h1>
-      <p className="mt-2 text-dark-slate/70">{t("intro")}</p>
+      <p className="mt-2 text-dark-slate/70">{kind ? t(`intro${kind}`) : t("intro")}</p>
 
       <form action={saveWelcome} className="mt-8 flex flex-col gap-6">
         {back && <input type="hidden" name="callbackUrl" value={back} />}

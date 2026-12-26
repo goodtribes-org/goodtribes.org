@@ -64,6 +64,7 @@ export default async function MembersPage({ params, searchParams }: { params: Pr
         needs={project.neededSkills.map((n) => ({ skillId: n.skillId, name: n.skill.name, form: n.form, duration: n.duration, note: n.note }))}
       />
       <HelpersToInvite projectId={project.id} helpers={helpers} highlight={helper ?? null} />
+      <div id="bjud-in" className="mt-8 scroll-mt-24">
       <MembersManager
         project={{ id: project.id, slug, title: project.title }}
         viewerRole={membership?.role ?? null}
@@ -84,6 +85,7 @@ export default async function MembersPage({ params, searchParams }: { params: Pr
         }))}
         currentUserId={session.user.id}
       />
+      </div>
     </>
   );
 }
