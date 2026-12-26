@@ -42,8 +42,10 @@ const FIGURES: { image: string; left: string; className: string; pose: string }[
 // The red one stands on the other side of the plant the woman in red waters,
 // with its drops on the same leaves, so it is measured in % of the row and
 // scales with her. In front of the people: on a phone the man's hand would
-// otherwise cover its can. As tall as the other leaves (Niklas), never more.
-const HELPER = "absolute bottom-0 left-[66%] z-[1] h-auto w-[12.4%] max-w-[108px] translate-y-[6%] sm:left-[66.5%] sm:w-[10.5%]";
+// otherwise cover its can. Its face and body are the size of the other leaves
+// (Niklas), never more: the picture has air around it, so compare what you
+// see, not the box.
+const HELPER = "absolute bottom-0 left-[66%] z-[1] h-auto w-[9.8%] max-w-[84px] translate-y-[6%] sm:left-[66.5%] sm:w-[8.2%]";
 
 export default function FooterScene() {
   const light = LIGHT[lightFor(usePathname())];
