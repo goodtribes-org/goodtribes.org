@@ -106,7 +106,7 @@ function Journey({ data, shown, pick }: { data: MapData; shown: number; pick: (i
   const { height, at: places } = width && width < 560 ? NARROW : WIDE;
   const px = places.map(([x, y]) => [(x / 100) * width, (y / 100) * height]);
   const legs = data.phases.map((p, i) => {
-    const tasks = [...p.steps.flatMap((s) => s.cards), ...p.loose, ...(i === at ? data.untagged : [])];
+    const tasks = [...p.steps.flatMap((s) => s.cards), ...p.loose, ...(i === at ? data.untagged : [])].filter((c) => !c.extra);
     const line = along(px[i], px[i + 1], 28);
     const { dots, shared } = phaseDots(tasks, p.steps.map((s) => ({ done: i < at || (i === at && s.done) })), line.length / DOT);
     return { tasks, line, dots, shared };
@@ -181,7 +181,7 @@ export default function ProjectMap({ data, now, news, tail }: { data: MapData; n
   const doneCards = cards.filter((c) => c.done).length;
   const cardHref = (id: string) => `${base}/tasks?card=${id}&fran=karta`;
 
-  const errorText = (error: string) => tPath("error", { error: ["not_allowed", "not_yours", "taken", "gone", "words", "onCard", "changed"].includes(error) ? t(`error_${error}` as "error_taken") : error });
+  const errorText = (error: string) => tPath("error", { error: ["not_allowed", "not_yours", "taken", "gone", "words", "onCard", "changed", "own_dream"].includes(error) ? t(`error_${error}` as "error_taken") : error });
   const onApproved = (c: PathCard & { review: PathReview }) => {
     setReviewing(null);
     setSaid(null);
@@ -224,6 +224,7 @@ export default function ProjectMap({ data, now, news, tail }: { data: MapData; n
     const mine = !!data.me && c.assignee?.id === data.me;
     if (c.column === "REVIEW") return data.isLead && hasReview(c) ? <button type="button" disabled={pending} aria-label={t("approveAria", { title: c.title })} onClick={() => setReviewing(c.id)} className={LINE_BTN}>{t("approve")}</button> : null;
     if (mine) return <button type="button" disabled={pending} aria-label={t("finishAria", { title: c.title })} onClick={() => (c.onCard ? router.push(cardHref(c.id)) : setFinishing(c))} className={LINE_BTN}>{t("finish")}</button>;
+    if (c.extra === "own") return null;
     if (!c.assignee) return <button type="button" disabled={pending} aria-label={t("takeAria", { title: c.title })} onClick={() => run(() => takeCard(c.id))} className={LINE_BTN}>{t("take")}</button>;
     return null;
   };
@@ -231,7 +232,7 @@ export default function ProjectMap({ data, now, news, tail }: { data: MapData; n
   // The state in words, never by colour alone.
   const state = (c: PathCard) => {
     const who = c.assignee ? (c.assignee.id === data.me ? t("you") : first(c.assignee.name)) : null;
-    const word = c.column === "REVIEW" ? t("inReview") : c.column === "DOING" ? t("doing") : who ? null : t("free");
+    const word = c.column === "REVIEW" ? t("inReview") : c.column === "DOING" ? t("doing") : who ? null : t(c.extra === "own" ? "forOthers" : "free");
     return [who, word].filter(Boolean).join(" · ");
   };
 

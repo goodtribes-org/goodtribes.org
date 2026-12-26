@@ -19,6 +19,18 @@ const MICRO_TASK = {
   },
 } as const;
 
+// It is for someone who reads the dream with new eyes, so whoever wrote the
+// dream can't take it or be paid for it (Niklas, 2026-12-26), and the project
+// never waits for it: while nobody has taken it, it isn't counted as work left.
+const TITLES: string[] = [MICRO_TASK.sv.title, MICRO_TASK.en.title];
+type Asked = { title?: string; createdById?: string };
+export const isMicroTask = (c: Asked) => !!c.title && TITLES.includes(c.title);
+export const isForOthers = (c: Asked, userId: string | null | undefined) => !!userId && c.createdById === userId && isMicroTask(c);
+export const OWN_DREAM = "own_dream";
+export const OWN_DREAM_MESSAGE = "Uppgiften är till för någon annan än den som skrev drömmen. Projektet går vidare även om ingen tar den.";
+/** Prisma: leaves out the task nobody has taken. */
+export const NOT_WAITED_FOR = { NOT: { title: { in: TITLES }, assigneeId: null, column: { not: "DONE" } } } satisfies Prisma.KanbanCardWhereInput;
+
 export function microTaskText(locale: string | null | undefined) {
   return locale === "en" ? MICRO_TASK.en : MICRO_TASK.sv;
 }

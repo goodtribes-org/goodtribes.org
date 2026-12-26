@@ -13,6 +13,7 @@ import { isValidCategory } from "@/lib/kanbanCategories";
 import { publishToKanban } from "@/lib/redis";
 import { handInCard } from "@/lib/handIn";
 import { withoutQuestion } from "@/lib/cardAwaitingRules";
+import { isForOthers, OWN_DREAM } from "@/lib/microTask";
 import { moveFromBoard, moveKanbanCard, type HeldMove, type MoveOverrides } from "@/lib/kanbanMove";
 import {
   assertNotGithubCard,
@@ -508,6 +509,8 @@ export async function updateCard(
     const project = await prisma.project.findUnique({ where: { slug: card.projectSlug }, select: { id: true } });
     if (!project || !(await isRealMember(project.id, userId))) return { error: "Only project members can change the phase" };
   }
+
+  if (data.assigneeId && data.assigneeId !== card.assigneeId && isForOthers(card, data.assigneeId)) return { error: OWN_DREAM };
 
   let assigneeIsMember = false;
   if (data.assigneeId !== undefined) {

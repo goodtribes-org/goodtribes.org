@@ -1,5 +1,6 @@
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
+import { NOT_WAITED_FOR } from "@/lib/microTask";
 import { getAgentUser, getStewardUser } from "@/lib/aiAgents";
 import { CATEGORY_ORDER } from "@/lib/kanbanCategories";
 import { normalizeContentLocale } from "@/lib/aiLanguage";
@@ -99,7 +100,7 @@ export async function markStepDoneIfCardsDone(
 ): Promise<boolean> {
   if (!card.stepKey || (card.phase !== "IDEA" && card.phase !== "SPRINT")) return false;
   const open = await prisma.kanbanCard.count({
-    where: { projectSlug: card.projectSlug, phase: { in: ["IDEA", "SPRINT"] }, stepKey: card.stepKey, column: { not: "DONE" } },
+    where: { projectSlug: card.projectSlug, phase: { in: ["IDEA", "SPRINT"] }, stepKey: card.stepKey, column: { not: "DONE" }, ...NOT_WAITED_FOR },
   });
   if (open > 0) return false;
   await prisma.initiativeChecklistItem.upsert({

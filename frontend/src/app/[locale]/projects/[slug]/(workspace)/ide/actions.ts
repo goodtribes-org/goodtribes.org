@@ -6,6 +6,7 @@ import { startPhaseBonus } from "@/lib/phaseBonus";
 import { auth } from "@/auth";
 import { wrapUntrusted } from "@/lib/untrusted";
 import { prisma } from "@/lib/prisma";
+import { isForOthers, OWN_DREAM_MESSAGE } from "@/lib/microTask";
 import { cardPhaseAfterGate, countOpenPhaseTasks } from "@/lib/phaseWork";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
@@ -248,8 +249,9 @@ export async function startStepCard(projectSlug: string, cardId: string): Promis
   const session = await auth();
   if (!session?.user?.id) return { error: "Inte inloggad" };
   const userId = session.user.id;
-  const card = await prisma.kanbanCard.findUnique({ where: { id: cardId }, select: { projectSlug: true, column: true, assigneeId: true } });
+  const card = await prisma.kanbanCard.findUnique({ where: { id: cardId }, select: { projectSlug: true, column: true, assigneeId: true, title: true, createdById: true } });
   if (!card || card.projectSlug !== projectSlug) return { error: "Uppgiften finns inte." };
+  if (!card.assigneeId && isForOthers(card, userId)) return { error: OWN_DREAM_MESSAGE };
   const project = await prisma.project.findUnique({ where: { slug: projectSlug }, select: { id: true } });
   if (!project || !(await isRealMember(project.id, userId))) return { error: "Bara projektets medlemmar kan ta uppgiften." };
   if (card.assigneeId && card.assigneeId !== userId) return { error: "Någon annan har redan uppgiften." };

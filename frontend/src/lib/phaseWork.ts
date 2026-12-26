@@ -1,3 +1,4 @@
+import { NOT_WAITED_FOR } from "@/lib/microTask";
 import type { PhaseGateOutcome, Prisma, ProjectPhase } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { DISPLAY_PHASES, getChecklistForPhase, getNextPhase, toDisplayPhase } from "@/lib/projectPhase";
@@ -68,7 +69,7 @@ export async function getPhaseWork(projectSlug: string, rawPhase: ProjectPhase):
   const phase = cardPhaseFor(rawPhase);
   const order = DISPLAY_PHASES.map((p) => p.value as CardPhase);
   const earlier = order.slice(0, order.indexOf(phase)).flatMap(storedPhases);
-  const base = { projectSlug, source: { not: "github" } };
+  const base = { projectSlug, source: { not: "github" }, ...NOT_WAITED_FOR };
   const [byColumn, openCards, earlierOpen, untagged] = await Promise.all([
     prisma.kanbanCard.groupBy({ by: ["column"], where: { ...base, phase: { in: storedPhases(phase) } }, _count: { _all: true } }),
     prisma.kanbanCard.findMany({
@@ -91,7 +92,7 @@ export type PhaseCardCount = { done: number; total: number };
 export async function getPhaseCardCounts(projectSlug: string): Promise<Partial<Record<CardPhase, PhaseCardCount>>> {
   const rows = await prisma.kanbanCard.groupBy({
     by: ["phase", "column"],
-    where: { projectSlug, source: { not: "github" }, phase: { not: null }, column: { in: [...OPEN_COLUMNS, "DONE"] } },
+    where: { projectSlug, source: { not: "github" }, ...NOT_WAITED_FOR, phase: { not: null }, column: { in: [...OPEN_COLUMNS, "DONE"] } },
     _count: { _all: true },
   });
   const counts: Partial<Record<CardPhase, PhaseCardCount>> = {};
@@ -107,7 +108,7 @@ export async function getPhaseCardCounts(projectSlug: string): Promise<Partial<R
 // For the gate decision record: open cards for the phase being decided.
 export async function countOpenPhaseTasks(tx: Prisma.TransactionClient, projectSlug: string, rawPhase: ProjectPhase): Promise<number> {
   return tx.kanbanCard.count({
-    where: { projectSlug, source: { not: "github" }, phase: { in: storedPhases(cardPhaseFor(rawPhase)) }, column: { in: OPEN_COLUMNS } },
+    where: { projectSlug, source: { not: "github" }, ...NOT_WAITED_FOR, phase: { in: storedPhases(cardPhaseFor(rawPhase)) }, column: { in: OPEN_COLUMNS } },
   });
 }
 

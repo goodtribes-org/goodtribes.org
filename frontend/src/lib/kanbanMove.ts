@@ -11,6 +11,8 @@ import { createNotification } from "@/lib/notify";
 import { GITHUB_CARD_LOCKED_MESSAGE } from "@/lib/githubSync";
 import { agentUserIds } from "@/lib/aiAgents";
 import { anotherLeadMustApprove } from "@/lib/assistantApprovalRules";
+import { isMicroTask, OWN_DREAM_MESSAGE } from "@/lib/microTask";
+import { computeCardPayees } from "@/lib/payoutMath";
 import { handInSeen, handInVersion } from "@/lib/taskCardRules";
 
 async function updateStreak(userId: string, projectSlug: string) {
@@ -161,6 +163,14 @@ export async function moveKanbanCard(cardId: string, newColumn: string, userId: 
       });
       if (members.length < newTargets.size) return { error: "Override target is not a project member" };
     }
+  }
+
+  // "Läs drömmen" is for someone else's eyes: it isn't done until another
+  // person has read it, and never pays whoever wrote the dream.
+  if (targetColumn === "DONE" && card.column !== "DONE" && isMicroTask(card) && card.assigneeId !== card.createdById) {
+    const credited = subtasks.map((s) => ({ completedById: overrides?.subtaskCompletedBy?.[s.id] ?? s.completedById }));
+    const paid = computeCardPayees({ tokenValue: 1, subtasks: credited, assigneeId: overrides?.assigneeId !== undefined ? overrides.assigneeId : card.assigneeId });
+    if (!paid.length || paid.some((p) => p.userId === card.createdById)) return { error: OWN_DREAM_MESSAGE };
   }
 
   const maxOrder = await prisma.kanbanCard.aggregate({

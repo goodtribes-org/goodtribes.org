@@ -14,6 +14,9 @@ describe("taskScope", () => {
     expect(isFree(card({}), "me", true)).toBe(true);
     expect(isFree(card({ column: "BACKLOG" }), "me", true)).toBe(true);
     expect(isFree(card({ column: "DOING" }), "me", true)).toBe(false);
+    // "Läs drömmen" is for someone other than whoever wrote the dream.
+    expect(isFree(card({ title: "Läs drömmen och säg vad du tycker", createdById: "me" }), "me", true)).toBe(false);
+    expect(isFree(card({ title: "Läs drömmen och säg vad du tycker", createdById: "you" }), "me", true)).toBe(true);
     expect(isFree(card({ column: "REVIEW" }), "me", true)).toBe(false);
     expect(isFree(card({ assigneeId: "other" }), "me", true)).toBe(false);
   });

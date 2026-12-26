@@ -8,12 +8,16 @@
 //   "Jag börjar" in a step's task list, StepCards' canStart), someone outside
 //   the team only the ones opened to everyone (openToPublic, the same as
 //   Första uppgifter).
+import { isForOthers } from "@/lib/microTask";
+
 export type TaskScope = "all" | "mine" | "free";
 
 export type ScopeCard = {
   column: string;
   assigneeId: string | null;
   openToPublic?: boolean;
+  title?: string;
+  createdById?: string;
 };
 
 export const TAKEABLE = ["BACKLOG", "TODO"];
@@ -24,7 +28,7 @@ export function isMine(card: ScopeCard, me: string | null): boolean {
 }
 
 export function isFree(card: ScopeCard, me: string | null, isMember: boolean): boolean {
-  if (!me || card.assigneeId || !TAKEABLE_COLUMNS.has(card.column)) return false;
+  if (!me || card.assigneeId || !TAKEABLE_COLUMNS.has(card.column) || isForOthers(card, me)) return false;
   return isMember || !!card.openToPublic;
 }
 

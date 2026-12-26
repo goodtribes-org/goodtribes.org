@@ -328,7 +328,7 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
     ? await prisma.kanbanCard.findMany({ where: { projectSlug: slug, assigneeId: userId, column: { notIn: ["REVIEW", "DONE"] }, subtasks: { some: {} } }, select: { id: true, subtasks: { select: { done: true, completedById: true } } } })
     : [];
   const onCard = new Set(mineWithSteps.filter((c) => finishOnCard(c.subtasks, userId!, isLeadRole(role))).map((c) => c.id));
-  const toPathCard = (c: TimelineCard): PathCard => ({ id: c.id, title: c.title, column: c.column, done: c.done, worth: c.worth, assignee: person(c.assignee), earned: c.earned, review: reviewOf(c), onCard: onCard.has(c.id) });
+  const toPathCard = (c: TimelineCard): PathCard => ({ id: c.id, title: c.title, column: c.column, done: c.done, worth: c.worth, assignee: person(c.assignee), earned: c.earned, review: reviewOf(c), onCard: onCard.has(c.id), extra: c.extra });
   const phases: PathData["phases"] = timeline.phases.map((p) => ({
     key: p.phase,
     label: tPhase(p.phase),
