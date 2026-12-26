@@ -1,5 +1,6 @@
 import type { DecisionReactionKind, ProjectPhase } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
+import { canViewDraft } from "@/lib/projectVisibility";
 import { votingHolders } from "@/lib/tokens";
 import { getProjectRole, isLeadRole } from "@/lib/authz";
 import { createNotification } from "@/lib/notify";
@@ -83,7 +84,8 @@ const person = { select: { id: true, name: true, image: true } } as const;
 
 export async function getDecisionView(target: DecisionTarget, userId: string | null): Promise<DecisionView | null> {
   const owner = await ownerOf(target);
-  if (!owner) return null;
+  // Why it was decided, by whom and what people answered stays in the team (Niklas, 2026-12-26).
+  if (!owner || !(await canViewDraft(owner.projectId, userId))) return null;
   const [base, reactions, holdings, role, project] = await Promise.all([
     "decisionId" in target
       ? prisma.projectDecision.findUnique({

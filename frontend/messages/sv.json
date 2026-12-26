@@ -8439,6 +8439,7 @@
     "pageTitle": "Beslut – {projectTitle}",
     "heading": "Beslut",
     "helpText": "Alla beslut teamet har tagit, nyast först. Klicka på ett beslut för att läsa det där det togs, reagera eller se svaren.",
+    "helpTextOutside": "Det som teamet har bestämt, nyast först. Varför och vem som bestämde ser bara teamet.",
     "searchLabel": "Sök bland besluten",
     "searchPlaceholder": "Sök bland besluten …",
     "count": "{shown} av {total} beslut",

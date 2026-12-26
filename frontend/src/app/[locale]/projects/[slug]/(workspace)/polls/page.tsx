@@ -3,6 +3,7 @@ export const dynamic = "force-dynamic";
 import { notFoundUnlessVisible } from "@/lib/projectDraftGate";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma"
+import { canViewDraft } from "@/lib/projectVisibility";
 import { notFound } from "next/navigation";
 import { Link } from "@/i18n/navigation";
 import { getTranslations } from "next-intl/server";
@@ -41,7 +42,8 @@ export default async function PollsPage({
   if (!project) notFound();
 
   const polls = await prisma.poll.findMany({
-    where: { projectSlug: slug },
+    // A vote that objections to a decision started stays in the team.
+    where: { projectSlug: slug, ...((await canViewDraft(project.id, session?.user?.id ?? null)) ? {} : { decision: null, gateDecision: null }) },
     include: {
       createdBy: { select: { name: true } },
       _count: { select: { votes: true, options: true } },

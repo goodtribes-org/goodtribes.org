@@ -6,7 +6,7 @@
 // A card opens on the board, so a change there shows here too. That is "Fas
 // och steg"; what happened when is "Vecka för vecka" (TimelineWeeks, #996).
 
-import { useEffect, useRef, useState, useTransition } from "react";
+import { type ReactNode, useEffect, useRef, useState, useTransition } from "react";
 import { useDialogFocus } from "@/lib/useDialogFocus";
 import { useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/navigation";
@@ -36,10 +36,13 @@ export default function TimelineView({
   awaitingCards = [],
   answerCard = null,
   weeks,
+  canOpen,
   initialView = "weeks",
 }: {
   slug: string;
   weeks: WeeksData;
+  /** Outside the team a decision is a line to read, not something to open. */
+  canOpen: boolean;
   initialView?: "weeks" | "steps";
   timeline: Timeline;
   commercial: boolean;
@@ -112,7 +115,7 @@ export default function TimelineView({
         )}
       </div>
 
-      {view === "weeks" && <TimelineWeeks slug={slug} data={weeks} onOpen={setTarget} covered={!!target || creating} />}
+      {view === "weeks" && <TimelineWeeks slug={slug} data={weeks} onOpen={canOpen ? setTarget : undefined} covered={!!target || creating} />}
 
       {view === "steps" && (
         <div className="mt-5 max-w-3xl">
@@ -138,7 +141,7 @@ export default function TimelineView({
 
           <ol className="m-0 mt-6 list-none space-y-4 p-0">
             {timeline.phases.map((p) => (
-              <Phase key={p.phase} phase={p} slug={slug} onOpen={setTarget} isLead={isLead} projectId={projectId} />
+              <Phase key={p.phase} phase={p} slug={slug} onOpen={canOpen ? setTarget : undefined} isLead={isLead} projectId={projectId} />
             ))}
           </ol>
 
@@ -191,7 +194,7 @@ export default function TimelineView({
   );
 }
 
-function Phase({ phase: p, slug, onOpen, isLead, projectId }: { phase: TimelinePhase; slug: string; onOpen: (t: DecisionTarget) => void; isLead: boolean; projectId: string }) {
+function Phase({ phase: p, slug, onOpen, isLead, projectId }: { phase: TimelinePhase; slug: string; onOpen?: (t: DecisionTarget) => void; isLead: boolean; projectId: string }) {
   const t = useTranslations("ProjectTimeline");
   const tPhase = useTranslations("ProjectPhase");
   const tStep = useTranslations("ProjectPhaseChecklist");
@@ -272,7 +275,7 @@ function Phase({ phase: p, slug, onOpen, isLead, projectId }: { phase: TimelineP
               <ul className="m-0 mt-1 list-none space-y-1 p-0">
                 {p.gates.map((g) => (
                   <li key={g.id}>
-                    <button type="button" data-decision-target={`grind:${g.id}`} onClick={() => onOpen({ gateDecisionId: g.id })} className="flex w-full items-start gap-2 rounded-lg px-2 py-1.5 text-left text-sm hover:bg-[#F6F6F3]">
+                    <DecisionRow target={`grind:${g.id}`} onOpen={onOpen && (() => onOpen({ gateDecisionId: g.id }))}>
                       <span className="shrink-0 rounded-full bg-[#12486C] px-2 py-0.5 text-[11px] font-bold text-white">{tGate(`outcome_${g.outcome}`)}</span>
                       <span className="min-w-0 flex-1">
                         {g.note && <span className="block">{g.note}</span>}
@@ -289,7 +292,7 @@ function Phase({ phase: p, slug, onOpen, isLead, projectId }: { phase: TimelineP
                         </span>
                       </span>
                       <span className="shrink-0 text-[11px] text-dark-slate/60">{g.date}</span>
-                    </button>
+                    </DecisionRow>
                   </li>
                 ))}
               </ul>
@@ -335,13 +338,13 @@ function Cards({ cards, slug }: { cards: TimelineCard[]; slug: string }) {
   );
 }
 
-function Decisions({ decisions, onOpen }: { decisions: TimelineDecision[]; onOpen: (t: DecisionTarget) => void }) {
+function Decisions({ decisions, onOpen }: { decisions: TimelineDecision[]; onOpen?: (t: DecisionTarget) => void }) {
   const t = useTranslations("ProjectTimeline");
   return (
     <ul className="m-0 mt-1 list-none space-y-0.5 p-0">
       {decisions.map((d) => (
         <li key={d.id}>
-          <button type="button" data-decision-target={`beslut:${d.id}`} onClick={() => onOpen({ decisionId: d.id })} className="flex w-full items-start gap-2 rounded-lg px-2 py-1.5 text-left text-sm hover:bg-[#F6F6F3]">
+          <DecisionRow target={`beslut:${d.id}`} onOpen={onOpen && (() => onOpen({ decisionId: d.id }))}>
             <span className="mt-0.5 shrink-0 rounded-full bg-[#12486C] px-2 py-0.5 text-[10px] font-bold text-white">{t("decision")}</span>
             <span className="min-w-0 flex-1">
               {d.title}
@@ -351,11 +354,16 @@ function Decisions({ decisions, onOpen }: { decisions: TimelineDecision[]; onOpe
               </span>
             </span>
             <span className="shrink-0 text-[11px] text-dark-slate/60">{d.date}</span>
-          </button>
+          </DecisionRow>
         </li>
       ))}
     </ul>
   );
+}
+
+function DecisionRow({ target, onOpen, children }: { target: string; onOpen?: () => void; children: ReactNode }) {
+  const row = "flex w-full items-start gap-2 rounded-lg px-2 py-1.5 text-left text-sm";
+  return onOpen ? <button type="button" data-decision-target={target} onClick={onOpen} className={`${row} hover:bg-[#F6F6F3]`}>{children}</button> : <div className={row}>{children}</div>;
 }
 
 function Reactions({ support, objections, open }: { support: number; objections: number; open: number }) {

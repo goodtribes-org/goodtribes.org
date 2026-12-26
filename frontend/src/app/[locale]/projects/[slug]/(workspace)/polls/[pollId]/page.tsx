@@ -3,6 +3,7 @@ export const dynamic = "force-dynamic";
 import { notFoundUnlessVisible } from "@/lib/projectDraftGate";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma"
+import { canViewDraft } from "@/lib/projectVisibility";
 import { notFound } from "next/navigation";
 import { Link } from "@/i18n/navigation";
 import VotingForm from "./VotingForm";
@@ -57,6 +58,7 @@ export default async function PollDetailPage({
   const project = await prisma.project.findUnique({
     where: { slug },
     select: {
+      id: true,
       title: true,
       members: {
         where: { userId: userId ?? "__no_match__" },
@@ -70,6 +72,8 @@ export default async function PollDetailPage({
     where: { id: pollId },
     include: {
       createdBy: { select: { name: true } },
+      decision: { select: { id: true } },
+      gateDecision: { select: { id: true } },
       options: {
         orderBy: { sortOrder: "asc" },
         include: {
@@ -83,6 +87,8 @@ export default async function PollDetailPage({
     },
   });
   if (!poll || poll.projectSlug !== slug) notFound();
+  // A vote that objections to a decision started stays in the team.
+  if ((poll.decision || poll.gateDecision) && !(await canViewDraft(project.id, userId))) notFound();
 
   // Fetch voter names for the voter list
   const voterIds = [...new Set(poll.votes.map((v) => v.userId))];

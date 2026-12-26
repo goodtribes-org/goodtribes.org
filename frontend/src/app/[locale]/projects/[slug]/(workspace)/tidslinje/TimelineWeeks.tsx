@@ -25,7 +25,7 @@ const ICON: Record<EventKind, LucideIcon> = { start: Sprout, done: Check, decisi
 
 export type WeeksData = { events: TimelineEvent[]; phases: TimelinePhaseMark[]; start: string; today: string; since: string | null; me: string | null };
 
-function Row({ e, week, fresh, onOpen }: { e: TimelineEvent; week: string | null; fresh: boolean; onOpen: (t: DecisionTarget) => void }) {
+function Row({ e, week, fresh, onOpen }: { e: TimelineEvent; week: string | null; fresh: boolean; onOpen?: (t: DecisionTarget) => void }) {
   const t = useTranslations("TimelineWeeks");
   const locale = useLocale() === "en" ? "en-GB" : "sv-SE";
   const Icon = ICON[e.kind];
@@ -43,7 +43,7 @@ function Row({ e, week, fresh, onOpen }: { e: TimelineEvent; week: string | null
           {new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(utc(e.day))} · {ahead ? t(turned ? "toDecide" : "planned") : t(`kind.${e.kind}`)}
           {fresh && <span className="ml-2 whitespace-nowrap rounded-full bg-[#FFE9C2] px-2 py-0.5 text-[13px] font-bold text-[#6B4200]">{t("new")}</span>}
         </p>
-        {e.target ? (
+        {e.target && onOpen ? (
           <button type="button" data-decision-target={"decisionId" in e.target ? `beslut:${e.target.decisionId}` : `grind:${e.target.gateDecisionId}`} onClick={() => onOpen(e.target!)} className={`${title} rounded underline-offset-4 hover:underline ${FOCUS}`}>{e.title}</button>
         ) : e.href ? (
           <ReturnFocusLink id={`rad-${e.id}`} href={week && e.href.includes("fran=tidslinje") ? `${e.href}&vecka=${week}` : e.href} className={`${title} rounded underline-offset-4 hover:underline ${FOCUS}`}>{e.title}</ReturnFocusLink>
@@ -69,7 +69,7 @@ function Row({ e, week, fresh, onOpen }: { e: TimelineEvent; week: string | null
 // Before the first paint in the browser; nothing to do on the server.
 const useBrowserLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
-export default function TimelineWeeks({ slug, data, onOpen, covered }: { slug: string; data: WeeksData; covered: boolean; onOpen: (t: DecisionTarget) => void }) {
+export default function TimelineWeeks({ slug, data, onOpen, covered }: { slug: string; data: WeeksData; covered: boolean; onOpen?: (t: DecisionTarget) => void }) {
   const t = useTranslations("TimelineWeeks");
   const tPhase = useTranslations("ProjectPhase");
   const locale = useLocale() === "en" ? "en-GB" : "sv-SE";
