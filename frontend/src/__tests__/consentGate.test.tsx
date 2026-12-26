@@ -10,7 +10,7 @@ jest.mock("../lib/signupConsent", () => ({ ...jest.requireActual("../lib/signupC
 let mockPath = "/sv/projects/new";
 jest.mock("../app/[locale]/agreements-actions", () => ({ acceptAgreements: jest.fn(), acceptAgreementsFromSignup: jest.fn(), whatWaits: jest.fn() }));
 jest.mock("next-auth/react", () => ({ signOut: jest.fn() }));
-jest.mock("next/navigation", () => ({ usePathname: () => mockPath }));
+jest.mock("next/navigation", () => ({ usePathname: () => mockPath, useSearchParams: () => new URLSearchParams(window.location.search) }));
 jest.mock("../components/LocaleSwitcher", () => ({ __esModule: true, default: () => null }));
 jest.mock("../components/ny-startsida/fonts", () => ({ newHomeDisplayFont: { className: "" } }));
 jest.mock("next-intl", () => ({ useTranslations: () => (key: string) => require("../../messages/sv.json").Consent[key] }));
@@ -30,6 +30,7 @@ beforeEach(() => {
   mockPath = "/sv/projects/new";
   document.cookie = "gt_signup_consent=; path=/; max-age=0";
   localStorage.clear();
+  sessionStorage.clear();
   history.replaceState(null, "", mockPath);
   (whatWaits as jest.Mock).mockResolvedValue(null);
   Page.mockImplementation(() => <h1>Sidan</h1>);
@@ -158,6 +159,35 @@ it("doesn't ask again right after both were ticked when signing up", async () =>
   await show();
   expect(document.querySelector("dialog")).toBeNull();
   expect(mockReload).toHaveBeenCalled();
+});
+
+it("shows, saves and does nothing of a personal address someone else opened before a reload", async () => {
+  // Also with nobody signed in in between, and in the other language.
+  for (const search of ["?guide=g1", "?h=abc", "?do=like"]) {
+    sessionStorage.setItem(`gt:opened-by:/projects/new${search}`, "bo");
+    history.replaceState(null, "", `/sv/projects/new${search}`);
+    for (const asked of [texts, null]) {
+      await show(asked);
+      expect(document.querySelector("dialog")).toBeNull();
+    }
+    expect(mockLeave).toHaveBeenCalledWith("/sv/projects/new");
+    mockLeave.mockClear();
+    act(() => root.unmount());
+    root = createRoot(document.getElementById("app")!);
+  }
+  expect(Page).not.toHaveBeenCalled();
+  expect(whatWaits).not.toHaveBeenCalled();
+});
+
+it("lets the right person in on a personal address, first time and after a reload", async () => {
+  history.replaceState(null, "", "/sv/projects/new?guide=g1");
+  await show();
+  expect(whatWaits).toHaveBeenCalledWith({ guide: "g1" });
+  act(() => root.unmount());
+  root = createRoot(document.getElementById("app")!);
+  await show(null);
+  expect(Page).toHaveBeenCalled();
+  expect(mockLeave).not.toHaveBeenCalled();
 });
 
 // Last: from here on this tab was opened by someone else.

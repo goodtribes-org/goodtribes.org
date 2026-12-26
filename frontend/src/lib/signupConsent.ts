@@ -17,6 +17,28 @@ export const reloadPage = () => window.location.reload();
 export const leaveForStart = (pathname: string) => window.location.replace(pathname.match(/^\/(sv|en)(?=\/|$)/)?.[0] ?? "/");
 export const dropSignupConsentCookie = () => { document.cookie = `${SIGNUP_CONSENT_COOKIE}=; path=/; max-age=0; samesite=lax`; };
 
+/** The address, when it carries one person's own dream (?guide, ?h) or choice (?do); null otherwise. The same in both languages. */
+export function personalAddress(pathname: string, search: string): string | null {
+  const p = new URLSearchParams(search);
+  return p.has("guide") || p.has("h") || p.has("do") ? `${pathname.replace(/^\/(sv|en)(?=\/|$)/, "")}?${search}` : null;
+}
+
+/**
+ * Remembers in this tab who first opened a personal address, and says if it
+ * was someone else. A new load starts from nothing, so without this whoever
+ * had signed in meanwhile got the first person's dream and like (Codex,
+ * 29cd073f3). The mail's link in a new tab or on another device is unaffected.
+ */
+export function openedBySomeoneElse(address: string, userId: string): boolean {
+  const key = `gt:opened-by:${address}`;
+  try {
+    const first = sessionStorage.getItem(key);
+    if (first) return first !== userId;
+    sessionStorage.setItem(key, userId);
+  } catch {}
+  return false;
+}
+
 /** acceptAgreements: someone else is signed in now, or nobody. */
 export const ANOTHER_USER = "another_user";
 
