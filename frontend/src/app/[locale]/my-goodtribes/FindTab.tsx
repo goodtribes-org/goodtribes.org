@@ -219,7 +219,7 @@ export default async function FindTab({
     category: true,
     phase: true,
     sdgGoals: true,
-    _count: { select: { members: true } },
+    _count: { select: { members: { where: { role: { not: "FOLLOWER" } } } } },
     neededSkills: {
       include: { skill: { select: { id: true, name: true, slug: true } } },
     },

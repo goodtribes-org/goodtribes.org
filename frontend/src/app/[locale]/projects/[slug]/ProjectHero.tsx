@@ -80,7 +80,8 @@ export default async function ProjectHero({ slug, locale }: { slug: string; loca
   const summaryOnCover = !project.imageUrl && !founderWords.dream;
   const shareUrl = `${APP_URL}/${locale}/projects/${slug}`;
   const shareText = shareDescription({ summary: content.summary, dream: founderWords.dream, description: content.description }) ?? undefined;
-  const members = [...project.members].sort((a, b) => (a.role === "FOUNDER" ? -1 : 0) - (b.role === "FOUNDER" ? -1 : 0));
+  // The team: whoever only follows isn't one of them (Teamet counts the same).
+  const members = project.members.filter((m) => m.role !== "FOLLOWER").sort((a, b) => (a.role === "FOUNDER" ? -1 : 0) - (b.role === "FOUNDER" ? -1 : 0));
   // Who started it (steg 16): the initiator while on the team, else the first founder.
   const founder = members.find((m) => m.user.id === project.initiatorId) ?? members.find((m) => m.role === "FOUNDER");
   const founderName = founder?.user.name?.trim() || null;
