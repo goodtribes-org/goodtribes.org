@@ -10,3 +10,12 @@ export const SIGNUP_CONSENT_MAX_AGE = 60 * 60 * 24;
 export function hasSignupConsentCookie(cookie: string): boolean {
   return cookie.split(";").some((c) => c.trim().startsWith(`${SIGNUP_CONSENT_COOKIE}=`));
 }
+
+/** A new load, not a refresh inside the page: whatever starts there starts once, for whoever is signed in. */
+export const reloadPage = () => window.location.reload();
+export const dropSignupConsentCookie = () => { document.cookie = `${SIGNUP_CONSENT_COOKIE}=; path=/; max-age=0; samesite=lax`; };
+
+/** acceptAgreements: someone else is signed in now, or nobody. */
+export const ANOTHER_USER = "another_user";
+
+export type Waiting = { kind: "dream" | "invite"; text: string };

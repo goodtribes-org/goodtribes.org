@@ -1,21 +1,21 @@
 /** @jest-environment jsdom */
 /* eslint-disable @typescript-eslint/no-require-imports -- jest.mock factories and the modules they mock are loaded with require */
-import { act } from "react";
+import { act, StrictMode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import messages from "../../messages/sv.json";
 
-const mockRouter = { refresh: jest.fn() };
+const mockReload = jest.fn();
+jest.mock("../lib/signupConsent", () => ({ ...jest.requireActual("../lib/signupConsent"), reloadPage: () => mockReload() }));
 let mockPath = "/sv/projects/new";
-jest.mock("../app/[locale]/agreements-actions", () => ({ acceptAgreements: jest.fn(), acceptAgreementsFromSignup: jest.fn() }));
+jest.mock("../app/[locale]/agreements-actions", () => ({ acceptAgreements: jest.fn(), acceptAgreementsFromSignup: jest.fn(), whatWaits: jest.fn() }));
 jest.mock("next-auth/react", () => ({ signOut: jest.fn() }));
-jest.mock("next/navigation", () => ({ usePathname: () => mockPath, useRouter: () => mockRouter }));
+jest.mock("next/navigation", () => ({ usePathname: () => mockPath }));
 jest.mock("../components/LocaleSwitcher", () => ({ __esModule: true, default: () => null }));
 jest.mock("../components/ny-startsida/fonts", () => ({ newHomeDisplayFont: { className: "" } }));
 jest.mock("next-intl", () => ({ useTranslations: () => (key: string) => require("../../messages/sv.json").Consent[key] }));
 
 const Gate = require("../components/ConsentGate").default;
-const Waits = require("../components/ConsentWaits").default;
-const { acceptAgreements, acceptAgreementsFromSignup } = require("../app/[locale]/agreements-actions");
+const { acceptAgreements, acceptAgreementsFromSignup, whatWaits } = require("../app/[locale]/agreements-actions");
 const t = messages.Consent;
 const texts = { agreement: '<p>Hela avtalet <a href="/code-of-conduct">koden</a></p>', code: "<p>Hela koden</p>" };
 let root: Root;
@@ -27,13 +27,18 @@ beforeEach(() => {
   HTMLDialogElement.prototype.close = function () { this.open = false; };
   jest.resetAllMocks();
   mockPath = "/sv/projects/new";
-  document.cookie = "gt_signup_consent=; max-age=0";
-  document.body.innerHTML = "<div id=app></div>";
+  document.cookie = "gt_signup_consent=; path=/; max-age=0";
+  localStorage.clear();
+  history.replaceState(null, "", mockPath);
+  (whatWaits as jest.Mock).mockResolvedValue(null);
+  Page.mockImplementation(() => <h1>Sidan</h1>);
+  document.body.innerHTML = "<main id=app></main>";
   root = createRoot(document.getElementById("app")!);
 });
 afterEach(() => act(() => root.unmount()));
 
-const show = (waits?: object) => act(async () => root.render(<><Gate texts={texts} />{waits && <Waits {...waits} />}</>));
+const Page = jest.fn();
+const show = (t: object | null = texts) => act(async () => root.render(<Gate texts={t} userId="ali" email="ali@example.org"><Page /></Gate>));
 const button = (name: string) => [...document.querySelectorAll("button")].find((b) => b.textContent === name)!;
 const boxes = () => [...document.querySelectorAll<HTMLInputElement>("input[type=checkbox]")];
 
@@ -47,8 +52,8 @@ it("asks for both, with nothing ticked, before anything is saved", async () => {
   await act(async () => boxes()[1].click());
   (acceptAgreements as jest.Mock).mockResolvedValue({ ok: true });
   await act(async () => button(t.continue).click());
-  expect(acceptAgreements).toHaveBeenCalledWith(true, true);
-  expect(mockRouter.refresh).toHaveBeenCalled();
+  expect(acceptAgreements).toHaveBeenCalledWith("ali", true, true);
+  expect(mockReload).toHaveBeenCalled();
 });
 
 it("says so when saving fails, and keeps the ticks", async () => {
@@ -58,7 +63,7 @@ it("says so when saving fails, and keeps the ticks", async () => {
   await act(async () => button(t.continue).click());
   expect(document.body.textContent).toContain(t.failed);
   expect(boxes().every((b) => b.checked)).toBe(true);
-  expect(mockRouter.refresh).not.toHaveBeenCalled();
+  expect(mockReload).not.toHaveBeenCalled();
 });
 
 it("shows the full text in place, and its links open beside it", async () => {
@@ -70,15 +75,70 @@ it("shows the full text in place, and its links open beside it", async () => {
   expect(link.target).toBe("_blank");
 });
 
-it("says what is waiting: the dream or the invite, else nothing", async () => {
+it("says what is waiting: the invite, the dream the link names, or the one begun here", async () => {
+  mockPath = "/sv/invite/abc";
+  history.replaceState(null, "", mockPath);
+  (whatWaits as jest.Mock).mockResolvedValue({ kind: "invite", text: "Cykelköket" });
   await show();
-  expect(document.body.textContent).not.toContain(t.waitsDream);
-  await show({ kind: "dream", text: "Lånecyklar i Tensta" });
-  expect(document.body.textContent).toContain(`${t.waitsDream}Lånecyklar i Tensta`);
-  await show({ kind: "invite", text: "Cykelköket" });
+  expect(whatWaits).toHaveBeenCalledWith({ invite: "abc" });
   expect(document.body.textContent).toContain(`${t.waitsInvite}Cykelköket`);
+  act(() => root.unmount());
+
+  root = createRoot(document.getElementById("app")!);
+  mockPath = "/sv/projects/new";
+  localStorage.setItem("gt:dream-guide-progress:ali", JSON.stringify({ answers: { dream: "Den gamla" }, step: 0, at: Date.now() }));
+  history.replaceState(null, "", mockPath);
   await show();
-  expect(document.body.textContent).not.toContain("Cykelköket");
+  expect(document.body.textContent).toContain(`${t.waitsDream}Den gamla`);
+  act(() => root.unmount());
+
+  // The link's own dream can't be read: never the older one in its place.
+  root = createRoot(document.getElementById("app")!);
+  history.replaceState(null, "", `${mockPath}?guide=g1`);
+  (whatWaits as jest.Mock).mockResolvedValue(null);
+  await show();
+  expect(document.body.textContent).not.toContain("Den gamla");
+});
+
+it("keeps the page itself away until both are accepted", async () => {
+  await show();
+  expect(Page).not.toHaveBeenCalled();
+  await show(null);
+  expect(Page).toHaveBeenCalled();
+});
+
+it("doesn't load the page while the signup's ticks are being recorded", async () => {
+  document.cookie = "gt_signup_consent=x; path=/";
+  (acceptAgreementsFromSignup as jest.Mock).mockReturnValue(new Promise(() => {}));
+  await show();
+  expect(Page).not.toHaveBeenCalled();
+});
+
+it("loads the page again when someone else has signed in meanwhile", async () => {
+  await show();
+  await act(async () => boxes().forEach((b) => b.click()));
+  (acceptAgreements as jest.Mock).mockResolvedValue({ error: "another_user" });
+  await act(async () => button(t.continue).click());
+  expect(mockReload).toHaveBeenCalledTimes(1);
+});
+
+it("records the signup's ticks once, drops the cookie and loads the page again", async () => {
+  document.cookie = "gt_signup_consent=x; path=/";
+  (acceptAgreementsFromSignup as jest.Mock).mockClear().mockResolvedValue({ ok: true });
+  await act(async () => root.render(<StrictMode><Gate texts={texts} userId="ali" email="ali@example.org"><Page /></Gate></StrictMode>));
+  expect(acceptAgreementsFromSignup).toHaveBeenCalledTimes(1);
+  expect(mockReload).toHaveBeenCalledTimes(1);
+  expect(document.cookie).not.toContain("gt_signup_consent");
+  expect(document.querySelector("dialog")).toBeNull();
+});
+
+it("locks the ticks while saving, and says who is signed in", async () => {
+  await show();
+  await act(async () => boxes().forEach((b) => b.click()));
+  (acceptAgreements as jest.Mock).mockReturnValue(new Promise(() => {}));
+  await act(async () => button(t.continue).click());
+  expect(boxes().every((b) => b.disabled)).toBe(true);
+  expect(document.body.textContent).toContain(t.signedInAs);
 });
 
 it("stays away from the texts' own pages, and from anyone who has accepted", async () => {
@@ -86,14 +146,14 @@ it("stays away from the texts' own pages, and from anyone who has accepted", asy
   await show();
   expect(document.querySelector("dialog")).toBeNull();
   mockPath = "/sv";
-  await act(async () => root.render(<Gate texts={null} />));
+  await show(null);
   expect(document.querySelector("dialog")).toBeNull();
 });
 
 it("doesn't ask again right after both were ticked when signing up", async () => {
-  document.cookie = "gt_signup_consent=x";
+  document.cookie = "gt_signup_consent=x; path=/";
   (acceptAgreementsFromSignup as jest.Mock).mockResolvedValue({ ok: true });
   await show();
   expect(document.querySelector("dialog")).toBeNull();
-  expect(mockRouter.refresh).toHaveBeenCalled();
+  expect(mockReload).toHaveBeenCalled();
 });

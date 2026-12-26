@@ -16,13 +16,17 @@ export interface SitePageContent {
  * EditableSitePage.tsx). Falls back from the requested locale to the site's
  * default locale (sv) if no row exists yet for that locale — e.g. a custom
  * page an admin only ever wrote in Swedish still renders for an English
- * visitor instead of 404ing. Returns null only when neither locale has a
- * row, so callers can fall back further to hardcoded copy (see
+ * visitor instead of 404ing. Returns null when there is none, or none in
+ * this locale for a fixed page, so callers can fall back further to hardcoded copy (see
  * DEFAULT_SITE_PAGES) for the three fixed slugs.
  */
 export async function getSitePage(slug: string, locale: Locale): Promise<SitePageContent | null> {
   const page = await prisma.sitePage.findUnique({ where: { slug_locale: { slug, locale } } });
   if (page) return { title: page.title, body: page.body };
+
+  // A fixed page has its own text in every language: an edit saved only in
+  // Swedish must not turn the English agreement Swedish.
+  if (slug in DEFAULT_SITE_PAGES) return null;
 
   if (locale !== routing.defaultLocale) {
     const fallback = await prisma.sitePage.findUnique({

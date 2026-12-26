@@ -327,11 +327,19 @@ test("Den nya drömmen från reservkopian finns kvar vid omladdning före valet"
   expect(document.body.textContent).toContain(t.choiceKeep);
 });
 
-it("sends nothing to the Coach until the two agreements are accepted", async () => {
-  localStorage.setItem("gt:dream-guide-progress:ali", JSON.stringify({ answers: { dream }, msgs: [{ from: "you", text: dream }], phase: "talk", step: 0, at: Date.now() }));
-  const guide = (mustConsent: boolean) => act(async () => root.render(<Guide userId="ali" isLoggedIn aiAvailable mustConsent={mustConsent} />));
-  await guide(true);
+it("says so when the mailed link's dream can't be read, and never passes an older one off as it", async () => {
+  const older = { answers: { dream: "Den gamla drömmen" }, msgs: [{ from: "you", text: "Den gamla drömmen" }], phase: "talk", step: 0, at: Date.now() };
+  localStorage.setItem("gt:dream-guide-progress:ali", JSON.stringify(older));
+  const open = () => act(async () => root.render(<Guide userId="ali" isLoggedIn aiAvailable lostId="g1" />));
+  await open();
+  expect(document.body.textContent).toContain(messages.DreamGuide.lost);
   expect(talkAboutDream).not.toHaveBeenCalled();
-  await guide(false);
+  expect(JSON.parse(localStorage.getItem("gt:dream-guide-progress:ali")!)).toEqual(older);
+  // The person picks the older one, and a reload doesn't ask again.
+  await act(async () => [...document.querySelectorAll("button")].find((b) => b.textContent === messages.DreamGuide.choiceKeep)!.click());
   expect(talkAboutDream).toHaveBeenCalledTimes(1);
+  act(() => root.unmount());
+  root = createRoot(document.querySelector("main")!);
+  await open();
+  expect(document.body.textContent).not.toContain(messages.DreamGuide.lost);
 });

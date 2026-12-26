@@ -48,7 +48,8 @@ export default async function NotificationsPage() {
     take: 50,
   });
 
-  await prisma.notification.updateMany({
+  // Behind the agreements (ConsentGate) nothing has been seen yet.
+  if (!session.user.needsAgreementConsent) await prisma.notification.updateMany({
     where: { ...visibleNotificationWhere(session.user.id), read: false },
     data: { read: true },
   });
