@@ -283,46 +283,46 @@ export const DEFAULT_SITE_PAGES: Record<SitePageSlug, Record<Locale, { title: st
     sv: {
       title: "Uppförandekod för GoodTribes",
       body: `
-        <p>GoodTribes finns för att hjälpa människor att förverkliga idéer som gör världen bättre – att Göra Gott, Må Gott och Leva Gott. Det fungerar bara om alla som deltar, i alla faser från Idé till Impact, känner sig trygga, respekterade och lyssnade på.</p>
-        <p>Den här koden gäller alla som deltar på GoodTribes: initiativtagare, medlemmar i en Tribe, volontärer, bidragsgivare och admins – i initiativ, kommentarer, meddelanden, Drömfabriken och vid event som GoodTribes står bakom.</p>
+        <p>GoodTribes finns för att hjälpa människor att förverkliga drömmar som gör världen bättre – att Leva gott, Må gott, Göra gott och Dröm gott/stort. Det fungerar bara om alla som deltar, i alla faser från Dröm till Impact, känner sig trygga, respekterade och lyssnade på.</p>
+        <p>Den här koden gäller alla som deltar på GoodTribes: grundare, medlemmar i ett projekt, volontärer, bidragsgivare och admins – i projekt, kommentarer, forum, meddelanden och vid event som GoodTribes står bakom.</p>
         <h2>Våra principer</h2>
         <ol>
-          <li><strong>Var respektfull.</strong> Ni kommer inte alltid vara överens – om en idé, en prioritering eller vilken fas ett initiativ borde vara i. Det är okej. Oenighet är ingen ursäkt för personangrepp eller att köra över någon i sin egen Tribe.</li>
-          <li><strong>Anta god vilja.</strong> De flesta missförstånd beror på otydlighet, inte illvilja – särskilt i tidiga Idé-faser där tankar ofta är ofärdiga. Fråga innan du drar slutsatser om någons avsikt.</li>
-          <li><strong>Ge konstruktiv feedback, inte bara kritik.</strong> Om du inte håller med om ett initiativs riktning, föreslå ett alternativ eller peka på en tidigare idé som löste liknande problem. GoodTribes bygger på att initiativtagare vågar visa upp ofärdiga idéer utan att bli nedgjorda för det.</li>
-          <li><strong>Var ärlig om resultat och impact.</strong> Impact-signaler, SDG-koppling och insamlade medel bygger på självrapportering – det gör GoodTribes beroende av att folk är ärliga. Överdriv inte ett initiativs påverkan och dölj inte problem, missade mål eller att pengar använts på annat sätt än planerat.</li>
-          <li><strong>Respektera anonymitet i Drömfabriken – men missbruka den inte.</strong> Drömfabriken är GoodTribes mest öppna zon, med ett undantag: anonyma bidrag är tillåtna där som en medveten avvikelse från vår annars fullständiga transparens. Det undantaget finns för att sänka trösklar, inte för att slippa stå för sina ord – anonymitet får aldrig användas för att trakassera, vilseleda eller undvika ansvar.</li>
-          <li><strong>Respektera namnskydd vid forkning.</strong> Att forka ett initiativ är tillåtet och en del av hur GoodTribes är byggt – men en fork ärver inte rätten till originalets namn eller röstvikt. Ge alltid originalet erkännande och gör tydligt att din fork är just en fork, inte det ursprungliga initiativet.</li>
-          <li><strong>Ge nya medlemmar utrymme.</strong> Alla var nya i sin Tribe en gång. Hjälp till att förklara hur faser, tokens och Granskningsrådet fungerar istället för att döma den som frågar "fel" saker.</li>
+          <li><strong>Var respektfull.</strong> Ni kommer inte alltid vara överens – om en idé, en prioritering eller vilken fas ett projekt borde vara i. Det är okej. Oenighet är ingen ursäkt för personangrepp eller att köra över någon i sitt eget projekt.</li>
+          <li><strong>Anta god vilja.</strong> De flesta missförstånd beror på otydlighet, inte illvilja – särskilt i Drömfasen där tankar ofta är ofärdiga. Fråga innan du drar slutsatser om någons avsikt.</li>
+          <li><strong>Ge konstruktiv feedback, inte bara kritik.</strong> Om du inte håller med om ett projekts riktning, föreslå ett alternativ eller peka på en tidigare idé som löste liknande problem. GoodTribes bygger på att människor vågar visa upp ofärdiga idéer utan att bli nedgjorda för det.</li>
+          <li><strong>Var ärlig om resultat och impact.</strong> Impact-signaler, SDG-koppling och insamlade medel bygger på självrapportering – det gör GoodTribes beroende av att folk är ärliga. Överdriv inte ett projekts påverkan och dölj inte problem, missade mål eller att pengar använts på annat sätt än planerat.</li>
+          <li><strong>Respektera anonymitet i en sprint – men missbruka den inte.</strong> I början av en sprint är bidragen anonyma, som en medveten avvikelse från vår öppenhet i övrigt. Det undantaget finns för att sänka trösklar, inte för att slippa stå för sina ord – anonymitet får aldrig användas för att trakassera, vilseleda eller undvika ansvar.</li>
+          <li><strong>Respektera namnskydd vid forkning.</strong> Att forka ett projekt är tillåtet och en del av hur GoodTribes är byggt – men en fork ärver inte rätten till originalets namn eller röstvikt. Ge alltid originalet erkännande och gör tydligt att din fork är just en fork, inte det ursprungliga projektet.</li>
+          <li><strong>Ge nya medlemmar utrymme.</strong> Alla har varit nya en gång. Hjälp till att förklara hur faser, tokens och Granskningsrådet fungerar istället för att döma den som frågar "fel" saker.</li>
         </ol>
         <h2>Det här accepterar vi inte</h2>
         <ul>
           <li>Trakasserier, hot eller hatiskt språk – mot en individ eller en grupp</li>
           <li>Diskriminering på grund av kön, könsidentitet, sexuell läggning, etnicitet, religion, funktionsvariation, ålder eller andra skyddade grunder</li>
           <li>Personangrepp, doxxing eller spridning av privat information utan samtycke</li>
-          <li>Medvetet vilseledande uppgifter om ett initiativs syfte, resultat, ekonomi eller impact-signaler</li>
+          <li>Medvetet vilseledande uppgifter om ett projekts syfte, resultat, ekonomi eller impact-signaler</li>
           <li>Manipulation av GT-tokens, Tribe Tokens eller röster för att ge sken av stöd eller framgång som inte finns</li>
-          <li>Idéstöld eller plagiat – att presentera någon annans initiativ eller arbete som sitt eget utan attribution eller fork-erkännande</li>
-          <li>Att utge en fork för att vara originalinitiativet, eller utnyttja namnskyddet på ett vilseledande sätt</li>
-          <li>Missbruk av anonymitet i Drömfabriken för att trakassera eller undvika ansvar</li>
+          <li>Idéstöld eller plagiat – att presentera någon annans projekt eller arbete som sitt eget utan attribution eller fork-erkännande</li>
+          <li>Att utge en fork för att vara originalprojektet, eller utnyttja namnskyddet på ett vilseledande sätt</li>
+          <li>Missbruk av anonymitet i en sprint för att trakassera eller undvika ansvar</li>
           <li>Spam eller otillbörlig självpromotion som inte bidrar till communityn</li>
         </ul>
         <h2>Förväntningarna växer med fasen</h2>
-        <p>Ett initiativ i Idé-fas ska kunna vara rått och ofärdigt – här värdesätter vi mod att dela mer än putsad presentation. I takt med att ett initiativ rör sig mot Pilot, Produktion, Etablera, Skala och Impact växer också ansvaret: fler resurser, fler medlemmar och ofta riktiga pengar är involverade, och då väger ärlighet om resultat och ekonomi tyngre.</p>
+        <p>Ett projekt i Drömfasen ska kunna vara rått och ofärdigt – här värdesätter vi mod att dela mer än putsad presentation. I takt med att ett projekt rör sig mot Uppstart, Lansering, Etablera, Skala och Impact växer också ansvaret: fler resurser, fler medlemmar och ofta riktiga pengar är involverade, och då väger ärlighet om resultat och ekonomi tyngre.</p>
         <h2>Om något går snett</h2>
         <p>De flesta överträdelser beror på ett dåligt ögonblick eller okunskap om koden, inte illvilja. Om du ser ett beteende som inte känns rätt är första steget ofta att säga till direkt, respektfullt och privat om det går.</p>
         <p>Räcker inte det, eller om situationen är allvarlig (trakasserier, hot, diskriminering, misstänkt bedrägeri), rapportera det istället för att hantera det själv.</p>
         <h2>Rapportera ett problem</h2>
-        <p>Kontakta <a href="mailto:info@goodtribes.org">info@goodtribes.org</a> eller vänd dig direkt till en admin på plattformen. Beskriv vad som hänt och var (vilket initiativ, vilken kommentar), med länkar eller skärmdumpar om möjligt.</p>
-        <p>Ärenden som rör ett initiativs innehåll eller kvalitet hanteras normalt av Granskningsrådet. AI-granskning kan flagga uppenbara problem automatiskt, men beslut om åtgärd fattas alltid av människor. Ärenden som rör brott mot stiftelsens stadgar eller misstänkt kriminalitet hanteras av admin, som kan dölja eller stänga av ett initiativ direkt i väntan på utredning.</p>
+        <p>Kontakta <a href="mailto:info@goodtribes.org">info@goodtribes.org</a> eller vänd dig direkt till en admin på plattformen. Beskriv vad som hänt och var (vilket projekt, vilken kommentar), med länkar eller skärmdumpar om möjligt.</p>
+        <p>Ärenden som rör ett projekts innehåll eller kvalitet hanteras normalt av Granskningsrådet. AI-granskning kan flagga uppenbara problem automatiskt, men beslut om åtgärd fattas alltid av människor. Ärenden som rör brott mot stiftelsens stadgar eller misstänkt kriminalitet hanteras av admin, som kan dölja eller stänga av ett projekt direkt i väntan på utredning.</p>
         <h2>Konsekvenser</h2>
         <p>Beroende på allvarlighetsgrad kan åtgärder innefatta:</p>
         <ol>
           <li>En privat påminnelse om uppförandekoden</li>
-          <li>En offentlig varning på initiativet eller profilen</li>
-          <li>Indragna eller frysta tokens kopplade till det aktuella initiativet</li>
+          <li>En offentlig varning på projektet eller profilen</li>
+          <li>Indragna eller frysta tokens kopplade till det aktuella projektet</li>
           <li>Tillfällig avstängning från communityn</li>
-          <li>Permanent avstängning och borttagning av initiativ/konto</li>
+          <li>Permanent avstängning och borttagning av projekt/konto</li>
         </ol>
         <h2>Ett ord om inspiration</h2>
         <p>Den här koden är inspirerad av uppförandekoder inom open source-communityn – till exempel Debians – som visat att enkla, tydliga principer fungerar bättre än långa regelverk. Vi har anpassat den till GoodTribes särskilda sammanhang: en community där riktiga pengar, riktiga insatser och riktiga drömmar står på spel, inte bara kod.</p>
@@ -332,46 +332,46 @@ export const DEFAULT_SITE_PAGES: Record<SitePageSlug, Record<Locale, { title: st
     en: {
       title: "GoodTribes Code of Conduct",
       body: `
-        <p>GoodTribes exists to help people turn ideas that make the world better into reality – to Do Good, Feel Good, and Live Well. That only works if everyone taking part, in every phase from Idea to Impact, feels safe, respected, and heard.</p>
-        <p>This code applies to everyone participating on GoodTribes: Founders, members of a Tribe, volunteers, contributors, and admins – in initiatives, comments, messages, the Dream Factory, and at any events GoodTribes hosts.</p>
+        <p>GoodTribes exists to help people turn dreams that make the world better into reality – to live well, feel good, do good and dream good/big. That only works if everyone taking part, in every phase from Dream to Impact, feels safe, respected, and heard.</p>
+        <p>This code applies to everyone participating on GoodTribes: founders, members of a project, volunteers, contributors, and admins – in projects, comments, forums, messages, and at any events GoodTribes hosts.</p>
         <h2>Our principles</h2>
         <ol>
-          <li><strong>Be respectful.</strong> You won't always agree – about an idea, a priority, or which phase an initiative belongs in. That's fine. Disagreement is never an excuse for personal attacks or steamrolling someone in your own Tribe.</li>
-          <li><strong>Assume good faith.</strong> Most misunderstandings come from unclear communication, not ill intent – especially in early Idea phases where thinking is often unfinished. Ask before assuming someone's intent.</li>
-          <li><strong>Give constructive feedback, not just criticism.</strong> If you disagree with an initiative's direction, suggest an alternative or point to a past idea that solved a similar problem. GoodTribes depends on Founders feeling safe enough to share unfinished ideas without being torn down for it.</li>
-          <li><strong>Be honest about results and impact.</strong> Impact signals, SDG links, and funds raised all rely on self-reporting – which means GoodTribes depends on people being truthful. Don't overstate an initiative's impact, and don't hide problems, missed goals, or funds used differently than planned.</li>
-          <li><strong>Respect anonymity in the Dream Factory – but don't abuse it.</strong> The Dream Factory is GoodTribes' most open zone, with one exception: anonymous contributions are allowed there as a deliberate departure from our otherwise full transparency. That exception exists to lower barriers to participation, not to avoid accountability – anonymity must never be used to harass, mislead, or dodge responsibility.</li>
-          <li><strong>Respect name protection when forking.</strong> Forking an initiative is allowed and part of how GoodTribes is built – but a fork doesn't inherit the original's name or voting weight. Always credit the original and make clear that your fork is a fork, not the original initiative.</li>
-          <li><strong>Make room for newcomers.</strong> Everyone was new to their Tribe once. Help explain how phases, tokens, and the Review Council work instead of judging someone for asking the "wrong" questions.</li>
+          <li><strong>Be respectful.</strong> You won't always agree – about an idea, a priority, or which phase a project belongs in. That's fine. Disagreement is never an excuse for personal attacks or steamrolling someone in your own project.</li>
+          <li><strong>Assume good faith.</strong> Most misunderstandings come from unclear communication, not ill intent – especially in the Dream phase, where thinking is often unfinished. Ask before assuming someone's intent.</li>
+          <li><strong>Give constructive feedback, not just criticism.</strong> If you disagree with a project's direction, suggest an alternative or point to a past idea that solved a similar problem. GoodTribes depends on people feeling safe enough to share unfinished ideas without being torn down for it.</li>
+          <li><strong>Be honest about results and impact.</strong> Impact signals, SDG links, and funds raised all rely on self-reporting – which means GoodTribes depends on people being truthful. Don't overstate a project's impact, and don't hide problems, missed goals, or funds used differently than planned.</li>
+          <li><strong>Respect anonymity in a sprint – but don't abuse it.</strong> At the start of a sprint contributions are anonymous, as a deliberate departure from our openness otherwise. That exception exists to lower barriers to participation, not to avoid accountability – anonymity must never be used to harass, mislead, or dodge responsibility.</li>
+          <li><strong>Respect name protection when forking.</strong> Forking a project is allowed and part of how GoodTribes is built – but a fork doesn't inherit the original's name or voting weight. Always credit the original and make clear that your fork is a fork, not the original project.</li>
+          <li><strong>Make room for newcomers.</strong> Everyone was new once. Help explain how phases, tokens, and the Review Council work instead of judging someone for asking the "wrong" questions.</li>
         </ol>
         <h2>What we don't accept</h2>
         <ul>
           <li>Harassment, threats, or hateful language – toward an individual or a group</li>
           <li>Discrimination based on gender, gender identity, sexual orientation, ethnicity, religion, disability, age, or other protected grounds</li>
           <li>Personal attacks, doxxing, or sharing private information without consent</li>
-          <li>Deliberately misleading claims about an initiative's purpose, results, finances, or impact signals</li>
+          <li>Deliberately misleading claims about a project's purpose, results, finances, or impact signals</li>
           <li>Manipulating GT, Tribe Tokens, or votes to fake support or success that doesn't exist</li>
-          <li>Idea theft or plagiarism – presenting someone else's initiative or work as your own without attribution or fork credit</li>
-          <li>Passing off a fork as the original initiative, or misusing name protection to mislead</li>
-          <li>Abusing Dream Factory anonymity to harass others or dodge accountability</li>
+          <li>Idea theft or plagiarism – presenting someone else's project or work as your own without attribution or fork credit</li>
+          <li>Passing off a fork as the original project, or misusing name protection to mislead</li>
+          <li>Abusing anonymity in a sprint to harass others or dodge accountability</li>
           <li>Spam or excessive self-promotion that doesn't contribute to the community</li>
         </ul>
         <h2>Expectations grow with the phase</h2>
-        <p>An initiative in the Idea phase should be allowed to be rough and unfinished – we value the courage to share over a polished pitch. As an initiative moves toward Startup, Launch, Establish, Scale, and Impact, responsibility grows too: more resources, more members, and often real money are involved, so honesty about results and finances matters more.</p>
+        <p>A project in the Dream phase should be allowed to be rough and unfinished – we value the courage to share over a polished pitch. As a project moves toward Startup, Launch, Establish, Scale, and Impact, responsibility grows too: more resources, more members, and often real money are involved, so honesty about results and finances matters more.</p>
         <h2>If something goes wrong</h2>
         <p>Most violations come from a bad moment or not knowing the code, not ill intent. If you notice behavior that doesn't feel right, the first step is often to say so directly, respectfully, and privately if possible.</p>
         <p>If that's not enough, or the situation is serious (harassment, threats, discrimination, suspected fraud), report it instead of handling it yourself.</p>
         <h2>Reporting a problem</h2>
-        <p>Contact <a href="mailto:info@goodtribes.org">info@goodtribes.org</a> or reach out directly to an admin on the platform. Describe what happened and where (which initiative, which comment), with links or screenshots if possible.</p>
-        <p>Cases about an initiative's content or quality are normally handled by the Review Council. AI review can flag obvious issues automatically, but decisions about action are always made by humans. Cases involving violations of the foundation's bylaws or suspected criminal activity are handled by admins, who may hide or suspend an initiative immediately pending investigation.</p>
+        <p>Contact <a href="mailto:info@goodtribes.org">info@goodtribes.org</a> or reach out directly to an admin on the platform. Describe what happened and where (which project, which comment), with links or screenshots if possible.</p>
+        <p>Cases about a project's content or quality are normally handled by the Review Council. AI review can flag obvious issues automatically, but decisions about action are always made by humans. Cases involving violations of the foundation's bylaws or suspected criminal activity are handled by admins, who may hide or suspend a project immediately pending investigation.</p>
         <h2>Consequences</h2>
         <p>Depending on severity, actions may include:</p>
         <ol>
           <li>A private reminder of the code of conduct</li>
-          <li>A public warning on the initiative or profile</li>
-          <li>Withdrawn or frozen tokens tied to the initiative in question</li>
+          <li>A public warning on the project or profile</li>
+          <li>Withdrawn or frozen tokens tied to the project in question</li>
           <li>Temporary suspension from the community</li>
-          <li>Permanent suspension and removal of the initiative/account</li>
+          <li>Permanent suspension and removal of the project/account</li>
         </ol>
         <h2>A note on inspiration</h2>
         <p>This code is inspired by codes of conduct from the open source community – such as Debian's – which have shown that simple, clear principles work better than long rulebooks. We've adapted it to GoodTribes' particular context: a community where real money, real effort, and real dreams are at stake, not just code.</p>
@@ -385,35 +385,35 @@ export const DEFAULT_SITE_PAGES: Record<SitePageSlug, Record<Locale, { title: st
       body: `
         <h2>Bakgrund</h2>
         <p>Stiftelsen GoodTribes (org.nr 802481-8497), nedan "Stiftelsen", driver plattformen goodtribes.org. Stiftelsen är en självständig juridisk person enligt svensk stiftelselag – den ägs inte av någon fysisk eller juridisk person, utan förvaltar sin egen förmögenhet och verksamhet i enlighet med sina stadgar och sitt ändamål: att bidra till en långsiktigt hållbar miljö- och samhällsutveckling.</p>
-        <p>Det här avtalet ("Avtalet") beskriver vad det innebär att delta i GoodTribes-communityn: att skapa ett konto, lägga upp idéer och initiativ, bidra till andras initiativ, och i övrigt använda plattformen.</p>
-        <p><strong>Viktigt om ordet "medlem".</strong> När vi i vardagligt tal och på plattformen använder ordet "medlem" syftar vi på en deltagare i communityn – inte en formell medlem eller stiftare av Stiftelsen GoodTribes i juridisk mening. En stiftelse har inga medlemmar med rösträtt i stiftelsens egna angelägenheter; den styrs av sin styrelse enligt sina stadgar. Ditt deltagande i communityn ger dig inflytande över enskilda initiativ enligt punkt 4 nedan, men gör dig inte till stiftare, styrelseledamot eller ägare av Stiftelsen.</p>
+        <p>Det här avtalet ("Avtalet") beskriver vad det innebär att delta i GoodTribes-communityn: att skapa ett konto, dela drömmar, starta projekt, hjälpa till i andra projekt, och i övrigt använda plattformen.</p>
+        <p><strong>Viktigt om ordet "medlem".</strong> När vi i vardagligt tal och på plattformen använder ordet "medlem" syftar vi på en deltagare i communityn – inte en formell medlem eller stiftare av Stiftelsen GoodTribes i juridisk mening. En stiftelse har inga medlemmar med rösträtt i stiftelsens egna angelägenheter; den styrs av sin styrelse enligt sina stadgar. Ditt deltagande i communityn ger dig inflytande över enskilda projekt enligt punkt 4 nedan, men gör dig inte till stiftare, styrelseledamot eller ägare av Stiftelsen.</p>
         <h2>1. Vad du godkänner genom att gå med</h2>
         <p>Genom att skapa ett konto på goodtribes.org och bekräfta att du läst detta Avtal godkänner du villkoren nedan. Om du inte godkänner villkoren kan du inte skapa ett konto eller delta i communityn.</p>
         <h2>2. Stiftelsens öppenhetsprincip</h2>
-        <p>Stiftelsen strävar efter total öppenhet i sin verksamhet: hur initiativ utvecklas, hur beslut fattas och hur resurser används ska i normalfallet vara synligt för alla. Undantag från detta (till exempel anonyma bidrag i Drömfabriken, eller skydd av personuppgifter enligt GDPR) är medvetna och begränsade avsteg, inte en generell rätt till sekretess.</p>
-        <h2>3. Äganderätt till innehåll och initiativ</h2>
+        <p>Stiftelsen strävar efter total öppenhet i sin verksamhet: hur projekt utvecklas, hur beslut fattas och hur resurser används ska i normalfallet vara synligt för alla. Undantag från detta (till exempel anonyma bidrag i en sprint, eller skydd av personuppgifter enligt GDPR) är medvetna och begränsade avsteg, inte en generell rätt till sekretess.</p>
+        <h2>3. Äganderätt till innehåll och projekt</h2>
         <p>3.1. Allt material du lägger upp på goodtribes.org – texter, bilder, projektbeskrivningar, kod, filer och annat innehåll ("Innehåll") – övergår i äganderätt till Stiftelsen, i den utsträckning det är möjligt enligt lag, i samband med att det publiceras på plattformen.</p>
-        <p>3.2. Initiativ (idéer, projekt och liknande) som skapas på plattformen tillhör på samma sätt Stiftelsen. Stiftelsen förvaltar detta ägande för det allmännyttiga syfte som initiativet drivs för, inte för egen kommersiell vinning.</p>
-        <p>3.3. Din ideella rätt (rätten att bli namngiven som upphovsperson, och rätten att invända mot kränkande ändringar av ditt verk) enligt 3 § upphovsrättslagen kvarstår hos dig i den mån den inte kan överlåtas enligt svensk lag. Genom att gå med i communityn samtycker du dock till sådan bearbetning, redigering och användning av ditt Innehåll som rimligen krävs för att driva och utveckla plattformen och det initiativ du bidragit till.</p>
-        <p>3.4. Om du tar bort ditt konto påverkar det inte Stiftelsens äganderätt till Innehåll eller initiativ som redan publicerats – de finns kvar och kan fortsätta förvaltas och vidareutvecklas av communityn.</p>
-        <h2>4. Styrning av initiativ i förhållande till bidrag</h2>
-        <p>4.1. Även om ett initiativ ägs av Stiftelsen, styrs den löpande riktningen för initiativet av de som bidrar till det – i proportion till deras bidrag, mätt genom det tokensystem (GT-tokens och Tribe Tokens) som beskrivs på plattformen.</p>
-        <p>4.2. Det innebär att din rätt att påverka ett initiativs riktning, prioriteringar och beslut ökar i takt med ditt bidrag till just det initiativet. Det ger dig inte äganderätt till initiativet och inte heller rösträtt i Stiftelsens egna angelägenheter (val av styrelse, ändring av stadgar och liknande).</p>
-        <p>4.3. Stiftelsen förbehåller sig rätten att gripa in i ett initiativs styrning om det bryter mot Stiftelsens stadgar, detta Avtal, <a href="/code-of-conduct">GoodTribes uppförandekod</a>, eller gällande lag.</p>
+        <p>3.2. Projekt (från dröm till färdig verksamhet) som skapas på plattformen tillhör på samma sätt Stiftelsen. Stiftelsen förvaltar detta ägande för det allmännyttiga syfte som projektet drivs för, inte för egen kommersiell vinning.</p>
+        <p>3.3. Din ideella rätt (rätten att bli namngiven som upphovsperson, och rätten att invända mot kränkande ändringar av ditt verk) enligt 3 § upphovsrättslagen kvarstår hos dig i den mån den inte kan överlåtas enligt svensk lag. Genom att gå med i communityn samtycker du dock till sådan bearbetning, redigering och användning av ditt Innehåll som rimligen krävs för att driva och utveckla plattformen och det projekt du bidragit till.</p>
+        <p>3.4. Om du tar bort ditt konto påverkar det inte Stiftelsens äganderätt till Innehåll eller projekt som redan publicerats – de finns kvar och kan fortsätta förvaltas och vidareutvecklas av communityn.</p>
+        <h2>4. Styrning av projekt i förhållande till bidrag</h2>
+        <p>4.1. Även om ett projekt ägs av Stiftelsen, styrs den löpande riktningen för projektet av de som bidrar till det – i proportion till deras bidrag, mätt genom det tokensystem (GT-tokens och Tribe Tokens) som beskrivs på plattformen.</p>
+        <p>4.2. Det innebär att din rätt att påverka ett projekts riktning, prioriteringar och beslut ökar i takt med ditt bidrag till just det projektet. Det ger dig inte äganderätt till projektet och inte heller rösträtt i Stiftelsens egna angelägenheter (val av styrelse, ändring av stadgar och liknande).</p>
+        <p>4.3. Stiftelsen förbehåller sig rätten att gripa in i ett projekts styrning om det bryter mot Stiftelsens stadgar, detta Avtal, <a href="/code-of-conduct">GoodTribes uppförandekod</a>, eller gällande lag.</p>
         <h2>5. Ditt ansvar som deltagare</h2>
         <p>Genom att delta i communityn åtar du dig att:</p>
         <ul>
           <li>följa <a href="/code-of-conduct">GoodTribes uppförandekod</a> i alla dina interaktioner på plattformen,</li>
-          <li>lämna korrekta uppgifter om dig själv och dina initiativ, särskilt gällande ekonomi och resultat,</li>
+          <li>lämna korrekta uppgifter om dig själv och dina projekt, särskilt gällande ekonomi och resultat,</li>
           <li>inte lägga upp Innehåll som du inte har rätt att dela (till exempel andras upphovsrättsskyddade material utan tillstånd),</li>
           <li>inte använda plattformen för olagliga ändamål.</li>
         </ul>
         <h2>6. Personuppgifter</h2>
         <p>Stiftelsens hantering av dina personuppgifter beskrivs i vår <a href="/privacy">integritetspolicy</a>. Genom att skapa ett konto godkänner du även den policyn.</p>
         <h2>7. Ansvarsbegränsning</h2>
-        <p>Plattformen tillhandahålls "i befintligt skick". Stiftelsen ansvarar inte för resultatet av enskilda initiativ, för innehåll som andra användare lägger upp, eller för tekniska avbrott. Stiftelsen ansvarar inte för indirekta skador som kan uppstå genom användning av plattformen, i den utsträckning det är tillåtet enligt lag.</p>
+        <p>Plattformen tillhandahålls "i befintligt skick". Stiftelsen ansvarar inte för resultatet av enskilda projekt, för innehåll som andra användare lägger upp, eller för tekniska avbrott. Stiftelsen ansvarar inte för indirekta skador som kan uppstå genom användning av plattformen, i den utsträckning det är tillåtet enligt lag.</p>
         <h2>8. Avslutande av deltagande</h2>
-        <p>Du kan när som helst avsluta ditt konto genom att kontakta <a href="mailto:info@goodtribes.org">info@goodtribes.org</a>. Stiftelsen kan stänga av eller avsluta ditt konto vid allvarliga eller upprepade brott mot detta Avtal eller uppförandekoden, enligt de principer som beskrivs där.</p>
+        <p>Du kan när som helst avsluta ditt konto under Inställningar eller genom att kontakta <a href="mailto:info@goodtribes.org">info@goodtribes.org</a>. Stiftelsen kan stänga av eller avsluta ditt konto vid allvarliga eller upprepade brott mot detta Avtal eller uppförandekoden, enligt de principer som beskrivs där.</p>
         <h2>9. Ändringar av avtalet</h2>
         <p>Stiftelsen kan uppdatera detta Avtal. Väsentliga ändringar meddelas i god tid innan de träder i kraft, till exempel via e-post eller ett meddelande på plattformen. Fortsatt användning av plattformen efter en ändring innebär att du godkänner de nya villkoren.</p>
         <h2>10. Tillämplig lag och tvist</h2>
@@ -427,35 +427,35 @@ export const DEFAULT_SITE_PAGES: Record<SitePageSlug, Record<Locale, { title: st
       body: `
         <h2>Background</h2>
         <p>Stiftelsen GoodTribes (org. no. 802481-8497), hereinafter "the Foundation," operates the platform goodtribes.org. The Foundation is an independent legal entity under Swedish foundation law – it is not owned by any natural or legal person, but manages its own assets and operations in accordance with its bylaws and its purpose: to contribute to long-term sustainable environmental and social development.</p>
-        <p>This agreement ("the Agreement") describes what it means to take part in the GoodTribes community: creating an account, posting ideas and initiatives, contributing to others' initiatives, and otherwise using the platform.</p>
-        <p><strong>A note on the word "member."</strong> In everyday language and on the platform, we use the word "member" to mean a participant in the community – not a formal member or founder of Stiftelsen GoodTribes in the legal sense. A Swedish foundation has no members with voting rights over the foundation's own affairs; it is governed by its board in accordance with its bylaws. Your participation in the community gives you influence over individual initiatives as described in section 4 below, but does not make you a founder, board member, or owner of the Foundation.</p>
+        <p>This agreement ("the Agreement") describes what it means to take part in the GoodTribes community: creating an account, sharing dreams, starting projects, helping out in other projects, and otherwise using the platform.</p>
+        <p><strong>A note on the word "member."</strong> In everyday language and on the platform, we use the word "member" to mean a participant in the community – not a formal member or founder of Stiftelsen GoodTribes in the legal sense. A Swedish foundation has no members with voting rights over the foundation's own affairs; it is governed by its board in accordance with its bylaws. Your participation in the community gives you influence over individual projects as described in section 4 below, but does not make you a founder, board member, or owner of the Foundation.</p>
         <h2>1. What you agree to by joining</h2>
         <p>By creating an account on goodtribes.org and confirming that you have read this Agreement, you agree to the terms below. If you do not agree to these terms, you may not create an account or take part in the community.</p>
         <h2>2. The Foundation's commitment to openness</h2>
-        <p>The Foundation strives for full openness in its operations: how initiatives develop, how decisions are made, and how resources are used should, as a rule, be visible to everyone. Exceptions to this (such as anonymous contributions in the Dream Factory, or the protection of personal data under GDPR) are deliberate and limited departures, not a general right to confidentiality.</p>
-        <h2>3. Ownership of content and initiatives</h2>
+        <p>The Foundation strives for full openness in its operations: how projects develop, how decisions are made, and how resources are used should, as a rule, be visible to everyone. Exceptions to this (such as anonymous contributions in a sprint, or the protection of personal data under GDPR) are deliberate and limited departures, not a general right to confidentiality.</p>
+        <h2>3. Ownership of content and projects</h2>
         <p>3.1. All material you post on goodtribes.org – text, images, project descriptions, code, files, and other content ("Content") – transfers in ownership to the Foundation, to the extent permitted by law, upon publication on the platform.</p>
-        <p>3.2. Initiatives (ideas, projects, and similar) created on the platform likewise belong to the Foundation. The Foundation holds this ownership for the charitable purpose the initiative serves, not for its own commercial gain.</p>
-        <p>3.3. Your moral rights (the right to be credited as the author, and the right to object to derogatory treatment of your work) under Swedish copyright law remain with you to the extent they cannot be transferred under Swedish law. By joining the community, however, you consent to such editing, adaptation, and use of your Content as is reasonably necessary to operate and develop the platform and the initiative you contributed to.</p>
-        <p>3.4. Deleting your account does not affect the Foundation's ownership of Content or initiatives already published – they remain and may continue to be maintained and developed by the community.</p>
-        <h2>4. Governance of initiatives in proportion to contribution</h2>
-        <p>4.1. Although an initiative is owned by the Foundation, its day-to-day direction is governed by those who contribute to it – in proportion to their contribution, as measured by the token system (GT and Tribe Tokens) described on the platform.</p>
-        <p>4.2. This means your ability to influence an initiative's direction, priorities, and decisions grows with your contribution to that specific initiative. It does not give you ownership of the initiative, nor voting rights over the Foundation's own affairs (such as electing the board or amending its bylaws).</p>
-        <p>4.3. The Foundation reserves the right to intervene in an initiative's governance if it violates the Foundation's bylaws, this Agreement, the <a href="/code-of-conduct">GoodTribes Code of Conduct</a>, or applicable law.</p>
+        <p>3.2. Projects (from dream to finished venture) created on the platform likewise belong to the Foundation. The Foundation holds this ownership for the charitable purpose the project serves, not for its own commercial gain.</p>
+        <p>3.3. Your moral rights (the right to be credited as the author, and the right to object to derogatory treatment of your work) under Swedish copyright law remain with you to the extent they cannot be transferred under Swedish law. By joining the community, however, you consent to such editing, adaptation, and use of your Content as is reasonably necessary to operate and develop the platform and the project you contributed to.</p>
+        <p>3.4. Deleting your account does not affect the Foundation's ownership of Content or projects already published – they remain and may continue to be maintained and developed by the community.</p>
+        <h2>4. Governance of projects in proportion to contribution</h2>
+        <p>4.1. Although a project is owned by the Foundation, its day-to-day direction is governed by those who contribute to it – in proportion to their contribution, as measured by the token system (GT and Tribe Tokens) described on the platform.</p>
+        <p>4.2. This means your ability to influence a project's direction, priorities, and decisions grows with your contribution to that specific project. It does not give you ownership of the project, nor voting rights over the Foundation's own affairs (such as electing the board or amending its bylaws).</p>
+        <p>4.3. The Foundation reserves the right to intervene in a project's governance if it violates the Foundation's bylaws, this Agreement, the <a href="/code-of-conduct">GoodTribes Code of Conduct</a>, or applicable law.</p>
         <h2>5. Your responsibilities as a participant</h2>
         <p>By taking part in the community, you agree to:</p>
         <ul>
           <li>follow the <a href="/code-of-conduct">GoodTribes Code of Conduct</a> in all your interactions on the platform,</li>
-          <li>provide accurate information about yourself and your initiatives, particularly regarding finances and results,</li>
+          <li>provide accurate information about yourself and your projects, particularly regarding finances and results,</li>
           <li>not post Content you do not have the right to share (for example, others' copyrighted material without permission),</li>
           <li>not use the platform for unlawful purposes.</li>
         </ul>
         <h2>6. Personal data</h2>
         <p>The Foundation's handling of your personal data is described in our <a href="/privacy">privacy policy</a>. By creating an account, you also agree to that policy.</p>
         <h2>7. Limitation of liability</h2>
-        <p>The platform is provided "as is." The Foundation is not responsible for the outcome of individual initiatives, for content posted by other users, or for technical disruptions. The Foundation is not liable for indirect damages arising from use of the platform, to the extent permitted by law.</p>
+        <p>The platform is provided "as is." The Foundation is not responsible for the outcome of individual projects, for content posted by other users, or for technical disruptions. The Foundation is not liable for indirect damages arising from use of the platform, to the extent permitted by law.</p>
         <h2>8. Ending your participation</h2>
-        <p>You may close your account at any time by contacting <a href="mailto:info@goodtribes.org">info@goodtribes.org</a>. The Foundation may suspend or terminate your account for serious or repeated violations of this Agreement or the Code of Conduct, in accordance with the principles described there.</p>
+        <p>You may close your account at any time in Settings or by contacting <a href="mailto:info@goodtribes.org">info@goodtribes.org</a>. The Foundation may suspend or terminate your account for serious or repeated violations of this Agreement or the Code of Conduct, in accordance with the principles described there.</p>
         <h2>9. Changes to this Agreement</h2>
         <p>The Foundation may update this Agreement. Material changes will be announced with reasonable notice before they take effect, for example by email or a notice on the platform. Continued use of the platform after a change constitutes acceptance of the new terms.</p>
         <h2>10. Governing law and disputes</h2>
