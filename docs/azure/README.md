@@ -4,6 +4,8 @@ Microsoft for Nonprofits gav GoodTribes 2 000 USD i Azure-kredit, giltig 2026-12
 
 Krediten betalar modeller som Microsoft själv fakturerar, alltså GPT, Mistral, Llama och Phi. I modellkatalogen syns de med Microsoft som utgivare eller märkta "Direct from Azure". **Krediten betalar inte Claude** och inte heller något annat från Marketplace.
 
+Se [pilotförslaget från 26 december](pilot.md) för hur vi kan mäta besparingen och testa enskilda uppgifter utan att använda Claude-krediter.
+
 ## Varför det finns tre spärrar
 
 Faktureringskontot har Niklas privata kort, och stiftelsen har inget eget. Azure har ingen utgiftsgräns för den här kontotypen. Därför dras allt som krediten inte täcker från hans kort.
