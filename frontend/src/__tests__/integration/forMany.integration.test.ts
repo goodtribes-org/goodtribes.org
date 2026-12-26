@@ -1,6 +1,8 @@
 // #1010: a first task several people can do. The task stays open; everyone who
 // takes it gets one ordinary card, which goes through the board's own hand-in
 // and pays once per person.
+import { readFileSync } from "fs";
+import { join } from "path";
 import { prisma } from "@/lib/prisma";
 
 jest.mock("next/cache", () => ({ revalidatePath: jest.fn(), revalidateTag: jest.fn(), unstable_cache: (fn: unknown) => fn }));
@@ -33,6 +35,13 @@ describe("a first task open to several", () => {
   const tokens = async (userId: string) => (await prisma.tokenLedger.aggregate({ where: { userId, projectSlug: slug }, _sum: { tokens: true } }))._sum.tokens ?? 0;
 
   beforeAll(async () => {
+    // CI builds its database from the schema, which can't hold a CHECK, so take
+    // the migration's own.
+    const [found] = await prisma.$queryRaw<{ n: number }[]>`SELECT count(*)::int AS n FROM pg_constraint WHERE conname = 'KanbanCard_forMany_open_check'`;
+    if (!found.n) {
+      const sql = readFileSync(join(process.cwd(), "prisma/migrations/20261226220000_first_task_for_many/migration.sql"), "utf8");
+      await prisma.$executeRawUnsafe(/ALTER TABLE "KanbanCard" ADD CONSTRAINT[^;]+;/.exec(sql)![0]);
+    }
     [lead, writer, member, a, b] = [await user("lead"), await user("writer"), await user("member"), await user("a"), await user("b")];
     projectId = (await prisma.project.create({ data: { slug, title: slug, ownerId: lead, tags: [], sdgGoals: [], phase: "PILOT", publishedAt: new Date() } })).id;
     await prisma.projectMember.createMany({ data: [{ projectId, userId: lead, role: "FOUNDER" }, { projectId, userId: writer, role: "ADMIN" }, { projectId, userId: member, role: "MEMBER" }] });
