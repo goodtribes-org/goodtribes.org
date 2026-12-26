@@ -43,8 +43,9 @@ export function clearGuideProgress(userId: string | null) {
 }
 
 // What is compared to tell two versions apart: everything the person
-// writes or chooses, not when or where it was saved.
-const IGNORED = new Set(["step", "at", "stashId"]);
+// writes or chooses, not when or where it was saved, or the conversation it
+// came out of (that stays in this browser and never follows to the server).
+const IGNORED = new Set(["step", "at", "stashId", "msgs", "typed", "phase"]);
 
 function normalize(v: unknown): unknown {
   if (typeof v === "string") return v.trim();

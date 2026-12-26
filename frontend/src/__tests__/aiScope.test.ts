@@ -16,10 +16,10 @@ const params = (system?: AnthropicSdk.MessageCreateParams["system"]) =>
 describe("the purpose rule (steg 7)", () => {
   it("covers exactly the open conversations: the coach, @AI and Drömsamtalet", () => {
     const scoped = (Object.keys(AI_TASKS) as AiTaskKey[]).filter(isScopedTask).sort();
-    expect(scoped).toEqual(["coach.turn", "dream.reply", "ideaverkstad.thread-reply"]);
+    expect(scoped).toEqual(["coach.turn", "dream.reply", "dream.talk", "ideaverkstad.thread-reply"]);
   });
 
-  it.each(["coach.turn", "ideaverkstad.thread-reply", "dream.reply"] as AiTaskKey[])("is in the system prompt of %s", async (task) => {
+  it.each(["coach.turn", "ideaverkstad.thread-reply", "dream.reply", "dream.talk"] as AiTaskKey[])("is in the system prompt of %s", async (task) => {
     const { client, seen } = fakeClient();
     await withScopeClient(client, task).messages.create(params("Du är Coachen."));
     expect(seen[0].system).toBe(`Du är Coachen.\n\n${AI_SCOPE_RULE}`);

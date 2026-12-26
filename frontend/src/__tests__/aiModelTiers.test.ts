@@ -14,7 +14,7 @@ import { modelForTier, resolveTier, TASK_MODEL, withTierModel, type AiModelTier 
 // fyra") moved idea.critique and uppstart.impact-model to fast; the basics,
 // value proposition and impact model sub-calls ask for fast inside idea.fill.
 const LOCKED: Record<AiTaskKey, string> = {
-  "dream.guide-follow-up": "claude-haiku-5-5",
+  "dream.talk": "claude-haiku-5-5",
   "dream.reply": "claude-sonnet-5-5",
   "dream.create-project": "claude-sonnet-5-5",
   "idea.fill": "claude-sonnet-5-5",

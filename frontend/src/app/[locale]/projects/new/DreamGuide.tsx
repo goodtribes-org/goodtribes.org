@@ -1,42 +1,30 @@
 "use client";
 
+import { useEffect, useRef, useState, useTransition } from "react";
+import { signIn } from "next-auth/react";
+import { useLocale, useTranslations } from "next-intl";
+import { Lock, Users } from "lucide-react";
+import { Link } from "@/i18n/navigation";
+import DraftLimitNotice from "@/components/DraftLimitNotice";
+import { newHomeDisplayFont } from "@/components/ny-startsida/fonts";
+import { MAX_DRAFTS, type OwnDraft } from "@/lib/draftLimit";
+import { MAX_FOUNDER_NAME_LENGTH, fallbackTitle, type GuideInput } from "@/lib/dreamGuide";
+import { TALK_AREAS, parseTalk, type TalkKnown, type TalkMsg } from "@/lib/dreamTalkRules";
 import { takeGuideHandoff, dropSharedGuideHandoff, saveGuideHandoff, keepGuideHandoff, dropOwnGuideHandoff, HANDOFF_PARAM } from "@/lib/guideHandoff";
 import { clearGuideProgress, clearGuideProgressFor, readGuideProgress, saveGuideProgress } from "@/lib/guideProgress";
-import { useEffect, useRef, useState, useTransition } from "react";
-import { useTranslations } from "next-intl";
-import { Link, usePathname, useRouter } from "@/i18n/navigation";
-import { newHomeDisplayFont } from "@/components/ny-startsida/fonts";
-import {
-  AMBITIONS,
-  GUIDE_AREAS,
-  MAX_ANSWER_LENGTH,
-  MAX_FOUNDER_NAME_LENGTH,
-  MAX_NAME_LENGTH,
-  TEAM_MODES,
-  WEEKLY_HOURS,
-  isVagueAnswer,
-  type GuideArea,
-  type GuideConditions,
-  type GuideInput,
-  type WeeklyHoursKey,
-} from "@/lib/dreamGuide";
-import { createProjectFromGuide, similarDreamsForGuide, stashGuide, suggestGuideFollowUp } from "./guide-actions";
-import { MAX_DRAFTS, type OwnDraft } from "@/lib/draftLimit";
-import DraftLimitNotice from "@/components/DraftLimitNotice";
-import GuideSummary from "./GuideSummary";
-import { DEFAULT_FOUNDER_VETO, isFounderVetoMode, type FounderVetoMode } from "@/lib/founderVetoRules";
+import DreamTalk, { PRIMARY, QUIET, type Intent, type TalkPhase } from "./DreamTalk";
+import { createProjectFromGuide, similarDreamsForGuide, stashGuide } from "./guide-actions";
+
+// The start of every project (#984): a conversation about the dream
+// (DreamTalk.tsx), and then one card with what happens next. This owns what is
+// kept across logging in, reloads and tabs, never in the URL: the questions
+// need no account, the login comes when something is saved.
 
 export type ProjectModelOption = { slug: string; title: string };
-
-// The whole guide, kept across the login round trip: the questions need no
-// account, the login comes at "Skapa mitt projekt". Never in the URL. The
-// start page's dream box (DreamHero, #358) asks the questions itself and
-// hands its answers over under the same key, marked fromHome.
 const GUIDE_KEEP_MS = 24 * 60 * 60 * 1000;
+const PHASES: readonly TalkPhase[] = ["talk", "mirror", "begin", "final"];
+const FIELD = "min-h-12 w-full rounded-2xl border border-[#7a938b] bg-white px-4 text-base text-[#17302a]";
 
-type FollowUp = { question: string; answer: string };
-// "Jag vill driva den här" on an open idea (#233): its texts fill the
-// answers, and the new project links back to it.
 // "Dela en idé till utmaningen" (#228): the open challenge this answers.
 export type ForChallenge = { slug: string; title: string; organisation: string };
 // "Dela en dröm till utlysningen" (#344, #620): the open funding call it's for.
@@ -59,11 +47,10 @@ export default function DreamGuide({
   // Whose answers in progress to keep (lib/guideProgress). Null: logged out.
   userId?: string | null;
   isLoggedIn: boolean;
-  // #269: logged in without a name on the account — ask for one on the
-  // summary, so the project shows who has the dream.
+  // #269: logged in without a name on the account: ask for one at the end,
+  // so the project shows who has the dream.
   askName?: boolean;
-  // AI configured and the flag on. Logged out it is unknown (the flag can be
-  // per user), so the choice is shown and the server decides on create.
+  // AI configured and the flag on. False logged out: fixed questions there.
   aiAvailable: boolean;
   withoutAi?: boolean;
   // Back from logging in: the answers kept on the server (see
@@ -80,26 +67,25 @@ export default function DreamGuide({
   models?: ProjectModelOption[];
   model?: ProjectModelOption | null;
 }) {
-  const t = useTranslations("DreamGuide");
-  const router = useRouter();
-  const pathname = usePathname();
-  const summaryStep = GUIDE_AREAS.length + 1; // after the conditions
+  const t = useTranslations("DreamTalk");
+  const tg = useTranslations("DreamGuide");
+  const locale = useLocale();
+  const target = !!challenge || !!forCall;
 
-  const [step, setStep] = useState(0);
-  // "Svara nu" on the summary: the open questions in a row, then back there.
-  const [walking, setWalking] = useState(false);
-  const [answers, setAnswers] = useState<Partial<Record<GuideArea, string>>>({});
-  const [followUps, setFollowUps] = useState<Partial<Record<GuideArea, FollowUp>>>({});
-  const [unknown, setUnknown] = useState<GuideArea[]>([]);
-  const [conditions, setConditions] = useState<GuideConditions>({});
+  const [msgs, setMsgs] = useState<TalkMsg[]>([]);
+  // In the box but not said yet: kept too.
+  const [typed, setTyped] = useState("");
+  const [phase, setPhase] = useState<TalkPhase>("talk");
+  const [answers, setAnswers] = useState<TalkKnown>({});
+  const [intent, setIntent] = useState<Intent>(target ? "share" : "lead");
+  const share = intent === "share";
+  // Off is only ever chosen (?ai=off). A first draft is asked for, never assumed.
+  const [withAi, setWithAi] = useState(!withoutAi);
+  const [draft, setDraft] = useState(false);
   const [name, setName] = useState("");
   const [founderName, setFounderName] = useState("");
-  const [withAi, setWithAi] = useState(!withoutAi && (aiAvailable || !isLoggedIn));
-  // "Någon annan får driva det" (#234): share the answers as an idea.
-  // Answering a challenge (#228) means sharing, unless you pick otherwise.
-  const [share, setShare] = useState(!!challenge || !!forCall);
-  const [founderVeto, setFounderVeto] = useState<FounderVetoMode>(DEFAULT_FOUNDER_VETO);
   // Beslut 8: an open micro task anyone can take, ticked from the start.
+  // Others see it once the dream is published; not for one only kept.
   const [microTask, setMicroTask] = useState(true);
   const [challengeSlug, setChallengeSlug] = useState<string | undefined>(challenge?.slug);
   const [callSlug, setCallSlug] = useState<string | undefined>(forCall?.slug);
@@ -109,14 +95,15 @@ export default function DreamGuide({
   const [openDreamLimit, setOpenDreamLimit] = useState<number | null>(null);
   // The challenge or call closed while the person wrote: nothing was made.
   const [targetClosed, setTargetClosed] = useState<"challenge" | "call" | null>(null);
-  // The search for similar dreams runs only when the person asks for it,
-  // also after coming back (Blueprint: a private dream is searched by choice).
-  // It belongs to the text it searched: once the answers change, its hits
-  // (and a late answer) are no longer shown and a new search is offered.
+  const [declined, setDeclined] = useState<string | null>(null);
+  // The search for similar dreams runs only when the person asks for it, and
+  // belongs to the text it searched: once that changes, its hits (and a late
+  // answer) are no longer shown.
   const [search, setSearch] = useState<{ text: string; status: "searching" | "done" | "error"; hits: { slug: string; title: string }[] } | null>(null);
   const [backFromLogin, setBackFromLogin] = useState(false);
-  const [thinking, setThinking] = useState(false);
-  const [error, setError] = useState(false);
+  const [email, setEmail] = useState("");
+  const [sentTo, setSentTo] = useState<string | null>(null);
+  const [error, setError] = useState<"create" | "mail" | null>(null);
   const [creating, startCreating] = useTransition();
   // The saved answers are taken once: a second run of the effect (React's
   // development check) must not take another tab's copy instead.
@@ -124,7 +111,7 @@ export default function DreamGuide({
   const [resumed, setResumed] = useState(false);
   // A new dream from the start page while another one was begun: the
   // person picks (Codex, afc00e78), and nothing is saved over either until then.
-  type Saved = GuideInput & { at?: number; fromHome?: boolean; toLogin?: boolean; partial?: boolean; step?: number };
+  type Saved = GuideInput & { at?: number; fromHome?: boolean; toLogin?: boolean; partial?: boolean; msgs?: unknown; typed?: unknown; phase?: unknown };
   const [choice, setChoice] = useState<{ saved: Saved; incoming: Saved; incomingFromLogin: boolean } | null>(null);
   const [saveFailed, setSaveFailed] = useState(false);
   // Saving starts once the restored answers are in state (set together with
@@ -132,32 +119,36 @@ export default function DreamGuide({
   // also when React runs effects twice in development.
   const [ready, setReady] = useState(false);
 
-  // Back from logging in: everything answered, straight to the summary.
+  // What the person first said, before anything was read back to them.
+  const toldIn = (g: Saved | null) => {
+    const typedThen = typeof g?.typed === "string" ? g.typed.trim() : "";
+    return parseTalk(g?.msgs).find((m) => m.from === "you")?.text || g?.answers?.dream?.trim() || typedThen;
+  };
   // fromLogin: the answers were saved on the way to logging in (only then
-  // is "welcome back" true; a restored guide alone isn't a return).
-  // The start page's one-line dream box (2026-12-21) gives only the dream.
+  // is "welcome back" true; a restored conversation alone isn't a return).
   const restore = (g: Saved, fromLogin: boolean) => {
-    setAnswers(g.answers ?? {});
-    setFollowUps(g.followUps ?? {});
-    setUnknown(Array.isArray(g.unknown) ? g.unknown : []);
-    setConditions(g.conditions ?? {});
+    const kept = Object.fromEntries(TALK_AREAS.filter((a) => typeof g.answers?.[a] === "string" && g.answers[a]!.trim()).map((a) => [a, g.answers![a]!])) as TalkKnown;
+    const talk = parseTalk(g.msgs);
+    const at = PHASES.find((p) => p === g.phase) ?? (fromLogin ? "final" : talk.length || !(kept.people || kept.problem) ? "talk" : "mirror");
+    setAnswers(kept);
+    // Only the dream (the start page's box): it's the first thing said.
+    setMsgs(talk.length || !kept.dream || at !== "talk" ? talk : [{ from: "you", text: kept.dream }]);
+    setTyped(typeof g.typed === "string" ? g.typed : "");
+    setPhase(at !== "talk" && !kept.dream ? "talk" : at);
+    setIntent(g.share === true ? "share" : g.later === true ? "later" : g.phase || fromLogin || !target ? "lead" : "share");
     setName(typeof g.name === "string" ? g.name : "");
     // An explicit ?ai=off on this visit wins over the saved choice.
-    setWithAi(!withoutAi && g.withAi !== false && (aiAvailable || !isLoggedIn));
-    setShare(g.share === true);
+    setWithAi(!withoutAi && g.withAi !== false);
+    setDraft(g.draft === true);
     setMicroTask(g.microTask !== false);
-    setFounderVeto(isFounderVetoMode(g.founderVeto) ? g.founderVeto : DEFAULT_FOUNDER_VETO);
     setChallengeSlug(g.challengeSlug ?? challenge?.slug);
     setCallSlug(g.callSlug ?? forCall?.slug);
     setModelSlug(g.modelSlug ?? model?.slug);
     setBackFromLogin(isLoggedIn && fromLogin);
-    // One answer is enough (#984): the rest is asked once the project exists.
-    setStep(GUIDE_AREAS.some((a) => g.answers?.[a]?.trim()) || g.unknown?.length ? summaryStep : 0);
   };
-  // What was saved while answering, back where it was left (lib/guideProgress).
+  // What was saved while talking, back where it was left (lib/guideProgress).
   const resume = (g: Saved) => {
     restore(g, false);
-    setStep(Math.min(Math.max(0, Number(g.step) || 0), summaryStep));
     setResumed(true);
   };
 
@@ -174,7 +165,6 @@ export default function DreamGuide({
     const hasAnswers = (g: { answers?: unknown } | null) => !!g && Object.values((g.answers ?? {}) as Record<string, unknown>).some((v) => typeof v === "string" && v.trim());
     const fresh = (g: { at?: number; answers?: unknown } | null) => g && Date.now() - (g.at ?? 0) < GUIDE_KEEP_MS && (hasAnswers(g) || !readGuideProgress(userId, GUIDE_KEEP_MS));
     const progress = readGuideProgress(userId, GUIDE_KEEP_MS) as Saved | null;
-    const dreamOf = (g: Saved | null) => g?.answers?.dream?.trim() || "";
     // Back from logging in: the server copy belongs to this very return.
     const fromLogin = !!stashed;
     const handedOver = (stashed ? stashed : own && fresh(own) ? own : shared && fresh(shared) ? shared : null) as Saved | null;
@@ -185,11 +175,11 @@ export default function DreamGuide({
         if (handedOver === shared) dropSharedGuideHandoff();
         return resume(progress);
       }
-      const incoming = dreamOf(handedOver);
-      const saved = dreamOf(progress);
+      const incoming = toldIn(handedOver);
+      const saved = toldIn(progress);
       if (progress && saved && incoming) {
         // The same dream again: carry on with everything written so far.
-        if (saved === incoming && !fromLogin && !handedOver.toLogin) {
+        if ((saved === incoming || progress.answers?.dream?.trim() === incoming) && !fromLogin && !handedOver.toLogin) {
           if (handedOver === shared) dropSharedGuideHandoff();
           return resume(progress);
         }
@@ -211,15 +201,7 @@ export default function DreamGuide({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // #236: on the summary, look for open dreams like this one when asked.
-  // Search only, no AI, and the text searched is the text at that moment:
-  // editing an answer afterwards doesn't search again.
-  // Only answers the person kept: one marked "Vet inte än" is left out.
-  const searchText = (["dream", "idea"] as const)
-    .filter((a) => !unknown.includes(a))
-    .map((a) => answers[a]?.trim())
-    .filter(Boolean)
-    .join(" ");
+  const searchText = answers.dream?.trim() ?? "";
   const currentSearch = search && search.text === searchText ? search : null;
   const similar = currentSearch?.status === "done" ? currentSearch.hits : [];
   function searchSimilar() {
@@ -232,37 +214,44 @@ export default function DreamGuide({
       .catch(() => settle({ text, status: "error", hits: [] }));
   }
 
-  const area: GuideArea | undefined = GUIDE_AREAS[step];
-  const input = (): GuideInput => ({ answers, followUps, unknown, conditions, name, withAi, share, microTask, founderVeto, challengeSlug, callSlug, modelSlug: share ? undefined : modelSlug, ...(askName && founderName.trim() ? { founderName: founderName.trim() } : {}) });
-  // Keep what has been written so far, so stopping halfway and coming back
-  // finds it again (lib/guideProgress). Nothing written: nothing kept.
+  const input = (): GuideInput => ({
+    answers, followUps: {}, unknown: [], conditions: {}, name, withAi, draft, share, later: intent === "later",
+    microTask, challengeSlug, callSlug, modelSlug: intent === "lead" ? modelSlug : undefined,
+    ...(askName && founderName.trim() ? { founderName: founderName.trim() } : {}),
+  });
+  // Keep the conversation, so stopping halfway and coming back finds it again
+  // (lib/guideProgress). Nothing written: nothing kept.
   useEffect(() => {
     if (!ready || choice) return;
-    const wrote = GUIDE_AREAS.some((a) => answers[a]?.trim()) || unknown.length > 0 || step > 0;
     // stashId: which return from logging in this is, so reloading that same
     // link keeps what was chosen since.
-    if (wrote) setSaveFailed(!saveGuideProgress(userId, { ...(input() as unknown as Record<string, unknown>), ...(stashId ? { stashId } : {}) }, step));
+    if (msgs.length || answers.dream || typed.trim()) setSaveFailed(!saveGuideProgress(userId, { ...(input() as unknown as Record<string, unknown>), msgs, typed, phase, ...(stashId ? { stashId } : {}) }, 0));
     else clearGuideProgress(userId);
     // input() reads the same state as the list below.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [answers, followUps, unknown, conditions, name, withAi, share, microTask, founderVeto, step, userId, choice, ready, stashId]);
+  }, [msgs, typed, phase, answers, name, withAi, draft, intent, microTask, modelSlug, userId, choice, ready, stashId]);
 
   // A fresh, private start: nothing shared and no old challenge, call or
   // model carried over (Codex, afc00e78), only what this page itself asks.
   function startOver() {
     clearGuideProgress(userId);
+    setMsgs([]);
+    setTyped("");
+    setPhase("talk");
     setAnswers({});
-    setFollowUps({});
-    setUnknown([]);
-    setConditions({});
     setName("");
-    setShare(!!challenge || !!forCall);
+    setIntent(target ? "share" : "lead");
     setChallengeSlug(challenge?.slug);
     setCallSlug(forCall?.slug);
     setModelSlug(model?.slug);
-    setWithAi(!withoutAi && (aiAvailable || !isLoggedIn));
+    setDraft(false);
+    setMicroTask(true);
+    setWithAi(!withoutAi);
     setResumed(false);
-    setStep(0);
+    setBackFromLogin(false);
+    setSentTo(null);
+    setDeclined(null);
+    setError(null);
   }
 
   function keepBegun() {
@@ -279,68 +268,39 @@ export default function DreamGuide({
     setChoice(null);
   }
 
-  const go = (s: number) => {
-    setStep(s);
-    window.scrollTo({ top: 0 });
-  };
-
-  // "Nästa" on a vague answer asks one follow-up first (worded by the AI
-  // when it's on); "Nästa" again moves on, answered or not.
-  async function next() {
-    if (area && !followUps[area] && !unknown.includes(area) && isVagueAnswer(answers[area] ?? "")) {
-      // Without AI the fixed follow-up is used and nothing is sent.
-      let suggestion: Awaited<ReturnType<typeof suggestGuideFollowUp>> = null;
-      if (withAi) {
-        setThinking(true);
-        suggestion = await suggestGuideFollowUp(area, answers[area] ?? "", answers.dream).catch(() => null);
-        setThinking(false);
-      }
-      // The AI found the answer concrete enough: move on.
-      if (!suggestion || !("none" in suggestion)) {
-        const question = suggestion?.question ?? t(`questions.${area}.followUp`);
-        setFollowUps((f) => ({ ...f, [area]: { question, answer: "" } }));
-        return;
-      }
-    }
-    goOn(walking);
+  // Logged out: the answers are kept on the server too, so they survive a
+  // link that opens on another origin or in another browser, and the link
+  // comes back to exactly this dream.
+  function mailLink() {
+    setError(null);
+    const handoff = saveGuideHandoff({ ...input(), toLogin: true });
+    startCreating(async () => {
+      const id = await stashGuide(input()).catch(() => null);
+      const params = new URLSearchParams();
+      if (id) params.set("guide", id);
+      if (handoff) params.set(HANDOFF_PARAM, handoff);
+      if (challengeSlug) params.set("challenge", challengeSlug);
+      if (callSlug) params.set("utlysning", callSlug);
+      if (!withAi) params.set("ai", "off");
+      const res = await signIn("resend", { email: email.trim(), redirect: false, callbackUrl: `/${locale}/projects/new?${params}` }).catch(() => null);
+      if (!res || res.error) setError("mail");
+      else setSentTo(email.trim());
+    });
   }
 
-  // After a question: the next open one when answering them in a row,
-  // otherwise the summary.
-  function goOn(inARow: boolean) {
-    const following = inARow ? GUIDE_AREAS.findIndex((a, i) => i > step && !answers[a]?.trim() && !unknown.includes(a)) : -1;
-    go(following >= 0 ? following : summaryStep);
-  }
-
-  function markUnknown(a: GuideArea, value: boolean) {
-    setUnknown((u) => (value ? [...new Set([...u, a])] : u.filter((x) => x !== a)));
-  }
-
-  function create(ai: boolean) {
-    setError(false);
-    const data = { ...input(), withAi: ai };
-    // The version as the guide saved it, to clear exactly that one after.
+  function create(wantDraft: boolean) {
+    setError(null);
+    setDeclined(null);
+    const data = { ...input(), draft: wantDraft };
+    // The version as it was saved here, to clear exactly that one after.
     const saved = input() as unknown as Record<string, unknown>;
-    if (!isLoggedIn) {
-      const handoff = saveGuideHandoff({ ...data, toLogin: true });
-      startCreating(async () => {
-        // Also on the server, so the answers survive a login link that
-        // opens on another origin or in another browser.
-        const id = await stashGuide(data).catch(() => null);
-        const params = new URLSearchParams();
-        if (id) params.set("guide", id);
-        if (handoff) params.set(HANDOFF_PARAM, handoff);
-        const back = params.size ? `${pathname}?${params}` : pathname;
-        router.push(`/login?from=dream&callbackUrl=${encodeURIComponent(back)}`);
-      });
-      return;
-    }
     startCreating(async () => {
       try {
         const res = await createProjectFromGuide(data, stashId);
         if (res && "draftLimit" in res) setDraftLimit(res.draftLimit);
         if (res && "openDreamLimit" in res) setOpenDreamLimit(res.openDreamLimit);
         if (res && "targetClosed" in res) setTargetClosed(res.targetClosed);
+        if (res && "declined" in res) setDeclined(res.declined);
       } catch (e) {
         // A redirect (to the new project) is thrown on purpose.
         if (e && typeof e === "object" && "digest" in e && String((e as { digest: unknown }).digest).startsWith("NEXT_REDIRECT")) {
@@ -356,360 +316,194 @@ export default function DreamGuide({
           }
           throw e;
         }
-        setError(true);
+        setError("create");
       }
     });
   }
 
-  // What the person has said, a follow-up answer with it; "Vet inte än" is nothing said.
-  const said = Object.fromEntries(
-    GUIDE_AREAS.filter((a) => !unknown.includes(a) && answers[a]?.trim()).map((a) => [a, [answers[a], followUps[a]?.answer].filter((x) => x?.trim()).join("\n")]),
-  ) as Partial<Record<GuideArea, string>>;
-  const conditionsText = [
-    name.trim(),
-    conditions.time && t(`conditions.timeOptions.${conditions.time}`),
-    conditions.team && t(`conditions.teamOptions.${conditions.team}`),
-    conditions.ambition && t(`conditions.ambitionOptions.${conditions.ambition}`),
-  ].filter(Boolean).join(" · ");
-  const answeredAny = GUIDE_AREAS.some((a) => answers[a]?.trim() && !unknown.includes(a));
+  const aboutThis = challenge ? tg("forChallenge", { organisation: challenge.organisation, title: challenge.title })
+    : forCall ? tg("forCall", { funder: forCall.funder, title: forCall.title })
+    : model ? tg("fromModel", { title: model.title }) : null;
+  const allModels = [...(model && !models.some((m) => m.slug === model.slug) ? [model] : []), ...models];
+  const change = () => { setSentTo(null); setDeclined(null); setPhase("mirror"); };
 
-  return (
-    <div className="mx-auto max-w-[760px] px-4 pb-12">
-      {choice ? (
-        <div role="group" aria-labelledby="guide-choice" className="mt-3 rounded-xl border border-seagrass/30 bg-seagrass/5 px-4 py-3 text-sm text-dark-slate">
-          <p id="guide-choice" className="m-0">{t("choice", { saved: choice.saved.answers?.dream ?? "", incoming: choice.incoming.answers?.dream ?? "" })}</p>
-          <div className="mt-2 flex flex-wrap gap-2">
-            <button type="button" onClick={keepBegun} className="rounded-full border border-seagrass px-3 py-1 text-sm font-semibold text-dark-slate hover:bg-white">{t("choiceKeep")}</button>
-            <button type="button" onClick={chooseNew} className="rounded-full bg-seagrass px-3 py-1 text-sm font-semibold text-white hover:bg-seagrass/90">{t("choiceNew")}</button>
-          </div>
+  const microTaskChoice = (
+    <label className="mb-4 flex cursor-pointer gap-3 text-base">
+      <input type="checkbox" checked={microTask} onChange={(e) => setMicroTask(e.target.checked)} className="mt-1 size-5 shrink-0 accent-[#115C43]" />
+      <span><b>{tg("summary.microTaskLabel")}</b><span className="block text-sm text-[#33504a]">{t(share ? "microTaskHint" : "microTaskHintPrivate")}</span></span>
+    </label>
+  );
+
+  const finish = (
+    <div className="mt-6 rounded-3xl bg-[#E9F4EE] p-5 text-[#17302a] sm:p-7">
+      {backFromLogin && <p role="status" className="m-0 mb-4 rounded-2xl bg-white p-3 text-sm">{t("welcomeBack")}</p>}
+      <h2 className={`${newHomeDisplayFont.className} m-0 text-2xl font-bold leading-8`}>{t(`end.${intent}.title`)}</h2>
+      <p className="mb-0 mt-1 text-base leading-7 text-[#33504a]">{t(`end.${intent}.body`)}</p>
+      {/* Exactly what is kept or shown, and nothing else of what was said. */}
+      <div className="mt-4 rounded-2xl bg-white p-4 sm:p-5">
+        {share && <p className="m-0 mb-2 text-sm font-bold text-[#115C43]">{t("shownAs", { title: fallbackTitle(input()) })}</p>}
+        {TALK_AREAS.filter((a) => answers[a]?.trim()).map((a) => (
+          <p key={a} className="m-0 mb-2 whitespace-pre-line text-base leading-7 last:mb-0 [overflow-wrap:anywhere]"><b className="block text-sm text-[#1F5A82]">{t(`parts.${a}`)}</b>{answers[a]}</p>
+        ))}
+        {share && <p className="mb-0 mt-3 text-sm text-[#33504a]">{t("withYourName")}</p>}
+        <button type="button" onClick={change} className={QUIET}>{t("change")}</button>
+      </div>
+
+      {atDraftLimit && (
+        <div className="mt-5">
+          <DraftLimitNotice drafts={draftLimit!}>
+            <p className="mt-3 text-xs text-amber-900/70">{tg("summary.draftLimitShareHint")}</p>
+          </DraftLimitNotice>
         </div>
-      ) : resumed ? (
-        <div role="status" className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-seagrass/30 bg-seagrass/5 px-4 py-2.5 text-sm text-dark-slate">
-          <span>{t("resumed")}</span>
-          <button type="button" onClick={startOver} className="text-sm font-semibold text-dark-slate/70 underline underline-offset-2 hover:text-dark-slate">{t("startOver")}</button>
-        </div>
-      ) : step === 0 && (
-        <p className="mt-2 text-xs text-dark-slate/60">{t("notPublished")}</p>
       )}
-      {saveFailed && <p role="alert" className="mt-2 text-xs text-[#8A2A0B]">{t("saveFailed")}</p>}
-      {/* Nothing goes on until the person has chosen which dream (Codex, 0ffcf116). */}
-      <div inert={!!choice} aria-hidden={choice ? true : undefined} className={choice ? "opacity-40" : undefined}>
+      {targetClosed && (
+        <div role="alert" className="mt-4 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
+          <p className="m-0">{targetClosed === "challenge" ? tg("summary.challengeClosed") : tg("summary.callClosed")}</p>
+          <button type="button" onClick={() => { setTargetClosed(null); setIntent("lead"); setChallengeSlug(undefined); setCallSlug(undefined); }} className={QUIET}>{tg("summary.continueAsDraft")}</button>
+        </div>
+      )}
+      {share && openDreamLimit && <p role="alert" className="mb-0 mt-4 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">{tg("summary.openDreamLimit", { max: openDreamLimit })}</p>}
+      {declined && <p role="alert" className="mb-0 mt-4 rounded-2xl bg-white p-4 text-base leading-7">{declined}</p>}
+      {error && (
+        <div role="alert" className="mt-4 rounded-2xl border border-[#8A2A0B]/40 bg-white p-4 text-sm">
+          {error === "mail" ? t("mailError") : share ? tg("summary.errorShare") : tg("summary.error")}
+          {error === "create" && draft && <button type="button" onClick={() => { setDraft(false); create(false); }} className={`${QUIET} ml-2`}>{tg("summary.retryWithoutAi")}</button>}
+        </div>
+      )}
 
-      <div className="mt-4 rounded-[28px] bg-white p-6 shadow-[0_12px_40px_rgba(20,60,90,.12)] sm:p-9">
-        {area && (
-          <>
-            {step === 0 && forCall && (
-              <p className="mb-4 rounded-xl border border-seagrass/30 bg-seagrass/5 p-3 text-sm text-dark-slate/75">
-                {t("forCall", { funder: forCall.funder, title: forCall.title })}
-              </p>
-            )}
-            {step === 0 && model && (
-              <p className="mb-4 rounded-xl border border-seagrass/30 bg-seagrass/5 p-3 text-sm text-dark-slate/75">
-                {t("fromModel", { title: model.title })}
-              </p>
-            )}
-            {step === 0 && challenge && (
-              <p className="mb-4 rounded-xl border border-seagrass/30 bg-seagrass/5 p-3 text-sm text-dark-slate/75">
-                {t("forChallenge", { organisation: challenge.organisation, title: challenge.title })}
-              </p>
-            )}
-            {step === 0 && <p className="mb-4 text-sm text-dark-slate/65">{t("intro")}</p>}
-            <p className="text-xs font-semibold uppercase tracking-wide text-seagrass">{t(`questions.${area}.area`)}</p>
-            <h1 className={`${newHomeDisplayFont.className} mt-1 text-2xl font-bold text-dark-slate sm:text-3xl`}>{t(`questions.${area}.title`)}</h1>
-            <p className="mt-2 text-sm text-dark-slate/65">{t(`questions.${area}.help`)}</p>
-            {unknown.includes(area) ? (
-              <div className="mt-4 rounded-xl border border-dashed border-[#E08A00]/50 bg-[#E08A00]/5 p-4 text-sm text-dark-slate/75">
-                {t("unknownNote")}
-                <button type="button" onClick={() => markUnknown(area, false)} className="ml-2 font-medium text-seagrass hover:underline">
-                  {t("answerAnyway")}
-                </button>
-              </div>
-            ) : (
-              <>
-                <label htmlFor={`guide-${area}`} className="sr-only">
-                  {t(`questions.${area}.title`)}
-                </label>
-                <textarea
-                  id={`guide-${area}`}
-                  key={area}
-                  autoFocus
-                  rows={4}
-                  maxLength={MAX_ANSWER_LENGTH}
-                  value={answers[area] ?? ""}
-                  onChange={(e) => {
-                    setAnswers({ ...answers, [area]: e.target.value });
-                    // A rewritten answer may not need the follow-up any more.
-                    if (followUps[area] && !followUps[area]!.answer) setFollowUps((f) => ({ ...f, [area]: undefined }));
-                  }}
-                  placeholder={t("examplePrefix", { example: t(`questions.${area}.example`) })}
-                  className="mt-4 w-full rounded-xl border border-dark-slate/20 px-4 py-3 text-sm text-dark-slate placeholder:text-dark-slate/35 focus:border-seagrass focus:outline-none"
-                />
-                {thinking && <p className="mt-3 text-sm text-dark-slate/50">{t("followUpThinking")}</p>}
-                {followUps[area] && (
-                  <div className="mt-3 rounded-xl border border-seagrass/30 bg-seagrass/5 p-4">
-                    <label htmlFor={`guide-${area}-followup`} className="text-sm font-medium text-dark-slate">
-                      {followUps[area]!.question}
-                    </label>
-                    <textarea
-                      id={`guide-${area}-followup`}
-                      autoFocus
-                      rows={2}
-                      maxLength={MAX_ANSWER_LENGTH}
-                      value={followUps[area]!.answer}
-                      onChange={(e) => setFollowUps({ ...followUps, [area]: { ...followUps[area]!, answer: e.target.value } })}
-                      className="mt-2 w-full rounded-lg border border-dark-slate/15 bg-white px-3 py-2 text-sm focus:border-seagrass focus:outline-none"
-                    />
-                    <p className="text-[11px] text-dark-slate/45">{t("followUpHint")}</p>
-                  </div>
-                )}
-              </>
-            )}
-            <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-              <button type="button" onClick={() => go(summaryStep)} disabled={!answeredAny} className="min-h-6 text-sm text-dark-slate/60 hover:text-dark-slate disabled:opacity-30">
-                {t("back")}
-              </button>
-              <span className="flex items-center gap-4">
-                {!unknown.includes(area) && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      markUnknown(area, true);
-                      // Nothing said yet: another question may be easier.
-                      const row = walking || !GUIDE_AREAS.some((a) => a !== area && answers[a]?.trim());
-                      setWalking(row);
-                      goOn(row);
-                    }}
-                    className="min-h-6 text-sm text-dark-slate/55 hover:text-dark-slate"
-                  >
-                    {t("unknown")}
-                  </button>
-                )}
-                <button
-                  type="button"
-                  onClick={next}
-                  disabled={thinking}
-                  className="rounded-full bg-seagrass px-6 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-seagrass/90 disabled:opacity-60"
-                >
-                  {t("next")}
-                </button>
-              </span>
-            </div>
-          </>
-        )}
-
-        {step === GUIDE_AREAS.length && (
-          <>
-            <p className="text-xs font-semibold uppercase tracking-wide text-seagrass">{t("conditions.area")}</p>
-            <h1 className={`${newHomeDisplayFont.className} mt-1 text-2xl font-bold text-dark-slate sm:text-3xl`}>{t("conditions.heading")}</h1>
-            <Chips
-              label={t("conditions.time")}
-              options={(Object.keys(WEEKLY_HOURS) as WeeklyHoursKey[]).map((k) => [k, t(`conditions.timeOptions.${k}`)])}
-              value={conditions.time}
-              onPick={(v) => setConditions({ ...conditions, time: v })}
-            />
-            <Chips
-              label={t("conditions.team")}
-              options={TEAM_MODES.map((k) => [k, t(`conditions.teamOptions.${k}`)])}
-              value={conditions.team}
-              onPick={(v) => setConditions({ ...conditions, team: v })}
-            />
-            <Chips
-              label={t("conditions.ambition")}
-              options={AMBITIONS.map((k) => [k, t(`conditions.ambitionOptions.${k}`)])}
-              value={conditions.ambition}
-              onPick={(v) => setConditions({ ...conditions, ambition: v })}
-            />
-            <label className="mt-5 block text-sm font-medium text-dark-slate">
-              {t("conditions.nameLabel")} <span className="font-normal text-dark-slate/50">{t("conditions.nameOptional")}</span>
-              <input
-                value={name}
-                maxLength={MAX_NAME_LENGTH}
-                onChange={(e) => setName(e.target.value)}
-                className="mt-1 w-full rounded-xl border border-dark-slate/20 px-4 py-2.5 text-sm focus:border-seagrass focus:outline-none"
-              />
+      {sentTo ? (
+        <div role="status" className="mt-5 rounded-2xl bg-white p-5">
+          <p className="m-0 text-lg font-bold">{t("sentTitle")}</p>
+          <p className="mb-0 mt-1 text-base leading-7 text-[#33504a]">{t("sentBody", { email: sentTo })}</p>
+          <button type="button" onClick={() => setSentTo(null)} className={QUIET}>{t("wrongAddress")}</button>
+        </div>
+      ) : (
+        <form className="mt-5" onSubmit={(e) => { e.preventDefault(); if (isLoggedIn) create(draft); else mailLink(); }}>
+          {isLoggedIn ? (
+            askName && (
+              <label className="mb-4 block text-base font-bold">
+                {tg("summary.yourNameHeading")}
+                <span className="block text-sm font-normal text-[#33504a]">{tg("summary.yourNameHint")}</span>
+                <input type="text" autoComplete="given-name" value={founderName} maxLength={MAX_FOUNDER_NAME_LENGTH} onChange={(e) => setFounderName(e.target.value)} placeholder={tg("summary.yourNamePlaceholder")} className={`${FIELD} mt-2 font-normal`} />
+              </label>
+            )
+          ) : (
+            <label className="mb-4 block text-lg font-bold">
+              {t("emailLabel")}
+              <span className="block text-base font-normal leading-7 text-[#33504a]">{t("emailHelp")}</span>
+              <input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className={`${FIELD} mt-2 font-normal`} />
             </label>
-            <div className="mt-6 flex justify-end">
-              <button type="button" onClick={() => go(summaryStep)} className="rounded-full bg-seagrass px-6 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-seagrass/90">
-                {t("conditions.toSummary")}
-              </button>
-            </div>
-          </>
-        )}
+          )}
+          {share && microTaskChoice}
+          <button type="submit" disabled={creating || atDraftLimit || !answers.dream?.trim()} className={PRIMARY}>
+            {creating ? t("working") : isLoggedIn ? t(`end.${intent}.button`) : t("sendLink")}
+          </button>
+          <p className="mb-0 mt-3 flex items-start gap-2 text-sm text-[#33504a]">
+            {share ? <Users size={16} className="mt-0.5 shrink-0" aria-hidden /> : <Lock size={16} className="mt-0.5 shrink-0" aria-hidden />}
+            <span>{share ? t("seenByAll") : t("seenByYou")}</span>
+          </p>
+        </form>
+      )}
 
-        {step === summaryStep && (
-          <GuideSummary
-            top={
-              <>
-                {backFromLogin && <p className="mb-3 rounded-xl bg-seagrass/5 p-3 text-sm text-dark-slate/75">{t("summary.welcomeBack")}</p>}
-                {askName && (
-                  <div className="mb-5 rounded-2xl border border-seagrass/30 bg-seagrass/5 p-4">
-                    <label htmlFor="dream-founder-name" className="text-sm font-semibold text-dark-slate">
-                      {t("summary.yourNameHeading")}
-                    </label>
-                    <p className="mt-0.5 text-xs text-dark-slate/60">{t("summary.yourNameHint")}</p>
-                    <input
-                      id="dream-founder-name"
-                      type="text"
-                      autoComplete="given-name"
-                      value={founderName}
-                      maxLength={MAX_FOUNDER_NAME_LENGTH}
-                      onChange={(e) => setFounderName(e.target.value)}
-                      placeholder={t("summary.yourNamePlaceholder")}
-                      className="mt-2 w-full rounded-xl border border-dark-slate/15 bg-white px-3 py-2 text-sm text-dark-slate focus:border-seagrass focus:outline-none"
-                    />
-                  </div>
-                )}
-              </>
-            }
-            notices={
-              <>
-                {atDraftLimit && (
-                  <div className="mt-5">
-                    <DraftLimitNotice drafts={draftLimit!}>
-                      <p className="mt-3 text-xs text-amber-900/70">{t("summary.draftLimitShareHint")}</p>
-                    </DraftLimitNotice>
-                  </div>
-                )}
-                {targetClosed && (
-                  <div role="alert" className="mt-4 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
-                    <p>{targetClosed === "challenge" ? t("summary.challengeClosed") : t("summary.callClosed")}</p>
-                    <div className="mt-2 flex flex-wrap gap-3">
-                      <button type="button" onClick={() => { setTargetClosed(null); go(0); }} className="font-semibold text-seagrass hover:underline">
-                        {t("summary.backToAnswers")}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => { setTargetClosed(null); setShare(false); setChallengeSlug(undefined); setCallSlug(undefined); }}
-                        className="font-semibold text-seagrass hover:underline"
-                      >
-                        {t("summary.continueAsDraft")}
-                      </button>
-                    </div>
-                  </div>
-                )}
-
-                {share && openDreamLimit && (
-                  <div className="mt-4 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
-                    {t("summary.openDreamLimit", { max: openDreamLimit })}
-                  </div>
-                )}
-
-                {error && (
-                  <div className="mt-4 rounded-xl border border-coral/40 bg-coral/5 p-3 text-sm text-dark-slate/80">
-                    {share ? t("summary.errorShare") : t("summary.error")}
-                    {withAi && (
-                      <button type="button" onClick={() => create(false)} className="ml-2 font-medium text-seagrass hover:underline">
-                        {t("summary.retryWithoutAi")}
-                      </button>
-                    )}
-                  </div>
-                )}
-              </>
-            }
-            similar={
-              <>
-                {currentSearch?.status !== "done" && searchText.length >= 3 && (
-                  <div className="flex flex-col items-start gap-3 rounded-2xl border border-dark-slate/10 p-4 sm:flex-row sm:items-center">
-                    <p role={currentSearch?.status === "error" ? "alert" : undefined} className="min-w-0 flex-1 text-sm text-dark-slate/75">
-                      {currentSearch?.status === "error" ? t("summary.similarError") : t("summary.similarAsk")}
-                    </p>
-                    <button type="button" onClick={searchSimilar} disabled={currentSearch?.status === "searching"} className="gt-control rounded-full border border-action px-4 py-2 text-sm font-semibold text-action hover:bg-mint disabled:opacity-60">
-                      {currentSearch?.status === "searching" ? t("summary.similarSearching") : t("summary.similarSearch")}
-                    </button>
-                  </div>
-                )}
-                {currentSearch?.status === "done" && similar.length === 0 && (
-                  <p role="status" className="text-sm text-dark-slate/65">{t("summary.similarNone")}</p>
-                )}
-                {similar.length > 0 && (
-                  <div className="rounded-2xl border border-[#E08A00]/30 bg-[#E08A00]/5 p-4">
-                    <p className="text-sm font-semibold text-dark-slate">{t("summary.similarHeading")}</p>
-                    <ul className="mt-2 flex flex-col gap-2">
-                      {similar.map((s) => (
-                        <li key={s.slug} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white p-3">
-                          <span className="min-w-0 text-sm font-medium text-dark-slate">{s.title}</span>
-                          {/* New tab, so the answers here aren't lost. */}
-                          <span className="flex gap-3 text-xs font-medium">
-                            <a href={`/projects/${s.slug}`} target="_blank" rel="noopener" className="text-seagrass hover:underline">
-                              {t("summary.similarRead")}
-                            </a>
-                            <a href={`/projects/${s.slug}/ide`} target="_blank" rel="noopener" className="text-seagrass hover:underline">
-                              {t("summary.similarHelp")}
-                            </a>
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-              </>
-            }
-            answers={said}
-            onDream={(dream) => {
-              setAnswers({ ...answers, dream });
-              // The whole text is in the box, its follow-up answer included.
-              setFollowUps({ ...followUps, dream: undefined });
-              markUnknown("dream", false);
-            }}
-            onChange={(a) => { setWalking(false); go(GUIDE_AREAS.indexOf(a)); }}
-            onAnswerOpen={() => {
-              const first = GUIDE_AREAS.findIndex((a) => a !== "dream" && !said[a]);
-              markUnknown(GUIDE_AREAS[first], false);
-              setWalking(true);
-              go(first);
-            }}
-            onConditions={() => go(GUIDE_AREAS.length)}
-            conditions={conditionsText}
-            share={share}
-            setShare={setShare}
-            draft={withAi}
-            draftAvailable={!isLoggedIn || aiAvailable}
-            setDraft={setWithAi}
-            microTask={microTask}
-            setMicroTask={setMicroTask}
-            veto={founderVeto}
-            setVeto={setFounderVeto}
-            models={[...(model && !models.some((m) => m.slug === model.slug) ? [model] : []), ...models]}
-            modelSlug={modelSlug}
-            setModelSlug={setModelSlug}
-            isLoggedIn={isLoggedIn}
-            creating={creating}
-            disabled={creating || !answeredAny || atDraftLimit}
-            onCreate={() => create(withAi)}
-          />
-        )}
-      </div>
-
-      {/* Not for a challenge or a call: the form would lose which one it was. */}
-      {!challengeSlug && !callSlug && (
-        <div className="mt-6 flex flex-col items-center gap-2 text-center sm:flex-row sm:justify-center sm:gap-4">
-          <p className="text-sm text-dark-slate/80">{t("formQuestion")}</p>
-          <Link href="/projects/new?manual=1" className="inline-flex min-h-11 items-center rounded-full border border-[#C9D3CD] bg-white px-5 text-sm font-semibold text-dark-slate transition-colors hover:border-seagrass hover:text-seagrass">
-            {t("formInstead")}
-          </Link>
+      {!sentTo && (
+        <div className="mt-3 flex flex-wrap gap-x-6">
+          {target && share && <button type="button" onClick={() => setIntent("lead")} className={QUIET}>{t("keepPrivate")}</button>}
+          {!target && <button type="button" onClick={() => { setMsgs(msgs.slice(0, -1)); setPhase("begin"); }} className={QUIET}>{t("otherChoice")}</button>}
         </div>
       )}
-      </div>
+
+      {intent !== "later" && !sentTo && (
+        <details className="mt-4 border-t border-[#17302a]/15 pt-3">
+          <summary className="flex min-h-11 cursor-pointer items-center text-sm font-semibold">{t("more")}</summary>
+          <div className="mt-2 space-y-5 pb-1 text-base">
+            <label className="block font-bold">
+              {tg("conditions.nameLabel")} <span className="font-normal text-[#33504a]">{tg("conditions.nameOptional")}</span>
+              <input value={name} maxLength={120} onChange={(e) => setName(e.target.value)} className={`${FIELD} mt-1 font-normal`} />
+            </label>
+            {intent === "lead" && withAi && (!isLoggedIn || aiAvailable) && (
+              <label className="flex cursor-pointer gap-3">
+                <input type="checkbox" checked={draft} onChange={(e) => setDraft(e.target.checked)} className="mt-1 size-5 shrink-0 accent-[#115C43]" />
+                <span><b>{tg("summary.withAi")}</b><span className="block text-sm text-[#33504a]">{tg("summary.withAiBody")}</span></span>
+              </label>
+            )}
+            {intent === "lead" && microTaskChoice}
+            {/* Förebild (#481): only for a project of your own. */}
+            {intent === "lead" && allModels.length > 0 && (
+              <label className="block">
+                <b>{tg("summary.modelHeading")}</b>
+                <span className="block text-sm text-[#33504a]">{tg("summary.modelHint")}</span>
+                <select value={modelSlug ?? ""} onChange={(e) => setModelSlug(e.target.value || undefined)} className={`${FIELD} mt-2`}>
+                  <option value="">{tg("summary.modelNone")}</option>
+                  {allModels.map((m) => <option key={m.slug} value={m.slug}>{m.title}</option>)}
+                </select>
+              </label>
+            )}
+            {currentSearch?.status !== "done" && searchText.length >= 3 && (
+              <div>
+                <p role={currentSearch?.status === "error" ? "alert" : undefined} className="m-0 text-sm text-[#33504a]">{currentSearch?.status === "error" ? tg("summary.similarError") : tg("summary.similarAsk")}</p>
+                <button type="button" onClick={searchSimilar} disabled={currentSearch?.status === "searching"} className={QUIET}>{currentSearch?.status === "searching" ? tg("summary.similarSearching") : tg("summary.similarSearch")}</button>
+              </div>
+            )}
+            {currentSearch?.status === "done" && similar.length === 0 && <p role="status" className="m-0 text-sm">{tg("summary.similarNone")}</p>}
+            {similar.length > 0 && (
+              <div>
+                <b>{tg("summary.similarHeading")}</b>
+                <ul className="m-0 mt-2 flex list-none flex-col gap-2 p-0">
+                  {similar.map((s) => (
+                    <li key={s.slug} className="rounded-xl bg-white p-3">
+                      {/* New tab, so the conversation here isn't lost. */}
+                      <a href={`/${locale}/projects/${s.slug}`} target="_blank" rel="noopener" className="font-semibold text-[#115C43] underline underline-offset-4">{s.title}</a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+        </details>
+      )}
     </div>
   );
-}
 
-function Chips<K extends string>({ label, options, value, onPick }: { label: string; options: [K, string][]; value?: K; onPick: (v: K) => void }) {
+  const NOTE = "rounded-2xl bg-white/90 px-4 py-3 text-left text-sm text-[#17302a]";
   return (
-    <div className="mt-5">
-      <p className="text-sm font-medium text-dark-slate">{label}</p>
-      <div className="mt-2 flex flex-wrap gap-2">
-        {options.map(([k, text]) => (
-          <button
-            key={k}
-            type="button"
-            aria-pressed={value === k}
-            onClick={() => onPick(k)}
-            className={`rounded-full px-4 py-2 text-sm transition ${value === k ? "bg-seagrass text-white" : "border border-dark-slate/15 text-dark-slate/70 hover:border-seagrass"}`}
-          >
-            {text}
-          </button>
-        ))}
+    <div className="mx-auto max-w-[840px] px-4 pb-16 pt-4">
+      {choice ? (
+        <div role="group" aria-labelledby="guide-choice" className={`${NOTE} mb-4`}>
+          <p id="guide-choice" className="m-0">{tg("choice", { saved: toldIn(choice.saved), incoming: toldIn(choice.incoming) })}</p>
+          <div className="mt-2 flex flex-wrap gap-x-5">
+            <button type="button" onClick={keepBegun} className={QUIET}>{tg("choiceKeep")}</button>
+            <button type="button" onClick={chooseNew} className={QUIET}>{tg("choiceNew")}</button>
+          </div>
+        </div>
+      ) : resumed && (
+        <div role="status" className={`${NOTE} mb-4 flex flex-wrap items-center justify-between gap-x-4`}>
+          <span>{t("resumed")}</span>
+          <button type="button" onClick={startOver} className={QUIET}>{tg("startOver")}</button>
+        </div>
+      )}
+      {saveFailed && <p role="alert" className={`${NOTE} mb-4`}>{tg("saveFailed")}</p>}
+      {/* Nothing goes on until the person has chosen which dream (Codex, 0ffcf116). */}
+      <div inert={!!choice} aria-hidden={choice ? true : undefined} className={choice ? "opacity-40" : undefined}>
+        <DreamTalk
+          msgs={msgs}
+          setMsgs={setMsgs}
+          draft={typed}
+          setDraft={setTyped}
+          phase={phase}
+          setPhase={setPhase}
+          known={answers}
+          setKnown={setAnswers}
+          coach={isLoggedIn && aiAvailable && withAi}
+          paused={!!choice || !ready}
+          target={target}
+          onIntent={setIntent}
+          notice={aboutThis && <p className={`${NOTE} mb-0 mt-5`}>{aboutThis}</p>}
+          // Not for a challenge or a call: the form would lose which one it was.
+          below={!target && (
+            <p className="mb-0 mt-8 text-sm text-[#33504a]">{tg("formQuestion")} <Link href="/projects/new?manual=1" className={QUIET}>{tg("formInstead")}</Link></p>
+          )}
+          final={finish}
+        />
       </div>
     </div>
   );

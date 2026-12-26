@@ -46,7 +46,7 @@ export default async function HomeScene({ locale, tasks }: { locale: Locale; tas
       </div>
       <div aria-hidden className="absolute inset-0 hidden bg-gradient-to-r lg:block lg:from-white/85 lg:via-white/35 lg:to-transparent" />
 
-      <div className="relative mx-auto flex w-full max-w-7xl flex-1 flex-col justify-center px-5 pb-9 pt-[calc(var(--home-header-h,75px)+306px)] sm:px-6 sm:pt-[calc(var(--home-header-h,75px)+480px)] lg:pb-10 lg:pt-[calc(var(--home-header-h,75px)+32px)]">
+      <div className="relative mx-auto flex w-full max-w-7xl flex-1 flex-col justify-center px-5 pb-9 pt-[calc(var(--home-header-h,75px)+306px)] sm:px-6 sm:pt-[calc(var(--home-header-h,75px)+480px)] lg:pb-10 lg:justify-start lg:pt-[calc(var(--home-header-h,75px)+clamp(20px,(100svh-790px)*0.55,130px))]">
         <div className="flex max-w-[560px] flex-col gap-6">
           <h1 className={`${newHomeDisplayFont.className} text-[44px] font-extrabold leading-[0.98] tracking-tight sm:text-[64px] lg:text-[76px]`}>
             {t("heading")} <span className="block text-action">{t("headingHighlight")}</span>

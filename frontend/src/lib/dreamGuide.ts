@@ -32,10 +32,15 @@ export type GuideInput = {
   unknown: GuideArea[];
   conditions: GuideConditions;
   name: string;
+  // False only when chosen (?ai=off): the project then starts with AI off.
   withAi: boolean;
+  // A first draft written from the answers: only when asked for (#984).
+  draft?: boolean;
   // "Någon annan får driva det" (#234): the answers become an Idea instead
   // of a project.
   share?: boolean;
+  // "Jag vet inte än" (#984): kept as a private draft, nothing opened to others.
+  later?: boolean;
   // Beslut 8: open a micro task anyone can take (lib/microTask.ts). On
   // unless the founder unticks it.
   microTask: boolean;
@@ -57,19 +62,6 @@ export type GuideInput = {
 };
 
 export const MAX_FOUNDER_NAME_LENGTH = 60;
-
-// Short or sweeping answers get a follow-up ("alla", "världen" — the same
-// signal Drömsamtalet's prompt follows up on).
-// Whole words only: "IT-folk" or "allas" isn't sweeping. Letter-aware, since
-// \b treats å/ä/ö as word breaks.
-const SWEEPING = /(?<![\p{L}-])(alla|världen|människor|folk|samhället|många|everyone|everybody|world|people|society)(?![\p{L}-])/iu;
-// A sweeping word only counts in a short answer: "Jag känner folk i
-// Hembygdsföreningen …" in a long, concrete answer isn't vague.
-const SWEEPING_MAX_LENGTH = 100;
-export function isVagueAnswer(answer: string): boolean {
-  const a = answer.trim();
-  return a.length > 0 && (a.length < 40 || (a.length < SWEEPING_MAX_LENGTH && SWEEPING.test(a)));
-}
 
 const str = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 const isArea = (v: unknown): v is GuideArea => typeof v === "string" && (GUIDE_AREAS as readonly string[]).includes(v);
@@ -106,7 +98,9 @@ export function parseGuideInput(raw: unknown): GuideInput {
     },
     name: str(r.name, MAX_NAME_LENGTH),
     withAi: r.withAi !== false,
+    draft: r.draft === true,
     share: r.share === true,
+    later: r.share !== true && r.later === true,
     microTask: r.microTask !== false,
     challengeSlug: str(r.challengeSlug, 120) || undefined,
     callSlug: str(r.callSlug, 120) || undefined,
