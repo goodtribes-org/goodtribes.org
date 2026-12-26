@@ -2,6 +2,53 @@
 
 **Produktriktning från Niklas, 26 december 2026.** Resan är den bärande metaforen för hela GoodTribes. Den ska märkas i hur vi välkomnar varandra, utforskar en dröm och arbetar tillsammans. Texterna och situationerna nedan är exempel att pröva.
 
+## Vart är vi på väg?
+
+**Vi har kul på vår resa mot en bättre värld för alla.**
+
+Resan kan börja med något så enkelt som att laga en cykel med en granne. Redan då ska det gå att förstå vem som får nytta av insatsen och hur vi kan ta reda på om den hjälper.
+
+### Fyra principer för hela GoodTribes
+
+1. **Tydlig riktning.** Berätta vilken förändring vi vill åstadkomma och för vem. Medmänsklighet och FN:s allmänna förklaring om de mänskliga rättigheterna är vår kompass. FN:s 17 globala mål ger oss en karta över hur lokala insatser hänger ihop med större utmaningar.
+2. **Frihet under ansvar.** Vi väljer vad vi vill bidra med och hur långt vi följer med. När vi tar på oss en uppgift ska andra kunna se vad vi har lovat och hur de kan hjälpa till.
+3. **Struktur som hjälper oss att lyckas.** Visa ett möjligt nästa steg, varför det är värt att ta och hur vi kan följa upp det. Dela erfarenheter som andra kan bygga vidare på.
+4. **Glädje längs vägen.** Gör det lätt att träffa människor, prova idéer och fira det vi faktiskt har åstadkommit tillsammans.
+
+### Vad gäller här?
+
+När vi kommer till en ny plats behöver vi veta hur saker fungerar just där. Samma sak gäller när vi går med i ett projekt. Visa skillnaden i stunden när den spelar roll.
+
+| Vägledning | Vad behöver framgå? | Exempel från en cykelverkstad |
+|---|---|---|
+| **Krävs** | Vilken regel gäller, varför finns den och vem ansvarar? Utgå från tillämpliga lagar, gemensamma spelregler och fattade beslut. | Om föreningen kräver godkännande före inköp, visa vem som får godkänna köpet innan någon beställer delar. |
+| **Rekommenderas** | Vad brukar fungera och hur kan vi pröva det i liten skala? | Fråga cyklisterna vad som hindrar dem från att använda cykeln. Prova en verkstadskväll innan ni bokar en hel termin. |
+| **Du väljer** | Vilka vägar står öppna och vad innebär varje val? | Kom förbi en kväll, lär dig laga en punktering eller hjälp till att organisera nästa träff. |
+
+Coachen och AI-hjälparna ska kunna förklara varför de föreslår ett arbetssätt. Ett råd ska gå att välja bort. Samma tydlighet gäller om en regel begränsar vad vi kan göra. Visa då vilka alternativ som finns.
+
+### Fem frågor att pröva i varje projekt
+
+| Fråga | Exempel på svar i ett tänkt projekt |
+|---|---|
+| Vart är vi på väg? | Fler i kvarteret ska kunna cykla till jobbet. |
+| Var är vi nu? | Vi har en lokal för en kväll och två personer som kan laga cyklar. |
+| Vad kan jag göra för att hjälpa oss framåt? | Ta reda på vilka reparationer grannarna behöver hjälp med. |
+| Hur gör jag det på ett bra sätt? | Fråga när de senast fick lämna cykeln hemma och vad som hände. |
+| Hur vet vi att det fungerar? | Fråga efter två veckor om de som fick hjälp har kunnat cykla till jobbet. |
+
+Antalet lagade cyklar berättar vad vi gjorde. Grannarnas erfarenheter hjälper oss att förstå vad som blev bättre och vad vi behöver ändra.
+
+### Förslag att pröva på startsidan
+
+> **Vi gör goda drömmar verkliga**
+>
+> Vi har kul på vår resa mot en bättre värld för alla.
+>
+> Här möts vi, delar idéer och hjälps åt att gå från dröm till verklighet. Vi börjar i liten skala och ser tillsammans vad som fungerar.
+>
+> **Förverkliga en dröm** · **Hitta något att bidra till**
+
 ## Vilken sorts resa?
 
 Tänk på vanliga människor som ger sig ut i världen med ett ungdomligt sinne. Vi är nyfikna på hur andra lever, vad de tänker och vad vi kan lära av varandra. Den nyfikenheten kan vi bära med oss hela livet. Resan kan börja runt hörnet eller på andra sidan jorden.
@@ -72,6 +119,12 @@ En dröm kan också få ett annat slut än vi tänkte. En lärdom, en ny vänska
 Skriv i vi-form när vi gör något tillsammans. Använd **du** när personen gör ett eget val. Låt knappar säga vad som händer, till exempel **Spara utkast**, **Bjud in** och **Rösta**. Vid pengar, behörigheter och beslut ska belopp, ansvar och konsekvenser vara tydliga.
 
 Horisonten, stigarna och mötesplatserna i landskapet kan väcka upptäckarlust vid välkomnandet och ge värme åt gemensamma firanden. Människorna är vandrarna. Bladfigurerna visar var det finns hjälp. I koncentrerat arbete får innehållet ta plats och uttrycket vara lugnt. Den som bara läser texten ska också förstå var vi är och hur vi kan gå vidare.
+
+## Ha kul på vägen
+
+*Vad skulle vara kul att göra tillsammans i dag?* Ibland börjar en vänskap med ett litet uppdrag som bara tar en kvart. I [Kulindex och frågor för resan](KULINDEX.md) finns sju idéer att pröva, frågor för coachen och ett sätt att undersöka när det blir roligt och när vi tappar lusten.
+
+Vid ett vägval kan vi återvända till våra tre perspektiv. **Vad får jag? Vad får teamet? Vad får världen?**
 
 ## När vi granskar en ny idé
 
