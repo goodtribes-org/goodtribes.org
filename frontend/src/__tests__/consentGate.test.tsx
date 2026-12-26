@@ -5,7 +5,8 @@ import { createRoot, type Root } from "react-dom/client";
 import messages from "../../messages/sv.json";
 
 const mockReload = jest.fn();
-jest.mock("../lib/signupConsent", () => ({ ...jest.requireActual("../lib/signupConsent"), reloadPage: () => mockReload() }));
+const mockLeave = jest.fn();
+jest.mock("../lib/signupConsent", () => ({ ...jest.requireActual("../lib/signupConsent"), reloadPage: () => mockReload(), leaveForStart: (p: string) => mockLeave(p) }));
 let mockPath = "/sv/projects/new";
 jest.mock("../app/[locale]/agreements-actions", () => ({ acceptAgreements: jest.fn(), acceptAgreementsFromSignup: jest.fn(), whatWaits: jest.fn() }));
 jest.mock("next-auth/react", () => ({ signOut: jest.fn() }));
@@ -114,12 +115,13 @@ it("doesn't load the page while the signup's ticks are being recorded", async ()
   expect(Page).not.toHaveBeenCalled();
 });
 
-it("loads the page again when someone else has signed in meanwhile", async () => {
+it("leaves the page when someone else has signed in meanwhile", async () => {
   await show();
   await act(async () => boxes().forEach((b) => b.click()));
   (acceptAgreements as jest.Mock).mockResolvedValue({ error: "another_user" });
   await act(async () => button(t.continue).click());
-  expect(mockReload).toHaveBeenCalledTimes(1);
+  expect(mockReload).not.toHaveBeenCalled();
+  expect(mockLeave).toHaveBeenCalledWith("/sv/projects/new");
 });
 
 it("records the signup's ticks once, drops the cookie and loads the page again", async () => {
@@ -156,4 +158,17 @@ it("doesn't ask again right after both were ticked when signing up", async () =>
   await show();
   expect(document.querySelector("dialog")).toBeNull();
   expect(mockReload).toHaveBeenCalled();
+});
+
+// Last: from here on this tab was opened by someone else.
+it("shows the next person nothing of the page someone else opened, also after a change of language", async () => {
+  await show(null);
+  Page.mockClear();
+  act(() => root.unmount());
+  root = createRoot(document.getElementById("app")!);
+  mockPath = "/en/projects/new";
+  await act(async () => root.render(<Gate texts={texts} userId="bo" email="bo@example.org"><Page /></Gate>));
+  expect(mockLeave).toHaveBeenCalledWith("/en/projects/new");
+  expect(Page).not.toHaveBeenCalled();
+  expect(document.querySelector("dialog")).toBeNull();
 });

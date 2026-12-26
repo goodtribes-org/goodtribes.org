@@ -156,7 +156,6 @@ export default async function LocaleLayout({
           <SessionProvider session={session}>
           <BackCacheGuard userId={session?.user?.id ?? null} />
             {/* Besök per sida och dag (#683): the page pattern only, no cookie. */}
-            <PageVisitBeacon />
           <UserEventsProvider enabled={!!session?.user}>
             <SiteHeader>
               <nav className="relative w-full h-[74px] pl-3 pr-6 flex items-center gap-4">
@@ -194,7 +193,7 @@ export default async function LocaleLayout({
               </nav>
             </SiteHeader>
             <EventBar />
-            <main className="max-w-6xl mx-auto px-6 pt-8 pb-6 w-full flex-1 flex flex-col"><ConsentGate texts={agreementTexts} userId={session?.user?.id ?? null} email={session?.user?.email ?? ""}>{children}</ConsentGate></main>
+            <main className="max-w-6xl mx-auto px-6 pt-8 pb-6 w-full flex-1 flex flex-col"><ConsentGate texts={agreementTexts} userId={session?.user?.id ?? null} email={session?.user?.email ?? ""}><PageVisitBeacon />{children}</ConsentGate></main>
             <SiteFooter>
               <div className="max-w-6xl mx-auto px-6 pt-10 pb-2">
                 <div className="grid gap-6 md:gap-10 md:grid-cols-4 text-sm text-center">

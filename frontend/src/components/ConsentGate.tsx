@@ -6,10 +6,10 @@ import { useTranslations } from "next-intl";
 import { signOut } from "next-auth/react";
 import { Check, ChevronDown } from "lucide-react";
 import { acceptAgreements, acceptAgreementsFromSignup, whatWaits } from "@/app/[locale]/agreements-actions";
-import { peekGuideHandoff } from "@/lib/guideHandoff";
+import { handoffFromUrl, peekGuideHandoff } from "@/lib/guideHandoff";
 import { GUIDE_KEEP_MS, readGuideProgress } from "@/lib/guideProgress";
 import { parseTalk } from "@/lib/dreamTalkRules";
-import { ANOTHER_USER, dropSignupConsentCookie, hasSignupConsentCookie, reloadPage, type Waiting } from "@/lib/signupConsent";
+import { ANOTHER_USER, dropSignupConsentCookie, hasSignupConsentCookie, leaveForStart, reloadPage, type Waiting } from "@/lib/signupConsent";
 import LocaleSwitcher from "@/components/LocaleSwitcher";
 import { newHomeDisplayFont } from "@/components/ny-startsida/fonts";
 
@@ -46,7 +46,7 @@ async function findWaiting(userId: string): Promise<Waiting | null> {
   const told = (g: Record<string, unknown> | null) =>
     parseTalk(g?.msgs).find((m) => m.from === "you")?.text || (g?.answers as { dream?: string } | undefined)?.dream?.trim() || "";
   const kept = readGuideProgress(userId, GUIDE_KEEP_MS);
-  const here = told(peekGuideHandoff()) || (!guide || kept?.stashId === guide ? told(kept) : "");
+  const here = told(peekGuideHandoff()) || (!(guide || handoffFromUrl()) || (!!guide && kept?.stashId === guide) ? told(kept) : "");
   return (guide ? await whatWaits({ guide }) : null) ?? (here ? { kind: "dream", text: here } : null);
 }
 
@@ -82,6 +82,7 @@ function Consent({ texts, userId, email }: { texts: AgreementTexts; userId: stri
   const [isPending, startTransition] = useTransition();
   const box = useRef<HTMLDialogElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
+  const pathname = usePathname();
   const both = agreement && code;
 
   useEffect(() => {
@@ -105,8 +106,8 @@ function Consent({ texts, userId, email }: { texts: AgreementTexts; userId: stri
     setFailed(false);
     startTransition(async () => {
       const result = await acceptAgreements(userId, agreement, code).catch(() => ({ error: "failed" }));
-      // Saved, or someone else is signed in now: load it for whoever that is.
-      if (!("error" in result) || result.error === ANOTHER_USER) reloadPage();
+      if (!("error" in result)) reloadPage();
+      else if (result.error === ANOTHER_USER) leaveForStart(pathname);
       else setFailed(true);
     });
   };
@@ -146,6 +147,10 @@ function Consent({ texts, userId, email }: { texts: AgreementTexts; userId: stri
   );
 }
 
+// Who this tab was opened by. It outlives a change of language, which mounts
+// the whole layout again.
+let openedBy: string | null = null;
+
 // Around every page. For someone who hasn't accepted, the page isn't there at
 // all: one that is only covered still likes, follows, marks as read and talks
 // to the Coach on its own (Codex, 0814fa3e2).
@@ -158,7 +163,7 @@ export default function ConsentGate({ texts, userId, email, children }: { texts:
   const started = useRef(false);
 
   useEffect(() => {
-    if (started.current) return;
+    if (started.current || (openedBy && openedBy !== userId)) return;
     if (!needed || !hasSignupConsentCookie(document.cookie)) {
       setCheckingSignup(false);
       return;
@@ -171,12 +176,21 @@ export default function ConsentGate({ texts, userId, email, children }: { texts:
         if (ok) reloadPage();
         else setCheckingSignup(false);
       });
-  }, [needed]);
+  }, [needed, userId]);
 
   const strippedPath = pathname.replace(/^\/(sv|en)(?=\/|$)/, "") || "/";
   const isExempt = EXEMPT_PATHS.some((p) => strippedPath === p || strippedPath.startsWith(`${p}/`));
 
   const asking = needed && !isExempt;
+  // Another account since, from another tab: the page and its address are the
+  // first person's (Codex, 3d6ada1b6).
+  const switched = !!openedBy && !!userId && openedBy !== userId;
+  useEffect(() => {
+    if (switched) leaveForStart(pathname);
+    else if (userId) openedBy = userId;
+  }, [switched, userId, pathname]);
+
+  if (switched) return null;
   if (!texts || !userId || !asking) return children;
   if (checkingSignup) return null;
   return <Consent key={userId} texts={texts} userId={userId} email={email} />;

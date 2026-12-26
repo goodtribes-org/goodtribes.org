@@ -62,7 +62,8 @@ export default async function SharedProfilePage({ params }: { params: Promise<{ 
   const name = member.name ?? t("someone");
 
   // Count the opening, never who opened it. The owner's own look doesn't count.
-  if (!isOwner) {
+  // Behind the agreements (ConsentGate) it hasn't been opened yet.
+  if (!isOwner && !session?.user?.needsAgreementConsent) {
     await prisma.profileShareLink.update({
       where: { id: link.id },
       data: { viewCount: { increment: 1 }, lastViewedAt: new Date() },
