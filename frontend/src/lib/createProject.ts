@@ -141,7 +141,7 @@ export async function createProjectRecord(params: CreateProjectParams) {
         invalidateListCache(PROJECTS_LIST_TAG);
       }
 
-      if (ideaStepCards) await createIdeaStepCards(prisma, { projectSlug: project.slug, contentLocale, dreamFounderId });
+      if (ideaStepCards) await createIdeaStepCards(prisma, { projectSlug: project.slug, contentLocale, dreamFounderId, writtenById: description?.trim() && !openDream && !fundingCallId ? ownerId : undefined });
       if (params.microTask) await createMicroTask(prisma, { projectSlug: project.slug, ownerId, contentLocale });
       // Eventläge (#281): a dream written during an evening counts for it.
       await logEventAction("DREAM", ownerId, { projectId: project.id });

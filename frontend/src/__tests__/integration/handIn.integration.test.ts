@@ -8,6 +8,7 @@ jest.mock("next-intl/server", () => ({ getTranslations: async () => (k: string) 
 
 import { handInCard } from "@/lib/handIn";
 import { handInSeen, handInVersion } from "@/lib/taskCardRules";
+import { isBlockedCard, NOT_BLOCKED } from "@/lib/firstTasks";
 import { loadFirstHelp } from "@/lib/firstHelp";
 import { loadStartNow } from "@/lib/startNow";
 import { moveFromBoard, moveKanbanCard } from "@/lib/kanbanMove";
@@ -139,6 +140,10 @@ describe("handing in with how it went", () => {
     expect(await getPhaseWork(slug, "IDEA")).toMatchObject({ open: 0, openCards: [] });
     expect((await getPhaseCardCounts(slug)).IDEA).toBeUndefined();
     expect(await countOpenPhaseTasks(prisma, slug, "IDEA")).toBe(0);
+    const after = await card({ title: "Därefter", openToPublic: true });
+    await prisma.kanbanCardDependency.create({ data: { cardId: after.id, dependsOnId: c.id } });
+    expect(await isBlockedCard(after.id)).toBe(false);
+    expect(await prisma.kanbanCard.count({ where: { id: after.id, ...NOT_BLOCKED } })).toBe(1);
     const step = { projectSlug: slug, phase: "IDEA", stepKey: "ai_reviewed" };
     expect(await markStepDoneIfCardsDone(projectId, step, lead)).toBe(true);
     // Whoever wrote the dream can't finish it, for themselves or for nobody.
@@ -150,6 +155,7 @@ describe("handing in with how it went", () => {
     // Taken, it counts, and it pays the one who read it.
     await prisma.kanbanCard.update({ where: { id: c.id }, data: { assigneeId: friend } });
     expect(await getPhaseWork(slug, "IDEA")).toMatchObject({ open: 1 });
+    expect(await isBlockedCard(after.id)).toBe(true);
     await handInCard(c.id, friend, "Fint");
     expect(await moveKanbanCard(c.id, "DONE", lead)).toMatchObject({ ok: true });
     expect(await getPhaseWork(slug, "IDEA")).toMatchObject({ open: 0, done: 1 });

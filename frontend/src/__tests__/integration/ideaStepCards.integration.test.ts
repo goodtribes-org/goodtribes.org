@@ -69,6 +69,18 @@ describe("Idé step cards (#200)", () => {
     expect(subs.map((x) => x.completedById)).toEqual([founderId, writer.id]);
   });
 
+  it("the description is its writer's task, not a free one, unless someone else is to drive the dream", async () => {
+    const make = async (p: object) => {
+      const made = await createProjectRecord({ title: `Beskriven ${s}`, ownerId: founderId, contentLocale: "sv", ...p });
+      const cards = await prisma.kanbanCard.findMany({ where: { projectSlug: made.slug, assigneeId: { not: null } }, select: { stepKey: true, assigneeId: true, column: true } });
+      await prisma.project.delete({ where: { id: made.id } });
+      return cards;
+    };
+    expect(await make({ description: "<p>Lånecyklar</p>" })).toEqual([{ stepKey: "dream_defined", assigneeId: founderId, column: "TODO" }]);
+    expect(await make({})).toEqual([]);
+    expect(await make({ description: "<p>Lånecyklar</p>", openDream: {} })).toEqual([]);
+  });
+
   it("a step a person did: the person, GoodTribes (creator) and the approver are paid, and the step is ticked", async () => {
     const ai = await getStewardUser();
     const card = await prisma.kanbanCard.findFirstOrThrow({ where: { projectSlug: slug, stepKey: "market_scan_partners" } });

@@ -1,3 +1,4 @@
+import { NOT_WAITED_FOR } from "@/lib/microTask";
 import type { FirstTaskTime, Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { getPriorityTokenValue } from "@/lib/priorityTokens";
@@ -51,10 +52,12 @@ export function isOpenFirstTask(card: { openToPublic: boolean; assigneeId: strin
 // A card that waits on another card that isn't done can't be started yet, so
 // it's left out of every first-task list and can't be taken (Linear's
 // "blocked", #467). Dependencies are the board's own (KanbanCardDependency).
-export const NOT_BLOCKED = { dependencies: { none: { dependsOn: { column: { not: "DONE" } } } } } satisfies Prisma.KanbanCardWhereInput;
+// The task nobody has to take ("Läs drömmen") holds up no other.
+const STILL_OPEN = { column: { not: "DONE" }, ...NOT_WAITED_FOR } satisfies Prisma.KanbanCardWhereInput;
+export const NOT_BLOCKED = { dependencies: { none: { dependsOn: STILL_OPEN } } } satisfies Prisma.KanbanCardWhereInput;
 
 export async function isBlockedCard(cardId: string): Promise<boolean> {
-  const n = await prisma.kanbanCardDependency.count({ where: { cardId, dependsOn: { column: { not: "DONE" } } } });
+  const n = await prisma.kanbanCardDependency.count({ where: { cardId, dependsOn: STILL_OPEN } });
   return n > 0;
 }
 

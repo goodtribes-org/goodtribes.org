@@ -28,7 +28,7 @@ export function isMine(card: ScopeCard, me: string | null): boolean {
 }
 
 export function isFree(card: ScopeCard, me: string | null, isMember: boolean): boolean {
-  if (!me || card.assigneeId || !TAKEABLE_COLUMNS.has(card.column) || isForOthers(card, me)) return false;
+  if (!me || card.assigneeId || !TAKEABLE_COLUMNS.has(card.column) || isForOthers({ title: card.title, createdById: card.createdById }, me)) return false;
   return isMember || !!card.openToPublic;
 }
 

@@ -3131,8 +3131,8 @@
   },
   "ProjectPhaseChecklist": {
     "dream_defined": "Beskriv projektet",
-    "ai_reviewed": "Välj SDG",
-    "lean_canvas_created": "Social Lean Canvas",
+    "ai_reviewed": "Välj globala mål",
+    "lean_canvas_created": "Bygg vidare på drömmen",
     "value_proposition_created": "Värdeerbjudande",
     "target_audience_interviews": "Målgruppsintervjuer",
     "market_scan_partners": "Omvärldsbevakning",
@@ -8999,7 +8999,7 @@
     "error_words": "skriv först hur det gick.",
     "error_onCard": "uppgiften har steg kvar. Öppna den och gör klart där.",
     "error_changed": "uppgiften ändrades just nu. Försök igen.",
-    "forOthers": "Till någon med nya ögon",
+    "forOthers": "För en annan läsare · frivillig",
     "error_own_dream": "den är till för någon annan än den som skrev drömmen."
   },
   "MyDay": {
@@ -9157,8 +9157,8 @@
     "not_yours": "Uppgiften har fått en ny ansvarig, så inget skickades in.",
     "yourText": "Det du skrev",
     "openTask": "Öppna uppgiften",
-    "forOthers": "Den här är till för någon annan än du",
-    "own_dream": "Du skrev drömmen, så låt någon läsa den med nya ögon. Projektet går vidare även om ingen tar den.",
+    "forOthers": "Låt någon annan läsa din dröm",
+    "own_dream": "Den som läser den för första gången ser om den går fram. Du kan fortsätta även om ingen tar uppgiften.",
     "inviteSomeone": "Bjud in någon"
   },
   "NewTask": {

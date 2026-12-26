@@ -73,6 +73,7 @@ export function parseProposedActions(raw: unknown): ProposedAction[] {
 type CardRow = {
   id: string;
   title: string;
+  createdById: string;
   projectSlug: string;
   column: string;
   assigneeId: string | null;
