@@ -152,7 +152,8 @@ export default function SideMenu() {
         title: t("myGoodTribes"),
         icon: UserRound,
         items: [
-          { href: "/my-goodtribes", label: t("myOverview") },
+          { href: "/my-goodtribes", label: t("myDay") },
+          { href: "/my-goodtribes?tab=overview", label: t("myOverview") },
           { href: "/notifications", label: t("myNotifications") },
           { href: "/profile", label: t("myProfile") },
           { href: "/settings", label: t("mySettings") },

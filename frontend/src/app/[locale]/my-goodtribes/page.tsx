@@ -37,8 +37,9 @@ import type { Locale } from "next-intl";
 export const metadata: Metadata = { title: "Mitt GoodTribes" };
 
 const TABS = [
-  { key: "overview", labelKey: "tabOverview" },
+  // Min dag (#988) first: ⌂ opens on what to do now.
   { key: "tasks", labelKey: "tabTasks" },
+  { key: "overview", labelKey: "tabOverview" },
   { key: "calendar", labelKey: "tabCalendar" },
   { key: "following", labelKey: "tabFollowing" },
   { key: "activity", labelKey: "tabActivity" },
@@ -56,7 +57,7 @@ export default async function MyGoodTribesPage({
   searchParams,
 }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ tab?: string; skill?: string; alla?: string }>;
+  searchParams: Promise<{ tab?: string; skill?: string }>;
 }) {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "WorkplacePage" });
@@ -70,8 +71,8 @@ export default async function MyGoodTribesPage({
     prisma.user.findUnique({ where: { id: userId }, select: { tourDismissedAt: true } }),
   ]);
   const tabs = [...TABS, ...(mentorProfile?.verified ? [MENTOR_TAB] : [])];
-  const { tab: requested, skill, alla } = await searchParams;
-  const activeTab: TabKey = (tabs.find((x) => x.key === requested)?.key ?? "overview") as TabKey;
+  const { tab: requested, skill } = await searchParams;
+  const activeTab: TabKey = (tabs.find((x) => x.key === requested)?.key ?? "tasks") as TabKey;
 
   return (
     <div className="space-y-6">
@@ -81,10 +82,10 @@ export default async function MyGoodTribesPage({
         <div>
           <p className="text-sm font-bold uppercase tracking-[.12em] text-[#C2410C]">{t("eyebrow")}</p>
           <h1 className="text-3xl font-bold">
-            {session.user.name ? t("greetingWithName", { name: session.user.name.split(" ")[0] }) : t("greetingNoName")}
+            {activeTab === "tasks" ? (session.user.name ? t("dayWithName", { name: session.user.name.split(" ")[0] }) : t("dayNoName")) : session.user.name ? t("greetingWithName", { name: session.user.name.split(" ")[0] }) : t("greetingNoName")}
           </h1>
         </div>
-        <Link href="/projects/new" className="bg-coral text-white text-sm font-medium px-4 py-2 rounded-md hover:bg-watermelon transition-colors">
+        <Link href="/projects/new" className="hidden bg-coral text-white sm:block text-sm font-medium px-4 py-2 rounded-md hover:bg-watermelon transition-colors">
           {t("newProjectLink")}
         </Link>
       </div>
@@ -95,7 +96,7 @@ export default async function MyGoodTribesPage({
           {tabs.map((tab) => (
             <li key={tab.key}>
               <Link
-                href={tab.key === "overview" ? "/my-goodtribes" : `/my-goodtribes?tab=${tab.key}`}
+                href={tab.key === "tasks" ? "/my-goodtribes" : `/my-goodtribes?tab=${tab.key}`}
                 aria-current={activeTab === tab.key ? "page" : undefined}
                 className={`block whitespace-nowrap rounded-xl px-3.5 py-2 text-[15px] ${activeTab === tab.key ? "bg-[#253331] text-white" : "text-[#3F4642] hover:bg-[#F0F0EC]"}`}
               >
@@ -118,7 +119,7 @@ export default async function MyGoodTribesPage({
           </div>
         </>
       )}
-      {activeTab === "tasks" && <TasksTab userId={userId} email={session.user.email} locale={locale} all={alla === "1"} />}
+      {activeTab === "tasks" && <TasksTab userId={userId} email={session.user.email} />}
       {activeTab === "calendar" && <CalendarTab userId={userId} locale={locale} />}
       {activeTab === "following" && <FollowingTab userId={userId} locale={locale} />}
       {activeTab === "activity" && <ActivityTab userId={userId} t={t} />}
