@@ -2,6 +2,7 @@ import type { ProjectPhase } from "@prisma/client";
 import { getTranslations } from "next-intl/server";
 import { prisma } from "@/lib/prisma";
 import { getProjectJourney } from "@/lib/projectJourney";
+import type { StartNow } from "@/lib/startNowRules";
 
 // The 1–3 things waiting for a member (#275), most urgent first: offers and
 // reviews a lead must answer, the phase's next step, join requests, your own
@@ -13,10 +14,13 @@ export async function getMemberNextSteps({
   project,
   userId,
   isLead,
+  startNow = null,
 }: {
   project: { id: string; slug: string; phase: ProjectPhase; joinRequestCount: number };
   userId: string;
   isLead: boolean;
+  /** Private start (#1000): asked before the phase's own step. */
+  startNow?: StartNow | null;
 }): Promise<NextStepItem[]> {
   const slug = project.slug;
   const [t, tChecklist] = await Promise.all([getTranslations("ProjectDetailPage"), getTranslations("ProjectPhaseChecklist")]);
@@ -36,7 +40,12 @@ export async function getMemberNextSteps({
   if (inReview > 0) {
     items.push({ key: "review", label: t("nextStepReview", { count: inReview }), href: `/projects/${slug}/tasks`, cta: t("nextStepReviewCta") });
   }
-  if (journey.nextStepKey && journey.nextStepHref) {
+  if (startNow) {
+    const tStart = await getTranslations("ProjectStart");
+    items.push(startNow.kind === "question"
+      ? { key: "start", label: tStart(`ask.${startNow.question.area}`), href: `/projects/${slug}/arbetsyta`, cta: tStart("continue") }
+      : { key: "start", label: tStart("inviteWhy"), href: `/projects/${slug}/members#bjud-in`, cta: tStart("inviteSomeone") });
+  } else if (journey.nextStepKey && journey.nextStepHref) {
     items.push({ key: "step", label: t("nextStepPhase", { step: tChecklist(journey.nextStepKey) }), href: journey.nextStepHref, cta: t("nextStepPhaseCta") });
   }
   if (isLead && project.joinRequestCount > 0) {

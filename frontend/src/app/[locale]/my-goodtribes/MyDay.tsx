@@ -4,11 +4,12 @@
 // my own order and nobody else sees it; the project's board says how a card
 // stands. Every row says in words why it lies where it lies.
 
-import { useRef, useState, useTransition, type ReactNode } from "react";
+import { useRef, useState, useTransition, type CSSProperties, type ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { CalendarDays, ChevronDown, Clock, HandHelping, Lock, Star, X, Zap, type LucideIcon } from "lucide-react";
 import { Link, useRouter } from "@/i18n/navigation";
 import { newHomeDisplayFont } from "@/components/ny-startsida/fonts";
+import HowDidItGo from "@/components/HowDidItGo";
 import { REMINDED_EVENT } from "@/components/RemindLaterButton";
 import { remindLater } from "@/app/remind-later-actions";
 import { REMIND_CHOICES } from "@/lib/remindLaterRules";
@@ -59,13 +60,21 @@ export default function MyDay({ day, decide, decideTotal, request, empty, projec
     });
   // The board's own sentences are Swedish; ours ("gone") isn't one of them.
   const reason = (e: string) => (e === "gone" ? t("gone") : locale === "sv" && /[åäö]| /i.test(e) ? e : "");
-  const finish = (x: Item) =>
+  const [finishing, setFinishing] = useState<Item>();
+  const finish = (x: Item) => {
+    if (x.kind !== "own") return setFinishing(x);
     run(async () => {
-      if (x.kind === "own") return (await setTodoDone(x.id, true)).ok ? { text: t("noteDone", { title: x.title }) } : { bad: "" };
-      const res = await finishMyCard(x.id);
-      if (!res.ok) return { bad: reason(res.error) };
-      return { text: t(res.column === "DONE" ? "cardDone" : "cardReview", { title: x.title }) };
+      return (await setTodoDone(x.id, true)).ok ? { text: t("noteDone", { title: x.title }) } : { bad: "" };
     });
+  };
+  const handIn = async (x: Item, text: string): Promise<string | void> => {
+    const res = await finishMyCard(x.id, text);
+    // Several share the pay: the card shows who gets what first.
+    if (!res.ok && res.error === "shared") return router.push(x.href);
+    if (!res.ok) return `${t("failed")} ${reason(res.error)}`.trim();
+    setFinishing(undefined);
+    run(async () => ({ text: t(res.column === "DONE" ? "cardDone" : "cardReview", { title: x.title }) }));
+  };
   const later = (x: Item, choice: string) =>
     run(async () => {
       const res = await remindLater({ todoKey: dayKey(x) }, choice);
@@ -190,6 +199,11 @@ export default function MyDay({ day, decide, decideTotal, request, empty, projec
       {day.waiting.length > 0 && (
         <div className="mt-3 rounded-[24px] bg-[#EEF2EF] p-3 sm:px-4">
           <More label={t("waitingOnOthers", { count: day.waiting.length })} big><ul className="m-0 mt-2 grid list-none gap-2 p-0 lg:grid-cols-2">{day.waiting.map((x) => row(x, "waiting"))}</ul></More>
+        </div>
+      )}
+      {finishing && (
+        <div className="contents" style={{ "--c": finishing.project.color, "--t": `color-mix(in oklab, ${finishing.project.color} 12%, white)` } as CSSProperties}>
+          <HowDidItGo title={finishing.title} isLead={finishing.isLead} onClose={() => setFinishing(undefined)} send={(text) => handIn(finishing, text)} />
         </div>
       )}
       {!empty && <p className={`m-0 mt-4 text-[14px] ${QUIET}`}>{t("ttMeans")} <Link href="/how-it-works" className="font-semibold underline underline-offset-2">{t("ttMore")}</Link></p>}

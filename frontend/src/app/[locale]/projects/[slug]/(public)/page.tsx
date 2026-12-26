@@ -342,7 +342,7 @@ export default async function ProjectDetailPage({
 
         <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_312px]">
           <div className="min-w-0 space-y-5 [&>section]:!rounded-[24px] [&>section]:!border-0 [&>section]:!p-5 sm:[&>section]:!px-10 sm:[&>section]:!py-8 [&>section]:shadow-[0_14px_40px_-22px_rgba(18,72,108,.45)]">
-            <article className={`${BOX} space-y-8 px-5 py-7 sm:px-10 sm:py-10`}>
+            <article id="berattelsen" className={`${BOX} scroll-mt-28 space-y-8 px-5 py-7 sm:px-10 sm:py-10`}>
               {pendingRevisions > 0 && (
                 <Link href={`/projects/${slug}/changes`} className="inline-block rounded-full bg-coral/10 px-3 py-1 text-sm font-semibold text-[#B23A10] hover:bg-coral/20">
                   {tRev("pendingBadge", { count: pendingRevisions })} →

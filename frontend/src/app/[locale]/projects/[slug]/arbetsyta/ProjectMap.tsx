@@ -16,7 +16,11 @@ import { newHomeDisplayFont } from "@/components/ny-startsida/fonts";
 import { phaseDots } from "@/lib/phaseDots";
 import type { Recommendation } from "@/lib/homeRecommendation";
 import { createStepCard } from "../(workspace)/ide/actions";
-import { approveCard, finishCard, takeCard, type PathResult } from "./path-actions";
+import { finishCard, takeCard, type PathResult } from "./path-actions";
+import CardDialog from "@/components/CardDialog";
+import HowDidItGo from "@/components/HowDidItGo";
+import { createCard } from "../(workspace)/kanban/actions";
+import ReviewBox, { type PathReview } from "./ReviewBox";
 import type { PathCard, PathPerson, PathPhase } from "./WorkspacePath";
 
 export type MapData = {
@@ -25,6 +29,8 @@ export type MapData = {
   title: string;
   dream: string | null;
   main: Recommendation | null;
+  /** The card a lead is asked to approve right now (#1000), when that is the one thing to do. */
+  review: (PathCard & { review: PathReview }) | null;
   me: string | null;
   canAct: boolean;
   isLead: boolean;
@@ -158,6 +164,12 @@ export default function ProjectMap({ data, now, news, tail }: { data: MapData; n
   const [shown, setShown] = useState(at);
   const [said, setSaid] = useState<{ text: string; bad?: boolean } | null>(null);
   const [adding, setAdding] = useState<string | null>(null);
+  const [finishing, setFinishing] = useState<PathCard | null>(null);
+  const [reviewing, setReviewing] = useState<string | null>(null);
+  // Kept while the page reloads: the words of what was just approved can become the next task.
+  const [approved, setApproved] = useState<{ name: string; worth: number; text: string; next: "ask" | "write" } | null>(null);
+  const thanks = useRef<HTMLHeadingElement>(null);
+  useEffect(() => { if (approved?.next === "ask") thanks.current?.focus(); }, [approved]);
   const { base } = data;
   const phase = data.phases[shown];
   const steps = phase.steps;
@@ -169,12 +181,26 @@ export default function ProjectMap({ data, now, news, tail }: { data: MapData; n
   const doneCards = cards.filter((c) => c.done).length;
   const cardHref = (id: string) => `${base}/tasks?card=${id}&fran=karta`;
 
+  const errorText = (error: string) => tPath("error", { error: ["not_allowed", "not_yours", "taken", "gone", "words"].includes(error) ? t(`error_${error}` as "error_taken") : error });
+  const onApproved = (c: PathCard & { review: PathReview }) => {
+    setReviewing(null);
+    setSaid(null);
+    setApproved({ name: first(c.review.by?.name ?? null), worth: c.review.pays ?? 0, text: c.review.text ?? "", next: "ask" });
+    router.refresh();
+  };
+  const onSentBack = (c: PathCard & { review: PathReview }) => {
+    setReviewing(null);
+    setSaid({ text: t("sentBack", { name: first(c.review.by?.name ?? null) }) });
+    router.refresh();
+  };
+  const hasReview = (c: PathCard | undefined): c is PathCard & { review: PathReview } => !!c?.review;
+
   const run = (fn: () => Promise<PathResult>, worth = 0) => {
     setSaid(null);
     start(async () => {
       try {
         const res = await fn();
-        if (!res.ok) setSaid({ bad: true, text: tPath("error", { error: ["not_allowed", "not_yours", "taken"].includes(res.error) ? t(`error_${res.error}` as "error_taken") : res.error }) });
+        if (!res.ok) setSaid({ bad: true, text: errorText(res.error) });
         else {
           if (res.column === "DONE") setSaid({ text: worth > 0 ? t("landedWorth", { worth }) : t("landed") });
           if (res.column === "REVIEW") setSaid({ text: tPath("sentForApproval") });
@@ -189,8 +215,8 @@ export default function ProjectMap({ data, now, news, tail }: { data: MapData; n
   const action = (c: PathCard) => {
     if (!data.canAct) return null;
     const mine = !!data.me && c.assignee?.id === data.me;
-    if (c.column === "REVIEW") return data.isLead ? <button type="button" disabled={pending} aria-label={t("approveAria", { title: c.title })} onClick={() => run(() => approveCard(c.id))} className={LINE_BTN}>{t("approve")}</button> : null;
-    if (mine) return <button type="button" disabled={pending} aria-label={t("finishAria", { title: c.title })} onClick={() => run(() => finishCard(c.id), c.worth)} className={LINE_BTN}>{t("finish")}</button>;
+    if (c.column === "REVIEW") return data.isLead && hasReview(c) ? <button type="button" disabled={pending} aria-label={t("approveAria", { title: c.title })} onClick={() => setReviewing(c.id)} className={LINE_BTN}>{t("approve")}</button> : null;
+    if (mine) return <button type="button" disabled={pending} aria-label={t("finishAria", { title: c.title })} onClick={() => setFinishing(c)} className={LINE_BTN}>{t("finish")}</button>;
     if (!c.assignee) return <button type="button" disabled={pending} aria-label={t("takeAria", { title: c.title })} onClick={() => run(() => takeCard(c.id))} className={LINE_BTN}>{t("take")}</button>;
     return null;
   };
@@ -256,6 +282,7 @@ export default function ProjectMap({ data, now, news, tail }: { data: MapData; n
   const bare = (x: string) => x.toLowerCase().replace(/[.!…\s]+$/, "");
   const sameWords = !!data.dream && bare(data.dream) === bare(data.title);
   const saidInDream = !!data.dream && bare(data.dream).startsWith(bare(data.title));
+  const toReview = reviewing ? [...data.phases.flatMap((p) => [...p.steps.flatMap((x) => x.cards), ...p.loose]), ...data.untagged].find((c) => c.id === reviewing) : undefined;
   const after = data.phases[at + 1];
   const left = data.phases[at].steps.filter((s) => !s.done).length;
 
@@ -271,7 +298,39 @@ export default function ProjectMap({ data, now, news, tail }: { data: MapData; n
         ) : null}
       </header>
 
-      {now ? <div className="mt-4">{now}</div> : main && (
+      {approved && (
+        <section className="mt-4 rounded-[22px] bg-[#FFF1D6] px-5 py-4 sm:px-6">
+          <div className="flex items-start gap-3">
+            <h2 ref={thanks} tabIndex={-1} className={`${display} m-0 min-w-0 flex-1 break-words text-[20px] font-bold leading-tight outline-none ${INK}`}>{t("thanksApproved", { name: approved.name, worth: approved.worth })}</h2>
+            <button type="button" onClick={() => setApproved(null)} aria-label={tPath("close")} className="-mr-2 -mt-2 grid h-11 w-11 place-items-center rounded-full hover:bg-white/60"><X aria-hidden className="h-4 w-4" /></button>
+          </div>
+          {approved.next === "ask" ? (
+            <button type="button" onClick={() => setApproved({ ...approved, next: "write" })} className={`${LINE_BTN} mt-2`}>{t("answerToTask")}</button>
+          ) : (
+            <form className="mt-2" onSubmit={(e) => {
+              e.preventDefault();
+              const title = String(new FormData(e.currentTarget).get("title") ?? "").trim();
+              if (title) run(async () => {
+                const res = await createCard(data.slug, title, "TODO");
+                if ("error" in res && res.error) return { ok: false, error: "not_allowed" };
+                setApproved(null);
+                setSaid({ text: t("taskAdded") });
+                return { ok: true };
+              });
+            }}>
+              <label className={`block text-[15px] font-bold ${INK}`}>{t("addLabel")}
+                <textarea name="title" autoFocus required rows={2} maxLength={200} defaultValue={approved.text.replace(/\s+/g, " ").slice(0, 200)} className="mt-1.5 w-full rounded-xl border border-[#7C8781] bg-white p-3 text-[16px] font-normal outline-none focus:border-[var(--c)] focus:ring-1 focus:ring-[var(--c)]" />
+              </label>
+              <div className="mt-2 flex flex-wrap gap-2"><button type="submit" disabled={pending} className={SOLID}>{t("add")}</button><button type="button" onClick={() => setApproved(null)} className={`min-h-11 px-3 text-[14px] font-bold ${INK}`}>{t("cancel")}</button></div>
+            </form>
+          )}
+        </section>
+      )}
+      {now ? <div className="mt-4">{now}</div> : data.review ? (
+        <section id="nu" tabIndex={-1} className="mt-4 rounded-[22px] bg-[var(--t)] px-5 py-5 outline-none sm:px-6">
+          <ReviewBox key={data.review.id} card={data.review} href={cardHref(data.review.id)} onApproved={() => onApproved(data.review!)} onSentBack={() => onSentBack(data.review!)} />
+        </section>
+      ) : main && (
         <section id="nu" tabIndex={-1} aria-labelledby="nu-rubrik" className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-3 rounded-[22px] bg-[var(--t)] px-5 py-4 outline-none">
           <div className="min-w-[200px] flex-1">
             <h2 id="nu-rubrik" className={`m-0 text-[14px] font-bold ${INK}`}>{tPath("mainTitle")}</h2>
@@ -307,7 +366,7 @@ export default function ProjectMap({ data, now, news, tail }: { data: MapData; n
           {!isNow && <button type="button" onClick={() => setShown(at)} className={`${LINE_BTN} ml-auto`}>{t("backToNow")}</button>}
         </div>
         <div role="status" className="empty:hidden">
-          {said && <p className={`m-0 mt-3 flex items-center gap-3 rounded-2xl px-4 py-3 text-[15px] font-semibold ${INK} ${said.bad ? "bg-[#FDECE6]" : "bg-[#FFF1D6]"}`}><span className="flex-1">{said.text}</span><button type="button" onClick={() => setSaid(null)} aria-label={tPath("close")} className="grid h-11 w-11 place-items-center rounded-full hover:bg-white/60"><X aria-hidden className="h-4 w-4" /></button></p>}
+          {said && <p className={`fixed inset-x-4 bottom-20 z-40 m-0 mx-auto flex max-w-[560px] items-center gap-3 rounded-2xl px-4 py-2 text-[15px] font-semibold shadow-lg ${INK} ${said.bad ? "bg-[#FDECE6]" : "bg-[#FFF1D6]"}`}><span className="flex-1">{said.text}</span><button type="button" onClick={() => setSaid(null)} aria-label={tPath("close")} className="grid h-11 w-11 place-items-center rounded-full hover:bg-white/60"><X aria-hidden className="h-4 w-4" /></button></p>}
         </div>
 
         <ol className="m-0 mt-4 grid list-none gap-3 p-0 md:grid-cols-[repeat(auto-fit,minmax(230px,1fr))]">
@@ -354,6 +413,30 @@ export default function ProjectMap({ data, now, news, tail }: { data: MapData; n
         {cards.some((c) => c.worth > 0) && <p className={`m-0 mt-4 text-[14px] ${QUIET}`}>{t("ttMeans")} <Link href={`${base}/tokens`} className="font-semibold underline">{t("ttMore")}</Link></p>}
       </section>
       {tail}
+      {finishing && (
+        <HowDidItGo
+          title={finishing.title}
+          isLead={data.isLead}
+          onClose={() => setFinishing(null)}
+          send={async (text) => {
+            const c = finishing;
+            const res = await finishCard(c.id, text);
+            // Several share the pay: the card shows who gets what first.
+            if (!res.ok && res.error === "shared") { router.push(cardHref(c.id)); return; }
+            if (!res.ok) return errorText(res.error);
+            setFinishing(null);
+            run(async () => res, c.worth);
+          }}
+        />
+      )}
+      {hasReview(toReview) && (
+        <CardDialog label={t("approveAria", { title: toReview.title })} panel={false} onClose={() => setReviewing(null)}>
+          <div className="overflow-y-auto bg-[var(--t)] p-5 pt-3 sm:p-8 sm:pt-4">
+            <div className="flex justify-end"><button type="button" onClick={() => setReviewing(null)} aria-label={tPath("close")} className="-mr-2 grid h-11 w-11 place-items-center rounded-full bg-white hover:bg-white/60"><X aria-hidden className="h-5 w-5" /></button></div>
+            <ReviewBox card={toReview} href={cardHref(toReview.id)} onApproved={() => onApproved(toReview)} onSentBack={() => onSentBack(toReview)} />
+          </div>
+        </CardDialog>
+      )}
     </div>
   );
 }

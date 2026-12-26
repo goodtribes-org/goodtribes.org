@@ -827,16 +827,14 @@
     "allSupport": "Everything you can give"
   },
   "ProjectDraft": {
-    "heading": "📝 Draft",
-    "bodyLead": "Only the project's members can see this. When you're happy with it, publish the project so everyone can find it and join.",
-    "bodyMember": "Only the project's members can see this until it is published.",
+    "bodyMember": "Only the people in the project can see it.",
     "missingAbout": "Write a short text about the project before publishing it, so visitors understand what it is.",
     "editLink": "Write it",
     "publish": "Publish the project",
     "publishing": "Publishing …",
     "publishFailed": "Publishing failed. Try again.",
-    "delete": "Delete the draft",
-    "confirmDelete": "Remove the draft? If nobody else has worked in it, it's deleted completely; otherwise it's hidden and can be restored.",
+    "delete": "Remove the project",
+    "confirmDelete": "Remove the project? If nobody else has worked in it, it's deleted completely; otherwise it's hidden and can be restored.",
     "publishedHeading": "Published {date}",
     "publishedBody": "Everyone can find the project. As long as nobody else has joined, you can turn it back into a draft.",
     "unpublish": "Turn back into a draft",
@@ -847,7 +845,20 @@
       "funding": "it has a fundraiser",
       "tokens": "others have received tokens"
     },
-    "saving": "Saving …"
+    "saving": "Saving …",
+    "notPublished": "The project isn't published.",
+    "onlyYou": "Only you can see it.",
+    "youAndOne": "You and {name} can see it.",
+    "youAndMore": "You and {count} others can see it.",
+    "someone": "one more",
+    "andLink": "Anyone who gets your link can read it too.",
+    "more": "More options",
+    "publishAsk": "Do you want to publish the project?",
+    "publishMeans": "Then everyone can find it, read the story and ask to join. You can also carry on in private for as long as you like.",
+    "stayPrivate": "Stay private",
+    "publishYes": "Publish",
+    "heading": "📝 Draft",
+    "bodyLead": "Only the project's members can see this. When you're happy with it, publish the project so everyone can find it and join."
   },
   "ProjectSideNav": {
     "navTasksThree": "Tasks",
@@ -7170,7 +7181,9 @@
       "dueSoon": "the task is due {due}.",
       "overdue": "it was due {due}.",
       "nextStep": "it's the step you're on in the Journey.",
-      "gate": "every step in the phase is done, and it's time to decide how to go on."
+      "gate": "every step in the phase is done, and it's time to decide how to go on.",
+      "firstTask": "it's a good task to start with.",
+      "yours": "you have taken it."
     },
     "yourCardsElsewhere": "Your cards outside the step",
     "coachAsked": "The coach asked",
@@ -8799,7 +8812,14 @@
       "problem": "What is it like for them today?",
       "idea": "What can we try?",
       "why_you": "What would you like to tell about why you started?"
-    }
+    },
+    "nowLabel": "Carry on with the project",
+    "continue": "Carry on with the project",
+    "laterFailed": "It couldn't be saved. Try again.",
+    "invitePrivate": "Invite a person you trust. The project stays private.",
+    "inviteSomeone": "Invite someone",
+    "inviteWhy": "Now we know enough to ask someone else",
+    "notNow": "Not now"
   },
   "DreamTalk": {
     "title": "What do you dream of?",
@@ -8932,7 +8952,9 @@
       "dueSoon": "It should be done by {due}.",
       "overdue": "It should have been done by {due}.",
       "nextStep": "This is the step we are on now.",
-      "gate": "Every step is done. Now we decide how to go on."
+      "gate": "Every step is done. Now we decide how to go on.",
+      "firstTask": "A good task to start with. Look first, then decide.",
+      "yours": "It's yours now. Take the time you need."
     },
     "goStep": "Get started",
     "goCard": "Open the task",
@@ -8961,7 +8983,16 @@
     "theDream": "The dream",
     "dotMeans": "Each dot is a task. It lights up when the task is done.",
     "dotShared": "Where there are many tasks, one dot stands for several.",
-    "seeNews": "See what has happened"
+    "seeNews": "See what has happened",
+    "reviewHeading": "{name} has finished a task",
+    "reviewNoWords": "Look at the task before you approve it.",
+    "reviewOpen": "Look at the task",
+    "sentBack": "Sent. {name} will know what is missing.",
+    "thanksApproved": "Thank you! {name} got {worth} TT",
+    "answerToTask": "Turn the answer into a new task",
+    "taskAdded": "The task is under More tasks.",
+    "error_gone": "the task has already been handed in or has changed.",
+    "error_words": "first write how it went."
   },
   "MyDay": {
     "onlyYou": "Only you see this order. The tasks are still in their projects.",
@@ -9090,9 +9121,9 @@
     "askHelp": "Ask for help",
     "howTitle": "How did it go?",
     "stepsLeft": "{count, plural, one {One step isn't ticked off, so it will count as done.} other {# steps aren't ticked off, so they will count as done.}}",
-    "howText": "Tell us what you did, so whoever approves it can follow.",
+    "howText": "Write briefly what you did and what you found out.",
     "howTextLead": "Tell us what you did, so the others can follow.",
-    "handIn": "Hand it in",
+    "handIn": "Send for review",
     "helpTitle": "Would you like to ask for help?",
     "helpText": "The project's leads will know, and the task is marked so others can lend a hand.",
     "helpLabel": "What do you need help with?",
@@ -9146,5 +9177,18 @@
     "stepCount": "{count, plural, one {# step} other {# steps}}",
     "oneMore": "Add another",
     "open": "Open the task"
+  },
+  "FirstHelp": {
+    "welcome": "Welcome, {name}!",
+    "welcomeNoName": "Welcome!",
+    "heading": "Would you like to help?",
+    "show": "Show the task",
+    "more": "See more tasks",
+    "free": "See free tasks",
+    "mineHeading": "It's yours now",
+    "toTask": "To the task",
+    "noneHeading": "Good to have you here",
+    "noneBody": "There are no free tasks right now.",
+    "read": "Read about the project"
   }
 }

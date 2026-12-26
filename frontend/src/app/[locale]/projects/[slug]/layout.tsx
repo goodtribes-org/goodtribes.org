@@ -6,7 +6,8 @@ import { notFoundUnlessVisible } from "@/lib/projectDraftGate";
 import DraftBanner from "./DraftBanner";
 import RemovedBanner from "./RemovedBanner";
 import GuestBanner from "./GuestBanner";
-import { isOnlyGuest } from "@/lib/projectGuests";
+import { agentUserIds } from "@/lib/aiAgents";
+import { isOnlyGuest, loadGuestLinkState } from "@/lib/projectGuests";
 import { canRestoreProject } from "@/lib/projectRemoval";
 
 // Every page of a project goes through here, so this is where a draft
@@ -57,6 +58,16 @@ export default async function ProjectLayout({
   }
 
   const role = await getProjectRole(project.id, userId!);
+  // Who sees the draft, said by name when there is only one other (#1000). The agents aren't people.
+  const [team, agents, guests] = await Promise.all([
+    prisma.projectMember.findMany({ where: { projectId: project.id, role: { not: "FOLLOWER" } }, select: { userId: true, user: { select: { name: true } } } }),
+    agentUserIds(),
+    loadGuestLinkState(project.id),
+  ]);
+  const others = [
+    ...team.filter((m) => m.userId !== userId && !agents.has(m.userId)).map((m) => ({ id: m.userId, name: m.user.name })),
+    ...guests.guests.filter((g) => !team.some((m) => m.userId === g.id)),
+  ].map((p) => p.name?.trim().split(" ")[0] ?? "");
   const canPublish = isLeadRole(role) || (await isSiteAdmin(userId!));
   return (
     <>
@@ -65,6 +76,7 @@ export default async function ProjectLayout({
         canPublish={canPublish}
         canDelete={project.ownerId === userId}
         missing={publishMissing(project)}
+        seenBy={role && role !== "FOLLOWER" ? { others, link: !!guests.link } : null}
       />
       {children}
     </>

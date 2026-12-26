@@ -827,16 +827,14 @@
     "allSupport": "Allt du kan bidra med"
   },
   "ProjectDraft": {
-    "heading": "📝 Utkast",
-    "bodyLead": "Bara projektets medlemmar ser det här. När ni är nöjda publicerar ni projektet, så att alla kan hitta det och vara med.",
-    "bodyMember": "Bara projektets medlemmar ser det här tills det publiceras.",
+    "bodyMember": "Bara de som är med i projektet ser det.",
     "missingAbout": "Skriv en kort text om projektet innan det publiceras, så att besökare förstår vad det är.",
     "editLink": "Skriv texten",
     "publish": "Publicera projektet",
     "publishing": "Publicerar …",
     "publishFailed": "Det gick inte att publicera. Försök igen.",
-    "delete": "Ta bort utkastet",
-    "confirmDelete": "Ta bort utkastet? Har ingen annan arbetat i det raderas det helt, annars döljs det och kan återställas.",
+    "delete": "Ta bort projektet",
+    "confirmDelete": "Ta bort projektet? Har ingen annan arbetat i det raderas det helt, annars döljs det och kan återställas.",
     "publishedHeading": "Publicerat {date}",
     "publishedBody": "Alla kan hitta projektet. Så länge ingen annan är med kan du göra det till ett utkast igen.",
     "unpublish": "Gör till utkast igen",
@@ -847,7 +845,20 @@
       "funding": "det har en insamling",
       "tokens": "andra har fått tokens"
     },
-    "saving": "Sparar …"
+    "saving": "Sparar …",
+    "notPublished": "Projektet är inte publicerat.",
+    "onlyYou": "Bara du ser det.",
+    "youAndOne": "Du och {name} ser det.",
+    "youAndMore": "Du och {count} till ser det.",
+    "someone": "en till",
+    "andLink": "Den som får din länk kan också läsa.",
+    "more": "Fler val",
+    "publishAsk": "Vill du publicera projektet?",
+    "publishMeans": "Då kan alla hitta det, läsa berättelsen och be om att få vara med. Du kan också fortsätta privat så länge du vill.",
+    "stayPrivate": "Fortsätt privat",
+    "publishYes": "Publicera",
+    "heading": "📝 Utkast",
+    "bodyLead": "Bara projektets medlemmar ser det här. När ni är nöjda publicerar ni projektet, så att alla kan hitta det och vara med."
   },
   "ProjectSideNav": {
     "navTasksThree": "Uppgifter",
@@ -7170,7 +7181,9 @@
       "dueSoon": "uppgiften ska vara klar {due}.",
       "overdue": "det skulle ha varit klart {due}",
       "nextStep": "det är steget du står på i Resan.",
-      "gate": "alla steg i fasen är klara, och det är dags att bestämma hur ni går vidare."
+      "gate": "alla steg i fasen är klara, och det är dags att bestämma hur ni går vidare.",
+      "firstTask": "det är en bra uppgift att börja med.",
+      "yours": "du har tagit den."
     },
     "yourCardsElsewhere": "Dina kort utanför steget",
     "coachAsked": "Coachen frågade",
@@ -8799,7 +8812,14 @@
       "problem": "Hur är det för dem i dag?",
       "idea": "Vad kan vi prova?",
       "why_you": "Vad vill du berätta om varför du började?"
-    }
+    },
+    "nowLabel": "Fortsätt med projektet",
+    "continue": "Fortsätt med projektet",
+    "laterFailed": "Det gick inte att spara. Försök igen.",
+    "invitePrivate": "Bjud in en person du litar på. Projektet förblir privat.",
+    "inviteSomeone": "Bjud in någon",
+    "inviteWhy": "Nu vet vi tillräckligt för att fråga någon annan",
+    "notNow": "Inte nu"
   },
   "DreamTalk": {
     "title": "Vad drömmer du om?",
@@ -8932,7 +8952,9 @@
       "dueSoon": "Den ska vara klar {due}.",
       "overdue": "Den skulle ha varit klar {due}.",
       "nextStep": "Det är steget vi står på nu.",
-      "gate": "Alla steg är klara. Nu bestämmer vi hur vi går vidare."
+      "gate": "Alla steg är klara. Nu bestämmer vi hur vi går vidare.",
+      "firstTask": "En bra uppgift att börja med. Titta först och bestäm sedan.",
+      "yours": "Den är din nu. Ta den tid du behöver."
     },
     "goStep": "Sätt i gång",
     "goCard": "Öppna uppgiften",
@@ -8961,7 +8983,16 @@
     "theDream": "Drömmen",
     "dotMeans": "Varje prick är en uppgift. Den tänds när uppgiften är klar.",
     "dotShared": "Där uppgifterna är många står en prick för flera.",
-    "seeNews": "Se vad som hänt"
+    "seeNews": "Se vad som hänt",
+    "reviewHeading": "{name} är klar med en uppgift",
+    "reviewNoWords": "Titta på uppgiften innan du godkänner den.",
+    "reviewOpen": "Titta på uppgiften",
+    "sentBack": "Skickat. {name} får veta vad som saknas.",
+    "thanksApproved": "Tack! {name} fick {worth} TT",
+    "answerToTask": "Gör en ny uppgift av svaret",
+    "taskAdded": "Uppgiften ligger under Fler uppgifter.",
+    "error_gone": "uppgiften är redan inlämnad eller har ändrats.",
+    "error_words": "skriv först hur det gick."
   },
   "MyDay": {
     "onlyYou": "Bara du ser den här ordningen. Uppgifterna finns kvar i projekten.",
@@ -9090,9 +9121,9 @@
     "askHelp": "Be om hjälp",
     "howTitle": "Hur gick det?",
     "stepsLeft": "{count, plural, one {Ett steg är inte avbockat, så det räknas som klart.} other {# steg är inte avbockade, så de räknas som klara.}}",
-    "howText": "Berätta gärna vad du gjorde, så att den som godkänner förstår.",
+    "howText": "Skriv kort vad du gjorde och vad du fick reda på.",
     "howTextLead": "Berätta gärna vad du gjorde, så att de andra kan följa med.",
-    "handIn": "Lämna in",
+    "handIn": "Skicka för granskning",
     "helpTitle": "Vill du be om hjälp?",
     "helpText": "Projektets ledare får veta, och uppgiften märks så att fler kan hjälpa till.",
     "helpLabel": "Vad behöver du hjälp med?",
@@ -9146,5 +9177,18 @@
     "stepCount": "{count} steg",
     "oneMore": "Lägg till en till",
     "open": "Öppna uppgiften"
+  },
+  "FirstHelp": {
+    "welcome": "Välkommen, {name}!",
+    "welcomeNoName": "Välkommen!",
+    "heading": "Vill du hjälpa till?",
+    "show": "Visa uppgiften",
+    "more": "Se fler uppgifter",
+    "free": "Se lediga uppgifter",
+    "mineHeading": "Den är din nu",
+    "toTask": "Till uppgiften",
+    "noneHeading": "Bra att du är med",
+    "noneBody": "Just nu finns inga lediga uppgifter.",
+    "read": "Läs om projektet"
   }
 }

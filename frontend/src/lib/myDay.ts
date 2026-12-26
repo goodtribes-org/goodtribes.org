@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { PROJECT_LEAD_ROLES } from "@/lib/authz";
 import { pageColor } from "@/lib/projectColor";
 import { toDisplayPhase, type ProjectPhaseValue } from "@/lib/projectPhase";
 import { cardWorth } from "@/lib/projectTimeline";
@@ -19,13 +20,15 @@ export type MyDayItem = DayItem & {
   href: string;
   /** A mirrored GitHub card is read-only here. */
   locked: boolean;
+  /** A lead's own card is done at once; everyone else's waits for approval (#1000). */
+  isLead: boolean;
 };
 
 export async function getMyDay(userId: string, email: string | null | undefined, now = new Date()) {
   const [cards, points, notes, putOff, waiting] = await Promise.all([
     prisma.kanbanCard.findMany({
       where: { assigneeId: userId, column: { not: "DONE" }, project: live },
-      select: { id: true, title: true, dueDate: true, column: true, phase: true, stepKey: true, priority: true, lockedTokenValue: true, needsHelpAt: true, awaitingDecisionAt: true, source: true, project: { select: projectSelect } },
+      select: { id: true, title: true, dueDate: true, column: true, phase: true, stepKey: true, priority: true, lockedTokenValue: true, needsHelpAt: true, awaitingDecisionAt: true, source: true, project: { select: { ...projectSelect, members: { where: { userId, role: { in: [...PROJECT_LEAD_ROLES] } }, select: { id: true } } } } },
       orderBy: { updatedAt: "desc" },
       take: 1000,
     }),
@@ -53,13 +56,13 @@ export async function getMyDay(userId: string, email: string | null | undefined,
   const asked = new Set(decide.filter((r) => ["awaiting", "answered"].includes(r.kind)).flatMap((r) => cardOf(r.key)?.id ?? []));
 
   const project = (p: { title: string; storyColor: string | null; sdgGoals: number[] }) => ({ title: p.title, color: pageColor(p) });
-  const plain = { column: null, priority: null, needsHelp: false, awaiting: false, phaseNow: false, phase: null, stepKey: null, worth: 0, locked: false };
+  const plain = { column: null, priority: null, needsHelp: false, awaiting: false, phaseNow: false, phase: null, stepKey: null, worth: 0, locked: false, isLead: false };
   const items: MyDayItem[] = [
     ...cards.filter((c) => !asked.has(c.id)).map((c) => ({
       kind: "task" as const, id: c.id, title: c.title, due: c.dueDate, column: c.column, priority: c.priority,
       needsHelp: !!c.needsHelpAt, awaiting: !!c.awaitingDecisionAt,
       phaseNow: !!c.phase && toDisplayPhase(c.phase as ProjectPhaseValue) === toDisplayPhase(c.project.phase as ProjectPhaseValue),
-      phase: c.phase, stepKey: c.stepKey, worth: c.source === "github" ? 0 : cardWorth(c), locked: c.source === "github",
+      phase: c.phase, stepKey: c.stepKey, worth: c.source === "github" ? 0 : cardWorth(c), locked: c.source === "github", isLead: c.project.members.length > 0,
       project: project(c.project), href: `/projects/${c.project.slug}/tasks?card=${c.id}&fran=mitt`,
     })),
     ...points.map((x) => ({ ...plain, kind: "item" as const, id: x.id, title: x.title, due: x.dueDate, project: project(x.project), href: `/projects/${x.project.slug}/calendar` })),
