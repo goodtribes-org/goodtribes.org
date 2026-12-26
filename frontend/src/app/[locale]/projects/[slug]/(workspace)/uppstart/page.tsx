@@ -472,7 +472,7 @@ export default async function UppstartOverviewPage({
               slug={slug}
               criteria={gate.criteria.map((c) => ({ ...c, label: criterionLabel(c.key) }))}
               countNote={{ key: "mvp_tested", text: tGate("uppstart.testsOf", { count: evidence.total, min: MIN_MVP_TESTS }) }}
-              brief={gateBrief?.content ?? null}
+              brief={inside ? (gateBrief?.content ?? null) : null}
               lastDecision={
                 gateDecision
                   ? { outcome: gateDecision.outcome, date: decisionDate(gateDecision.createdAt), missing: inside ? gateDecision.missing.map(criterionLabel) : [], openTaskCount: inside ? gateDecision.openTaskCount : null }

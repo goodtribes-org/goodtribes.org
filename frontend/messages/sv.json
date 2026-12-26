@@ -8471,6 +8471,7 @@
     "voteClosed": "Omröstningen är avslutad, läs resultatet",
     "askedLeads": "Frågan har gått till {names}.",
     "askedNoLeads": "Ingen annan ledare i projektet har fått frågan.",
+    "askedOutside": "Frågan har skickats till teamet.",
     "anyMember": "Alla i teamet kan fatta ett vanligt beslut på tidslinjen.",
     "ownRules": "Gäller frågan en fasgrind, en omröstning eller pengar har de egna regler och egna platser.",
     "readThen": "Läs beslutet. Sedan kan du fortsätta med uppgiften, eller komplettera underlaget och låta frågan stå kvar.",

@@ -8471,6 +8471,7 @@
     "voteClosed": "The vote has closed, read the result",
     "askedLeads": "The question went to {names}.",
     "askedNoLeads": "No other lead in the project got the question.",
+    "askedOutside": "Your question has been sent to the team.",
     "anyMember": "Anyone in the team can take an ordinary decision on the timeline.",
     "ownRules": "If the question is about a phase gate, a vote or money, those have their own rules and places.",
     "readThen": "Read the decision. Then you can carry on with the task, or add material and leave the question open.",

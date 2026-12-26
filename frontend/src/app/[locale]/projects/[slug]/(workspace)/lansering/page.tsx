@@ -370,7 +370,7 @@ export default async function LanseringOverviewPage({
                   }))}
                 />
               }
-              brief={gateBrief?.content ?? null}
+              brief={inside ? (gateBrief?.content ?? null) : null}
               lastDecision={
                 gateDecision
                   ? { outcome: gateDecision.outcome, date: decisionDate(gateDecision.createdAt), missing: inside ? gateDecision.missing.map(criterionLabel) : [], openTaskCount: inside ? gateDecision.openTaskCount : null }

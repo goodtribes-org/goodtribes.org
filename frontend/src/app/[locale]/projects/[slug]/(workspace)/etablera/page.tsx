@@ -393,7 +393,7 @@ export default async function EtableraOverviewPage({
               gate="etablera"
               slug={slug}
               criteria={gate.criteria.map((c) => ({ ...c, label: criterionLabel(c.key) }))}
-              brief={gateBrief?.content ?? null}
+              brief={inside ? (gateBrief?.content ?? null) : null}
               lastDecision={gateDecision ? { outcome: gateDecision.outcome, date: decisionDate(gateDecision.createdAt), missing: inside ? gateDecision.missing.map(criterionLabel) : [], openTaskCount: inside ? gateDecision.openTaskCount : null } : null}
               fieldLabels={{}}
               work={gateWork(work, criterionLabel)}
