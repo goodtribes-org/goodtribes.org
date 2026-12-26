@@ -2054,7 +2054,8 @@
     "errorUploadFailed": "Uppladdning misslyckades.",
     "previewAlt": "Förhandsgranskning",
     "uploadingButton": "Laddar upp…",
-    "chooseFileButton": "Välj fil"
+    "chooseFileButton": "Välj fil",
+    "chooseImageButton": "Välj en bild"
   },
   "OwnershipBanner": {
     "seekingOwnerTitle": "🏳️ Det här projektet söker en ny ägare",
@@ -4046,7 +4047,7 @@
     "expiredIntro": "Den här inbjudan har redan använts eller har gått ut.",
     "invitedBy": "Du har blivit inbjuden av {name}",
     "unknownInviter": "någon",
-    "joinIntro": "Gå med som medarbetare och börja bidra.",
+    "joinIntro": "Gå med som medskapare, så hjälps vi åt.",
     "emailMismatch": "Den här inbjudan skickades till <email>{inviteEmail}</email>, men du är inloggad som <email>{sessionEmail}</email>.",
     "acceptButton": "Acceptera inbjudan →",
     "loginToAccept": "Logga in för att acceptera →"
@@ -5818,7 +5819,11 @@
     "pageTitle": "Välkommen",
     "heading": "Välkommen till GoodTribes!",
     "headingContinue": "Välkommen! Berätta lite om dig, sedan fortsätter du.",
+    "headingDream": "Välkommen! Din dröm väntar på dig.",
+    "headingInvite": "Välkommen! Inbjudan väntar på dig.",
     "intro": "Så att de du samarbetar med vet vem du är.",
+    "introDream": "Säg vad du heter, så fortsätter vi där du var.",
+    "introInvite": "Säg vad du heter, så att de som bjöd in dig ser vem det är.",
     "nameLabel": "För- och efternamn",
     "namePlaceholder": "t.ex. Anna Andersson",
     "nameHint": "På GoodTribes använder vi riktiga namn, så att alla vet vem de samarbetar med. Namnet syns för andra i projekten du är med i.",
@@ -8411,7 +8416,7 @@
     "hintCanvas": "Välj en ruta för att skriva i den. Rutan du arbetar med är markerad.",
     "toolsHeading": "Nästa steg",
     "backTo": "Tillbaka till {step}",
-    "singleHint": "Välj ruta i canvasen till höger. Allt du skriver här syns där.",
+    "singleHint": "Välj en annan ruta i canvasen när du vill. Allt du skriver här syns där.",
     "title": "Social Lean Canvas",
     "here": "Här",
     "empty": "Tom ruta",

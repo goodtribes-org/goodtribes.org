@@ -10,7 +10,7 @@ export default function WelcomePhoto({ current }: { current: string | null }) {
   const [url, setUrl] = useState(current ?? "");
   return (
     <div className="flex flex-col items-center">
-      <FileUpload visibility="public" accept="image/*" currentImageUrl={current ?? undefined} onUpload={(u) => setUrl(toProxyUrl(u))} />
+      <FileUpload quiet visibility="public" accept="image/*" currentImageUrl={current ?? undefined} onUpload={(u) => setUrl(toProxyUrl(u))} />
       <input type="hidden" name="image" value={url} />
     </div>
   );

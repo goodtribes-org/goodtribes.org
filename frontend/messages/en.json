@@ -2054,7 +2054,8 @@
     "errorUploadFailed": "Upload failed.",
     "previewAlt": "Preview",
     "uploadingButton": "Uploading…",
-    "chooseFileButton": "Choose file"
+    "chooseFileButton": "Choose file",
+    "chooseImageButton": "Choose a picture"
   },
   "OwnershipBanner": {
     "seekingOwnerTitle": "🏳️ This project is looking for a new owner",
@@ -4046,7 +4047,7 @@
     "expiredIntro": "This invite has already been used or has expired.",
     "invitedBy": "You've been invited by {name}",
     "unknownInviter": "someone",
-    "joinIntro": "Join as a collaborator and start contributing.",
+    "joinIntro": "Join as a co-creator, and we do this together.",
     "emailMismatch": "This invite was sent to <email>{inviteEmail}</email>, but you're signed in as <email>{sessionEmail}</email>.",
     "acceptButton": "Accept invitation →",
     "loginToAccept": "Log in to accept →"
@@ -5818,7 +5819,11 @@
     "pageTitle": "Welcome",
     "heading": "Welcome to GoodTribes!",
     "headingContinue": "Welcome! Tell us a little about yourself, then you carry on.",
+    "headingDream": "Welcome! Your dream is waiting for you.",
+    "headingInvite": "Welcome! Your invitation is waiting for you.",
     "intro": "So the people you work with know who you are.",
+    "introDream": "Tell us your name, and we carry on where you were.",
+    "introInvite": "Tell us your name, so the people who invited you see who it is.",
     "nameLabel": "First and last name",
     "namePlaceholder": "e.g. Anna Andersson",
     "nameHint": "On GoodTribes we use real names, so everyone knows who they're working with. Your name is shown to others in the projects you're part of.",
@@ -8411,7 +8416,7 @@
     "hintCanvas": "Choose a block to write in it. The block you're working on is marked.",
     "toolsHeading": "Next step",
     "backTo": "Back to {step}",
-    "singleHint": "Choose a block in the canvas on the right. What you write here shows there.",
+    "singleHint": "Choose another block in the canvas whenever you like. What you write here shows there.",
     "title": "Social Lean Canvas",
     "here": "Here",
     "empty": "Empty",

@@ -167,9 +167,9 @@ export default function MembersManager({
             const isOwner = m.role === "FOUNDER";
             const isSelf = m.userId === currentUserId;
             return (
-              <div key={m.userId} className="flex items-center gap-3 px-4 py-3">
+              <div key={m.userId} className="flex flex-wrap items-center gap-3 sm:flex-nowrap px-4 py-3">
                 <Avatar name={m.name} image={m.image} />
-                <div className="flex-1 min-w-0">
+                <div className="min-w-0 flex-1 basis-[calc(100%-3.5rem)] sm:basis-0">
                   <p className="text-sm font-medium text-dark-slate truncate">
                     {m.name ?? "—"}
                     {isSelf && <span className="ml-1.5 text-[10px] text-dark-slate/40">{t("selfIndicator")}</span>}

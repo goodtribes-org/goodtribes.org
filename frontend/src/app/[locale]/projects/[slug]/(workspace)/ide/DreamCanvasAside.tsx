@@ -117,8 +117,8 @@ export default function DreamCanvasAside({
     <WorkspaceAside title={t("title")}>
       {/* In the column the canvas takes the height the rest leaves (#929): the
           narrow blocks in the middle get twice the height of the wide ones. */}
-      <div className="@container flex flex-col xl:min-h-[30rem] xl:flex-1">
-      <div className="grid grid-cols-10 gap-1.5 xl:flex-1 xl:grid-rows-[minmax(5.5rem,1fr)_minmax(6rem,2fr)_minmax(6rem,2fr)_minmax(5.5rem,1fr)]">
+      <div className="@container flex flex-col xl:min-h-[30rem] xl:shrink-0 xl:grow">
+      <div className="grid grid-cols-10 gap-1.5 xl:shrink-0 xl:grow xl:grid-rows-[minmax(5.5rem,1fr)_minmax(6rem,2fr)_minmax(6rem,2fr)_minmax(5.5rem,1fr)]">
         {blocks.map((b) => {
           const text = plain(canvas?.[b.field] ?? "");
           const isHere = here.has(b.field);
