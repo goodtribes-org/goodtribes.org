@@ -6,12 +6,13 @@
 // A card opens on the board, so a change there shows here too. That is "Fas
 // och steg"; what happened when is "Vecka för vecka" (TimelineWeeks, #996).
 
-import { useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { useDialogFocus } from "@/lib/useDialogFocus";
 import { useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/navigation";
 import type { Timeline, TimelineCard, TimelineDecision, TimelineMilestone, TimelinePerson, TimelinePhase } from "@/lib/projectTimeline";
 import type { DecisionTarget } from "@/lib/decisions";
+import ReturnFocusLink, { returningTo } from "@/components/ReturnFocusLink";
 import { PHASE_ICONS } from "@/components/phaseIcons";
 import DecisionDialog from "./DecisionDialog";
 import TimelineWeeks, { type WeeksData } from "./TimelineWeeks";
@@ -57,6 +58,14 @@ export default function TimelineView({
 }) {
   const t = useTranslations("ProjectTimeline");
   const [target, setTarget] = useState<DecisionTarget | null>(initialTarget);
+  // Read and closed: coming back to this address must not open it again.
+  const closeDecision = () => {
+    setTarget(null);
+    const url = new URL(window.location.href);
+    url.searchParams.delete("beslut");
+    url.searchParams.delete("grind");
+    window.history.replaceState(null, "", url.pathname + url.search);
+  };
   const [creating, setCreating] = useState(!!answerCard && isMember);
   const [view, setView] = useState(initialView);
   const show = (v: "weeks" | "steps") => {
@@ -67,6 +76,23 @@ export default function TimelineView({
   // Cards ticked in "Nytt beslut" that couldn't be linked (#845): said out loud.
   const [notLinked, setNotLinked] = useState<{ id: string; title: string }[]>([]);
   const router = useRouter();
+  // Back from a card by the named link: the address says which row.
+  useEffect(() => {
+    if (!window.location.hash.startsWith("#rad-")) return;
+    const id = decodeURIComponent(window.location.hash.slice(1));
+    let tries = 0;
+    let frame = 0;
+    const find = () => {
+      const row = document.getElementById(id);
+      row?.focus({ preventScroll: true });
+      if (row && document.activeElement === row) {
+        row.scrollIntoView({ block: "center" });
+        window.history.replaceState(null, "", window.location.pathname + window.location.search);
+      } else if (tries++ < 60) frame = requestAnimationFrame(find);
+    };
+    find();
+    return () => cancelAnimationFrame(frame);
+  }, []);
   const { share } = timeline;
   const pct = share.total > 0 ? Math.round((share.mine / share.total) * 100) : 0;
   const nothing = timeline.phases.every((p) => p.worth === 0) && timeline.untagged.length === 0;
@@ -86,7 +112,7 @@ export default function TimelineView({
         )}
       </div>
 
-      {view === "weeks" && <TimelineWeeks slug={slug} data={weeks} onOpen={setTarget} />}
+      {view === "weeks" && <TimelineWeeks slug={slug} data={weeks} onOpen={setTarget} covered={!!target || creating} />}
 
       {view === "steps" && (
         <div className="mt-5 max-w-3xl">
@@ -129,7 +155,7 @@ export default function TimelineView({
         </div>
       )}
 
-      {target && <DecisionDialog slug={slug} target={target} onClose={() => setTarget(null)} />}
+      {target && <DecisionDialog slug={slug} target={target} onClose={closeDecision} />}
       {notLinked.length > 0 && (
         <div role="status" className="mt-4 rounded-xl border border-[#F4C9A8] bg-[#FFF7F0] px-4 py-3 text-sm">
           <p className="m-0 font-semibold">{t("notLinkedTitle")}</p>
@@ -171,6 +197,12 @@ function Phase({ phase: p, slug, onOpen, isLead, projectId }: { phase: TimelineP
   const tStep = useTranslations("ProjectPhaseChecklist");
   const tGate = useTranslations("PhaseGate");
   const [open, setOpen] = useState(p.status === "current");
+  // Back from one of this phase's cards: its row must be there to come back to.
+  useEffect(() => {
+    const id = returningTo();
+    if (id && [...p.steps.flatMap((s) => s.cards), ...p.loose].some((c) => `rad-${c.id}` === id)) setOpen(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const doneSteps = p.steps.filter((s) => s.done).length;
   const Icon = PHASE_ICONS[p.phase as keyof typeof PHASE_ICONS];
 
@@ -277,7 +309,7 @@ function Cards({ cards, slug }: { cards: TimelineCard[]; slug: string }) {
         const earned = c.earned.reduce((n, e) => n + e.tokens, 0);
         return (
           <li key={c.id}>
-            <Link href={`/projects/${slug}/tasks?card=${c.id}&fran=steg`} className="flex items-start gap-2 rounded-lg px-2 py-1.5 text-sm hover:bg-[#F6F6F3]">
+            <ReturnFocusLink id={`rad-${c.id}`} href={`/projects/${slug}/tasks?card=${c.id}&fran=faser`} className="flex items-start gap-2 rounded-lg px-2 py-1.5 text-sm hover:bg-[#F6F6F3]">
               <Column column={c.column} />
               <span className={`min-w-0 flex-1 ${c.done ? "text-dark-slate/50 line-through" : ""}`}>{c.title}</span>
               <span className="flex shrink-0 items-center gap-1.5 text-[11px] text-dark-slate/60">
@@ -295,7 +327,7 @@ function Cards({ cards, slug }: { cards: TimelineCard[]; slug: string }) {
                   <span className="h-5 w-5 rounded-full border border-dashed" style={{ borderColor: GREY }} title={t("unclaimed")} />
                 )}
               </span>
-            </Link>
+            </ReturnFocusLink>
           </li>
         );
       })}

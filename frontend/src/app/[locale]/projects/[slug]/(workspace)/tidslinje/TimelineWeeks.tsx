@@ -4,11 +4,11 @@
 // dot for everything that happened, and one week at a time below. Someone who
 // comes back after a while starts at what is new since last time.
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import { CalendarDays, Check, ChevronLeft, ChevronRight, Flag, Megaphone, Scale, Sparkles, Sprout, UserPlus, type LucideIcon } from "lucide-react";
-import { Link } from "@/i18n/navigation";
+import ReturnFocusLink from "@/components/ReturnFocusLink";
 import { newHomeDisplayFont } from "@/components/ny-startsida/fonts";
 import { PHASE_ICONS } from "@/components/phaseIcons";
 import type { DecisionTarget } from "@/lib/decisions";
@@ -25,7 +25,7 @@ const ICON: Record<EventKind, LucideIcon> = { start: Sprout, done: Check, decisi
 
 export type WeeksData = { events: TimelineEvent[]; phases: TimelinePhaseMark[]; start: string; today: string; since: string | null; me: string | null };
 
-function Row({ e, fresh, onOpen }: { e: TimelineEvent; fresh: boolean; onOpen: (t: DecisionTarget) => void }) {
+function Row({ e, week, fresh, onOpen }: { e: TimelineEvent; week: string | null; fresh: boolean; onOpen: (t: DecisionTarget) => void }) {
   const t = useTranslations("TimelineWeeks");
   const locale = useLocale() === "en" ? "en-GB" : "sv-SE";
   const Icon = ICON[e.kind];
@@ -46,7 +46,7 @@ function Row({ e, fresh, onOpen }: { e: TimelineEvent; fresh: boolean; onOpen: (
         {e.target ? (
           <button type="button" data-decision-target={"decisionId" in e.target ? `beslut:${e.target.decisionId}` : `grind:${e.target.gateDecisionId}`} onClick={() => onOpen(e.target!)} className={`${title} rounded underline-offset-4 hover:underline ${FOCUS}`}>{e.title}</button>
         ) : e.href ? (
-          <Link href={e.href} className={`${title} rounded underline-offset-4 hover:underline ${FOCUS}`}>{e.title}</Link>
+          <ReturnFocusLink id={`rad-${e.id}`} href={week && e.href.includes("fran=tidslinje") ? `${e.href}&vecka=${week}` : e.href} className={`${title} rounded underline-offset-4 hover:underline ${FOCUS}`}>{e.title}</ReturnFocusLink>
         ) : (
           <p className={`m-0 ${title}`}>{e.title}</p>
         )}
@@ -66,7 +66,10 @@ function Row({ e, fresh, onOpen }: { e: TimelineEvent; fresh: boolean; onOpen: (
   );
 }
 
-export default function TimelineWeeks({ slug, data, onOpen }: { slug: string; data: WeeksData; onOpen: (t: DecisionTarget) => void }) {
+// Before the first paint in the browser; nothing to do on the server.
+const useBrowserLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
+
+export default function TimelineWeeks({ slug, data, onOpen, covered }: { slug: string; data: WeeksData; covered: boolean; onOpen: (t: DecisionTarget) => void }) {
   const t = useTranslations("TimelineWeeks");
   const tPhase = useTranslations("ProjectPhase");
   const locale = useLocale() === "en" ? "en-GB" : "sv-SE";
@@ -76,7 +79,45 @@ export default function TimelineWeeks({ slug, data, onOpen }: { slug: string; da
   const sinceDay = since ? swedishDay(new Date(since)) : null;
   const sinceWeek = sinceDay ? Math.max(0, weekOf(first, sinceDay)) : 0;
   // null = everything since last time.
-  const [week, setWeek] = useState<number | null>(news.length ? null : now);
+  const [week, showWeek] = useState<number | null>(news.length ? null : now);
+  // The week is in the address, so the way back from a task leads to it.
+  const setWeek = (w: number | null) => {
+    showWeek(w);
+    const url = new URL(window.location.href);
+    if (w === null) url.searchParams.delete("vecka");
+    else url.searchParams.set("vecka", addDays(first, w * 7));
+    window.history.replaceState(null, "", url.pathname + url.search);
+  };
+  useBrowserLayoutEffect(() => {
+    const day = new URL(window.location.href).searchParams.get("vecka") ?? "";
+    const w = /^\d{4}-\d{2}-\d{2}$/.test(day) ? weekOf(first, day) : -1;
+    if (w >= 0 && w < weeks.length) showWeek(w);
+  }, []);
+
+  // What is new counts as seen once the greeting has been on the screen for a
+  // moment: not in a tab in the background, nor behind a dialog.
+  const greeting = useRef<HTMLDivElement>(null);
+  const [read, setRead] = useState(false);
+  useEffect(() => {
+    if (covered || read || !greeting.current) return;
+    let timer = 0;
+    let inView = false;
+    const look = () => {
+      clearTimeout(timer);
+      if (inView && document.visibilityState === "visible") timer = window.setTimeout(() => setRead(true), 1500);
+    };
+    const io = new IntersectionObserver((xs) => {
+      inView = xs[xs.length - 1].isIntersecting;
+      look();
+    }, { threshold: 0.7 });
+    io.observe(greeting.current);
+    document.addEventListener("visibilitychange", look);
+    return () => {
+      clearTimeout(timer);
+      io.disconnect();
+      document.removeEventListener("visibilitychange", look);
+    };
+  }, [covered, read]);
   const strip = useRef<HTMLDivElement>(null);
   const touch = useRef<[number, number]>([0, 0]);
 
@@ -113,7 +154,17 @@ export default function TimelineWeeks({ slug, data, onOpen }: { slug: string; da
     e.preventDefault();
     go(e.key === "ArrowLeft" ? prev : next);
   };
-  const arrow = `grid h-12 w-12 shrink-0 place-items-center rounded-full border-2 border-[var(--c)] bg-white text-[var(--c)] hover:bg-[var(--t)] disabled:border-[#D5DCD8] disabled:text-[#A9B3AE] disabled:hover:bg-white ${FOCUS}`;
+  // In the row of weeks the keys go one week at a time, quiet ones too, and
+  // the focus goes along, so Enter never jumps back to the week before.
+  const weekKeys = (e: React.KeyboardEvent) => {
+    if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) return;
+    e.preventDefault();
+    const w = e.key === "ArrowLeft" ? shown - 1 : e.key === "ArrowRight" ? shown + 1 : e.key === "Home" ? 0 : weeks.length - 1;
+    if (w < 0 || w >= weeks.length) return;
+    setWeek(w);
+    strip.current?.querySelector<HTMLElement>(`[data-week="${w}"]`)?.focus({ preventScroll: true });
+  };
+  const arrow = `grid h-12 w-12 shrink-0 place-items-center rounded-full border-2 border-[var(--c)] bg-white text-[var(--c)] hover:bg-[var(--t)] aria-disabled:border-[#D5DCD8] aria-disabled:text-[#A9B3AE] aria-disabled:hover:bg-white ${FOCUS}`;
 
   const symbol = (p: TimelinePhaseMark, small: boolean) => {
     const Icon = PHASE_ICONS[p.phase as keyof typeof PHASE_ICONS];
@@ -130,10 +181,10 @@ export default function TimelineWeeks({ slug, data, onOpen }: { slug: string; da
   };
 
   return (
-    <div data-timeline className="mt-5">
-      {news.length > 0 && <VisitMark slug={slug} read />}
+    <div className="mt-5">
+      {read && <VisitMark slug={slug} read />}
       {news.length > 0 && sinceDay && (
-        <div data-since className="flex flex-wrap items-center gap-x-6 gap-y-3 rounded-2xl bg-[var(--t)] p-4 sm:p-5">
+        <div ref={greeting} data-since className="flex flex-wrap items-center gap-x-6 gap-y-3 rounded-2xl bg-[var(--t)] p-4 sm:p-5">
           <div className="min-w-[220px] flex-1">
             <p className={`m-0 text-[18px] font-bold ${INK}`}>{t("welcome")}{decided && ` ${t("decided", { title: decided.title })}`}</p>
             <p className={`m-0 text-[16px] ${INK}`}>{t("summary", { date: dayOf(sinceDay), list: summary })}</p>
@@ -153,7 +204,7 @@ export default function TimelineWeeks({ slug, data, onOpen }: { slug: string; da
             <span aria-hidden className="absolute top-[24px] border-t-2 border-dashed border-[#A9B3AE]" style={{ left: lead + (now + 0.5) * COL, width: Math.max(0, at[at.length - 1] - lead - (now + 0.5) * COL) }} />
             {phases.map((p, i) => <li key={p.phase} style={{ left: at[i] }} className="absolute top-0 -translate-x-1/2">{symbol(p, false)}</li>)}
           </ol>
-          <div role="group" aria-label={t("weeks")} onKeyDown={keys} className="flex sm:pl-[var(--lead)]" style={{ "--lead": `${lead}px` } as React.CSSProperties}>
+          <div role="group" aria-label={t("weeks")} onKeyDown={weekKeys} className="flex sm:pl-[var(--lead)]" style={{ "--lead": `${lead}px` } as React.CSSProperties}>
             {weeks.map((xs, w) => {
               const on = week === null ? w >= sinceWeek && w <= now : w === week;
               const month = w === 0 || mon(w).slice(0, 7) !== mon(w - 1).slice(0, 7);
@@ -198,20 +249,21 @@ export default function TimelineWeeks({ slug, data, onOpen }: { slug: string; da
         }}
       >
         <div onKeyDown={keys} className="flex items-center gap-3">
-          <button type="button" aria-label={t("back")} disabled={prev === null} onClick={() => go(prev)} className={arrow}><ChevronLeft aria-hidden className="h-6 w-6" /></button>
-          <div aria-live="polite" className="min-w-0 flex-1 text-center">
+          <button type="button" aria-label={t("back")} aria-disabled={prev === null} onClick={() => go(prev)} className={arrow}><ChevronLeft aria-hidden className="h-6 w-6" /></button>
+          <div aria-live="polite" aria-atomic="true" className="min-w-0 flex-1 text-center">
             <h2 className={`${display} m-0 text-[22px] font-bold leading-tight sm:text-[28px] ${INK}`}>{week === null ? t("sinceTitle", { date: sinceDay ? dayOf(sinceDay) : "" }) : week === now ? t("thisWeek") : span(week)}</h2>
             <p className={`m-0 mt-0.5 text-[15px] ${QUIET}`}>
               <Here aria-hidden className="mr-1.5 inline h-4 w-4 align-[-2px]" />
               {tPhase(phaseAt.phase)}
               {week === now ? ` · ${span(now)}` : ""}
+              <span className="sr-only">, {t("things", { n: list.length })}</span>
             </p>
           </div>
-          <button type="button" aria-label={t("forward")} disabled={next === null} onClick={() => go(next)} className={arrow}><ChevronRight aria-hidden className="h-6 w-6" /></button>
+          <button type="button" aria-label={t("forward")} aria-disabled={next === null} onClick={() => go(next)} className={arrow}><ChevronRight aria-hidden className="h-6 w-6" /></button>
         </div>
         <div className="mx-auto mt-3 max-w-[720px]">
           {list.length > 0 ? (
-            <ul className="m-0 list-none divide-y divide-[#EDF1EE] p-0">{list.map((e) => <Row key={e.id} e={e} fresh={week !== null && news.includes(e)} onOpen={onOpen} />)}</ul>
+            <ul className="m-0 list-none divide-y divide-[#EDF1EE] p-0">{list.map((e) => <Row key={e.id} e={e} week={week === null ? null : mon(week)} fresh={week !== null && news.includes(e)} onOpen={onOpen} />)}</ul>
           ) : (
             <p className={`m-0 py-8 text-center text-[17px] ${QUIET}`}>{t("quiet")}</p>
           )}

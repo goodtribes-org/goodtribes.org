@@ -24,6 +24,8 @@ export const WORKSPACE_CSS = `
 /* Kartan (#988) shows the journey itself, so Hem has no phase line above it, and
    the room's other pages are links under the map instead of a second row of tabs. */
 [data-three-col]:has([data-project-map]) [data-phase-line]:not([id]), [data-three-col]:has([data-project-map]) [data-hub-tabs] { display: none; }
+/* On a phone the coach's sentence would cover the weeks; the dot on the bottom bar still says it. */
+@media (max-width: 767px) { body:has([data-timeline]) .coach-dock-corner > [role="status"] { display: none; } }
 /* The timeline (#996) has the phases' symbols on it. */
 [data-three-col]:has([data-timeline]) [data-phase-line]:not([id]) { display: none; }
 [data-three-col]:has([data-project-map]) { --aside-start: clamp(320px, 27vw, 480px); }

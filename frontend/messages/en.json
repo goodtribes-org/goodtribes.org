@@ -6660,7 +6660,7 @@
     "bonusCancelled": "no phase bonus",
     "pageTitle": "Timeline – {projectTitle}",
     "heading": "The timeline",
-    "helpText": "See what happened when and what is planned, one week at a time. Phase and step has the same tasks in the order we work, with what they give and who got it.",
+    "helpText": "See what happened when and what is planned, one week at a time. Phases and steps has the same tasks in the order we work, with what they give and who got it.",
     "share": "Your share: <strong>{pct}%</strong> of the project's tokens ({mine} of {total}).",
     "tokensCommercial": "Tokens give you a voice in the project's decisions and a share of the profit if the project makes a profit.",
     "tokensNonprofit": "Tokens give you a voice in the project's decisions.",
@@ -6723,7 +6723,7 @@
     "viewLabel": "Show the timeline as",
     "view": {
       "weeks": "Week by week",
-      "steps": "Phase and step"
+      "steps": "Phases and steps"
     }
   },
   "TimelineWeeks": {
@@ -6774,7 +6774,7 @@
     "weekLabel": "What happened",
     "thisWeek": "This week",
     "now": "Now",
-    "things": "{n, plural, =0 {quiet} one {# thing} other {# things}}",
+    "things": "{n, plural, =0 {nothing to show} one {# thing} other {# things}}",
     "legendHappened": "Event",
     "legendDecision": "Decision",
     "legendPlanned": "Planned",

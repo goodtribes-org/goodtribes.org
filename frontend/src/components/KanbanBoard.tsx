@@ -133,7 +133,8 @@ export default function KanbanBoard({
   );
   const locale = useLocale();
   const tStep = useTranslations("ProjectPhaseChecklist");
-  // ?fran=mitt (Mitt GoodTribes), karta (Hem), oversikt (Resan's Översikt) or steg (a
+  // ?fran=mitt (Mitt GoodTribes), karta (Hem), tidslinje (its week, ?vecka=),
+  // faser (its Fas och steg), oversikt (older links to it) or steg (a
   // step's task list, with ?steg=): the way back, read once from the link
   // after hydration (the server doesn't see it).
   const [backLink, setBackLink] = useState<{ href: string; label: string } | null>(null);
@@ -148,7 +149,11 @@ export default function KanbanBoard({
     if (from === "mitt" || from === "mitt-alla") setBackLink({ href: `/my-goodtribes?tab=tasks${from === "mitt-alla" ? "&alla=1" : ""}${card ? `#kort-${card}` : ""}`, label: t("backToMine") });
     else if (from === "karta") setBackLink({ href: `/projects/${projectSlug}/arbetsyta`, label: t("backToMap") });
     else if (from === "oversikt") setBackLink({ href: `/projects/${projectSlug}/tidslinje`, label: t("backToOverview") });
-    else if (from === "steg") setBackLink({ href: `/projects/${projectSlug}/tidslinje?vy=steg`, label: t("backToOverview") });
+    else if (from === "tidslinje" || from === "faser") {
+      const week = sp.get("vecka");
+      const query = from === "faser" ? "?vy=steg" : week && /^\d{4}-\d{2}-\d{2}$/.test(week) ? `?vecka=${week}` : "";
+      setBackLink({ href: `/projects/${projectSlug}/tidslinje${query}${card ? `#rad-${card}` : ""}`, label: t("backToOverview") });
+    }
     else if (from === "steg" && step) {
       // Back to the step's own phase page (Dröm to Impact), not always Dröm.
       const phase = phaseOfStep(step);
