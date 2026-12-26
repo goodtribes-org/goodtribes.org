@@ -1,11 +1,11 @@
 "use client";
 
 // Kartan (#988): the project's Hem. The dream, the one thing to do now, the
-// journey over the hills, and the phase's steps with their tasks. The board
+// journey with a dot per task, and the phase's steps with their tasks. The board
 // and the timeline are two other views of the same cards, so nothing is kept
 // here: a button goes through the board's own paths (path-actions.ts).
 
-import { useState, useTransition, type ReactNode } from "react";
+import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -13,6 +13,7 @@ import { Check, ChevronDown, Plus, Star, X } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import ReturnFocusLink from "@/components/ReturnFocusLink";
 import { newHomeDisplayFont } from "@/components/ny-startsida/fonts";
+import { phaseDots } from "@/lib/phaseDots";
 import type { Recommendation } from "@/lib/homeRecommendation";
 import { createStepCard } from "../(workspace)/ide/actions";
 import { approveCard, finishCard, takeCard, type PathResult } from "./path-actions";
@@ -39,14 +40,24 @@ const QUIET = "text-[#56605B]";
 const SOLID = "inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[var(--c)] px-5 text-[15px] font-bold text-white hover:opacity-90 disabled:opacity-50";
 const LINE_BTN = "inline-flex min-h-11 items-center justify-center rounded-full border-2 border-[var(--c)] px-4 text-[14px] font-bold text-[var(--c)] hover:bg-[var(--t)] disabled:opacity-50";
 
-// Where each phase stands on the hills, in percent, and the path between them.
-const POS = [[8, 62], [25, 40], [42, 60], [59, 36], [76, 54], [92, 28]];
-const curve = (to: number) =>
-  POS.slice(1, to + 1).reduce((d, [x, y], i) => {
-    const [a, b] = POS[i];
-    const m = (a + x) / 2;
-    return `${d} C ${m} ${b} ${m} ${y} ${x} ${y}`;
-  }, `M ${POS[0][0]} ${POS[0][1]}`);
+// Where the phases stand, in percent, and last the dream they lead to. On a
+// narrow screen the path turns at the edge, so there is room for the dots.
+const WIDE = { height: 245, at: [[6, 66], [21, 20], [36, 66], [51, 20], [66, 66], [80, 20], [93, 62]] };
+const NARROW = { height: 330, at: [[14, 15], [50, 15], [86, 15], [86, 50], [50, 50], [14, 50], [50, 84]] };
+const DOT = 11.5;
+
+// Even points along the curve between two places, clear of the circles.
+function along([x1, y1]: number[], [x2, y2]: number[], clear: number) {
+  const m = (x1 + x2) / 2;
+  const pts = Array.from({ length: 81 }, (_, i) => {
+    const t = i / 80;
+    const k = [(1 - t) ** 3, 3 * (1 - t) ** 2 * t, 3 * (1 - t) * t * t, t ** 3];
+    return [k[0] * x1 + k[1] * m + k[2] * m + k[3] * x2, k[0] * y1 + k[1] * y1 + k[2] * y2 + k[3] * y2];
+  }).filter(([x, y]) => Math.hypot(x - x1, y - y1) > clear && Math.hypot(x - x2, y - y2) > clear);
+  const far = pts.map((_, i) => pts.slice(1, i + 1).reduce((d, q, j) => d + Math.hypot(q[0] - pts[j][0], q[1] - pts[j][1]), 0));
+  const length = far.at(-1) ?? 0;
+  return { length, place: (i: number, n: number) => pts[far.findIndex((d) => d >= (length * (i + 0.5)) / n)] ?? pts[0] };
+}
 
 const first = (n: string | null) => n?.split(" ")[0] ?? "?";
 
@@ -70,34 +81,68 @@ function Worth({ n }: { n: number }) {
   ) : null;
 }
 
+// The journey: a dot between two phases is a task in the first of them, and
+// it lights when the task is done.
 function Journey({ data, shown, pick }: { data: MapData; shown: number; pick: (i: number) => void }) {
   const t = useTranslations("ProjectMap");
+  const box = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(0);
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => setWidth(el.clientWidth));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   const at = data.phases.findIndex((p) => p.state === "current");
+  const { height, at: places } = width && width < 560 ? NARROW : WIDE;
+  const px = places.map(([x, y]) => [(x / 100) * width, (y / 100) * height]);
+  const legs = data.phases.map((p, i) => {
+    const tasks = [...p.steps.flatMap((s) => s.cards), ...p.loose, ...(i === at ? data.untagged : [])];
+    const line = along(px[i], px[i + 1], 28);
+    const { dots, shared } = phaseDots(tasks, p.steps.map((s) => ({ done: i < at || (i === at && s.done) })), line.length / DOT);
+    return { tasks, line, dots, shared };
+  });
+  const last = data.phases.length - 1;
+  const there = legs[last].dots.every((d) => d === "done") && at === last;
   return (
-    <div className="relative h-[190px] overflow-hidden rounded-[24px] bg-[#DCEFFB] sm:h-[250px]">
-      <Image src="/img/arbetsyta/kullar.webp" alt="" width={2400} height={600} unoptimized className="absolute bottom-0 left-0 h-[165px] w-full max-w-none object-cover object-left [mask-image:linear-gradient(transparent,black_35%)] sm:h-[210px]" />
-      <svg aria-hidden viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
-        <path d={curve(5)} fill="none" stroke="#fff" strokeWidth="12" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
-        <path d={curve(5)} fill="none" stroke="#8FA39A" strokeWidth="3" strokeDasharray="2 9" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
-        {at > 0 && <path d={curve(at)} fill="none" stroke="var(--c)" strokeWidth="7" strokeLinecap="round" vectorEffect="non-scaling-stroke" />}
-      </svg>
-      <ol aria-label={t("journey")} className="m-0 list-none p-0">
-        {data.phases.map((p, i) => {
-          const past = i < at;
-          const now = i === at;
-          return (
-            <li key={p.key} style={{ left: `${POS[i][0]}%`, top: `${POS[i][1]}%` }} className="absolute -translate-x-1/2 -translate-y-[22px]">
-              {now && data.team.length > 0 && <span className="absolute bottom-full left-1/2 mb-1 -translate-x-1/2"><Faces who={data.team.slice(0, 4)} size={28} /></span>}
-              <button type="button" aria-current={now ? "step" : undefined} aria-pressed={shown === i} onClick={() => pick(i)} className="group flex min-w-11 flex-col items-center gap-1 rounded-2xl focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-navy">
-                <span className={`grid h-11 w-11 place-items-center rounded-full border-4 text-[17px] font-bold shadow-md group-hover:scale-105 ${past ? "border-white bg-[var(--c)] text-white" : now ? "border-[var(--c)] bg-white text-[var(--c)]" : "border-white bg-[#EEF1EF] text-[#56605B]"}`}>
-                  {past ? <Check aria-label={t("done")} className="h-5 w-5" strokeWidth={3} /> : i + 1}
-                </span>
-                <span className={`whitespace-nowrap rounded-full px-1.5 text-[11px] font-bold leading-5 shadow-sm sm:px-3 sm:text-[14px] sm:leading-6 ${shown === i ? "bg-[var(--c)] text-white" : `bg-white ${INK}`}`}>{p.label}</span>
-              </button>
-            </li>
-          );
-        })}
-      </ol>
+    <div>
+      <div ref={box} style={width ? { height } : undefined} className="relative h-[330px] rounded-[24px] bg-[color-mix(in_oklab,var(--c)_6%,white)] sm:h-[245px]">
+        {width > 0 && (
+          <>
+            <div aria-hidden>
+              {legs.map((leg, i) => leg.dots.map((d, j) => {
+                const [x, y] = leg.line.place(j, leg.dots.length);
+                return <span key={`${i}-${j}`} data-dot={d} style={{ left: x, top: y }} className={`absolute h-[9px] w-[9px] -translate-x-1/2 -translate-y-1/2 rounded-full transition-[background-color,box-shadow,transform] duration-700 motion-reduce:transition-none ${d === "done" ? "scale-110 bg-[var(--c)] shadow-[0_0_0_2px_color-mix(in_oklab,var(--c)_22%,transparent)]" : d === "going" ? "border-2 border-[var(--c)] bg-white" : "bg-[#C3CCC7]"}`} />;
+              }))}
+            </div>
+            <ol aria-label={t("journey")} className="m-0 list-none p-0">
+              {data.phases.map((p, i) => {
+                const past = i < at;
+                const now = i === at;
+                const { tasks } = legs[i];
+                const done = tasks.filter((c) => c.done).length;
+                return (
+                  <li key={p.key} style={{ left: px[i][0], top: px[i][1] }} className="absolute -translate-x-1/2 -translate-y-[22px]">
+                    <button type="button" aria-current={now ? "step" : undefined} aria-pressed={shown === i} onClick={() => pick(i)} className="group flex min-w-11 flex-col items-center gap-0.5 rounded-2xl focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-navy">
+                      <span className={`grid h-11 w-11 place-items-center rounded-full text-[17px] font-bold group-hover:scale-105 ${past ? "bg-[var(--c)] text-white" : now ? "border-4 border-[var(--c)] bg-white text-[var(--c)] shadow-[0_0_0_5px_color-mix(in_oklab,var(--c)_18%,transparent)]" : "border-2 border-[#C3CCC7] bg-white text-[#56605B]"}`}>
+                        {past ? <Check aria-label={t("done")} className="h-5 w-5" strokeWidth={3} /> : i + 1}
+                      </span>
+                      <span className={`mt-1 whitespace-nowrap rounded-full px-2 text-[14px] font-bold leading-6 ${shown === i ? "bg-[var(--c)] text-white" : INK}`}>{p.label}</span>
+                      {tasks.length > 0 && <span className={`whitespace-nowrap text-[12px] leading-4 ${QUIET}`}><span aria-hidden>{t("ofTasks", { done, total: tasks.length })}</span><span className="sr-only">{t("ofTasksRead", { done, total: tasks.length })}</span></span>}
+                    </button>
+                  </li>
+                );
+              })}
+            </ol>
+            <span style={{ left: px[last + 1][0], top: px[last + 1][1] }} className="absolute flex -translate-x-1/2 -translate-y-[22px] flex-col items-center">
+              <span className={`grid h-11 w-11 place-items-center rounded-full ${there ? "bg-[#FFF1D6]" : "bg-white"}`}><Star aria-hidden className={`h-7 w-7 ${there ? "text-[#E39A00]" : "text-[#C3CCC7]"}`} fill="currentColor" /></span>
+              <span className={`mt-1 text-[14px] font-bold leading-6 ${INK}`}>{t("theDream")}</span>
+            </span>
+          </>
+        )}
+      </div>
+      <p className={`m-0 mt-2 text-[14px] ${QUIET}`}>{t("dotMeans")}{legs.some((l) => l.shared) ? ` ${t("dotShared")}` : ""}</p>
     </div>
   );
 }

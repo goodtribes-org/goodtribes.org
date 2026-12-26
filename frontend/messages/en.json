@@ -8954,6 +8954,11 @@
     "teamAll": "Everyone in the team",
     "made": "What we have got done",
     "moreHere": "More on Home",
-    "showMore": "Show {count} more"
+    "showMore": "Show {count} more",
+    "ofTasks": "{done} of {total}",
+    "ofTasksRead": "{done} of {total} tasks done",
+    "theDream": "The dream",
+    "dotMeans": "Each dot is a task. It lights up when the task is done.",
+    "dotShared": "Where there are many tasks, one dot stands for several."
   }
 }
