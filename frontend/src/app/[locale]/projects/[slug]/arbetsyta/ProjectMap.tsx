@@ -149,7 +149,7 @@ function Journey({ data, shown, pick }: { data: MapData; shown: number; pick: (i
   );
 }
 
-export default function ProjectMap({ data, now, tail }: { data: MapData; now?: ReactNode; tail?: ReactNode }) {
+export default function ProjectMap({ data, now, news, tail }: { data: MapData; now?: ReactNode; news?: string | null; tail?: ReactNode }) {
   const t = useTranslations("ProjectMap");
   const tPath = useTranslations("WorkspacePath");
   const router = useRouter();
@@ -279,6 +279,12 @@ export default function ProjectMap({ data, now, tail }: { data: MapData; now?: R
           </div>
           <Link href={main.href} className={SOLID}>{t(main.source.kind === "step" ? "goStep" : main.source.kind === "card" ? "goCard" : "goAnswer")}</Link>
         </section>
+      )}
+
+      {news && (
+        <p data-news className={`m-0 mt-3 px-1 text-[16px] ${INK}`}>
+          {news} <Link href={`${base}/tidslinje`} className="inline-block py-1 font-bold text-[var(--c)] underline underline-offset-4">{t("seeNews")}</Link>
+        </p>
       )}
 
       <nav aria-label={t("views")} className="mt-4 grid grid-cols-3 rounded-full bg-[#EEF1EF] p-1 text-center text-[15px] font-bold">

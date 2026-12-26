@@ -257,6 +257,7 @@ model Project {
   agentRuns          AgentRun[]
   aiJobs             AiJob[]
   pageReviews        PageReview[]
+  visits             ProjectVisit[]
   fieldComments      FieldComment[]
   guestLinks         ProjectGuestLink[]
   guests             ProjectGuest[]
@@ -428,6 +429,25 @@ model ProjectMember {
 
   @@unique([projectId, userId])
   @@index([onBehalfOfOrgId])
+}
+
+// "Sedan sist" on the timeline (#996): when a member was last in the project.
+// Its own table and not columns on ProjectMember, so it never travels along
+// with a list of members: only the person themself is ever shown it.
+model ProjectVisit {
+  projectId String
+  userId    String
+  // The latest time they were here, what is new is counted from sinceAt, and
+  // when they last saw it on the timeline. Unseen news waits for the next visit.
+  seenAt    DateTime
+  sinceAt   DateTime?
+  readAt    DateTime?
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  user    User    @relation("ProjectVisits", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([projectId, userId])
+  @@index([userId])
 }
 
 // PRD 4i: a recommendation from someone who has worked with the person in a

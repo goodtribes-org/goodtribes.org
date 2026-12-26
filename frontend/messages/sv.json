@@ -853,7 +853,7 @@
     "navTasksThree": "Uppgifter",
     "navPlanning": "Planering",
     "navDecisions": "Beslut",
-    "navJourneyOverview": "Översikt",
+    "navJourneyOverview": "Tidslinjen",
     "navHome": "Startsidan",
     "navTasks": "Att göra",
     "navCalendar": "Kalender",
@@ -1731,7 +1731,7 @@
   "KanbanBoard": {
     "cardUnavailable": "Uppgiften går inte att öppna. Den kan ha tagits bort, eller så har du inte längre tillgång till den.",
     "backToMine": "Tillbaka till Min dag",
-    "backToOverview": "Tillbaka till Översikten",
+    "backToOverview": "Tillbaka till tidslinjen",
     "backToStep": "Tillbaka till {step}",
     "scopeLabel": "Visa uppgifter",
     "scopeAll": "Alla",
@@ -6655,14 +6655,12 @@
     "objection": "{name} har en invändning mot ”{decision}” i {project}. Vill du svara?"
   },
   "ProjectTimeline": {
-    "overviewHeading": "Översikt",
-    "overviewHelpText": "Projektets arbete per fas och steg, med besluten där de togs. Ett öppet kort visar vad det ger när det blir klart, och ett klart kort vem som fick tokens för det. Alla beslut finns också samlade under Pengar och beslut → Beslut.",
     "bonusPending": "fasbonus {date}",
     "bonusPaid": "fasbonus {total} utbetald",
     "bonusCancelled": "ingen fasbonus",
     "pageTitle": "Tidslinje – {projectTitle}",
-    "heading": "Tidslinje",
-    "helpText": "Tavlans kort sorterade efter fas och steg. Ett öppet kort visar hur många tokens det ger när det blir klart, och ett klart kort vem som fick dem. Klicka på ett kort för att öppna det på tavlan.",
+    "heading": "Tidslinjen",
+    "helpText": "Se vad som hände när och vad som är planerat, en vecka i taget. Under Fas och steg finns samma uppgifter i den ordning vi arbetar, med vad de ger och vem som fick det.",
     "share": "Din andel: <strong>{pct} %</strong> av projektets tokens ({mine} av {total}).",
     "tokensCommercial": "Tokens ger dig en röst i projektets beslut och en andel av vinsten om projektet går med vinst.",
     "tokensNonprofit": "Tokens ger dig en röst i projektets beslut.",
@@ -6721,7 +6719,72 @@
     "notLinkedHint": "Någon hann koppla ett annat svar, eller så ändrades frågan. Öppna kortet och se vad som gäller.",
     "titleLabel": "Beslut",
     "whyLabel": "Varför (valfritt)",
-    "stepLabel": "Steg"
+    "stepLabel": "Steg",
+    "viewLabel": "Visa tidslinjen som",
+    "view": {
+      "weeks": "Vecka för vecka",
+      "steps": "Fas och steg"
+    }
+  },
+  "TimelineWeeks": {
+    "started": "Drömmen blev till",
+    "restarted": "Vi började om i {phase}",
+    "movedOn": "Vi gick vidare till {phase}",
+    "joined": "{name} gick med",
+    "ready": "Är vi redo för {phase}?",
+    "readyNote": "Det bestämmer vi tillsammans.",
+    "figure": {
+      "AT_LEAST": "Minst",
+      "APPROXIMATE": "Ungefär"
+    },
+    "kind": {
+      "start": "Början",
+      "done": "Klart",
+      "decision": "Beslut",
+      "person": "Ny i teamet",
+      "event": "I kalendern",
+      "milestone": "Milstolpe",
+      "result": "Granskat resultat",
+      "update": "Nytt från teamet"
+    },
+    "count": {
+      "start": "början",
+      "done": "{n, plural, one {# uppgift klar} other {# uppgifter klara}}",
+      "decision": "{n} beslut",
+      "person": "{n, plural, one {# ny i teamet} other {# nya i teamet}}",
+      "event": "{n} i kalendern",
+      "milestone": "{n, plural, one {# milstolpe} other {# milstolpar}}",
+      "result": "{n, plural, one {# granskat resultat} other {# granskade resultat}}",
+      "update": "{n, plural, one {# nyhet från teamet} other {# nyheter från teamet}}"
+    },
+    "planned": "Planerat",
+    "toDecide": "Att bestämma",
+    "new": "Nytt för dig",
+    "welcome": "Välkommen tillbaka!",
+    "summary": "Sedan den {date}: {list}.",
+    "showNew": "Visa det nya",
+    "sinceTitle": "Sedan den {date}",
+    "phases": "Projektets faser",
+    "phase": {
+      "done": "klar",
+      "current": "här är vi nu",
+      "coming": "kommer sedan"
+    },
+    "weeks": "Välj en vecka",
+    "weekLabel": "Det som hände",
+    "thisWeek": "Den här veckan",
+    "now": "Nu",
+    "things": "{n, plural, =0 {lugnt} one {# sak} other {# saker}}",
+    "legendHappened": "Händelse",
+    "legendDecision": "Beslut",
+    "legendPlanned": "Planerat",
+    "back": "Bakåt i tiden",
+    "forward": "Framåt i tiden",
+    "quiet": "Inget att visa den här veckan.",
+    "skips": "{n, plural, one {Sedan kommer en lugn vecka. Pilen framåt hoppar över den.} other {Sedan kommer # lugna veckor. Pilen framåt hoppar över dem.}}",
+    "toNow": "Till den här veckan",
+    "decided": "Vi har bestämt: {title}",
+    "onHome": "Sedan sist: {list}."
   },
   "Decisions": {
     "bonus": {
@@ -8328,7 +8391,7 @@
     }
   },
   "PhaseLine": {
-    "overview": "Översikt",
+    "overview": "Tidslinjen",
     "navLabel": "Projektets faser",
     "progress": "{done} av {total} steg klara",
     "projectIsHere": "Projektet är i den här fasen",
@@ -8379,8 +8442,8 @@
     "searchLabel": "Sök bland besluten",
     "searchPlaceholder": "Sök bland besluten …",
     "count": "{shown} av {total} beslut",
-    "empty": "Inga beslut än. Beslut tas i Översikten, i den fas och det steg de gäller.",
-    "emptyLink": "Till Översikten",
+    "empty": "Inga beslut än. Beslut tas på tidslinjen, i den fas och det steg de gäller.",
+    "emptyLink": "Till tidslinjen",
     "objections": "{count, plural, one {# invändning} other {# invändningar}}",
     "questions": "{count, plural, one {# fråga} other {# frågor}}",
     "gateTitle": "Fasgrind {phase}: {outcome}",
@@ -8407,11 +8470,11 @@
     "voteClosed": "Omröstningen är avslutad, läs resultatet",
     "askedLeads": "Frågan har gått till {names}.",
     "askedNoLeads": "Ingen annan ledare i projektet har fått frågan.",
-    "anyMember": "Alla i teamet kan fatta ett vanligt beslut i Översikten.",
+    "anyMember": "Alla i teamet kan fatta ett vanligt beslut på tidslinjen.",
     "ownRules": "Gäller frågan en fasgrind, en omröstning eller pengar har de egna regler och egna platser.",
     "readThen": "Läs beslutet. Sedan kan du fortsätta med uppgiften, eller komplettera underlaget och låta frågan stå kvar.",
     "continue": "Fortsätt med uppgiften",
-    "toOverview": "Till Översikten",
+    "toOverview": "Till tidslinjen",
     "link": "Koppla svaret",
     "changeLink": "Byt koppling",
     "unlink": "Ta bort kopplingen",
@@ -8432,7 +8495,7 @@
     "statePollClosed": "Omröstningen är avslutad. Läs resultatet.",
     "readThenPoll": "Läs resultatet. Sedan kan du fortsätta med uppgiften, eller komplettera underlaget och låta frågan stå kvar.",
     "continueHint": "Markeringen tas bort för alla, också för ledarna.",
-    "newInOverview": "Nytt beslut i Översikten",
+    "newInOverview": "Nytt beslut på tidslinjen",
     "changed": "Kortet har ändrats sedan du öppnade det. Läs frågan och kopplingen igen innan du fortsätter.",
     "savedQuestion": "Sparad fråga nu: ”{question}” Ditt utkast står kvar i fältet.",
     "noQuestion": "ingen text"
@@ -8890,7 +8953,8 @@
     "ofTasksRead": "{done} av {total} uppgifter klara",
     "theDream": "Drömmen",
     "dotMeans": "Varje prick är en uppgift. Den tänds när uppgiften är klar.",
-    "dotShared": "Där uppgifterna är många står en prick för flera."
+    "dotShared": "Där uppgifterna är många står en prick för flera.",
+    "seeNews": "Se vad som hänt"
   },
   "MyDay": {
     "onlyYou": "Bara du ser den här ordningen. Uppgifterna finns kvar i projekten.",

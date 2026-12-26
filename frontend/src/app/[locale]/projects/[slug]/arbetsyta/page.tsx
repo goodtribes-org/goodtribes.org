@@ -21,12 +21,15 @@ import { isAiCallAllowed, resolveAiMode } from "@/lib/aiMode";
 import ProjectTopNav from "../ProjectTopNav";
 import ProjectMenuRow from "../ProjectMenuRow";
 import WorkspaceFrame from "../WorkspaceFrame";
+import VisitMark from "../VisitMark";
 import { isFeatureEnabled } from "@/lib/featureFlags";
 import { countProjectInbox } from "@/lib/projectInbox";
 import { loadGuestLinkState } from "@/lib/projectGuests";
 import { APP_URL } from "@/lib/metadata";
 import GuestLinkBox from "../(workspace)/ide/GuestLinkBox";
 import OpenForHelpBox from "../(workspace)/ide/OpenForHelpBox";
+import { getTimelineEvents, lastVisitBefore } from "@/lib/timelineEvents";
+import { countKinds, newsSince } from "@/lib/timelineRules";
 import ProjectMap, { Faces } from "./ProjectMap";
 import { getFounderWords } from "@/lib/founderWords";
 import { hubsFor, tabHref, visibleTabs } from "@/lib/projectSimpleNav";
@@ -501,6 +504,14 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
     </>
   );
   const color = pageColor(project);
+  // One line about what the others have done since last time (#996), until they have seen it on the timeline.
+  let news: string | null = null;
+  const visit = threeColumns && isRealMember && userId ? await lastVisitBefore(project.id, userId) : null;
+  if (visit?.since && visit.unread && userId) {
+    const [tWeeks, { events }] = await Promise.all([getTranslations({ locale, namespace: "TimelineWeeks" }), getTimelineEvents(project, locale, true)]);
+    const counts = countKinds(newsSince(events, visit.since.toISOString(), userId));
+    if (counts.length) news = tWeeks("onHome", { list: new Intl.ListFormat(locale).format(counts.map(({ kind, n }) => tWeeks(`count.${kind}`, { n }))) });
+  }
   let map: React.ReactNode = null;
   let mapAside: React.ReactNode = null;
   let teamNow: React.ReactNode = null;
@@ -526,6 +537,7 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
           team: team.map((m) => m.user),
         }}
         now={dreamBox || undefined}
+        news={news}
         tail={
           <>
             {extras}
@@ -865,6 +877,7 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
 
   return (
     <>
+      <VisitMark slug={slug} />
       <ProjectTopNav
         slug={slug}
         title={project.title}

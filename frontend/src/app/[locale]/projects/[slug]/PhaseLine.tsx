@@ -3,22 +3,14 @@
 import { useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
-import { Check, Sprout, Users, Rocket, Layers, BarChart3, Flag, type LucideIcon } from "lucide-react";
+import { Check } from "lucide-react";
+import { PHASE_ICONS } from "@/components/phaseIcons";
 import { Link, usePathname } from "@/i18n/navigation";
 import { DISPLAY_PHASES, toDisplayPhase, type ProjectPhaseValue } from "@/lib/projectPhase";
 import { phaseStepProgress, STEP_PAGES, stepHref } from "@/lib/phaseProgress";
 import { activePhaseFor } from "@/lib/phaseForPath";
 
 type DisplayPhase = Exclude<ProjectPhaseValue, "SPRINT">;
-
-const ICONS: Record<DisplayPhase, LucideIcon> = {
-  IDEA: Sprout,
-  PILOT: Users,
-  PRODUCTION: Rocket,
-  ESTABLISH: Layers,
-  SCALE: BarChart3,
-  IMPACT: Flag,
-};
 
 /**
  * The phase line above the three-column workspace (#840, flag
@@ -102,7 +94,7 @@ export default function PhaseLine({
         {DISPLAY_PHASES.map((p, i) => {
           const value = p.value as DisplayPhase;
           const pr = progress[i];
-          const Icon = ICONS[value];
+          const Icon = PHASE_ICONS[value];
           const isOpen = open === value;
           const isProjectPhase = projectPhase === value;
           const name = tPhase(value);
