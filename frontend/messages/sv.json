@@ -8954,6 +8954,11 @@
     "teamAll": "Alla i teamet",
     "made": "Det här har vi fått gjort",
     "moreHere": "Mer på Hem",
-    "showMore": "Visa {count} till"
+    "showMore": "Visa {count} till",
+    "ofTasks": "{done} av {total}",
+    "ofTasksRead": "{done} av {total} uppgifter klara",
+    "theDream": "Drömmen",
+    "dotMeans": "Varje prick är en uppgift. Den tänds när uppgiften är klar.",
+    "dotShared": "Där uppgifterna är många står en prick för flera."
   }
 }
