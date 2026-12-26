@@ -395,7 +395,7 @@ function TaskCardImpl({ card, project, members, currentUserId, isMember, isLead,
             {view === "mine" && ask === "finish" && (
               <Ask title={t("howTitle")} text={`${steps.some((s) => !s.done) ? `${t("stepsLeft", { count: steps.filter((s) => !s.done).length })} ` : ""}${t(isLead ? "howTextLead" : "howText")}`}>
                 <textarea autoFocus aria-label={t("howTitle")} value={text} onChange={(e) => setText(e.target.value)} rows={3} className={`${FIELD} basis-full py-2.5`} />
-                <button type="button" disabled={busy} onClick={finish} className={SOLID}>{t(isLead ? "finish" : "handIn")}</button>
+                <button type="button" disabled={busy || (!isLead && !text.trim())} onClick={finish} className={SOLID}>{t(isLead ? "finish" : "handIn")}</button>
                 <button type="button" onClick={() => open(undefined)} className={LINE}>{t("cancel")}</button>
               </Ask>
             )}

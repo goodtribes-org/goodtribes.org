@@ -18,7 +18,7 @@ export type Recommendation = {
   source: { kind: "waiting"; key: string } | { kind: "decision"; id: string } | { kind: "card"; id: string } | { kind: "step"; key: string };
   title: string;
   href: string;
-  reason: "waitingOnYou" | "dueSoon" | "overdue" | "nextStep" | "gate";
+  reason: "waitingOnYou" | "dueSoon" | "overdue" | "nextStep" | "gate" | "firstTask" | "yours";
   due?: string;
 };
 

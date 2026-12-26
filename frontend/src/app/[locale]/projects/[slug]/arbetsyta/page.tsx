@@ -31,6 +31,12 @@ import OpenForHelpBox from "../(workspace)/ide/OpenForHelpBox";
 import { getTimelineEvents, lastVisitBefore } from "@/lib/timelineEvents";
 import { countKinds, newsSince } from "@/lib/timelineRules";
 import ProjectMap, { Faces } from "./ProjectMap";
+import StartNowBox from "./StartNowBox";
+import { loadStartNow } from "@/lib/startNow";
+import { loadFirstHelp } from "@/lib/firstHelp";
+import { agentUserIds } from "@/lib/aiAgents";
+import { onePayee, resultComment } from "@/lib/taskCardRules";
+import { htmlToPreviewText } from "@/lib/renderBody";
 import { getFounderWords } from "@/lib/founderWords";
 import { hubsFor, tabHref, visibleTabs } from "@/lib/projectSimpleNav";
 import { pageColor } from "@/lib/projectColor";
@@ -300,7 +306,21 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
   // ── The path: the timeline's phases, steps and cards, and what waits to be decided ──
   const stepName = (key: string) => (tStep.has(key) ? tStep(key) : key);
   const person = (p: { id: string; name: string | null; image: string | null } | null) => (p ? { id: p.id, name: p.name, image: p.image } : null);
-  const toPathCard = (c: TimelineCard): PathCard => ({ id: c.id, title: c.title, column: c.column, done: c.done, worth: c.worth, assignee: person(c.assignee), earned: c.earned });
+  // What the person wrote when they handed it in, for the lead who approves it (#1000).
+  const handedIn = isLead
+    ? await prisma.kanbanCard.findMany({
+        where: { projectSlug: slug, column: "REVIEW" },
+        select: { id: true, assigneeId: true, column: true, subtasks: { select: { completedById: true } }, comments: { orderBy: { createdAt: "asc" }, select: { authorId: true, body: true } } },
+      })
+    : [];
+  const waitingCards = new Map(handedIn.map((c) => [c.id, c]));
+  const reviewOf = (c: TimelineCard): PathCard["review"] => {
+    const w = waitingCards.get(c.id);
+    if (!w) return undefined;
+    const words = resultComment(w, w.comments);
+    return { by: person(c.assignee), text: words ? htmlToPreviewText(words.body) : null, pays: onePayee({ assigneeId: w.assigneeId, tokens: c.worth, steps: w.subtasks })?.tokens ?? null };
+  };
+  const toPathCard = (c: TimelineCard): PathCard => ({ id: c.id, title: c.title, column: c.column, done: c.done, worth: c.worth, assignee: person(c.assignee), earned: c.earned, review: reviewOf(c) });
   const phases: PathData["phases"] = timeline.phases.map((p) => ({
     key: p.phase,
     label: tPhase(p.phase),
@@ -348,7 +368,7 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
         select: { id: true, title: true, dueDate: true },
       })
     : null;
-  const main = isRealMember
+  let main = isRealMember
     ? mainRecommendation({
         waiting,
         decisions,
@@ -356,6 +376,11 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
         step: currentPhase && hereStep ? { key: hereStep.key, label: stepName(hereStep.key), href: `${base}/${PHASE_OVERVIEW_PATH[currentPhase.phase]}?step=${hereStep.key}` } : null,
       })
     : null;
+  // A new member meets a task to start with, or the one they took, before the phase's own step (#1000).
+  const firstHelp = isRealMember && userId && !isLead && !project.abandonedAt && main?.source.kind === "step" ? await loadFirstHelp(slug, userId) : null;
+  if (main && firstHelp && (firstHelp.state === "offer" || firstHelp.state === "mine")) {
+    main = { source: { kind: "card", id: firstHelp.card.id }, title: firstHelp.card.title, href: `${base}/tasks?card=${firstHelp.card.id}&fran=karta`, reason: firstHelp.state === "mine" ? "yours" : "firstTask" };
+  }
   // Teamets arbete denna vecka: open cards dated this week, and late ones (members only).
   const week = isRealMember
     ? teamWeek(
@@ -482,6 +507,13 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
     </section>
   ) : null;
 
+  // Private start (#1000): after what people wait for, before the phase's own steps.
+  // Work the platform's agents handed in can wait; a person's can't.
+  const mainReview = main?.source.kind === "decision" ? decisions.find((d) => d.kind === "review" && main?.source.kind === "decision" && d.id === main.source.id) : undefined;
+  const reviewCard = mainReview ? allCards.find(({ c }) => c.id === mainReview.cardId)?.c : undefined;
+  const byPerson = !!reviewCard?.assignee && reviewCard.assignee.id !== userId && !(await agentUserIds()).has(reviewCard.assignee.id);
+  const urgent = !!main && ["waitingOnYou", "dueSoon", "overdue"].includes(main.reason) && (!mainReview || byPerson);
+  const startNow = threeColumns && isRealMember && userId && !askDream && !urgent ? await loadStartNow(project, userId) : null;
   const dreamBox = askDream && <DreamConfirm slug={slug} purpose={askDream.text} fromGuide={askDream.fromGuide} />;
   // What else Hem has for the team: under the map, above the old path.
   const extras = (
@@ -531,12 +563,12 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
         data={{
           base, slug, title: project.title,
           dream: shareDescription({ summary: project.summary, dream: words.dream, description: project.description }),
-          main, me: userId, canAct: isRealMember, isLead,
+          main, review: isRealMember && reviewCard ? (({ review, ...c }) => (review ? { ...c, review } : null))(toPathCard(reviewCard)) : null, me: userId, canAct: isRealMember, isLead,
           phases: phases.map((p, i) => ({ ...p, loose: timeline.phases[i].loose.map(toPathCard) })),
           untagged: timeline.untagged.map(toPathCard),
           team: team.map((m) => m.user),
         }}
-        now={dreamBox || undefined}
+        now={dreamBox || (startNow && <StartNowBox slug={slug} projectId={project.id} now={startNow} />) || undefined}
         news={news}
         tail={
           <>

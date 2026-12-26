@@ -18,6 +18,9 @@ import { handwritingFontThin } from "@/lib/fonts";
 import ProjectTopNav from "./ProjectTopNav";
 import ProjectQuickActions from "./ProjectQuickActions";
 import { getMemberNextSteps } from "@/lib/memberNextSteps";
+import { loadStartNow } from "@/lib/startNow";
+import { loadFirstHelp } from "@/lib/firstHelp";
+import FirstHelpBox from "./FirstHelpBox";
 import { toProxyUrl } from "@/lib/storageUrl";
 import { BOX, DISPLAY } from "./pageStyle";
 
@@ -48,7 +51,7 @@ export default async function ProjectHero({ slug, locale }: { slug: string; loca
   if (project.hiddenAt && !membership && !isLead) notFound();
   const isRealMember = !!membership && membership.role !== "FOLLOWER";
 
-  const [founderWords, likes, canLeave, joinRequest, ticked, nextSteps] = await Promise.all([
+  const [founderWords, likes, canLeave, joinRequest, ticked, nextSteps, firstHelp] = await Promise.all([
     getFounderWords(project.id, project.description),
     getLikeCommentData("project", project.id, userId ?? null),
     isRealMember && userId ? isLastFounder(project.id, userId).then((last) => !last) : Promise.resolve(false),
@@ -56,8 +59,10 @@ export default async function ProjectHero({ slug, locale }: { slug: string; loca
     prisma.initiativeChecklistItem.findMany({ where: { projectId: project.id, completedAt: { not: null } }, select: { itemKey: true } }),
     // A member's next step goes on the card (#272); the full list is in Arbetsyta.
     isRealMember && userId && !project.abandonedAt
-      ? getMemberNextSteps({ project: { id: project.id, slug, phase: project.phase, joinRequestCount: project._count.joinRequests }, userId, isLead })
+      ? getMemberNextSteps({ project: { id: project.id, slug, phase: project.phase, joinRequestCount: project._count.joinRequests }, userId, isLead, startNow: isLead ? await loadStartNow(project, userId) : null })
       : Promise.resolve([]),
+    // Someone new in the team meets a task to start with (#1000).
+    isRealMember && userId && !isLead && !project.abandonedAt && !project.removedAt ? loadFirstHelp(slug, userId) : Promise.resolve(null),
   ]);
   const nextStep = nextSteps[0];
   // Without a picture: the dream, or else what the project is. That line then
@@ -107,7 +112,7 @@ export default async function ProjectHero({ slug, locale }: { slug: string; loca
               </div>
 
               {/* All the text on the right: the name and what it is, who they are, the way in */}
-              <div className="flex min-w-0 flex-col justify-between gap-4 lg:py-1">
+              <div className={`flex min-w-0 flex-col justify-between gap-4 lg:py-1 ${firstHelp ? "order-first lg:order-none" : ""}`}>
                 <div className={content.summary && !summaryOnCover ? undefined : "lg:sr-only"}>
                   {/* From lg the name is in the header (ProjectTopNav); here it stays as the page's heading. */}
                   <div className={`${DISPLAY} flex items-center gap-3 text-[26px] font-bold leading-tight tracking-tight text-dark-slate sm:text-[30px] lg:sr-only`}>
@@ -155,7 +160,7 @@ export default async function ProjectHero({ slug, locale }: { slug: string; loca
                 )}
 
                 {/* A member's next step (#272): the first of what waits, and the way to the rest */}
-                {isRealMember && (
+                {firstHelp ? <FirstHelpBox slug={slug} help={firstHelp} name={membership?.user.name?.split(" ")[0] ?? null} /> : isRealMember && (
                   <div className="rounded-xl border-2 border-coral/30 bg-coral/5 p-3">
                     <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-coral">{t("heroNextStepHeading")}</p>
                     {nextStep ? (

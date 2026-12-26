@@ -20,13 +20,15 @@ import AgentFace from "@/components/ai/AgentFace";
 import { Check, ChevronDown, ChevronUp, Flag, Lock, Sparkles, Sprout, Trophy, Vote, X } from "lucide-react";
 import { openCoachDock, setCoachNudgeOnPage } from "@/components/CoachDock";
 import type { CoachCorner } from "@/app/coach-actions";
+import HowDidItGo from "@/components/HowDidItGo";
+import type { PathReview } from "./ReviewBox";
 import { approveCard, finishCard, takeCard } from "./path-actions";
 import PendingDecisions, { type DecisionDates } from "./PendingDecisions";
 import CoachOffers, { type OffersData } from "./CoachOffers";
 import type { Recommendation } from "@/lib/homeRecommendation";
 
 export type PathPerson = { id: string; name: string | null; image: string | null };
-export type PathCard = { id: string; title: string; column: string; done: boolean; worth: number; assignee: PathPerson | null; earned: { person: PathPerson; tokens: number }[] };
+export type PathCard = { id: string; title: string; column: string; done: boolean; worth: number; assignee: PathPerson | null; earned: { person: PathPerson; tokens: number }[]; review?: PathReview };
 export type PathStep = { key: string; label: string; done: boolean; here: boolean; cards: PathCard[]; decision: string | null };
 export type PathPhase = { key: string; label: string; color: string; state: "done" | "current" | "next"; steps: PathStep[]; guide: string };
 /** key: the decision's key in Tidsplanen (lib/decisionDates.ts); none for a card to approve. */
@@ -193,7 +195,14 @@ export default function WorkspacePath({ data, aside, below, asideTitle, asideOpe
       router.refresh();
     });
   };
-  const finish = (c: PathCard) => run(() => finishCard(c.id), c.worth);
+  const [finishing, setFinishing] = useState<PathCard | null>(null);
+  const finish = setFinishing;
+  const handIn = async (c: PathCard, text: string) => {
+    const res = await finishCard(c.id, text);
+    if (!res.ok) return t("error", { error: res.error });
+    setFinishing(null);
+    run(async () => res, c.worth);
+  };
   const take = (c: PathCard) => run(() => takeCard(c.id));
 
   // One row for a card: tick, title, worth, who (or "Ta").
@@ -692,6 +701,7 @@ export default function WorkspacePath({ data, aside, below, asideTitle, asideOpe
           </aside>
         )}
       </div>
+      {finishing && <HowDidItGo title={finishing.title} isLead={data.isLead} onClose={() => setFinishing(null)} send={(text) => handIn(finishing, text)} />}
     </>
   );
 }
