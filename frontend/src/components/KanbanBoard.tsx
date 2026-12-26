@@ -18,6 +18,7 @@ import {
   useSensors,
 } from "@dnd-kit/core";
 import { sortableKeyboardCoordinates } from "@dnd-kit/sortable";
+import { handInVersion } from "@/lib/taskCardRules";
 import { deleteCard, handInFromCard, loadCardNow, moveCard } from "@/app/[locale]/projects/[slug]/(workspace)/kanban/actions";
 import {
   ChunkErrorBoundary,
@@ -29,6 +30,7 @@ import {
   COLUMN_ORDER,
   categoryRank,
   cardSeen,
+  mapCard,
   upsertCard,
   type Card,
   type PayoutAnswer,
@@ -418,7 +420,13 @@ export default function KanbanBoard({
   // Shared by the normal drag flow and the payout dialog's confirm button —
   // optimistic column update + the actual /api/kanban/move call, with
   // rollback on failure.
-  function performMove(cardId: string, sourceCol: string, targetCol: string, overrides?: MoveOverrides, seen?: string) {
+  // Your own moves of one card go one after the other: each names the hand-in
+  // the one before it left behind. False: that one was refused, so the rest stop.
+  const ownMoves = useRef(new Map<string, Promise<string | null | false>>());
+
+  function performMove(card: Card, sourceCol: string, targetCol: string, overrides?: MoveOverrides, seen?: string) {
+    const cardId = card.id;
+    const before = ownMoves.current.get(cardId);
     let previousColumns: Columns | undefined;
     setColumns((prev) => {
       previousColumns = prev;
@@ -430,18 +438,23 @@ export default function KanbanBoard({
       };
     });
 
-    (async () => {
+    const move = (async (): Promise<string | null | false> => {
+      const left = await before;
+      if (left === false) return false;
       try {
         const res = await fetch("/api/kanban/move", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ cardId, newColumn: targetCol, overrides, from: sourceCol, seen }),
+          body: JSON.stringify({ cardId, newColumn: targetCol, overrides, from: sourceCol, version: left === undefined ? handInVersion(card) : left, seen }),
           keepalive: true,
         });
         if (!res.ok) {
           const body = await res.json().catch(() => null);
           throw new Error(typeof body?.error === "string" ? body.error : "");
         }
+        const { version } = (await res.json()) as { version: string | null };
+        setColumns((prev) => mapCard(prev, cardId, (c) => ({ ...c, handedInAt: version })));
+        return version;
       } catch (e) {
         if (previousColumns) setColumns(previousColumns);
         // Say why instead of a silent jump back (e.g. open subtasks).
@@ -451,12 +464,15 @@ export default function KanbanBoard({
           const now = await loadCardNow(cardId).catch(() => null);
           if (now) setColumns((prev) => upsertCard(prev, now as Card));
           setMoveError(t("moveChanged"));
-          return;
+          return false;
         }
         const reason = e instanceof Error && !(e instanceof TypeError) ? e.message : "";
         setMoveError(reason ? t("moveFailed", { reason }) : t("moveFailedUnknown"));
+        return false;
       }
     })();
+    ownMoves.current.set(cardId, move);
+    void move.then(() => { if (ownMoves.current.get(cardId) === move) ownMoves.current.delete(cardId); });
   }
 
   // The card itself moved the task on the server (#990): show it where it is.
@@ -473,11 +489,11 @@ export default function KanbanBoard({
   // ticking a done card opens it again.
   function checkFromList(card: Card) {
     const source = card.column;
-    if (source === "DONE") return performMove(card.id, source, "TODO");
+    if (source === "DONE") return performMove(card, source, "TODO");
     const target = isLead ? "DONE" : "REVIEW";
     if (source === target) return;
     if (target === "DONE") return askPayout(card, source);
-    performMove(card.id, source, target);
+    performMove(card, source, target);
   }
 
   function askPayout(card: Card, sourceCol: string) {
@@ -495,9 +511,9 @@ export default function KanbanBoard({
     if (!pendingDonePayout) return;
     const { card, sourceCol, seen, handIn, answer } = pendingDonePayout;
     setPendingDonePayout(null);
-    if (!answer) return performMove(card.id, sourceCol, "DONE", overrides, seen);
+    if (!answer) return performMove(card, sourceCol, "DONE", overrides, seen);
     const res = await (handIn === undefined
-      ? moveCard(card.id, "DONE", overrides, { from: sourceCol, seen })
+      ? moveCard(card.id, "DONE", overrides, { from: sourceCol, version: handInVersion(card), seen })
       : handInFromCard(card.id, handIn, seen, overrides)
     ).catch(() => ({ error: "failed" }));
     answer("error" in res ? { error: String(res.error) } : { column: "column" in res ? res.column : res.card.column });
@@ -533,13 +549,11 @@ export default function KanbanBoard({
     // Only a lead's move can actually reach Done (see redirect above) — that's
     // the approval act that mints tokens, so preview/confirm who gets paid
     // before the card actually moves, instead of moving it right away.
-    if (targetCol === "DONE") {
-      const card = (columns[sourceCol as keyof Columns] as Card[]).find((c) => c.id === cardId);
-      if (card) askPayout(card, sourceCol);
-      return;
-    }
-
-    performMove(cardId, sourceCol, targetCol);
+    // The card as it was when it was picked up, not as it became meanwhile.
+    const card = activeCard ?? (columns[sourceCol as keyof Columns] as Card[]).find((c) => c.id === cardId);
+    if (!card) return;
+    if (targetCol === "DONE") return askPayout(card, sourceCol);
+    performMove(card, sourceCol, targetCol);
   }
 
   // Upserts by id: a new card arrives both from the create action's answer
@@ -597,9 +611,9 @@ export default function KanbanBoard({
   return (
     <div>
       {moveError && (
-        <div role="alert" className="mb-2 flex items-start justify-between gap-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-dark-slate">
-          <span>{moveError}</span>
-          <button type="button" onClick={() => setMoveError(null)} className="shrink-0 text-dark-slate/60 hover:text-dark-slate">{t("dismiss")}</button>
+        <div role="alert" className="fixed inset-x-4 bottom-20 z-40 mx-auto flex max-w-[560px] items-center gap-3 rounded-2xl bg-[#FDECE6] px-4 py-3 text-[15px] font-semibold text-[#1D2B26] shadow-lg">
+          <span className="flex-1">{moveError}</span>
+          <button type="button" onClick={() => setMoveError(null)} className="min-h-11 shrink-0 px-2 underline underline-offset-2">{t("dismiss")}</button>
         </div>
       )}
       {/* Where the person came from (?fran=, #840): a named way back. */}

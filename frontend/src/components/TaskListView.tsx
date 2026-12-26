@@ -14,7 +14,8 @@ import {
   toggleSubtask,
 } from "@/app/[locale]/projects/[slug]/(workspace)/kanban/actions";
 import GithubCardMeta from "@/components/GithubCardMeta";
-import { cardSeen, upsertCard, type Card as BoardCard, type Columns as BoardColumns } from "./kanbanShared";
+import { handInVersion } from "@/lib/taskCardRules";
+import { cardSeen, mapCard, upsertCard, type Card as BoardCard, type Columns as BoardColumns } from "./kanbanShared";
 import { CATEGORY_LABEL_KEYS, CATEGORY_ORDER } from "@/lib/kanbanCategories";
 import { COLUMN_LABEL_KEYS } from "@/lib/kanbanColumns";
 
@@ -166,12 +167,17 @@ export default function TaskListView({
   function handleConfirmDonePayout(overrides: MoveOverrides) {
     if (!pendingDonePayout) return;
     const { card, seen } = pendingDonePayout;
-    const previousColumn = card.column as keyof Columns;
     setPendingDonePayout(null);
-    handleCardMoved(card.id, "DONE");
+    moveRow(card, "DONE", overrides, seen);
+  }
+
+  function moveRow(card: Card, target: keyof Columns, overrides?: MoveOverrides, seen?: string) {
+    const previousColumn = card.column as keyof Columns;
+    setMoveError(null);
+    handleCardMoved(card.id, target);
     void (async () => {
-      const res = await moveCard(card.id, "DONE", overrides, { from: card.column, seen }).catch(() => ({ error: "" }));
-      if (!("error" in res)) return;
+      const res = await moveCard(card.id, target, overrides, { from: card.column, version: handInVersion(card as BoardCard), seen }).catch(() => ({ error: "" }));
+      if (!("error" in res)) return setColumns((prev) => mapCard(prev as BoardColumns, card.id, (c) => ({ ...c, handedInAt: res.card.handedInAt })) as Columns);
       const stale = res.error === "gone" || res.error === "changed";
       const now = stale ? await loadCardNow(card.id).catch(() => null) : null;
       if (now) setColumns((prev) => upsertCard(prev as BoardColumns, now as BoardCard) as Columns);
@@ -182,7 +188,7 @@ export default function TaskListView({
 
   return (
     <div className="max-w-2xl">
-      {moveError && <p role="alert" className="mb-3 rounded-lg bg-[#FCEAE6] p-3 text-[15px] font-semibold text-[#A12B1B]">{moveError}</p>}
+      {moveError && <div role="alert" className="fixed inset-x-4 bottom-20 z-40 mx-auto flex max-w-[560px] items-center gap-3 rounded-2xl bg-[#FDECE6] px-4 py-3 text-[15px] font-semibold text-[#1D2B26] shadow-lg"><span className="flex-1">{moveError}</span><button type="button" onClick={() => setMoveError(null)} className="min-h-11 shrink-0 px-2 underline underline-offset-2">{tBoard("dismiss")}</button></div>}
       {stepFilter && (
         <span className="mb-3 inline-flex items-center gap-1 rounded-lg border border-action/40 bg-mint px-2.5 py-1 text-xs font-semibold text-action">
           {tBoard("stepFilter", { step: tStep(stepFilter as Parameters<typeof tStep>[0]) })}
@@ -217,7 +223,7 @@ export default function TaskListView({
           onOpenAdd={() => setAddingInColumn(col.key)}
           onCloseAdd={() => setAddingInColumn(null)}
           onCardAdded={handleCardAdded}
-          onCardMoved={handleCardMoved}
+          onMoveRow={moveRow}
           onCardDeleted={handleCardDeleted}
           onSubtasksChanged={handleSubtasksChanged}
           onRequestDonePayout={(card) => { setMoveError(null); setPendingDonePayout({ card, seen: cardSeen(card as BoardCard) }); }}
@@ -251,7 +257,7 @@ function SectionGroup({
   onOpenAdd,
   onCloseAdd,
   onCardAdded,
-  onCardMoved,
+  onMoveRow,
   onCardDeleted,
   onSubtasksChanged,
   onRequestDonePayout,
@@ -269,7 +275,7 @@ function SectionGroup({
   onOpenAdd: () => void;
   onCloseAdd: () => void;
   onCardAdded: (card: Card) => void;
-  onCardMoved: (id: string, toColumn: keyof Columns) => void;
+  onMoveRow: (card: Card, target: keyof Columns) => void;
   onCardDeleted: (id: string) => void;
   onSubtasksChanged: (id: string, subtasks: Subtask[]) => void;
   onRequestDonePayout: (card: Card) => void;
@@ -313,25 +319,16 @@ function SectionGroup({
               onSubtasksChanged={(subtasks) => onSubtasksChanged(card.id, subtasks)}
               onCheck={() => {
                 if (card.column === "DONE") {
-                  onCardMoved(card.id, "TODO");
-                  startTransition(async () => {
-                    try { await moveCard(card.id, "TODO"); }
-                    catch { onCardMoved(card.id, "DONE"); }
-                  });
+                  onMoveRow(card, "TODO");
                 } else {
                   // Regular members can't mark a card done directly — it goes to Review for a lead to approve.
                   const target: keyof Columns = isLead ? "DONE" : "REVIEW";
-                  const previousColumn = card.column as keyof Columns;
-                  if (target === previousColumn) return;
+                  if (target === card.column) return;
                   if (target === "DONE") {
                     onRequestDonePayout(card);
                     return;
                   }
-                  onCardMoved(card.id, target);
-                  startTransition(async () => {
-                    try { await moveCard(card.id, target); }
-                    catch { onCardMoved(card.id, previousColumn); }
-                  });
+                  onMoveRow(card, target);
                 }
               }}
               onDelete={() => {

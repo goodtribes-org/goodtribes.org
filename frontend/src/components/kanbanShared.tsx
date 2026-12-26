@@ -158,6 +158,10 @@ export function cardSeen(c: Card): string {
 /** What the payout dialog is asked about: the card, as it was when it opened, and how it went if a lead finishes it. */
 export type PayoutAnswer = { error?: string; column?: string; cancelled?: true };
 
+export function mapCard(prev: Columns, id: string, change: (c: Card) => Card): Columns {
+  return Object.fromEntries(Object.entries(prev).map(([k, cards]) => [k, cards.map((c) => (c.id === id ? change(c) : c))])) as Columns;
+}
+
 export function upsertCard(prev: Columns, incoming: Card): Columns {
   const existing = Object.values(prev).flat().find((c) => c.id === incoming.id);
   const merged = existing ? { ...existing, ...incoming } : incoming;

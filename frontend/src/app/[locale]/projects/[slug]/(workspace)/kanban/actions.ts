@@ -13,7 +13,7 @@ import { isValidCategory } from "@/lib/kanbanCategories";
 import { publishToKanban } from "@/lib/redis";
 import { handInCard } from "@/lib/handIn";
 import { withoutQuestion } from "@/lib/cardAwaitingRules";
-import { moveFromBoard, moveKanbanCard, type MoveOverrides } from "@/lib/kanbanMove";
+import { moveFromBoard, moveKanbanCard, type HeldMove, type MoveOverrides } from "@/lib/kanbanMove";
 import {
   assertNotGithubCard,
   assertNotGithubSubtask,
@@ -647,7 +647,7 @@ export async function setCardOpenToPublic(cardId: string, open: boolean) {
   return { ok: true, card: updated };
 }
 
-export async function moveCard(cardId: string, newColumn: string, overrides?: MoveOverrides, held?: { from: string; seen: string }) {
+export async function moveCard(cardId: string, newColumn: string, overrides?: MoveOverrides, held?: HeldMove) {
   const session = await auth();
   if (!session?.user?.id) return { error: "Not logged in" };
 
