@@ -1,12 +1,14 @@
 import type { KanbanCard } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { publishToKanban } from "@/lib/redis";
+import { isBlockedCard } from "@/lib/firstTasks";
 
 // A first task several people can do, each for themselves (#1010). The task
 // (forMany) stays open at the same address; whoever takes it gets an ordinary
 // card of their own (forManyFromId), and that one is handed in, approved and
-// paid like any other. Nothing here mints anything, and a CHECK in the
-// database keeps the task itself free, open and unpaid.
+// paid like any other. That card is theirs for good: it is never given to
+// someone else or opened again. Nothing here mints anything, and the database
+// keeps the task free, open and unpaid (a CHECK) and one card each (unique).
 
 /** For moves and edits that would close or give away the task itself. */
 export const FOR_MANY = "for_many";
@@ -18,7 +20,8 @@ export const myCardFrom = (taskId: string, userId: string) =>
 
 /**
  * Take it: a card of one's own, at most one each. Taking it again gives the
- * card one already has. Null when the task isn't open to several any more.
+ * card one already has. Null when the task isn't open to several any more, or
+ * waits for another task: one's own card would not know about that.
  */
 export async function takeForMany(taskId: string, userId: string): Promise<{ cardId: string; isNew: boolean } | null> {
   const taken = await prisma.$transaction(async (tx) => {
@@ -28,6 +31,7 @@ export async function takeForMany(taskId: string, userId: string): Promise<{ car
     if (!task?.forMany) return null;
     const mine = await tx.kanbanCard.findFirst({ where: { forManyFromId: taskId, assigneeId: userId }, orderBy: { createdAt: "desc" }, select: { id: true } });
     if (mine) return { cardId: mine.id, card: null };
+    if (await isBlockedCard(taskId)) return null;
     const last = await tx.kanbanCard.aggregate({ where: { projectSlug: task.projectSlug, column: "TODO" }, _max: { order: true } });
     const card = await tx.kanbanCard.create({
       data: {

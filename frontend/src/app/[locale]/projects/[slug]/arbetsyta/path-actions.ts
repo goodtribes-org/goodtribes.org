@@ -6,6 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { isRealMember } from "@/lib/authz";
 import { handInCard } from "@/lib/handIn";
 import { takeForMany } from "@/lib/forMany";
+import { isBlockedCard } from "@/lib/firstTasks";
 import { isForOthers, OWN_DREAM } from "@/lib/microTask";
 import { updateCard } from "@/app/[locale]/projects/[slug]/(workspace)/kanban/actions";
 
@@ -47,6 +48,7 @@ export async function takeCard(cardId: string): Promise<PathResult> {
   if (card.assigneeId) return { ok: false, error: "taken" };
   if (card.forMany) {
     if (isForOthers(card, userId)) return { ok: false, error: OWN_DREAM };
+    if (await isBlockedCard(cardId)) return { ok: false, error: "blocked" };
     const own = await takeForMany(cardId, userId);
     revalidatePath(`/projects/${card.projectSlug}/arbetsyta`);
     return own ? { ok: true, cardId: own.cardId } : { ok: false, error: "taken" };

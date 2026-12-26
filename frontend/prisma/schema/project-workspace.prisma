@@ -164,7 +164,7 @@ model KanbanCard {
   @@index([projectSlug, column])
   @@index([projectSlug, phase])
   @@index([openToPublic, assigneeId])
-  @@index([forManyFromId])
+  @@unique([forManyFromId, assigneeId])
   @@index([projectSlug, source])
   @@index([awaitingDecisionId])
   @@index([awaitingGateDecisionId])

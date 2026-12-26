@@ -1,5 +1,6 @@
 import { isForOthers } from "@/lib/microTask";
 import { takeForMany } from "@/lib/forMany";
+import { isBlockedCard } from "@/lib/firstTasks";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { hasProjectRole, isCardClaimant, isRealMember, PROJECT_LEAD_ROLES } from "@/lib/authz";
@@ -80,6 +81,7 @@ type CardRow = {
   assigneeId: string | null;
   openToPublic: boolean;
   forMany: boolean;
+  forManyFromId: string | null;
   source: string;
   project: { id: string };
   subtasks: { done: boolean }[];
@@ -94,6 +96,7 @@ const CARD_SELECT = {
   assigneeId: true,
   openToPublic: true,
   forMany: true,
+  forManyFromId: true,
   source: true,
   project: { select: { id: true } },
   subtasks: { select: { done: true } },
@@ -106,7 +109,8 @@ async function check(kind: CoachActionKind, card: CardRow | null, userId: string
   const member = await isRealMember(card.project.id, userId);
   const base = { kind, cardId: card.id, projectSlug: card.projectSlug, title: card.title };
   if (kind === "take_card") {
-    if (!OPEN_FOR_TAKING.includes(card.column) || card.assigneeId) return null;
+    if (!OPEN_FOR_TAKING.includes(card.column) || card.assigneeId || card.forManyFromId) return null;
+    if (card.forMany && (await isBlockedCard(card.id))) return null;
     return member || card.openToPublic ? base : null;
   }
   // mark_done: the same gate as moveKanbanCard, and not while subtasks are open

@@ -23,6 +23,7 @@ import FirstTaskEditor from "@/components/FirstTaskEditor";
 import GithubCardMeta from "@/components/GithubCardMeta";
 import KanbanCardModalSubtasks from "@/components/KanbanCardModalSubtasks";
 import TaskTalk, { Bubble } from "@/components/TaskTalk";
+import { NEW_ACCOUNT_MAX_OPEN } from "@/lib/firstTaskLimits";
 import { takeHandInDraft } from "@/components/HowDidItGo";
 import { cardSeen, CATEGORY_META, PRIORITY_LABEL_KEYS, PRIORITY_META, toDateInput, type Card, type Comment, type Member, type PayoutAnswer, type Subtask } from "@/components/kanbanShared";
 import { CATEGORY_LABEL_KEYS } from "@/lib/kanbanCategories";
@@ -110,7 +111,7 @@ function TaskCardImpl({ card, project, members, currentUserId, isMember, isLead,
   };
   const open = (p: Panel | undefined, keep = "") => { setAsk(p); setText(keep); setError(undefined); };
   // The board's own sentences are Swedish; its codes are English and say nothing to a reader.
-  const why = (e: unknown) => (e === "gone" || e === "changed" || e === "not_yours" || e === "own_dream" || e === "for_many" ? t(e) : typeof e === "string" && locale === "sv" && /[åäö]/i.test(e) ? e : t("failed"));
+  const why = (e: unknown) => (e === "gone" || e === "changed" || e === "not_yours" || e === "own_dream" || e === "for_many" || e === "blocked" ? t(e) : e === "This task is waiting on another task" ? t("blocked") : e === "new_account_cap" ? tFirst("newAccountCap", { count: NEW_ACCOUNT_MAX_OPEN }) : typeof e === "string" && locale === "sv" && /[åäö]/i.test(e) ? e : t("failed"));
 
   /** Runs something against the server; it returns an error to show, or nothing. */
   async function run(act: () => Promise<string | void>) {
@@ -231,7 +232,7 @@ function TaskCardImpl({ card, project, members, currentUserId, isMember, isLead,
 
   const status = { github: "GitHub", free: t(c.forMany ? "statusMany" : c.column === "BACKLOG" ? "statusWish" : "statusFree"), mine: t("statusMine"), theirs: t("statusTheirs", { name: who }), handedIn: t("statusHandedIn"), approve: t("statusApprove"), done: t("statusDone") }[view];
   const wrap = panel ? "px-5" : "px-5 sm:px-8";
-  const showFooter = !editing && !locked && ((view === "free" && (canWork || !!c.openToPublic)) || view === "mine" || view === "approve" || (view === "handedIn" && mine));
+  const showFooter = !editing && !locked && !(c.forManyFromId && !c.assigneeId) && ((view === "free" && (canWork || !!c.openToPublic)) || view === "mine" || view === "approve" || (view === "handedIn" && mine));
 
   return (
     <CardDialog label={c.title} panel={panel} onClose={onClose}>
@@ -251,7 +252,7 @@ function TaskCardImpl({ card, project, members, currentUserId, isMember, isLead,
               if (bad) return bad;
               patch({ title, description: description || null });
               if (isLead && reason !== (c.firstTaskWhy ?? "")) {
-                const no = failed(await saveFirstTask(card.id, !!c.openToPublic, { why: reason, time: c.firstTaskTime, place: c.firstTaskPlace, choose: !!c.firstTaskChoose, question: c.firstTaskQuestion, maxOffers: c.firstTaskMaxOffers, many: !!c.forMany }));
+                const no = failed(await saveFirstTask(card.id, !!c.openToPublic, { why: reason, time: c.firstTaskTime, place: c.firstTaskPlace, choose: !!c.firstTaskChoose, question: c.firstTaskQuestion, maxOffers: c.firstTaskMaxOffers, many: !!c.forMany, wasMany: !!c.forMany }));
                 if (no) return no;
                 patch({ firstTaskWhy: reason || null });
               }
@@ -328,9 +329,9 @@ function TaskCardImpl({ card, project, members, currentUserId, isMember, isLead,
                   <div className={`grid gap-4 pb-2 pt-2 ${panel ? "" : "sm:grid-cols-2"}`}>
                     {isMember && (
                       <>
-                        {!c.forMany && <Field label={t("whoDoes")}>
+                        {!c.forMany && !c.forManyFromId && <Field label={t("whoDoes")}>
                           <select value={c.assigneeId ?? ""} onChange={(e) => { const id = e.target.value || null; void choose({ assigneeId: id }, { assigneeId: id, assignee: members.find((m) => m.id === id) ?? null }); }} className={FIELD}>
-                            {!c.forManyFromId && <option value="">{t("whoever")}</option>}
+                            <option value="">{t("whoever")}</option>
                             {members.filter((m) => m.id === c.assigneeId || !isForOthers(c, m.id)).map((m) => <option key={m.id} value={m.id}>{m.name ?? t("someone")}</option>)}
                             {/* A helper or an agent isn't in the team's list, but has the card. */}
                             {c.assigneeId && !members.some((m) => m.id === c.assigneeId) && <option value={c.assigneeId}>{who}</option>}
@@ -365,7 +366,7 @@ function TaskCardImpl({ card, project, members, currentUserId, isMember, isLead,
                       </select>
                     </Field>
                     <div className={`grid gap-4 ${panel ? "" : "sm:col-span-2"}`}>
-                      {isLead && (
+                      {isLead && !c.forManyFromId && (
                         <div>
                           <label className={`flex min-h-11 cursor-pointer items-center gap-3 text-[16px] ${INK}`}>
                             <input type="checkbox" checked={!!c.openToPublic} className="h-5 w-5 accent-[var(--c)]" onChange={(e) => { const next = e.target.checked; void keep({ openToPublic: next, ...(next ? {} : { forMany: false }) }, () => setCardOpenToPublic(card.id, next)); }} />
@@ -413,7 +414,7 @@ function TaskCardImpl({ card, project, members, currentUserId, isMember, isLead,
             {showFooter && view === "free" && !forOthers && (isMember || (currentUserId && !c.firstTaskChoose) ? (
               <>
                 <div className="flex flex-wrap items-center gap-2"><button type="button" disabled={busy} onClick={take} className={SOLID}>{t("take")}</button>{isMember && <button type="button" onClick={() => talk.current?.focus()} className={SOFT}><MessageCircle aria-hidden className="h-5 w-5" />{t("askFirst")}</button>}</div>
-                <p className="m-0 mt-2 text-[14px] text-[#56605B]">{t("canGiveBack")}</p>
+                <p className="m-0 mt-2 text-[14px] text-[#56605B]">{!isMember && c.forMany ? tFirst("sheetWhoSeesMany") : t("canGiveBack")}</p>
               </>
             ) : <Link href={`/projects/${card.projectSlug}/stod#forsta-uppgifter`} className={SOLID}>{t(c.firstTaskChoose ? "signUp" : "take")}</Link>)}
             {showFooter && view === "mine" && !ask && (

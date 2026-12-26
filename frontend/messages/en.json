@@ -174,7 +174,8 @@
     "agreeCodeOfConduct": "I have read and agree to the <link>GoodTribes Code of Conduct</link>",
     "dreamLoginTitle": "Log in and your project gets created",
     "dreamLoginSubtitle": "Your answers are saved. Enter your email and we'll send you a link – it works whether you're new or already have an account. Once you click it, you're back with your answers and can create the project.",
-    "dreamSaved": "Your dream is saved"
+    "dreamSaved": "Your dream is saved",
+    "manyLoginSubtitle": "Enter your email and we'll send you a link back to the task. It works whether you're new or already have an account."
   },
   "SitePageEditor": {
     "edit": "Edit",
@@ -6327,7 +6328,7 @@
     "whoMany": "Several people, each on their own",
     "whoManyHelp": "The task stays open, and everyone who takes it gets a card of their own. Good when you want answers from many people.",
     "saveFailed": "It couldn't be saved. Reload the page and try again.",
-    "sheetWhoSeesMany": "You get a card of your own on the project's task board, which every visitor can see with your name and what you write. Don't write anything private about yourself or others. You start following the project and can leave the task whenever you like.",
+    "sheetWhoSeesMany": "You get your own card and start following the project. Anyone can see your name and what you write on the card, so keep personal details out. You can give the task back until you submit it.",
     "submitMany": "I'll do it",
     "loginNoteMany": "Not logged in? You log in with your email and come back here.",
     "continueMine": "Continue your task",
@@ -6338,7 +6339,8 @@
     "help_HOUR1": "Help out for an hour",
     "help_HOURS2_4": "Help out for a few hours",
     "help_RECURRING": "Help out now and then",
-    "help_ANY": "Help out with a task"
+    "help_ANY": "Help out with a task",
+    "submitManyLogin": "Log in to continue"
   },
   "FirstTasksDiscover": {
     "readTask": "Read about the task",
@@ -9020,7 +9022,8 @@
     "error_onCard": "the task has steps left. Open it and finish it there.",
     "error_changed": "the task changed just now. Try again.",
     "forOthers": "For another reader · optional",
-    "error_own_dream": "it is for someone other than whoever wrote the dream."
+    "error_own_dream": "it is for someone other than whoever wrote the dream.",
+    "error_blocked": "it is waiting for another task."
   },
   "MyDay": {
     "onlyYou": "Only you see this order. The tasks are still in their projects.",
@@ -9181,7 +9184,8 @@
     "own_dream": "Someone reading it for the first time sees whether it comes across. You can carry on even if nobody takes the task.",
     "inviteSomeone": "Invite someone",
     "statusMany": "Open to several",
-    "for_many": "This task is open to several people, so nobody is given the task itself. Whoever takes it gets a card of their own."
+    "for_many": "This task is open to several people, so nobody is given the task itself. Whoever takes it gets a card of their own.",
+    "blocked": "This task is waiting for another task. Try again when that one is done."
   },
   "NewTask": {
     "question": "What needs doing?",

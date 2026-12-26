@@ -5,7 +5,8 @@ ALTER TYPE "FirstTaskTime" ADD VALUE 'MIN30' BEFORE 'HOUR1';
 ALTER TABLE "KanbanCard" ADD COLUMN "forMany" BOOLEAN NOT NULL DEFAULT false,
 ADD COLUMN "forManyFromId" TEXT;
 
-CREATE INDEX "KanbanCard_forManyFromId_idx" ON "KanbanCard"("forManyFromId");
+-- One card each of the same task (cards without either are never compared).
+CREATE UNIQUE INDEX "KanbanCard_forManyFromId_assigneeId_key" ON "KanbanCard"("forManyFromId", "assigneeId");
 
 -- The task itself stays open and free: nobody has it, it never moves on, and
 -- so it can never pay. Whoever does it has their own card.

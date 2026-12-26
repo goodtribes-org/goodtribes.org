@@ -21,7 +21,8 @@ import {
   GITHUB_CARD_LOCKED_MESSAGE,
 } from "@/lib/githubSync";
 import { getPriorityTokenValue } from "@/lib/priorityTokens";
-import { FOR_MANY, giveBackForMany, takeForMany } from "@/lib/forMany";
+import { FOR_MANY, giveBackForMany } from "@/lib/forMany";
+import { takeFirstTask } from "@/app/[locale]/projects/[slug]/first-task-actions";
 import { cardPhaseFor, validCardStep, type CardStep } from "@/lib/phaseWork";
 import { findCardTemplate, templateStepFor } from "@/lib/cardTemplates";
 
@@ -514,8 +515,8 @@ export async function updateCard(
 
   if (data.assigneeId && data.assigneeId !== card.assigneeId && isForOthers(card, data.assigneeId)) return { error: OWN_DREAM };
   // Open to several (#1010): nobody is given the task itself, and a card that
-  // came from it is given back whole (abandonCard), never left free beside it.
-  if (data.assigneeId ? card.forMany : data.assigneeId === null && card.assigneeId && card.forManyFromId) return { error: FOR_MANY };
+  // came from it never changes hands. Its owner gives it back (abandonCard).
+  if (data.assigneeId !== undefined && (data.assigneeId || null) !== card.assigneeId && (card.forMany || card.forManyFromId)) return { error: FOR_MANY };
 
   let assigneeIsMember = false;
   if (data.assigneeId !== undefined) {
@@ -580,15 +581,14 @@ export async function claimCard(cardId: string) {
   if (!card.openToPublic) return { error: "This task is not open for public claiming" };
   if (card.column === "DONE") return { error: "This task is already done" };
   if (isForOthers(card, userId)) return { error: OWN_DREAM };
+  if (card.forMany) {
+    // The same checks and follow-up as from the project's page.
+    const own = await takeFirstTask(cardId, null);
+    if ("error" in own) return { error: own.error };
+    return { ok: true, card: await prisma.kanbanCard.findUnique({ where: { id: own.cardId ?? "" } }) };
+  }
   if (await isBlockedCard(cardId)) return { error: "This task is waiting on another task" };
   if (await isRealMember(card.project.id, userId)) return { error: "Members should assign themselves via the card editor" };
-  if (card.forMany) {
-    const own = await takeForMany(cardId, userId);
-    if (!own) return { error: "Someone already claimed this task" };
-    if (own.isNew) await logActivity(card.project.id, userId, "task_claimed", { title: card.title, cardId: own.cardId });
-    revalidatePath(`/projects/${card.projectSlug}/tasks`);
-    return { ok: true, card: await prisma.kanbanCard.findUnique({ where: { id: own.cardId } }) };
-  }
 
   const result = await prisma.kanbanCard.updateMany({
     where: { id: cardId, assigneeId: null, openToPublic: true },
@@ -651,11 +651,12 @@ export async function setCardOpenToPublic(cardId: string, open: boolean) {
   const session = await auth();
   if (!session?.user?.id) return { error: "Not logged in" };
 
-  const card = await prisma.kanbanCard.findUnique({ where: { id: cardId }, select: { projectSlug: true } });
+  const card = await prisma.kanbanCard.findUnique({ where: { id: cardId }, select: { projectSlug: true, forManyFromId: true } });
   if (!card) return { error: "Card not found" };
   const locked = await assertNotGithubCard(cardId);
   if (locked) return { error: locked };
   if (!(await isProjectLead(card.projectSlug, session.user.id))) return { error: "Not authorized" };
+  if (card.forManyFromId) return { error: FOR_MANY };
 
   const updated = await prisma.kanbanCard.update({
     where: { id: cardId },

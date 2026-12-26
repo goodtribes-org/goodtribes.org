@@ -15,6 +15,7 @@ jest.mock("../../auth", () => ({ auth: async () => (me ? { user: { id: me, name:
 import { saveFirstTask, takeFirstTask } from "@/app/[locale]/projects/[slug]/first-task-actions";
 import { takeCard } from "@/app/[locale]/projects/[slug]/arbetsyta/path-actions";
 import { abandonCard, claimCard, setCardOpenToPublic, toggleSubtask, updateCard } from "@/app/[locale]/projects/[slug]/(workspace)/kanban/actions";
+import { startStepCard } from "@/app/[locale]/projects/[slug]/(workspace)/ide/actions";
 import { giveBackForMany, takeForMany } from "@/lib/forMany";
 import { getOpenFirstTasks, getWayInTask } from "@/lib/firstTasks";
 import { handInCard } from "@/lib/handIn";
@@ -156,5 +157,84 @@ describe("a first task open to several", () => {
     expect(await takeForMany(plain.id, b)).toBeNull();
     // Whoever had begun keeps their card.
     expect(await handInCard(mine, a, "Klar", { tickSteps: true })).toMatchObject({ ok: true });
+  });
+
+  // Codex, f6a5f8ab0 and 7ebabdc57.
+  it("never lets an old form take back that several can do it", async () => {
+    const t = await task();
+    expect(await as(lead, () => saveFirstTask(t.id, true, { why: "Ny text", many: false, wasMany: false }))).toEqual({ error: "changed" });
+    expect(await prisma.kanbanCard.findUnique({ where: { id: t.id } })).toMatchObject({ forMany: true, firstTaskWhy: null });
+    expect(await as(lead, () => saveFirstTask(t.id, true, { why: "Ny text", many: false, wasMany: true }))).toEqual({ ok: true });
+    expect(await prisma.kanbanCard.findUnique({ where: { id: t.id } })).toMatchObject({ forMany: false, firstTaskWhy: "Ny text" });
+  });
+
+  it("never lets someone's own card change hands, before or after approval", async () => {
+    const t = await task({ stepKey: null, subtasks: undefined });
+    const mine = (await takeForMany(t.id, member))!.cardId;
+    await takeForMany(t.id, writer);
+    for (const assigneeId of [writer, "", null]) expect(await as(lead, () => updateCard(mine, { assigneeId }))).toEqual({ error: "for_many" });
+    expect(await as(lead, () => setCardOpenToPublic(mine, true))).toEqual({ error: "for_many" });
+    expect(await moveKanbanCard(mine, "DONE", lead, { assigneeId: writer })).toHaveProperty("error");
+    expect(await prisma.kanbanCard.findUnique({ where: { id: mine } })).toMatchObject({ assigneeId: member, column: "TODO" });
+    // The editor sends the same person along with other changes.
+    expect(await as(lead, () => updateCard(mine, { assigneeId: member, title: "Nytt namn" }))).toBeUndefined();
+    await moveKanbanCard(mine, "DONE", lead);
+    expect(await as(lead, () => updateCard(mine, { assigneeId: writer }))).toEqual({ error: "for_many" });
+    await expect(prisma.kanbanCard.update({ where: { id: mine }, data: { assigneeId: writer } })).rejects.toThrow();
+  });
+
+  it("never lets a card given back with something written be taken by anyone", async () => {
+    const t = await task();
+    const mine = (await takeForMany(t.id, member))!.cardId;
+    await prisma.kanbanCardComment.create({ data: { cardId: mine, authorId: member, body: "Halvvägs" } });
+    await giveBackForMany({ id: mine, projectSlug: slug }, member);
+    expect(await as(lead, () => takeCard(mine))).toMatchObject({ ok: false });
+    expect(await as(lead, () => startStepCard(slug, mine))).toHaveProperty("error");
+    expect(await as(a, () => claimCard(mine))).toHaveProperty("error");
+    expect(await as(lead, () => saveFirstTask(mine, true, {}))).toEqual({ error: "for_many" });
+    expect((await prisma.kanbanCard.findUnique({ where: { id: mine } }))!.assigneeId).toBeNull();
+  });
+
+  it("asks the same of a visitor on the board as on the project's page", async () => {
+    const newcomer = await user("newcomer");
+    await prisma.user.update({ where: { id: newcomer }, data: { createdAt: new Date() } });
+    const t = await task();
+    const routes: (() => Promise<unknown>)[] = [() => takeFirstTask(t.id, null), () => claimCard(t.id)];
+    // Three open ones is the most for a new account; the one they have is still shown.
+    const first = await task();
+    const had = (await takeForMany(first.id, newcomer))!.cardId;
+    for (let i = 0; i < 2; i++) await task({ forMany: false, assigneeId: newcomer, title: `Egen ${i}` });
+    for (const go of routes) expect(await as(newcomer, go)).toEqual({ error: "new_account_cap" });
+    expect(await as(newcomer, () => claimCard(first.id))).toMatchObject({ ok: true, card: { id: had } });
+    // Someone the council has excluded, and a project that isn't published.
+    await prisma.exclusionCase.create({ data: { reportedUserId: b, reportedById: lead, projectId, reason: "x", status: "resolved", decision: "project_ban" } as never });
+    for (const go of routes) expect(await as(b, go)).toEqual({ error: "Forbidden" });
+    await prisma.exclusionCase.deleteMany({ where: { projectId } });
+    await prisma.project.update({ where: { id: projectId }, data: { publishedAt: null } });
+    for (const go of routes) expect(await as(b, go)).toEqual({ error: "Not found" });
+    await prisma.project.update({ where: { id: projectId }, data: { publishedAt: new Date() } });
+    expect(await own(t.id)).toHaveLength(0);
+    // And from the board one follows the project too.
+    expect(await as(b, () => claimCard(t.id))).toMatchObject({ ok: true });
+    expect(await prisma.projectMember.findUnique({ where: { projectId_userId: { projectId, userId: b } } })).toMatchObject({ role: "FOLLOWER" });
+    await prisma.kanbanCard.deleteMany({ where: { projectSlug: slug } });
+    await prisma.notification.deleteMany({ where: { userId: newcomer } });
+    await prisma.user.delete({ where: { id: newcomer } });
+  });
+
+  it("gives nobody a card while the task waits for another one", async () => {
+    const t = await task();
+    const before = (await takeForMany(t.id, a))!.cardId;
+    const first = await prisma.kanbanCard.create({ data: { projectSlug: slug, title: "Först", column: "TODO", createdById: lead } });
+    await prisma.kanbanCardDependency.create({ data: { cardId: t.id, dependsOnId: first.id } });
+    expect(await as(member, () => takeCard(t.id))).toEqual({ ok: false, error: "blocked" });
+    expect(await as(member, () => startStepCard(slug, t.id))).toHaveProperty("error");
+    expect(await as(b, () => claimCard(t.id))).toHaveProperty("error");
+    expect(await takeForMany(t.id, b)).toBeNull();
+    // Whoever had begun goes on.
+    expect(await takeForMany(t.id, a)).toEqual({ cardId: before, isNew: false });
+    expect(await as(a, () => claimCard(t.id))).toMatchObject({ ok: true, card: { id: before } });
+    await moveKanbanCard(first.id, "DONE", lead);
+    expect(await as(member, () => takeCard(t.id))).toMatchObject({ ok: true });
   });
 });

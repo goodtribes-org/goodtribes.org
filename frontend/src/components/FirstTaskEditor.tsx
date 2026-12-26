@@ -91,7 +91,7 @@ export default function FirstTaskEditor({ card, onSaved }: { card: Card; onSaved
   const [pending, startTransition] = useTransition();
 
   function save() {
-    const fields = { why, time, place: remote ? null : place, choose, question, maxOffers: max, many: many && canMany };
+    const fields = { why, time, place: remote ? null : place, choose, question, maxOffers: max, many: many && canMany, wasMany: !!card.forMany };
     setFailed(false);
     startTransition(async () => {
       const r = await saveFirstTask(card.id, true, fields).catch(() => ({ error: "x" }));

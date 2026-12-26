@@ -1,5 +1,6 @@
 "use client";
 
+import { isNotWaitedFor } from "@/lib/microTask";
 import { PHASE_OVERVIEW_PATH, phaseOfStep } from "@/lib/projectPhase";
 import { setOpenCard } from "@/lib/openCard";
 import { useState, useTransition, useEffect, useMemo, useCallback, useRef, type ReactNode } from "react";
@@ -140,6 +141,7 @@ export default function KanbanBoard({
   );
   const locale = useLocale();
   const tStep = useTranslations("ProjectPhaseChecklist");
+  const tCard = useTranslations("TaskCard");
   // ?fran=mitt (Mitt GoodTribes), karta (Hem), tidslinje (its week, ?vecka=),
   // faser (its Fas och steg), oversikt (older links to it) or steg (a
   // step's task list, with ?steg=): the way back, read once from the link
@@ -316,7 +318,7 @@ export default function KanbanBoard({
     const q = filterQuery.toLowerCase();
     // Which open cards each card still waits on (its dependencies not in Done).
     const all = Object.values(columns).flat() as Card[];
-    const openTitle = new Map(all.filter((c) => c.column !== "DONE").map((c) => [c.id, c.title]));
+    const openTitle = new Map(all.filter((c) => c.column !== "DONE" && !isNotWaitedFor(c)).map((c) => [c.id, c.title]));
     const withWaiting = (c: Card): Card => {
       const waitingOn = (c.dependencies ?? []).map((d) => openTitle.get(d.dependsOnId)).filter((x): x is string => !!x);
       return waitingOn.length > 0 && c.column !== "DONE" ? { ...c, waitingOn } : c;
@@ -492,6 +494,7 @@ export default function KanbanBoard({
     if (source === "DONE") return performMove(card, source, "TODO");
     const target = isLead ? "DONE" : "REVIEW";
     if (source === target) return;
+    if (card.forMany) return setMoveError(tCard("for_many"));
     if (target === "DONE") return askPayout(card, source);
     performMove(card, source, target);
   }
@@ -552,6 +555,8 @@ export default function KanbanBoard({
     // The card as it was when it was picked up, not as it became meanwhile.
     const card = activeCard ?? (columns[sourceCol as keyof Columns] as Card[]).find((c) => c.id === cardId);
     if (!card) return;
+    // Open to several (#1010): it stays where it can be taken, and never pays.
+    if (card.forMany && targetCol !== "BACKLOG" && targetCol !== "TODO") return setMoveError(tCard("for_many"));
     if (targetCol === "DONE") return askPayout(card, sourceCol);
     performMove(card, sourceCol, targetCol);
   }

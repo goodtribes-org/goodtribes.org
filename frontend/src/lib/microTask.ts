@@ -26,6 +26,9 @@ const TITLES: string[] = [MICRO_TASK.sv.title, MICRO_TASK.en.title];
 type Asked = { title?: string; createdById?: string };
 export const isMicroTask = (c: Asked) => !!c.title && TITLES.includes(c.title);
 export const isForOthers = (c: { title: string | undefined; createdById: string | undefined }, userId: string | null | undefined) => !!userId && c.createdById === userId && isMicroTask(c);
+/** NOT_WAITED_FOR for a card one already has. */
+export const isNotWaitedFor = (c: { title: string; column: string; assigneeId?: string | null; forMany?: boolean; forManyFromId?: string | null }) =>
+  c.column !== "DONE" && (!!c.forMany || !!c.forManyFromId || (isMicroTask(c) && !c.assigneeId));
 export const OWN_DREAM = "own_dream";
 export const OWN_DREAM_MESSAGE = "Uppgiften är till för någon annan än den som skrev drömmen. Projektet går vidare även om ingen tar den.";
 /** Prisma: leaves out the task nobody has taken, and a task open to several with everyone still at it (#1010). */

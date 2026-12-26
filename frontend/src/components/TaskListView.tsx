@@ -111,6 +111,7 @@ export default function TaskListView({
   const tShared = useTranslations("KanbanShared");
   const tBoard = useTranslations("KanbanBoard");
   const tStep = useTranslations("ProjectPhaseChecklist");
+  const tCard = useTranslations("TaskCard");
   const router = useRouter();
   const pathname = usePathname();
   const [columns, setColumns] = useState<Columns>(initialColumns);
@@ -226,6 +227,7 @@ export default function TaskListView({
           onMoveRow={moveRow}
           onCardDeleted={handleCardDeleted}
           onSubtasksChanged={handleSubtasksChanged}
+          onForMany={() => setMoveError(tCard("for_many"))}
           onRequestDonePayout={(card) => { setMoveError(null); setPendingDonePayout({ card, seen: cardSeen(card as BoardCard) }); }}
           projectSlug={projectSlug}
         />
@@ -261,6 +263,7 @@ function SectionGroup({
   onCardDeleted,
   onSubtasksChanged,
   onRequestDonePayout,
+  onForMany,
   projectSlug,
 }: {
   col: { key: string; label: string; color: string };
@@ -278,6 +281,7 @@ function SectionGroup({
   onMoveRow: (card: Card, target: keyof Columns) => void;
   onCardDeleted: (id: string) => void;
   onSubtasksChanged: (id: string, subtasks: Subtask[]) => void;
+  onForMany: () => void;
   onRequestDonePayout: (card: Card) => void;
   projectSlug: string;
 }) {
@@ -324,6 +328,7 @@ function SectionGroup({
                   // Regular members can't mark a card done directly — it goes to Review for a lead to approve.
                   const target: keyof Columns = isLead ? "DONE" : "REVIEW";
                   if (target === card.column) return;
+                  if ((card as BoardCard).forMany) return onForMany();
                   if (target === "DONE") {
                     onRequestDonePayout(card);
                     return;

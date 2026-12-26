@@ -185,11 +185,13 @@ export default function WorkspacePath({ data, aside, below, asideTitle, asideOpe
     return { phase: p, idx: pi, nodes };
   });
 
-  const run = (fn: () => Promise<{ ok: boolean; error?: string; column?: string }>, worth?: number) => {
+  const run = (fn: () => Promise<{ ok: boolean; error?: string; column?: string; cardId?: string }>, worth?: number) => {
     setError(null);
     startTransition(async () => {
       const res = await fn();
       if (!res.ok) { setError(res.error ?? "error"); return; }
+      // Open to several (#1010): one's own card opens.
+      if (res.cardId) return router.push(`${base}/tasks?card=${res.cardId}`);
       if (worth && res.column === "DONE") { setPop({ id: Date.now(), text: `+${worth} ✦` }); setTimeout(() => setPop(null), 1300); }
       if (res.column === "REVIEW") { setPop({ id: Date.now(), text: t("sentForApproval") }); setTimeout(() => setPop(null), 1600); }
       router.refresh();

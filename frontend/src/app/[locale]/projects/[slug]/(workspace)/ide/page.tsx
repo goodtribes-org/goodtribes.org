@@ -1,5 +1,6 @@
 export const dynamic = "force-dynamic";
 
+import { isNotWaitedFor } from "@/lib/microTask";
 import PhasePendingNote from "@/components/PhasePendingNote";
 import { notFoundUnlessVisible } from "@/lib/projectDraftGate";
 import { canViewDraft } from "@/lib/projectVisibility";
@@ -198,8 +199,10 @@ export default async function IdeaOverviewPage({
   const stepCardRows = onlyGuest ? [] : await prisma.kanbanCard.findMany({
     where: { projectSlug: slug, phase: { in: ["IDEA", "SPRINT"] }, stepKey: { not: null } },
     orderBy: [{ column: "asc" }, { order: "asc" }],
-    select: { id: true, title: true, column: true, stepKey: true, assigneeId: true },
+    select: { id: true, title: true, column: true, stepKey: true, assigneeId: true, forMany: true, forManyFromId: true },
   });
+  // Voluntary cards are shown but never counted as left (NOT_WAITED_FOR).
+  const leftIn = (key: string) => stepCardRows.filter((c) => c.stepKey === key && c.column !== "DONE" && !isNotWaitedFor(c)).length;
   const assignees = await prisma.user.findMany({
     where: { id: { in: stepCardRows.map((c) => c.assigneeId).filter((x): x is string => !!x) } },
     select: { id: true, name: true, image: true },
@@ -283,7 +286,7 @@ export default async function IdeaOverviewPage({
   // "Klar" under each step, for the team.
   const stepDone = (key: string) =>
     isLead ? (
-      <StepDone slug={slug} stepKey={key} done={doneKeys.has(key)} auto={!checked.some((c) => c.itemKey === key)} openCards={(cardsByStep[key] ?? []).filter((c) => c.column !== "DONE").length} />
+      <StepDone slug={slug} stepKey={key} done={doneKeys.has(key)} auto={!checked.some((c) => c.itemKey === key)} openCards={leftIn(key)} />
     ) : null;
 
   // The AI buttons under "Om projektet" and "Globala mål" show only when the

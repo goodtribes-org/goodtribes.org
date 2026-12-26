@@ -158,6 +158,8 @@ export async function moveKanbanCard(cardId: string, newColumn: string, userId: 
       if (completedById && completedById !== creditedNow.get(subtaskId)) newTargets.add(completedById);
     }
     if (overrides.assigneeId && overrides.assigneeId !== card.assigneeId) newTargets.add(overrides.assigneeId);
+    // Someone's own card of a task open to several stays theirs (#1010).
+    if (card.forManyFromId && overrides.assigneeId !== undefined && (overrides.assigneeId || null) !== card.assigneeId) return { error: FOR_MANY_MESSAGE };
 
     if (newTargets.size > 0) {
       const members = await prisma.projectMember.findMany({
