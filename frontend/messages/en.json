@@ -172,10 +172,6 @@
     "logInLink": "Log in →",
     "agreeParticipantAgreement": "I have read and agree to the <link>Participant Agreement</link>",
     "agreeCodeOfConduct": "I have read and agree to the <link>GoodTribes Code of Conduct</link>",
-    "consentGateHeading": "Agree to continue",
-    "consentGateBody": "Before you can keep using GoodTribes.org, you need to agree to the Participant Agreement and the Code of Conduct.",
-    "consentGateLogOut": "Log out",
-    "consentGateContinue": "Continue",
     "dreamLoginTitle": "Log in and your project gets created",
     "dreamLoginSubtitle": "Your answers are saved. Enter your email and we'll send you a link – it works whether you're new or already have an account. Once you click it, you're back with your answers and can create the project.",
     "dreamSaved": "Your dream is saved"
@@ -9207,5 +9203,32 @@
     "noneHeading": "Good to have you here",
     "noneBody": "There are no available tasks right now.",
     "read": "Read about the project"
+  },
+  "Consent": {
+    "heading": "Welcome!",
+    "intro": "Before we start, you need to read and accept two texts. Take the time you need.",
+    "waitsDream": "Your dream is waiting for you",
+    "waitsInvite": "You are on your way to",
+    "agreementTitle": "What applies between us",
+    "agreement1": "The GoodTribes Foundation owns the projects and, as far as the law allows, what you publish. This applies even if you close your account.",
+    "agreement2": "What you contribute gives you influence in the project.",
+    "agreement3": "You only share what you have the right to share, and you are honest about money and results.",
+    "agreementRead": "Read the full Participant Agreement",
+    "agreementName": "Participant Agreement",
+    "agreementAgree": "I have read and agree to the Participant Agreement",
+    "codeTitle": "How we treat each other",
+    "code1": "We show respect, even when we disagree.",
+    "code2": "We dare to show unfinished ideas and help each other along.",
+    "code3": "If someone is treated badly it can be reported, and we deal with it.",
+    "codeRead": "Read the full Code of Conduct",
+    "codeName": "Code of Conduct",
+    "codeAgree": "I have read and agree to the Code of Conduct",
+    "hide": "Hide the full text",
+    "tickBoth": "Tick both to continue.",
+    "oneLeft": "One text left to accept.",
+    "continue": "Accept and continue",
+    "saving": "Saving …",
+    "failed": "It couldn't be saved. Please try again.",
+    "logOut": "Log out"
   }
 }

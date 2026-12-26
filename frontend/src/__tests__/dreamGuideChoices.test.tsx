@@ -326,3 +326,12 @@ test("Den nya drömmen från reservkopian finns kvar vid omladdning före valet"
   await act(async () => root.render(<Guide userId="ali" isLoggedIn aiAvailable />));
   expect(document.body.textContent).toContain(t.choiceKeep);
 });
+
+it("sends nothing to the Coach until the two agreements are accepted", async () => {
+  localStorage.setItem("gt:dream-guide-progress:ali", JSON.stringify({ answers: { dream }, msgs: [{ from: "you", text: dream }], phase: "talk", step: 0, at: Date.now() }));
+  const guide = (mustConsent: boolean) => act(async () => root.render(<Guide userId="ali" isLoggedIn aiAvailable mustConsent={mustConsent} />));
+  await guide(true);
+  expect(talkAboutDream).not.toHaveBeenCalled();
+  await guide(false);
+  expect(talkAboutDream).toHaveBeenCalledTimes(1);
+});

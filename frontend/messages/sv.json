@@ -172,10 +172,6 @@
     "logInLink": "Logga in →",
     "agreeParticipantAgreement": "Jag har läst och godkänner <link>Deltagaravtalet</link>",
     "agreeCodeOfConduct": "Jag har läst och godkänner <link>GoodTribes uppförandekod</link>",
-    "consentGateHeading": "Godkänn för att fortsätta",
-    "consentGateBody": "Innan du kan fortsätta använda GoodTribes.org behöver du godkänna Deltagaravtalet och uppförandekoden.",
-    "consentGateLogOut": "Logga ut",
-    "consentGateContinue": "Fortsätt",
     "dreamLoginTitle": "Logga in så skapas ditt projekt",
     "dreamLoginSubtitle": "Dina svar är sparade. Ange din e-post så skickar vi en länk – den fungerar både om du är ny och om du redan har ett konto. När du klickat på den kommer du tillbaka till dina svar och skapar projektet.",
     "dreamSaved": "Din dröm är sparad"
@@ -9207,5 +9203,32 @@
     "noneHeading": "Bra att du är med",
     "noneBody": "Just nu finns inga lediga uppgifter.",
     "read": "Läs om projektet"
+  },
+  "Consent": {
+    "heading": "Välkommen!",
+    "intro": "Innan vi börjar behöver du läsa och godkänna två texter. Ta den tid du behöver.",
+    "waitsDream": "Din dröm väntar på dig",
+    "waitsInvite": "Du är på väg till",
+    "agreementTitle": "Det här gäller mellan oss",
+    "agreement1": "Stiftelsen GoodTribes äger projekten och, så långt lagen tillåter, det du publicerar. Det gäller även om du avslutar ditt konto.",
+    "agreement2": "Det du bidrar med ger dig inflytande i projektet.",
+    "agreement3": "Du delar bara sådant du har rätt att dela och är ärlig om pengar och resultat.",
+    "agreementRead": "Läs hela Deltagaravtalet",
+    "agreementName": "Deltagaravtalet",
+    "agreementAgree": "Jag har läst och godkänner Deltagaravtalet",
+    "codeTitle": "Så är vi mot varandra",
+    "code1": "Vi visar respekt, även när vi tycker olika.",
+    "code2": "Vi vågar visa ofärdiga idéer och hjälper varandra vidare.",
+    "code3": "Om någon behandlas illa går det att anmäla, och vi tar hand om det.",
+    "codeRead": "Läs hela uppförandekoden",
+    "codeName": "Uppförandekoden",
+    "codeAgree": "Jag har läst och godkänner uppförandekoden",
+    "hide": "Dölj hela texten",
+    "tickBoth": "Kryssa i båda för att gå vidare.",
+    "oneLeft": "En text kvar att godkänna.",
+    "continue": "Godkänn och fortsätt",
+    "saving": "Sparar …",
+    "failed": "Det gick inte att spara. Försök igen.",
+    "logOut": "Logga ut"
   }
 }

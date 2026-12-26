@@ -29,7 +29,7 @@ import SiteFooter from "@/components/SiteFooter";
 import LogoMark from "@/components/LogoMark";
 import { auth } from "@/auth";
 import { isSiteAdmin } from "@/lib/authz";
-import { getFooterPages } from "@/lib/sitePages";
+import { getAgreementTexts, getFooterPages } from "@/lib/sitePages";
 
 const APP_URL = process.env.NEXTAUTH_URL ?? "https://goodtribes.org";
 
@@ -103,6 +103,8 @@ export default async function LocaleLayout({
 
   const [session, t, rawFooterPages] = await Promise.all([auth(), getTranslations("Footer"), getFooterPages(locale as Locale)]);
   const canEditFooter = session?.user?.id ? await isSiteAdmin(session.user.id) : false;
+  // Only read for someone who hasn't accepted them yet.
+  const agreementTexts = session?.user?.needsAgreementConsent ? await getAgreementTexts(locale as Locale) : null;
   // Fixed pages (about/privacy/terms) keep their translated nav label
   // regardless of whatever H1 title is set on the page itself; only
   // footer-created custom pages use their own title as the link text.
@@ -156,7 +158,7 @@ export default async function LocaleLayout({
             {/* Besök per sida och dag (#683): the page pattern only, no cookie. */}
             <PageVisitBeacon />
           <UserEventsProvider enabled={!!session?.user}>
-            <ConsentGate needsAgreementConsent={!!session?.user?.needsAgreementConsent} />
+            <ConsentGate texts={agreementTexts} />
             <SiteHeader>
               <nav className="relative w-full h-[74px] pl-3 pr-6 flex items-center gap-4">
                 <SideMenu />

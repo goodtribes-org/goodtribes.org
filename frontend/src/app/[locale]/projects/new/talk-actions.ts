@@ -18,8 +18,9 @@ import { wrapUntrusted } from "@/lib/untrusted";
 export async function talkAboutDream(raw: unknown): Promise<CoachAnswer | null> {
   const msgs = parseTalk(raw);
   if (msgs.at(-1)?.from !== "you") return null;
-  const userId = (await auth())?.user?.id;
-  if (!userId || !(await isAiProjectStartAvailable(userId))) return null;
+  const user = (await auth())?.user;
+  const userId = user?.id;
+  if (!userId || user.needsAgreementConsent || !(await isAiProjectStartAvailable(userId))) return null;
   const gate = await getAiClientFor({ task: "dream.talk", initiator: "USER", kind: "assist", userId, projectId: null });
   if (!gate.ok) return null;
 
