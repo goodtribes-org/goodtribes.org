@@ -1,9 +1,15 @@
 # Product Requirements Document
 ## GoodTribes — Collaborative Impact Platform
 
-**Version:** 4.29 (Draft)
+**Version:** 4.31 (Draft)
 **Datum:** 2026-12-26
 **Status:** Under utveckling
+
+**Ändringar i v4.31**
+- Avsnitt 1 och 4 förtydligar Resans riktning, hur vi vägleder människor och hur vi följer upp resultat.
+
+**Ändringar i v4.30**
+- Avsnitt 4 länkar till [Kulindex och frågor för resan](KULINDEX.md), ett förslag för att pröva hur roligt och enkelt det är att delta.
 
 **Ändringar i v4.29**
 - Avsnitt 1 och 4 beskriver [Resan genom GoodTribes](RESAN.md) som gemensam riktning för produkt, språk och design.
@@ -234,6 +240,10 @@ GoodTribes vill ge alla människor möjlighet att förverkliga sina idéer och s
 
 **Resan genom GoodTribes**
 
+**Vi har kul på vår resa mot en bättre värld för alla.**
+
+Fyra principer vägleder arbetet. Vi ger en tydlig riktning, erbjuder frihet under ansvar, skapar struktur som hjälper oss att lyckas och ger plats för glädje längs vägen.
+
 Förebilden är vanliga människor i alla åldrar som ger sig ut i världen med ett ungdomligt sinne. Vi möter nya människor, idéer och kulturer, delar med oss av det vi kan och låter mötena ändra våra planer. GoodTribes ska göra det lätt att själv delta och lära tillsammans med andra.
 
 En resa kan börja med en dröm, en fråga eller en stund över för att hjälpa till. Vi vill att människor ska våga prova, upptäcka vad de kan och utvecklas i en öppen gemenskap. Vi ska kunna välja olika vägar, ta en paus, komma tillbaka och lämna över det vi har lärt oss.
@@ -304,9 +314,15 @@ Plattformen är global med stöd för flera språk och valutor.
 
 **Resan som vägledning för produktbeslut**
 
+Skilj på vad som **krävs**, vad som **rekommenderas** och vad **var och en väljer**. Pröva om en ny deltagare kan förstå målet, nuläget, sitt möjliga bidrag, hur arbetet kan göras och hur resultatet följs upp. Se [Resans fem frågor](RESAN.md#fem-frågor-att-pröva-i-varje-projekt).
+
 Låt mod, nyfikenhet, upptäckarlust, lekfullhet och generositet märkas i vad människor kan göra tillsammans. Ge plats för både den som vill utforska och den som redan har ett mål. Behåll tydliga ord för handlingar, ansvar, pengar och beslut.
 
 *Gör det här människor lite modigare, lite mer nyfikna och lite mer benägna att göra något meningsfullt tillsammans?*
+
+**Ha kul på vägen**
+
+Pröva hur upptäckarglädje, fria val och små gemensamma uppdrag kan göra det roligt att delta. [Kulindex](KULINDEX.md) ger förslag på frågor för användartester och frivilliga samtal med coachen. Vid ett vägval kan vi fråga oss *Vad får jag? Vad får teamet? Vad får världen?*
 
 **Nyckeltal — hur framgång mäts**
 
