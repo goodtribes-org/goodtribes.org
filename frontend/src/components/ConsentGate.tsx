@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition, type MouseEvent, type ReactNode } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { signOut } from "next-auth/react";
 import { Check, ChevronDown } from "lucide-react";
@@ -9,7 +9,7 @@ import { acceptAgreements, acceptAgreementsFromSignup, whatWaits } from "@/app/[
 import { handoffFromUrl, peekGuideHandoff } from "@/lib/guideHandoff";
 import { GUIDE_KEEP_MS, readGuideProgress } from "@/lib/guideProgress";
 import { parseTalk } from "@/lib/dreamTalkRules";
-import { ANOTHER_USER, dropSignupConsentCookie, hasSignupConsentCookie, leaveForStart, reloadPage, type Waiting } from "@/lib/signupConsent";
+import { ANOTHER_USER, dropSignupConsentCookie, hasSignupConsentCookie, leaveForStart, openedBySomeoneElse, personalAddress, reloadPage, type Waiting } from "@/lib/signupConsent";
 import LocaleSwitcher from "@/components/LocaleSwitcher";
 import { newHomeDisplayFont } from "@/components/ny-startsida/fonts";
 
@@ -160,10 +160,15 @@ export default function ConsentGate({ texts, userId, email, children }: { texts:
   // A new user who just ticked both boxes on the signup form: record that
   // instead of asking again. Hidden while it's checked, shown if it fails.
   const [checkingSignup, setCheckingSignup] = useState(true);
+  // An address with someone's dream or choice in it: nothing is shown, saved
+  // or done until it is known to be this person's.
+  const address = personalAddress(pathname, useSearchParams().toString());
+  const [own, setOwn] = useState<string | null>(null);
+  const unsure = !!userId && !!address && own !== address;
   const started = useRef(false);
 
   useEffect(() => {
-    if (started.current || (openedBy && openedBy !== userId)) return;
+    if (started.current || unsure || (openedBy && openedBy !== userId)) return;
     if (!needed || !hasSignupConsentCookie(document.cookie)) {
       setCheckingSignup(false);
       return;
@@ -176,7 +181,7 @@ export default function ConsentGate({ texts, userId, email, children }: { texts:
         if (ok) reloadPage();
         else setCheckingSignup(false);
       });
-  }, [needed, userId]);
+  }, [needed, userId, unsure]);
 
   const strippedPath = pathname.replace(/^\/(sv|en)(?=\/|$)/, "") || "/";
   const isExempt = EXEMPT_PATHS.some((p) => strippedPath === p || strippedPath.startsWith(`${p}/`));
@@ -187,10 +192,15 @@ export default function ConsentGate({ texts, userId, email, children }: { texts:
   const switched = !!openedBy && !!userId && openedBy !== userId;
   useEffect(() => {
     if (switched) leaveForStart(pathname);
-    else if (userId) openedBy = userId;
-  }, [switched, userId, pathname]);
+    else if (userId) {
+      openedBy = userId;
+      if (!address) return;
+      if (openedBySomeoneElse(address, userId)) leaveForStart(pathname);
+      else setOwn(address);
+    }
+  }, [switched, userId, pathname, address]);
 
-  if (switched) return null;
+  if (switched || unsure) return null;
   if (!texts || !userId || !asking) return children;
   if (checkingSignup) return null;
   return <Consent key={userId} texts={texts} userId={userId} email={email} />;
