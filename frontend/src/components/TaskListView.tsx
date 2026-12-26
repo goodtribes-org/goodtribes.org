@@ -8,11 +8,13 @@ import { TokenPayoutDialog } from "./TokenPayoutDialog";
 import type { MoveOverrides } from "@/lib/kanbanMove";
 import {
   createCard,
+  loadCardNow,
   moveCard,
   deleteCard,
   toggleSubtask,
 } from "@/app/[locale]/projects/[slug]/(workspace)/kanban/actions";
 import GithubCardMeta from "@/components/GithubCardMeta";
+import { cardSeen, upsertCard, type Card as BoardCard, type Columns as BoardColumns } from "./kanbanShared";
 import { CATEGORY_LABEL_KEYS, CATEGORY_ORDER } from "@/lib/kanbanCategories";
 import { COLUMN_LABEL_KEYS } from "@/lib/kanbanColumns";
 
@@ -113,7 +115,8 @@ export default function TaskListView({
   const [columns, setColumns] = useState<Columns>(initialColumns);
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({ DONE: true });
   const [addingInColumn, setAddingInColumn] = useState<string | null>(null);
-  const [pendingDonePayout, setPendingDonePayout] = useState<Card | null>(null);
+  const [pendingDonePayout, setPendingDonePayout] = useState<{ card: Card; seen: string } | null>(null);
+  const [moveError, setMoveError] = useState<string | null>(null);
 
   function handleCardMoved(cardId: string, toColumn: keyof Columns) {
     setColumns((prev) => {
@@ -162,15 +165,24 @@ export default function TaskListView({
 
   function handleConfirmDonePayout(overrides: MoveOverrides) {
     if (!pendingDonePayout) return;
-    const card = pendingDonePayout;
+    const { card, seen } = pendingDonePayout;
     const previousColumn = card.column as keyof Columns;
     setPendingDonePayout(null);
     handleCardMoved(card.id, "DONE");
-    moveCard(card.id, "DONE", overrides).catch(() => handleCardMoved(card.id, previousColumn));
+    void (async () => {
+      const res = await moveCard(card.id, "DONE", overrides, { from: card.column, seen }).catch(() => ({ error: "" }));
+      if (!("error" in res)) return;
+      const stale = res.error === "gone" || res.error === "changed";
+      const now = stale ? await loadCardNow(card.id).catch(() => null) : null;
+      if (now) setColumns((prev) => upsertCard(prev as BoardColumns, now as BoardCard) as Columns);
+      else handleCardMoved(card.id, previousColumn);
+      setMoveError(tBoard(stale ? "moveChanged" : "moveFailedUnknown"));
+    })();
   }
 
   return (
     <div className="max-w-2xl">
+      {moveError && <p role="alert" className="mb-3 rounded-lg bg-[#FCEAE6] p-3 text-[15px] font-semibold text-[#A12B1B]">{moveError}</p>}
       {stepFilter && (
         <span className="mb-3 inline-flex items-center gap-1 rounded-lg border border-action/40 bg-mint px-2.5 py-1 text-xs font-semibold text-action">
           {tBoard("stepFilter", { step: tStep(stepFilter as Parameters<typeof tStep>[0]) })}
@@ -208,14 +220,14 @@ export default function TaskListView({
           onCardMoved={handleCardMoved}
           onCardDeleted={handleCardDeleted}
           onSubtasksChanged={handleSubtasksChanged}
-          onRequestDonePayout={setPendingDonePayout}
+          onRequestDonePayout={(card) => { setMoveError(null); setPendingDonePayout({ card, seen: cardSeen(card as BoardCard) }); }}
           projectSlug={projectSlug}
         />
       ))}
 
       {pendingDonePayout && (
         <TokenPayoutDialog
-          card={pendingDonePayout}
+          card={pendingDonePayout.card}
           members={members}
           approverId={currentUserId}
           onConfirm={handleConfirmDonePayout}

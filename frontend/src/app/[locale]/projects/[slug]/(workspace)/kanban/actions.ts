@@ -12,7 +12,8 @@ import { createNotification } from "@/lib/notify";
 import { isValidCategory } from "@/lib/kanbanCategories";
 import { publishToKanban } from "@/lib/redis";
 import { handInCard } from "@/lib/handIn";
-import { moveKanbanCard, type MoveOverrides } from "@/lib/kanbanMove";
+import { withoutQuestion } from "@/lib/cardAwaitingRules";
+import { moveFromBoard, moveKanbanCard, type MoveOverrides } from "@/lib/kanbanMove";
 import {
   assertNotGithubCard,
   assertNotGithubSubtask,
@@ -390,10 +391,31 @@ export async function approveHandIn(cardId: string, seen: string) {
 }
 
 /** "Jag är klar" on the card itself, where the steps still open are shown first (lib/handIn.ts). */
-export async function handInFromCard(cardId: string, text: string) {
+export async function handInFromCard(cardId: string, text: string, seen: string, overrides?: MoveOverrides) {
   const session = await auth();
   if (!session?.user?.id) return { ok: false as const, error: "Not logged in" };
-  return handInCard(cardId, session.user.id, text, { tickSteps: true });
+  return handInCard(cardId, session.user.id, text, { tickSteps: true, seen: String(seen), overrides });
+}
+
+/** The card as it is now, after an answer was refused because it had changed (#1000). For the team, and whoever has it. */
+export async function loadCardNow(cardId: string) {
+  const session = await auth();
+  if (!session?.user?.id) return null;
+  const card = await prisma.kanbanCard.findUnique({
+    where: { id: cardId },
+    include: {
+      project: { select: { id: true } },
+      assignee: { select: { id: true, name: true, image: true } },
+      createdBy: { select: { id: true, name: true, image: true } },
+      subtasks: { orderBy: { order: "asc" } },
+      comments: { where: { hiddenAt: null }, orderBy: { createdAt: "asc" }, include: { author: { select: { id: true, name: true } } } },
+    },
+  });
+  if (!card) return null;
+  const inside = await isRealMember(card.project.id, session.user.id);
+  if (!inside && !isCardClaimant(card, session.user.id)) return null;
+  const { project: _project, ...rest } = card;
+  return inside ? rest : withoutQuestion(rest);
 }
 
 export async function sendBackCard(cardId: string, text: string, seen: string) {
@@ -625,11 +647,11 @@ export async function setCardOpenToPublic(cardId: string, open: boolean) {
   return { ok: true, card: updated };
 }
 
-export async function moveCard(cardId: string, newColumn: string, overrides?: MoveOverrides) {
+export async function moveCard(cardId: string, newColumn: string, overrides?: MoveOverrides, held?: { from: string; seen: string }) {
   const session = await auth();
   if (!session?.user?.id) return { error: "Not logged in" };
 
-  return moveKanbanCard(cardId, newColumn, session.user.id, overrides);
+  return moveFromBoard(cardId, newColumn, session.user.id, overrides, held);
 }
 
 export async function deleteCard(cardId: string) {

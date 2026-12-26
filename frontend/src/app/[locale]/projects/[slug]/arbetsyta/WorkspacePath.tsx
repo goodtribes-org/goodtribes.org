@@ -701,7 +701,7 @@ export default function WorkspacePath({ data, aside, below, asideTitle, asideOpe
           </aside>
         )}
       </div>
-      {finishing && <HowDidItGo title={finishing.title} isLead={data.isLead} onClose={() => setFinishing(null)} send={(text) => handIn(finishing, text)} />}
+      {finishing && <HowDidItGo cardId={finishing.id} href={`${base}/tasks?card=${finishing.id}`} title={finishing.title} isLead={data.isLead} onClose={() => setFinishing(null)} send={(text) => handIn(finishing, text)} />}
     </>
   );
 }

@@ -11,7 +11,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { CalendarDays, Check, ChevronDown, Clock, HandHelping, MapPin, MessageCircle, Pencil, Plus, Settings2, Star, Trash2, Undo2, X } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { newHomeDisplayFont } from "@/components/ny-startsida/fonts";
-import { abandonCard, addComment, approveHandIn, claimCard, handInFromCard, sendBackCard, setCardOpenToPublic, toggleSubtask, updateCard } from "@/app/[locale]/projects/[slug]/(workspace)/kanban/actions";
+import { abandonCard, approveHandIn, claimCard, handInFromCard, loadCardNow, sendBackCard, setCardOpenToPublic, toggleSubtask, updateCard } from "@/app/[locale]/projects/[slug]/(workspace)/kanban/actions";
 import { setCardNeedsHelp } from "@/app/[locale]/projects/[slug]/(workspace)/kanban/help-actions";
 import { saveFirstTask } from "@/app/[locale]/projects/[slug]/first-task-actions";
 import { takeCard } from "@/app/[locale]/projects/[slug]/arbetsyta/path-actions";
@@ -22,14 +22,15 @@ import FirstTaskEditor from "@/components/FirstTaskEditor";
 import GithubCardMeta from "@/components/GithubCardMeta";
 import KanbanCardModalSubtasks from "@/components/KanbanCardModalSubtasks";
 import TaskTalk, { Bubble } from "@/components/TaskTalk";
-import { CATEGORY_META, PRIORITY_LABEL_KEYS, PRIORITY_META, toDateInput, type Card, type Comment, type Member, type Subtask } from "@/components/kanbanShared";
+import { takeHandInDraft } from "@/components/HowDidItGo";
+import { cardSeen, CATEGORY_META, PRIORITY_LABEL_KEYS, PRIORITY_META, toDateInput, type Card, type Comment, type Member, type PayoutAnswer, type Subtask } from "@/components/kanbanShared";
 import { CATEGORY_LABEL_KEYS } from "@/lib/kanbanCategories";
 import { stepHref } from "@/lib/phaseProgress";
 import { getPriorityTokenValue } from "@/lib/priorityTokens";
 import { DISPLAY_PHASES, getChecklistForPhase, type ProjectPhaseValue } from "@/lib/projectPhase";
 import { htmlToPreviewText } from "@/lib/renderBody";
 import { sanitizeHtml } from "@/lib/sanitizeHtml";
-import { handInSeen, isLastStep, onePayee, resultComment, taskView } from "@/lib/taskCardRules";
+import { isLastStep, onePayee, resultComment, taskView } from "@/lib/taskCardRules";
 
 const RichTextEditor = dynamic(() => import("@/components/RichTextEditor"), { ssr: false });
 
@@ -55,7 +56,8 @@ function TaskCardImpl({ card, project, members, currentUserId, isMember, isLead,
   onSaved: (cardId: string, patch: Partial<Card>) => void;
   onMoved: (cardId: string, column: string) => void;
   /** Opens the board's payout dialog: who gets what, before it is approved. */
-  onPayout: (card: Card) => void;
+  /** Shows who gets what, and answers with how it went. `handIn`: a lead finishing shared work, with their words. */
+  onPayout: (card: Card, seen: string, handIn?: string) => Promise<PayoutAnswer>;
   onDelete: (cardId: string) => void;
   onAdd?: (card: Card) => void;
 }) {
@@ -90,8 +92,9 @@ function TaskCardImpl({ card, project, members, currentUserId, isMember, isLead,
   const faces = useMemo(() => new Map([...members, ...(card.assignee ? [card.assignee] : [])].map((m) => [m.id, m.image])), [members, card.assignee]);
   // GoodTribes' own agents: their tokens go to the foundation, so the payout dialog says it.
   const byAgent = !!c.assignee?.image?.startsWith("/agents/");
-  const payee = byAgent ? null : onePayee({ assigneeId: c.assigneeId, tokens, steps });
-  const seen = handInSeen({ ...c, tokens, steps });
+  // Words from someone other than who gets the pay: the dialog shows who gets what first.
+  const payee = byAgent || (result && result.authorId !== c.assigneeId) ? null : onePayee({ assigneeId: c.assigneeId, tokens, steps });
+  const seen = cardSeen(c);
   const step = c.phase && c.stepKey && tStep.has(c.stepKey as "about") ? tStep(c.stepKey as "about") : null;
   const date = (d: Date | string) => new Intl.DateTimeFormat(locale === "sv" ? "sv-SE" : "en-GB", { day: "numeric", month: "long", timeZone: "Europe/Stockholm" }).format(new Date(d));
 
@@ -105,7 +108,7 @@ function TaskCardImpl({ card, project, members, currentUserId, isMember, isLead,
   };
   const open = (p: Panel | undefined, keep = "") => { setAsk(p); setText(keep); setError(undefined); };
   // The board's own sentences are Swedish; its codes are English and say nothing to a reader.
-  const why = (e: unknown) => (e === "gone" || e === "changed" ? t(e) : typeof e === "string" && locale === "sv" && /[åäö]/i.test(e) ? e : t("failed"));
+  const why = (e: unknown) => (e === "gone" || e === "changed" || e === "not_yours" ? t(e) : typeof e === "string" && locale === "sv" && /[åäö]/i.test(e) ? e : t("failed"));
 
   /** Runs something against the server; it returns an error to show, or nothing. */
   async function run(act: () => Promise<string | void>) {
@@ -119,13 +122,14 @@ function TaskCardImpl({ card, project, members, currentUserId, isMember, isLead,
   }
   const failed = (res: unknown): string | undefined => (res && typeof res === "object" && "error" in res && res.error ? why(res.error) : undefined);
 
-  async function comment(body: string): Promise<string | void> {
-    if (!body.trim()) return;
-    const res = await addComment(card.id, body.trim());
-    if (!("comment" in res) || !res.comment) return why(res.error);
-    const added = res.comment as Comment;
-    patch({ comments: [...(c.comments ?? []), added] });
-    setText("");
+  // Refused because the card had changed: show it as it is now. What the
+  // person wrote stays in its box.
+  async function refused(e: unknown): Promise<string> {
+    if (e === "gone" || e === "changed" || e === "not_yours") {
+      const now = (await loadCardNow(card.id).catch(() => null)) as Card | null;
+      if (now) { patch(now); onMoved(card.id, now.column); }
+    }
+    return why(e);
   }
 
   const take = () => run(async () => {
@@ -145,50 +149,54 @@ function TaskCardImpl({ card, project, members, currentUserId, isMember, isLead,
   // The last step ticked hands the card in on the server, so for whoever has
   // the task it first becomes the question how it went.
   const tick = (s: Subtask) => {
-    if (!s.done && mine && isLastStep(steps, s.id)) return open("finish");
+    if (!s.done && mine && isLastStep(steps, s.id)) return open("finish", takeHandInDraft(card.id));
     return run(async () => {
       const done = !s.done;
       const next = steps.map((x) => (x.id === s.id ? { ...x, done, completedById: done ? currentUserId : null } : x));
       patch({ subtasks: next });
       const bad = failed(await toggleSubtask(s.id, done).catch(() => ({ error: "x" })));
       if (bad) { patch({ subtasks: steps }); return bad; }
-      if (done && next.every((x) => x.done) && c.column !== "REVIEW") moved("REVIEW");
+      if (done && next.every((x) => x.done) && c.column !== "REVIEW") {
+        const now = (await loadCardNow(card.id).catch(() => null)) as Card | null;
+        if (now) patch(now);
+        moved(now?.column ?? "REVIEW");
+      }
     });
   };
 
   const finish = () => run(async () => {
     const all = steps.map((x) => (x.done ? x : { ...x, done: true, completedById: currentUserId }));
-    if (!isLead || onePayee({ assigneeId: c.assigneeId, tokens, steps: all })) {
-      const res = await handInFromCard(card.id, text);
-      if (!res.ok) return why(res.error);
-      patch({ subtasks: all, needsHelpAt: null, needsHelpNote: null, ...(res.comment ? { comments: [...(c.comments ?? []), res.comment as Comment], handInCommentId: res.comment.id } : {}) });
-      moved(res.column);
-      setText("");
-      return setAsk(undefined);
+    const shared = isLead && !onePayee({ assigneeId: c.assigneeId, tokens, steps: all });
+    if (shared) {
+      // Shared work done by a lead: show who gets what before anything is saved.
+      const res = await onPayout({ ...c, subtasks: all }, seen, text);
+      if (res.cancelled) return;
+      if (res.error) return refused(res.error);
+      moved("DONE");
+      return onClose();
     }
-    // Shared work done by a lead: show who gets what before it is paid.
-    const bad = await comment(text);
-    if (bad) return bad;
-    let now = steps;
-    for (const s of steps.filter((x) => !x.done)) {
-      const no = failed(await toggleSubtask(s.id, true));
-      if (no) return no;
-      now = now.map((x) => (x.id === s.id ? { ...x, done: true, completedById: currentUserId } : x));
-      patch({ subtasks: now });
-    }
-    approveWithDialog(now);
+    const res = await handInFromCard(card.id, text, seen);
+    if (!res.ok) return refused(res.error);
+    patch({ subtasks: all, needsHelpAt: null, needsHelpNote: null, handInCommentId: res.comment?.id ?? null, ...(res.comment ? { comments: [...(c.comments ?? []), res.comment as Comment] } : {}) });
+    moved(res.column);
+    setText("");
+    setAsk(undefined);
   });
-  const approveWithDialog = (now: Subtask[] = steps) => { onClose(); onPayout({ ...c, subtasks: now }); };
-  const approve = () => (payee ? run(async () => {
+  const approve = (choose = !payee) => run(async () => {
+    if (choose) {
+      const res = await onPayout(c, seen);
+      if (res.cancelled) return;
+      if (res.error) return refused(res.error);
+      moved("DONE");
+      return onClose();
+    }
     const res = await approveHandIn(card.id, seen);
-    const bad = failed(res);
-    if (bad) return bad;
-    moved("card" in res && res.card ? res.card.column : "DONE");
-  }) : approveWithDialog());
+    if ("error" in res) return refused(res.error);
+    moved(res.card.column);
+  });
   const sendBack = () => run(async () => {
     const res = await sendBackCard(card.id, text, seen);
-    const bad = failed(res);
-    if (bad || !("comment" in res)) return bad ?? t("failed");
+    if ("error" in res) return refused(res.error);
     patch({ comments: [...(c.comments ?? []), res.comment as Comment] });
     moved("DOING");
     open(undefined);
@@ -256,7 +264,7 @@ function TaskCardImpl({ card, project, members, currentUserId, isMember, isLead,
               {c.needsHelpAt && view !== "done" && canWork && <div className="mt-4 grid gap-2 rounded-2xl bg-[#FFF1D6] p-4"><CardHelpToggle card={c} onSaved={patch} /></div>}
 
               <div className="mt-6 grid gap-6">
-                {result && <Block title={mine ? t("resultYou") : t("result", { name: who })}><Bubble name={result.author.name ?? who} image={faces.get(result.authorId)}>{htmlToPreviewText(result.body)}</Bubble></Block>}
+                {result && <Block title={result.authorId === currentUserId ? t("resultYou") : t("result", { name: result.author.name ?? t("someone") })}><Bubble name={result.author.name ?? who} image={faces.get(result.authorId)}>{htmlToPreviewText(result.body)}</Bubble></Block>}
                 {c.firstTaskWhy && <Block title={t("why")}><p className={`m-0 text-[17px] leading-relaxed ${INK}`}>{c.firstTaskWhy}</p></Block>}
                 {c.description && <Block title={t("what")}><div className={`prose max-w-none break-words text-[17px] leading-relaxed ${INK}`} dangerouslySetInnerHTML={{ __html: sanitizeHtml(c.description) }} /></Block>}
                 {(steps.length > 0 || editSteps) && (
@@ -362,7 +370,7 @@ function TaskCardImpl({ card, project, members, currentUserId, isMember, isLead,
                     <div className={`-ml-3 flex flex-wrap gap-1 ${panel ? "" : "sm:col-span-2"}`}>
                       <button type="button" onClick={() => setEditing(true)} className={SOFT}><Pencil aria-hidden className="h-4 w-4" />{t("editText")}</button>
                       {steps.length > 0 && <button type="button" onClick={() => setEditSteps(true)} className={SOFT}><Pencil aria-hidden className="h-4 w-4" />{t("editSteps")}</button>}
-                      {view === "approve" && payee && <button type="button" onClick={() => approveWithDialog()} className={SOFT}><Star aria-hidden className="h-4 w-4" />{t("whoGets")}</button>}
+                      {view === "approve" && payee && <button type="button" disabled={busy} onClick={() => approve(true)} className={SOFT}><Star aria-hidden className="h-4 w-4" />{t("whoGets")}</button>}
                       {view === "mine" && <button type="button" disabled={busy} onClick={giveBack} className={SOFT}><Undo2 aria-hidden className="h-4 w-4" />{t("giveBack")}</button>}
                       {canDelete && <button type="button" onClick={() => open("delete")} className={`${SOFT} !text-[#A12B1B]`}><Trash2 aria-hidden className="h-4 w-4" />{t("remove")}</button>}
                     </div>
@@ -383,6 +391,8 @@ function TaskCardImpl({ card, project, members, currentUserId, isMember, isLead,
         {(showFooter || (error && !editing)) && (
           <div className={`shrink-0 border-t border-[#DDE4E0] bg-white py-4 ${wrap}`}>
             {error && <p role="alert" className="m-0 mb-3 text-[15px] font-semibold text-[#A12B1B]">{error}</p>}
+            {/* The card is someone else's now: what was written can still be copied. */}
+            {error && text && view !== (ask === "back" ? "approve" : "mine") && <textarea readOnly aria-label={t("yourText")} value={text} rows={3} className={`${FIELD} mb-3 w-full py-2.5`} />}
             {showFooter && view === "free" && (isMember || (currentUserId && !c.firstTaskChoose) ? (
               <>
                 <div className="flex flex-wrap items-center gap-2"><button type="button" disabled={busy} onClick={take} className={SOLID}>{t("take")}</button>{isMember && <button type="button" onClick={() => talk.current?.focus()} className={SOFT}><MessageCircle aria-hidden className="h-5 w-5" />{t("askFirst")}</button>}</div>
@@ -391,7 +401,7 @@ function TaskCardImpl({ card, project, members, currentUserId, isMember, isLead,
             ) : <Link href={`/projects/${card.projectSlug}/stod#forsta-uppgifter`} className={SOLID}>{t(c.firstTaskChoose ? "signUp" : "take")}</Link>)}
             {showFooter && view === "mine" && !ask && (
               <div className="flex flex-wrap items-center gap-2">
-                <button type="button" disabled={busy} onClick={() => open("finish")} className={SOLID}><Check aria-hidden className="h-5 w-5" />{t("finish")}</button>
+                <button type="button" disabled={busy} onClick={() => open("finish", takeHandInDraft(card.id))} className={SOLID}><Check aria-hidden className="h-5 w-5" />{t("finish")}</button>
                 {!c.needsHelpAt && <button type="button" onClick={() => open("help")} className={SOFT}><HandHelping aria-hidden className="h-5 w-5" />{t("askHelp")}</button>}
               </div>
             )}
@@ -412,7 +422,7 @@ function TaskCardImpl({ card, project, members, currentUserId, isMember, isLead,
             {view === "handedIn" && mine && <div role="status"><p className={`m-0 text-[17px] font-bold ${INK}`}>{t("thanks")}</p><p className={`m-0 mt-0.5 text-[15px] ${INK}`}>{payee ? t("thanksText", { count: payee.tokens }) : t("thanksShared")}</p></div>}
             {view === "approve" && ask !== "back" && (
               <div className="flex flex-wrap items-center gap-2">
-                <button type="button" disabled={busy} onClick={approve} className={SOLID}><Check aria-hidden className="h-5 w-5" />{payee ? (mine ? t("approveYou", { count: payee.tokens }) : t("approveOne", { name: who, count: payee.tokens })) : t("approve")}</button>
+                <button type="button" disabled={busy} onClick={() => approve()} className={SOLID}><Check aria-hidden className="h-5 w-5" />{payee ? (mine ? t("approveYou", { count: payee.tokens }) : t("approveOne", { name: who, count: payee.tokens })) : t("approve")}</button>
                 <button type="button" onClick={() => open("back")} className={LINE}>{t("missing")}</button>
               </div>
             )}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { cardCompletionPayouts } from "@/lib/payoutMath";
 import { getPriorityTokenValue } from "@/lib/priorityTokens";
@@ -63,6 +63,14 @@ export function TokenPayoutDialog({
     return members.find((m) => m.id === userId)?.name ?? t("unknownMember");
   }
 
+  // Opens over a task card too: the keyboard comes here, and back afterwards.
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    box.current?.focus();
+    return () => { if (opener?.isConnected) opener.focus(); };
+  }, []);
+
   function handleConfirm() {
     const overrides: MoveOverrides = {};
     if (hasSubtasks) {
@@ -76,7 +84,13 @@ export function TokenPayoutDialog({
   return (
     <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4" onClick={onCancel}>
       <div
-        className="bg-white rounded-xl shadow-xl max-w-md w-full p-5 max-h-[85vh] overflow-y-auto"
+        ref={box}
+        role="dialog"
+        aria-modal="true"
+        aria-label={t("title")}
+        tabIndex={-1}
+        data-payout-dialog
+        className="outline-none bg-white rounded-xl shadow-xl max-w-md w-full p-5 max-h-[85vh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
         <h2 className="text-lg font-bold text-gray-900 mb-1">{t("title")}</h2>

@@ -1775,7 +1775,8 @@
     "moveFailed": "The card couldn't be moved: {reason}",
     "moveFailedUnknown": "The card couldn't be moved. Try again.",
     "dismiss": "Close",
-    "backToMap": "Back to the map"
+    "backToMap": "Back to the map",
+    "moveChanged": "The task changed while the box was open, so nothing was approved. You now see it as it is. Read it again before you approve."
   },
   "KanbanCardModal": {
     "openStep": "Open the step {step}",
@@ -9146,9 +9147,12 @@
     "doneOther": "{name} is done and got {count} TT.",
     "failed": "That didn't work. Try again.",
     "stepsOther": "The steps",
-    "gone": "The task has already been approved or sent back. Reload the page.",
+    "gone": "Someone else got there first. You now see the task as it is.",
     "changed": "The task has changed since you read it. Read it again before you answer.",
-    "howSaved": "It becomes a comment on the task, which everyone who sees the board can read."
+    "howSaved": "It becomes a comment on the task, which everyone who sees the board can read.",
+    "not_yours": "Someone else is responsible for the task now, so nothing was handed in.",
+    "yourText": "What you wrote",
+    "openTask": "Open the task"
   },
   "NewTask": {
     "question": "What needs doing?",

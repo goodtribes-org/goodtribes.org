@@ -422,6 +422,8 @@ export default function ProjectMap({ data, now, news, tail }: { data: MapData; n
       {tail}
       {finishing && (
         <HowDidItGo
+          cardId={finishing.id}
+          href={cardHref(finishing.id)}
           title={finishing.title}
           isLead={data.isLead}
           onClose={() => setFinishing(null)}

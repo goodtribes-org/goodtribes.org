@@ -1775,7 +1775,8 @@
     "moveFailed": "Kortet kunde inte flyttas: {reason}",
     "moveFailedUnknown": "Kortet kunde inte flyttas. Försök igen.",
     "dismiss": "Stäng",
-    "backToMap": "Tillbaka till kartan"
+    "backToMap": "Tillbaka till kartan",
+    "moveChanged": "Uppgiften ändrades medan rutan var öppen, så inget godkändes. Nu ser du den som den är. Läs den igen innan du godkänner."
   },
   "KanbanCardModal": {
     "openStep": "Öppna steget {step}",
@@ -9146,9 +9147,12 @@
     "doneOther": "{name} är klar och fick {count} TT.",
     "failed": "Det gick inte. Försök igen.",
     "stepsOther": "Stegen",
-    "gone": "Uppgiften är redan godkänd eller tillbakaskickad. Ladda om sidan.",
+    "gone": "Någon annan hann före. Nu ser du uppgiften som den är.",
     "changed": "Uppgiften har ändrats sedan du läste den. Läs igen innan du svarar.",
-    "howSaved": "Det blir en kommentar på uppgiften, som alla som ser tavlan kan läsa."
+    "howSaved": "Det blir en kommentar på uppgiften, som alla som ser tavlan kan läsa.",
+    "not_yours": "Uppgiften har fått en ny ansvarig, så inget skickades in.",
+    "yourText": "Det du skrev",
+    "openTask": "Öppna uppgiften"
   },
   "NewTask": {
     "question": "Vad behöver bli gjort?",
