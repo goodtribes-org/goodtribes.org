@@ -42,7 +42,8 @@
     "myOverview": "Översikt",
     "myNotifications": "Notiser",
     "myProfile": "Min profil",
-    "mySettings": "Inställningar"
+    "mySettings": "Inställningar",
+    "myDay": "Min dag"
   },
   "Account": {
     "language": "Språk",
@@ -1743,7 +1744,7 @@
   "KanbanBoard": {
     "handedIn": "Inskickat! En av projektets ledare tittar på det och hör av sig.",
     "cardUnavailable": "Uppgiften går inte att öppna. Den kan ha tagits bort, eller så har du inte längre tillgång till den.",
-    "backToMine": "Tillbaka till mina uppgifter",
+    "backToMine": "Tillbaka till Min dag",
     "backToOverview": "Tillbaka till Översikten",
     "backToStep": "Tillbaka till {step}",
     "scopeLabel": "Visa uppgifter",
@@ -3554,7 +3555,7 @@
     "groupThisWeek": "Denna vecka",
     "groupEarlier": "Tidigare",
     "eyebrow": "Mitt GoodTribes",
-    "tabTasks": "Mina uppgifter",
+    "tabTasks": "Min dag",
     "tabCalendar": "Kalender",
     "tabFollowing": "Följer",
     "tabFind": "Hitta ett projekt",
@@ -3564,7 +3565,9 @@
     "activityToolEdited": "Arbetade i verktygen i {project}",
     "activityOther": "Uppdaterade {project}",
     "tabMyWay": "Min väg",
-    "tabConnections": "Kopplingar"
+    "tabConnections": "Kopplingar",
+    "dayWithName": "Hej {name}! Vad är viktigast i dag?",
+    "dayNoName": "Vad är viktigast i dag?"
   },
   "MentorsPage": {
     "pageDescription": "Hitta en mentor inom GoodTribes-nätverket",
@@ -5670,20 +5673,15 @@
     "inboxWaitingMeta": "Du är ledare · anmälningar, frågor och formulärsvar"
   },
   "MyGoodTribes": {
-    "showAllTasks": "Visa alla, {count} till",
     "projectsTitle": "Dina projekt – var de är och vad som är nästa steg",
     "youLead": "du leder",
     "nextStep": "Nästa steg:",
     "journeyAria": "Faserna Dröm till Impact, {done} av 6 klara",
-    "allTasks": "Alla uppgifter →",
+    "allTasks": "Min dag →",
     "joinRequest": "{name} vill gå med",
     "ideasTitle": "Dina delade drömmar",
     "shareIdea": "Dela en dröm →",
     "ideasEmpty": "Du har inte delat någon dröm än.",
-    "assignedTitle": "Uppgifter tilldelade dig ({count})",
-    "assignedEmpty": "Inga uppgifter tilldelade dig. Ta en uppgift på ett projekts tavla så hamnar den här.",
-    "todosTitle": "Dina att-göra-punkter ({count})",
-    "todosEmpty": "Inga öppna punkter i projektens att-göra-listor som du har skapat.",
     "due": "klar senast {date}",
     "overdueSince": "försenad sedan {date}",
     "calendarTitle": "Kommande i dina projekt",
@@ -8960,5 +8958,77 @@
     "theDream": "Drömmen",
     "dotMeans": "Varje prick är en uppgift. Den tänds när uppgiften är klar.",
     "dotShared": "Där uppgifterna är många står en prick för flera."
+  },
+  "MyDay": {
+    "onlyYou": "Bara du ser den här ordningen. Uppgifterna finns kvar i projekten.",
+    "failed": "Det gick inte att spara. Försök igen.",
+    "gone": "Uppgiften har ändrats sedan du öppnade sidan.",
+    "close": "Stäng",
+    "cancel": "Avbryt",
+    "finish": "Jag är klar",
+    "noteDone": "Klart: {title}",
+    "cardDone": "Klart: {title}",
+    "cardReview": "Bra jobbat! {title} väntar nu på granskning.",
+    "later": "Kan vänta",
+    "laterWhen": "När vill du se den igen? Ingen annan får veta det.",
+    "when": {
+      "tomorrow": "I morgon",
+      "week": "Om en vecka"
+    },
+    "putOff": "{title} kommer tillbaka {date}.",
+    "back": "Ta fram den nu",
+    "isBack": "{title} är framme igen.",
+    "askHelp": "Be om hjälp",
+    "helpMeans": "Uppgiften märks Behöver hjälp på tavlan, och de som leder {project} får veta det. Den är fortfarande din.",
+    "helpSend": "Ja, be om hjälp",
+    "helpAsked": "Nu syns det på tavlan att {title} behöver hjälp.",
+    "noHelp": "Behöver inte hjälp längre",
+    "helpDone": "{title} är inte längre märkt Behöver hjälp.",
+    "box": {
+      "now": "Gör nu",
+      "plan": "Planera in",
+      "help": "Be om hjälp",
+      "later": "Kan vänta"
+    },
+    "sub": {
+      "now": "Viktigt och bråttom",
+      "plan": "Viktigt, inte bråttom",
+      "help": "Här vill du att vi hjälps åt",
+      "later": "Varken viktigt eller bråttom just nu"
+    },
+    "waitsForYou": "{count, plural, one {En sak väntar på ditt svar} other {# saker väntar på ditt svar}}",
+    "none": {
+      "now": "Inget brinner. Skönt!",
+      "plan": "Här är det tomt.",
+      "help": "Kör du fast? Tryck på Be om hjälp vid uppgiften.",
+      "later": "Här är det tomt."
+    },
+    "why": {
+      "overdue": "Skulle ha varit klar {date}",
+      "dueToday": "Ska vara klar i dag",
+      "dueSoon": "Ska vara klar {date}",
+      "doing": "Du håller på med den",
+      "first": "Bra att börja med",
+      "due": "Ska vara klar {date}",
+      "phaseNow": "Behövs i den fas projektet är i nu",
+      "priority": "Viktig för projektet",
+      "own": "Din egen anteckning",
+      "helpAsked": "Du har bett om hjälp",
+      "putOff": "Kommer tillbaka {date}",
+      "noDate": "Har inget datum",
+      "review": "Väntar på granskning",
+      "decision": "Väntar på ett beslut"
+    },
+    "showMore": "Visa {count} till",
+    "waitingOnOthers": "{count, plural, one {En uppgift väntar på andra} other {# uppgifter väntar på andra}}",
+    "emptyTitle": "Du har inget att göra just nu",
+    "emptyText": "När du tar en uppgift i ett projekt hamnar den här. Hjälp en dröm på vägen, eller berätta om din egen.",
+    "findTask": "Hitta en uppgift",
+    "shareDream": "Dela en dröm",
+    "ttMeans": "TT betyder Tribe Tokens. Du får dem när det du gjort är godkänt.",
+    "ttMore": "Så fungerar det",
+    "emptyMineTitle": "Du har inte tagit någon uppgift än",
+    "emptyMineText": "Öppna ett av dina projekt och välj något att börja med. Det du tar hamnar här.",
+    "showAnswers": "{count, plural, one {Visa en till som väntar på dig} other {Visa # till som väntar på dig}}"
   }
 }

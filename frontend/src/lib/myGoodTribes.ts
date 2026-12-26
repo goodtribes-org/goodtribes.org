@@ -13,33 +13,6 @@ async function activeProjects(userId: string) {
   });
 }
 
-// Tasks assigned to you and not done, soonest due first; and open to-do items
-// you created in your projects' lists (to-do items have no assignee).
-export async function getMyTasks(userId: string, take = 50) {
-  const projects = await activeProjects(userId);
-  const slugs = projects.map((m) => m.project.slug);
-  const cardWhere = { assigneeId: userId, column: { not: "DONE" as const }, project: liveProject };
-  const [cards, todos, cardTotal] = await Promise.all([
-    prisma.kanbanCard.findMany({
-      where: cardWhere,
-      select: { id: true, title: true, dueDate: true, column: true, phase: true, stepKey: true, project: { select: { slug: true, title: true } } },
-      orderBy: [{ dueDate: { sort: "asc", nulls: "last" } }, { updatedAt: "desc" }],
-      take,
-    }),
-    slugs.length
-      ? prisma.todoItem.findMany({
-          where: { createdById: userId, done: false, projectSlug: { in: slugs } },
-          select: { id: true, title: true, dueDate: true, project: { select: { slug: true, title: true } } },
-          orderBy: [{ dueDate: { sort: "asc", nulls: "last" } }, { createdAt: "desc" }],
-          take,
-        })
-      : Promise.resolve([]),
-    // How many there are in all, so "Visa alla" can say how many are left (#840).
-    prisma.kanbanCard.count({ where: cardWhere }),
-  ]);
-  return { cards, todos, cardTotal };
-}
-
 // Upcoming calendar events and open milestones across your projects, in date order.
 export async function getMyCalendar(userId: string, take = 30) {
   const projects = await activeProjects(userId);

@@ -171,7 +171,7 @@ export default function PersonalBar() {
               )}
             </div>
             <Link
-              href={current.tab === "overview" ? "/my-goodtribes" : `/my-goodtribes?tab=${current.tab}`}
+              href={`/my-goodtribes?tab=${current.tab}`}
               onClick={() => setOpen(null)}
               className="block border-t border-[#E4E4DF] bg-[#FBFBF9] px-4 py-2.5 text-center text-sm font-semibold text-[#C2410C] hover:underline"
             >

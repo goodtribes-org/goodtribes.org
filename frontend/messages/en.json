@@ -42,7 +42,8 @@
     "myOverview": "Overview",
     "myNotifications": "Notifications",
     "myProfile": "My profile",
-    "mySettings": "Settings"
+    "mySettings": "Settings",
+    "myDay": "My day"
   },
   "Account": {
     "language": "Language",
@@ -1743,7 +1744,7 @@
   "KanbanBoard": {
     "handedIn": "Handed in! One of the project's leads will look at it and get back to you.",
     "cardUnavailable": "This task can't be opened. It may have been removed, or you no longer have access to it.",
-    "backToMine": "Back to my tasks",
+    "backToMine": "Back to My day",
     "backToOverview": "Back to the Overview",
     "backToStep": "Back to {step}",
     "scopeLabel": "Show tasks",
@@ -3554,7 +3555,7 @@
     "groupThisWeek": "This week",
     "groupEarlier": "Earlier",
     "eyebrow": "My GoodTribes",
-    "tabTasks": "My tasks",
+    "tabTasks": "My day",
     "tabCalendar": "Calendar",
     "tabFollowing": "Following",
     "tabFind": "Find a project",
@@ -3564,7 +3565,9 @@
     "activityToolEdited": "Worked on the tools in {project}",
     "activityOther": "Updated {project}",
     "tabMyWay": "My way",
-    "tabConnections": "Connections"
+    "tabConnections": "Connections",
+    "dayWithName": "Hi {name}! What matters most today?",
+    "dayNoName": "What matters most today?"
   },
   "MentorsPage": {
     "pageDescription": "Find a mentor in the GoodTribes network",
@@ -5670,20 +5673,15 @@
     "inboxWaitingMeta": "You lead it · sign-ups, questions and form answers"
   },
   "MyGoodTribes": {
-    "showAllTasks": "Show all, {count} more",
     "projectsTitle": "Your projects – where they are and what's next",
     "youLead": "you lead",
     "nextStep": "Next step:",
     "journeyAria": "The phases Dream to Impact, {done} of 6 done",
-    "allTasks": "All tasks →",
+    "allTasks": "My day →",
     "joinRequest": "{name} wants to join",
     "ideasTitle": "Dreams you shared",
     "shareIdea": "Share a dream →",
     "ideasEmpty": "You haven't shared a dream yet.",
-    "assignedTitle": "Tasks assigned to you ({count})",
-    "assignedEmpty": "No tasks assigned to you. Take a task on a project's board and it shows up here.",
-    "todosTitle": "Your to-do items ({count})",
-    "todosEmpty": "No open items you created in your projects' to-do lists.",
     "due": "due {date}",
     "overdueSince": "overdue since {date}",
     "calendarTitle": "Coming up in your projects",
@@ -8960,5 +8958,77 @@
     "theDream": "The dream",
     "dotMeans": "Each dot is a task. It lights up when the task is done.",
     "dotShared": "Where there are many tasks, one dot stands for several."
+  },
+  "MyDay": {
+    "onlyYou": "Only you see this order. The tasks are still in their projects.",
+    "failed": "It couldn't be saved. Try again.",
+    "gone": "The task has changed since you opened the page.",
+    "close": "Close",
+    "cancel": "Cancel",
+    "finish": "I'm done",
+    "noteDone": "Done: {title}",
+    "cardDone": "Done: {title}",
+    "cardReview": "Well done! {title} is now waiting for review.",
+    "later": "Can wait",
+    "laterWhen": "When do you want to see it again? Nobody else will know.",
+    "when": {
+      "tomorrow": "Tomorrow",
+      "week": "In a week"
+    },
+    "putOff": "{title} comes back on {date}.",
+    "back": "Bring it back now",
+    "isBack": "{title} is back.",
+    "askHelp": "Ask for help",
+    "helpMeans": "The task is marked Needs help on the board, and those who lead {project} are told. It is still yours.",
+    "helpSend": "Yes, ask for help",
+    "helpAsked": "The board now shows that {title} needs help.",
+    "noHelp": "No longer needs help",
+    "helpDone": "{title} is no longer marked Needs help.",
+    "box": {
+      "now": "Do now",
+      "plan": "Plan",
+      "help": "Ask for help",
+      "later": "Can wait"
+    },
+    "sub": {
+      "now": "Important and urgent",
+      "plan": "Important, not urgent",
+      "help": "Where you want us to help each other",
+      "later": "Neither important nor urgent right now"
+    },
+    "waitsForYou": "{count, plural, one {One thing is waiting for your answer} other {# things are waiting for your answer}}",
+    "none": {
+      "now": "Nothing is on fire. Lovely!",
+      "plan": "Nothing here.",
+      "help": "Stuck? Press Ask for help on the task.",
+      "later": "Nothing here."
+    },
+    "why": {
+      "overdue": "Was due {date}",
+      "dueToday": "Due today",
+      "dueSoon": "Due {date}",
+      "doing": "You're working on it",
+      "first": "A good one to start with",
+      "due": "Due {date}",
+      "phaseNow": "Needed in the phase the project is in now",
+      "priority": "Important to the project",
+      "own": "Your own note",
+      "helpAsked": "You've asked for help",
+      "putOff": "Comes back {date}",
+      "noDate": "Has no date",
+      "review": "Waiting for review",
+      "decision": "Waiting for a decision"
+    },
+    "showMore": "Show {count} more",
+    "waitingOnOthers": "{count, plural, one {One task is waiting for others} other {# tasks are waiting for others}}",
+    "emptyTitle": "You have nothing to do right now",
+    "emptyText": "When you take a task in a project, it lands here. Help a dream on its way, or tell us about your own.",
+    "findTask": "Find a task",
+    "shareDream": "Share a dream",
+    "ttMeans": "TT means Tribe Tokens. You get them when what you've done is approved.",
+    "ttMore": "How it works",
+    "emptyMineTitle": "You haven't taken a task yet",
+    "emptyMineText": "Open one of your projects and pick something to begin with. What you take lands here.",
+    "showAnswers": "{count, plural, one {Show one more waiting for you} other {Show # more waiting for you}}"
   }
 }

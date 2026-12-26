@@ -12,6 +12,9 @@ export default function ReturnToRow() {
     const row = document.getElementById(id);
     const link = row?.querySelector<HTMLElement>("a");
     if (!row || !link) return;
+    // It may lie past the first rows, behind "Visa fler" (#988).
+    const fold = row.closest("details");
+    if (fold) fold.open = true;
     row.scrollIntoView({ block: "center" });
     link.focus({ preventScroll: true });
   }, []);
