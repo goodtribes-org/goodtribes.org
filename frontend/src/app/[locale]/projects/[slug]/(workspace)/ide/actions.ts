@@ -6,7 +6,7 @@ import { startPhaseBonus } from "@/lib/phaseBonus";
 import { auth } from "@/auth";
 import { wrapUntrusted } from "@/lib/untrusted";
 import { prisma } from "@/lib/prisma";
-import { isForOthers, OWN_DREAM_MESSAGE } from "@/lib/microTask";
+import { isForOthers, NOT_WAITED_FOR, OWN_DREAM_MESSAGE } from "@/lib/microTask";
 import { cardPhaseAfterGate, countOpenPhaseTasks } from "@/lib/phaseWork";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
@@ -546,7 +546,7 @@ async function buildStepDonePreview(projectSlug: string, projectId: string, step
   ]);
   const open = await prisma.kanbanCard.findMany({
     // "Klar" exists on the Dröm steps (setStepDone checks the key).
-    where: { projectSlug, phase: { in: ["IDEA", "SPRINT"] }, stepKey, column: { not: "DONE" }, source: { not: "github" } },
+    where: { projectSlug, phase: { in: ["IDEA", "SPRINT"] }, stepKey, column: { not: "DONE" }, source: { not: "github" }, ...NOT_WAITED_FOR },
     select: {
       id: true, title: true, column: true, priority: true, lockedTokenValue: true, assigneeId: true, createdById: true, viaAssistantUserId: true,
       awaitingDecisionAt: true, needsHelpAt: true, subtasks: { select: { id: true, done: true, completedById: true }, orderBy: { id: "asc" } },

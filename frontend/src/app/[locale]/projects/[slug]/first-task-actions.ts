@@ -1,5 +1,6 @@
 "use server";
 
+import { isForOthers } from "@/lib/microTask";
 import { revalidatePath } from "next/cache";
 import { getTranslations } from "next-intl/server";
 import { auth } from "@/auth";
@@ -32,7 +33,7 @@ async function cardWithProject(cardId: string) {
   return prisma.kanbanCard.findUnique({
     where: { id: cardId },
     select: {
-      id: true, title: true, projectSlug: true, openToPublic: true, assigneeId: true, column: true, source: true,
+      id: true, title: true, createdById: true, projectSlug: true, openToPublic: true, assigneeId: true, column: true, source: true,
       firstTaskChoose: true, firstTaskMaxOffers: true, firstTaskQuestion: true,
       project: {
         select: {
@@ -91,6 +92,7 @@ export async function saveFirstTask(cardId: string, open: boolean, raw: unknown)
 async function checkHelper(card: NonNullable<Awaited<ReturnType<typeof cardWithProject>>>, userId: string): Promise<string | null> {
   if (!card.project.publishedAt) return "Not found";
   if (!isOpenFirstTask(card)) return "This task isn't open any more";
+  if (isForOthers(card, userId)) return "This task is for someone else's eyes";
   if (await isBlockedCard(card.id)) return "This task is waiting on another task";
   if (await isRealMember(card.project.id, userId)) return "Members take tasks on the board";
   if (await isExcludedFromProject(userId, card.project.id)) return "Forbidden";

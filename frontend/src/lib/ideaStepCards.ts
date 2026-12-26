@@ -23,7 +23,7 @@ type StepCardSpec = { stepKey: string; title: { sv: string; en: string }; how: {
 
 export const IDEA_STEP_CARDS: StepCardSpec[] = [
   { stepKey: "dream_defined", title: { sv: "Beskriv projektet", en: "Describe the project" } , how: { sv: "Skriv med några meningar vad du vill åstadkomma och för vem. Det gör du i stegets text, där du också kan få förslag att utgå från.", en: "Write a few sentences on what you want to achieve and for whom. You do it in the step's text, where you can also get suggestions to start from." }},
-  { stepKey: "lean_canvas_created", title: { sv: "Fyll i Social Lean Canvas", en: "Fill in the Social Lean Canvas" } , how: { sv: "Fyll i blocken ett i taget, gärna Syfte och Kundsegment först. Det du inte vet än skriver du som ett antagande och prövar i intervjuerna.", en: "Fill in the blocks one at a time, Purpose and Customer segments first. What you don't know yet you write as an assumption and test in the interviews." }},
+  { stepKey: "lean_canvas_created", title: { sv: "Bygg vidare på drömmen", en: "Build on the dream" } , how: { sv: "Era svar från starten ligger redan i Social Lean Canvas. Fyll i resten av rutorna en i taget, gärna Syfte och Kundsegment först. Det du inte vet än skriver du som ett antagande och prövar i intervjuerna.", en: "Your answers from the start are already in the Social Lean Canvas. Fill in the rest of the boxes one at a time, Purpose and Customer segments first. What you don't know yet you write as an assumption and test in the interviews." }},
   { stepKey: "ai_reviewed", title: { sv: "Välj globala mål", en: "Choose global goals" } , how: { sv: "Välj ett eller några av FN:s globala mål som projektet bidrar till. Det tar några minuter.", en: "Pick one or a few of the UN's global goals the project contributes to. It takes a few minutes." }},
   { stepKey: "target_audience_interviews", title: { sv: "Boka 3–5 målgruppsintervjuer", en: "Book 3–5 target-audience interviews" } , how: { sv: "Hitta 3–5 personer i målgruppen och boka korta samtal. Intervjuguiden i steget ger dig frågorna, och formulärets länk kan du dela direkt.", en: "Find 3–5 people in your target audience and book short talks. The step's interview guide gives you the questions, and you can share the form's link right away." }},
   { stepKey: "target_audience_interviews", title: { sv: "Genomför intervju 1–2", en: "Do interviews 1–2" } , how: { sv: "Ställ frågorna i guiden och skriv in svaren direkt efter samtalet. Det räcker att du gör det själv.", en: "Ask the guide's questions and enter the answers right after the talk. Doing it on your own is enough." }},
@@ -38,7 +38,7 @@ const DREAM_SUBTASKS = { told: { sv: "Berätta om drömmen", en: "Tell the dream
 
 export async function createIdeaStepCards(
   db: Prisma.TransactionClient | typeof prisma,
-  params: { projectSlug: string; contentLocale?: string | null; dreamFounderId?: string },
+  params: { projectSlug: string; contentLocale?: string | null; dreamFounderId?: string; writtenById?: string },
 ): Promise<void> {
   // GoodTribes' stewardship account creates the cards (its creator bonus is
   // the platform's, steg 14); the idea developer wrote the dream up.
@@ -56,6 +56,9 @@ export async function createIdeaStepCards(
         category: CATEGORY_ORDER[0],
         phase: "IDEA",
         stepKey: spec.stepKey,
+        // Whoever described the project as it was made has begun this one, so
+        // it is theirs and isn't offered to a friend (2026-12-26).
+        ...(spec.stepKey === "dream_defined" && !params.dreamFounderId && params.writtenById ? { assigneeId: params.writtenById } : {}),
         createdById: steward.id,
         createdByAi: true,
       },

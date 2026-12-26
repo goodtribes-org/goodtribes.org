@@ -178,6 +178,7 @@ export default function ProjectMap({ data, now, news, tail }: { data: MapData; n
   const doneSteps = steps.filter((s) => s.done).length;
   const rest = isNow ? [...phase.loose, ...data.untagged] : phase.loose;
   const cards = [...steps.flatMap((s) => s.cards), ...rest];
+  const counted = cards.filter((c) => !c.extra);
   const doneCards = cards.filter((c) => c.done).length;
   const cardHref = (id: string) => `${base}/tasks?card=${id}&fran=karta`;
 
@@ -370,7 +371,7 @@ export default function ProjectMap({ data, now, news, tail }: { data: MapData; n
         <h2 id="fas-rubrik" className={`${display} m-0 mt-0.5 text-[24px] font-bold leading-tight ${INK}`}>{tPath(`q_${phase.key}` as "q_IDEA")}</h2>
         <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
           <span aria-hidden className="flex w-[130px] gap-1">{steps.map((s) => <span key={s.key} className={`h-2.5 flex-1 rounded-full ${s.done ? "bg-[var(--c)]" : "bg-[#D5DCD8]"}`} />)}</span>
-          <span className={`text-[14px] ${QUIET}`}>{cards.length ? t("progress", { steps: doneSteps, allSteps: steps.length, cards: doneCards, allCards: cards.length }) : t("progressSteps", { steps: doneSteps, allSteps: steps.length })}</span>
+          <span className={`text-[14px] ${QUIET}`}>{counted.length ? t("progress", { steps: doneSteps, allSteps: steps.length, cards: doneCards, allCards: counted.length }) : t("progressSteps", { steps: doneSteps, allSteps: steps.length })}</span>
           {!isNow && <button type="button" onClick={() => setShown(at)} className={`${LINE_BTN} ml-auto`}>{t("backToNow")}</button>}
         </div>
         <div role="status" className="empty:hidden">

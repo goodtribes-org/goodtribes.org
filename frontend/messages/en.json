@@ -3131,8 +3131,8 @@
   },
   "ProjectPhaseChecklist": {
     "dream_defined": "Describe the project",
-    "ai_reviewed": "Choose SDGs",
-    "lean_canvas_created": "Social Lean Canvas",
+    "ai_reviewed": "Choose global goals",
+    "lean_canvas_created": "Build on the dream",
     "value_proposition_created": "Value Proposition",
     "target_audience_interviews": "Target audience interviews",
     "market_scan_partners": "Market scan",
@@ -8999,7 +8999,7 @@
     "error_words": "first write how it went.",
     "error_onCard": "the task has steps left. Open it and finish it there.",
     "error_changed": "the task changed just now. Try again.",
-    "forOthers": "For someone with fresh eyes",
+    "forOthers": "For another reader · optional",
     "error_own_dream": "it is for someone other than whoever wrote the dream."
   },
   "MyDay": {
@@ -9157,8 +9157,8 @@
     "not_yours": "Someone else is responsible for the task now, so nothing was handed in.",
     "yourText": "What you wrote",
     "openTask": "Open the task",
-    "forOthers": "This one is for someone other than you",
-    "own_dream": "You wrote the dream, so let someone read it with fresh eyes. The project moves on even if nobody takes it.",
+    "forOthers": "Let someone else read your dream",
+    "own_dream": "Someone reading it for the first time sees whether it comes across. You can carry on even if nobody takes the task.",
     "inviteSomeone": "Invite someone"
   },
   "NewTask": {

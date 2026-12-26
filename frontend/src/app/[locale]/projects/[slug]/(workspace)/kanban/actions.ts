@@ -565,7 +565,7 @@ export async function claimCard(cardId: string) {
   const card = await prisma.kanbanCard.findUnique({
     where: { id: cardId },
     select: {
-      id: true, projectSlug: true, title: true, openToPublic: true, assigneeId: true, column: true,
+      id: true, projectSlug: true, title: true, createdById: true, openToPublic: true, assigneeId: true, column: true,
       project: { select: { id: true, members: { where: { role: { in: PROJECT_LEAD_ROLES } }, select: { userId: true } } } },
     },
   });
@@ -574,6 +574,7 @@ export async function claimCard(cardId: string) {
   if (locked) return { error: locked };
   if (!card.openToPublic) return { error: "This task is not open for public claiming" };
   if (card.column === "DONE") return { error: "This task is already done" };
+  if (isForOthers(card, userId)) return { error: OWN_DREAM };
   if (await isBlockedCard(cardId)) return { error: "This task is waiting on another task" };
   if (await isRealMember(card.project.id, userId)) return { error: "Members should assign themselves via the card editor" };
 
