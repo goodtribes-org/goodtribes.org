@@ -43,17 +43,19 @@ const LINE_BTN = "inline-flex min-h-11 items-center justify-center rounded-full 
 // Where the phases stand, in percent, and last the dream they lead to. On a
 // narrow screen the path turns at the edge, so there is room for the dots.
 const WIDE = { height: 245, at: [[6, 66], [21, 20], [36, 66], [51, 20], [66, 66], [80, 20], [93, 62]] };
-const NARROW = { height: 330, at: [[14, 15], [50, 15], [86, 15], [86, 50], [50, 50], [14, 50], [50, 84]] };
+const NARROW = { height: 360, at: [[14, 11], [50, 11], [86, 11], [86, 51], [50, 51], [14, 51], [50, 86]] };
 const DOT = 11.5;
 
 // Even points along the curve between two places, clear of the circles.
 function along([x1, y1]: number[], [x2, y2]: number[], clear: number) {
   const m = (x1 + x2) / 2;
+  // Straight down goes past the phase's own name and count first.
+  const from = Math.abs(x2 - x1) < clear ? clear + 42 : clear;
   const pts = Array.from({ length: 81 }, (_, i) => {
     const t = i / 80;
     const k = [(1 - t) ** 3, 3 * (1 - t) ** 2 * t, 3 * (1 - t) * t * t, t ** 3];
     return [k[0] * x1 + k[1] * m + k[2] * m + k[3] * x2, k[0] * y1 + k[1] * y1 + k[2] * y2 + k[3] * y2];
-  }).filter(([x, y]) => Math.hypot(x - x1, y - y1) > clear && Math.hypot(x - x2, y - y2) > clear);
+  }).filter(([x, y]) => Math.hypot(x - x1, y - y1) > from && Math.hypot(x - x2, y - y2) > clear);
   const far = pts.map((_, i) => pts.slice(1, i + 1).reduce((d, q, j) => d + Math.hypot(q[0] - pts[j][0], q[1] - pts[j][1]), 0));
   const length = far.at(-1) ?? 0;
   return { length, place: (i: number, n: number) => pts[far.findIndex((d) => d >= (length * (i + 0.5)) / n)] ?? pts[0] };
@@ -107,7 +109,7 @@ function Journey({ data, shown, pick }: { data: MapData; shown: number; pick: (i
   const there = legs[last].dots.every((d) => d === "done") && at === last;
   return (
     <div>
-      <div ref={box} style={width ? { height } : undefined} className="relative h-[330px] rounded-[24px] bg-[color-mix(in_oklab,var(--c)_6%,white)] sm:h-[245px]">
+      <div ref={box} style={width ? { height } : undefined} className="relative h-[360px] rounded-[24px] bg-[color-mix(in_oklab,var(--c)_6%,white)] sm:h-[245px]">
         {width > 0 && (
           <>
             <div aria-hidden>
