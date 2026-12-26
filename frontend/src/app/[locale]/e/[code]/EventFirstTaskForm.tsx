@@ -12,7 +12,7 @@ import { EVENT_PROGRESS } from "@/components/EventBar";
 // few taps. The full editor (choosing among sign-ups, a question) stays on
 // the board; tonight it's first come, first served. "Låt AI föreslå" (#284)
 // gives three ideas; tapping one fills the form, which is still yours to edit.
-const TIMES = ["MIN15", "HOUR1", "HOURS2_4", "RECURRING"] as const;
+const TIMES = ["MIN15", "MIN30", "HOUR1", "HOURS2_4", "RECURRING"] as const;
 
 export default function EventFirstTaskForm({ dreams, aiAvailable }: { dreams: { id: string; title: string; published: boolean }[]; aiAvailable: boolean }) {
   const t = useTranslations("Event");

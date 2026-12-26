@@ -1,4 +1,5 @@
 import { isForOthers } from "@/lib/microTask";
+import { takeForMany } from "@/lib/forMany";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { hasProjectRole, isCardClaimant, isRealMember, PROJECT_LEAD_ROLES } from "@/lib/authz";
@@ -78,6 +79,7 @@ type CardRow = {
   column: string;
   assigneeId: string | null;
   openToPublic: boolean;
+  forMany: boolean;
   source: string;
   project: { id: string };
   subtasks: { done: boolean }[];
@@ -91,6 +93,7 @@ const CARD_SELECT = {
   column: true,
   assigneeId: true,
   openToPublic: true,
+  forMany: true,
   source: true,
   project: { select: { id: true } },
   subtasks: { select: { done: true } },
@@ -108,7 +111,7 @@ async function check(kind: CoachActionKind, card: CardRow | null, userId: string
   }
   // mark_done: the same gate as moveKanbanCard, and not while subtasks are open
   // (the board would refuse, so the button would only fail).
-  if (card.column === "DONE" || card.subtasks.some((s) => !s.done)) return null;
+  if (card.forMany || card.column === "DONE" || card.subtasks.some((s) => !s.done)) return null;
   if (!member && !isCardClaimant(card, userId)) return null;
   const lead = await hasProjectRole(card.project.id, userId, PROJECT_LEAD_ROLES);
   return lead ? base : { ...base, review: true };
@@ -194,7 +197,11 @@ export async function runCoachAction(userId: string, messageId: string, index: n
   if (!(await check(action.kind, card, userId)) || !card) return { ok: false, reason: "not_allowed" };
 
   if (action.kind === "take_card") {
-    if (await isRealMember(card.project.id, userId)) {
+    if ((await isRealMember(card.project.id, userId)) && card.forMany) {
+      const own = await takeForMany(card.id, userId);
+      if (!own) return { ok: false, reason: "not_allowed" };
+      if (own.isNew) await moveKanbanCard(own.cardId, "DOING", userId);
+    } else if (await isRealMember(card.project.id, userId)) {
       // The same self-assignment as the card editor; only if it's still free.
       const res = await prisma.kanbanCard.updateMany({ where: { id: card.id, assigneeId: null }, data: { assigneeId: userId } });
       if (res.count === 0) return { ok: false, reason: "not_allowed" };

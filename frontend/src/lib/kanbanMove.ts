@@ -12,6 +12,7 @@ import { GITHUB_CARD_LOCKED_MESSAGE } from "@/lib/githubSync";
 import { agentUserIds } from "@/lib/aiAgents";
 import { anotherLeadMustApprove } from "@/lib/assistantApprovalRules";
 import { isMicroTask, OWN_DREAM_MESSAGE } from "@/lib/microTask";
+import { FOR_MANY_MESSAGE } from "@/lib/forMany";
 import { computeCardPayees } from "@/lib/payoutMath";
 import { handInSeen, handInVersion } from "@/lib/taskCardRules";
 
@@ -93,6 +94,8 @@ export async function moveKanbanCard(cardId: string, newColumn: string, userId: 
   // path mints tokens on completion — moving one would pay out for work the app
   // does not own, and the next sync would undo the move anyway.
   if (card.source === "github") return { error: GITHUB_CARD_LOCKED_MESSAGE };
+  // Open to several: the task stays where it can be taken (#1010).
+  if (card.forMany && newColumn !== "BACKLOG" && newColumn !== "TODO") return { error: FOR_MANY_MESSAGE };
 
   const project = await prisma.project.findUnique({
     where: { slug: card.projectSlug },
@@ -242,7 +245,7 @@ export async function moveKanbanCard(cardId: string, newColumn: string, userId: 
         }
 
         payees = await mintCardCompletion(tx, {
-          card: { id: card.id, projectSlug: card.projectSlug, title: card.title, priority: card.priority, createdById: card.createdById, viaAssistantUserId: card.viaAssistantUserId },
+          card: { id: card.id, projectSlug: card.projectSlug, title: card.title, priority: card.priority, createdById: card.createdById, viaAssistantUserId: card.viaAssistantUserId, forManyFromId: card.forManyFromId },
           tokenValue,
           subtasks: payoutSubtasks,
           assigneeId: payoutAssigneeId,

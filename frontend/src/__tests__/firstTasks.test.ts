@@ -10,10 +10,16 @@ import { coerceSuggestions } from "../lib/firstTaskSuggest";
 import { staleAction } from "../lib/firstTaskReminders";
 
 describe("parseFirstTaskFields", () => {
+  it("is open to several only when the leads don't choose", () => {
+    expect(parseFirstTaskFields({ many: true, time: "MIN30" })).toMatchObject({ many: true, time: "MIN30" });
+    expect(parseFirstTaskFields({ many: true, choose: true }).many).toBe(false);
+    expect(parseFirstTaskFields({ many: "yes" }).many).toBe(false);
+  });
+
   it("keeps known values, trims text and drops the rest", () => {
     expect(
       parseFirstTaskFields({ why: "  Vi behöver höra äldre  ", time: "HOURS2_4", place: " Hässelby ", choose: true, question: " Har du pratat med äldre? ", maxOffers: 3 }),
-    ).toEqual({ why: "Vi behöver höra äldre", time: "HOURS2_4", place: "Hässelby", choose: true, question: "Har du pratat med äldre?", maxOffers: 3 });
+    ).toEqual({ why: "Vi behöver höra äldre", time: "HOURS2_4", place: "Hässelby", choose: true, question: "Har du pratat med äldre?", maxOffers: 3, many: false });
   });
 
   it("ignores a question and a cap unless the leads choose", () => {
@@ -22,7 +28,7 @@ describe("parseFirstTaskFields", () => {
 
   it("rejects unknown times, empty text and silly caps", () => {
     expect(parseFirstTaskFields({ time: "FOREVER", why: "   ", place: "", choose: true, maxOffers: -2 })).toEqual({
-      why: null, time: null, place: null, choose: true, question: null, maxOffers: null,
+      why: null, time: null, place: null, choose: true, question: null, maxOffers: null, many: false,
     });
     expect(parseFirstTaskFields({ choose: true, maxOffers: 999 }).maxOffers).toBe(50);
     expect(parseFirstTaskFields(null)).toMatchObject({ choose: false, time: null });

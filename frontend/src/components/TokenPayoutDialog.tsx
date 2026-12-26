@@ -56,6 +56,7 @@ export function TokenPayoutDialog({
     createdById: card.createdById,
     approverId: approverId ?? "",
     viaAssistantUserId: card.viaAssistantUserId,
+    forManyFromId: card.forManyFromId,
   });
   const payees = payouts.filter((p) => p.kind === "work");
   const creatorBonus = payouts.find((p) => p.kind === "creator");

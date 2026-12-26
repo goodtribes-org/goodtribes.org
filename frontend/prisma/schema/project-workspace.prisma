@@ -60,6 +60,11 @@ model KanbanCard {
   firstTaskChoose    Boolean   @default(false)
   firstTaskQuestion  String?
   firstTaskMaxOffers Int?
+  // Several people can do it, each on a card of their own (#1010, lib/forMany.ts):
+  // the task stays open and free (a CHECK in the migration), and forManyFromId
+  // on a person's card says which task it came from (a plain id).
+  forMany            Boolean   @default(false)
+  forManyFromId      String?
   column      String    @default("BACKLOG")
   order       Int       @default(0)
   createdById String
@@ -159,6 +164,7 @@ model KanbanCard {
   @@index([projectSlug, column])
   @@index([projectSlug, phase])
   @@index([openToPublic, assigneeId])
+  @@index([forManyFromId])
   @@index([projectSlug, source])
   @@index([awaitingDecisionId])
   @@index([awaitingGateDecisionId])
@@ -440,6 +446,7 @@ model ProjectGithubBoard {
 // Roughly how long a första uppgift takes, as the helper reads it.
 enum FirstTaskTime {
   MIN15
+  MIN30
   HOUR1
   HOURS2_4
   RECURRING

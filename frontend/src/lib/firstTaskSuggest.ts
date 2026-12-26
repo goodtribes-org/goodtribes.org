@@ -32,7 +32,7 @@ Regler:
 - Utgå bara från underlaget. Hitta aldrig på personer, organisationer, platser eller siffror som inte står där.
 - Bygg på det som behövs nu: fasens nästa steg, de öppna frågorna och Kritikerns invändning. Ange i "source" vad förslaget bygger på, med några ord.
 - title: en uppmaning, högst ca 70 tecken ("Följ med och intervjua tre äldre"). why: en mening till hjälparen om varför det behövs.
-- time: MIN15, HOUR1, HOURS2_4 eller RECURRING.
+- time: MIN15, MIN30, HOUR1, HOURS2_4 eller RECURRING.
 - choose: true när det spelar roll vem som gör uppgiften (t.ex. möten med utsatta personer eller barn), annars false. Då kan du också föreslå en kort fråga till den som anmäler sig.
 - Föreslå inte det som redan finns bland projektets öppna uppgifter.
 

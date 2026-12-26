@@ -13,7 +13,7 @@ import { isNewAccount, newAccountCapReached } from "@/lib/firstTaskLimits";
 // the usual way: tokens are paid when the card lands in Done, through
 // moveKanbanCard like every other card. Nothing here mints anything.
 
-export const FIRST_TASK_TIMES = ["MIN15", "HOUR1", "HOURS2_4", "RECURRING"] as const satisfies readonly FirstTaskTime[];
+export const FIRST_TASK_TIMES = ["MIN15", "MIN30", "HOUR1", "HOURS2_4", "RECURRING"] as const satisfies readonly FirstTaskTime[];
 export const MAX_FIRST_TASK_TEXT = 500;
 export const MAX_OFFER_TEXT = 1000;
 
@@ -24,6 +24,8 @@ export type FirstTaskFields = {
   choose: boolean;
   question: string | null;
   maxOffers: number | null;
+  /** Several people, each on a card of their own (#1010). */
+  many: boolean;
 };
 
 const text = (v: unknown, max: number) => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : null);
@@ -41,6 +43,7 @@ export function parseFirstTaskFields(raw: unknown): FirstTaskFields {
     // A question and a cap only mean something when the leads choose.
     question: choose ? text(r.question, 300) : null,
     maxOffers: choose ? max : null,
+    many: r.many === true && !choose,
   };
 }
 
@@ -76,6 +79,10 @@ export type OpenFirstTask = {
   tokens: number;
   full: boolean;
   myOffer: "PENDING" | "CHOSEN" | "DECLINED" | "WITHDRAWN" | null;
+  /** Open to several (#1010): what it consists of, and one's own card if one has it. */
+  many: boolean;
+  steps: string[];
+  mine: { id: string; handedIn: boolean } | null;
 };
 
 // The project's open first tasks, for its page. Tokens shown are what the
@@ -83,17 +90,24 @@ export type OpenFirstTask = {
 export async function getOpenFirstTasks(projectSlug: string, userId: string | null): Promise<OpenFirstTask[]> {
   const cards = await prisma.kanbanCard.findMany({
     where: { projectSlug, openToPublic: true, assigneeId: null, column: { not: "DONE" }, source: { not: "github" }, ...NOT_BLOCKED },
-    orderBy: [{ updatedAt: "desc" }],
+    // One open to several is the project's way in for anyone, so it comes first.
+    orderBy: [{ forMany: "desc" }, { updatedAt: "desc" }],
     take: 6,
     select: {
       id: true, title: true, priority: true, lockedTokenValue: true,
-      firstTaskWhy: true, firstTaskTime: true, firstTaskPlace: true, firstTaskChoose: true, firstTaskQuestion: true, firstTaskMaxOffers: true,
+      firstTaskWhy: true, firstTaskTime: true, firstTaskPlace: true, firstTaskChoose: true, firstTaskQuestion: true, firstTaskMaxOffers: true, forMany: true,
+      subtasks: { orderBy: { order: "asc" }, select: { title: true } },
       taskOffers: { where: { status: "PENDING" }, select: { userId: true } },
     },
   });
-  const mine = userId
-    ? await prisma.taskOffer.findMany({ where: { userId, cardId: { in: cards.map((c) => c.id) } }, select: { cardId: true, status: true } })
-    : [];
+  const ids = cards.map((c) => c.id);
+  const [mine, own] = userId
+    ? await Promise.all([
+        prisma.taskOffer.findMany({ where: { userId, cardId: { in: ids } }, select: { cardId: true, status: true } }),
+        prisma.kanbanCard.findMany({ where: { assigneeId: userId, forManyFromId: { in: ids } }, select: { id: true, column: true, forManyFromId: true } }),
+      ])
+    : [[], []];
+  const ownByTask = new Map(own.map((c) => [c.forManyFromId, { id: c.id, handedIn: c.column === "REVIEW" || c.column === "DONE" }]));
   const myByCard = new Map(mine.map((o) => [o.cardId, o.status]));
   return cards.map((c) => ({
     id: c.id,
@@ -106,7 +120,23 @@ export async function getOpenFirstTasks(projectSlug: string, userId: string | nu
     tokens: c.lockedTokenValue ?? getPriorityTokenValue(c.priority),
     full: offersFull(c, c.taskOffers.length),
     myOffer: myByCard.get(c.id) ?? null,
+    many: c.forMany,
+    steps: c.forMany ? c.subtasks.map((s) => s.title) : [],
+    mine: ownByTask.get(c.id) ?? null,
   }));
+}
+
+// The task open to several that a project meets visitors with (#1010), and
+// this person's own card of it.
+export async function getWayInTask(projectSlug: string, userId: string | null) {
+  const task = await prisma.kanbanCard.findFirst({
+    where: { projectSlug, forMany: true, source: { not: "github" }, ...NOT_BLOCKED },
+    orderBy: { updatedAt: "desc" },
+    select: { id: true, firstTaskTime: true },
+  });
+  if (!task) return null;
+  const mine = userId ? await prisma.kanbanCard.findFirst({ where: { forManyFromId: task.id, assigneeId: userId }, orderBy: { createdAt: "desc" }, select: { id: true, column: true } }) : null;
+  return { id: task.id, time: task.firstTaskTime, mine: mine && { id: mine.id, handedIn: mine.column === "REVIEW" || mine.column === "DONE" } };
 }
 
 // True when this account may not take on another first task right now (#294).
@@ -208,7 +238,7 @@ function firstTaskWhere(f: FirstTaskFilters, scope: FirstTaskScope = {}): Prisma
     source: { not: "github" },
     ...NOT_BLOCKED,
     project,
-    ...(f.time === "quarter" ? { firstTaskTime: "MIN15" } : f.time === "short" ? { firstTaskTime: { in: ["MIN15", "HOUR1"] } } : f.time === "recurring" ? { firstTaskTime: "RECURRING" } : {}),
+    ...(f.time === "quarter" ? { firstTaskTime: "MIN15" } : f.time === "short" ? { firstTaskTime: { in: ["MIN15", "MIN30", "HOUR1"] } } : f.time === "recurring" ? { firstTaskTime: "RECURRING" } : {}),
     ...(f.place === "remote" ? { firstTaskPlace: null } : f.place === "onsite" ? { firstTaskPlace: { not: null } } : {}),
     ...(f.q
       ? {

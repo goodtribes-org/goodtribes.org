@@ -10,7 +10,7 @@ import { createFirstTask, suggestFirstTasksAction } from "./first-task-actions";
 // sak någon annan kan hjälpa dig med den här veckan?" — AI suggests three
 // (always a draft to pick from), or the lead writes one. Opening one makes it
 // a first task on the board and on the project page.
-const TIMES = ["MIN15", "HOUR1", "HOURS2_4", "RECURRING"] as const;
+const TIMES = ["MIN15", "MIN30", "HOUR1", "HOURS2_4", "RECURRING"] as const;
 
 // `created`: shown on the Idé page right after Drömguiden — the dream was
 // just made, with a "Senare" to put the question off (it stays on the

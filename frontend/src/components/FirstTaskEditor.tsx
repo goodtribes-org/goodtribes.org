@@ -12,7 +12,7 @@ import { chooseOffer, declineOffer, listOffers, saveFirstTask, type OfferView } 
 // among sign-ups (with a question and a cap) — and, when they choose, the
 // sign-ups to pick from. Tokens are the card's own, unchanged.
 
-const TIMES = ["MIN15", "HOUR1", "HOURS2_4", "RECURRING"] as const;
+const TIMES = ["MIN15", "MIN30", "HOUR1", "HOURS2_4", "RECURRING"] as const;
 
 function Pill({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
@@ -80,6 +80,10 @@ export default function FirstTaskEditor({ card, onSaved }: { card: Card; onSaved
   const [remote, setRemote] = useState(!card.firstTaskPlace);
   const [place, setPlace] = useState(card.firstTaskPlace ?? "");
   const [choose, setChoose] = useState(!!card.firstTaskChoose);
+  const [many, setMany] = useState(!!card.forMany);
+  // Several can do it only while nobody has it, and never from a card that is someone's own (#1010).
+  const canMany = !card.assigneeId && !card.forManyFromId && (card.column === "TODO" || card.column === "BACKLOG");
+  const [failed, setFailed] = useState(false);
   const [question, setQuestion] = useState(card.firstTaskQuestion ?? "");
   const [max, setMax] = useState<number | null>(card.firstTaskMaxOffers ?? null);
   const [saved, setSaved] = useState(false);
@@ -87,14 +91,16 @@ export default function FirstTaskEditor({ card, onSaved }: { card: Card; onSaved
   const [pending, startTransition] = useTransition();
 
   function save() {
-    const fields = { why, time, place: remote ? null : place, choose, question, maxOffers: max };
+    const fields = { why, time, place: remote ? null : place, choose, question, maxOffers: max, many: many && canMany };
+    setFailed(false);
     startTransition(async () => {
-      const r = await saveFirstTask(card.id, true, fields);
+      const r = await saveFirstTask(card.id, true, fields).catch(() => ({ error: "x" }));
+      if ("error" in r) setFailed(true);
       if ("ok" in r) {
         setSaved(true);
         onSaved({
           firstTaskWhy: why.trim() || null, firstTaskTime: time, firstTaskPlace: remote ? null : place.trim() || null,
-          firstTaskChoose: choose, firstTaskQuestion: choose ? question.trim() || null : null, firstTaskMaxOffers: choose ? max : null,
+          firstTaskChoose: choose, firstTaskQuestion: choose ? question.trim() || null : null, firstTaskMaxOffers: choose ? max : null, forMany: fields.many,
         });
       }
     });
@@ -126,9 +132,11 @@ export default function FirstTaskEditor({ card, onSaved }: { card: Card; onSaved
         <div>
           <span className="text-[15px] text-[#1D2B26]">{t("whoLabel")}</span>
           <div className="mt-0.5 flex flex-wrap gap-1.5">
-            <Pill on={!choose} onClick={() => { setChoose(false); setSaved(false); }}>{t("whoAnyone")}</Pill>
-            <Pill on={choose} onClick={() => { setChoose(true); setSaved(false); }}>{t("whoChoose")}</Pill>
+            <Pill on={!choose && !many} onClick={() => { setChoose(false); setMany(false); setSaved(false); }}>{t("whoAnyone")}</Pill>
+            {canMany && <Pill on={many} onClick={() => { setChoose(false); setMany(true); setSaved(false); }}>{t("whoMany")}</Pill>}
+            <Pill on={choose} onClick={() => { setChoose(true); setMany(false); setSaved(false); }}>{t("whoChoose")}</Pill>
           </div>
+          {many && <p className="mt-1 text-[15px] text-[#1D2B26]">{t("whoManyHelp")}</p>}
         </div>
         {choose && (
           <>
@@ -147,6 +155,7 @@ export default function FirstTaskEditor({ card, onSaved }: { card: Card; onSaved
         <div className="flex items-center gap-2">
           <button type="button" onClick={save} disabled={pending} className="rounded-md bg-seagrass px-3 py-1 text-[15px] font-semibold text-white hover:bg-seagrass/90 disabled:opacity-50">{t("save")}</button>
           {saved && <span className="text-[15px] text-seagrass">✓ {t("saved")}</span>}
+          {failed && <span role="alert" className="text-[15px] font-semibold text-[#A12B1B]">{t("saveFailed")}</span>}
         </div>
       </div>
       {chosen !== null ? (

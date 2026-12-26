@@ -21,6 +21,7 @@ import {
   GITHUB_CARD_LOCKED_MESSAGE,
 } from "@/lib/githubSync";
 import { getPriorityTokenValue } from "@/lib/priorityTokens";
+import { FOR_MANY, giveBackForMany, takeForMany } from "@/lib/forMany";
 import { cardPhaseFor, validCardStep, type CardStep } from "@/lib/phaseWork";
 import { findCardTemplate, templateStepFor } from "@/lib/cardTemplates";
 
@@ -455,11 +456,12 @@ export async function toggleSubtask(subtaskId: string, done: boolean) {
     where: { id: subtaskId },
     include: {
       card: {
-        select: { id: true, projectSlug: true, column: true, assigneeId: true, openToPublic: true, project: { select: { id: true } } },
+        select: { id: true, projectSlug: true, column: true, assigneeId: true, openToPublic: true, forMany: true, project: { select: { id: true } } },
       },
     },
   });
   if (!subtask) return { error: "Subtask not found" };
+  if (subtask.card.forMany) return { error: FOR_MANY };
   const locked = await assertNotGithubSubtask(subtaskId);
   if (locked) return { error: locked };
 
@@ -511,6 +513,9 @@ export async function updateCard(
   }
 
   if (data.assigneeId && data.assigneeId !== card.assigneeId && isForOthers(card, data.assigneeId)) return { error: OWN_DREAM };
+  // Open to several (#1010): nobody is given the task itself, and a card that
+  // came from it is given back whole (abandonCard), never left free beside it.
+  if (data.assigneeId ? card.forMany : data.assigneeId === null && card.assigneeId && card.forManyFromId) return { error: FOR_MANY };
 
   let assigneeIsMember = false;
   if (data.assigneeId !== undefined) {
@@ -565,7 +570,7 @@ export async function claimCard(cardId: string) {
   const card = await prisma.kanbanCard.findUnique({
     where: { id: cardId },
     select: {
-      id: true, projectSlug: true, title: true, createdById: true, openToPublic: true, assigneeId: true, column: true,
+      id: true, projectSlug: true, title: true, createdById: true, openToPublic: true, assigneeId: true, column: true, forMany: true,
       project: { select: { id: true, members: { where: { role: { in: PROJECT_LEAD_ROLES } }, select: { userId: true } } } },
     },
   });
@@ -577,6 +582,13 @@ export async function claimCard(cardId: string) {
   if (isForOthers(card, userId)) return { error: OWN_DREAM };
   if (await isBlockedCard(cardId)) return { error: "This task is waiting on another task" };
   if (await isRealMember(card.project.id, userId)) return { error: "Members should assign themselves via the card editor" };
+  if (card.forMany) {
+    const own = await takeForMany(cardId, userId);
+    if (!own) return { error: "Someone already claimed this task" };
+    if (own.isNew) await logActivity(card.project.id, userId, "task_claimed", { title: card.title, cardId: own.cardId });
+    revalidatePath(`/projects/${card.projectSlug}/tasks`);
+    return { ok: true, card: await prisma.kanbanCard.findUnique({ where: { id: own.cardId } }) };
+  }
 
   const result = await prisma.kanbanCard.updateMany({
     where: { id: cardId, assigneeId: null, openToPublic: true },
@@ -611,11 +623,16 @@ export async function abandonCard(cardId: string) {
 
   const card = await prisma.kanbanCard.findUnique({
     where: { id: cardId },
-    select: { id: true, projectSlug: true },
+    select: { id: true, projectSlug: true, forManyFromId: true },
   });
   if (!card) return { error: "Card not found" };
   const locked = await assertNotGithubCard(cardId);
   if (locked) return { error: locked };
+  if (card.forManyFromId) {
+    if (!(await giveBackForMany(card, userId))) return { error: "Not your claimed task" };
+    revalidatePath(`/projects/${card.projectSlug}/tasks`);
+    return { ok: true, card: null };
+  }
 
   const result = await prisma.kanbanCard.updateMany({
     where: { id: cardId, assigneeId: userId, openToPublic: true },
@@ -642,7 +659,7 @@ export async function setCardOpenToPublic(cardId: string, open: boolean) {
 
   const updated = await prisma.kanbanCard.update({
     where: { id: cardId },
-    data: { openToPublic: open },
+    data: { openToPublic: open, ...(open ? {} : { forMany: false }) },
   });
 
   publishToKanban(card.projectSlug, { action: "updated", card: updated });

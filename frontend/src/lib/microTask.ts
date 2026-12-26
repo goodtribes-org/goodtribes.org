@@ -28,8 +28,8 @@ export const isMicroTask = (c: Asked) => !!c.title && TITLES.includes(c.title);
 export const isForOthers = (c: { title: string | undefined; createdById: string | undefined }, userId: string | null | undefined) => !!userId && c.createdById === userId && isMicroTask(c);
 export const OWN_DREAM = "own_dream";
 export const OWN_DREAM_MESSAGE = "Uppgiften är till för någon annan än den som skrev drömmen. Projektet går vidare även om ingen tar den.";
-/** Prisma: leaves out the task nobody has taken. */
-export const NOT_WAITED_FOR = { NOT: { title: { in: TITLES }, assigneeId: null, column: { not: "DONE" } } } satisfies Prisma.KanbanCardWhereInput;
+/** Prisma: leaves out the task nobody has taken, and a task open to several with everyone still at it (#1010). */
+export const NOT_WAITED_FOR = { NOT: { column: { not: "DONE" }, OR: [{ title: { in: TITLES }, assigneeId: null }, { forMany: true }, { forManyFromId: { not: null } }] } } satisfies Prisma.KanbanCardWhereInput;
 
 export function microTaskText(locale: string | null | undefined) {
   return locale === "en" ? MICRO_TASK.en : MICRO_TASK.sv;

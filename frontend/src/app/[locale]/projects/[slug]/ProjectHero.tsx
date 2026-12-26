@@ -21,6 +21,7 @@ import { getMemberNextSteps } from "@/lib/memberNextSteps";
 import { loadStartNow } from "@/lib/startNow";
 import { loadFirstHelp } from "@/lib/firstHelp";
 import FirstHelpBox from "./FirstHelpBox";
+import { getWayInTask } from "@/lib/firstTasks";
 import { toProxyUrl } from "@/lib/storageUrl";
 import { BOX, DISPLAY } from "./pageStyle";
 
@@ -51,7 +52,7 @@ export default async function ProjectHero({ slug, locale }: { slug: string; loca
   if (project.hiddenAt && !membership && !isLead) notFound();
   const isRealMember = !!membership && membership.role !== "FOLLOWER";
 
-  const [founderWords, likes, canLeave, joinRequest, ticked, nextSteps, firstHelp] = await Promise.all([
+  const [founderWords, likes, canLeave, joinRequest, ticked, nextSteps, firstHelp, wayIn] = await Promise.all([
     getFounderWords(project.id, project.description),
     getLikeCommentData("project", project.id, userId ?? null),
     isRealMember && userId ? isLastFounder(project.id, userId).then((last) => !last) : Promise.resolve(false),
@@ -63,7 +64,15 @@ export default async function ProjectHero({ slug, locale }: { slug: string; loca
       : Promise.resolve([]),
     // Someone new in the team meets a task to start with (#1000).
     isRealMember && userId && !isLead && !project.abandonedAt && !project.removedAt ? loadFirstHelp(slug, userId) : Promise.resolve(null),
+    // A task open to several is the way in for someone from outside (#1010).
+    !isRealMember && project.publishedAt && !project.removedAt && !project.abandonedAt ? getWayInTask(slug, userId ?? null) : Promise.resolve(null),
   ]);
+  const tFirst = wayIn ? await getTranslations("FirstTasks") : null;
+  const taskCta = wayIn && tFirst
+    ? wayIn.mine
+      ? { href: `/projects/${slug}/tasks?card=${wayIn.mine.id}`, label: tFirst(wayIn.mine.handedIn ? "seeMine" : "continueMine") }
+      : { href: `/projects/${slug}?take=${wayIn.id}`, label: tFirst(`help_${wayIn.time ?? "ANY"}`) }
+    : null;
   const nextStep = nextSteps[0];
   // Without a picture: the dream, or else what the project is. That line then
   // isn't said again beside it, and isn't dressed up as a quote.
@@ -192,6 +201,7 @@ export default async function ProjectHero({ slug, locale }: { slug: string; loca
                   shareTitle={content.title}
                   shareText={shareText}
                   founderVeto={project.founderVeto}
+                  taskCta={taskCta}
                 />
               </div>
             </div>

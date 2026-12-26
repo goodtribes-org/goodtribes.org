@@ -87,6 +87,7 @@ export async function creditAiForStep(projectSlug: string, stepKey: string): Pro
       phase: "IDEA",
       stepKey,
       assigneeId: null,
+      forMany: false,
       column: { in: ["BACKLOG", "TODO", "DOING"] },
       subtasks: { none: {} },
     },
