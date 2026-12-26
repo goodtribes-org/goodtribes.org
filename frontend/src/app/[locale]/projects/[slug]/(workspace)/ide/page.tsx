@@ -620,7 +620,7 @@ export default async function IdeaOverviewPage({
             criteria={gate.criteria.map((c) => ({ ...c, label: criterionLabel(c.key) }))}
             countNote={{ key: "target_audience_interviews", text: tGate("interviewsOf", { count: gate.interviewCount }) }}
             evidence={gateEvidence}
-            brief={gateBrief?.content ?? null}
+            brief={inside ? (gateBrief?.content ?? null) : null}
             lastDecision={
               lastDecision
                 ? { outcome: lastDecision.outcome, date: decisionDate(lastDecision.createdAt), missing: inside ? lastDecision.missing.map(criterionLabel) : [], openTaskCount: inside ? lastDecision.openTaskCount : null }

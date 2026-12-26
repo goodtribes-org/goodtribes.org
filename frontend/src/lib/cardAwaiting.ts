@@ -175,7 +175,7 @@ export async function getAwaitingView(cardId: string, userId: string | null): Pr
     since: card.awaitingDecisionAt?.toISOString() ?? null,
     markedBy: inside || markedByMe ? (marker?.name ?? null) : null,
     markedByMe,
-    askedLeads: inside || markedByMe ? leads.map((l) => l.user.name).filter((n): n is string => !!n) : null,
+    askedLeads: inside ? leads.map((l) => l.user.name).filter((n): n is string => !!n) : null,
     canWork: a.canWork,
     isMember: a.member,
     link,

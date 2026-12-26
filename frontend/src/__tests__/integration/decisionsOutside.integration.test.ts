@@ -11,6 +11,7 @@ jest.mock("next-intl/server", () => ({
 }));
 
 import { getAwaitingView, linkCandidates } from "@/lib/cardAwaiting";
+import { changeFor, mayReadBoard } from "@/lib/boardReader";
 import { getDecisionView } from "@/lib/decisions";
 import { getProjectTimeline } from "@/lib/projectTimeline";
 import { getTimelineEvents, lastVisitBefore, recordVisit } from "@/lib/timelineEvents";
@@ -66,10 +67,24 @@ it("a card's question, who it went to and the vote objections started stay in th
   for (const userId of [null, ids.Folke, ids.Gunnel]) {
     expect(await getAwaitingView(card.id, userId)).toMatchObject({ state: "waiting", note: null, markedBy: null, askedLeads: null, link: null });
   }
-  expect(await getAwaitingView(hers.id, ids.Gunnel)).toMatchObject({ state: "waiting", note: "Vilken färg?", link: null });
+  expect(await getAwaitingView(hers.id, ids.Gunnel)).toMatchObject({ state: "waiting", note: "Vilken färg?", askedLeads: null, link: null });
   expect((await linkCandidates(hers.id, ids.Gunnel)).map((c) => c.id)).not.toContain(poll.id);
   expect(await getAwaitingView(card.id, ids.Anna)).toMatchObject({ state: "vote_open", note: "Hemlig fråga", link: { id: poll.id } });
   expect((await linkCandidates(card.id, ids.Anna)).map((c) => c.id)).toContain(poll.id);
+});
+
+it("an open board follows what the person may read now", async () => {
+  const raw = JSON.stringify({ action: "updated", card: { id: "k", awaitingDecisionNote: "Hemlig fråga", awaitingPollId: "p" } });
+  const role = (r: "MEMBER" | "FOLLOWER") => prisma.projectMember.updateMany({ where: { projectId: project.id, userId: ids.Folke }, data: { role: r } });
+  await role("MEMBER");
+  expect(await changeFor(project.slug, ids.Folke, raw)).toBe(raw);
+  await role("FOLLOWER");
+  expect(await changeFor(project.slug, ids.Folke, raw)).toBe('{"action":"updated","card":{"id":"k"}}');
+  await prisma.project.update({ where: { id: project.id }, data: { hiddenAt: new Date() } });
+  expect(await changeFor(project.slug, ids.Folke, raw)).toBeNull();
+  expect(await mayReadBoard(project.slug, null)).toBe(false);
+  expect(await changeFor(project.slug, ids.Anna, raw)).toBe(raw);
+  await prisma.project.update({ where: { id: project.id }, data: { hiddenAt: null } });
 });
 
 it("keeps what is new until it has been read, also when two pages write at once", async () => {

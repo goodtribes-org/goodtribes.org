@@ -1,9 +1,8 @@
-import { prisma } from "@/lib/prisma";
+import { auth } from "@/auth";
+import { changeFor, mayReadBoard } from "@/lib/boardReader";
+import { logger } from "@/lib/logger";
 import { subscribeToKanban } from "@/lib/redis";
 import { sseResponse } from "@/lib/sse";
-import { auth } from "@/auth";
-import { canViewDraft } from "@/lib/projectVisibility";
-import { withoutQuestion } from "@/lib/cardAwaitingRules";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -13,24 +12,17 @@ export async function GET(
   { params }: { params: Promise<{ slug: string }> }
 ) {
   const { slug } = await params;
+  const userId = (await auth())?.user?.id;
+  if (!(await mayReadBoard(slug, userId))) return new Response("Not found", { status: 404 });
 
-  // The same rule as the board itself: a published project is open to all, a
-  // draft, removed or hidden one only to the team and site admins.
-  const [project, session] = await Promise.all([
-    prisma.project.findUnique({ where: { slug }, select: { id: true, publishedAt: true, removedAt: true, hiddenAt: true } }),
-    auth(),
-  ]);
-  const inside = !!project && (await canViewDraft(project.id, session?.user?.id));
-  if (!project || (!inside && (!project.publishedAt || project.removedAt || project.hiddenAt))) return new Response("Not found", { status: 404 });
-
-  // What a card waits for a decision about stays in the team.
-  const forViewer = (raw: string) => {
-    if (inside) return raw;
-    const change = JSON.parse(raw) as { card?: object };
-    return JSON.stringify(change.card ? { ...change, card: withoutQuestion(change.card) } : change);
-  };
-
-  return sseResponse(request, (send) =>
-    subscribeToKanban(slug, (raw) => send(`event: kanban-change\ndata: ${forViewer(raw)}\n\n`)),
-  );
+  return sseResponse(request, (send) => {
+    // One at a time, so the changes keep their order while each is checked.
+    let queue = Promise.resolve();
+    return subscribeToKanban(slug, (raw) => {
+      queue = queue
+        .then(() => changeFor(slug, userId, raw))
+        .then((change) => { if (change) send(`event: kanban-change\ndata: ${change}\n\n`); })
+        .catch((err) => logger.error("kanban change not sent", { slug, err: err instanceof Error ? err.message : String(err) }));
+    });
+  });
 }
