@@ -3093,6 +3093,7 @@
   "TokenPayoutDialog": {
     "title": "Confirm token payout",
     "description": "\"{title}\" is moving to Done — here's how {tokenValue} tokens will be distributed. If the person who completed a subtask is wrong, you can change it here before confirming.",
+    "descriptionOwn": "“{title}” is one person’s own card from a task several people do. Whoever has the card gets all {tokenValue} tokens.",
     "noAssignee": "— none —",
     "responsibleLabel": "Responsible (gets {tokenValue} tokens)",
     "distributedHeading": "Tokens being distributed",

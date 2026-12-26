@@ -14,13 +14,16 @@ export const APPROVER_BONUS_TOKENS = 5;
 // its subtasks, weighted by how many subtasks each person completed. Falls
 // back to the assignee when there's no subtask completer to attribute to —
 // either the card has no subtasks, or (for cards finished before this field
-// existed) the subtasks are done but nobody's recorded against them.
+// existed) the subtasks are done but nobody's recorded against them. Someone's
+// own card of a task several people do (#1010) pays that person and nobody
+// else, whoever ticked its steps, so nobody is paid twice for the same task.
 export function computeCardPayees(params: {
   tokenValue: number;
   subtasks: SubtaskForPayout[];
   assigneeId: string | null;
+  forManyFromId?: string | null;
 }): Array<{ userId: string; tokens: number }> {
-  const attributed = params.subtasks.filter((s): s is { completedById: string } => !!s.completedById);
+  const attributed = (params.forManyFromId ? [] : params.subtasks).filter((s): s is { completedById: string } => !!s.completedById);
   if (attributed.length > 0) {
     const counts = new Map<string, number>();
     for (const s of attributed) counts.set(s.completedById, (counts.get(s.completedById) ?? 0) + 1);

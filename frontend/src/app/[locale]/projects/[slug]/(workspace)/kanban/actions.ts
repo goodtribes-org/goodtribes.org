@@ -170,6 +170,7 @@ export async function promoteSubtaskToCard(subtaskId: string) {
   const locked = await assertNotGithubSubtask(subtaskId);
   if (locked) return { error: locked };
   if (!(await mayWorkOn(subtask.card, session.user.id))) return { error: "Not authorized to update this card" };
+  if (subtask.card.forManyFromId) return { error: FOR_MANY };
 
   const maxOrder = await prisma.kanbanCard.aggregate({
     where: { projectSlug: subtask.card.projectSlug, column: subtask.card.column },
@@ -457,12 +458,13 @@ export async function toggleSubtask(subtaskId: string, done: boolean) {
     where: { id: subtaskId },
     include: {
       card: {
-        select: { id: true, projectSlug: true, column: true, assigneeId: true, openToPublic: true, forMany: true, project: { select: { id: true } } },
+        select: { id: true, projectSlug: true, column: true, assigneeId: true, openToPublic: true, forMany: true, forManyFromId: true, project: { select: { id: true } } },
       },
     },
   });
   if (!subtask) return { error: "Subtask not found" };
-  if (subtask.card.forMany) return { error: FOR_MANY };
+  // The task itself is never worked on, and one's own card of it only by its owner.
+  if (subtask.card.forMany || (subtask.card.forManyFromId && subtask.card.assigneeId !== userId)) return { error: FOR_MANY };
   const locked = await assertNotGithubSubtask(subtaskId);
   if (locked) return { error: locked };
 

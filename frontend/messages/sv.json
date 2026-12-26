@@ -3093,6 +3093,7 @@
   "TokenPayoutDialog": {
     "title": "Bekräfta tokenutbetalning",
     "description": "\"{title}\" flyttas till Done — så här fördelas {tokenValue} tokens. Stämmer inte vem som gjorde en deluppgift kan du ändra det här innan du bekräftar.",
+    "descriptionOwn": "”{title}” är ett eget kort från en uppgift som flera gör. Den som har kortet får alla {tokenValue} tokens.",
     "noAssignee": "— ingen —",
     "responsibleLabel": "Ansvarig (får {tokenValue} tokens)",
     "distributedHeading": "Tokens som delas ut",

@@ -24,8 +24,8 @@ export function isLastStep(steps: { id: string; done: boolean }[], id: string): 
  * plainly. Null when it is shared, nobody, or someone the card doesn't show
  * as its assignee: then the payout dialog shows who gets what first.
  */
-export function onePayee(c: { assigneeId: string | null; tokens: number; steps: { completedById?: string | null }[] }): { userId: string; tokens: number } | null {
-  const payees = computeCardPayees({ tokenValue: c.tokens, subtasks: c.steps.map((s) => ({ completedById: s.completedById ?? null })), assigneeId: c.assigneeId });
+export function onePayee(c: { forManyFromId?: string | null; assigneeId: string | null; tokens: number; steps: { completedById?: string | null }[] }): { userId: string; tokens: number } | null {
+  const payees = computeCardPayees({ tokenValue: c.tokens, subtasks: c.steps.map((s) => ({ completedById: s.completedById ?? null })), assigneeId: c.assigneeId, forManyFromId: c.forManyFromId });
   return payees.length === 1 && payees[0].userId === c.assigneeId ? { userId: payees[0].userId, tokens: Math.round(payees[0].tokens * 10) / 10 } : null;
 }
 

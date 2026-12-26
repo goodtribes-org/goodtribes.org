@@ -96,7 +96,7 @@ function TaskCardImpl({ card, project, members, currentUserId, isMember, isLead,
   // GoodTribes' own agents: their tokens go to the foundation, so the payout dialog says it.
   const byAgent = !!c.assignee?.image?.startsWith("/agents/");
   // Words from someone other than who gets the pay: the dialog shows who gets what first.
-  const payee = byAgent || (result && result.authorId !== c.assigneeId) ? null : onePayee({ assigneeId: c.assigneeId, tokens, steps });
+  const payee = byAgent || (result && result.authorId !== c.assigneeId) ? null : onePayee({ forManyFromId: c.forManyFromId, assigneeId: c.assigneeId, tokens, steps });
   const seen = cardSeen(c);
   const step = c.phase && c.stepKey && tStep.has(c.stepKey as "about") ? tStep(c.stepKey as "about") : null;
   const date = (d: Date | string) => new Intl.DateTimeFormat(locale === "sv" ? "sv-SE" : "en-GB", { day: "numeric", month: "long", timeZone: "Europe/Stockholm" }).format(new Date(d));
@@ -177,7 +177,7 @@ function TaskCardImpl({ card, project, members, currentUserId, isMember, isLead,
 
   const finish = () => run(async () => {
     const all = steps.map((x) => (x.done ? x : { ...x, done: true, completedById: currentUserId }));
-    const shared = isLead && !onePayee({ assigneeId: c.assigneeId, tokens, steps: all });
+    const shared = isLead && !onePayee({ forManyFromId: c.forManyFromId, assigneeId: c.assigneeId, tokens, steps: all });
     if (shared) {
       // Shared work done by a lead: show who gets what before anything is saved.
       const res = await onPayout({ ...c, subtasks: all }, seen, text);
@@ -298,7 +298,7 @@ function TaskCardImpl({ card, project, members, currentUserId, isMember, isLead,
                     ) : (
                       <ul className="m-0 grid list-none gap-0.5 p-0">
                         {steps.map((s, i) => {
-                          const off = !canWork || busy || view === "free" || view === "done" || (c.column === "REVIEW" && s.done);
+                          const off = !canWork || (!!c.forManyFromId && !mine) || busy || view === "free" || view === "done" || (c.column === "REVIEW" && s.done);
                           return (
                             <li key={s.id}>
                               <label className={`flex min-h-12 items-center gap-3 rounded-xl px-1 text-[17px] leading-snug ${off ? "" : "cursor-pointer hover:bg-[#F4F7F5]"} ${s.done ? "text-[#56605B]" : INK}`}>
@@ -381,7 +381,7 @@ function TaskCardImpl({ card, project, members, currentUserId, isMember, isLead,
                     <div className={`-ml-3 flex flex-wrap gap-1 ${panel ? "" : "sm:col-span-2"}`}>
                       <button type="button" onClick={() => setEditing(true)} className={SOFT}><Pencil aria-hidden className="h-4 w-4" />{t("editText")}</button>
                       {steps.length > 0 && <button type="button" onClick={() => setEditSteps(true)} className={SOFT}><Pencil aria-hidden className="h-4 w-4" />{t("editSteps")}</button>}
-                      {view === "approve" && payee && <button type="button" disabled={busy} onClick={() => approve(true)} className={SOFT}><Star aria-hidden className="h-4 w-4" />{t("whoGets")}</button>}
+                      {view === "approve" && payee && !c.forManyFromId && <button type="button" disabled={busy} onClick={() => approve(true)} className={SOFT}><Star aria-hidden className="h-4 w-4" />{t("whoGets")}</button>}
                       {view === "mine" && <button type="button" disabled={busy} onClick={giveBack} className={SOFT}><Undo2 aria-hidden className="h-4 w-4" />{t("giveBack")}</button>}
                       {canDelete && <button type="button" onClick={() => open("delete")} className={`${SOFT} !text-[#A12B1B]`}><Trash2 aria-hidden className="h-4 w-4" />{t("remove")}</button>}
                     </div>

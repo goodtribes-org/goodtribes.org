@@ -486,7 +486,7 @@ function TaskRow({
                 setLocalSubtasks((prev) => prev.map((t) => t.id === s.id ? { ...t, done: next, completedById: next ? currentUserId : null } : t));
                 if (!s.id.startsWith("temp-") && canEdit) {
                   startSubTransition(async () => {
-                    try { await toggleSubtask(s.id, next); }
+                    try { const res = await toggleSubtask(s.id, next); if (res?.error) throw new Error(res.error); }
                     catch { setLocalSubtasks((prev) => prev.map((t) => t.id === s.id ? { ...t, done: s.done, completedById: s.completedById } : t)); }
                   });
                 }
