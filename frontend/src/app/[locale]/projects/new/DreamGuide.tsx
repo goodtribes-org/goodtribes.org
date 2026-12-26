@@ -5,6 +5,7 @@ import { signIn } from "next-auth/react";
 import { useLocale, useTranslations } from "next-intl";
 import { Lock, Users } from "lucide-react";
 import { Link } from "@/i18n/navigation";
+import ConsentWaits from "@/components/ConsentWaits";
 import DraftLimitNotice from "@/components/DraftLimitNotice";
 import { newHomeDisplayFont } from "@/components/ny-startsida/fonts";
 import { MAX_DRAFTS, type OwnDraft } from "@/lib/draftLimit";
@@ -32,6 +33,7 @@ export type ForCall = { slug: string; title: string; funder: string };
 
 export default function DreamGuide({
   userId = null,
+  mustConsent = false,
   isLoggedIn,
   askName = false,
   aiAvailable,
@@ -57,6 +59,9 @@ export default function DreamGuide({
   // dreamGuideStash.ts), for when this origin's localStorage doesn't have them.
   stashed?: GuideInput | null;
   stashId?: string;
+  // The two agreements are still open on top of this (ConsentGate): the
+  // dream isn't sent to the Coach until they are accepted.
+  mustConsent?: boolean;
   // Logged in: the drafts this person owns (#226). At MAX_DRAFTS, a new
   // project needs one of them published or removed first.
   ownDrafts?: OwnDraft[] | null;
@@ -467,6 +472,7 @@ export default function DreamGuide({
   const NOTE = "rounded-2xl bg-white/90 px-4 py-3 text-left text-sm text-[#17302a]";
   return (
     <div className="mx-auto max-w-[840px] px-4 pb-16 pt-4">
+      {!choice && <ConsentWaits kind="dream" text={answers.dream ?? ""} />}
       {choice ? (
         <div role="group" aria-labelledby="guide-choice" className={`${NOTE} mb-4`}>
           <p id="guide-choice" className="m-0">{tg("choice", { saved: toldIn(choice.saved), incoming: toldIn(choice.incoming) })}</p>
@@ -494,7 +500,7 @@ export default function DreamGuide({
           known={answers}
           setKnown={setAnswers}
           coach={isLoggedIn && aiAvailable && withAi}
-          paused={!!choice || !ready}
+          paused={!!choice || !ready || mustConsent}
           target={target}
           onIntent={setIntent}
           notice={aboutThis && <p className={`${NOTE} mb-0 mt-5`}>{aboutThis}</p>}

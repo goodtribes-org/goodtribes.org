@@ -90,6 +90,7 @@ export default async function NewProjectPage({
           key={userId ?? "guest"}
           userId={userId ?? null}
           isLoggedIn={!!userId}
+          mustConsent={!!session?.user?.needsAgreementConsent}
           askName={!!userId && !me?.name?.trim()}
           aiAvailable={aiAvailable}
           withoutAi={ai === "off"}

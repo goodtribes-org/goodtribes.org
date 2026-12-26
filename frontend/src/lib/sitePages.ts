@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { DEFAULT_SITE_PAGES } from "@/lib/defaultSitePages";
+import { sanitizeHtml } from "@/lib/sanitizeHtml";
 import type { SitePageSlug } from "@/app/[locale]/site-pages-actions";
 import type { Locale } from "next-intl";
 import { routing } from "@/i18n/routing";
@@ -31,6 +32,16 @@ export async function getSitePage(slug: string, locale: Locale): Promise<SitePag
   }
 
   return null;
+}
+
+/** Both agreements in full, for the page where they are accepted (ConsentGate). */
+export async function getAgreementTexts(locale: Locale): Promise<{ agreement: string; code: string }> {
+  const [agreement, code] = await Promise.all(
+    (["participant-agreement", "code-of-conduct"] as const).map(async (slug) =>
+      sanitizeHtml(((await getSitePage(slug, locale)) ?? DEFAULT_SITE_PAGES[slug][locale]).body)
+    )
+  );
+  return { agreement, code };
 }
 
 export interface FooterPage {
