@@ -70,6 +70,25 @@ export function TokenPayoutDialog({
     box.current?.focus();
     return () => { if (opener?.isConnected) opener.focus(); };
   }, []);
+  // Before the task card behind it hears the key.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.stopImmediatePropagation();
+        return onCancel();
+      }
+      const d = box.current;
+      if (e.key !== "Tab" || !d) return;
+      const items = [...d.querySelectorAll<HTMLElement>("select,button")];
+      const first = items[0], last = items[items.length - 1], at = document.activeElement;
+      if (e.shiftKey ? at === first || at === d : at === last || !d.contains(at)) {
+        e.preventDefault();
+        (e.shiftKey ? last : first).focus();
+      }
+    };
+    document.addEventListener("keydown", onKey, true);
+    return () => document.removeEventListener("keydown", onKey, true);
+  }, [onCancel]);
 
   function handleConfirm() {
     const overrides: MoveOverrides = {};

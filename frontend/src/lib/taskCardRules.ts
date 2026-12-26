@@ -34,12 +34,15 @@ export function resultComment<T extends { id: string }>(c: { column: string; han
   return c.column === "REVIEW" && c.handInCommentId ? (comments.find((x) => x.id === c.handInCommentId) ?? null) : null;
 }
 
+/** Which hand-in a card holds: a move asked for before the latest one is refused. */
+export const handInVersion = (c: { handedInAt?: Date | string | null }): string | null => (c.handedInAt ? new Date(c.handedInAt).toISOString() : null);
+
 /**
  * Which hand-in, and which payout, a lead has in front of them (#1000). Sent
  * back with the approval, so it only counts for what they read.
  */
 export function handInSeen(c: { handedInAt?: Date | string | null; handInCommentId?: string | null; assigneeId: string | null; tokens: number; steps: { id: string; completedById?: string | null }[] }): string {
-  return JSON.stringify([c.handedInAt ? new Date(c.handedInAt).toISOString() : null, c.handInCommentId ?? null, c.assigneeId, c.tokens, c.steps.map((s) => [s.id, s.completedById ?? null]).sort((a, b) => (a[0]! < b[0]! ? -1 : 1))]);
+  return JSON.stringify([handInVersion(c), c.handInCommentId ?? null, c.assigneeId, c.tokens, c.steps.map((s) => [s.id, s.completedById ?? null]).sort((a, b) => (a[0]! < b[0]! ? -1 : 1))]);
 }
 
 /** Finishing needs the card itself: steps are still open there, or a lead's shared work shows who gets what first. */

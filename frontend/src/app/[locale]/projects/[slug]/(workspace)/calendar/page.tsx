@@ -190,7 +190,7 @@ export default async function CalendarPage({
     prisma.kanbanCard.findMany({
       where: { projectSlug: slug },
       select: {
-        id: true, title: true, column: true, priority: true, startDate: true, dueDate: true, description: true,
+        id: true, title: true, column: true, priority: true, handedInAt: true, startDate: true, dueDate: true, description: true,
         assignee: { select: { name: true } },
         dependencies: { select: { dependsOnId: true } },
       },

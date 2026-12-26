@@ -1776,7 +1776,7 @@
     "moveFailedUnknown": "Kortet kunde inte flyttas. Försök igen.",
     "dismiss": "Stäng",
     "backToMap": "Tillbaka till kartan",
-    "moveChanged": "Uppgiften ändrades medan rutan var öppen, så inget godkändes. Nu ser du den som den är. Läs den igen innan du godkänner."
+    "moveChanged": "Uppgiften hade ändrats, så den flyttades inte. Nu ser du den som den är. Läs den igen innan du svarar."
   },
   "KanbanCardModal": {
     "openStep": "Öppna steget {step}",
@@ -1913,7 +1913,9 @@
     "monthSep": "Sep",
     "monthOct": "Okt",
     "monthNov": "Nov",
-    "monthDec": "Dec"
+    "monthDec": "Dec",
+    "doneOnCard": "Öppna uppgiften för att göra den klar. Där ser du vem som får poängen.",
+    "cardChanged": "Uppgiften har ändrats sedan du öppnade sidan, så den flyttades inte. Nu visas den som den är."
   },
   "TasksPage": {
     "pageTitle": "{projectTitle} — Uppgifter",

@@ -2,6 +2,9 @@
 
 import { useState, useTransition, useRef } from "react";
 import { useTranslations } from "next-intl";
+import { useRouter } from "@/i18n/navigation";
+import type { HeldMove } from "@/lib/kanbanMove";
+import { handInVersion } from "@/lib/taskCardRules";
 import {
   DndContext,
   DragEndEvent,
@@ -30,7 +33,7 @@ interface GanttViewProps {
   projectSlug: string;
   isOwnerOrAdmin: boolean;
   onUpdateCard: (cardId: string, updates: { startDate: string | null; dueDate: string | null }) => unknown;
-  onMoveCard?: (cardId: string, newColumn: string) => unknown;
+  onMoveCard?: (cardId: string, newColumn: string, overrides: undefined, held: HeldMove) => unknown;
   onAddDependency?: (cardId: string, dependsOnId: string) => unknown;
   onRemoveDependency?: (cardId: string, dependsOnId: string) => unknown;
 }
@@ -89,6 +92,7 @@ export default function GanttView({
   cards,
   todos = [],
   milestones,
+  projectSlug,
   isOwnerOrAdmin,
   onUpdateCard,
   onMoveCard,
@@ -100,6 +104,7 @@ export default function GanttView({
   const [editingCard, setEditingCard] = useState<string | null>(null);
   const [editStart, setEditStart] = useState("");
   const [editEnd, setEditEnd] = useState("");
+  const router = useRouter();
   const [, startTransition] = useTransition();
   const scrollRef = useRef<HTMLDivElement>(null);
   const dragStartClientX = useRef(0);
@@ -257,8 +262,17 @@ export default function GanttView({
     if (!over) return;
     const overId = over.id as string;
     if (!overId.startsWith("col-")) return;
-    const targetColumn = overId.slice("col-".length);
     const cardId = active.id as string;
+    const card = cards.find((c) => c.id === cardId);
+    if (!card) return;
+    // Members hand in; only a lead takes a card to Done.
+    const dropped = overId.slice("col-".length);
+    const targetColumn = dropped === "DONE" && !isOwnerOrAdmin ? "REVIEW" : dropped;
+    // Done pays, and who gets what is shown on the card, not here.
+    if (targetColumn === "DONE" && card.column !== "DONE") {
+      alert(t("doneOnCard"));
+      return router.push(`/projects/${projectSlug}/tasks?card=${cardId}`);
+    }
 
     const container = scrollRef.current;
     if (!container) return;
@@ -270,9 +284,12 @@ export default function GanttView({
     const date = toISODate(addDays(rangeStart, dayIndex));
 
     startTransition(async () => {
-      const moveResult = await onMoveCard?.(cardId, targetColumn);
+      const moveResult = targetColumn === card.column ? undefined : await onMoveCard?.(cardId, targetColumn, undefined, { from: card.column, version: handInVersion(card) });
       if (moveResult && typeof moveResult === "object" && "error" in moveResult) {
-        alert((moveResult as { error: string }).error);
+        const { error } = moveResult as { error: string };
+        const stale = error === "gone" || error === "changed";
+        alert(stale ? t("cardChanged") : error);
+        if (stale) router.refresh();
         return;
       }
       await onUpdateCard(cardId, { startDate: date, dueDate: date });

@@ -8,6 +8,7 @@ export type GanttCard = {
   title: string;
   column: string;
   priority: string;
+  handedInAt?: Date | string | null;
   startDate: Date | string | null;
   dueDate: Date | string | null;
   description?: string | null;

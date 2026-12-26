@@ -11,7 +11,7 @@ import { createNotification } from "@/lib/notify";
 import { GITHUB_CARD_LOCKED_MESSAGE } from "@/lib/githubSync";
 import { agentUserIds } from "@/lib/aiAgents";
 import { anotherLeadMustApprove } from "@/lib/assistantApprovalRules";
-import { handInSeen } from "@/lib/taskCardRules";
+import { handInSeen, handInVersion } from "@/lib/taskCardRules";
 
 async function updateStreak(userId: string, projectSlug: string) {
   const project = await prisma.project.findUnique({
@@ -56,6 +56,8 @@ export type MoveOverrides = {
 export type MoveOpts = {
   /** The column the card must still be in; otherwise "gone". */
   from?: string;
+  /** The hand-in the mover saw (handInVersion); otherwise "changed". */
+  version?: string | null;
   /** What the lead had in front of them (handInSeen); otherwise "changed". */
   seen?: string;
   /** Handing in: what is left on the list counts as done by the mover, and the words are kept as a comment. */
@@ -65,13 +67,17 @@ export type MoveOpts = {
 class StaleCard extends Error {}
 
 /**
- * A move asked for from the board or a list: Done pays, so it must say what
- * the lead had in front of them. A dialog left open never pays for anything else.
+ * A move asked for from the board, a list or the planning view. It must say
+ * where the card was and which hand-in it held, or a slow drag could take back
+ * what another lead has just approved (or move the next hand-in). Done pays, so
+ * it must also say what the lead had in front of them.
  */
-export async function moveFromBoard(cardId: string, newColumn: string, userId: string, overrides?: MoveOverrides, held?: { from?: unknown; seen?: unknown }) {
-  if (newColumn !== "DONE") return moveKanbanCard(cardId, newColumn, userId, overrides);
-  if (typeof held?.from !== "string" || typeof held.seen !== "string") return { error: "changed" };
-  return moveKanbanCard(cardId, newColumn, userId, overrides, { from: held.from, seen: held.seen });
+export type HeldMove = { from: string; version: string | null; seen?: string };
+export async function moveFromBoard(cardId: string, newColumn: string, userId: string, overrides?: MoveOverrides, held?: { from?: unknown; version?: unknown; seen?: unknown }) {
+  const { from, version, seen } = held ?? {};
+  if (typeof from !== "string" || (version !== null && typeof version !== "string")) return { error: "changed" };
+  if (newColumn === "DONE" && typeof seen !== "string") return { error: "changed" };
+  return moveKanbanCard(cardId, newColumn, userId, overrides, { from, version, seen: typeof seen === "string" ? seen : undefined });
 }
 
 export const SELF_APPROVAL_MESSAGE = "Din assistent har arbetat på kortet, så en annan ledare godkänner det.";
@@ -80,6 +86,7 @@ export async function moveKanbanCard(cardId: string, newColumn: string, userId: 
   const card = await prisma.kanbanCard.findUnique({ where: { id: cardId } });
   if (!card) return { error: "Card not found" };
   if (opts.from && card.column !== opts.from) return { error: "gone" };
+  if (opts.version !== undefined && handInVersion(card) !== opts.version) return { error: "changed" };
   // A GitHub-mirrored card's column is derived from the issue's state, and this
   // path mints tokens on completion — moving one would pay out for work the app
   // does not own, and the next sync would undo the move anyway.

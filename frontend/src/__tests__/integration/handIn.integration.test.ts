@@ -7,7 +7,7 @@ jest.mock("../../lib/redis", () => ({ publishToKanban: jest.fn(), publishToUser:
 jest.mock("next-intl/server", () => ({ getTranslations: async () => (k: string) => k }));
 
 import { handInCard } from "@/lib/handIn";
-import { handInSeen } from "@/lib/taskCardRules";
+import { handInSeen, handInVersion } from "@/lib/taskCardRules";
 import { loadFirstHelp } from "@/lib/firstHelp";
 import { loadStartNow } from "@/lib/startNow";
 import { moveFromBoard, moveKanbanCard } from "@/lib/kanbanMove";
@@ -114,19 +114,43 @@ describe("handing in with how it went", () => {
   it("never pays from a payout dialog opened before the card changed", async () => {
     const c = await card({ assigneeId: friend });
     await handInCard(c.id, friend, "Svar");
-    const held = { from: "REVIEW", seen: await seenNow(c.id) };
+    const held = { from: "REVIEW", version: handInVersion(await now(c.id)), seen: await seenNow(c.id) };
     const confirm = () => moveFromBoard(c.id, "DONE", lead, { assigneeId: friend }, held);
     await moveKanbanCard(c.id, "DOING", lead2);
     expect(await confirm()).toEqual({ error: "gone" });
     await handInCard(c.id, friend, "Nytt svar");
     expect(await confirm()).toEqual({ error: "changed" });
     // The dialog said Nadia, 20 TT; the card is now someone else's, and worth 40.
-    const again = { from: "REVIEW", seen: await seenNow(c.id) };
+    const again = { from: "REVIEW", version: handInVersion(await now(c.id)), seen: await seenNow(c.id) };
     await prisma.kanbanCard.update({ where: { id: c.id }, data: { assigneeId: lead2, lockedTokenValue: 40 } });
     expect(await moveFromBoard(c.id, "DONE", lead, { assigneeId: friend }, again)).toEqual({ error: "changed" });
     expect(await moveFromBoard(c.id, "DONE", lead, { assigneeId: friend })).toEqual({ error: "changed" });
     expect(await now(c.id)).toMatchObject({ column: "REVIEW", assigneeId: lead2 });
     expect(await prisma.tokenLedger.count({ where: { kanbanCardId: c.id } })).toBe(0);
+  });
+
+  it("refuses a slow drag that would take back an approval or move the next hand-in", async () => {
+    const c = await card({ title: "Långsam", assigneeId: friend });
+    await handInCard(c.id, friend, "Svar");
+    const held = { from: "REVIEW", version: handInVersion(await now(c.id)) };
+    const slow = () => moveFromBoard(c.id, "DOING", lead, undefined, held);
+    await moveKanbanCard(c.id, "DONE", lead2);
+    const ledger = async () => (await prisma.tokenLedger.findMany({ where: { kanbanCardId: c.id }, orderBy: { id: "asc" } })).map((r) => [r.userId, r.tokens]);
+    const paid = await ledger();
+    expect(paid).toContainEqual([friend, 20]);
+    expect(await slow()).toEqual({ error: "gone" });
+    expect(await now(c.id)).toMatchObject({ column: "DONE" });
+    expect(await ledger()).toEqual(paid);
+    expect(await prisma.notification.count({ where: { type: "card_tokens_revoked", title: { contains: "Långsam" } } })).toBe(0);
+    // Opened again on purpose: that takes the tokens back.
+    expect(await moveFromBoard(c.id, "TODO", lead, undefined, { from: "DONE", version: held.version })).toMatchObject({ ok: true });
+    expect((await ledger()).reduce((sum, [, n]) => sum + Number(n), 0)).toBe(0);
+    // A new hand-in isn't what was dragged.
+    await handInCard(c.id, friend, "Nytt svar");
+    expect(await slow()).toEqual({ error: "changed" });
+    expect(await now(c.id)).toMatchObject({ column: "REVIEW" });
+    // An old page that doesn't say what it saw is refused too.
+    expect(await moveFromBoard(c.id, "DOING", lead)).toEqual({ error: "changed" });
   });
 
   it("stops a quick approval of words hidden or deleted since", async () => {

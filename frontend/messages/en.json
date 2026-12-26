@@ -1776,7 +1776,7 @@
     "moveFailedUnknown": "The card couldn't be moved. Try again.",
     "dismiss": "Close",
     "backToMap": "Back to the map",
-    "moveChanged": "The task changed while the box was open, so nothing was approved. You now see it as it is. Read it again before you approve."
+    "moveChanged": "The task had changed, so it wasn't moved. You now see it as it is. Read it again before you answer."
   },
   "KanbanCardModal": {
     "openStep": "Open the step {step}",
@@ -1913,7 +1913,9 @@
     "monthSep": "Sep",
     "monthOct": "Oct",
     "monthNov": "Nov",
-    "monthDec": "Dec"
+    "monthDec": "Dec",
+    "doneOnCard": "Open the task to finish it. There you see who gets the points.",
+    "cardChanged": "The task has changed since you opened the page, so it wasn't moved. You now see it as it is."
   },
   "TasksPage": {
     "pageTitle": "{projectTitle} — Tasks",
