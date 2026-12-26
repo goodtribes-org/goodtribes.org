@@ -53,6 +53,7 @@ type View = "board" | "list" | "gantt";
 
 export default function TasksPage({
   projectSlug,
+  project,
   initialColumns,
   isLoggedIn,
   currentUserId,
@@ -64,6 +65,7 @@ export default function TasksPage({
   stepFilter = null,
 }: {
   projectSlug: string;
+  project: { title: string; color: string };
   initialColumns: Columns;
   isLoggedIn: boolean;
   currentUserId: string | null;
@@ -158,6 +160,7 @@ export default function TasksPage({
     return (
       <KanbanBoard
         projectSlug={projectSlug}
+        project={project}
         initialColumns={initialColumns}
         isLoggedIn={isLoggedIn}
         currentUserId={currentUserId}
@@ -191,6 +194,7 @@ export default function TasksPage({
       {view === "board" && (
         <KanbanBoard
           projectSlug={projectSlug}
+          project={project}
           initialColumns={initialColumns}
           isLoggedIn={isLoggedIn}
           currentUserId={currentUserId}

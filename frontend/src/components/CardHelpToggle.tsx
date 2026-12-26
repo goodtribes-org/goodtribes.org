@@ -52,7 +52,7 @@ export default function CardHelpToggle({ card, onSaved }: { card: Card; onSaved:
 
   return (
     <>
-      <span className="text-gray-400 pt-1">{t("label")}</span>
+      <span className="font-bold text-[#1D2B26]">{t("label")}</span>
       <div className="space-y-1.5">
         <label className="flex items-center gap-2 cursor-pointer">
           <input
@@ -60,9 +60,9 @@ export default function CardHelpToggle({ card, onSaved }: { card: Card; onSaved:
             checked={marked}
             disabled={pending}
             onChange={(e) => save(e.target.checked, note)}
-            className="w-4 h-4 accent-amber-600"
+            className="h-5 w-5 shrink-0 accent-amber-600"
           />
-          <span className="text-xs text-gray-500">{marked ? t("markedHelp") : t("help")}</span>
+          <span className="text-[15px] text-[#1D2B26]">{marked ? t("markedHelp") : t("help")}</span>
         </label>
         {marked && (
           <input
@@ -72,19 +72,19 @@ export default function CardHelpToggle({ card, onSaved }: { card: Card; onSaved:
             placeholder={t("notePlaceholder")}
             onChange={(e) => setNote(e.target.value)}
             onBlur={() => { if (note !== savedNote) save(true, note); }}
-            className="w-full border border-amber-200 rounded-md px-2 py-1 text-sm text-gray-700 focus:outline-none focus:border-amber-400 bg-amber-50/40"
+            className="w-full border border-amber-200 rounded-md px-2 py-1 text-[16px] text-[#1D2B26] focus:outline-none focus:border-amber-400 bg-amber-50/40"
           />
         )}
         {marked && !askOpen && !askResult && (
-          <button type="button" onClick={() => setAskOpen(true)} className="text-xs font-medium text-amber-700 hover:underline">
+          <button type="button" onClick={() => setAskOpen(true)} className="text-[15px] font-medium text-amber-700 hover:underline">
             {t("askMentor")}
           </button>
         )}
         {marked && askOpen && (
-          <div className="flex flex-wrap items-center gap-2 text-xs text-gray-600">
+          <div className="flex flex-wrap items-center gap-2 text-[15px] text-[#1D2B26]">
             <label className="flex items-center gap-1.5">
               {t("mentorArea")}
-              <select value={area} onChange={(e) => setArea(e.target.value)} className="rounded-md border border-amber-200 bg-white px-1.5 py-0.5 text-xs text-gray-700">
+              <select value={area} onChange={(e) => setArea(e.target.value)} className="rounded-md border border-amber-200 bg-white px-1.5 py-0.5 text-[15px] text-[#1D2B26]">
                 {MENTOR_AREAS.map((a) => (
                   <option key={a.value} value={a.value}>{tAreas(a.key)}</option>
                 ))}
@@ -93,12 +93,12 @@ export default function CardHelpToggle({ card, onSaved }: { card: Card; onSaved:
             <button type="button" onClick={askMentors} disabled={pending} className="rounded-full bg-amber-600 px-3 py-0.5 font-semibold text-white hover:bg-amber-700 disabled:opacity-50">
               {t("mentorSend")}
             </button>
-            <button type="button" onClick={() => setAskOpen(false)} className="text-gray-500 hover:text-gray-700">{t("mentorCancel")}</button>
-            <p className="w-full text-[11px] text-gray-400">{t("mentorHint")}</p>
+            <button type="button" onClick={() => setAskOpen(false)} className="text-[#1D2B26] hover:text-[#1D2B26]">{t("mentorCancel")}</button>
+            <p className="w-full text-[14px] text-[#1D2B26]">{t("mentorHint")}</p>
           </div>
         )}
-        {askResult && <p role="status" className="text-xs text-gray-600">{askResult}</p>}
-        {error && <p role="alert" className="text-xs text-red-600">{error}</p>}
+        {askResult && <p role="status" className="text-[15px] text-[#1D2B26]">{askResult}</p>}
+        {error && <p role="alert" className="text-[15px] text-red-600">{error}</p>}
       </div>
     </>
   );

@@ -35,7 +35,8 @@ import {
   type Subtask,
 } from "./kanbanShared";
 import { CATEGORY_LABEL_KEYS } from "@/lib/kanbanCategories";
-import { CardDetailModal } from "./KanbanCardModal";
+import NewCardForm from "./NewCardForm";
+import TaskCard from "./TaskCard";
 import KanbanListBody from "./KanbanListBody";
 import { inScope, isFree, isMine, startScope, type TaskScope } from "@/lib/taskScope";
 import { createPortal } from "react-dom";
@@ -54,6 +55,7 @@ const LANE_ORDER = [...CATEGORY_ORDER, "none"];
 
 export default function KanbanBoard({
   projectSlug,
+  project,
   initialColumns,
   isLoggedIn,
   currentUserId,
@@ -74,6 +76,8 @@ export default function KanbanBoard({
   layout?: "board" | "list";
   scopes?: boolean;
   projectSlug: string;
+  /** What the card itself shows it belongs to (#990). */
+  project: { title: string; color: string };
   initialColumns: Columns;
   isLoggedIn: boolean;
   currentUserId: string | null;
@@ -111,7 +115,6 @@ export default function KanbanBoard({
     return () => setOpenCard(null);
   }, [editingCard?.id]);
   const [moveError, setMoveError] = useState<string | null>(null);
-  const [handedIn, setHandedIn] = useState(false);
   const [pendingDonePayout, setPendingDonePayout] = useState<{ cardId: string; sourceCol: string; card: Card } | null>(null);
   const [isNewCard, setIsNewCard] = useState(false);
   const [runningAI, setRunningAI] = useState<Set<string>>(new Set());
@@ -430,7 +433,6 @@ export default function KanbanBoard({
         }
       } catch (e) {
         if (previousColumns) setColumns(previousColumns);
-        setHandedIn(false);
         // Say why instead of a silent jump back (e.g. open subtasks).
         // A network failure (TypeError from fetch) has no reason worth showing.
         const reason = e instanceof Error && !(e instanceof TypeError) ? e.message : "";
@@ -439,14 +441,14 @@ export default function KanbanBoard({
     })();
   }
 
-  // "Skicka in" on the card: the same move as dragging it to Granskning.
-  function handIn(cardId: string) {
-    const source = findCardColumn(cardId);
-    if (!source || source === "REVIEW" || source === "DONE") return;
+  // The card itself moved the task on the server (#990): show it where it is.
+  const handleCardMoved = useCallback((cardId: string, column: string) => {
     setMoveError(null);
-    setHandedIn(true);
-    performMove(cardId, source, "REVIEW");
-  }
+    setColumns((prev) => {
+      const card = (Object.values(prev).flat() as Card[]).find((c) => c.id === cardId);
+      return card && card.column !== column ? upsertCard(prev, { ...card, column }) : prev;
+    });
+  }, []);
 
   // The list's box (#840): the same rules as dragging. A member sends a card
   // to Granskning, a lead's tick goes through the payout dialog to Klar, and
@@ -458,6 +460,13 @@ export default function KanbanBoard({
     if (source === target) return;
     if (target === "DONE") return setPendingDonePayout({ cardId: card.id, sourceCol: source, card });
     performMove(card.id, source, target);
+  }
+
+  function closeCard() {
+    const closed = editingCard?.id;
+    setEditingCard(null);
+    setIsNewCard(false);
+    returnFocusAfterCard(closed);
   }
 
   function handleDragEnd(event: DragEndEvent) {
@@ -521,23 +530,6 @@ export default function KanbanBoard({
     });
   }, []);
 
-  function handleSubtaskAdded(cardId: string, subtask: Subtask) {
-    setColumns((prev) => {
-      const updated = { ...prev };
-      for (const key of COLUMN_ORDER) {
-        const col = key as keyof Columns;
-        const idx = (updated[col] as Card[]).findIndex((c) => c.id === cardId);
-        if (idx !== -1) {
-          const cards = [...(updated[col] as Card[])];
-          cards[idx] = { ...cards[idx], subtasks: [...(cards[idx].subtasks ?? []), subtask] };
-          updated[col] = cards as typeof updated[typeof col];
-          break;
-        }
-      }
-      return updated;
-    });
-  }
-
   const handleCardSubtasksSynced = useCallback((cardId: string, subtasks: Subtask[]) => {
     setColumns((prev) => {
       for (const key of COLUMN_ORDER) {
@@ -560,12 +552,6 @@ export default function KanbanBoard({
         <div role="alert" className="mb-2 flex items-start justify-between gap-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-dark-slate">
           <span>{moveError}</span>
           <button type="button" onClick={() => setMoveError(null)} className="shrink-0 text-dark-slate/60 hover:text-dark-slate">{t("dismiss")}</button>
-        </div>
-      )}
-      {handedIn && (
-        <div role="status" className="mb-2 flex items-start justify-between gap-3 rounded-lg bg-seagrass/10 px-3 py-2 text-sm text-dark-slate">
-          <span>{t("handedIn")}</span>
-          <button type="button" onClick={() => setHandedIn(false)} className="shrink-0 text-dark-slate/70 hover:text-dark-slate">{t("dismiss")}</button>
         </div>
       )}
       {/* Where the person came from (?fran=, #840): a named way back. */}
@@ -809,24 +795,26 @@ export default function KanbanBoard({
 
       <ChunkErrorBoundary>
         {editingCard && (asideSlot ? (ui: React.ReactElement) => createPortal(ui, asideSlot) : (ui: React.ReactElement) => ui)(
-          <CardDetailModal
-            key={editingCard.id ?? "new"}
-            panel={!!asideSlot}
-            card={editingCard}
-            members={members}
-            isLoggedIn={isLoggedIn}
-            currentUserId={currentUserId}
-            isMember={isMember}
-            isLead={isLead}
-            onClose={() => { const closed = editingCard.id; setEditingCard(null); setIsNewCard(false); returnFocusAfterCard(closed); }}
-            onSaved={handleCardSaved}
-            onDelete={(cardId) => { handleDelete(cardId); setEditingCard(null); setIsNewCard(false); }}
-            onHandIn={handIn}
-            onSubtaskAdded={handleSubtaskAdded}
-            onSubtasksChanged={handleCardSubtasksSynced}
-            isNew={isNewCard}
-            onAdd={handleAdd}
-          />,
+          isNewCard ? (
+            <NewCardForm key="new" panel={!!asideSlot} card={editingCard} members={members} isLead={isLead} onClose={closeCard} onAdd={handleAdd} />
+          ) : (
+            <TaskCard
+              key={editingCard.id}
+              panel={!!asideSlot}
+              card={editingCard}
+              project={project}
+              members={members}
+              currentUserId={currentUserId}
+              isMember={isMember}
+              isLead={isLead}
+              onClose={closeCard}
+              onSaved={handleCardSaved}
+              onMoved={handleCardMoved}
+              onPayout={(card) => setPendingDonePayout({ cardId: card.id, sourceCol: findCardColumn(card.id) ?? card.column, card })}
+              onDelete={(cardId) => { handleDelete(cardId); setEditingCard(null); }}
+              onAdd={handleAdd}
+            />
+          ),
         )}
       </ChunkErrorBoundary>
 

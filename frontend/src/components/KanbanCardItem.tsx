@@ -27,6 +27,8 @@ import { CATEGORY_LABEL_KEYS } from "@/lib/kanbanCategories";
 import { KanbanCardComments } from "./KanbanCardComments";
 import GithubCardMeta, { isGithubCard } from "@/components/GithubCardMeta";
 
+const NO_SUBTASKS: Subtask[] = [];
+
 function KanbanCardItemImpl({
   card,
   currentUserId,
@@ -73,17 +75,15 @@ function KanbanCardItemImpl({
   const [aiPanelOpen, setAiPanelOpen] = useState(false);
   const [selectedAgent, setSelectedAgent] = useState("writer");
   const [additionalContext, setAdditionalContext] = useState("");
-  const [localSubtasks, setLocalSubtasks] = useState(card.subtasks ?? []);
-  const subtasksMountedRef = useRef(false);
-
-  useEffect(() => {
-    setLocalSubtasks(card.subtasks ?? []);
-  }, [card.subtasks]);
-
-  useEffect(() => {
-    if (!subtasksMountedRef.current) { subtasksMountedRef.current = true; return; }
-    onSubtasksChanged?.(card.id, localSubtasks);
-  }, [localSubtasks, card.id, onSubtasksChanged]);
+  // The board owns the subtasks. A copy here, synced both ways, went round in
+  // circles for good when the open card changed them twice in a row (#990).
+  const localSubtasks = card.subtasks ?? NO_SUBTASKS;
+  const latestSubtasks = useRef(localSubtasks);
+  useEffect(() => { latestSubtasks.current = localSubtasks; }, [localSubtasks]);
+  function setLocalSubtasks(change: (prev: Subtask[]) => Subtask[]) {
+    latestSubtasks.current = change(latestSubtasks.current);
+    onSubtasksChanged?.(card.id, latestSubtasks.current);
+  }
   const [addingSubtask, setAddingSubtask] = useState(false);
   const [newSubtaskInput, setNewSubtaskInput] = useState("");
   const [subtaskMenuPos, setSubtaskMenuPos] = useState<{ id: string; x: number; y: number } | null>(null);
