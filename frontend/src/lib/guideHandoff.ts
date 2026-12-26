@@ -81,6 +81,16 @@ export function takeGuideHandoff(id: string | null = handoffFromUrl()): { own: G
   return { own: null, shared: matches(local, id) };
 }
 
+/**
+ * The guide has settled which answers count, so the address stops naming the
+ * ones it came with: a reload or Back then finds what was written since.
+ */
+export function forgetHandoffInUrl(...params: string[]) {
+  const u = new URL(window.location.href);
+  for (const p of [HANDOFF_PARAM, ...params]) u.searchParams.delete(p);
+  if (u.href !== window.location.href) window.history.replaceState(window.history.state, "", u.pathname + u.search + u.hash);
+}
+
 /** Clears the shared copy once the guide has used it. */
 export function dropSharedGuideHandoff() {
   drop(() => localStorage);

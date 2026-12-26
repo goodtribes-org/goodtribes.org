@@ -10,7 +10,7 @@ import { newHomeDisplayFont } from "@/components/ny-startsida/fonts";
 import { MAX_DRAFTS, type OwnDraft } from "@/lib/draftLimit";
 import { MAX_FOUNDER_NAME_LENGTH, fallbackTitle, type GuideInput } from "@/lib/dreamGuide";
 import { TALK_AREAS, parseTalk, type TalkKnown, type TalkMsg } from "@/lib/dreamTalkRules";
-import { takeGuideHandoff, dropSharedGuideHandoff, saveGuideHandoff, keepGuideHandoff, dropOwnGuideHandoff, HANDOFF_PARAM } from "@/lib/guideHandoff";
+import { dropOwnGuideHandoff, dropSharedGuideHandoff, forgetHandoffInUrl, HANDOFF_PARAM, handoffFromUrl, keepGuideHandoff, saveGuideHandoff, takeGuideHandoff } from "@/lib/guideHandoff";
 import { GUIDE_KEEP_MS, clearGuideProgress, clearGuideProgressFor, readGuideProgress, saveGuideProgress } from "@/lib/guideProgress";
 import DreamTalk, { PRIMARY, QUIET, type Intent, type TalkPhase } from "./DreamTalk";
 import { createProjectFromGuide, similarDreamsForGuide, stashGuide } from "./guide-actions";
@@ -178,6 +178,7 @@ export default function DreamGuide({
       // chosen and written since wins over the server copy (Codex, a2c0dabb8).
       if (fromLogin && progress && stashId && (progress as { stashId?: string }).stashId === stashId) {
         if (handedOver === shared) dropSharedGuideHandoff();
+        forgetHandoffInUrl();
         return resume(progress);
       }
       const incoming = toldIn(handedOver);
@@ -186,6 +187,7 @@ export default function DreamGuide({
         // The same dream again: carry on with everything written so far.
         if ((saved === incoming || progress.answers?.dream?.trim() === incoming) && !fromLogin && !handedOver.toLogin) {
           if (handedOver === shared) dropSharedGuideHandoff();
+          forgetHandoffInUrl();
           return resume(progress);
         }
         // Another dream (also when coming back from logging in): ask first,
@@ -198,9 +200,16 @@ export default function DreamGuide({
         }
       }
       if (handedOver === shared) dropSharedGuideHandoff();
+      forgetHandoffInUrl();
       return restore(handedOver, fromLogin || handedOver.toLogin === true);
     }
-    if (lostId && (progress as { stashId?: string } | null)?.stashId !== lostId) return setLost({ older: toldIn(progress) ? progress : null });
+    // The mailed link names answers that can't be found here: the server copy
+    // (guide), or when that was never made only this browser's own (h). An
+    // empty box handed over from the start page isn't a loss.
+    const came = (own ?? shared) as Saved | null;
+    const missing = lostId ?? (isLoggedIn && (!came || hasAnswers(came)) ? handoffFromUrl() : null);
+    if (missing && (progress as { stashId?: string } | null)?.stashId !== missing) return setLost({ older: toldIn(progress) ? progress : null });
+    forgetHandoffInUrl();
     // Nothing handed over: what this person wrote last time, where they left off.
     if (progress) resume(progress);
     // Once, on arrival.
@@ -240,6 +249,7 @@ export default function DreamGuide({
   // A fresh, private start: nothing shared and no old challenge, call or
   // model carried over (Codex, afc00e78), only what this page itself asks.
   function startOver() {
+    forgetHandoffInUrl("guide");
     clearGuideProgress(userId);
     setMsgs([]);
     setTyped("");
@@ -265,12 +275,14 @@ export default function DreamGuide({
     resume(choice.saved);
     dropOwnGuideHandoff();
     dropSharedGuideHandoff();
+    forgetHandoffInUrl();
     setChoice(null);
   }
 
   function chooseNew() {
     dropOwnGuideHandoff();
     dropSharedGuideHandoff();
+    forgetHandoffInUrl();
     setChoice(null);
   }
 
@@ -486,8 +498,8 @@ export default function DreamGuide({
           <p id="guide-lost" className="m-0">{tg("lost")}{lost.older && <> {tg("lostOlder", { saved: toldIn(lost.older) })}</>}</p>
           <div className="mt-2 flex flex-wrap gap-x-5">
             <button type="button" onClick={() => window.location.reload()} className={QUIET}>{tg("lostRetry")}</button>
-            {lost.older && <button type="button" onClick={() => { resume(lost.older!); setLost(null); }} className={QUIET}>{tg("choiceKeep")}</button>}
-            <button type="button" onClick={() => setLost(null)} className={QUIET}>{tg("lostNew")}</button>
+            {lost.older && <button type="button" onClick={() => { forgetHandoffInUrl("guide"); resume(lost.older!); setLost(null); }} className={QUIET}>{tg("choiceKeep")}</button>}
+            <button type="button" onClick={() => { forgetHandoffInUrl("guide"); setLost(null); }} className={QUIET}>{tg("lostNew")}</button>
           </div>
         </div>
       ) : resumed && (

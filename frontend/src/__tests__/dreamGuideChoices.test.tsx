@@ -343,3 +343,15 @@ it("says so when the mailed link's dream can't be read, and never passes an olde
   await open();
   expect(document.body.textContent).not.toContain(messages.DreamGuide.lost);
 });
+
+it("does the same when the link only names this browser's own copy, and it isn't here", async () => {
+  localStorage.setItem("gt:dream-guide-progress:ali", JSON.stringify({ answers: { dream: "Den gamla drömmen" }, msgs: [{ from: "you", text: "Den gamla drömmen" }], phase: "talk", step: 0, at: Date.now() }));
+  history.replaceState(null, "", "/projects/new?h=borta&ai=off");
+  await act(async () => root.render(<Guide userId="ali" isLoggedIn aiAvailable />));
+  expect(document.body.textContent).toContain(messages.DreamGuide.lost);
+  expect(talkAboutDream).not.toHaveBeenCalled();
+  // Settled: the address stops asking for it, and keeps the rest.
+  await act(async () => [...document.querySelectorAll("button")].find((b) => b.textContent === messages.DreamGuide.lostNew)!.click());
+  expect(document.body.textContent).not.toContain("Den gamla");
+  expect(window.location.search).toBe("?ai=off");
+});

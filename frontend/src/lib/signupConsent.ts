@@ -13,6 +13,8 @@ export function hasSignupConsentCookie(cookie: string): boolean {
 
 /** A new load, not a refresh inside the page: whatever starts there starts once, for whoever is signed in. */
 export const reloadPage = () => window.location.reload();
+/** Someone else is signed in now: nothing of the page before, or what its address asks for, comes along. */
+export const leaveForStart = (pathname: string) => window.location.replace(pathname.match(/^\/(sv|en)(?=\/|$)/)?.[0] ?? "/");
 export const dropSignupConsentCookie = () => { document.cookie = `${SIGNUP_CONSENT_COOKIE}=; path=/; max-age=0; samesite=lax`; };
 
 /** acceptAgreements: someone else is signed in now, or nobody. */
