@@ -1,4 +1,5 @@
 import { notFoundUnlessVisible } from "@/lib/projectDraftGate";
+import { canViewDraft } from "@/lib/projectVisibility";
 import PhasePendingNote from "@/components/PhasePendingNote";
 import { decidedSince, lastRestartAt } from "@/lib/phaseRestart";
 import { startPhaseWikiPage } from "../phase-wiki-actions";
@@ -65,6 +66,8 @@ export default async function EtableraOverviewPage({
   // The phase page for every project (#309); only its AI parts need AI.
   const project = await prisma.project.findUnique({ where: { slug }, select: { id: true, phase: true } });
   if (!project) notFound();
+  // Outside the team a gate is its outcome and date (Niklas, 2026-12-26).
+  const inside = await canViewDraft(project.id, session.user.id);
   // A restart (#313) reopens this phase's gate: only decisions since then count.
   const restartAt = await lastRestartAt(project.id);
 
@@ -258,7 +261,7 @@ export default async function EtableraOverviewPage({
       </div>
 
       <div data-step="playbook_documented" className="flex flex-col gap-5">
-        <FocusBox heading={t("focusHeading")} items={focusBrief?.content.nextFocus ?? []} note={focusDecision?.note} />
+        <FocusBox heading={t("focusHeading")} items={focusBrief?.content.nextFocus ?? []} note={inside ? focusDecision?.note : null} />
         <OverviewSection
           id="sa-har-gor-vi"
           introKey="howWeDoIt"
@@ -391,7 +394,7 @@ export default async function EtableraOverviewPage({
               slug={slug}
               criteria={gate.criteria.map((c) => ({ ...c, label: criterionLabel(c.key) }))}
               brief={gateBrief?.content ?? null}
-              lastDecision={gateDecision ? { outcome: gateDecision.outcome, date: decisionDate(gateDecision.createdAt), missing: gateDecision.missing.map(criterionLabel), openTaskCount: gateDecision.openTaskCount } : null}
+              lastDecision={gateDecision ? { outcome: gateDecision.outcome, date: decisionDate(gateDecision.createdAt), missing: inside ? gateDecision.missing.map(criterionLabel) : [], openTaskCount: inside ? gateDecision.openTaskCount : null } : null}
               fieldLabels={{}}
               work={gateWork(work, criterionLabel)}
               canEdit={canEdit}

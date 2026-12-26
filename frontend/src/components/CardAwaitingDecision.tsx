@@ -158,7 +158,7 @@ export default function CardAwaitingDecision({ card, onSaved }: { card: Card; on
             )}
 
             {/* Who got the question and who may act (point 1): never "only leads decide". */}
-            {view.state !== "answered" && (
+            {view.state !== "answered" && view.askedLeads && (
               <p className="text-[#1D2B26]">
                 {view.askedLeads.length > 0 ? t("askedLeads", { names: view.askedLeads.join(", ") }) : t("askedNoLeads")} {t("anyMember")}
               </p>

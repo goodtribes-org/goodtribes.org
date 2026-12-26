@@ -144,3 +144,9 @@ export function clearFields(): Record<string, null> {
 export function linkFields(link: { kind: AwaitingLinkKind; id: string } | null, now: Date): Record<string, unknown> {
   return { ...linkColumns(link), awaitingLinkedAt: link ? now : null };
 }
+
+/** The card for someone outside the team: that it waits, never what was asked, by whom or where it is being settled. */
+export function withoutQuestion<T extends object>(card: T): T {
+  const { awaitingDecisionNote: _n, awaitingDecisionById: _b, awaitingDecisionId: _d, awaitingGateDecisionId: _g, awaitingPollId: _p, awaitingLinkedAt: _l, ...rest } = card as T & Record<string, unknown>;
+  return rest as unknown as T;
+}

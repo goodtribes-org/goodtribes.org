@@ -1,6 +1,7 @@
 import type { PhaseGateOutcome, ProjectPhase } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { canViewDraft } from "@/lib/projectVisibility";
+import { swedishDay } from "@/lib/timelineRules";
 import { DISPLAY_PHASES, getChecklistForPhase, phaseIndex } from "@/lib/projectPhase";
 import { cardPhaseFor, type CardPhase } from "@/lib/phaseWork";
 import { getPriorityTokenValue } from "@/lib/priorityTokens";
@@ -142,7 +143,7 @@ export function buildTimeline(input: {
     const all = mine.map((x) => x.card);
     const gates = input.gates
       .filter((g) => cardPhaseFor(g.fromPhase) === phase)
-      .map(({ fromPhase: _f, createdAt, ...g }) => ({ ...g, date: createdAt.toISOString().slice(0, 10) }));
+      .map(({ fromPhase: _f, createdAt, ...g }) => ({ ...g, date: swedishDay(createdAt) }));
     const looseDecisions = myDecisions.filter((d) => !d.stepKey || !keys.includes(d.stepKey)).map(strip);
     // SPRINT is merged into IDEA; a target stored on either counts.
     const target = (input.targets ?? []).find((t) => cardPhaseFor(t.phase) === phase);
@@ -211,7 +212,7 @@ export async function getProjectTimeline(project: { id: string; slug: string; ph
     cards: cards.map(({ tokenLedger, ...c }) => ({ ...c, ledger: tokenLedger })),
     doneKeys: new Set([...checklist.map((c) => c.itemKey), ...autoDone]),
     gates: gates.map((g) => ({ id: g.id, outcome: g.outcome, note: g.note, by: deciders.get(g.decidedById) ?? null, openTaskCount: g.openTaskCount, fromPhase: g.fromPhase, createdAt: g.createdAt, bonus: g.phaseBonus ? { status: g.phaseBonus.status, dueAt: g.phaseBonus.dueAt.toISOString().slice(0, 10), total: g.phaseBonus.totalTokens } : null, ...countReactions(g.reactions), ...(inside ? {} : { ...closed, note: null, openTaskCount: null, bonus: null }) })),
-    decisions: decisions.map((d) => ({ id: d.id, title: d.title, why: d.why, phase: d.phase, stepKey: d.stepKey, by: d.decidedBy.name, date: d.createdAt.toISOString().slice(0, 10), ...countReactions(d.reactions), ...(inside ? {} : { ...closed, why: null }) })),
+    decisions: decisions.map((d) => ({ id: d.id, title: d.title, why: d.why, phase: d.phase, stepKey: d.stepKey, by: d.decidedBy.name, date: swedishDay(d.createdAt), ...countReactions(d.reactions), ...(inside ? {} : { ...closed, why: null }) })),
     targets,
   });
   const total = holdings.reduce((n, h) => n + Math.max(0, h._sum.tokens ?? 0), 0);

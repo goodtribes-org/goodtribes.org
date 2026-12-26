@@ -10,6 +10,7 @@ jest.mock("next-intl/server", () => ({
   getFormatter: async () => ({ number: String }),
 }));
 
+import { getAwaitingView, linkCandidates } from "@/lib/cardAwaiting";
 import { getDecisionView } from "@/lib/decisions";
 import { getProjectTimeline } from "@/lib/projectTimeline";
 import { getTimelineEvents, lastVisitBefore, recordVisit } from "@/lib/timelineEvents";
@@ -52,6 +53,23 @@ it("the team sees it all", async () => {
   expect(await getDecisionView({ decisionId }, ids.Anna)).toMatchObject({ why: "Hemligt motiv" });
   expect(JSON.stringify(await getProjectTimeline(project, ids.Anna))).toContain("Hemligt motiv");
   expect(JSON.stringify(await getTimelineEvents(project, "sv", true))).toContain("Hemlig anteckning");
+});
+
+it("a card's question, who it went to and the vote objections started stay in the team", async () => {
+  const poll = await prisma.poll.create({ data: { projectSlug: project.slug, createdById: ids.Anna, title: "Ska beslutet stå kvar?" } });
+  await prisma.projectDecision.update({ where: { id: decisionId }, data: { pollId: poll.id } });
+  const wait = { projectSlug: project.slug, createdById: ids.Anna, awaitingDecisionAt: new Date(), awaitingDecisionNote: "Hemlig fråga", awaitingPollId: poll.id, awaitingLinkedAt: new Date() };
+  const card = await prisma.kanbanCard.create({ data: { ...wait, title: "Boka lokal", awaitingDecisionById: ids.Anna } });
+  // Gunnel isn't in the team but took an open task, and asked something herself.
+  const hers = await prisma.kanbanCard.create({ data: { ...wait, title: "Måla skylt", openToPublic: true, assigneeId: ids.Gunnel, awaitingDecisionById: ids.Gunnel, awaitingDecisionNote: "Vilken färg?" } });
+
+  for (const userId of [null, ids.Folke, ids.Gunnel]) {
+    expect(await getAwaitingView(card.id, userId)).toMatchObject({ state: "waiting", note: null, markedBy: null, askedLeads: null, link: null });
+  }
+  expect(await getAwaitingView(hers.id, ids.Gunnel)).toMatchObject({ state: "waiting", note: "Vilken färg?", link: null });
+  expect((await linkCandidates(hers.id, ids.Gunnel)).map((c) => c.id)).not.toContain(poll.id);
+  expect(await getAwaitingView(card.id, ids.Anna)).toMatchObject({ state: "vote_open", note: "Hemlig fråga", link: { id: poll.id } });
+  expect((await linkCandidates(card.id, ids.Anna)).map((c) => c.id)).toContain(poll.id);
 });
 
 it("keeps what is new until it has been read, also when two pages write at once", async () => {

@@ -1,4 +1,5 @@
 import { notFoundUnlessVisible } from "@/lib/projectDraftGate";
+import { canViewDraft } from "@/lib/projectVisibility";
 import PhasePendingNote from "@/components/PhasePendingNote";
 import { resolveAiMode } from "@/lib/aiMode";
 import { notFound, redirect } from "next/navigation";
@@ -69,6 +70,8 @@ export default async function ImpactOverviewPage({
   // The phase page for every project (#309); only its AI parts need AI.
   const project = await prisma.project.findUnique({ where: { slug }, select: { id: true, phase: true } });
   if (!project) notFound();
+  // Outside the team a gate is its outcome and date (Niklas, 2026-12-26).
+  const inside = await canViewDraft(project.id, session.user.id);
 
   const [t, tCheck, tUpp, fieldLabels, canEdit, isFounder, aiConfigured, fillRow, focusBrief, focusDecision, checked, metrics, reports, followup, impactModel, nextBrief, cards, members, helpers, givers, agents, pulses, confirmations] =
     await Promise.all([
@@ -261,7 +264,7 @@ export default async function ImpactOverviewPage({
       </div>
 
       <div data-step="sdg_impact_measured" className="flex flex-col gap-5">
-        <FocusBox heading={t("focusHeading")} items={focusBrief?.content.nextFocus ?? []} note={focusDecision?.note} />
+        <FocusBox heading={t("focusHeading")} items={focusBrief?.content.nextFocus ?? []} note={inside ? focusDecision?.note : null} />
         <OverviewSection id="berattelse" introKey="yourStory" title={criterionLabel("sdg_impact_measured")} fill={fill.story} writingLabel={writing} failedNote={<>{t("failed")}{retry("story")}</>}>
           {stepIntro(t("storyIntro"))}
           {!followup?.story?.trim() && canEdit ? (

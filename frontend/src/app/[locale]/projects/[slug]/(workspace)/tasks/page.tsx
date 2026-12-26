@@ -1,4 +1,6 @@
 import { notFoundUnlessVisible } from "@/lib/projectDraftGate";
+import { canViewDraft } from "@/lib/projectVisibility";
+import { withoutQuestion } from "@/lib/cardAwaitingRules";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma"
 import { auth } from "@/auth";
@@ -110,8 +112,10 @@ export default async function TasksRoutePage({
     if (session?.user?.id && l.userId === session.user.id) likedByMeCardIds.add(l.targetId);
   }
 
+  // What a card waits for a decision about stays in the team.
+  const inside = await canViewDraft(project.id, session?.user?.id ?? null);
   const cardsWithLikes = cards.map((c) => ({
-    ...c,
+    ...(inside ? c : withoutQuestion(c)),
     likeCount: likeCountByCardId.get(c.id) ?? 0,
     likedByMe: likedByMeCardIds.has(c.id),
     comments: c.comments.map((cm) => ({

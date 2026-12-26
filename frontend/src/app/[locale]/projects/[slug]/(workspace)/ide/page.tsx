@@ -2,6 +2,7 @@ export const dynamic = "force-dynamic";
 
 import PhasePendingNote from "@/components/PhasePendingNote";
 import { notFoundUnlessVisible } from "@/lib/projectDraftGate";
+import { canViewDraft } from "@/lib/projectVisibility";
 import { decidedSince, lastRestartAt } from "@/lib/phaseRestart";
 import OptionalHelp from "../../OptionalHelp";
 import NextStepBox from "./NextStepBox";
@@ -111,6 +112,8 @@ export default async function IdeaOverviewPage({
     }),
   ]);
   if (!project) notFound();
+  // Outside the team a gate is its outcome and date (Niklas, 2026-12-26).
+  const inside = await canViewDraft(project.id, session.user.id);
   // ?step=gate means "the gate the project is at". Past the Idé phase that gate
   // lives on the current phase's own page, so go there instead of landing
   // silently on an Idé step.
@@ -620,7 +623,7 @@ export default async function IdeaOverviewPage({
             brief={gateBrief?.content ?? null}
             lastDecision={
               lastDecision
-                ? { outcome: lastDecision.outcome, date: decisionDate(lastDecision.createdAt), missing: lastDecision.missing.map(criterionLabel), openTaskCount: lastDecision.openTaskCount }
+                ? { outcome: lastDecision.outcome, date: decisionDate(lastDecision.createdAt), missing: inside ? lastDecision.missing.map(criterionLabel) : [], openTaskCount: inside ? lastDecision.openTaskCount : null }
                 : null
             }
             fieldLabels={fieldLabels}
