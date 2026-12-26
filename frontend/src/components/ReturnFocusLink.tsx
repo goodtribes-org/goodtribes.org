@@ -9,6 +9,17 @@ import { Link } from "@/i18n/navigation";
 // moving the page. Remembered for this tab only, and only for this page.
 const KEY = "gt:return-focus";
 
+/** The link on this page the person is coming back to: named in the address (#id), or the one they left by. */
+export function returningTo(): string | null {
+  if (window.location.hash.length > 1) return decodeURIComponent(window.location.hash.slice(1));
+  try {
+    const marker = sessionStorage.getItem(KEY);
+    return marker?.startsWith(`${window.location.pathname}#`) ? marker.slice(marker.indexOf("#") + 1) : null;
+  } catch {
+    return null;
+  }
+}
+
 export default function ReturnFocusLink({ id, href, className, children }: { id: string; href: string; className?: string; children: ReactNode }) {
   useEffect(() => {
     // The page may come back from Next's own cache still hidden for a few

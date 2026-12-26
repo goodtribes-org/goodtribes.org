@@ -68,7 +68,7 @@ export async function getTimelineEvents(
       events.push({ id: a.id, kind: "decision", ...happened(a.createdAt), title: t("restarted", { phase: phaseName(p.toPhase as ProjectPhase) }), note: typeof p.description === "string" ? p.description : null, who: who(a.user) });
   }
   for (const c of cards) {
-    const href = `${base}/tasks?card=${c.id}&fran=oversikt`;
+    const href = `${base}/tasks?card=${c.id}&fran=tidslinje`;
     if (c.column === "DONE") {
       const f = finished.get(c.id);
       const at = f?.at ?? c.tokenLedger.map((l) => l.createdAt).sort((a, b) => b.getTime() - a.getTime())[0];

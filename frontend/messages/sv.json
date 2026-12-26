@@ -6774,7 +6774,7 @@
     "weekLabel": "Det som hände",
     "thisWeek": "Den här veckan",
     "now": "Nu",
-    "things": "{n, plural, =0 {lugnt} one {# sak} other {# saker}}",
+    "things": "{n, plural, =0 {inget att visa} one {# sak} other {# saker}}",
     "legendHappened": "Händelse",
     "legendDecision": "Beslut",
     "legendPlanned": "Planerat",
