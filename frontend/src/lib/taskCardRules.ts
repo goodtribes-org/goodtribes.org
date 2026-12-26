@@ -29,7 +29,20 @@ export function onePayee(c: { assigneeId: string | null; tokens: number; steps: 
   return payees.length === 1 && payees[0].userId === c.assigneeId ? { userId: payees[0].userId, tokens: Math.round(payees[0].tokens * 10) / 10 } : null;
 }
 
-/** What the person who did it wrote last: shown first to whoever approves. */
-export function resultComment<T extends { authorId: string }>(c: { column: string; assigneeId: string | null }, comments: T[]): T | null {
-  return c.column === "REVIEW" ? ([...comments].reverse().find((x) => x.authorId === c.assigneeId) ?? null) : null;
+/** What the person wrote as they handed it in: shown first to whoever approves. An earlier comment never stands in for it. */
+export function resultComment<T extends { id: string }>(c: { column: string; handInCommentId?: string | null }, comments: T[]): T | null {
+  return c.column === "REVIEW" && c.handInCommentId ? (comments.find((x) => x.id === c.handInCommentId) ?? null) : null;
+}
+
+/**
+ * Which hand-in, and which payout, a lead has in front of them (#1000). Sent
+ * back with the approval, so it only counts for what they read.
+ */
+export function handInSeen(c: { handedInAt?: Date | string | null; handInCommentId?: string | null; assigneeId: string | null; tokens: number; steps: { id: string; completedById?: string | null }[] }): string {
+  return JSON.stringify([c.handedInAt ? new Date(c.handedInAt).toISOString() : null, c.handInCommentId ?? null, c.assigneeId, c.tokens, c.steps.map((s) => [s.id, s.completedById ?? null]).sort((a, b) => (a[0]! < b[0]! ? -1 : 1))]);
+}
+
+/** Finishing needs the card itself: steps are still open there, or a lead's shared work shows who gets what first. */
+export function finishOnCard(steps: { done: boolean; completedById?: string | null }[], me: string, isLead: boolean): boolean {
+  return steps.some((s) => !s.done) || (isLead && steps.some((s) => s.completedById && s.completedById !== me));
 }

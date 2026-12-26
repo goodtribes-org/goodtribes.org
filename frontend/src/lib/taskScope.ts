@@ -16,7 +16,8 @@ export type ScopeCard = {
   openToPublic?: boolean;
 };
 
-const TAKEABLE_COLUMNS = new Set(["BACKLOG", "TODO"]);
+export const TAKEABLE = ["BACKLOG", "TODO"];
+const TAKEABLE_COLUMNS = new Set(TAKEABLE);
 
 export function isMine(card: ScopeCard, me: string | null): boolean {
   return !!me && card.assigneeId === me && card.column !== "DONE";
@@ -40,9 +41,11 @@ export function inScope(card: ScopeCard, scope: TaskScope, me: string | null, is
  * came to help starts at Lediga when there's something they may take. A
  * direct link (?card=) or an explicit step filter (?steg=) always starts at
  * Alla, so the start filter never hides what the link points to. Chosen
- * once per visit, never saved.
+ * once per visit, never saved. "Se lediga uppgifter" (?visa=lediga, #1000)
+ * asks for Lediga outright.
  */
-export function startScope(cards: ScopeCard[], me: string | null, isMember: boolean, opts: { directLink?: boolean } = {}): TaskScope {
+export function startScope(cards: ScopeCard[], me: string | null, isMember: boolean, opts: { directLink?: boolean; free?: boolean } = {}): TaskScope {
+  if (opts.free && me) return "free";
   if (opts.directLink || !me || isMember) return "all";
   return cards.some((c) => isFree(c, me, false)) ? "free" : "all";
 }

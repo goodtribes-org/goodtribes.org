@@ -28,11 +28,11 @@ export default async function TasksRoutePage({
   searchParams,
 }: {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ card?: string; steg?: string }>;
+  searchParams: Promise<{ card?: string; steg?: string; visa?: string }>;
 }) {
   const { slug } = await params;
   await notFoundUnlessVisible(slug);
-  const { card: openCardId, steg } = await searchParams;
+  const { card: openCardId, steg, visa } = await searchParams;
   // L3a (#762): ?steg=<step key> from Resan shows that step's cards. An
   // unknown key is ignored.
   const stepFilter = steg && Object.values(INITIATIVE_CHECKLIST_ITEMS).some((items) => items.some((i) => i.key === steg)) ? steg : null;
@@ -154,6 +154,7 @@ export default async function TasksRoutePage({
       milestones={milestones}
       openCardId={openCardId ?? null}
       stepFilter={stepFilter}
+      showFree={visa === "lediga"}
     />
   );
 }

@@ -22,6 +22,14 @@ export default function StartNowBox({ slug, projectId, now }: { slug: string; pr
   const [problem, setProblem] = useState<"changed" | "taken" | "laterFailed" | null>(null);
   const [pending, start] = useTransition();
   const status = useRef<HTMLParagraphElement>(null);
+  const box = useRef<HTMLElement>(null);
+  const putOff = useRef(false);
+  const what = now.kind === "question" ? now.question.area : now.kind;
+  // The next question takes over from the one put off, also for the keyboard.
+  useEffect(() => {
+    if (putOff.current) box.current?.focus();
+    putOff.current = false;
+  }, [what]);
   useEffect(() => {
     if (saved) status.current?.focus();
   }, [saved]);
@@ -29,10 +37,12 @@ export default function StartNowBox({ slug, projectId, now }: { slug: string; pr
     setSaved(null);
     const res = await remindLater({ todoKey: startLaterKey(projectId, what) }, "week").catch(() => ({ error: "invalid" as const }));
     setProblem("error" in res ? "laterFailed" : null);
-    if (!("error" in res)) router.refresh();
+    if ("error" in res) return;
+    putOff.current = true;
+    router.refresh();
   };
   return (
-    <section id="nu" tabIndex={-1} aria-label={t("nowLabel")} className="rounded-[22px] bg-[var(--t)] px-5 py-5 text-[#1D2B26] outline-none sm:px-6">
+    <section ref={box} id="nu" tabIndex={-1} aria-label={t("nowLabel")} className="rounded-[22px] bg-[var(--t)] px-5 py-5 text-[#1D2B26] outline-none sm:px-6">
       <p ref={status} tabIndex={-1} role="status" className={`m-0 text-[15px] font-semibold text-[var(--c)] outline-none ${saved ? "mb-3" : "sr-only"}`}>
         {saved && <><Check size={16} className="mr-1 inline" aria-hidden />{t("saved", { area: tGuide(`questions.${saved}.area`) })}</>}
       </p>

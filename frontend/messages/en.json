@@ -858,7 +858,8 @@
     "stayPrivate": "Stay private",
     "publishYes": "Publish",
     "heading": "📝 Draft",
-    "bodyLead": "Only the project's members can see this. When you're happy with it, publish the project so everyone can find it and join."
+    "bodyLead": "Only the project's members can see this. When you're happy with it, publish the project so everyone can find it and join.",
+    "youAndLink": "You and anyone who gets your link can see it."
   },
   "ProjectSideNav": {
     "navTasksThree": "Tasks",
@@ -8991,8 +8992,10 @@
     "thanksApproved": "Thank you! {name} got {worth} TT",
     "answerToTask": "Turn the answer into a new task",
     "taskAdded": "The task is under More tasks.",
-    "error_gone": "the task has already been handed in or has changed.",
-    "error_words": "first write how it went."
+    "error_gone": "someone else got there first, so the task is no longer waiting.",
+    "error_words": "first write how it went.",
+    "error_onCard": "the task has steps left. Open it and finish it there.",
+    "error_changed": "the task changed just now. Try again."
   },
   "MyDay": {
     "onlyYou": "Only you see this order. The tasks are still in their projects.",
@@ -9142,7 +9145,10 @@
     "doneYou": "You're done and got {count} TT. Thank you!",
     "doneOther": "{name} is done and got {count} TT.",
     "failed": "That didn't work. Try again.",
-    "stepsOther": "The steps"
+    "stepsOther": "The steps",
+    "gone": "The task has already been approved or sent back. Reload the page.",
+    "changed": "The task has changed since you read it. Read it again before you answer.",
+    "howSaved": "It becomes a comment on the task, which everyone who sees the board can read."
   },
   "NewTask": {
     "question": "What needs doing?",
@@ -9184,11 +9190,11 @@
     "heading": "Would you like to help?",
     "show": "Show the task",
     "more": "See more tasks",
-    "free": "See free tasks",
+    "free": "See available tasks",
     "mineHeading": "It's yours now",
     "toTask": "To the task",
     "noneHeading": "Good to have you here",
-    "noneBody": "There are no free tasks right now.",
+    "noneBody": "There are no available tasks right now.",
     "read": "Read about the project"
   }
 }

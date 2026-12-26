@@ -33,7 +33,7 @@ export default function HowDidItGo({ title, isLead, send, onClose }: { title: st
           </div>
           <button type="button" onClick={onClose} aria-label={t("cancel")} className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#EEF2EF] hover:bg-[#E2E8E4]"><X aria-hidden className={`h-5 w-5 ${INK}`} /></button>
         </div>
-        <p id="how-help" className={`mb-0 mt-2 text-[16px] ${INK}`}>{t(isLead ? "howTextLead" : "howText")}</p>
+        <p id="how-help" className={`mb-0 mt-2 text-[16px] ${INK}`}>{t(isLead ? "howTextLead" : "howText")} {t("howSaved")}</p>
         <textarea data-autofocus aria-label={t("howTitle")} aria-describedby="how-help" value={text} maxLength={5000} onChange={(e) => setText(e.target.value)} rows={4} className="mt-3 w-full rounded-2xl border border-[#7C8781] p-4 text-[16px] outline-none focus:border-[var(--c)] focus:ring-1 focus:ring-[var(--c)]" />
         {error && <p role="alert" className="m-0 mt-2 text-[15px] font-semibold text-[#A12B1B]">{error}</p>}
         <div className="mt-4 flex flex-wrap gap-2">

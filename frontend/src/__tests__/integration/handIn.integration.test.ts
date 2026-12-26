@@ -7,6 +7,7 @@ jest.mock("../../lib/redis", () => ({ publishToKanban: jest.fn(), publishToUser:
 jest.mock("next-intl/server", () => ({ getTranslations: async () => (k: string) => k }));
 
 import { handInCard } from "@/lib/handIn";
+import { handInSeen } from "@/lib/taskCardRules";
 import { loadFirstHelp } from "@/lib/firstHelp";
 import { loadStartNow } from "@/lib/startNow";
 import { moveKanbanCard } from "@/lib/kanbanMove";
@@ -15,20 +16,20 @@ const s = `${process.pid}-hand-in`;
 const slug = `test-${s}`;
 
 describe("handing in with how it went", () => {
-  let lead: string, friend: string, other: string, projectId: string;
+  let lead: string, lead2: string, friend: string, other: string, projectId: string;
   const user = async (name: string) => (await prisma.user.create({ data: { email: `${name}-${s}@test.goodtribes.org`, name } })).id;
   const card = (data: object = {}) =>
     prisma.kanbanCard.create({ data: { projectSlug: slug, title: "Uppgift", column: "TODO", order: 0, createdById: lead, ...data } });
   const now = (id: string) => prisma.kanbanCard.findUniqueOrThrow({ where: { id }, include: { comments: true, subtasks: true } });
 
   beforeAll(async () => {
-    [lead, friend, other] = [await user("lead"), await user("friend"), await user("other")];
+    [lead, lead2, friend, other] = [await user("lead"), await user("lead2"), await user("friend"), await user("other")];
     projectId = (await prisma.project.create({ data: { slug, title: slug, ownerId: lead, tags: [], sdgGoals: [], phase: "IDEA" } })).id;
     await prisma.projectMember.createMany({ data: [{ projectId, userId: lead, role: "FOUNDER" }] });
   });
   afterEach(() => prisma.kanbanCard.deleteMany({ where: { projectSlug: slug } }));
   afterAll(async () => {
-    const users = { in: [lead, friend, other] };
+    const users = { in: [lead, lead2, friend, other] };
     await prisma.ledgerJournalEntry.deleteMany({ where: { userId: users } });
     await prisma.tokenLedger.deleteMany({ where: { projectSlug: slug } });
     await prisma.notification.deleteMany({ where: { userId: users } });
@@ -46,10 +47,14 @@ describe("handing in with how it went", () => {
 
   it("needs words from a member, keeps them on the card and pays once when a lead approves", async () => {
     await prisma.projectMember.create({ data: { projectId, userId: friend, role: "MEMBER" } });
+    await prisma.projectMember.create({ data: { projectId, userId: lead2, role: "ADMIN" } });
     const c = await card({ assigneeId: friend, subtasks: { create: { title: "Del", order: 0 } } });
     expect(await handInCard(c.id, friend, "  ")).toEqual({ ok: false, error: "words" });
     expect(await now(c.id)).toMatchObject({ column: "TODO", comments: [], subtasks: [{ done: false }] });
-    expect(await handInCard(c.id, friend, "Jag saknade en mötesplats.")).toEqual({ ok: true, column: "REVIEW" });
+    // Steps still open are ticked only from the card, which shows them.
+    expect(await handInCard(c.id, friend, "Jag saknade en mötesplats.")).toEqual({ ok: false, error: "onCard" });
+    expect(await now(c.id)).toMatchObject({ column: "TODO", comments: [], subtasks: [{ done: false }] });
+    expect(await handInCard(c.id, friend, "Jag saknade en mötesplats.", { tickSteps: true })).toMatchObject({ ok: true, column: "REVIEW" });
     expect(await now(c.id)).toMatchObject({ column: "REVIEW", comments: [{ authorId: friend, body: "Jag saknade en mötesplats." }], subtasks: [{ done: true, completedById: friend }] });
     // A second press neither approves nor repeats it.
     expect(await handInCard(c.id, friend, "igen")).toEqual({ ok: false, error: "gone" });
@@ -61,10 +66,49 @@ describe("handing in with how it went", () => {
 
   it("lets a lead finish their own card without words, but not pay others unseen", async () => {
     const own = await card({ assigneeId: lead });
-    expect(await handInCard(own.id, lead, "")).toEqual({ ok: true, column: "DONE" });
+    expect(await handInCard(own.id, lead, "")).toMatchObject({ ok: true, column: "DONE" });
     const shared = await card({ assigneeId: lead, subtasks: { create: { title: "Del", order: 0, done: true, completedById: friend } } });
-    expect(await handInCard(shared.id, lead, "klart")).toEqual({ ok: false, error: "shared" });
+    expect(await handInCard(shared.id, lead, "klart")).toEqual({ ok: false, error: "onCard" });
     expect(await now(shared.id)).toMatchObject({ column: "TODO", comments: [] });
+  });
+
+  const seenNow = async (id: string) => { const x = await now(id); return handInSeen({ ...x, tokens: 20, steps: x.subtasks }); };
+  const paidTo = async (id: string) => (await prisma.tokenLedger.findMany({ where: { kanbanCardId: id, userId: friend } })).map((p) => p.tokens);
+  const notices = (id: string) => prisma.notification.count({ where: { userId: friend, type: "card_tokens_awarded", title: { contains: id } } });
+
+  it("lets only one of two leads answer the same hand-in, whoever is first", async () => {
+    for (const round of [0, 1, 2, 3, 4, 5]) {
+      const c = await card({ title: `Par ${round}`, assigneeId: friend });
+      await handInCard(c.id, friend, "Svar");
+      const seen = await seenNow(c.id);
+      const approve = () => moveKanbanCard(c.id, "DONE", lead, undefined, { from: "REVIEW", seen });
+      const back = () => moveKanbanCard(c.id, "DOING", lead2, undefined, { from: "REVIEW", seen });
+      const both = await Promise.all(round % 3 === 0 ? [approve(), back()] : round % 3 === 1 ? [back(), approve()] : [approve(), moveKanbanCard(c.id, "DONE", lead2, undefined, { from: "REVIEW", seen })]);
+      expect(both.filter((r) => "ok" in r)).toHaveLength(1);
+      expect(both.filter((r) => "error" in r)).toEqual([{ error: "gone" }]);
+      const done = (await now(c.id)).column === "DONE";
+      expect(await paidTo(c.id)).toEqual(done ? [20] : []);
+      expect(await notices(`Par ${round}`)).toBe(done ? 1 : 0);
+    }
+  });
+
+  it("holds an approval to the hand-in and the pay the lead read", async () => {
+    const c = await card({ assigneeId: friend });
+    await handInCard(c.id, friend, "Version 1");
+    const first = await seenNow(c.id);
+    await moveKanbanCard(c.id, "DOING", lead2, undefined, { from: "REVIEW", seen: first });
+    expect(await now(c.id)).toMatchObject({ column: "DOING" });
+    await handInCard(c.id, friend, "Version 2");
+    expect(await moveKanbanCard(c.id, "DONE", lead, undefined, { from: "REVIEW", seen: first })).toEqual({ error: "changed" });
+    const second = await seenNow(c.id);
+    await prisma.kanbanCard.update({ where: { id: c.id }, data: { assigneeId: lead2 } });
+    expect(await moveKanbanCard(c.id, "DONE", lead, undefined, { from: "REVIEW", seen: second })).toEqual({ error: "changed" });
+    expect(await now(c.id)).toMatchObject({ column: "REVIEW" });
+    expect(await prisma.tokenLedger.count({ where: { kanbanCardId: c.id } })).toBe(0);
+    // Dragged back and in again without words: the old words don't stand in for them.
+    await moveKanbanCard(c.id, "DOING", lead);
+    await moveKanbanCard(c.id, "REVIEW", lead);
+    expect((await now(c.id)).handInCommentId).toBeNull();
   });
 
   it("refuses someone else's card and strangers", async () => {
@@ -75,7 +119,7 @@ describe("handing in with how it went", () => {
 
   it("offers the shortest open first task, then the one taken, then nothing", async () => {
     expect(await loadFirstHelp(slug, friend)).toEqual({ state: "none" });
-    await card({ title: "Vanlig" });
+    await card({ title: "Vanlig", column: "BACKLOG" });
     expect(await loadFirstHelp(slug, friend)).toEqual({ state: "others" });
     await card({ title: "Lång", openToPublic: true, firstTaskTime: "HOURS2_4" });
     const short = await card({ title: "Kort", openToPublic: true, firstTaskTime: "MIN15" });

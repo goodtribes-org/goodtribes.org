@@ -57,13 +57,13 @@ export default function DraftBanner({
   }
 
   const others = seenBy?.others ?? [];
-  const who = !seenBy ? t("bodyMember") : others.length === 0 ? t("onlyYou") : others.length === 1 ? t("youAndOne", { name: others[0] || t("someone") }) : t("youAndMore", { count: others.length });
+  const who = !seenBy ? t("bodyMember") : others.length === 0 ? t(seenBy.link ? "youAndLink" : "onlyYou") : others.length === 1 ? t("youAndOne", { name: others[0] || t("someone") }) : t("youAndMore", { count: others.length });
 
   return (
     <div className="relative -mt-8 mb-8 border-b border-[#D5E3EC] bg-white text-[#1D2B26]" style={{ marginLeft: "calc(50% - 50vw)", width: "100vw" }}>
       <div className="mx-auto flex max-w-[1044px] flex-wrap items-center gap-x-3 px-4 py-1.5 sm:px-8">
         <Lock aria-hidden className="h-4 w-4 shrink-0 text-navy" />
-        <p className="m-0 min-w-0 flex-1 py-1.5 text-[15px] leading-snug"><strong>{t("notPublished")}</strong> {who}{seenBy?.link ? ` ${t("andLink")}` : ""}</p>
+        <p className="m-0 min-w-0 flex-1 py-1.5 text-[15px] leading-snug"><strong>{t("notPublished")}</strong> {who}{seenBy?.link && others.length > 0 ? ` ${t("andLink")}` : ""}</p>
         {canPublish && (
           <button type="button" aria-expanded={more} onClick={() => setMore(!more)} className="inline-flex min-h-11 shrink-0 items-center gap-1 text-[15px] font-bold text-navy">
             {t("more")}<ChevronDown aria-hidden className={`h-4 w-4 ${more ? "rotate-180" : ""}`} />
