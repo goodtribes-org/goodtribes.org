@@ -183,6 +183,52 @@ describe("a first task open to several", () => {
     await expect(prisma.kanbanCard.update({ where: { id: mine }, data: { assigneeId: writer } })).rejects.toThrow();
   });
 
+  // Codex, c021bc9b1.
+  it("never pays for a card given back, however its last step is ticked", async () => {
+    const t = await task();
+    const old = (await takeForMany(t.id, member))!.cardId;
+    const steps = async (cardId: string) => (await prisma.kanbanCardSubtask.findMany({ where: { cardId }, orderBy: { order: "asc" } })).map((x) => x.id);
+    const [one, two] = await steps(old);
+    expect(await as(member, () => toggleSubtask(one, true))).toBeUndefined();
+    await prisma.kanbanCardComment.create({ data: { cardId: old, authorId: member, body: "Halvvägs" } });
+    await giveBackForMany({ id: old, projectSlug: slug }, member);
+    const mine = (await takeForMany(t.id, member))!.cardId;
+    expect(mine).not.toBe(old);
+    for (const who of [member, lead]) expect(await as(who, () => toggleSubtask(two, true))).toEqual({ error: "for_many" });
+    // Even with every step ticked it goes nowhere.
+    await prisma.kanbanCardSubtask.updateMany({ where: { cardId: old }, data: { done: true, completedById: member } });
+    for (const column of ["REVIEW", "DONE", "TODO"]) expect(await moveKanbanCard(old, column, lead)).toHaveProperty("error");
+    expect(await handInCard(mine, member, "Klart", { tickSteps: true })).toMatchObject({ ok: true });
+    expect(await moveKanbanCard(mine, "DONE", lead)).toMatchObject({ ok: true });
+    expect(await tokens(member)).toBe(20);
+    expect(await prisma.kanbanCard.findUnique({ where: { id: old }, include: { comments: true } })).toMatchObject({ column: "BACKLOG", assigneeId: null, comments: [{ body: "Halvvägs" }] });
+  });
+
+  it("pays each owner alone, whoever its steps are given to", async () => {
+    const t = await task();
+    const [x, y] = [(await takeForMany(t.id, member))!.cardId, (await takeForMany(t.id, writer))!.cardId];
+    const [step] = await prisma.kanbanCardSubtask.findMany({ where: { cardId: x } });
+    expect(await as(writer, () => toggleSubtask(step.id, true))).toEqual({ error: "for_many" });
+    for (const [id, who] of [[x, member], [y, writer]] as const) await prisma.kanbanCardSubtask.updateMany({ where: { cardId: id }, data: { done: true, completedById: who } });
+    expect(await moveKanbanCard(x, "DONE", lead, { subtaskCompletedBy: { [step.id]: writer } })).toHaveProperty("error");
+    // Should one have been ticked by somebody else all the same, the owner is still paid.
+    await prisma.kanbanCardSubtask.updateMany({ where: { cardId: x }, data: { completedById: writer } });
+    for (const id of [x, y]) expect(await moveKanbanCard(id, "DONE", lead)).toMatchObject({ ok: true });
+    expect([await tokens(member), await tokens(writer)]).toEqual([20, 20]);
+  });
+
+  it("stops a save that began before the task was opened to several", async () => {
+    const t = await task({ forMany: false });
+    // The other lead's save lands between this one's reading and writing.
+    const spy = jest.spyOn(prisma.kanbanCard, "updateMany").mockImplementationOnce(((args: never) => (async () => {
+      await prisma.$executeRaw`UPDATE "KanbanCard" SET "forMany" = true WHERE id = ${t.id}`;
+      return prisma.kanbanCard.updateMany(args);
+    })()) as never);
+    expect(await as(lead, () => saveFirstTask(t.id, true, { why: "Äldre text", many: false, wasMany: false }))).toEqual({ error: "changed" });
+    spy.mockRestore();
+    expect(await prisma.kanbanCard.findUnique({ where: { id: t.id } })).toMatchObject({ forMany: true, firstTaskWhy: null });
+  });
+
   it("never lets a card given back with something written be taken by anyone", async () => {
     const t = await task();
     const mine = (await takeForMany(t.id, member))!.cardId;

@@ -93,8 +93,11 @@ export function TokenPayoutDialog({
     return () => document.removeEventListener("keydown", onKey, true);
   }, [onCancel]);
 
+  // Someone's own card of a task several people do pays them alone (#1010).
+  const fixed = !!card.forManyFromId;
   function handleConfirm() {
     const overrides: MoveOverrides = {};
+    if (fixed) return onConfirm(overrides);
     if (hasSubtasks) {
       overrides.subtaskCompletedBy = subtaskAssignees;
     } else {
@@ -117,10 +120,10 @@ export function TokenPayoutDialog({
       >
         <h2 className="text-lg font-bold text-gray-900 mb-1">{t("title")}</h2>
         <p className="text-sm text-gray-500 mb-4">
-          {t("description", { title: card.title, tokenValue })}
+          {t(fixed ? "descriptionOwn" : "description", { title: card.title, tokenValue })}
         </p>
 
-        {hasSubtasks ? (
+        {fixed ? null : hasSubtasks ? (
           <ul className="space-y-2 mb-4">
             {subtasks.map((s) => (
               <li key={s.id} className="flex items-center gap-2 text-sm">
@@ -188,7 +191,7 @@ export function TokenPayoutDialog({
               )}
             </ul>
           )}
-          {(!creatorBonus || !approverBonus) && (
+          {!fixed && (!creatorBonus || !approverBonus) && (
             <p className="text-xs text-gray-400 mt-2">{t("noBonusForOwnWork")}</p>
           )}
         </div>

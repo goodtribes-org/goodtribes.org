@@ -78,8 +78,9 @@ export async function saveFirstTask(cardId: string, open: boolean, raw: unknown)
   // Somebody made it open to several after this form was opened: an old copy
   // must not take that back without knowing (Codex, f6a5f8ab0).
   if (card.forMany && !many && (raw as { wasMany?: unknown } | null)?.wasMany !== true) return { error: "changed" };
-  const updated = await prisma.kanbanCard.update({
-    where: { id: cardId },
+  // Only as it was read above: another lead may be saving at the same time.
+  const saved = await prisma.kanbanCard.updateMany({
+    where: { id: cardId, forMany: card.forMany, assigneeId: card.assigneeId, column: card.column },
     data: {
       openToPublic: open,
       firstTaskWhy: f.why,
@@ -91,6 +92,8 @@ export async function saveFirstTask(cardId: string, open: boolean, raw: unknown)
       forMany: many,
     },
   });
+  if (!saved.count) return { error: "changed" };
+  const updated = await prisma.kanbanCard.findUnique({ where: { id: cardId } });
   publishToKanban(card.projectSlug, { action: "updated", card: updated });
   if (open) await logEventAction("FIRST_TASK", user.id, { cardId, projectId: card.project.id });
   refresh(card.projectSlug);

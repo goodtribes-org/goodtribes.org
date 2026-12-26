@@ -96,6 +96,8 @@ export async function moveKanbanCard(cardId: string, newColumn: string, userId: 
   if (card.source === "github") return { error: GITHUB_CARD_LOCKED_MESSAGE };
   // Open to several: the task stays where it can be taken (#1010).
   if (card.forMany && newColumn !== "BACKLOG" && newColumn !== "TODO") return { error: FOR_MANY_MESSAGE };
+  // A card of one that was given back is only kept for what is written on it.
+  if (card.forManyFromId && !card.assigneeId) return { error: FOR_MANY_MESSAGE };
 
   const project = await prisma.project.findUnique({
     where: { slug: card.projectSlug },
@@ -158,8 +160,8 @@ export async function moveKanbanCard(cardId: string, newColumn: string, userId: 
       if (completedById && completedById !== creditedNow.get(subtaskId)) newTargets.add(completedById);
     }
     if (overrides.assigneeId && overrides.assigneeId !== card.assigneeId) newTargets.add(overrides.assigneeId);
-    // Someone's own card of a task open to several stays theirs (#1010).
-    if (card.forManyFromId && overrides.assigneeId !== undefined && (overrides.assigneeId || null) !== card.assigneeId) return { error: FOR_MANY_MESSAGE };
+    // Someone's own card of a task open to several pays them alone (#1010).
+    if (card.forManyFromId && [...newTargets, overrides.assigneeId ?? card.assigneeId].some((id) => id !== card.assigneeId)) return { error: FOR_MANY_MESSAGE };
 
     if (newTargets.size > 0) {
       const members = await prisma.projectMember.findMany({
@@ -174,7 +176,7 @@ export async function moveKanbanCard(cardId: string, newColumn: string, userId: 
   // person has read it, and never pays whoever wrote the dream.
   if (targetColumn === "DONE" && card.column !== "DONE" && isMicroTask(card) && card.assigneeId !== card.createdById) {
     const credited = subtasks.map((s) => ({ completedById: overrides?.subtaskCompletedBy?.[s.id] ?? s.completedById }));
-    const paid = computeCardPayees({ tokenValue: 1, subtasks: credited, assigneeId: overrides?.assigneeId !== undefined ? overrides.assigneeId : card.assigneeId });
+    const paid = computeCardPayees({ tokenValue: 1, subtasks: credited, assigneeId: overrides?.assigneeId !== undefined ? overrides.assigneeId : card.assigneeId, forManyFromId: card.forManyFromId });
     if (!paid.length || paid.some((p) => p.userId === card.createdById)) return { error: OWN_DREAM_MESSAGE };
   }
 

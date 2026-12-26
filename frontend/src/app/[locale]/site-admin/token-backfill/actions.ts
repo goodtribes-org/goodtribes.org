@@ -24,7 +24,7 @@ async function findCandidates() {
       title: true,
       priority: true,
       lockedTokenValue: true,
-      assigneeId: true,
+      assigneeId: true, forManyFromId: true,
       projectSlug: true,
       project: { select: { title: true } },
       assignee: { select: { id: true, name: true } },
@@ -48,7 +48,7 @@ export async function getBackfillCandidates(): Promise<{ candidates: BackfillCan
   const cards = await findCandidates();
   const candidates = cards.map((c) => {
     const tokenValue = c.lockedTokenValue ?? getPriorityTokenValue(c.priority);
-    const payees = computeCardPayees({ tokenValue, subtasks: c.subtasks, assigneeId: c.assigneeId });
+    const payees = computeCardPayees({ tokenValue, subtasks: c.subtasks, assigneeId: c.assigneeId, forManyFromId: c.forManyFromId });
     return { ...c, tokenValue, payees };
   });
   return { candidates, cappedAt: candidates.length === CANDIDATE_CAP ? CANDIDATE_CAP : null };
@@ -70,7 +70,7 @@ export async function runTokenBackfill(): Promise<{ paid: number; skippedNoPayee
 
   for (const card of cards) {
     const tokenValue = card.lockedTokenValue ?? getPriorityTokenValue(card.priority);
-    const payees = computeCardPayees({ tokenValue, subtasks: card.subtasks, assigneeId: card.assigneeId });
+    const payees = computeCardPayees({ tokenValue, subtasks: card.subtasks, assigneeId: card.assigneeId, forManyFromId: card.forManyFromId });
     if (payees.length === 0) { skippedNoPayee++; continue; }
 
     const minted = await prisma.$transaction(async (tx) => {
