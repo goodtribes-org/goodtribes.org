@@ -41,6 +41,9 @@ const CARD_SELECT = {
   project: { select: { id: true, slug: true, title: true, publishedAt: true, removedAt: true } },
 } as const;
 
+/** A vote that objections to a decision or a gate started. */
+const INTERNAL_VOTE = { OR: [{ decision: { isNot: null } }, { gateDecision: { isNot: null } }] };
+
 type LoadedCard = NonNullable<Awaited<ReturnType<typeof loadCard>>>;
 
 async function loadCard(cardId: string) {
@@ -130,8 +133,8 @@ export type AwaitingView = {
   note: string | null;
   markedBy: string | null;
   markedByMe: boolean;
-  /** Who got the question: the project's leads, by name. */
-  askedLeads: string[];
+  /** Who got the question: the project's leads, by name. Null outside the team. */
+  askedLeads: string[] | null;
   canWork: boolean;
   /** A real member: may open "Nytt beslut" in the Översikt. */
   isMember: boolean;
@@ -159,16 +162,20 @@ export async function getAwaitingView(cardId: string, userId: string | null): Pr
     }),
     card.awaitingDecisionById ? prisma.user.findUnique({ where: { id: card.awaitingDecisionById }, select: { name: true } }) : null,
   ]);
-  // Questions, objections and the vote they led to stay in the team.
-  const link = found && found.kind !== "poll" && !(await canViewDraft(card.project.id, userId)) ? { ...found, openQuestions: 0, openObjections: 0, poll: null } : found;
-  const st = awaitingState(card, link);
+  // Questions, objections and the vote they led to stay in the team, and so
+  // does what the card waits for, except for the person who asked.
+  const markedByMe = !!userId && card.awaitingDecisionById === userId;
+  const inside = await canViewDraft(card.project.id, userId);
+  const internalVote = !inside && found?.kind === "poll" && (await prisma.poll.count({ where: { id: found.id, ...INTERNAL_VOTE } })) > 0;
+  const link = inside || !found ? found : internalVote ? null : found.kind === "poll" ? found : { ...found, openQuestions: 0, openObjections: 0, poll: null };
+  const st = awaitingState(internalVote ? { ...card, awaitingLinkedAt: null } : card, link);
   return {
     state: st.state,
-    note: card.awaitingDecisionNote,
+    note: inside || markedByMe ? card.awaitingDecisionNote : null,
     since: card.awaitingDecisionAt?.toISOString() ?? null,
-    markedBy: marker?.name ?? null,
-    markedByMe: !!userId && card.awaitingDecisionById === userId,
-    askedLeads: leads.map((l) => l.user.name).filter((n): n is string => !!n),
+    markedBy: inside || markedByMe ? (marker?.name ?? null) : null,
+    markedByMe,
+    askedLeads: inside || markedByMe ? leads.map((l) => l.user.name).filter((n): n is string => !!n) : null,
     canWork: a.canWork,
     isMember: a.member,
     link,
@@ -356,10 +363,11 @@ export async function linkCandidates(cardId: string, userId: string): Promise<Li
   if (!card) return [];
   const a = await access(card, userId);
   if (!a.canWork) return [];
+  const inside = await canViewDraft(card.project.id, userId);
   const [decisions, gates, polls] = await Promise.all([
     prisma.projectDecision.findMany({ where: { projectId: card.project.id }, select: { id: true, title: true, createdAt: true }, orderBy: { createdAt: "desc" }, take: 30 }),
     prisma.phaseGateDecision.findMany({ where: { projectId: card.project.id }, select: { id: true, fromPhase: true, createdAt: true }, orderBy: { createdAt: "desc" }, take: 10 }),
-    prisma.poll.findMany({ where: { projectSlug: card.projectSlug }, select: { id: true, title: true, createdAt: true }, orderBy: { createdAt: "desc" }, take: 15 }),
+    prisma.poll.findMany({ where: { projectSlug: card.projectSlug, ...(inside ? {} : { NOT: INTERNAL_VOTE }) }, select: { id: true, title: true, createdAt: true }, orderBy: { createdAt: "desc" }, take: 15 }),
   ]);
   const day = (d: Date) => d.toISOString().slice(0, 10);
   return [

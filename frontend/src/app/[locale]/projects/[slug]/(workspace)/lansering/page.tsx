@@ -1,4 +1,5 @@
 import { notFoundUnlessVisible } from "@/lib/projectDraftGate";
+import { canViewDraft } from "@/lib/projectVisibility";
 import PhasePendingNote from "@/components/PhasePendingNote";
 import { decidedSince, lastRestartAt } from "@/lib/phaseRestart";
 import { resolveAiMode } from "@/lib/aiMode";
@@ -61,6 +62,8 @@ export default async function LanseringOverviewPage({
   // The phase page for every project (#309); only its AI parts need AI.
   const project = await prisma.project.findUnique({ where: { slug }, select: { id: true, phase: true } });
   if (!project) notFound();
+  // Outside the team a gate is its outcome and date (Niklas, 2026-12-26).
+  const inside = await canViewDraft(project.id, session.user.id);
   // A restart (#313) reopens this phase's gate: only decisions since then count.
   const restartAt = await lastRestartAt(project.id);
 
@@ -245,7 +248,7 @@ export default async function LanseringOverviewPage({
       </div>
 
       <div data-step="pilot_success_criteria" className="flex flex-col gap-5">
-        <FocusBox heading={t("focusHeading")} items={brief?.content.nextFocus ?? []} note={decision?.note} />
+        <FocusBox heading={t("focusHeading")} items={brief?.content.nextFocus ?? []} note={inside ? decision?.note : null} />
         <OverviewSection id="starta" introKey="pilotStart" title={criterionLabel("pilot_success_criteria")} fill={fill.metrics} writingLabel={writing} failedNote={<>{t("failedMetrics")}{retry("metrics")}</>}>
           {stepIntro(t("startIntro"))}
           <h3 className="mb-2 text-base font-semibold text-dark-slate">{t("planHeading")}</h3>
@@ -370,7 +373,7 @@ export default async function LanseringOverviewPage({
               brief={gateBrief?.content ?? null}
               lastDecision={
                 gateDecision
-                  ? { outcome: gateDecision.outcome, date: decisionDate(gateDecision.createdAt), missing: gateDecision.missing.map(criterionLabel), openTaskCount: gateDecision.openTaskCount }
+                  ? { outcome: gateDecision.outcome, date: decisionDate(gateDecision.createdAt), missing: inside ? gateDecision.missing.map(criterionLabel) : [], openTaskCount: inside ? gateDecision.openTaskCount : null }
                   : null
               }
               fieldLabels={{}}

@@ -1,4 +1,5 @@
 import { notFoundUnlessVisible } from "@/lib/projectDraftGate";
+import { canViewDraft } from "@/lib/projectVisibility";
 import PhasePendingNote from "@/components/PhasePendingNote";
 import { decidedSince, lastRestartAt } from "@/lib/phaseRestart";
 import { resolveAiMode } from "@/lib/aiMode";
@@ -83,6 +84,8 @@ export default async function UppstartOverviewPage({
     select: { id: true, phase: true, title: true, contentLocale: true, valueProposition: true, impactModel: true, leanCanvas: { select: { impact: true, problem: true } } },
   });
   if (!project) notFound();
+  // Outside the team a gate is its outcome and date (Niklas, 2026-12-26).
+  const inside = await canViewDraft(project.id, session.user.id);
   // A restart (#313) reopens this phase's gate: only decisions since then count.
   const restartAt = await lastRestartAt(project.id);
 
@@ -259,7 +262,7 @@ export default async function UppstartOverviewPage({
   const stepIntro = (text: string) => threeColumns ? null : <p className="mb-4 text-center text-sm text-dark-slate/70">{text}</p>;
   const tPhase = await getTranslations({ locale, namespace: "ProjectPhase" });
   const kicker = (key: string) => t("stepOf", { phase: tPhase("PILOT"), n: steps.findIndex((s) => s.key === key) + 1, total: steps.filter((s) => s.key !== "gate").length });
-  const focusBox = <FocusBox heading={t("focusHeading")} items={brief?.content.nextFocus ?? []} note={decision?.note} />;
+  const focusBox = <FocusBox heading={t("focusHeading")} items={brief?.content.nextFocus ?? []} note={inside ? decision?.note : null} />;
   const draftCta =
     !fillRow && canEdit && aiAvailable && !stillInIdea ? (
       <DraftCta text={t("draftIntro")}>
@@ -472,7 +475,7 @@ export default async function UppstartOverviewPage({
               brief={gateBrief?.content ?? null}
               lastDecision={
                 gateDecision
-                  ? { outcome: gateDecision.outcome, date: decisionDate(gateDecision.createdAt), missing: gateDecision.missing.map(criterionLabel), openTaskCount: gateDecision.openTaskCount }
+                  ? { outcome: gateDecision.outcome, date: decisionDate(gateDecision.createdAt), missing: inside ? gateDecision.missing.map(criterionLabel) : [], openTaskCount: inside ? gateDecision.openTaskCount : null }
                   : null
               }
               fieldLabels={fieldLabels}
