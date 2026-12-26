@@ -159,7 +159,9 @@ describe("handing in with how it went", () => {
     await handInCard(c.id, friend, "Fint");
     expect(await moveKanbanCard(c.id, "DONE", lead)).toMatchObject({ ok: true });
     expect(await getPhaseWork(slug, "IDEA")).toMatchObject({ open: 0, done: 1 });
-    expect(await prisma.tokenLedger.findFirst({ where: { kanbanCardId: c.id, userId: friend } })).toMatchObject({ tokens: 20 });
+    // The one who wrote the dream is paid for approving the answer, nothing else.
+    const paid = await prisma.tokenLedger.findMany({ where: { kanbanCardId: c.id }, select: { userId: true, tokens: true }, orderBy: { tokens: "desc" } });
+    expect(paid).toEqual([{ userId: friend, tokens: 20 }, { userId: lead, tokens: 5 }]);
     await prisma.initiativeChecklistItem.deleteMany({ where: { projectId } });
   });
 

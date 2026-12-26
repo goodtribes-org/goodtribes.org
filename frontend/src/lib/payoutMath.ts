@@ -3,6 +3,8 @@
 // import here on purpose — this file must stay safe to import from a "use
 // client" component.
 
+import { isMicroTask } from "@/lib/microTask";
+
 export type SubtaskForPayout = { completedById: string | null };
 
 export const CREATOR_BONUS_TOKENS = 5;
@@ -38,8 +40,11 @@ export type CardPayout = { userId: string; tokens: number; kind: "work" | "creat
 // (#918): someone the card pays for the work (or whose assistant worked on
 // it) gets no creator bonus for having created it and no approver bonus for
 // approving it — otherwise a lead who leads alone, and anyone creating their
-// own cards, would earn extra for the same work.
+// own cards, would earn extra for the same work. "Läs drömmen" is made for
+// every new project, so nobody gets a creator bonus for it either; whoever
+// approves the answer still does (Niklas, 2026-12-26).
 export function cardCompletionPayouts(params: {
+  title: string;
   tokenValue: number;
   subtasks: SubtaskForPayout[];
   assigneeId: string | null;
@@ -52,7 +57,7 @@ export function cardCompletionPayouts(params: {
   if (params.viaAssistantUserId) own.add(params.viaAssistantUserId);
   return [
     ...work.map((p) => ({ ...p, kind: "work" as const })),
-    ...(own.has(params.createdById) ? [] : [{ userId: params.createdById, tokens: CREATOR_BONUS_TOKENS, kind: "creator" as const }]),
+    ...(own.has(params.createdById) || isMicroTask(params) ? [] : [{ userId: params.createdById, tokens: CREATOR_BONUS_TOKENS, kind: "creator" as const }]),
     ...(own.has(params.approverId) ? [] : [{ userId: params.approverId, tokens: APPROVER_BONUS_TOKENS, kind: "approver" as const }]),
   ];
 }

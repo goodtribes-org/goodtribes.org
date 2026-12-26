@@ -569,7 +569,7 @@ async function buildStepDonePreview(projectSlug: string, projectId: string, step
     // The same payouts the move mints: no bonus for one's own work (#918).
     const payouts =
       outcome === "done"
-        ? cardCompletionPayouts({ tokenValue: cardWorth(c), subtasks: c.subtasks, assigneeId: c.assigneeId, createdById: c.createdById, approverId: userId, viaAssistantUserId: c.viaAssistantUserId })
+        ? cardCompletionPayouts({ title: c.title, tokenValue: cardWorth(c), subtasks: c.subtasks, assigneeId: c.assigneeId, createdById: c.createdById, approverId: userId, viaAssistantUserId: c.viaAssistantUserId })
         : [];
     return { c, outcome, payouts };
   });

@@ -184,6 +184,7 @@ export async function mintCardCompletion(
   }
 ) {
   const payouts = cardCompletionPayouts({
+    title: params.card.title,
     tokenValue: params.tokenValue,
     subtasks: params.subtasks,
     assigneeId: params.assigneeId,
