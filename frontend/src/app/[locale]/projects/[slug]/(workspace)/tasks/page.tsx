@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma"
 import { auth } from "@/auth";
 import { getTranslations } from "next-intl/server";
 import { isLeadRole } from "@/lib/authz";
+import { pageColor } from "@/lib/projectColor";
 import TasksPage from "@/components/TasksPage";
 import { INITIATIVE_CHECKLIST_ITEMS } from "@/lib/projectPhase";
 import type { Metadata } from "next";
@@ -38,6 +39,8 @@ export default async function TasksRoutePage({
     select: {
       id: true,
       title: true,
+      storyColor: true,
+      sdgGoals: true,
       members: { include: { user: { select: { id: true, name: true, image: true } } } },
     },
   });
@@ -137,6 +140,7 @@ export default async function TasksRoutePage({
   return (
     <TasksPage
       projectSlug={slug}
+      project={{ title: project.title, color: pageColor(project) }}
       initialColumns={columns}
       isLoggedIn={!!session?.user?.id}
       currentUserId={session?.user?.id ?? null}

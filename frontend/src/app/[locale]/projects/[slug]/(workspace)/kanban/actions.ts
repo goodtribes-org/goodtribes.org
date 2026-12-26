@@ -21,6 +21,14 @@ import { getPriorityTokenValue } from "@/lib/priorityTokens";
 import { cardPhaseFor, validCardStep, type CardStep } from "@/lib/phaseWork";
 import { findCardTemplate, templateStepFor } from "@/lib/cardTemplates";
 
+// Who may work on a card: the project's real members, or whoever took this
+// open one. Being logged in is not enough.
+async function mayWorkOn(card: { projectSlug: string; assigneeId: string | null; openToPublic: boolean }, userId: string): Promise<boolean> {
+  if (isCardClaimant(card, userId)) return true;
+  const project = await prisma.project.findUnique({ where: { slug: card.projectSlug }, select: { id: true } });
+  return !!project && isRealMember(project.id, userId);
+}
+
 async function isProjectLead(projectSlug: string, userId: string): Promise<boolean> {
   const project = await prisma.project.findUnique({ where: { slug: projectSlug }, select: { id: true } });
   if (!project) return false;
@@ -203,12 +211,12 @@ export async function updateSubtaskTitle(subtaskId: string, title: string) {
 
   const subtask = await prisma.kanbanCardSubtask.findUnique({
     where: { id: subtaskId },
-    include: { card: { select: { projectSlug: true } } },
+    include: { card: { select: { projectSlug: true, assigneeId: true, openToPublic: true } } },
   });
   if (!subtask) return { error: "Subtask not found" };
   const locked = await assertNotGithubSubtask(subtaskId);
   if (locked) return { error: locked };
-
+  if (!(await mayWorkOn(subtask.card, session.user.id))) return { error: "Not authorized to update this card" };
 
   await prisma.kanbanCardSubtask.update({
     where: { id: subtaskId },
@@ -224,12 +232,12 @@ export async function addSubtask(cardId: string, title: string) {
 
   const card = await prisma.kanbanCard.findUnique({
     where: { id: cardId },
-    select: { projectSlug: true },
+    select: { projectSlug: true, assigneeId: true, openToPublic: true },
   });
   if (!card) return { error: "Card not found" };
   const locked = await assertNotGithubCard(cardId);
   if (locked) return { error: locked };
-
+  if (!(await mayWorkOn(card, session.user.id))) return { error: "Not authorized to update this card" };
 
   const maxOrder = await prisma.kanbanCardSubtask.aggregate({
     where: { cardId },
@@ -362,6 +370,35 @@ export async function deleteComment(commentId: string) {
   revalidatePath("/feed");
 }
 
+/** "Något saknas" (#990): a lead sends a handed-in card back and says what is missing. */
+export async function sendBackCard(cardId: string, text: string) {
+  const session = await auth();
+  if (!session?.user?.id) return { error: "Not logged in" };
+  const userId = session.user.id;
+  const body = text.trim();
+  if (!body) return { error: "Empty" };
+
+  const card = await prisma.kanbanCard.findUnique({ where: { id: cardId }, select: { projectSlug: true, title: true, column: true, assigneeId: true } });
+  if (!card) return { error: "Card not found" };
+  if (!(await isProjectLead(card.projectSlug, userId))) return { error: "Not authorized" };
+  if (card.column !== "REVIEW") return { error: "Not in review" };
+
+  const moved = await moveKanbanCard(cardId, "DOING", userId);
+  if ("error" in moved) return { error: moved.error };
+  const added = await addComment(cardId, body);
+  if ("error" in added) return { error: added.error };
+  if (card.assigneeId && card.assigneeId !== userId) {
+    // Swedish like the board's other notices (notifyHandedIn). Never undoes the move.
+    await createNotification({
+      userId: card.assigneeId,
+      type: "card_sent_back",
+      title: `Något saknas i ”${card.title}”: ${body.length > 140 ? `${body.slice(0, 139)}…` : body}`,
+      url: `/projects/${card.projectSlug}/tasks?card=${cardId}`,
+    }).catch(() => {});
+  }
+  return { ok: true as const, comment: added.comment };
+}
+
 export async function toggleSubtask(subtaskId: string, done: boolean) {
   const session = await auth();
   if (!session?.user?.id) return { error: "Not logged in" };
@@ -412,6 +449,7 @@ export async function updateCard(
   const card = await prisma.kanbanCard.findUnique({ where: { id: cardId } });
   if (!card) return { error: "Card not found" };
   if (card.source === "github") return { error: GITHUB_CARD_LOCKED_MESSAGE };
+  if (!(await mayWorkOn(card, userId))) return { error: "Not authorized to update this card" };
 
   const priorityChanging = data.priority !== undefined && data.priority !== card.priority;
   if (priorityChanging) {

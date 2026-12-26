@@ -28,7 +28,6 @@ export default function KanbanCardModalSubtasks({
   cardId,
   currentUserId,
   canDeleteSubtask,
-  onSubtaskAdded,
   onAdd,
 }: {
   subtasks: Subtask[];
@@ -42,7 +41,6 @@ export default function KanbanCardModalSubtasks({
   cardId: string;
   currentUserId: string | null;
   canDeleteSubtask: (s: Subtask) => boolean;
-  onSubtaskAdded?: (cardId: string, subtask: Subtask) => void;
   onAdd?: (card: Card) => void;
 }) {
   const tCard = useTranslations("KanbanCardModal");
@@ -121,7 +119,6 @@ export default function KanbanCardModalSubtasks({
       if (result && "subtask" in result && result.subtask) {
         const newSubtask = result.subtask as Subtask;
         onChange((prev) => prev.map((s) => s.id === tempId ? newSubtask : s));
-        onSubtaskAdded?.(cardId, newSubtask);
       }
     }
   }
