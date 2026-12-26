@@ -29,6 +29,8 @@ export const isForOthers = (c: { title: string | undefined; createdById: string 
 /** NOT_WAITED_FOR for a card one already has. */
 export const isNotWaitedFor = (c: { title: string; column: string; assigneeId?: string | null; forMany?: boolean; forManyFromId?: string | null }) =>
   c.column !== "DONE" && (!!c.forMany || !!c.forManyFromId || (isMicroTask(c) && !c.assigneeId));
+/** Never finished or paid (#1010): the task open to several itself, and a card of it that was given back. */
+export const staysPut = (c: { assigneeId?: string | null; forMany?: boolean; forManyFromId?: string | null }) => !!c.forMany || (!!c.forManyFromId && !c.assigneeId);
 export const OWN_DREAM = "own_dream";
 export const OWN_DREAM_MESSAGE = "Uppgiften är till för någon annan än den som skrev drömmen. Projektet går vidare även om ingen tar den.";
 /** Prisma: leaves out the task nobody has taken, and a task open to several with everyone still at it (#1010). */

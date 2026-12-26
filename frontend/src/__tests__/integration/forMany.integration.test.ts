@@ -217,6 +217,20 @@ describe("a first task open to several", () => {
     expect([await tokens(member), await tokens(writer)]).toEqual([20, 20]);
   });
 
+  // Codex, e1f3c130a.
+  it("refuses an approval that names nobody or someone else, and then pays the owner once", async () => {
+    const t = await task({ subtasks: undefined });
+    const mine = (await takeForMany(t.id, member))!.cardId;
+    expect(await handInCard(mine, member, "Klart")).toMatchObject({ ok: true, column: "REVIEW" });
+    for (const assigneeId of [null, "", writer]) expect(await moveKanbanCard(mine, "DONE", lead, { assigneeId })).toHaveProperty("error");
+    expect(await prisma.kanbanCard.findUnique({ where: { id: mine } })).toMatchObject({ assigneeId: member, column: "REVIEW" });
+    expect([await tokens(member), await tokens(lead)]).toEqual([0, 0]);
+    expect(await moveKanbanCard(mine, "DONE", lead, {})).toMatchObject({ ok: true });
+    expect([await tokens(member), await tokens(lead)]).toEqual([20, 5]);
+    expect(await takeForMany(t.id, member)).toEqual({ cardId: mine, isNew: false });
+    expect(await own(t.id)).toHaveLength(1);
+  });
+
   it("stops a save that began before the task was opened to several", async () => {
     const t = await task({ forMany: false });
     // The other lead's save lands between this one's reading and writing.
