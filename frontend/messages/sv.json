@@ -8485,6 +8485,7 @@
     "tasks": "Uppgifter",
     "dreams": "Öppna drömmar",
     "challenges": "Utmaningar",
+    "proven": "Fungerar redan",
     "calls": "Utlysningar",
     "finished": "Resultat"
   },
@@ -9411,5 +9412,54 @@
     "failed": "Det gick inte att spara. Försök igen.",
     "logOut": "Logga ut",
     "signedInAs": "Du är inloggad som {email}"
+  },
+  "ProvenExamples": {
+    "title": "Det fungerar redan",
+    "heading": "Det fungerar där. Nu gör vi det här.",
+    "intro": "Runt om i världen har människor redan löst svåra saker tillsammans. Låna det som fungerar och gör det till ert.",
+    "how": "Så gjorde de",
+    "back": "Allt som fungerar redan",
+    "placeSince": "{place}, sedan {year}",
+    "doItHere": "Gör det här hos oss",
+    "keep": "Behåll det här",
+    "change": "Gör det till ert",
+    "hard": "Det svåra",
+    "ask": "Fråga först",
+    "first": "Tack till dem som var först",
+    "sources": "Så vet vi det här",
+    "notAsked": "Syns bara för site-admins",
+    "notAskedBody": "Bara site-admins ser den här sidan än. Vi har inte frågat dem som var först.",
+    "promises": {
+      "heading": "Det här lovar vi",
+      "real": "Det har fungerat på riktigt",
+      "realBody": "Vi visar vad som blev bättre, hur vi vet det och vad som gick snett.",
+      "credit": "De som var först får äran",
+      "creditBody": "Vi frågar dem innan vi berättar, och vi säger alltid vilka de är.",
+      "yours": "Ni som bor där bestämmer",
+      "yoursBody": "Ta det som passar, ändra resten och sluta om det inte fungerar hos er."
+    },
+    "tipHeading": "Har du sett något som fungerar?",
+    "tipBody": "Kanske där du växte upp, eller på en resa. Berätta, så tar vi reda på mer tillsammans.",
+    "tipCta": "Berätta om det",
+    "where": "Var vill du göra det här?",
+    "whereBody": "Du får fem små uppgifter att börja med. Du behöver inte göra dem ensam.",
+    "placeExample": "Till exempel Hässelby",
+    "show": "Visa hur vi börjar",
+    "titleIn": "{title} i {place}",
+    "startBody": "Så här börjar projektet. Det är privat tills ni själva publicerar det.",
+    "stop": "När stannar vi?",
+    "start": "Starta projektet",
+    "starting": "Startar …",
+    "loginAndStart": "Logga in och starta",
+    "loginNote": "Platsen finns kvar i den här webbläsaren när du kommer tillbaka.",
+    "changePlace": "Byt plats",
+    "failed": "Det gick inte att starta projektet. Försök igen.",
+    "time": {
+      "MIN15": "15 min",
+      "MIN30": "30 min",
+      "HOUR1": "1 timme",
+      "HOURS2_4": "2–4 timmar",
+      "RECURRING": "Återkommande"
+    }
   }
 }

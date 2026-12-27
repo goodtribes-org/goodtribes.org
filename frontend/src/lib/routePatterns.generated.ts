@@ -13,6 +13,8 @@ export const ROUTE_PATTERNS: readonly string[] = [
   "/challenges/[slug]/edit",
   "/code-of-conduct",
   "/dashboard",
+  "/det-fungerar-redan",
+  "/det-fungerar-redan/[example]",
   "/dream-wall",
   "/e/[code]",
   "/e/[code]/skarm",
