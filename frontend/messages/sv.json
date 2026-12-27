@@ -1,7 +1,8 @@
 {
   "Metadata": {
     "title": "GoodTribes.org",
-    "description": "Vi kopplar samman kompetenta volontärer med organisationer som gör skillnad — tillsammans bygger vi en bättre värld."
+    "description": "Här möts människor för att tillsammans förverkliga idéer, bygga företag och driva ideella projekt som gör världen bättre.",
+    "shareImageAlt": "Fyra vandrare på en kulle med en flagga där det står Dröm. Goda drömmar förtjänar att bli verklighet."
   },
   "Nav": {
     "create": "Skapa",
@@ -5424,9 +5425,9 @@
       "tabsLabel": "Välj vad du vill se"
     },
     "scene": {
-      "heading": "Förverkligar",
-      "headingHighlight": "goda drömmar",
-      "subline": "Börja själv. Gå längre tillsammans.",
+      "heading": "Goda drömmar förtjänar att",
+      "headingHighlight": "bli verklighet.",
+      "subline": "Här möts människor för att tillsammans förverkliga idéer, bygga företag och driva ideella projekt som gör världen bättre.",
       "dreamPlaceholder": "Vad drömmer du om? Berätta med dina egna ord …",
       "taskHeading": "Gör skillnad i dag",
       "taskIn": "En första uppgift i <project></project>",
@@ -5437,28 +5438,28 @@
       "values": {
         "live": {
           "title": "Leva gott",
-          "body": "Utveckla dina förmågor och få nya erfarenheter."
+          "body": "Utveckla dina förmågor, få praktisk erfarenhet och upptäck nya möjligheter."
         },
         "feel": {
           "title": "Må gott",
-          "body": "Var del av ett sammanhang där du själv styr hur mycket tid du ger."
+          "body": "Träffa människor som delar dina intressen och bli en del av ett sammanhang."
         },
         "do": {
           "title": "Göra gott",
-          "body": "Bidra till något större än dig själv och se vilken skillnad det gör."
+          "body": "Använd det du kan till något meningsfullt och se vad din insats leder till."
         },
         "dream": {
           "title": "Dröm gott/stort",
-          "body": "Föreställ dig en förändring du tror på och ta första steget mot den."
+          "body": "Förverkliga idéer som kan vara svåra att genomföra på egen hand."
         }
       },
       "dreamSubmit": "Berätta",
       "dreamNote": "Du bestämmer vem som får se drömmen.",
       "dreamLength": "{count} av {max} tecken.",
       "dreamSaveFailed": "Webbläsaren sparade inte drömmen, så den står kvar här. Försök igen, eller kopiera texten innan du går vidare.",
-      "helpInstead": "Hjälp ett projekt som söker folk →",
-      "noDream": "Hjälp en dröm på vägen på 15 minuter",
-      "noDreamTask": "Hjälp en dröm på vägen med en uppgift"
+      "help": "Jag vill hjälpa till",
+      "organisation": "Vi är en organisation",
+      "motto": "Börja själv. Gå längre tillsammans."
     },
     "valueSections": {
       "live": {
@@ -5486,10 +5487,9 @@
         }
       },
       "dream": {
-        "heading": "Vilken dröm gör vi verklig härnäst?",
+        "heading": "Häng med på en dröm",
         "body": "Drömmarna är öppna för alla. Hjälp till på vägen, driv en av dem framåt eller dela en ny.",
         "cta": "Se alla öppna drömmar",
-        "phasesLabel": "Från dröm till impact",
         "calls": "Pengar att söka just nu",
         "challenges": "Organisationer som söker idéer"
       },
@@ -5515,11 +5515,11 @@
           "unit": "löpande"
         }
       },
-      "taskMeta": "{project}, {place}",
+      "taskMeta": "Du hjälper {project}, {place}",
       "remote": "på distans"
     },
     "forOrgs": {
-      "heading": "Vad kan er organisation göra möjligt?",
+      "heading": "Vad vill er organisation lösa?",
       "body": "Ni har något som en dröm behöver. Det behöver inte vara pengar.",
       "cta": "För organisationer",
       "challenge": {
@@ -5538,6 +5538,70 @@
         "title": "Finansiering",
         "body": "Stöd projekt som gör skillnad."
       }
+    },
+    "journey": {
+      "dream": "Allt börjar med en dröm",
+      "startup": "Vi hittar varandra",
+      "launch": "Vi provar på riktigt",
+      "establish": "Vi bygger något som håller",
+      "scale": "Vi når fler",
+      "impact": "Vi ser vilken skillnad det gör"
+    },
+    "establish": {
+      "heading": "Vi bygger något som håller",
+      "body": "När något fungerar i liten skala bygger vi vidare. Det finns två vägar.",
+      "cta": "Så fungerar det",
+      "company": {
+        "title": "Som företag",
+        "body": "Kunder betalar för det ni gör, och verksamheten bär sig själv."
+      },
+      "nonprofit": {
+        "title": "Ideellt",
+        "body": "Medlemmar, bidrag och frivilliga gör det möjligt."
+      },
+      "both": "På båda vägarna har medskaparna en röst i projektets beslut."
+    },
+    "questions": {
+      "heading": "Innan du börjar",
+      "tell": {
+        "q": "Vad händer när jag berättar om min dröm?",
+        "a": "Du får några frågor, en i taget. Sedan väljer du om drömmen ska vara privat eller öppen för alla. Du behöver inget konto för att börja."
+      },
+      "noDream": {
+        "q": "Måste jag ha en egen dröm?",
+        "a": "Nej. Välj en uppgift som passar dig och din tid, och hjälp en dröm på vägen."
+      },
+      "cocreator": {
+        "q": "Vad är en medskapare?",
+        "a": "Den som har hjälpt till och fått sin insats godkänd. Medskapare har en röst i projektets beslut."
+      },
+      "terms": "Läs hela deltagaravtalet",
+      "cost": {
+        "q": "Kostar det något att vara med?",
+        "a": "Nej. Det är gratis att gå med, att hjälpa till och att använda verktygen i ett projekt."
+      },
+      "tokens": {
+        "q": "Vad är Tribe Tokens?",
+        "a": "Poäng du får när ditt arbete i ett projekt har godkänts. De visar vad du har bidragit med och räknas när projektet röstar."
+      },
+      "decisions": {
+        "q": "Hur fattas beslut?",
+        "a": "Någon i teamet bestämmer, och alla i teamet kan fråga eller säga emot. Säger tillräckligt många emot blir det en omröstning. Grundaren kan ha rätt till sista ordet, och då står det på projektets sida."
+      },
+      "leave": {
+        "q": "Kan jag lämna ett projekt?",
+        "a": "Ja, när du vill. Den som äger projektet lämnar först över det till någon annan."
+      },
+      "behind": {
+        "q": "Vem står bakom GoodTribes?",
+        "a": "Stiftelsen GoodTribes, en ideell stiftelse i Stockholm som växte fram ur Infos Datordonation."
+      }
+    },
+    "ending": {
+      "heading": "Vilken dröm förverkligar vi härnäst?",
+      "body": "Vi har kul på vår resa mot en bättre värld för alla.",
+      "cta": "Berätta om din dröm",
+      "help": "Hitta något att bidra till →"
     }
   },
   "HeaderTools": {
