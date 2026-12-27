@@ -12,7 +12,7 @@ export type ProvenExample = {
   id: string;
   image: string;
   goals: number[];
-  since: string;
+  when: Text;
   figure: Text;
   figureText: Text;
   title: Text;
@@ -32,7 +32,7 @@ export type ProvenExample = {
 
 export const PROVEN_EXAMPLES: ProvenExample[] = [
   {
-    id: "dammar", image: "/img/fungerar/dammar.webp", goals: [15, 6], since: "1999",
+    id: "dammar", image: "/img/fungerar/dammar.webp", goals: [15, 6], when: { sv: "sedan 1999", en: "since 1999" },
     figure: { sv: "10 av 12", en: "10 of 12" },
     figureText: { sv: "arter fanns i fler dammar efter 20 år", en: "species lived in more ponds after 20 years" },
     title: { sv: "Hundra dammar", en: "A hundred ponds" },
@@ -65,7 +65,7 @@ export const PROVEN_EXAMPLES: ProvenExample[] = [
     ],
   },
   {
-    id: "lekgator", image: "/img/fungerar/lekgata.webp", goals: [11, 3], since: "2009",
+    id: "lekgator", image: "/img/fungerar/lekgata.webp", goals: [11, 3], when: { sv: "sedan 2009", en: "since 2009" },
     figure: { sv: "1 600", en: "1,600" },
     figureText: { sv: "gator, minst, hade lekt till sommaren 2024", en: "streets, at least, had played by summer 2024" },
     title: { sv: "Lekgatan", en: "The play street" },
@@ -97,7 +97,7 @@ export const PROVEN_EXAMPLES: ProvenExample[] = [
     ],
   },
   {
-    id: "lokaler", image: "/img/fungerar/lokaler.webp", goals: [11, 17], since: "2019",
+    id: "lokaler", image: "/img/fungerar/lokaler.webp", goals: [11, 17], when: { sv: "2019–2020", en: "2019–2020" },
     figure: { sv: "5", en: "5" },
     figureText: { sv: "tomma lokaler blev platser för föreningar", en: "empty shops became places for local groups" },
     title: { sv: "Lokalen som väntar", en: "The waiting shop" },
