@@ -54,6 +54,15 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
 
+      # The same script the deploy runs, so a broken chart or a runner without
+      # helm shows up here and not on the way to production (ops#15). The pull
+      # secret is a stand-in ("{}"), and the result is thrown away.
+      - name: Check the deploy manifest
+        env:
+          IMAGE_TAG: ${{ github.sha }}
+          GHCR_PULL_SECRET: e30=
+        run: .github/scripts/render-manifest.sh "$RUNNER_TEMP/manifest.yaml"
+
       - name: Set up Node
         uses: actions/setup-node@v7
         with:

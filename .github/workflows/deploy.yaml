@@ -64,20 +64,15 @@ jobs:
           path: manifest
           ssh-key: ${{ secrets.DEPLOY_KEY }}
 
-      - name: Deploy
+      # Uses the runner's own helm, so nothing has to be downloaded. The script
+      # fails the job, and leaves the old file as it was, if the manifest is
+      # empty or lacks something production needs (ops#15).
+      - name: Render manifest
         if: steps.freshness.outputs.stale != 'true'
-        uses: WyriHaximus/github-action-helm3@v4
-        with:
-          exec: |
-            if [ ! -d "chart" ]; then
-              echo "::error::Chart directory not found"
-              exit 1
-            fi
-            helm template chart/ \
-              --set frontend.image.tag=${{ github.event.workflow_run.head_sha }} \
-              --set-string ghcrPullSecretData=${{ secrets.GHCR_PULL_SECRET }} \
-              > manifest/goodtribes/goodtribes.yaml
-            cat manifest/goodtribes/goodtribes.yaml
+        env:
+          IMAGE_TAG: ${{ github.event.workflow_run.head_sha }}
+          GHCR_PULL_SECRET: ${{ secrets.GHCR_PULL_SECRET }}
+        run: .github/scripts/render-manifest.sh manifest/goodtribes/goodtribes.yaml
 
       - name: GIT commit and push all changed files
         if: steps.freshness.outputs.stale != 'true'
