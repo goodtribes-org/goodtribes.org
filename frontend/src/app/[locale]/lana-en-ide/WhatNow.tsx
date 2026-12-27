@@ -82,7 +82,7 @@ export default function WhatNow({ id, title, origin, level, copy, join, good, ta
   return (
     <section id="vidare" className="mt-12 scroll-mt-24 rounded-[24px] bg-[#DDF0CF] p-6 sm:p-10">
       <h2 className={`${display} text-[30px] font-extrabold leading-tight sm:text-[38px]`}>{t("whatNow")}</h2>
-      <div className="mt-6 grid gap-4 md:grid-cols-2">
+      <div className={`mt-6 grid gap-4 md:grid-cols-2 ${choices.length === 3 ? "lg:grid-cols-3" : ""}`}>
         {choices.map(({ k, Icon, name: label, text: body }) => (
           <button key={k} type="button" disabled={busy} aria-pressed={choice === k} onClick={() => pick(k)} className={`flex items-start gap-4 rounded-[20px] border-[3px] bg-white p-6 text-left focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-seagrass ${choice === k ? "border-seagrass" : "border-transparent hover:border-[#A9CF90]"}`}>
             <Icon className="mt-1 h-7 w-7 shrink-0 text-seagrass" aria-hidden />
