@@ -85,6 +85,13 @@ export default function HomeDreamBox() {
             setDream(e.target.value);
             setSaveFailed(false);
           }}
+          // Enter goes on, Shift+Enter gives a new line. A phone's keyboard has
+          // no Shift+Enter, so there Enter stays a new line.
+          onKeyDown={(e) => {
+            if (e.key !== "Enter" || e.shiftKey || e.nativeEvent.isComposing || window.matchMedia("(pointer: coarse)").matches) return;
+            e.preventDefault();
+            if (dream.trim()) handOverAndGo(router.push);
+          }}
           placeholder={t("dreamPlaceholder")}
           className="field-sizing-content block scroll-mt-32 max-h-60 min-h-24 w-full resize-none bg-transparent px-3 pt-2 text-lg leading-8 text-[#1B1F1D] outline-none placeholder:text-[#5B6460]"
         />

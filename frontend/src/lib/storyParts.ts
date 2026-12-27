@@ -39,3 +39,17 @@ export function storyParts(text: string, quote: string | null): { before: string
 export function storySays(text: string | null, quote: string): boolean {
   return words(text ?? "").includes(words(quote));
 }
+
+const bare = (s: string) => words(s).replace(/[.!?…"”“\s]+$/, "").replace(/^["”“\s]+/, "");
+export const sameWords = (a: string | null | undefined, b: string | null | undefined) => !!a && !!b && bare(a) === bare(b);
+
+/** The story without its first paragraph when the project's card already says
+ *  those very words. A story that is only that paragraph is left alone. */
+export function withoutOpening(text: string, said: string | null): string {
+  if (!said) return text;
+  const html = text.trimStart().startsWith("<");
+  const first = html ? /^\s*<p[^>]*>[\s\S]*?<\/p>/i.exec(text)?.[0] : /^\s*[^\n]+(?:\n(?!\s*\n)[^\n]+)*(?=\n\s*\n)/.exec(text)?.[0];
+  if (!first || !sameWords(first, said)) return text;
+  const rest = text.slice(first.length);
+  return words(rest) ? rest.trimStart() : text;
+}
