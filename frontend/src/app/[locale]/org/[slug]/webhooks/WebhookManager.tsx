@@ -58,7 +58,7 @@ export default function WebhookManager({ slug, max, events, hooks }: { slug: str
                 <ul className="mt-3 space-y-1 border-t border-dark-slate/10 pt-2 text-xs text-dark-slate/70">
                   {h.deliveries.map((d) => (
                     <li key={d.id}>
-                      <span className={d.ok ? "text-seagrass" : "text-red-700"}>{d.ok ? "✓" : "✕"}</span> {new Date(d.at).toLocaleString("sv-SE")} · {d.event} · {d.httpStatus ?? d.error}
+                      <span className={d.ok ? "text-seagrass" : "text-red-700"}>{d.ok ? "✓" : "✕"}</span> {new Date(d.at).toLocaleString("sv-SE", { timeZone: "Europe/Stockholm" })} · {d.event} · {d.httpStatus ?? d.error}
                     </li>
                   ))}
                 </ul>

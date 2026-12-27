@@ -57,7 +57,7 @@ export default function CallApplicationCard({ app, entities, projectSlug, canMan
   const editable = canManage && ["draft", "ai_drafted", "changes_requested"].includes(app.status);
   const dirty = JSON.stringify(f) !== JSON.stringify(initial);
   const partner = entities.find((e) => e.id === f.applicantEntityId)?.kind === "PARTNER";
-  const dateFmt = (iso: string) => new Date(iso).toLocaleDateString("sv-SE", { day: "numeric", month: "long" });
+  const dateFmt = (iso: string) => new Date(iso).toLocaleDateString("sv-SE", { timeZone: "Europe/Stockholm", day: "numeric", month: "long" });
 
   const run = (fn: () => Promise<unknown>) =>
     start(async () => {

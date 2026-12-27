@@ -325,6 +325,13 @@
     "projects": "Browse projects",
     "ideas": "See the open dreams"
   },
+  "ErrorPage": {
+    "heading": "This page couldn't be shown",
+    "body": "Something went wrong while the page was loading. Reloading it usually helps.",
+    "retry": "Reload the page",
+    "home": "To the start page",
+    "code": "Error code: {code}"
+  },
   "ProjectsPage": {
     "heading": "Projects",
     "metaDescription": "Projects people run together on GoodTribes.org.",

@@ -127,7 +127,7 @@ export function Recommendations({ recipientId, recipientName, items, isSelf, vie
                     ? <Link href={`/members/${r.author.id}`} className="font-semibold text-dark-slate hover:underline">{r.author.name ?? t("someone")}</Link>
                     : <b className="text-dark-slate">{r.author.name ?? t("someone")}</b>}
                   {r.project && <> {t("inProject")} <Link href={`/projects/${r.project.slug}`} className="hover:underline">{r.project.title}</Link></>}
-                  {" · "}{new Date(r.at).toLocaleDateString(locale, { month: "long", year: "numeric" })}
+                  {" · "}{new Date(r.at).toLocaleDateString(locale, { timeZone: "Europe/Stockholm", month: "long", year: "numeric" })}
                 </span>
                 {r.hidden && <span className="rounded bg-dry-sage px-1.5 py-0.5">{t("hiddenBadge")}</span>}
                 {isSelf && (

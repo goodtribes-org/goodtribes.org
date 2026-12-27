@@ -11,6 +11,25 @@ const STALE_PATTERNS = [
   /Failed to find Server Action/i,
 ];
 
+// The page's data stopped halfway (the connection broke, or the server was
+// replaced mid-answer). Chrome, Firefox, Safari and React each word it their way.
+const CUT_OFF_PATTERNS = [
+  /^network error$/i,
+  /^Connection closed\.?$/i,
+  /Error in input stream/i,
+  /^Load failed$/i,
+  /^Failed to fetch$/i,
+  /NetworkError when attempting to fetch/i,
+  /network connection was lost/i,
+];
+
+/** Only for the error page, where nothing on the page is left to lose by a
+ *  reload: elsewhere a failed request is the caller's own to handle. */
+export function isCutOffError(error: unknown): boolean {
+  const message = (error as { message?: unknown } | null | undefined)?.message;
+  return typeof message === "string" && CUT_OFF_PATTERNS.some((p) => p.test(message.trim()));
+}
+
 const GUARD_KEY = "gt:stale-reload-at";
 /** Don't reload again within this window, so a real bug can't loop. */
 export const STALE_RELOAD_GUARD_MS = 30_000;

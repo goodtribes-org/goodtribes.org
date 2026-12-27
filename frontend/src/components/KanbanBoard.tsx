@@ -4,7 +4,7 @@ import { isNotWaitedFor, staysPut } from "@/lib/microTask";
 import { PHASE_OVERVIEW_PATH, phaseOfStep } from "@/lib/projectPhase";
 import { setOpenCard } from "@/lib/openCard";
 import { useState, useTransition, useEffect, useMemo, useCallback, useRef, type ReactNode } from "react";
-import { useRouter, usePathname } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import {
@@ -100,17 +100,17 @@ export default function KanbanBoard({
   leading?: ReactNode;
   viewToggle?: ReactNode;
 }) {
-  const router = useRouter();
-  const pathname = usePathname();
+  const cardParam = useSearchParams().get("card");
   const t = useTranslations("KanbanBoard");
   const tShared = useTranslations("KanbanShared");
   const [columns, setColumns] = useState<Columns>(initialColumns);
-  // The current address without one of its query parameters.
-  const withoutParam = (name: string) => {
-    const params = new URLSearchParams(typeof window === "undefined" ? "" : window.location.search);
-    params.delete(name);
-    const rest = params.toString();
-    return rest ? `${pathname}?${rest}` : pathname;
+  // Takes one query parameter out of the address, in the browser only. A
+  // router.replace would fetch the whole board again (2 MB in a big project),
+  // and if that second fetch was cut off the page turned into a 500 (#1024).
+  const dropParam = (name: string) => {
+    const url = new URL(window.location.href);
+    url.searchParams.delete(name);
+    window.history.replaceState(null, "", url);
   };
   // The three-column workspace's right column, when it shows (#840): the
   // chosen card opens there beside the board instead of as a dialog.
@@ -261,23 +261,19 @@ export default function KanbanBoard({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [requestAddColumn]);
 
-  // Deliberately keyed only on requestOpenCardId — columns changes on every
-  // SSE update, and router/pathname aren't meant to re-trigger this. Adding
-  // them would re-run the effect (and re-open the modal / re-replace the
-  // URL) on every subsequent columns update while requestOpenCardId is still
-  // set, fighting whatever the user is doing in the meantime.
+  // Keyed on the address's own ?card=, which is dropped once handled: columns
+  // changes on every SSE update and must not open the card again, while a new
+  // link to the same card must.
   useEffect(() => {
-    if (!requestOpenCardId) return;
-    const found = Object.values(columns).flat().find((c) => c.id === requestOpenCardId);
+    if (!cardParam) return;
+    const found = Object.values(columns).flat().find((c) => c.id === cardParam);
     if (found) setEditingCard(found);
     // Gone, or no longer yours to see: say so, show nothing of it (#840).
     else setMoveError(t("cardUnavailable"));
-    // Strip the ?card= param once handled — otherwise a reload (or reopening
-    // a bookmarked/notification link) re-triggers this effect forever. Only
-    // that one: the step filter (?steg=) and other choices stay (Codex, #840).
-    router.replace(withoutParam("card"), { scroll: false });
+    // Only that one: the step filter (?steg=) and other choices stay (Codex, #840).
+    dropParam("card");
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [requestOpenCardId]);
+  }, [cardParam]);
 
   // Live sync: other users' card create/update/move/delete actions get
   // pushed here over SSE so the board updates without a reload.
@@ -664,7 +660,7 @@ export default function KanbanBoard({
                 type="button"
                 onClick={() => {
                   setFilterStep(null);
-                  router.replace(withoutParam("steg"));
+                  dropParam("steg");
                 }}
                 aria-label={t("stepFilterClear")}
                 className="gt-control -my-2 -mr-2 flex items-center justify-center rounded-lg px-2"
@@ -738,7 +734,7 @@ export default function KanbanBoard({
           {hasFilters && (
             <button
               type="button"
-              onClick={() => { setFilterQuery(""); setFilterCategory(""); setFilterPriority(""); setFilterAssignee(""); setFilterHelp(false); if (filterStep) { setFilterStep(null); router.replace(withoutParam("steg")); } }}
+              onClick={() => { setFilterQuery(""); setFilterCategory(""); setFilterPriority(""); setFilterAssignee(""); setFilterHelp(false); if (filterStep) { setFilterStep(null); dropParam("steg"); } }}
               className="text-xs text-gray-400 hover:text-gray-700 underline transition-colors"
             >
               {t("clearFilters")}

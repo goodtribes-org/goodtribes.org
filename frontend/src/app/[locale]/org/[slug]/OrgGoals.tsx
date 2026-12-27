@@ -109,7 +109,7 @@ function GoalCard({ g, slug, canManage, linkable, people, defaultOpen }: {
                     <span className={`rounded px-1.5 py-0.5 text-sm ${PROJECT_PHASE_COLOR[p.phase] ?? ""}`}>{tPhase(p.phase)}</span>
                     <span className="text-sm text-[#4A514D]">{p.started ? t("startedByUs") : t("supportedByUs")}</span>
                   </p>
-                  {p.latestUpdate && <p className="text-[15px] text-[#4A514D]">{t("latestUpdate", { title: p.latestUpdate.title, date: new Date(p.latestUpdate.at).toLocaleDateString(locale, { day: "numeric", month: "short" }) })}</p>}
+                  {p.latestUpdate && <p className="text-[15px] text-[#4A514D]">{t("latestUpdate", { title: p.latestUpdate.title, date: new Date(p.latestUpdate.at).toLocaleDateString(locale, { timeZone: "Europe/Stockholm", day: "numeric", month: "short" }) })}</p>}
                 </div>
                 <Pill s={p.pulse} />
                 {canManage && (

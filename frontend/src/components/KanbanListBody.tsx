@@ -16,7 +16,7 @@ const ORDER: (keyof Columns)[] = ["TODO", "DOING", "REVIEW", "BACKLOG", "DONE"];
 function shortDate(d: Date | string | null | undefined, locale: string) {
   if (!d) return null;
   const date = typeof d === "string" ? new Date(d) : d;
-  return date.toLocaleDateString(locale === "en" ? "en-GB" : "sv-SE", { day: "numeric", month: "short" });
+  return date.toLocaleDateString(locale === "en" ? "en-GB" : "sv-SE", { timeZone: "Europe/Stockholm", day: "numeric", month: "short" });
 }
 
 export default function KanbanListBody({
