@@ -58,6 +58,8 @@ export function isOpenFirstTask(card: { openToPublic: boolean; assigneeId: strin
 // The task nobody has to take ("Läs drömmen") holds up no other.
 const STILL_OPEN = { column: { not: "DONE" }, ...NOT_WAITED_FOR } satisfies Prisma.KanbanCardWhereInput;
 export const NOT_BLOCKED = { dependencies: { none: { dependsOn: STILL_OPEN } } } satisfies Prisma.KanbanCardWhereInput;
+// A first task anyone can take now.
+export const FREE_FIRST_TASK = { openToPublic: true, assigneeId: null, column: { not: "DONE" }, source: { not: "github" }, ...NOT_BLOCKED } satisfies Prisma.KanbanCardWhereInput;
 
 export async function isBlockedCard(cardId: string): Promise<boolean> {
   const n = await prisma.kanbanCardDependency.count({ where: { cardId, dependsOn: STILL_OPEN } });
@@ -214,7 +216,7 @@ export type FirstTaskListItem = {
   choose: boolean;
   tokens: number;
   // lang: the language the project writes in, for lang= on its text (WCAG 3.1.2).
-  project: { slug: string; title: string; sdgGoals: number[]; commercial: boolean; phase: string; ownerId: string; neededSkills: { id: string; name: string }[]; lang: string };
+  project: { slug: string; title: string; imageUrl: string | null; sdgGoals: number[]; commercial: boolean; phase: string; ownerId: string; neededSkills: { id: string; name: string }[]; lang: string };
   founder: { name: string | null; image: string | null };
 };
 
@@ -232,11 +234,7 @@ function firstTaskWhere(f: FirstTaskFilters, scope: FirstTaskScope = {}): Prisma
     ...(f.phase === "IDEA" ? { phase: { in: ["IDEA", "SPRINT"] } } : f.phase ? { phase: f.phase } : {}),
   };
   return {
-    openToPublic: true,
-    assigneeId: null,
-    column: { not: "DONE" },
-    source: { not: "github" },
-    ...NOT_BLOCKED,
+    ...FREE_FIRST_TASK,
     project,
     ...(f.time === "quarter" ? { firstTaskTime: "MIN15" } : f.time === "short" ? { firstTaskTime: { in: ["MIN15", "MIN30", "HOUR1"] } } : f.time === "recurring" ? { firstTaskTime: "RECURRING" } : {}),
     ...(f.place === "remote" ? { firstTaskPlace: null } : f.place === "onsite" ? { firstTaskPlace: { not: null } } : {}),
@@ -265,7 +263,7 @@ export async function searchFirstTasks(f: FirstTaskFilters, page: { take: number
       select: {
         id: true, title: true, priority: true, lockedTokenValue: true,
         firstTaskWhy: true, firstTaskTime: true, firstTaskPlace: true, firstTaskChoose: true,
-        project: { select: { slug: true, title: true, contentLocale: true, sdgGoals: true, legalType: true, phase: true, ownerId: true, neededSkills: { select: { skill: { select: { id: true, name: true } } } }, owner: { select: { name: true, image: true } } } },
+        project: { select: { slug: true, title: true, imageUrl: true, contentLocale: true, sdgGoals: true, legalType: true, phase: true, ownerId: true, neededSkills: { select: { skill: { select: { id: true, name: true } } } }, owner: { select: { name: true, image: true } } } },
       },
     }),
   ]);
@@ -280,7 +278,7 @@ export async function searchFirstTasks(f: FirstTaskFilters, page: { take: number
       choose: c.firstTaskChoose,
       tokens: c.lockedTokenValue ?? getPriorityTokenValue(c.priority),
       project: {
-        slug: c.project.slug, title: c.project.title, sdgGoals: c.project.sdgGoals,
+        slug: c.project.slug, title: c.project.title, imageUrl: c.project.imageUrl, sdgGoals: c.project.sdgGoals,
         commercial: (COMMERCIAL_TYPES as readonly string[]).includes(c.project.legalType), phase: c.project.phase,
         ownerId: c.project.ownerId, neededSkills: c.project.neededSkills.map((n) => n.skill),
         lang: c.project.contentLocale || "sv",

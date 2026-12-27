@@ -5471,8 +5471,7 @@
       "feel": {
         "heading": "Hitta människor att göra det med",
         "body": "Gå med i ett projekt som redan är på gång. Du bestämmer själv hur mycket tid du ger.",
-        "cta": "Se alla projekt",
-        "cocreators": "{phase}, {count} medskapare"
+        "cta": "Se alla projekt"
       },
       "do": {
         "heading": "Se skillnaden du är med och gör",
@@ -5491,7 +5490,8 @@
         "body": "Drömmarna är öppna för alla. Hjälp till på vägen, driv en av dem framåt eller dela en ny.",
         "cta": "Se alla öppna drömmar",
         "calls": "Pengar att söka just nu",
-        "challenges": "Organisationer som söker idéer"
+        "challenges": "Organisationer som söker idéer",
+        "seeking": "Drömmar som söker någon"
       },
       "time": {
         "MIN15": {
@@ -5514,13 +5514,11 @@
           "number": "↻",
           "unit": "löpande"
         }
-      },
-      "taskMeta": "Du hjälper {project}, {place}",
-      "remote": "på distans"
+      }
     },
     "forOrgs": {
-      "heading": "Vad vill er organisation lösa?",
-      "body": "Ni har något som en dröm behöver. Det behöver inte vara pengar.",
+      "heading": "Hur långt kan vi nå tillsammans?",
+      "body": "En idé som fungerar på en plats kan göra skillnad på många andra. Tillsammans kan vi dela kunskap, resurser och lösningar.",
       "cta": "För organisationer",
       "challenge": {
         "title": "En utmaning",
@@ -5537,7 +5535,9 @@
       "funding": {
         "title": "Finansiering",
         "body": "Stöd projekt som gör skillnad."
-      }
+      },
+      "asks": "Se vad organisationer frågar efter",
+      "how": "Så kan er organisation vara med"
     },
     "journey": {
       "dream": "Allt börjar med en dröm",
@@ -5550,16 +5550,20 @@
     "establish": {
       "heading": "Vi bygger något som håller",
       "body": "När något fungerar i liten skala bygger vi vidare. Det finns två vägar.",
-      "cta": "Så fungerar det",
       "company": {
         "title": "Som företag",
-        "body": "Kunder betalar för det ni gör, och verksamheten bär sig själv."
+        "one": "Kunder och intäkter",
+        "two": "En affär som bär sig",
+        "three": "Växer med det den tjänar"
       },
       "nonprofit": {
         "title": "Ideellt",
-        "body": "Medlemmar, bidrag och frivilliga gör det möjligt."
+        "one": "Medlemmar och engagemang",
+        "two": "Bidrag, gåvor och frivilliga",
+        "three": "En finansiering som håller"
       },
-      "both": "På båda vägarna har medskaparna en röst i projektets beslut."
+      "both": "På båda vägarna gör vi det tillsammans, och medskaparna har en röst i projektets beslut.",
+      "sameJourney": "Det är samma resa"
     },
     "questions": {
       "heading": "Innan du börjar",
@@ -5602,6 +5606,80 @@
       "body": "Vi har kul på vår resa mot en bättre värld för alla.",
       "cta": "Berätta om din dröm",
       "help": "Hitta något att bidra till →"
+    },
+    "album": {
+      "close": "Stäng",
+      "previous": "Förra fotot",
+      "next": "Nästa foto",
+      "together": {
+        "title": "Dag ett. Alla med!",
+        "text": "Ingen av oss visste vägen. Men det är lättare att börja när man är flera.",
+        "cta": "Berätta om din dröm"
+      },
+      "spark": {
+        "title": "Här tändes en gnista",
+        "text": "En dröm behöver inte vara färdig. Det räcker att någon säger den högt.",
+        "cta": "Se drömmarna"
+      },
+      "view": {
+        "title": "Allt ser möjligt ut",
+        "text": "Vi stannade en stund och pratade om hur vi vill att världen ska se ut.",
+        "cta": "Se drömmarna"
+      },
+      "real": {
+        "title": "På riktigt: Infos",
+        "text": "Det här fotot är på riktigt. Infos: Datordonation gav datorer som skulle skrotas ett nytt liv i förskolor, skolor och ideella organisationer.",
+        "cta": "Gå till projektet"
+      },
+      "sprout": {
+        "title": "Första skottet!",
+        "text": "En kvart här och en timme där, och plötsligt växer det.",
+        "cta": "Se alla uppgifter"
+      },
+      "coffee": {
+        "title": "Fika hör till",
+        "text": "Vi ska ha kul på vägen också.",
+        "cta": "Hitta ett projekt"
+      },
+      "boots": {
+        "title": "Paus med en bra bok",
+        "text": "Någon lär sig alltid något nytt längs vägen.",
+        "cta": "Se alla uppgifter"
+      }
+    },
+    "tiles": {
+      "seeks": "Söker: {skills}",
+      "openTasks": "{count, plural, one {# ledig uppgift} other {# lediga uppgifter}}",
+      "nextStep": "Nästa steg: {step}",
+      "people": "{names}",
+      "cocreators": "{count} medskapare",
+      "pause": "Pausa",
+      "resume": "Fortsätt växla"
+    },
+    "deck": {
+      "howLong": "Hur mycket tid har du?",
+      "helps": "Hjälper drömmen",
+      "remote": "På distans",
+      "see": "Se uppgiften",
+      "draw": "Dra ett nytt kort"
+    },
+    "world": {
+      "here": "Här finns vi",
+      "first": "Här kan ni bli först",
+      "nobody": "Här finns ingen med än. Vill ni bli de första?",
+      "addOrganisation": "Lägg till er organisation",
+      "tellDream": "Berätta om en dröm",
+      "close": "Stäng",
+      "organisation": "Organisation",
+      "project": "Projekt",
+      "regions": {
+        "europe": "Sverige och Europa",
+        "northAmerica": "Nordamerika",
+        "southAmerica": "Sydamerika",
+        "africa": "Afrika",
+        "asia": "Asien",
+        "oceania": "Oceanien"
+      }
     }
   },
   "HeaderTools": {

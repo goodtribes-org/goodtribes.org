@@ -22,7 +22,7 @@ const NOTHING = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAA
 export default async function HomeScene({ locale, hasTasks }: { locale: Locale; hasTasks: boolean }) {
   const t = await getTranslations({ locale, namespace: "NewHomePage.scene" });
   // The word on the flag is part of the picture, so there is one per language.
-  const hill = `/img/home/kullen-drom-${locale === "en" ? "en" : "sv"}`;
+  const hill = `/img/home/kullen-gras-${locale === "en" ? "en" : "sv"}`;
 
   return (
     <section className="relative -mt-[var(--home-header-h,75px)] flex min-h-[min(100svh,980px)] flex-col overflow-hidden">
@@ -57,12 +57,12 @@ export default async function HomeScene({ locale, hasTasks }: { locale: Locale; 
       </div>
       <div aria-hidden className="absolute inset-0 hidden bg-gradient-to-r lg:block lg:from-white/85 lg:via-white/35 lg:to-transparent" />
 
-      <div className="relative mx-auto flex w-full max-w-7xl flex-1 flex-col justify-center px-5 pb-9 pt-[calc(var(--home-header-h,75px)+280px)] sm:px-6 sm:pt-[calc(var(--home-header-h,75px)+480px)] lg:pb-10 lg:justify-start lg:pt-[calc(var(--home-header-h,75px)+clamp(20px,(100svh-790px)*0.55,130px))]">
-        <div className="flex max-w-[560px] flex-col gap-6">
-          <h1 className={`${newHomeDisplayFont.className} text-[clamp(34px,10.6vw,44px)] font-extrabold leading-[0.98] tracking-tight sm:text-[60px] lg:text-[64px]`}>
+      <div className="relative mx-auto flex w-full max-w-7xl [@media(min-width:2200px)]:max-w-[2300px] flex-1 flex-col justify-center px-5 pb-9 pt-[calc(var(--home-header-h,75px)+280px)] sm:px-6 sm:pt-[calc(var(--home-header-h,75px)+480px)] lg:pb-10 lg:justify-start lg:pt-[calc(var(--home-header-h,75px)+clamp(20px,(100svh-790px)*0.55,130px))]">
+        <div className="flex max-w-[560px] flex-col gap-6 lg:gap-5 lg:max-w-[570px] xl:max-w-[650px] [@media(min-width:2200px)]:[zoom:1.3]">
+          <h1 className={`${newHomeDisplayFont.className} text-[clamp(34px,10.6vw,44px)] font-extrabold leading-[0.98] tracking-tight sm:text-[60px] xl:text-[70px] xl:[@media(min-height:950px)]:text-[78px]`}>
             {t("heading")} <span className="block text-action">{t("headingHighlight")}</span>
           </h1>
-          <p className="-mt-1 text-balance text-lg font-medium leading-snug text-[#1F2622] sm:text-xl">{t("subline")} <strong className="mt-2 block font-bold">{t("motto")}</strong></p>
+          <p className="-mt-1 text-balance text-lg font-medium leading-snug text-[#1F2622] sm:text-xl xl:text-[22px]">{t("subline")} <strong className="mt-2 block font-bold">{t("motto")}</strong></p>
           <HomeDreamBox />
           <div className="-mt-1 flex flex-wrap gap-3">
             {/* No first task anywhere: the projects looking for people instead. */}
@@ -79,7 +79,7 @@ export default async function HomeScene({ locale, hasTasks }: { locale: Locale; 
       {/* The dark, see-through edge along the bottom of the picture (Niklas,
           2026-12-23: better than four blocks of colour). */}
       <nav aria-label={t("valuesLabel")} className="relative bg-[#16241B] text-white lg:bg-[#16241B]/70 lg:backdrop-blur-sm">
-        <ul className="mx-auto grid max-w-7xl grid-cols-2 px-2 py-2 sm:px-3 lg:grid-cols-4 lg:divide-x lg:divide-white/25 lg:py-4">
+        <ul className="mx-auto grid max-w-7xl [@media(min-width:2200px)]:max-w-[1769px] [@media(min-width:2200px)]:[zoom:1.3] grid-cols-2 px-2 py-2 sm:px-3 lg:grid-cols-4 lg:divide-x lg:divide-white/25 lg:py-4">
           {VALUE_KEYS.map((key) => {
             const v = VALUES[key];
             return (

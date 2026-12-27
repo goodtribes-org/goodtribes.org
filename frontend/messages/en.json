@@ -5471,8 +5471,7 @@
       "feel": {
         "heading": "Find people to do it with",
         "body": "Join a project that is already under way. You decide how much time you give.",
-        "cta": "See all projects",
-        "cocreators": "{phase}, {count} co-creators"
+        "cta": "See all projects"
       },
       "do": {
         "heading": "See the difference you help make",
@@ -5491,7 +5490,8 @@
         "body": "The dreams are open to everyone. Help along the way, take the lead on one of them or share a new one.",
         "cta": "See all open dreams",
         "calls": "Funding you can apply for now",
-        "challenges": "Organisations looking for ideas"
+        "challenges": "Organisations looking for ideas",
+        "seeking": "Dreams looking for someone"
       },
       "time": {
         "MIN15": {
@@ -5514,13 +5514,11 @@
           "number": "↻",
           "unit": "ongoing"
         }
-      },
-      "taskMeta": "You help {project}, {place}",
-      "remote": "remote"
+      }
     },
     "forOrgs": {
-      "heading": "What does your organisation want to solve?",
-      "body": "You have something a dream needs. It doesn't have to be money.",
+      "heading": "How far can we get together?",
+      "body": "An idea that works in one place can make a difference in many others. Together we can share knowledge, resources and solutions.",
       "cta": "For organisations",
       "challenge": {
         "title": "A challenge",
@@ -5537,7 +5535,9 @@
       "funding": {
         "title": "Funding",
         "body": "Support projects that make a difference."
-      }
+      },
+      "asks": "See what organisations are asking for",
+      "how": "How your organisation can take part"
     },
     "journey": {
       "dream": "It all starts with a dream",
@@ -5550,16 +5550,20 @@
     "establish": {
       "heading": "We build something that lasts",
       "body": "When something works on a small scale, we build on it. There are two ways.",
-      "cta": "How it works",
       "company": {
         "title": "As a company",
-        "body": "Customers pay for what you do, and the work supports itself."
+        "one": "Customers and income",
+        "two": "A business that supports itself",
+        "three": "Grows with what it earns"
       },
       "nonprofit": {
         "title": "As a non-profit",
-        "body": "Members, grants and volunteers make it possible."
+        "one": "Members and commitment",
+        "two": "Grants, gifts and volunteers",
+        "three": "Funding that lasts"
       },
-      "both": "Either way, the co-creators have a vote in the project's decisions."
+      "both": "Either way we do it together, and the co-creators have a vote in the project's decisions.",
+      "sameJourney": "It's the same journey"
     },
     "questions": {
       "heading": "Before you start",
@@ -5602,6 +5606,80 @@
       "body": "We're having fun on our journey towards a better world for everyone.",
       "cta": "Tell us about your dream",
       "help": "Find something to help with →"
+    },
+    "album": {
+      "close": "Close",
+      "previous": "Previous photo",
+      "next": "Next photo",
+      "together": {
+        "title": "Day one. Everyone's in!",
+        "text": "None of us knew the way. But it's easier to start when there are more of you.",
+        "cta": "Tell us about your dream"
+      },
+      "spark": {
+        "title": "This is where it sparked",
+        "text": "A dream doesn't have to be finished. It's enough that someone says it out loud.",
+        "cta": "See the dreams"
+      },
+      "view": {
+        "title": "Anything looks possible",
+        "text": "We stopped for a while and talked about the world we want to see.",
+        "cta": "See the dreams"
+      },
+      "real": {
+        "title": "For real: Infos",
+        "text": "This photo is real. Infos: Datordonation gave computers that were going to be scrapped a new life in preschools, schools and non-profits.",
+        "cta": "Go to the project"
+      },
+      "sprout": {
+        "title": "The first sprout!",
+        "text": "Fifteen minutes here, an hour there, and suddenly it grows.",
+        "cta": "See all tasks"
+      },
+      "coffee": {
+        "title": "Coffee is part of it",
+        "text": "We're meant to have fun along the way too.",
+        "cta": "Find a project"
+      },
+      "boots": {
+        "title": "A break with a good book",
+        "text": "Someone always learns something new along the way.",
+        "cta": "See all tasks"
+      }
+    },
+    "tiles": {
+      "seeks": "Looking for: {skills}",
+      "openTasks": "{count, plural, one {# open task} other {# open tasks}}",
+      "nextStep": "Next step: {step}",
+      "people": "{names}",
+      "cocreators": "{count} co-creators",
+      "pause": "Pause",
+      "resume": "Keep changing"
+    },
+    "deck": {
+      "howLong": "How much time do you have?",
+      "helps": "Helps the dream",
+      "remote": "Remote",
+      "see": "See the task",
+      "draw": "Draw another card"
+    },
+    "world": {
+      "here": "We are here",
+      "first": "You can be first here",
+      "nobody": "Nobody is here yet. Would you like to be the first?",
+      "addOrganisation": "Add your organisation",
+      "tellDream": "Tell us about a dream",
+      "close": "Close",
+      "organisation": "Organisation",
+      "project": "Project",
+      "regions": {
+        "europe": "Sweden and Europe",
+        "northAmerica": "North America",
+        "southAmerica": "South America",
+        "africa": "Africa",
+        "asia": "Asia",
+        "oceania": "Oceania"
+      }
     }
   },
   "HeaderTools": {
