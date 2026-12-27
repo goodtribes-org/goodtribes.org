@@ -28,7 +28,7 @@ export default function ShareLinksPanel({ links }: { links: ShareLinkRow[] }) {
   const [copied, setCopied] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
-  const date = (iso: string) => new Date(iso).toLocaleDateString(locale === "sv" ? "sv-SE" : "en-GB", { day: "numeric", month: "long" });
+  const date = (iso: string) => new Date(iso).toLocaleDateString(locale === "sv" ? "sv-SE" : "en-GB", { timeZone: "Europe/Stockholm", day: "numeric", month: "long" });
 
   async function copy(row: ShareLinkRow) {
     const url = `${window.location.origin}/${locale}/shared-profile/${row.token}`;

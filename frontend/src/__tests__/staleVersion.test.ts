@@ -1,4 +1,4 @@
-import { isStaleVersionError, mayReload, STALE_RELOAD_GUARD_MS } from "@/lib/staleVersion";
+import { isCutOffError, isStaleVersionError, mayReload, STALE_RELOAD_GUARD_MS } from "@/lib/staleVersion";
 
 describe("isStaleVersionError", () => {
   it("spots a missing chunk", () => {
@@ -20,6 +20,20 @@ describe("isStaleVersionError", () => {
     expect(isStaleVersionError(new TypeError("Cannot read properties of undefined"))).toBe(false);
     expect(isStaleVersionError(null)).toBe(false);
     expect(isStaleVersionError(undefined)).toBe(false);
+  });
+});
+
+describe("isCutOffError", () => {
+  it("spots a page whose data was cut off, in every browser's words", () => {
+    for (const m of ["network error", "Connection closed.", "Error in input stream", "Load failed", "Failed to fetch", "NetworkError when attempting to fetch resource."]) {
+      expect(isCutOffError(new TypeError(m))).toBe(true);
+    }
+  });
+
+  it("leaves real bugs alone, and never counts as an old version", () => {
+    expect(isCutOffError(new TypeError("Cannot read properties of undefined"))).toBe(false);
+    expect(isCutOffError(null)).toBe(false);
+    expect(isStaleVersionError(new TypeError("network error"))).toBe(false);
   });
 });
 

@@ -325,6 +325,13 @@
     "projects": "Se projekten",
     "ideas": "Se de öppna drömmarna"
   },
+  "ErrorPage": {
+    "heading": "Sidan kunde inte visas",
+    "body": "Något gick fel när sidan hämtades. Ladda om den, så brukar det lösa sig.",
+    "retry": "Ladda om sidan",
+    "home": "Till startsidan",
+    "code": "Felkod: {code}"
+  },
   "ProjectsPage": {
     "heading": "Projekt",
     "metaDescription": "Projekt som människor driver tillsammans på GoodTribes.org.",

@@ -12,7 +12,7 @@ type Version = {
 } & Record<ValuePropositionField, string | null>;
 
 function formatDate(d: Date) {
-  return new Date(d).toLocaleString("sv-SE", { dateStyle: "medium", timeStyle: "short" });
+  return new Date(d).toLocaleString("sv-SE", { timeZone: "Europe/Stockholm", dateStyle: "medium", timeStyle: "short" });
 }
 
 export default function ValuePropositionHistory({ projectSlug }: { projectSlug: string }) {

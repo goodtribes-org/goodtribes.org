@@ -222,7 +222,7 @@ export default function EditProjectForm({ slug, projectId, showTranslationSugges
         ) : github?.lastSyncedAt ? (
           <p className="text-xs text-dark-slate/50 mt-1">
             {github.projectTitle ? `${github.projectTitle} · ` : ""}
-            {t("githubLastSynced", { date: new Date(github.lastSyncedAt).toLocaleString("sv-SE") })}
+            {t("githubLastSynced", { date: new Date(github.lastSyncedAt).toLocaleString("sv-SE", { timeZone: "Europe/Stockholm" }) })}
           </p>
         ) : (
           <p className="text-xs text-dark-slate/50 mt-1">

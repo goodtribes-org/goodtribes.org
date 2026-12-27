@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useThreeColumns } from "@/components/workspace/WorkspaceMode";
 import KanbanBoard, { type Member } from "@/components/KanbanBoard";
@@ -86,6 +87,8 @@ export default function TasksPage({
   // Lediga and the card panel stay when switching. Without a saved choice:
   // Tavla on a computer, Lista on a phone (Niklas, 2026-12-20).
   const threeColumns = useThreeColumns();
+  // Changes when a card link is clicked again on this very page.
+  const cardParam = useSearchParams().get("card");
   const storageKey = `tasks-view-${projectSlug}`;
   const [view, setView] = useState<View>("board");
   const [addColKey, setAddColKey] = useState<string | null>(null);
@@ -107,7 +110,7 @@ export default function TasksPage({
     const saved = localStorage.getItem(storageKey);
     if (saved === "list" || saved === "board" || saved === "gantt") setView(saved);
     else if (stepFilter || showFree) setView("board");
-  }, [storageKey, openCardId, stepFilter, showFree, threeColumns]);
+  }, [storageKey, openCardId, cardParam, stepFilter, showFree, threeColumns]);
 
   function switchView(v: View) {
     setView(v);

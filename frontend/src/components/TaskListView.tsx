@@ -86,7 +86,7 @@ const PRIORITY_DOT: Record<string, string> = {
 function formatDate(date: Date | string | null): string | null {
   if (!date) return null;
   const d = typeof date === "string" ? new Date(date) : date;
-  return d.toLocaleDateString("sv-SE", { day: "numeric", month: "short" });
+  return d.toLocaleDateString("sv-SE", { timeZone: "Europe/Stockholm", day: "numeric", month: "short" });
 }
 
 export default function TaskListView({

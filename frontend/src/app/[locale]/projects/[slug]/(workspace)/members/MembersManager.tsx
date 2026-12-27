@@ -127,7 +127,7 @@ export default function MembersManager({
                     <p className="text-xs text-dark-slate/60 mt-0.5 line-clamp-2">{req.message}</p>
                   )}
                   <p className="text-[11px] text-dark-slate/40 mt-1">
-                    {new Date(req.createdAt).toLocaleDateString("sv-SE", { day: "numeric", month: "long", year: "numeric" })}
+                    {new Date(req.createdAt).toLocaleDateString("sv-SE", { timeZone: "Europe/Stockholm", day: "numeric", month: "long", year: "numeric" })}
                   </p>
                 </div>
                 <div className="flex gap-2 shrink-0">

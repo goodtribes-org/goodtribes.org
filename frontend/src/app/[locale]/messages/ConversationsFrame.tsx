@@ -87,7 +87,7 @@ export default function ConversationsFrame({ loggedIn, forums, rooms, children }
   const when = (iso: string) => {
     const d = new Date(iso);
     const today = d.toDateString() === new Date().toDateString();
-    return d.toLocaleString(locale === "en" ? "en-GB" : "sv-SE", today ? { hour: "2-digit", minute: "2-digit" } : { day: "numeric", month: "short" });
+    return d.toLocaleString(locale === "en" ? "en-GB" : "sv-SE", today ? { timeZone: "Europe/Stockholm", hour: "2-digit", minute: "2-digit" } : { timeZone: "Europe/Stockholm", day: "numeric", month: "short" });
   };
   const context = useMemo(() => ({ forums, readAt, opened, markOpened, setGuest }), [forums, readAt, opened, markOpened]);
 
