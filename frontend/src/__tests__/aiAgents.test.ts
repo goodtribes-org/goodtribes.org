@@ -25,6 +25,7 @@ const WRITES_AS_AGENT: Record<string, string> = {
   "lib/impactModelVersions.ts": "a saved version of the impact model draft",
   "lib/gateDecision.ts": "cards from a gate decision a person took",
   "lib/ideaStepCards.ts": "the Idé step cards, and an AI-done step's card parked in Review for a lead",
+  "lib/provenStart.ts": "the open cards of a project started from Det fungerar redan (#1028); nobody is paid until a person does them",
   "lib/tokens.ts": "routes an agent's award to the stewardship account; never mints on its own",
   "app/[locale]/ideaverkstad/actions.ts": "the opening question in a new Idéverkstad thread",
   "app/[locale]/ideaverkstad/[roomId]/plan/actions.ts": "the plan's draft cards a person turns into a project",

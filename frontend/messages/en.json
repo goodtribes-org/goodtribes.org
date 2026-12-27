@@ -8485,6 +8485,7 @@
     "tasks": "Tasks",
     "dreams": "Open dreams",
     "challenges": "Challenges",
+    "proven": "Already works",
     "calls": "Funding calls",
     "finished": "Results"
   },
@@ -9411,5 +9412,54 @@
     "failed": "It couldn't be saved. Please try again.",
     "logOut": "Log out",
     "signedInAs": "You are signed in as {email}"
+  },
+  "ProvenExamples": {
+    "title": "It already works",
+    "heading": "It works there. Now let's do it here.",
+    "intro": "All over the world, people have already solved hard things together. Borrow what works and make it your own.",
+    "how": "How they did it",
+    "back": "Everything that already works",
+    "placeSince": "{place}, since {year}",
+    "doItHere": "Do this where we live",
+    "keep": "Keep this",
+    "change": "Make it yours",
+    "hard": "The hard parts",
+    "ask": "Ask first",
+    "first": "Thanks to those who went first",
+    "sources": "How we know this",
+    "notAsked": "Only site admins see this",
+    "notAskedBody": "Only site admins see this page so far. We haven't asked those who went first.",
+    "promises": {
+      "heading": "What we promise",
+      "real": "It has really worked",
+      "realBody": "We show what got better, how we know and what went wrong.",
+      "credit": "Those who went first get the credit",
+      "creditBody": "We ask them before we tell the story, and we always say who they are.",
+      "yours": "You who live there decide",
+      "yoursBody": "Take what fits, change the rest and stop if it doesn't work for you."
+    },
+    "tipHeading": "Have you seen something that works?",
+    "tipBody": "Perhaps where you grew up, or on a journey. Tell us, and we'll find out more together.",
+    "tipCta": "Tell us about it",
+    "where": "Where do you want to do this?",
+    "whereBody": "You get five small tasks to start with. You don't have to do them alone.",
+    "placeExample": "For example Leeds",
+    "show": "Show how we begin",
+    "titleIn": "{title} in {place}",
+    "startBody": "This is how the project begins. It is private until you publish it yourselves.",
+    "stop": "When do we stop?",
+    "start": "Start the project",
+    "starting": "Starting …",
+    "loginAndStart": "Log in and start",
+    "loginNote": "The place is kept in this browser for when you come back.",
+    "changePlace": "Change place",
+    "failed": "The project couldn't be started. Try again.",
+    "time": {
+      "MIN15": "15 min",
+      "MIN30": "30 min",
+      "HOUR1": "1 hour",
+      "HOURS2_4": "2–4 hours",
+      "RECURRING": "Recurring"
+    }
   }
 }

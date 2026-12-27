@@ -5,6 +5,7 @@ import { PUBLIC_CHALLENGE_WHERE } from "@/lib/challenges";
 import type { MetadataRoute } from "next";
 import { prisma } from "@/lib/prisma";
 import { routing } from "@/i18n/routing";
+import { CLEARED_EXAMPLES, provenPageOpen } from "@/lib/provenOpen";
 
 const base = process.env.NEXTAUTH_URL ?? "https://goodtribes.org";
 
@@ -49,6 +50,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...localizedEntries("/projects", { lastModified: new Date(), changeFrequency: "hourly", priority: 0.9 }),
     ...localizedEntries("/ideas", { lastModified: new Date(), changeFrequency: "hourly", priority: 0.8 }),
     ...localizedEntries("/challenges", { lastModified: new Date(), changeFrequency: "daily", priority: 0.7 }),
+    ...(provenPageOpen() ? ["", ...CLEARED_EXAMPLES.map((id) => `/${id}`)].flatMap((p) => localizedEntries(`/det-fungerar-redan${p}`, { changeFrequency: "monthly", priority: 0.7 })) : []),
     ...localizedEntries("/members", { lastModified: new Date(), changeFrequency: "daily", priority: 0.7 }),
     ...localizedEntries("/org", { lastModified: new Date(), changeFrequency: "daily", priority: 0.7 }),
     ...localizedEntries("/how-it-works", { lastModified: new Date(), changeFrequency: "monthly", priority: 0.6 }),
