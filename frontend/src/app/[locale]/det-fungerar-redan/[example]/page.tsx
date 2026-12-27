@@ -46,7 +46,7 @@ export default async function ProvenExamplePage({ params }: Params) {
         {!isCleared(x.id) && <p className="mt-2 rounded-2xl bg-[#FFE5CC] p-4 text-base">{t("notAskedBody")}</p>}
         <header className="mt-3 grid overflow-hidden rounded-[24px] bg-seagrass text-white lg:grid-cols-2">
           <div className="flex flex-col items-start justify-center p-7 sm:p-10">
-            <p className="flex items-start gap-1.5 text-lg font-semibold"><MapPin className="mt-1 h-5 w-5 shrink-0" aria-hidden />{t("placeSince", { place: x.place[l], year: x.since })}</p>
+            <p className="flex items-start gap-1.5 text-lg font-semibold"><MapPin className="mt-1 h-5 w-5 shrink-0" aria-hidden />{x.place[l]}, {x.when[l]}</p>
             <h1 className={`${display} mt-1 text-[40px] font-extrabold leading-[1.03] tracking-tight sm:text-[56px]`}>{x.title[l]}</h1>
             <p className="mt-3 text-xl leading-relaxed">{x.what[l]}</p>
             <a href="#starta" className={`${PILL} mt-7 bg-white text-[#1B1F1D] hover:bg-[#1B1F1D] hover:text-white focus-visible:outline-current`}>{t("doItHere")}</a>

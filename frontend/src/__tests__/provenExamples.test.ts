@@ -10,7 +10,7 @@ describe("Det fungerar redan (#1028)", () => {
     for (const s of x.sources) expect(s.url).toMatch(/^https:\/\//);
     expect(x.tasks).toHaveLength(5);
     for (const l of ["sv", "en"] as const) {
-      for (const f of [x.title, x.what, x.place, x.figure, x.figureText, x.keep, x.change, x.ask, x.first, x.stop, ...x.tasks.flatMap((t) => [t.title, t.how]), ...x.sources.map((s) => s.label)]) expect(f[l].trim()).not.toBe("");
+      for (const f of [x.title, x.what, x.place, x.when, x.figure, x.figureText, x.keep, x.change, x.ask, x.first, x.stop, ...x.tasks.flatMap((t) => [t.title, t.how]), ...x.sources.map((s) => s.label)]) expect(f[l].trim()).not.toBe("");
       expect(x.hard[l].length).toBeGreaterThan(0);
     }
     expect(x.how.sv).toHaveLength(x.how.en.length);

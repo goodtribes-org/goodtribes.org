@@ -24,7 +24,7 @@ export function exampleWiki(x: ProvenExample, locale: string): string {
   const p = (s: string) => `<p>${escapeHtml(s)}</p>`;
   const h = (s: string) => `<h2>${escapeHtml(s)}</h2>`;
   return [
-    `<p><strong>${escapeHtml(x.place[l])}, ${x.since}.</strong> ${escapeHtml(x.what[l])}</p>`,
+    `<p><strong>${escapeHtml(x.place[l])}, ${x.when[l]}.</strong> ${escapeHtml(x.what[l])}</p>`,
     ...x.how[l].map(p),
     p(`${x.figure[l]} ${x.figureText[l]}.`),
     h(w.keep), p(x.keep[l]),
@@ -47,7 +47,7 @@ export async function startFromExample(x: ProvenExample, p: { ownerId: string; p
   const project = await createProjectRecord({
     title: `${x.title[l]} ${w.titleIn} ${p.place}`,
     summary: x.what[l],
-    description: `<p>${escapeHtml(x.what[l])}</p><p>${w.basis}: ${escapeHtml(x.place[l])}, ${x.since}.</p>`,
+    description: `<p>${escapeHtml(x.what[l])}</p><p>${w.basis}: ${escapeHtml(x.place[l])}, ${x.when[l]}.</p>`,
     sdgGoals: x.goals,
     ownerId: p.ownerId,
     contentLocale: l,
