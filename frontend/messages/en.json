@@ -1,7 +1,8 @@
 {
   "Metadata": {
     "title": "GoodTribes.org",
-    "description": "Connecting skilled volunteers with impact-driven organisations to build a better world together."
+    "description": "People meet here to make ideas real together, build companies and run non-profit projects that make the world better.",
+    "shareImageAlt": "Four hikers on a hill with a flag that says Dream. Good dreams deserve to come true."
   },
   "Nav": {
     "create": "Create",
@@ -5424,9 +5425,9 @@
       "tabsLabel": "Choose what to show"
     },
     "scene": {
-      "heading": "Making good",
-      "headingHighlight": "dreams real",
-      "subline": "Start on your own. Go further together.",
+      "heading": "Good dreams deserve to",
+      "headingHighlight": "come true.",
+      "subline": "People meet here to make ideas real together, build companies and run non-profit projects that make the world better.",
       "dreamPlaceholder": "What do you dream of? Tell it in your own words …",
       "taskHeading": "Make a difference today",
       "taskIn": "A first task in <project></project>",
@@ -5437,28 +5438,28 @@
       "values": {
         "live": {
           "title": "Live well",
-          "body": "Develop your abilities and gain new experiences."
+          "body": "Develop your abilities, get hands-on experience and discover new possibilities."
         },
         "feel": {
           "title": "Feel good",
-          "body": "Be part of a community where you decide how much time you give."
+          "body": "Meet people who share your interests and be part of something together."
         },
         "do": {
           "title": "Do good",
-          "body": "Contribute to something bigger than yourself and see the difference it makes."
+          "body": "Use what you know for something meaningful and see what your work leads to."
         },
         "dream": {
           "title": "Dream good/big",
-          "body": "Imagine a change you believe in and take the first step towards it."
+          "body": "Make ideas real that can be hard to carry out on your own."
         }
       },
       "dreamSubmit": "Tell it",
       "dreamNote": "You decide who gets to see the dream.",
       "dreamLength": "{count} of {max} characters.",
       "dreamSaveFailed": "Your browser didn't save the dream, so it's still here. Try again, or copy the text before you go on.",
-      "helpInstead": "Help a project looking for people →",
-      "noDream": "Help a dream along in 15 minutes",
-      "noDreamTask": "Help a dream along with a task"
+      "help": "I want to help",
+      "organisation": "We're an organisation",
+      "motto": "Start on your own. Go further together."
     },
     "valueSections": {
       "live": {
@@ -5486,10 +5487,9 @@
         }
       },
       "dream": {
-        "heading": "Which dream do we make real next?",
+        "heading": "Come along on a dream",
         "body": "The dreams are open to everyone. Help along the way, take the lead on one of them or share a new one.",
         "cta": "See all open dreams",
-        "phasesLabel": "From dream to impact",
         "calls": "Funding you can apply for now",
         "challenges": "Organisations looking for ideas"
       },
@@ -5515,11 +5515,11 @@
           "unit": "ongoing"
         }
       },
-      "taskMeta": "{project}, {place}",
+      "taskMeta": "You help {project}, {place}",
       "remote": "remote"
     },
     "forOrgs": {
-      "heading": "What can your organisation make possible?",
+      "heading": "What does your organisation want to solve?",
       "body": "You have something a dream needs. It doesn't have to be money.",
       "cta": "For organisations",
       "challenge": {
@@ -5538,6 +5538,70 @@
         "title": "Funding",
         "body": "Support projects that make a difference."
       }
+    },
+    "journey": {
+      "dream": "It all starts with a dream",
+      "startup": "We find each other",
+      "launch": "We try it for real",
+      "establish": "We build something that lasts",
+      "scale": "We reach more people",
+      "impact": "We see the difference it makes"
+    },
+    "establish": {
+      "heading": "We build something that lasts",
+      "body": "When something works on a small scale, we build on it. There are two ways.",
+      "cta": "How it works",
+      "company": {
+        "title": "As a company",
+        "body": "Customers pay for what you do, and the work supports itself."
+      },
+      "nonprofit": {
+        "title": "As a non-profit",
+        "body": "Members, grants and volunteers make it possible."
+      },
+      "both": "Either way, the co-creators have a vote in the project's decisions."
+    },
+    "questions": {
+      "heading": "Before you start",
+      "tell": {
+        "q": "What happens when I tell you about my dream?",
+        "a": "You get a few questions, one at a time. Then you choose whether the dream is private or open to everyone. You don't need an account to start."
+      },
+      "noDream": {
+        "q": "Do I need a dream of my own?",
+        "a": "No. Pick a task that suits you and your time, and help a dream along."
+      },
+      "cocreator": {
+        "q": "What is a co-creator?",
+        "a": "Someone who has helped out and had their work approved. Co-creators have a vote in the project's decisions."
+      },
+      "terms": "Read the full participant agreement",
+      "cost": {
+        "q": "Does it cost anything to take part?",
+        "a": "No. It's free to join, to help out and to use the tools in a project."
+      },
+      "tokens": {
+        "q": "What are Tribe Tokens?",
+        "a": "Points you get when your work in a project has been approved. They show what you have contributed and count when the project votes."
+      },
+      "decisions": {
+        "q": "How are decisions made?",
+        "a": "Someone in the team decides, and everyone in the team can ask or object. If enough people object, there is a vote. The founder can have the right to the final word, and then the project's page says so."
+      },
+      "leave": {
+        "q": "Can I leave a project?",
+        "a": "Yes, whenever you like. Whoever owns the project hands it over to someone else first."
+      },
+      "behind": {
+        "q": "Who is behind GoodTribes?",
+        "a": "The GoodTribes Foundation, a non-profit foundation in Stockholm that grew out of Infos Datordonation."
+      }
+    },
+    "ending": {
+      "heading": "Which dream do we make real next?",
+      "body": "We're having fun on our journey towards a better world for everyone.",
+      "cta": "Tell us about your dream",
+      "help": "Find something to help with →"
     }
   },
   "HeaderTools": {

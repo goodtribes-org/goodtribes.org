@@ -86,7 +86,7 @@ export default function HomeDreamBox() {
             setSaveFailed(false);
           }}
           placeholder={t("dreamPlaceholder")}
-          className="field-sizing-content block max-h-60 min-h-24 w-full resize-none bg-transparent px-3 pt-2 text-lg leading-8 text-[#1B1F1D] outline-none placeholder:text-[#5B6460]"
+          className="field-sizing-content block scroll-mt-32 max-h-60 min-h-24 w-full resize-none bg-transparent px-3 pt-2 text-lg leading-8 text-[#1B1F1D] outline-none placeholder:text-[#5B6460]"
         />
         <div className="flex items-end justify-between gap-3 pl-3">
           <p id="home-dream-note" className="pb-1 text-sm leading-5 text-[#4A514D]">

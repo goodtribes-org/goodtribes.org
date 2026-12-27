@@ -45,6 +45,9 @@ export async function generateMetadata({
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "Metadata" });
 
+  // A JPG, since social media don't show an SVG (#1018).
+  const shareImage = `/img/dela-${locale === "en" ? "en" : "sv"}.jpg`;
+
   return {
     title: {
       default: t("title"),
@@ -59,13 +62,13 @@ export async function generateMetadata({
       title: t("title"),
       description: t("description"),
       url: APP_URL,
-      images: [{ url: "/img/goodtribes-logo.svg", width: 2000, height: 1231, alt: "GoodTribes.org" }],
+      images: [{ url: shareImage, width: 1200, height: 630, alt: t("shareImageAlt") }],
     },
     twitter: {
       card: "summary_large_image",
       title: t("title"),
       description: t("description"),
-      images: ["/img/goodtribes-logo.svg"],
+      images: [shareImage],
     },
     icons: {
       // ?v=N busts the year-long immutable cache public/ files get in

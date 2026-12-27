@@ -5,10 +5,11 @@ import { routing } from "@/i18n/routing";
 import { resolveProjectContent } from "@/lib/contentTranslation";
 import { listOpenDreams } from "@/lib/openDreams";
 import { getFoundingStoryData } from "@/lib/impactReports";
-import { FIRST_TASK_TIMES, parseFirstTaskFilters, searchFirstTasks } from "@/lib/firstTasks";
+import { parseFirstTaskFilters, searchFirstTasks } from "@/lib/firstTasks";
 import { PUBLIC_PROJECT_WHERE } from "@/lib/projectVisibility";
 import { PUBLIC_CHALLENGE_WHERE } from "@/lib/challenges";
 import { publicCallWhere } from "@/lib/fundingCalls/public";
+import { pickTasks } from "./pickTasks";
 
 export const FOUNDING_PROJECT_SLUG = "infos-datordonation";
 const PROJECTS = 4;
@@ -50,10 +51,7 @@ export async function getStartPageData(locale: Locale) {
     prisma.challenge.count({ where: { ...PUBLIC_CHALLENGE_WHERE, closesAt: { gt: new Date() } } }),
   ]);
 
-  const rank = (time: (typeof FIRST_TASK_TIMES)[number] | null) => (time ? FIRST_TASK_TIMES.indexOf(time) : FIRST_TASK_TIMES.length);
-  const tasks = [...new Map([...quarter.items, ...short.items, ...any.items].map((t) => [t.id, t])).values()]
-    .sort((a, b) => rank(a.time) - rank(b.time))
-    .slice(0, TASKS);
+  const tasks = pickTasks([...quarter.items, ...short.items, ...any.items], TASKS);
 
   return {
     tasks,
