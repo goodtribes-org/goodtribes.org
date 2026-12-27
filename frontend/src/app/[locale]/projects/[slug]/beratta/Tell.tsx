@@ -10,6 +10,7 @@ import FileUpload from "@/components/FileUpload";
 import { handwritingFontThin } from "@/lib/fonts";
 import { AGENT_LOOKS } from "@/lib/agentLooks";
 import { MAX_STORY_HEADING, MAX_STORY_TEXT, SAID_ONCE, STORY_COLORS, STORY_KINDS, type StoryColor } from "@/lib/storyRules";
+import { sameWords } from "@/lib/storyParts";
 import { BOX, DISPLAY } from "../pageStyle";
 import StoryPart, { STORY_HEADING } from "../StoryPart";
 import { addStoryPart, approveStoryPart, changeStoryPart, removeStoryPart, setStoryColor, setStoryPicture, type StoryResult } from "./actions";
@@ -112,6 +113,7 @@ export default function Tell(props: {
   const page = color ? STORY_COLORS[color] : props.goalColor;
   const image = picture ?? props.image;
   // Without a picture the dream stands in its place, so that is where it is previewed.
+  const coverText = (draft && kind === "DREAM" && answer.trim()) || (props.dream ?? props.summary ?? props.title);
   const onCover = !kind || (kind === "DREAM" && !props.image);
 
   return (
@@ -219,12 +221,12 @@ export default function Tell(props: {
               {image ? (
                 <NextImage src={image} alt="" fill unoptimized className="object-cover" />
               ) : (
-                <p className={`${handwritingFontThin.className} flex min-h-[230px] items-center px-7 py-6 text-[26px] leading-tight text-white`}><span className="line-clamp-6">{(draft && kind === "DREAM" && answer.trim()) || (props.dream ?? props.summary ?? props.title)}</span></p>
+                <p className={`${handwritingFontThin.className} flex min-h-[230px] items-center px-7 py-6 text-[26px] leading-tight text-white`}><span className="line-clamp-6">{coverText}</span></p>
               )}
             </div>
             <div className="flex min-w-0 flex-col justify-center">
               <p className={`${DISPLAY} break-words text-[28px] font-extrabold leading-tight tracking-tight text-dark-slate`}>{props.title}</p>
-              {props.summary && <p className="mt-2 line-clamp-5 text-base leading-snug text-dark-slate/80">{props.summary}</p>}
+              {props.summary && (image || !sameWords(coverText, props.summary)) && <p className="mt-2 line-clamp-5 text-base leading-snug text-dark-slate/80">{props.summary}</p>}
             </div>
           </div>
           <article className={`${BOX} space-y-9 px-5 py-7 sm:px-10 sm:py-10`}>

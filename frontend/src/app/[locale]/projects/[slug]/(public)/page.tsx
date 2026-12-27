@@ -20,7 +20,7 @@ import StoryText from "../StoryText";
 import StoryPart from "../StoryPart";
 import { loadStoryParts } from "@/lib/projectStory";
 import { ASIDE_HEADING, BOX, DISPLAY } from "../pageStyle";
-import { storyParts, storySays } from "@/lib/storyParts";
+import { storyParts, storySays, withoutOpening } from "@/lib/storyParts";
 import { sdgLabelsFor, SDG_UN_URLS } from "@/lib/sdg";
 import { SdgIcon } from "@/components/SdgIcon";
 import Tooltip from "@/components/Tooltip";
@@ -300,7 +300,8 @@ export default async function ProjectDetailPage({
   const quote = project.imageUrl ? founderWords.dream : null;
   const started = [...project.members].sort((a, b) => Number(b.user.id === project.initiatorId) - Number(a.user.id === project.initiatorId)).find((m) => m.user.id === project.initiatorId || m.role === "FOUNDER");
   const quoteBy = started?.user.name?.trim() ? t("quoteBy", { name: started.user.name.trim() }) : null;
-  const story = storyParts(content.description ?? "", quote);
+  const onCover = project.imageUrl ? null : founderWords.dream ?? content.summary;
+  const story = storyParts(withoutOpening(content.description ?? "", onCover), quote);
   const nothingAsked = openFirstTasks.length === 0 && project.neededSkills.length === 0 && project.resourceNeeds.length === 0 && !fundingCampaign;
   const latestPost = project.blogPosts[0] ?? null;
   const canWriteUpdate = canWriteUpdateRole(userMembership?.role) || !!isOwnerOrAdmin;

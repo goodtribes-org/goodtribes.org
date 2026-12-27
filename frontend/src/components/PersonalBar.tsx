@@ -17,7 +17,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
 import type { PanelItem, PanelPulse } from "@/app/api/me/panel/route";
-import { COACH_CORNER_EVENT, COACH_NUDGE_EVENT, openCoachDock } from "./CoachDock";
+import { COACH_CORNER_EVENT, COACH_NUDGE_EVENT, openCoachDock, rememberedCoach } from "./CoachDock";
 import RemindLaterButton, { REMINDED_EVENT } from "./RemindLaterButton";
 
 const ITEMS = [
@@ -38,7 +38,7 @@ export default function PersonalBar() {
   const locale = useLocale();
   const pathname = usePathname();
   const [open, setOpen] = useState<Key | null>(null);
-  const [coachOn, setCoachOn] = useState(false);
+  const [coachOn, setCoachOn] = useState<boolean | null>(null);
   const [coachWaiting, setCoachWaiting] = useState(false);
   useEffect(() => {
     const on = (e: Event) => setCoachWaiting(!!(e as CustomEvent<{ waiting: boolean }>).detail?.waiting);
@@ -65,8 +65,10 @@ export default function PersonalBar() {
     return () => window.removeEventListener(REMINDED_EVENT, refreshCounts);
   }, [refreshCounts]);
 
-  // The last tab says Coachen when the coach is there, otherwise Hjälp.
+  // The last tab says Coachen when the coach is there, otherwise Hjälp: the
+  // last known answer at once, so the name doesn't change while you look.
   useEffect(() => {
+    setCoachOn((on) => on ?? rememberedCoach());
     const on = (e: Event) => setCoachOn(!!(e as CustomEvent<{ available: boolean }>).detail?.available);
     window.addEventListener(COACH_CORNER_EVENT, on);
     return () => window.removeEventListener(COACH_CORNER_EVENT, on);
@@ -213,7 +215,7 @@ export default function PersonalBar() {
                   setOpen(null);
                   openCoachDock();
                 }}
-                className="relative flex flex-col items-center gap-0.5 px-4 py-2 text-[11px] text-dark-slate/70 hover:text-dark-slate sm:flex-row sm:gap-1.5 sm:px-3 sm:py-3 sm:text-sm"
+                className={`${coachOn === null ? "invisible " : ""}relative flex flex-col items-center gap-0.5 px-4 py-2 text-[11px] text-dark-slate/70 hover:text-dark-slate sm:flex-row sm:gap-1.5 sm:px-3 sm:py-3 sm:text-sm`}
               >
                 {coachOn ? (
                   <span className="relative -mt-1.5 sm:mt-0" aria-hidden="true">

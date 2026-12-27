@@ -12,7 +12,7 @@ import { getFounderWords } from "@/lib/founderWords";
 import { loadStoryParts, storyQuestionFor } from "@/lib/projectStory";
 import { projectColor } from "@/lib/projectColor";
 import { isStoryColor, isStoryKind } from "@/lib/storyRules";
-import { storyParts, storySays } from "@/lib/storyParts";
+import { storyParts, storySays, withoutOpening } from "@/lib/storyParts";
 import { toProxyUrl } from "@/lib/storageUrl";
 import ProjectSky from "../ProjectSky";
 import ProjectVoice, { FounderQuote } from "../ProjectVoice";
@@ -61,7 +61,9 @@ export default async function TellPage({ params, searchParams }: { params: Promi
   const dream = parts.some((p) => p.kind === "DREAM" && p.approved && p.text === words.dream) ? null : words.dream;
   const why = words.why;
   const quote = project.imageUrl ? dream : null;
-  const story = storyParts(content.description ?? "", quote);
+  // Without a picture the dream (or the summary) stands on the card, so the story doesn't open with it again.
+  const onCover = project.imageUrl ? null : words.dream ?? content.summary;
+  const story = storyParts(withoutOpening(content.description ?? "", onCover), quote);
 
   return (
     <div className="relative -mt-8 flex flex-1 flex-col">

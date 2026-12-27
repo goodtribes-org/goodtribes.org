@@ -10,6 +10,7 @@ import { isCommercialLegalType } from "@/lib/legalType";
 import { resolveProjectContent } from "@/lib/contentTranslation";
 import { routing } from "@/i18n/routing";
 import { getFounderWords } from "@/lib/founderWords";
+import { sameWords } from "@/lib/storyParts";
 import { getLikeCommentData } from "@/lib/socialInteractions";
 import { shareDescription } from "@/lib/shareCard";
 import { APP_URL } from "@/lib/metadata";
@@ -77,7 +78,7 @@ export default async function ProjectHero({ slug, locale }: { slug: string; loca
   // Without a picture: the dream, or else what the project is. That line then
   // isn't said again beside it, and isn't dressed up as a quote.
   const coverQuote = founderWords.dream ? `”${founderWords.dream}”` : (content.summary ?? null);
-  const summaryOnCover = !project.imageUrl && !founderWords.dream;
+  const summaryOnCover = !project.imageUrl && (!founderWords.dream || sameWords(founderWords.dream, content.summary));
   const shareUrl = `${APP_URL}/${locale}/projects/${slug}`;
   const shareText = shareDescription({ summary: content.summary, dream: founderWords.dream, description: content.description }) ?? undefined;
   // The team: whoever only follows isn't one of them (Teamet counts the same).

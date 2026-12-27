@@ -40,6 +40,10 @@ const PLACE: Record<string, string> = {
 // Grid order: row by row, so the spans fall into place.
 const ORDER = ["purpose", "impact", "jobs", "solution", "uvp", "advantage", "segments", "metrics", "channels", "cost", "revenue"];
 
+// Where a long Swedish word may break in a narrow block. Browsers without
+// Swedish hyphenation otherwise cut it anywhere ("Kundsegme-nt").
+const soft = (label: string) => label.replace(/(värde)(erbjudande)|(kund)(segment)/gi, (_, a, b, c, d) => (a ? `${a}\u00AD${b}` : `${c}\u00AD${d}`));
+
 const plain = (s: string) => s.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
 
 /** A block's text: four lines in the sheet; in the column as many whole lines
@@ -135,7 +139,7 @@ export default function DreamCanvasAside({
               }`}
             >
               <span className="flex flex-wrap items-center gap-1">
-                <span className="min-w-0 text-[11px] font-bold leading-tight text-dark-slate xl:text-xs xl:@min-[760px]:text-sm">{label}</span>
+                <span className="min-w-0 text-[11px] font-bold leading-tight text-dark-slate xl:text-xs xl:@min-[760px]:text-sm">{soft(label)}</span>
                 {isHere && <span className="shrink-0 rounded-full bg-seagrass px-1.5 text-[10px] font-semibold text-white">{t("here")}</span>}
               </span>
               <BlockText text={text} empty={t("empty")} />

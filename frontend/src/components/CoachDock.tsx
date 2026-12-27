@@ -24,7 +24,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import type { CoachState } from "@/lib/coach";
 import { loadCoach, loadCoachCorner, openCoach, sendToCoach, type CoachCorner } from "@/app/coach-actions";
-import { getOpenCard, OPEN_CARD_EVENT } from "@/lib/openCard";
+import { getOpenCard } from "@/lib/openCard";
 import CoachThread, { CoachMark } from "./CoachThread";
 import HelpPanel from "./HelpPanel";
 import { openConversations } from "./ConversationsPanel";
@@ -34,7 +34,8 @@ const DEFAULT_EVENT = "gt:coach:default-open";
 export const COACH_CORNER_EVENT = "gt:coach:corner";
 // Whether the coach has a sentence waiting (the bottom bar's dot on a phone).
 export const COACH_NUDGE_EVENT = "gt:coach:nudge";
-const BUBBLE_SEEN_KEY = "gt:coach:bubble-seen";
+// Coach or Hjälp at the last check, so the button has its right name at once.
+const AVAILABLE_KEY = "gt:coach:available";
 const DISMISSED_KEY = "gt:coach:dismissed";
 const PANEL_KEY = "gt:coach:panel";
 const REFRESH_MS = 10 * 60 * 1000;
@@ -69,6 +70,16 @@ export function setCoachNudgeOnPage(on: boolean) {
 /** Whether the coach (not just Hjälp) was available at the last check. */
 export function isCoachDockAvailable() {
   return lastAvailable;
+}
+
+/** The last known answer in this browser; null before the first check. */
+export function rememberedCoach(): boolean | null {
+  try {
+    const v = localStorage.getItem(AVAILABLE_KEY);
+    return v === null ? null : v === "1";
+  } catch {
+    return null;
+  }
 }
 
 const today = () => new Date().toISOString().slice(0, 10);
@@ -134,19 +145,33 @@ export default function CoachDock() {
     return () => window.removeEventListener(NUDGE_ON_PAGE_EVENT, f);
   }, []);
   const available = !!corner?.available;
+  // What the button is called: the last known answer until this check is in.
+  // Before the very first one it waits, instead of changing its name.
+  const [named, setNamed] = useState<boolean | null>(null);
 
   const refresh = useCallback(() => {
     loadCoachCorner(locale)
       .then((c) => {
         setCorner(c);
         lastAvailable = !!c?.available;
+        setNamed(lastAvailable);
+        try {
+          localStorage.setItem(AVAILABLE_KEY, lastAvailable ? "1" : "0");
+        } catch {
+          // Blocked storage: the name waits for the check next time too.
+        }
         window.dispatchEvent(new CustomEvent(COACH_CORNER_EVENT, { detail: { available: !!c?.available } }));
       })
-      .catch(() => {});
+      .catch(() => {
+        setNamed((n) => n ?? false);
+        // The phone's tab must not keep waiting either.
+        if (rememberedCoach() === null) window.dispatchEvent(new CustomEvent(COACH_CORNER_EVENT, { detail: { available: false } }));
+      });
   }, [locale]);
 
   useEffect(() => {
     setDismissed(readDismissed());
+    setNamed((n) => n ?? rememberedCoach());
     refresh();
     const id = setInterval(refresh, REFRESH_MS);
     return () => clearInterval(id);
@@ -245,36 +270,9 @@ export default function CoachDock() {
   });
 
   const nudge = corner?.nudge && !dismissed.includes(corner.nudge.id) && !onPage ? corner.nudge : null;
-  // On a phone the sentence covers the page's own buttons (L5 read-through,
-  // 19 Dec), so it shows on the first page it appears on this session; after
-  // that only a dot on the bottom bar's Coach tab says it's there.
-  const [phoneQuiet, setPhoneQuiet] = useState(false);
-  // A card open in a dialog: on a phone the sentence would cover its buttons.
-  const [cardOpen, setCardOpen] = useState(false);
-  useEffect(() => {
-    const f = () => setCardOpen(!!getOpenCard() && window.matchMedia("(max-width: 767px)").matches);
-    f();
-    window.addEventListener(OPEN_CARD_EVENT, f);
-    return () => window.removeEventListener(OPEN_CARD_EVENT, f);
-  }, []);
-  useEffect(() => {
-    if (!nudge) return;
-    let quiet = false;
-    try {
-      // `left`: the person has moved on from the page where it first showed,
-      // so coming back to that page (A → B → A) keeps it quiet too.
-      const seen = JSON.parse(sessionStorage.getItem(BUBBLE_SEEN_KEY) ?? "null") as { id: string; path: string; left?: boolean } | null;
-      if (!seen || seen.id !== nudge.id) sessionStorage.setItem(BUBBLE_SEEN_KEY, JSON.stringify({ id: nudge.id, path: pathname }));
-      else {
-        const left = seen.left || seen.path !== pathname;
-        if (left && !seen.left) sessionStorage.setItem(BUBBLE_SEEN_KEY, JSON.stringify({ ...seen, left: true }));
-        quiet = left && window.matchMedia("(max-width: 767px)").matches;
-      }
-    } catch {
-      // Blocked storage: the sentence shows as before.
-    }
-    setPhoneQuiet(quiet);
-  }, [nudge, pathname]);
+  // On a phone the sentence would cover the page's own list and buttons, so
+  // there a dot on the bottom bar's Coach tab says it's there, and it stands
+  // first when the coach is opened.
   useEffect(() => {
     window.dispatchEvent(new CustomEvent(COACH_NUDGE_EVENT, { detail: { waiting: !!nudge } }));
   }, [nudge]);
@@ -297,8 +295,8 @@ export default function CoachDock() {
           open and the coach is told about that card (#663); below the panel. */}
       {!open && (
         <div className="coach-dock-corner pointer-events-none fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom,0px))] right-3 z-[55] flex flex-col items-end gap-2 md:bottom-4 md:right-4">
-          {nudge && !phoneQuiet && !cardOpen && (
-            <div role="status" className="pointer-events-auto w-[min(300px,calc(100vw-24px))] rounded-2xl rounded-br-sm border border-[#E4E4DF] bg-white p-3.5 text-dark-slate shadow-[0_12px_32px_-12px_rgba(37,51,49,.25)]">
+          {nudge && (
+            <div role="status" className="pointer-events-auto hidden md:block w-[min(300px,calc(100vw-24px))] rounded-2xl rounded-br-sm border border-[#E4E4DF] bg-white p-3.5 text-dark-slate shadow-[0_12px_32px_-12px_rgba(37,51,49,.25)]">
               <div className="flex items-start gap-2">
                 {nudge.doItHref ? (
                   <Link href={nudge.doItHref} className="flex-1 text-left text-sm leading-snug underline decoration-dark-slate/30 underline-offset-2 hover:decoration-dark-slate">
@@ -318,7 +316,7 @@ export default function CoachDock() {
               </button>
             </div>
           )}
-          {available ? (
+          {named === null ? null : named ? (
             <button
               ref={cornerRef}
               type="button"
@@ -378,6 +376,18 @@ export default function CoachDock() {
                 ×
               </button>
             </div>
+            {/* On a phone the sentence stands here. That the coach waits for an answer shows in the conversation itself. */}
+            {tab === "coach" && nudge && !nudge.replies && (
+              <div className="border-b border-[#E4E4DF] bg-[#F4FAFF] px-4 py-3 text-sm leading-snug md:hidden">
+                {nudge.doItHref || nudge.href ? (
+                  <Link href={(nudge.doItHref ?? nudge.href)!} onClick={close} className="flex min-h-11 items-center font-semibold underline underline-offset-2">
+                    {nudge.text}
+                  </Link>
+                ) : (
+                  nudge.text
+                )}
+              </div>
+            )}
             {tab === "coach" ? (
               coach ? (
                 <CoachThread
