@@ -10,11 +10,12 @@ import { isProjectPage } from "@/lib/projectPagePath";
 // everywhere else it means an agent did something or offers help.
 const PEOPLE = ["gron", "bla", "rod", "orange"] as const;
 
-// Day: the start page, about and the rest. Morning: dreams, projects and your
+// Sunset: the start page, whose light follows the day (#1020). Day: about and the rest. Morning: dreams, projects and your
 // own work. Evening: organisations, challenges and funding calls. Open: a
 // project's own pages, where the page's sky runs on behind the hills (ProjectSky,
 // which also makes it see-through in the project's work rooms).
 const LIGHT = {
+  sunset: { sky: "linear-gradient(#FFE3C4, #FFD3A8 26%, #FFB98A 55%, #F2A0A0)", land: "none", veil: "linear-gradient(rgba(255,170,100,0), rgba(255,150,80,.46) 40%, rgba(255,190,110,.10) 85%)" },
   open: { sky: "transparent", land: "none", veil: "transparent" },
   day: { sky: "linear-gradient(#FCFCFB, #CFE5FB 45%, #A9D5FB)", land: "none", veil: "transparent" },
   morning: { sky: "linear-gradient(#FCFCFB, #FFEBD6 45%, #FFD3AE)", land: "saturate(1.1)", veil: "linear-gradient(rgba(255,196,130,0), rgba(255,190,120,.42) 45%, rgba(255,200,120,.1) 85%)" },
@@ -22,6 +23,7 @@ const LIGHT = {
 } as const;
 
 function lightFor(path: string): keyof typeof LIGHT {
+  if (path === "/") return "sunset";
   if (isProjectPage(path)) return "open";
   if (/^\/(projects|ideas|ideaverkstad|micro-tasks|dashboard|my-goodtribes)(\/|$)/.test(path)) return "morning";
   if (/^\/(org|challenges|utlysningar)(\/|$)/.test(path)) return "evening";

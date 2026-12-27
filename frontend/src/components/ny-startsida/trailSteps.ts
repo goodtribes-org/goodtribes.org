@@ -34,3 +34,13 @@ export function stepsAlong(curve: Curve, { walker, walkers, scale }: { walker: n
   }
   return steps;
 }
+
+/** When a step in a tall drawing appears: as it comes a bit up in the window.
+ *  `height` is the drawing's, `screen` the window's, in the same pixels. The
+ *  very last ones are held back from the end, which a page's bottom never reaches. */
+export function showsAt(step: string, height: number, screen: number): string {
+  const y = Number(step.match(/translate\(\S+ (\S+?)\)/)?.[1] ?? 0);
+  const last = Math.max(1, (height / (height + screen)) * 100 - 4);
+  const start = Math.min(last, Math.max(1, ((y + screen * 0.22) / (height + screen)) * 100));
+  return `cover ${start.toFixed(1)}% cover ${(start + 1.5).toFixed(1)}%`;
+}

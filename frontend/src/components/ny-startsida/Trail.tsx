@@ -69,12 +69,12 @@ export default function Trail({ phase, title, body, to }: { phase: TrailPhase; t
   const [a, b] = to === "left" ? [992, 240] : [240, 992];
   // The first prints come down from the hill in the picture.
   const arriving: Curve = first
-    ? [[690, -20], [686, 10], [640, 14], [624, 52]]
+    ? [[880, -30], [850, 20], [690, -10], [640, 50]]
     : [[a, 0], [a, 90], [a + s * 60, 100], [616 - s * 200, 100]];
   const leaving: Curve = [[616 + s * 200, 100], [b - s * 50, 100], [b, 110], [b, 200]];
   return (
     <div data-trail className="relative h-[150px] lg:aspect-[1232/200] lg:h-auto">
-      <svg viewBox="0 0 1232 200" className="absolute inset-0 hidden h-full w-full lg:block" aria-hidden>
+      <svg viewBox="0 0 1232 200" className="absolute inset-0 hidden h-full w-full overflow-visible lg:block" aria-hidden>
         <Leg curve={arriving} walkers={walkers} scale={1} from={10} to={22} />
         <Leg curve={leaving} walkers={walkers} scale={1} from={24} to={38} />
       </svg>
@@ -97,16 +97,14 @@ export default function Trail({ phase, title, body, to }: { phase: TrailPhase; t
   );
 }
 
-/** All four together: from the last panel into the middle, or straight down. */
+/** All four together, on a phone: from the last panel into the middle, or
+ *  straight down. Wide windows have HomeTrail. */
 export function TogetherTrail({ straight = false }: { straight?: boolean }) {
-  const [wide, narrow] = straight ? [616, 175] : [240, 110];
+  const x = straight ? 175 : 110;
   return (
-    <div data-trail className="relative h-[120px] lg:aspect-[1232/210] lg:h-auto" aria-hidden>
-      <svg viewBox="0 0 1232 210" className="absolute inset-0 hidden h-full w-full lg:block">
-        <Leg curve={[[wide, 6], [wide, 120], [616, 90], [616, 206]]} walkers={4} scale={1} from={10} to={36} />
-      </svg>
-      <svg viewBox="0 0 350 120" className="absolute left-1/2 top-0 h-[120px] w-[350px] -translate-x-1/2 lg:hidden">
-        <Leg curve={[[narrow, 4], [narrow, 60], [175, 60], [175, 118]]} walkers={4} scale={0.62} from={10} to={32} />
+    <div data-trail className="relative h-[110px] lg:hidden" aria-hidden>
+      <svg viewBox="0 0 350 110" className="absolute left-1/2 top-0 h-[110px] w-[350px] -translate-x-1/2">
+        <Leg curve={[[x, 4], [x, 55], [175, 55], [175, 108]]} walkers={4} scale={0.62} from={10} to={32} />
       </svg>
     </div>
   );
