@@ -86,7 +86,7 @@ export type RawCard = {
 // (mintCardCompletion). Those are for creating/approving, not the work, so
 // the timeline leaves them out: "+20 ✦" means what the doers got.
 const BONUS_REASONS = ["Kortskapare-bonus:", "Godkännande-bonus:"];
-const isWorkPayout = (reason: string) => !BONUS_REASONS.some((b) => reason.startsWith(b));
+export const isWorkPayout = (reason: string) => !BONUS_REASONS.some((b) => reason.startsWith(b));
 
 function toCard(c: RawCard): TimelineCard {
   const byUser = new Map<string, { person: TimelinePerson; tokens: number }>();
