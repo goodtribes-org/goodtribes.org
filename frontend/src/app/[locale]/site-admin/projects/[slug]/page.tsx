@@ -7,6 +7,7 @@ import OwnerTransferPanel from "./OwnerTransferPanel";
 import StewardshipHistory from "@/components/StewardshipHistory";
 import ReleasedDreamPanel from "./ReleasedDreamPanel";
 import { getHandoverStatus } from "@/lib/dreamHandover";
+import TranslationSuggestPanel from "@/app/[locale]/projects/[slug]/(workspace)/edit/TranslationSuggestPanel";
 
 // Site-admin never needs project membership to reach this page — the
 // site-admin/layout.tsx guard already requires isSiteAdmin, and
@@ -29,6 +30,7 @@ export default async function AdminProjectDetailPage({
       owner: { select: { id: true, name: true, email: true, image: true } },
       phase: true,
       abandonedAt: true,
+      translations: { where: { locale: "en" }, select: { title: true, summary: true, description: true } },
       ownershipInterests: { orderBy: { createdAt: "asc" }, select: { userId: true, message: true, createdAt: true, user: { select: { name: true } } } },
     },
   });
@@ -61,6 +63,12 @@ export default async function AdminProjectDetailPage({
         />
       )}
       <OwnerTransferPanel slug={project.slug} currentOwner={project.owner} />
+      {/* The edit page is for the project's own leads. upsertProjectTranslation
+          already lets a site admin save, and a project led by an agent has
+          nobody else who can. */}
+      <div className="my-8">
+        <TranslationSuggestPanel projectId={project.id} existing={project.translations[0] ?? null} />
+      </div>
       <StewardshipHistory projectId={project.id} locale={locale} />
     </div>
   );
