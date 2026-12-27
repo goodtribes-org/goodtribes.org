@@ -61,9 +61,12 @@ export async function resolveThanksTarget(targetType: ThankableType, targetId: s
         select: { userId: true, type: true, payload: true, project: { select: { id: true, slug: true, title: true, hiddenAt: true } } },
       });
       if (!a || !a.project || a.project.hiddenAt) return null;
-      const title = (a.payload as { title?: string } | null)?.title;
+      const { title, cardId } = (a.payload ?? {}) as { title?: string; cardId?: string };
       const kind = a.type === "task_completed" && title ? "completedTask" : a.type === "member_joined" ? "joinedProject" : "contributed";
-      return { recipientId: a.userId, href: `/projects/${a.project.slug}`, projectId: a.project.id, kind, project: a.project.title, title };
+      // The event is by whoever moved the card to Done, often the lead who
+      // approved it. The thanks are for the one who did the work.
+      const card = kind === "completedTask" && cardId ? await prisma.kanbanCard.findUnique({ where: { id: cardId }, select: { assigneeId: true } }) : null;
+      return { recipientId: card?.assigneeId ?? a.userId, href: `/projects/${a.project.slug}`, projectId: a.project.id, kind, project: a.project.title, title };
     }
     case "phaseGate": {
       // Månadens framsteg (#537): a published project went on from a phase.

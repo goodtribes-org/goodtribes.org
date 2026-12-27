@@ -74,6 +74,16 @@ export default async function MyGoodTribesPage({
   const { tab: requested, skill } = await searchParams;
   const activeTab: TabKey = (tabs.find((x) => x.key === requested)?.key ?? "tasks") as TabKey;
 
+  // Min dag has the whole page (#1044); the other tabs are links beside it.
+  if (activeTab === "tasks") {
+    return (
+      <>
+        <VolunteerTourGate show={!tourUser?.tourDismissedAt} />
+        <TasksTab userId={userId} email={session.user.email} me={{ name: session.user.name ?? null, image: session.user.image ?? null }} tabs={tabs.filter((x) => x.key !== "tasks").map((x) => ({ href: `/my-goodtribes?tab=${x.key}`, label: t(x.labelKey) }))} />
+      </>
+    );
+  }
+
   return (
     <div className="space-y-6">
       <VolunteerTourGate show={!tourUser?.tourDismissedAt} />
@@ -82,7 +92,7 @@ export default async function MyGoodTribesPage({
         <div>
           <p className="text-sm font-bold uppercase tracking-[.12em] text-[#C2410C]">{t("eyebrow")}</p>
           <h1 className="text-3xl font-bold">
-            {activeTab === "tasks" ? (session.user.name ? t("dayWithName", { name: session.user.name.split(" ")[0] }) : t("dayNoName")) : session.user.name ? t("greetingWithName", { name: session.user.name.split(" ")[0] }) : t("greetingNoName")}
+            {session.user.name ? t("greetingWithName", { name: session.user.name.split(" ")[0] }) : t("greetingNoName")}
           </h1>
         </div>
         <Link href="/projects/new" className="hidden bg-coral text-white sm:block text-sm font-medium px-4 py-2 rounded-md hover:bg-watermelon transition-colors">
@@ -119,7 +129,6 @@ export default async function MyGoodTribesPage({
           </div>
         </>
       )}
-      {activeTab === "tasks" && <TasksTab userId={userId} email={session.user.email} />}
       {activeTab === "calendar" && <CalendarTab userId={userId} locale={locale} />}
       {activeTab === "following" && <FollowingTab userId={userId} locale={locale} />}
       {activeTab === "activity" && <ActivityTab userId={userId} t={t} />}

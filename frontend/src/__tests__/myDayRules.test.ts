@@ -1,4 +1,5 @@
-import { buildDay, dayKey, daysLeft, withFirst, type DayItem } from "@/lib/myDayRules";
+import { SPARE, apart, dayColors } from "@/lib/dayColors";
+import { buildDay, dayKey, daysLeft, withFirst, type DayBox, type DayItem } from "@/lib/myDayRules";
 
 const now = new Date("2026-12-26T12:00:00Z");
 const d = (s: string) => new Date(`${s}T00:00:00Z`);
@@ -44,5 +45,37 @@ describe("Min dag", () => {
   it("never brings back something I put off as the first thing", () => {
     const day = withFirst(buildDay([card("a")], new Map([["task:a", d("2027-01-02")]]), now));
     expect(day.now).toEqual([]);
+  });
+  it("keeps something where I put it, and still says why it was urgent", () => {
+    const mine = new Map<string, DayBox>([["task:a", "help"], ["review:b", "plan"]]);
+    const day = buildDay([card("a", { due: d("2026-12-24") }), card("review:b", { kind: "answer", column: null }), card("c", { column: "REVIEW" })], new Map(), now, new Map([...mine, ["task:c", "now" as const]]));
+    expect(day.help[0]).toMatchObject({ id: "a", reason: "overdue", chosen: true });
+    expect(day.plan[0]).toMatchObject({ reason: "answer", chosen: true });
+    // What others hold is never mine to do, wherever I had it.
+    expect(day.waiting.map((x) => x.id)).toEqual(["c"]);
+    expect(day.now).toEqual([]);
+  });
+  it("adds nothing to Gör nu once I have moved things myself", () => {
+    const items = [card("a"), card("b")];
+    expect(withFirst(buildDay(items, new Map(), now)).now).toHaveLength(1);
+    expect(withFirst(buildDay(items, new Map(), now, new Map([["task:a", "later"]]))).now).toEqual([]);
+  });
+  it("puts what waits for my answer in Gör nu, under its own key", () => {
+    const x = card("poll:p", { kind: "answer", column: null });
+    expect(boxOf(x)).toBe("now:answer");
+    expect(dayKey(x)).toBe("poll:p");
+  });
+});
+
+describe("the projects' colours on Min dag", () => {
+  it("tells two red projects apart, and leaves the first as it is", () => {
+    const c = dayColors([{ slug: "a", color: "#C5192D" }, { slug: "b", color: "#C92A14" }, { slug: "c", color: "#C41B30" }]);
+    expect(c.get("a")).toBe("#C5192D");
+    const all = [...c.values()];
+    for (const [i, x] of all.entries()) for (const y of all.slice(i + 1)) expect(apart(x, y)).toBeGreaterThan(0.12);
+  });
+  it("carries white text", () => {
+    const lum = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((n, v, i) => n + v * [0.2126, 0.7152, 0.0722][i], 0);
+    for (const c of SPARE) expect(1.05 / (lum(c) + 0.05)).toBeGreaterThan(4.5);
   });
 });

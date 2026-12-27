@@ -333,6 +333,37 @@ model TodoSnooze {
   @@unique([userId, key])
 }
 
+// Min dag (#1044): where I have put something myself, before the rules in
+// lib/myDayRules.ts. Mine alone: it is never a status, and nobody is told.
+// key is the row's dayKey ("task:<id>", "own:<id>", "review:<id>", ...).
+model DayChoice {
+  userId    String
+  user      User     @relation("DayChoices", fields: [userId], references: [id], onDelete: Cascade)
+  key       String
+  box       DayBox
+  updatedAt DateTime @updatedAt
+
+  @@id([userId, key])
+}
+
+enum DayBox {
+  NOW
+  PLAN
+  HELP
+  LATER
+}
+
+// Today's goal and the few things with a star. One row per person, written
+// over: another day (Swedish date, YYYY-MM-DD) starts empty.
+model DayPlan {
+  userId    String   @id
+  user      User     @relation("DayPlan", fields: [userId], references: [id], onDelete: Cascade)
+  day       String
+  goal      String   @default("")
+  stars     String[] @default([])
+  updatedAt DateTime @updatedAt
+}
+
 model WikiPage {
   id           String   @id @default(cuid())
   projectSlug  String
