@@ -5,7 +5,7 @@ import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { useState } from "react";
 import { Search } from "lucide-react";
 import TabRow from "@/components/TabRow";
-import { provenPageOpen } from "@/lib/provenOpen";
+import { borrowPageOpen } from "@/lib/borrowOpen";
 
 // Upptäck (målbilden, steg B, #685): one page with tabs. The lists stay where
 // they are (their filters, sorting and addresses unchanged); this bar on top
@@ -16,7 +16,7 @@ export const DISCOVER_TABS = [
   { key: "dreams", href: "/ideas", labelKey: "dreams" },
   { key: "challenges", href: "/challenges", labelKey: "challenges" },
   // Only once someone else can open it (#1028).
-  ...(provenPageOpen() ? [{ key: "proven", href: "/det-fungerar-redan", labelKey: "proven" } as const] : []),
+  ...(borrowPageOpen() ? [{ key: "borrow", href: "/lana-en-ide", labelKey: "borrow" } as const] : []),
   { key: "calls", href: "/utlysningar", labelKey: "calls" },
   { key: "finished", href: "/hall-of-impact", labelKey: "finished" },
 ] as const;
@@ -26,7 +26,7 @@ export function activeDiscoverTab(pathname: string): string | null {
 }
 
 // The line under the tab is in the list's colour (components/listsida).
-const LINE: Record<string, string> = { projects: "navy", tasks: "seagrass", dreams: "coral", challenges: "watermelon", proven: "seagrass", calls: "seagrass", finished: "watermelon" };
+const LINE: Record<string, string> = { projects: "navy", tasks: "seagrass", dreams: "coral", challenges: "watermelon", borrow: "seagrass", calls: "seagrass", finished: "watermelon" };
 
 // search: false on /search itself, which has its own box. large: the start
 // page's look, on the lists that have it (/projects), which bring their own search.
