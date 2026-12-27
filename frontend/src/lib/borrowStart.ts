@@ -14,8 +14,8 @@ export async function borrowAccess(userId: string | null | undefined) {
 }
 
 const WORDS = {
-  sv: { titleIn: "i", wiki: "Idén vi lånade", wikiSlug: "iden-vi-lanade", basis: "Bygger på", own: "Så vill vi göra", thought: "Tanken att låna", keep: "Behåll det här", change: "Gör det till ert", good: "Bra att veta", ask: "Fråga först", stop: "När stannar vi?", from: "Härifrån kommer den", sources: "Så vet vi det här" },
-  en: { titleIn: "in", wiki: "The idea we borrowed", wikiSlug: "the-idea-we-borrowed", basis: "Builds on", own: "How we want to do it", thought: "The thought to borrow", keep: "Keep this", change: "Make it yours", good: "Good to know", ask: "Ask first", stop: "When do we stop?", from: "Where it comes from", sources: "How we know this" },
+  sv: { titleIn: "i", wiki: "Idén vi lånade", wikiSlug: "iden-vi-lanade", basis: "Bygger på", own: "Så vill vi göra", thought: "Tanken att låna", keep: "Behåll det här", change: "Gör det till ert", good: "Bra att veta", ask: "Innan ni börjar", stop: "När stannar vi?", from: "Härifrån kommer den", sources: "Så vet vi det här" },
+  en: { titleIn: "in", wiki: "The idea we borrowed", wikiSlug: "the-idea-we-borrowed", basis: "Builds on", own: "How we want to do it", thought: "The thought to borrow", keep: "Keep this", change: "Make it yours", good: "Good to know", ask: "Before you begin", stop: "When do we stop?", from: "Where it comes from", sources: "How we know this" },
 };
 
 /** "Repair Café, Amsterdam, Nederländerna": where the idea comes from, in one line. */

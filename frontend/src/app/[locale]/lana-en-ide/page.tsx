@@ -43,17 +43,21 @@ export default async function BorrowPage({ searchParams }: Props) {
   const t = await getTranslations("BorrowIdeas");
   const l = lang(await getLocale());
   const url = (topicKey?: string, wayKey?: string) => listUrl(BASE, {}, { topic: topicKey, way: wayKey });
-  const found = BORROW_IDEAS.filter((x) => sees(x.id) && (!topic || x.topic === topic) && (!way || x.way === way)).sort((a, b) => rank(a) - rank(b));
+  const visible = BORROW_IDEAS.filter((x) => sees(x.id));
+  // Only choices that lead somewhere: few ideas are open to begin with.
+  const topics = TOPICS.filter((k) => k === topic || visible.some((x) => x.topic === k));
+  const ways = WAYS.filter((k) => k === way || visible.some((x) => x.way === k));
+  const found = visible.filter((x) => (!topic || x.topic === topic) && (!way || x.way === way)).sort((a, b) => rank(a) - rank(b));
   const shown = topic || way || search.all ? found : found.slice(0, FRONT.length);
   return (
     <ListPage value="live" base={BASE} params={{}} heading={t("title")} body={t("intro")}>
       <nav aria-label={t("topicLabel")} className={CHIP_ROW}>
         <Link href={url(undefined, way)} scroll={false} aria-current={topic ? undefined : "page"} className={chip("live", !topic)}>{t("topic.all")}</Link>
-        {TOPICS.map((k) => <Link key={k} href={url(k, way)} scroll={false} aria-current={topic === k ? "page" : undefined} className={chip("live", topic === k)}>{t(`topic.${k}`)}</Link>)}
+        {topics.map((k) => <Link key={k} href={url(k, way)} scroll={false} aria-current={topic === k ? "page" : undefined} className={chip("live", topic === k)}>{t(`topic.${k}`)}</Link>)}
       </nav>
       <nav aria-label={t("wayLabel")} className="mb-7 mt-4 flex flex-wrap items-center gap-x-6 gap-y-1 text-lg">
         <span className="font-extrabold">{t("iWant")}</span>
-        {([undefined, ...WAYS] as const).map((k) => <Link key={k ?? "all"} href={url(topic, k)} scroll={false} aria-current={way === k ? "page" : undefined} className={`inline-flex min-h-11 items-center underline-offset-[6px] hover:underline focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-seagrass ${way === k ? "font-bold text-seagrass underline decoration-[3px]" : ""}`}>{t(`want.${k ?? "all"}`)}</Link>)}
+        {([undefined, ...ways]).map((k) => <Link key={k ?? "all"} href={url(topic, k)} scroll={false} aria-current={way === k ? "page" : undefined} className={`inline-flex min-h-11 items-center underline-offset-[6px] hover:underline focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-seagrass ${way === k ? "font-bold text-seagrass underline decoration-[3px]" : ""}`}>{t(`want.${k ?? "all"}`)}</Link>)}
       </nav>
       <p role="status" className="sr-only">{t("count", { count: found.length })}</p>
       {found.length === 0 && <p className="rounded-[20px] bg-[#DDF0CF] p-8 text-xl">{t("empty")}</p>}
