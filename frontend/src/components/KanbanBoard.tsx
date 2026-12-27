@@ -271,7 +271,10 @@ export default function KanbanBoard({
     // Gone, or no longer yours to see: say so, show nothing of it (#840).
     else setMoveError(t("cardUnavailable"));
     // Only that one: the step filter (?steg=) and other choices stay (Codex, #840).
-    dropParam("card");
+    // After this tick: on a fresh page Next starts listening to the address
+    // only once its own effects have run, and would miss that it is gone.
+    const id = setTimeout(() => dropParam("card"), 0);
+    return () => clearTimeout(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cardParam]);
 
