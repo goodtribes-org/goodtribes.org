@@ -26,7 +26,7 @@ import ConsentGate from "@/components/ConsentGate";
 import StaleVersionReload from "@/components/StaleVersionReload";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
-import LogoMark from "@/components/LogoMark";
+import LogoMark, { LogoName } from "@/components/LogoMark";
 import { auth } from "@/auth";
 import { isSiteAdmin } from "@/lib/authz";
 import { getAgreementTexts, getFooterPages } from "@/lib/sitePages";
@@ -78,11 +78,11 @@ export async function generateMetadata({
         // SVG first: browsers that support it (Chrome, Firefox, Edge) use this
         // crisp vector at any zoom/DPI instead of the PNGs below, which stay
         // as the fallback for Safari and older browsers with no SVG support.
-        { url: "/img/goodtribes-mark.svg", type: "image/svg+xml" },
-        { url: "/icons/favicon-32.png?v=4", sizes: "32x32", type: "image/png" },
-        { url: "/icons/favicon-16.png?v=4", sizes: "16x16", type: "image/png" },
+        { url: "/img/goodtribes-mark.svg?v=5", type: "image/svg+xml" },
+        { url: "/icons/favicon-32.png?v=5", sizes: "32x32", type: "image/png" },
+        { url: "/icons/favicon-16.png?v=5", sizes: "16x16", type: "image/png" },
       ],
-      apple: [{ url: "/icons/apple-touch-icon.png?v=4", sizes: "180x180", type: "image/png" }],
+      apple: [{ url: "/icons/apple-touch-icon.png?v=5", sizes: "180x180", type: "image/png" }],
     },
   };
 }
@@ -161,15 +161,15 @@ export default async function LocaleLayout({
             {/* Besök per sida och dag (#683): the page pattern only, no cookie. */}
           <UserEventsProvider enabled={!!session?.user}>
             <SiteHeader>
-              <nav className="relative w-full h-[74px] pl-3 pr-6 flex items-center gap-4">
+              <nav className="relative w-full h-[74px] pl-3 pr-6 flex items-center gap-4 max-[359px]:gap-2 max-[359px]:pr-3">
                 <SideMenu />
                 {/* Project pages portal their name into #project-title-slot and set
                     data-project on this wrapper (ProjectTopNav), which swaps
                     "GoodTribes BETA" for just the project name. */}
                 <div id="site-brand" className="group/brand flex min-w-0 shrink items-center gap-2.5">
-                  <Link href="/" aria-label="GoodTribes.org" className="shrink-0 flex items-center gap-2.5">
-                    <LogoMark size={36} />
-                    <span className="hidden sm:inline group-data-[project]/brand:hidden text-dark-slate font-semibold text-[22px] tracking-tight">GoodTribes</span>
+                  <Link href="/" aria-label="GoodTribes.org" className="shrink-0 flex items-center gap-1.5">
+                    <LogoMark size={37} />
+                    <LogoName height={17} className="hidden shrink-0 sm:block group-data-[project]/brand:hidden" />
                   </Link>
                   <div id="project-title-slot" className="hidden md:flex md:empty:hidden min-w-0 max-w-[24rem] shrink items-center gap-2" />
                   <span className="hidden sm:inline group-data-[project]/brand:hidden shrink-0 text-[10px] font-semibold uppercase tracking-wide text-seagrass bg-seagrass/10 border border-seagrass/30 rounded-full px-2 py-0.5">

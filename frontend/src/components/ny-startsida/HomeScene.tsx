@@ -33,7 +33,7 @@ export default async function HomeScene({ locale, hasTasks }: { locale: Locale; 
       <picture>
         {/* Only the picture that shows is fetched. */}
         <source media="(min-width: 1024px)" srcSet={NOTHING} />
-        <img src={`${hill}-mobil.webp`} alt="" fetchPriority="high" className="pointer-events-none absolute inset-x-0 top-[var(--home-header-h,75px)] h-[290px] w-full select-none object-cover object-[62%_30%] [mask-image:linear-gradient(to_bottom,black_82%,transparent)] sm:h-[480px] lg:hidden" />
+        <img src={`${hill}-mobil.webp`} alt="" fetchPriority="high" className="pointer-events-none absolute inset-x-0 top-[var(--home-header-h,75px)] h-[290px] w-full select-none object-cover object-[62%_30%] [mask-image:linear-gradient(to_bottom,black_82%,transparent)] sm:h-[480px] sm:object-top lg:hidden" />
       </picture>
       <img src="/img/home/kullen-sjo.webp" alt="" className="pointer-events-none absolute inset-y-0 left-0 hidden h-full w-full select-none object-cover lg:block" />
       {/* Always whole: its right edge is the window's, and it's never wider than
