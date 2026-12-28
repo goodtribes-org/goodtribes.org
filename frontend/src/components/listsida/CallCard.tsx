@@ -38,7 +38,7 @@ export default function CallCard({ call }: { call: CallCardData }) {
         <span className="mt-auto pt-4 text-[15px] font-semibold leading-snug">{call.fundingSource.name}</span>
         {who && <span className="mt-0.5 text-[15px] leading-snug text-[#4A514D]">{call.applicantTypes.length > 2 ? t("forWhomMore", { who }) : t("forWhom", { who })}</span>}
         <span className={`mt-3 flex min-h-8 items-center justify-between gap-2 text-[15px] font-semibold ${green.link}`}>
-          <span className={days !== null && days <= URGENT_DAYS ? "rounded-full bg-coral px-3 py-1 text-[#1B1F1D]" : ""}>{days === null ? t("rollingLong") : t("daysLeft", { days })}</span>
+          <span className={days !== null && days <= URGENT_DAYS ? "rounded-full bg-[#E25600] px-3 py-1 text-white" : ""}>{days === null ? t("rollingLong") : t("daysLeft", { days })}</span>
           <ArrowRight className="h-5 w-5 shrink-0 transition-transform group-hover:translate-x-1 motion-reduce:transition-none" aria-hidden />
         </span>
       </span>

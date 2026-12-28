@@ -122,7 +122,7 @@ export default async function ValueSections({ locale, data }: { locale: Locale; 
                       <Link href={`/projects/${d.slug}`} className="inline-flex items-center gap-2.5 rounded-full border-2 border-[#FF6500] bg-white py-1 pl-1 pr-4 text-base font-semibold leading-tight hover:bg-[#FFE6D3] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#1B1F1D]">
                         {d.image
                           ? <img src={d.image} alt="" loading="lazy" className="h-10 w-10 shrink-0 rounded-full object-cover" />
-                          : <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#FF6500]"><Lightbulb className="h-5 w-5" aria-hidden /></span>}
+                          : <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#E25600] text-white"><Lightbulb className="h-5 w-5" aria-hidden /></span>}
                         <span lang={d.lang}>{d.title}</span>
                       </Link>
                     </li>

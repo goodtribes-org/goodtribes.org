@@ -6,7 +6,7 @@ export const VALUES = {
   live: { id: "leva-gott", icon: Leaf, bg: "bg-seagrass", tint: "#DDF0CF", light: "#86D67F", ink: "text-white", person: "/img/home/vandrare-gron.webp" },
   feel: { id: "ma-gott", icon: ThumbsUp, bg: "bg-navy", tint: "#D3E6F5", light: "#8CC4F0", ink: "text-white", person: "/img/home/vandrare-bla.webp" },
   do: { id: "gora-gott", icon: Heart, bg: "bg-watermelon", tint: "#FFDFD8", light: "#FF9A8F", ink: "text-white", person: "/img/home/vandrare-rod.webp" },
-  dream: { id: "drom-gott", icon: Lightbulb, bg: "bg-coral", tint: "#FFE5CC", light: "#FFB066", ink: "text-[#1B1F1D]", person: "/img/home/vandrare-orange.webp" },
+  dream: { id: "drom-gott", icon: Lightbulb, bg: "bg-[#E25600]", tint: "#FFE5CC", light: "#FFB066", ink: "text-white", person: "/img/home/vandrare-orange.webp" },
 } as const;
 
 export type ValueKey = keyof typeof VALUES;

@@ -7,7 +7,7 @@ const TONES: Record<ValueKey, Tone> = {
   live: { on: "bg-seagrass text-white", hover: "hover:bg-[#DDF0CF]", tint: "bg-[#DDF0CF]", link: "text-seagrass", ring: "focus-visible:outline-seagrass" },
   feel: { on: "bg-navy text-white", hover: "hover:bg-[#D3E6F5]", tint: "bg-[#D3E6F5]", link: "text-navy", ring: "focus-visible:outline-navy" },
   do: { on: "bg-watermelon text-white", hover: "hover:bg-[#FFDFD8]", tint: "bg-[#FFDFD8]", link: "text-watermelon", ring: "focus-visible:outline-watermelon" },
-  dream: { on: "bg-coral text-[#1B1F1D]", hover: "hover:bg-[#FFE5CC]", tint: "bg-[#FFE5CC]", link: "text-[#B23C00]", ring: "focus-visible:outline-[#1B1F1D]" },
+  dream: { on: "bg-[#E25600] text-white", hover: "hover:bg-[#FFE5CC]", tint: "bg-[#FFE5CC]", link: "text-[#B23C00]", ring: "focus-visible:outline-[#1B1F1D]" },
 };
 export const tone = (value: ValueKey) => TONES[value];
 

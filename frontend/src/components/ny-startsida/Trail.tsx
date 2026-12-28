@@ -10,7 +10,7 @@ import { stepsAlong, type Curve } from "./trailSteps";
 // Each space leads to the phase on "Så fungerar det", which has it as its
 // anchor. The prints are decoration, so the page says the same thing without them.
 const PHASES = {
-  dream: { icon: Lightbulb, bg: "#FF6500", ink: "#1B1F1D" },
+  dream: { icon: Lightbulb, bg: "#E25600", ink: "#FFFFFF" },
   startup: { icon: Users, bg: "#12486C", ink: "#fff" },
   launch: { icon: Rocket, bg: "#0A7A0A", ink: "#fff" },
   establish: { icon: Layers, bg: "#0F6146", ink: "#fff" },
