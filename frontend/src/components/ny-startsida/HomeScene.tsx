@@ -32,19 +32,19 @@ export default async function HomeScene({ locale, hasTasks }: { locale: Locale; 
       <picture>
         {/* Only the picture that shows is fetched. */}
         <source media="(min-width: 1024px)" srcSet={NOTHING} />
-        <img src={`${hikers}-mobil.webp`} alt="" fetchPriority="high" className="pointer-events-none absolute inset-x-0 top-[var(--home-header-h,75px)] h-[290px] w-full select-none object-cover object-top [mask-image:linear-gradient(to_bottom,black_82%,transparent)] sm:h-[min(73vw,560px)] lg:hidden" />
+        <img src={`${hikers}-mobil.webp`} alt="" fetchPriority="high" className="pointer-events-none absolute inset-x-0 top-[var(--home-header-h,75px)] h-[290px] w-full select-none object-cover object-top [mask-image:linear-gradient(to_bottom,black_91%,transparent)] sm:h-[min(73vw,560px)] lg:hidden" />
       </picture>
       {/* Its right edge is the window's, and it's never wider than what keeps the
-          flag and the hikers clear of the text column (they start 38 % in). The
+          flag and the hikers clear of the text column (they start about a third in). The
           wrapper has the exact size, so nothing is worked out from the picture.
           The picture has sky enough for most windows; where it ends, the sky goes on.
           The light at the top keeps the menu readable. */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-y-0 right-0 hidden w-[min((100vw-604px)*1.6,(50vw-44px)*1.6,(min(100svh,980px)-192px)*1.95)] flex-col justify-end overflow-hidden pb-[142px] [mask-image:linear-gradient(to_right,transparent,black_34%)] lg:flex xl:pb-[118px] [@media(min-width:2200px)]:w-[1700px]"
+        className="pointer-events-none absolute inset-y-0 right-0 hidden w-[min((100vw-604px)*1.5,(50vw-44px)*1.5,(min(100svh,980px)-192px)*1.95)] flex-col justify-end overflow-hidden pb-[142px] [mask-image:linear-gradient(to_right,transparent,black_34%)] lg:flex xl:pb-[118px] [@media(min-width:2200px)]:w-[1700px]"
       >
         {/* The colours of the picture's own top edge, from left to right. */}
-        <div className="absolute inset-x-0 top-0 h-1/2 bg-[linear-gradient(to_right,#C7D1FC_0%,#9EBEFC_10%,#7AAEFD_20%,#559DFC_30%,#318FFA_45%,#1987F9_60%,#1986F9_80%,#1187F8_100%)]" />
+        <div className="absolute inset-x-0 top-0 h-1/2 bg-[linear-gradient(to_right,#FBFCFF_0%,#EFF6FF_10%,#E1EEFF_20%,#CEE5FE_25%,#AED4FE_30%,#79B6FD_38%,#6AAEFD_50%,#69AEFD_65%,#74B2FC_80%,#7DB6FC_100%)]" />
         <picture>
           <source media="(max-width: 1023px)" srcSet={NOTHING} />
           <img src={`${hikers}.webp`} alt="" fetchPriority="high" className="relative aspect-[2200/1761] w-full max-w-none shrink-0 select-none [mask-image:linear-gradient(to_bottom,transparent,black_14%)]" />
