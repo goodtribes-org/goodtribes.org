@@ -29,6 +29,7 @@ import SiteFooter from "@/components/SiteFooter";
 import LogoMark, { LogoName } from "@/components/LogoMark";
 import { auth } from "@/auth";
 import { isSiteAdmin } from "@/lib/authz";
+import TestJourneyBox from "@/components/provresa/TestJourneyBox";
 import { hasMoney } from "@/lib/money";
 import { getAgreementTexts, getFooterPages } from "@/lib/sitePages";
 
@@ -281,6 +282,7 @@ export default async function LocaleLayout({
             {session?.user && <PersonalBar />}
             {session?.user && <ConversationsPanel />}
             {session?.user && <CoachDock />}
+            <TestJourneyBox />
           </UserEventsProvider>
           </SessionProvider>
         </NextIntlClientProvider>

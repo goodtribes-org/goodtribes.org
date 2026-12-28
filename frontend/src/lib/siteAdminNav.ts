@@ -26,6 +26,7 @@ export const SITE_ADMIN_GROUPS: AdminNavGroup[] = [
     title: "Människor",
     items: [
       { href: "/site-admin/metrics", label: "Mätetal", short: "Mätetal" },
+      { href: "/site-admin/test-journeys", label: "Provresor" },
       { href: "/site-admin/users", label: "Användare" },
       { href: "/site-admin/organisations", label: "Organisationer" },
       { href: "/site-admin/council", label: "Granskningsrådet" },

@@ -1,0 +1,50 @@
+// Provresor (Niklas 2026-12-28): a person who has never seen the site walks
+// through it with the coach as host. No name, no account, nothing they type
+// on the pages. Everything is gone at `deleteAt`. See lib/testJourneys.ts.
+
+model TestJourney {
+  id         String            @id @default(cuid())
+  number     Int               @unique
+  token      String            @unique
+  hostName   String
+  // The link opens until here; whoever has started may finish until deleteAt.
+  openUntil  DateTime
+  deleteAt   DateTime
+  startedAt  DateTime?
+  // Did they say yes to showing which pages they open?
+  watch      Boolean           @default(false)
+  // Where they are: 0–2 the three tasks, 3 the questions at the end.
+  task       Int               @default(0)
+  question   Int               @default(0)
+  finishedAt DateTime?
+  stoppedAt  DateTime?
+  wipedAt    DateTime?
+  createdAt  DateTime          @default(now())
+  notes      TestJourneyNote[]
+
+  @@index([deleteAt])
+}
+
+enum TestJourneyNoteKind {
+  PAGE
+  STUCK
+  ANSWER
+  SKIPPED
+}
+
+model TestJourneyNote {
+  id        String              @id @default(cuid())
+  journeyId String
+  journey   TestJourney         @relation(fields: [journeyId], references: [id], onDelete: Cascade)
+  kind      TestJourneyNoteKind
+  task      Int
+  question  Int?
+  // The route pattern ("/projects/[slug]"), never the address itself.
+  page      String?
+  seconds   Int?
+  text      String?             @db.Text
+  createdAt DateTime            @default(now())
+
+  @@unique([journeyId, task, question])
+  @@index([journeyId, createdAt])
+}

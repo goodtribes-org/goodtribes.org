@@ -8,5 +8,8 @@ export function isProjectPage(path: string): boolean {
 // The foundation's own money, on the same sky.
 export const isMoneyPage = (path: string): boolean => /^\/ekonomi\/?$/.test(path);
 
+// So does a test journey's own page.
+export const isTestJourneyPage = (path: string): boolean => /^\/provresa\/[^/]+\/?$/.test(path);
+
 // A dream given away without a name stands on the same sky.
 export const isGivenDreamPage = (path: string): boolean => /^\/ideas\/given\/[^/]+\/?$/.test(path);
