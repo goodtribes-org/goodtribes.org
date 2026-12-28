@@ -3512,7 +3512,8 @@
     "tabMyWay": "Min väg",
     "tabConnections": "Kopplingar",
     "dayWithName": "Hej {name}! Vad är viktigast i dag?",
-    "dayNoName": "Vad är viktigast i dag?"
+    "dayNoName": "Vad är viktigast i dag?",
+    "tabJourney": "Min resa"
   },
   "MentorsPage": {
     "pageDescription": "Hitta en mentor inom GoodTribes-nätverket",
@@ -9739,5 +9740,101 @@
       "talk": "Prata med de andra",
       "see": "Se drömmen"
     }
+  },
+  "MyJourney": {
+    "back": "Min dag",
+    "title": "Min resa",
+    "onlyYou": "Bara du ser det här. Du väljer själv vad andra får se.",
+    "showAnswer": "Visa svaret på min sida",
+    "save": "Spara",
+    "saving": "Sparar …",
+    "another": "En annan fråga",
+    "allAnswered": "Du har svarat på allt. Ändra dina svar när du vill.",
+    "cancel": "Avbryt",
+    "change": "Ändra",
+    "addWords": "Skriv egna ord",
+    "emptyRemoves": "Töm rutan för att ta bort svaret.",
+    "yourWordsAbout": "Dina ord om: {what}",
+    "soFar": "Så här har det gått",
+    "nothingYet": "Här samlas det du gör. En halvtimme räcker för att komma igång.",
+    "findTask": "Hitta en uppgift",
+    "showAll": "Visa alla {count}",
+    "isShown": "Syns på min sida",
+    "isPrivate": "Bara jag ser den",
+    "showThis": "Visa på min sida: {what}",
+    "lockedProject": "Projektet är privat, så bara du ser det här",
+    "othersSee": "Det andra ser",
+    "othersCount": "{shown, plural, =0 {Inget av det här syns på din sida.} one {En del syns på din sida.} other {# delar syns på din sida.}}",
+    "pageClosed": "Din sida är stängd för andra. Inget av det här syns förrän du öppnar den.",
+    "seePage": "Se min sida",
+    "openPage": "Öppna min sida",
+    "said": {
+      "shown": "Sparat. Det syns nu på din sida.",
+      "shownLater": "Sparat. Det syns när du öppnar din sida för andra.",
+      "private": "Sparat, bara för dig.",
+      "error": "Det gick inte att spara. Försök igen.",
+      "crisis": "Det du skrev är sparat, och bara du ser det. Det gör mig också orolig för dig, och du förtjänar att få prata med en människa.\n\nÄr det akut, ring 112.\nMind Självmordslinjen: 90101, dygnet runt.\nSjukvårdsrådgivningen: 1177."
+    },
+    "values": {
+      "live": "Leva gott",
+      "feel": "Må gott",
+      "do": "Göra gott",
+      "dream": "Dröm gott/stort"
+    },
+    "questions": {
+      "arg": {
+        "ask": "Vad i världen gör dig så arg eller ledsen att du inte kan låta bli att bry dig?",
+        "hint": "Det första du tänker på räcker."
+      },
+      "pengar": {
+        "ask": "Vad skulle du göra med din tid om pengarna redan räckte?",
+        "hint": "En vanlig tisdag, inte en semester."
+      },
+      "tiden": {
+        "ask": "När glömde du senast bort tiden?",
+        "hint": "Vad gjorde du, och vilka var med?"
+      },
+      "aldrig": {
+        "ask": "Vad har du velat göra länge men aldrig sagt högt?",
+        "hint": "Du behöver inte visa det för någon."
+      },
+      "vem": {
+        "ask": "Vem trodde på dig innan du gjorde det själv?",
+        "hint": "Vad sa eller gjorde den personen?"
+      },
+      "tack": {
+        "ask": "Vad vill du att någon ska tacka dig för om tio år?",
+        "hint": "Tänk på en enda person."
+      },
+      "vardag": {
+        "ask": "Vad behöver stämma i vardagen för att du ska orka hjälpa andra?",
+        "hint": "Tid, pengar, sömn, någon att prata med. Allt räknas."
+      },
+      "kunna": {
+        "ask": "Vad skulle du våga om du visste att någon gjorde det med dig?",
+        "hint": "Stort eller litet."
+      }
+    },
+    "event": {
+      "card": "{title}",
+      "started": "Startade {title}",
+      "joined": "Gick med i {title}"
+    },
+    "wish": {
+      "ask": "Vad vill du att GoodTribes ska ge dig?",
+      "LEARN": "Lära mig och få erfarenhet",
+      "EARN": "Tjäna något vid sidan av",
+      "LIVE": "Kunna leva på det en dag",
+      "notYet": "Än så länge går det inte att tjäna pengar här. Dit vill vi komma. Till dess kan du visa vad du har gjort.",
+      "doneTitle": "Det här har du gjort",
+      "done": "{count, plural, =0 {Ingen klar uppgift än. Den första kan ta en kvart.} one {En klar uppgift.} other {# klara uppgifter.}}",
+      "share": "Visa för en arbetsgivare"
+    },
+    "choose": "Välj vad som syns",
+    "nothingShown": "Vill du berätta vad som driver dig?",
+    "drives": "Det som driver mig",
+    "beenPartOf": "Det jag varit med om",
+    "isLifted": "Lyfts fram på min sida",
+    "notLifted": "Lyfts inte fram"
   }
 }

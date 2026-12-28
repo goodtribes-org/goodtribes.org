@@ -3512,7 +3512,8 @@
     "tabMyWay": "My way",
     "tabConnections": "Connections",
     "dayWithName": "Hi {name}! What matters most today?",
-    "dayNoName": "What matters most today?"
+    "dayNoName": "What matters most today?",
+    "tabJourney": "My journey"
   },
   "MentorsPage": {
     "pageDescription": "Find a mentor in the GoodTribes network",
@@ -9739,5 +9740,101 @@
       "talk": "Talk to the others",
       "see": "See the dream"
     }
+  },
+  "MyJourney": {
+    "back": "My day",
+    "title": "My journey",
+    "onlyYou": "Only you see this. You choose what others get to see.",
+    "showAnswer": "Show the answer on my page",
+    "save": "Save",
+    "saving": "Saving …",
+    "another": "Another question",
+    "allAnswered": "You've answered everything. Change your answers whenever you like.",
+    "cancel": "Cancel",
+    "change": "Change",
+    "addWords": "Add your own words",
+    "emptyRemoves": "Empty the box to remove the answer.",
+    "yourWordsAbout": "Your words about: {what}",
+    "soFar": "How it's gone so far",
+    "nothingYet": "What you do is gathered here. Half an hour is enough to get going.",
+    "findTask": "Find a task",
+    "showAll": "Show all {count}",
+    "isShown": "Shown on my page",
+    "isPrivate": "Only I see it",
+    "showThis": "Show on my page: {what}",
+    "lockedProject": "The project is private, so only you see this",
+    "othersSee": "What others see",
+    "othersCount": "{shown, plural, =0 {None of this is shown on your page.} one {One part is shown on your page.} other {# parts are shown on your page.}}",
+    "pageClosed": "Your page is closed to others. None of this is shown until you open it.",
+    "seePage": "See my page",
+    "openPage": "Open my page",
+    "said": {
+      "shown": "Saved. It's now shown on your page.",
+      "shownLater": "Saved. It's shown once you open your page to others.",
+      "private": "Saved, only for you.",
+      "error": "It couldn't be saved. Try again.",
+      "crisis": "What you wrote is saved, and only you see it. It also makes me worried about you, and you deserve to talk to a person.\n\nIn an emergency in Sweden, call 112.\nMind suicide line (Sweden): 90101, day and night.\nHealthcare advice (Sweden): 1177.\nElsewhere: findahelpline.com"
+    },
+    "values": {
+      "live": "Live well",
+      "feel": "Feel good",
+      "do": "Do good",
+      "dream": "Dream good/big"
+    },
+    "questions": {
+      "arg": {
+        "ask": "What in the world makes you so angry or sad that you can't help caring?",
+        "hint": "The first thing you think of is enough."
+      },
+      "pengar": {
+        "ask": "What would you do with your time if you already had enough money?",
+        "hint": "An ordinary Tuesday, not a holiday."
+      },
+      "tiden": {
+        "ask": "When did you last lose track of time?",
+        "hint": "What were you doing, and who was there?"
+      },
+      "aldrig": {
+        "ask": "What have you wanted to do for a long time but never said out loud?",
+        "hint": "You don't have to show it to anyone."
+      },
+      "vem": {
+        "ask": "Who believed in you before you did?",
+        "hint": "What did that person say or do?"
+      },
+      "tack": {
+        "ask": "What do you want someone to thank you for in ten years?",
+        "hint": "Think of one single person."
+      },
+      "vardag": {
+        "ask": "What needs to work in everyday life for you to have the energy to help others?",
+        "hint": "Time, money, sleep, someone to talk to. It all counts."
+      },
+      "kunna": {
+        "ask": "What would you dare to do if you knew someone was doing it with you?",
+        "hint": "Big or small."
+      }
+    },
+    "event": {
+      "card": "{title}",
+      "started": "Started {title}",
+      "joined": "Joined {title}"
+    },
+    "wish": {
+      "ask": "What do you want GoodTribes to give you?",
+      "LEARN": "Learning and experience",
+      "EARN": "Earning something on the side",
+      "LIVE": "Living on it one day",
+      "notYet": "You can't earn money here yet. That's where we want to get. Until then, you can show what you've done.",
+      "doneTitle": "What you've done",
+      "done": "{count, plural, =0 {No finished task yet. The first can take fifteen minutes.} one {One finished task.} other {# finished tasks.}}",
+      "share": "Show it to an employer"
+    },
+    "choose": "Choose what is shown",
+    "nothingShown": "Would you like to tell what drives you?",
+    "drives": "What drives me",
+    "beenPartOf": "What I've been part of",
+    "isLifted": "Highlighted on my page",
+    "notLifted": "Not highlighted"
   }
 }

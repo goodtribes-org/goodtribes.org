@@ -62,9 +62,10 @@ export async function deleteAccountFor(userId: string): Promise<{ transferred: n
     prisma.projectVisit.deleteMany({ where: { userId } }),
     prisma.projectOwnershipInterest.deleteMany({ where: { userId } }),
     prisma.notification.deleteMany({ where: { userId } }),
-    // Min dag (#1044) is the person's own, in their own words.
+    // Min dag (#1044) and Min resa are the person's own, in their own words.
     prisma.dayChoice.deleteMany({ where: { userId } }),
     prisma.dayPlan.deleteMany({ where: { userId } }),
+    prisma.journeyNote.deleteMany({ where: { userId } }),
     // Their own assistants (#590) and admin API keys (#588) stop at once.
     prisma.oAuthToken.updateMany({ where: { connection: { userId }, revokedAt: null }, data: { revokedAt: new Date() } }),
     prisma.assistantConnection.updateMany({ where: { userId, revokedAt: null }, data: { revokedAt: new Date() } }),
@@ -74,6 +75,7 @@ export async function deleteAccountFor(userId: string): Promise<{ transferred: n
       where: { id: userId },
       data: {
         name: DELETED_NAME,
+        journeyWish: null,
         email: deletedEmail(userId),
         emailVerified: null,
         image: null,

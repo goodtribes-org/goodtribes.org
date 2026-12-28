@@ -14,6 +14,7 @@ import { buildMetadata, APP_URL } from "@/lib/metadata";
 import { loadRecommendations, sharedProjects } from "@/lib/recommendations";
 import { LookingFor, Recommendations } from "./ProfileExperience";
 import ContributionCards from "./ContributionCards";
+import JourneyShown from "./JourneyShown";
 import ProfileBadges from "@/components/ProfileBadges";
 import { buildBadges, getPhasesPassed } from "@/lib/badges";
 
@@ -185,6 +186,8 @@ export default async function MemberProfilePage({
           <p className="text-dark-slate">{member.bio}</p>
         </section>
       )}
+
+      <JourneyShown userId={id} isSelf={isSelf} />
 
       {skills.length > 0 && (
         <section className="mb-8">

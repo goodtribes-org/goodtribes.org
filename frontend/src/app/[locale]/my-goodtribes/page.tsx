@@ -20,6 +20,7 @@ import PersonalMentorList, { type PersonalRow } from "./PersonalMentorList";
 import ShareLinksPanel, { type ShareLinkRow } from "./ShareLinksPanel";
 import OverviewTab from "./OverviewTab";
 import TasksTab from "./TasksTab";
+import JourneyTab from "./JourneyTab";
 import CalendarTab from "./CalendarTab";
 import FollowingTab from "./FollowingTab";
 import FindTab from "./FindTab";
@@ -39,6 +40,7 @@ export const metadata: Metadata = { title: "Mitt GoodTribes" };
 const TABS = [
   // Min dag (#988) first: ⌂ opens on what to do now.
   { key: "tasks", labelKey: "tabTasks" },
+  { key: "journey", labelKey: "tabJourney" },
   { key: "overview", labelKey: "tabOverview" },
   { key: "calendar", labelKey: "tabCalendar" },
   { key: "following", labelKey: "tabFollowing" },
@@ -83,6 +85,9 @@ export default async function MyGoodTribesPage({
       </>
     );
   }
+
+  // Min resa has its own page too: only its link back leads out.
+  if (activeTab === "journey") return <JourneyTab userId={userId} />;
 
   return (
     <div className="space-y-6">
