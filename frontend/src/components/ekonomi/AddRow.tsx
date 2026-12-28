@@ -36,7 +36,7 @@ export default function AddRow({ data }: { data: MoneyPageData }) {
       {!open ? (
         <button type="button" onClick={() => { setOpen(true); setNote(null); }} className={OUTLINE}><Plus aria-hidden size={18} />{t("add")}</button>
       ) : (
-        <form onSubmit={(e) => { e.preventDefault(); save(); }} className="space-y-5">
+        <form onSubmit={(e) => { e.preventDefault(); save(); }} className="grid gap-5 [&>*]:min-w-0">
           <div><h2 className={H2}>{t("addHeading")}</h2><p className={`m-0 mt-2 text-[16px] ${QUIET}`}>{t("addIntro")}</p></div>
           <fieldset className="m-0 border-0 p-0"><legend className="p-0 text-[16px] font-bold">{t("addKind")}</legend>
             <div className="mt-2 flex flex-wrap gap-2">{kindsFor(data.projectId).map((k) => <label key={k} className={`flex min-h-12 cursor-pointer items-center gap-2.5 rounded-full border-2 px-4 text-[16px] font-semibold ${v.kind === k ? "border-[#115C43] bg-[#EAF5EF]" : "border-[#C9D4CE]"}`}><input type="radio" name="kind" value={k} checked={v.kind === k} onChange={set("kind")} className="h-4 w-4 accent-[#115C43]" />{t(`kind.${k}`)}</label>)}</div>
