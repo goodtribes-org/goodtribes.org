@@ -106,6 +106,7 @@ model Project {
   // and whoever wants to apply starts their own application from it.
   dreamFundingCallId String?
   dreamFundingCall   FundingCall? @relation("FundingCallDreams", fields: [dreamFundingCallId], references: [id], onDelete: SetNull)
+  moneyPosts   MoneyPost[] @relation("ProjectMoney")
   // The dream given away without a name that this project was started from.
   givenDreamId String?
   givenDream   GivenDream? @relation("GivenDreamProjects", fields: [givenDreamId], references: [id], onDelete: SetNull)

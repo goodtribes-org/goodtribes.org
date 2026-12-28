@@ -226,6 +226,9 @@ model User {
   storyParts                    ProjectStoryPart[]             @relation("ProjectStoryPartsWritten")
   givenDreamThoughts            GivenDreamThought[]            @relation("GivenDreamThoughts")
   journeyNotes                  JourneyNote[]                  @relation("JourneyNotes")
+  moneyReceived                 MoneyPayee[]                   @relation("MoneyPayees")
+  moneyQuestionsAsked           MoneyQuestion[]                @relation("MoneyQuestionsAsked")
+  moneyQuestionsAnswered        MoneyQuestion[]                @relation("MoneyQuestionsAnswered")
 }
 
 model Skill {

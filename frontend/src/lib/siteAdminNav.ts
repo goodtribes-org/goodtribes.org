@@ -37,6 +37,7 @@ export const SITE_ADMIN_GROUPS: AdminNavGroup[] = [
       { href: "/site-admin/projects", label: "Alla projekt" },
       { href: "/site-admin/invoicing", label: "Ansökningar om fakturering", short: "Fakturering", count: "invoicing" },
       { href: "/site-admin/legal-type", label: "Byte av juridisk form", count: "legalType" },
+      { href: "/ekonomi", label: "Stiftelsens ekonomi" },
       { href: "/site-admin/ai-credits", label: "AI-krediter", count: "aiCredits" },
     ],
   },

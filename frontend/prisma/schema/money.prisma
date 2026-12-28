@@ -1,0 +1,86 @@
+// Ekonomisidorna (Niklas 2026-12-25): what came in and what it went to, open
+// to everyone. A book, not a till: no money moves because of a row here. A
+// row that is out can't be changed or removed, only corrected by a new row.
+// Rules in lib/moneyRules.ts, the rest in lib/money.ts.
+
+enum MoneyKind {
+  IN
+  PROJECTS // the foundation: to projects
+  RUNNING // the foundation: running GoodTribes
+  ACTIVITIES // a project: activities and material
+  WORK // a project: paid work
+}
+
+enum MoneyPostStatus {
+  WAITING // for a second person
+  POSTED
+}
+
+model MoneyPost {
+  id            String          @id @default(cuid())
+  // Null: the foundation's own.
+  projectId     String?
+  project       Project?        @relation("ProjectMoney", fields: [projectId], references: [id], onDelete: Restrict)
+  kind          MoneyKind
+  day           DateTime        @db.Date
+  title         String
+  why           String          @db.Text
+  // Whole kronor. In is above zero and out below; a correction is the other way round.
+  amount        Int
+  paperUrl      String?
+  ledTo         String?         @db.Text
+  status        MoneyPostStatus @default(WAITING)
+  postedAt      DateTime?
+  // Plain columns: the row outlives the account.
+  createdById   String
+  createdAt     DateTime        @default(now())
+  fixesId       String?         @unique
+  fixes         MoneyPost?      @relation("MoneyFix", fields: [fixesId], references: [id], onDelete: Restrict)
+  fixedBy       MoneyPost?      @relation("MoneyFix")
+  approvals     MoneyApproval[]
+  payees        MoneyPayee[]
+  questions     MoneyQuestion[]
+
+  @@index([projectId, day])
+}
+
+model MoneyApproval {
+  id        String    @id @default(cuid())
+  postId    String
+  post      MoneyPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  userId    String
+  createdAt DateTime  @default(now())
+
+  @@unique([postId, userId])
+}
+
+// Who in the project got paid. The team sees it, nobody else (Niklas).
+model MoneyPayee {
+  id     String    @id @default(cuid())
+  postId String
+  post   MoneyPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  userId String
+  user   User      @relation("MoneyPayees", fields: [userId], references: [id], onDelete: Restrict)
+  amount Int
+
+  @@unique([postId, userId])
+}
+
+model MoneyQuestion {
+  id           String             @id @default(cuid())
+  postId       String
+  post         MoneyPost          @relation(fields: [postId], references: [id], onDelete: Cascade)
+  authorId     String
+  author       User               @relation("MoneyQuestionsAsked", fields: [authorId], references: [id], onDelete: Cascade)
+  text         String             @db.Text
+  createdAt    DateTime           @default(now())
+  answer       String?            @db.Text
+  answeredById String?
+  answeredBy   User?              @relation("MoneyQuestionsAnswered", fields: [answeredById], references: [id], onDelete: SetNull)
+  answeredAt   DateTime?
+  hiddenAt     DateTime?
+  hiddenById   String?
+  hiddenReason ContentHideReason?
+
+  @@index([postId, createdAt])
+}

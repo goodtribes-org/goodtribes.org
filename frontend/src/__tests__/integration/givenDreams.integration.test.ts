@@ -53,7 +53,7 @@ it("is read first, shown without a name, and can become several projects", async
     // The one who shows a project of the dream hears about a thought; the author doesn't.
     const thought = (await addThought(d.id, bo, "Församlingshemmet har kök"))!;
     expect(await prisma.notification.count({ where: { type: "given_dream_thought", userId: { in: [ali.id, bo.id] } } })).toBe(1);
-    await hideTarget("GivenDreamThought", thought, admin.id);
+    await hideTarget("GivenDreamThought", thought, { hiddenById: admin.id, hiddenReason: "ADMIN_ACTION" });
     expect((await loadGivenDream(d.id))!.thoughts).toEqual([]);
 
     // Taken out of sight again, the projects stay.

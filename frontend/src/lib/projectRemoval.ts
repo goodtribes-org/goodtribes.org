@@ -39,7 +39,8 @@ export async function takeProjectAway(p: { slug: string; userId: string; byAdmin
   if (project.removedAt) return { ok: true, outcome: "removed" };
 
   const others = await otherRealMembers(project.id, project.ownerId);
-  const hasTokenHistory = (await prisma.tokenLedger.count({ where: { projectSlug: project.slug } })) > 0;
+  // Money that is written down stays, just like tokens (lib/money.ts).
+  const hasTokenHistory = (await prisma.tokenLedger.count({ where: { projectSlug: project.slug } })) + (await prisma.moneyPost.count({ where: { projectId: project.id } })) > 0;
   const outcome = removalOutcome({ isDraft: !project.publishedAt, otherMembers: others.length, hasTokenHistory, byAdmin: p.byAdmin });
 
   // The log row outlives the project (plain columns), so a deletion is traceable too.
