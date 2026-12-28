@@ -37,15 +37,17 @@ export default async function HomeScene({ locale, hasTasks }: { locale: Locale; 
       {/* Its right edge is the window's, and it's never wider than what keeps the
           flag and the hikers clear of the text column (they start 38 % in). The
           wrapper has the exact size, so nothing is worked out from the picture.
-          The sky goes on above it, lighter towards the top so the menu can be read. */}
+          The picture has sky enough for most windows; where it ends, the sky goes on.
+          The light at the top keeps the menu readable. */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-y-0 right-0 hidden w-[min((100vw-604px)*1.626,(50vw-44px)*1.626,(min(100svh,980px)-102px)*1.777)] flex-col pb-[142px] [mask-image:linear-gradient(to_right,transparent,black_34%)] lg:flex xl:pb-[118px] [@media(min-width:2200px)]:w-[1800px]"
+        className="pointer-events-none absolute inset-y-0 right-0 hidden w-[min((100vw-604px)*1.6,(50vw-44px)*1.6,(min(100svh,980px)-192px)*1.95)] flex-col justify-end overflow-hidden pb-[142px] [mask-image:linear-gradient(to_right,transparent,black_34%)] lg:flex xl:pb-[118px] [@media(min-width:2200px)]:w-[1700px]"
       >
-        <div className="-mb-[8%] flex-1 bg-gradient-to-b from-[#E3F0FF] to-[#5AA4FA]" />
+        {/* The colours of the picture's own top edge, from left to right. */}
+        <div className="absolute inset-x-0 top-0 h-1/2 bg-[linear-gradient(to_right,#C7D1FC_0%,#9EBEFC_10%,#7AAEFD_20%,#559DFC_30%,#318FFA_45%,#1987F9_60%,#1986F9_80%,#1187F8_100%)]" />
         <picture>
           <source media="(max-width: 1023px)" srcSet={NOTHING} />
-          <img src={`${hikers}.webp`} alt="" fetchPriority="high" className="relative aspect-[1672/941] w-full max-w-none shrink-0 select-none [mask-image:linear-gradient(to_bottom,transparent,black_14%)]" />
+          <img src={`${hikers}.webp`} alt="" fetchPriority="high" className="relative aspect-[2200/1761] w-full max-w-none shrink-0 select-none [mask-image:linear-gradient(to_bottom,transparent,black_14%)]" />
         </picture>
         <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-white/50 to-transparent" />
       </div>
