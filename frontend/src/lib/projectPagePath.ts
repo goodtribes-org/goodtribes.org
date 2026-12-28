@@ -2,8 +2,11 @@
 // its tabs. `path` is without the locale. The work rooms and /projects/new
 // are not among them.
 export function isProjectPage(path: string): boolean {
-  return /^\/projects\/(?!new(?:\/|$))[^/]+(?:\/(?:stod|teamet|kommentarer|uppdateringar|faq))?\/?$/.test(path);
+  return /^\/projects\/(?!new(?:\/|$))[^/]+(?:\/(?:stod|teamet|kommentarer|uppdateringar|faq|ekonomi))?\/?$/.test(path);
 }
+
+// The foundation's own money, on the same sky.
+export const isMoneyPage = (path: string): boolean => /^\/ekonomi\/?$/.test(path);
 
 // A dream given away without a name stands on the same sky.
 export const isGivenDreamPage = (path: string): boolean => /^\/ideas\/given\/[^/]+\/?$/.test(path);

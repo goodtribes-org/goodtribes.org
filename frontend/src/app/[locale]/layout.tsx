@@ -29,6 +29,7 @@ import SiteFooter from "@/components/SiteFooter";
 import LogoMark, { LogoName } from "@/components/LogoMark";
 import { auth } from "@/auth";
 import { isSiteAdmin } from "@/lib/authz";
+import { hasMoney } from "@/lib/money";
 import { getAgreementTexts, getFooterPages } from "@/lib/sitePages";
 
 const APP_URL = process.env.NEXTAUTH_URL ?? "https://goodtribes.org";
@@ -105,6 +106,7 @@ export default async function LocaleLayout({
   setRequestLocale(locale as Locale);
 
   const [session, t, rawFooterPages] = await Promise.all([auth(), getTranslations("Footer"), getFooterPages(locale as Locale)]);
+  const [showMoney, tMoney] = await Promise.all([hasMoney(null), getTranslations("Money")]);
   const canEditFooter = session?.user?.id ? await isSiteAdmin(session.user.id) : false;
   // Only read for someone who hasn't accepted them yet.
   const agreementTexts = session?.user?.needsAgreementConsent ? await getAgreementTexts(locale as Locale) : null;
@@ -243,6 +245,7 @@ export default async function LocaleLayout({
                       </div>
                       <p className="font-semibold text-dark-slate uppercase tracking-wider">{t("organisationTitle")}</p>
                     </div>
+                    {showMoney && <Link href="/ekonomi" className="py-2 sm:py-0.5 hover:text-coral transition-colors">{tMoney("foundation.tab")}</Link>}
                     {organisationPages.map((p) => (
                       <Link key={p.slug} href={p.href} className="py-2 sm:py-0.5 hover:text-coral transition-colors">{p.title}</Link>
                     ))}

@@ -9,6 +9,7 @@ import { getTranslations } from "next-intl/server";
 import ProjectNeedList from "@/components/ProjectNeedList";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
+import { hasMoney } from "@/lib/money";
 import { notFoundUnlessVisible } from "@/lib/projectDraftGate";
 import { getProjectRole, isLeadRole, isSiteAdmin } from "@/lib/authz";
 import { getOpenFirstTasks } from "@/lib/firstTasks";
@@ -73,12 +74,14 @@ export default async function SupportPage({ params }: { params: Promise<{ slug: 
   });
   if (!project) notFound();
   const userId = session?.user?.id ?? null;
-  const [role, admin, tasks, columns, myOrgs] = await Promise.all([
+  const [role, admin, tasks, columns, myOrgs, money, tm] = await Promise.all([
     userId ? getProjectRole(project.id, userId) : null,
     userId ? isSiteAdmin(userId) : false,
     getOpenFirstTasks(slug, userId),
     prisma.kanbanCard.groupBy({ by: ["column", "assigneeId", "source"], where: { projectSlug: slug }, _count: { _all: true } }),
     userId ? organisationsToOfferFor(userId) : [],
+    hasMoney(project.id),
+    getTranslations("Money"),
   ]);
   const isLead = isLeadRole(role) || admin;
   const isMember = !!role && role !== "FOLLOWER";
@@ -170,6 +173,7 @@ export default async function SupportPage({ params }: { params: Promise<{ slug: 
                 {isLead && <Link href={`${base}/funding`} className="mt-3 inline-block text-sm font-semibold text-seagrass hover:underline">{t("startCampaign")} →</Link>}
               </>
             )}
+            {(money || isMember) && <Link href={`${base}/ekonomi`} className="mt-2 flex min-h-11 items-center text-sm font-semibold text-seagrass underline underline-offset-4">{tm("seeProject")}</Link>}
           </div>
         </section>
 

@@ -13,6 +13,7 @@ export type FlagContentTargetType =
   | "KanbanCardComment"
   | "LeanCanvasComment"
   | "GivenDreamThought"
+  | "MoneyQuestion"
   | "Project"
   | "Organisation"
   | "WikiPage"

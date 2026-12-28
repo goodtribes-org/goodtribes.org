@@ -20,14 +20,15 @@ export async function deleteAccountFor(userId: string): Promise<{ transferred: n
   const out = { transferred: 0, deleted: 0, abandoned: 0 };
 
   for (const project of owned) {
-    const [members, holdings, ledgerRows] = await Promise.all([
+    const [members, holdings, ledgerRows, moneyRows] = await Promise.all([
       prisma.projectMember.findMany({ where: { projectId: project.id, role: { not: "FOLLOWER" }, userId: { not: userId }, user: { deletedAt: null } }, select: { userId: true, joinedAt: true } }),
       prisma.tokenLedger.groupBy({ by: ["userId"], where: { projectSlug: project.slug }, _sum: { tokens: true } }),
       prisma.tokenLedger.count({ where: { projectSlug: project.slug } }),
+      prisma.moneyPost.count({ where: { projectId: project.id } }),
     ]);
     const tokens = new Map(holdings.map((h) => [h.userId, h._sum.tokens ?? 0]));
     const candidates = members.filter((m) => !agents.has(m.userId)).map((m) => ({ userId: m.userId, joinedAt: m.joinedAt, tokens: tokens.get(m.userId) ?? 0 }));
-    const fate = ownedProjectFate({ candidates, isDraft: !project.publishedAt, hasTokenHistory: ledgerRows > 0 });
+    const fate = ownedProjectFate({ candidates, isDraft: !project.publishedAt, hasTokenHistory: ledgerRows + moneyRows > 0 });
 
     if (fate.kind === "transfer") {
       await prisma.$transaction(async (tx) => {

@@ -13,6 +13,7 @@ export const TARGET_TYPES = [
   "KanbanCardComment",
   "LeanCanvasComment",
   "GivenDreamThought",
+  "MoneyQuestion",
   "Project",
   "Organisation",
   "WikiPage",
@@ -51,6 +52,8 @@ export async function targetExists(targetType: ContentTargetType, targetId: stri
       return (await prisma.leanCanvasComment.findUnique({ where: { id: targetId }, select: { id: true } })) !== null;
     case "GivenDreamThought":
       return (await prisma.givenDreamThought.findUnique({ where: { id: targetId }, select: { id: true } })) !== null;
+    case "MoneyQuestion":
+      return (await prisma.moneyQuestion.findUnique({ where: { id: targetId }, select: { id: true } })) !== null;
     case "Project":
       return (await prisma.project.findUnique({ where: { id: targetId }, select: { id: true } })) !== null;
     case "Organisation":
@@ -117,6 +120,9 @@ export async function hideTarget(
     case "GivenDreamThought":
       await prisma.givenDreamThought.update({ where: { id: targetId }, data });
       return;
+    case "MoneyQuestion":
+      await prisma.moneyQuestion.update({ where: { id: targetId }, data });
+      return;
     case "Project":
       await prisma.project.update({ where: { id: targetId }, data });
       invalidateListCache(PROJECTS_LIST_TAG);
@@ -172,6 +178,9 @@ export async function unhideTarget(targetType: ContentTargetType, targetId: stri
     case "GivenDreamThought":
       await prisma.givenDreamThought.update({ where: { id: targetId }, data });
       return;
+    case "MoneyQuestion":
+      await prisma.moneyQuestion.update({ where: { id: targetId }, data });
+      return;
     case "Project":
       await prisma.project.update({ where: { id: targetId }, data });
       invalidateListCache(PROJECTS_LIST_TAG);
@@ -214,6 +223,10 @@ export async function getTargetPreview(targetType: ContentTargetType, targetId: 
     }
     case "GivenDreamThought": {
       const row = await prisma.givenDreamThought.findUnique({ where: { id: targetId }, select: { text: true } });
+      return row?.text ?? null;
+    }
+    case "MoneyQuestion": {
+      const row = await prisma.moneyQuestion.findUnique({ where: { id: targetId }, select: { text: true } });
       return row?.text ?? null;
     }
     case "Project": {
@@ -259,6 +272,8 @@ export async function isTargetHidden(targetType: ContentTargetType, targetId: st
       return (await prisma.leanCanvasComment.findUnique({ where: { id: targetId }, select: { hiddenAt: true } }))?.hiddenAt != null;
     case "GivenDreamThought":
       return (await prisma.givenDreamThought.findUnique({ where: { id: targetId }, select: { hiddenAt: true } }))?.hiddenAt != null;
+    case "MoneyQuestion":
+      return (await prisma.moneyQuestion.findUnique({ where: { id: targetId }, select: { hiddenAt: true } }))?.hiddenAt != null;
     case "Project":
       return (await prisma.project.findUnique({ where: { id: targetId }, select: { hiddenAt: true } }))?.hiddenAt != null;
     case "WikiPage":
