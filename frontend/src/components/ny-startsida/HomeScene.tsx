@@ -12,17 +12,16 @@ const second = "inline-flex items-center justify-center min-h-12 gap-2 rounded-f
 // The smallest picture there is, for the size of window that shows the other.
 const NOTHING = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
 
-// The start page's top (#939, Niklas's pictures and sketch, 2026-12-23): the
-// hill with the four hikers and their dream on the flag, what GoodTribes is and
-// the three ways in on the left, and the four values on a dark edge along the
-// bottom. The first footprints come down the hill and go on in Trail (#1018).
-// On a phone the picture stands above the text; from 1024 px it lies to the
-// right behind it, at its own proportions so nobody is cut, with a
-// blurred stretch of the same lake filling the rest of the window.
+// The start page's top (#939, Niklas's pictures and sketch; the picture of the
+// four walking towards you since #1048): the hikers and their dream on the
+// flag, what GoodTribes is and the three ways in on the left, and the four
+// values on a dark edge along the bottom. The footprints in the grass go on in
+// Trail (#1018). On a phone the picture stands above the text; from 1024 px it
+// lies to the right behind it, at its own proportions so nobody is cut.
 export default async function HomeScene({ locale, hasTasks }: { locale: Locale; hasTasks: boolean }) {
   const t = await getTranslations({ locale, namespace: "NewHomePage.scene" });
   // The word on the flag is part of the picture, so there is one per language.
-  const hill = `/img/home/kullen-gras-${locale === "en" ? "en" : "sv"}`;
+  const hikers = `/img/home/vandrarna-${locale === "en" ? "en" : "sv"}`;
 
   return (
     <section className="relative -mt-[var(--home-header-h,75px)] flex min-h-[min(100svh,980px)] flex-col overflow-hidden">
@@ -33,31 +32,25 @@ export default async function HomeScene({ locale, hasTasks }: { locale: Locale; 
       <picture>
         {/* Only the picture that shows is fetched. */}
         <source media="(min-width: 1024px)" srcSet={NOTHING} />
-        <img src={`${hill}-mobil.webp`} alt="" fetchPriority="high" className="pointer-events-none absolute inset-x-0 top-[var(--home-header-h,75px)] h-[290px] w-full select-none object-cover object-[62%_30%] [mask-image:linear-gradient(to_bottom,black_82%,transparent)] sm:h-[480px] sm:object-top lg:hidden" />
+        <img src={`${hikers}-mobil.webp`} alt="" fetchPriority="high" className="pointer-events-none absolute inset-x-0 top-[var(--home-header-h,75px)] h-[290px] w-full select-none object-cover object-top [mask-image:linear-gradient(to_bottom,black_82%,transparent)] sm:h-[min(73vw,560px)] lg:hidden" />
       </picture>
-      <img src="/img/home/kullen-sjo.webp" alt="" className="pointer-events-none absolute inset-y-0 left-0 hidden h-full w-full select-none object-cover lg:block" />
-      {/* Always whole: its right edge is the window's, and it's never wider than
-          what keeps the hill clear of the text column. The
+      {/* Its right edge is the window's, and it's never wider than what keeps the
+          flag and the hikers clear of the text column (they start 38 % in). The
           wrapper has the exact size, so nothing is worked out from the picture.
-          --edge is the dark edge's height: the picture is lifted so
-          the path's lower end stands above it. */}
+          The sky goes on above it, lighter towards the top so the menu can be read. */}
       <div
         aria-hidden
-        className="pointer-events-none absolute right-0 hidden aspect-[1669/942] [--edge:156px] [mask-image:linear-gradient(to_bottom,transparent,black_6%,black_90%,transparent)] lg:block xl:[--edge:132px]"
-        style={{
-          ["--w" as string]: "min((100vw - 590px) * 1.54, (50vw + 50px) * 1.54, (min(100svh, 980px) - 170px) * 2.044)",
-          width: "var(--w)",
-          bottom: "max(0px, var(--edge) - var(--w) * 0.075)",
-        }}
+        className="pointer-events-none absolute inset-y-0 right-0 hidden w-[min((100vw-604px)*1.626,(50vw-44px)*1.626,(min(100svh,980px)-102px)*1.777)] flex-col pb-[142px] [mask-image:linear-gradient(to_right,transparent,black_34%)] lg:flex xl:pb-[118px] [@media(min-width:2200px)]:w-[1800px]"
       >
+        <div className="-mb-[8%] flex-1 bg-gradient-to-b from-[#E3F0FF] to-[#5AA4FA]" />
         <picture>
           <source media="(max-width: 1023px)" srcSet={NOTHING} />
-          <img src={`${hill}.webp`} alt="" fetchPriority="high" className="h-full w-full max-w-none select-none [mask-image:linear-gradient(to_right,transparent_2%,black_30%)]" />
+          <img src={`${hikers}.webp`} alt="" fetchPriority="high" className="relative aspect-[1672/941] w-full max-w-none shrink-0 select-none [mask-image:linear-gradient(to_bottom,transparent,black_14%)]" />
         </picture>
+        <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-white/50 to-transparent" />
       </div>
-      <div aria-hidden className="absolute inset-0 hidden bg-gradient-to-r lg:block lg:from-white/85 lg:via-white/35 lg:to-transparent" />
 
-      <div className="relative mx-auto flex w-full max-w-7xl [@media(min-width:2200px)]:max-w-[2300px] flex-1 flex-col justify-center px-5 pb-9 pt-[calc(var(--home-header-h,75px)+280px)] sm:px-6 sm:pt-[calc(var(--home-header-h,75px)+480px)] lg:pb-10 lg:justify-start lg:pt-[calc(var(--home-header-h,75px)+clamp(20px,(100svh-790px)*0.55,130px))]">
+      <div className="relative mx-auto flex w-full max-w-7xl [@media(min-width:2200px)]:max-w-[2300px] flex-1 flex-col justify-center px-5 pb-9 pt-[calc(var(--home-header-h,75px)+280px)] sm:px-6 sm:pt-[calc(var(--home-header-h,75px)+min(73vw,560px))] lg:pb-10 lg:justify-start lg:pt-[calc(var(--home-header-h,75px)+clamp(20px,(100svh-790px)*0.55,130px))]">
         <div className="flex max-w-[560px] flex-col gap-6 lg:gap-5 lg:max-w-[570px] xl:max-w-[650px] [@media(min-width:2200px)]:[zoom:1.3]">
           <h1 className={`${newHomeDisplayFont.className} text-[clamp(34px,10.6vw,44px)] font-extrabold leading-[0.98] tracking-tight sm:text-[60px] xl:text-[70px] xl:[@media(min-height:950px)]:text-[78px]`}>
             {t("heading")} <span className="block text-action">{t("headingHighlight")}</span>
@@ -78,7 +71,7 @@ export default async function HomeScene({ locale, hasTasks }: { locale: Locale; 
 
       {/* The dark, see-through edge along the bottom of the picture (Niklas,
           2026-12-23: better than four blocks of colour). */}
-      <nav aria-label={t("valuesLabel")} className="relative bg-[#16241B] text-white lg:bg-[#16241B]/70 lg:backdrop-blur-sm">
+      <nav aria-label={t("valuesLabel")} className="relative bg-[#16241B] text-white lg:bg-[#16241B]/90">
         <ul className="mx-auto grid max-w-7xl [@media(min-width:2200px)]:max-w-[1769px] [@media(min-width:2200px)]:[zoom:1.3] grid-cols-2 px-2 py-2 sm:px-3 lg:grid-cols-4 lg:divide-x lg:divide-white/25 lg:py-4">
           {VALUE_KEYS.map((key) => {
             const v = VALUES[key];
