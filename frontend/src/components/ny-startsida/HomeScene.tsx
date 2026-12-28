@@ -81,10 +81,10 @@ export default async function HomeScene({ locale, hasTasks }: { locale: Locale; 
 
       <div className="relative mx-auto flex w-full max-w-7xl [@media(min-width:2200px)]:max-w-[2300px] flex-1 flex-col justify-center px-5 pb-9 pt-[calc(var(--home-header-h,75px)+78.3vw+2px)] sm:px-6 sm:pt-[calc(var(--home-header-h,75px)+min(73vw,560px))] lg:pb-7 lg:justify-start lg:pt-[calc(var(--home-header-h,75px)+clamp(12px,(100svh-790px)*0.2,40px))]">
         <div className="flex max-w-[560px] flex-col gap-6 lg:gap-5 lg:max-w-[570px] xl:max-w-[650px] [@media(min-width:2200px)]:[zoom:1.3]">
-          <h1 className={`${newHomeDisplayFont.className} text-[clamp(34px,10.6vw,44px)] font-extrabold leading-[0.98] tracking-tight sm:text-[60px] xl:text-[70px] xl:[@media(min-height:950px)]:text-[78px]`}>
-            {t("heading")} <span className="block text-action">{t("headingHighlight")}</span>
+          <h1 className={`${newHomeDisplayFont.className} text-[clamp(34px,10.6vw,44px)] font-extrabold leading-[0.98] tracking-tight sm:text-[60px] lg:max-w-[425px] xl:max-w-[490px] xl:text-[70px] xl:[@media(min-height:950px)]:text-[78px]`}>
+            <span className="block text-balance">{t("heading")} </span><span className="block text-action">{t("headingHighlight")}</span>
           </h1>
-          <p className="-mt-1 text-balance text-lg font-medium leading-snug text-[#1F2622] sm:text-xl xl:text-[22px]">{t("subline")} <strong className="mt-2 block font-bold">{t("motto")}</strong></p>
+          <p className="-mt-1 text-balance lg:max-w-[425px] xl:max-w-[490px] text-lg font-medium leading-snug text-[#1F2622] sm:text-xl xl:text-[22px]">{t("subline")} <strong className="mt-2 block font-bold">{t("motto")}</strong></p>
           <HomeDreamBox />
           <div className="-mt-1 flex flex-wrap gap-3">
             {/* No first task anywhere: the projects looking for people instead. */}
@@ -95,6 +95,7 @@ export default async function HomeScene({ locale, hasTasks }: { locale: Locale; 
             )}
             <a href="#organisationer" className={second}><Building2 className="h-5 w-5 text-navy" aria-hidden /> {t("organisation")}</a>
           </div>
+          <p className="-mt-2 text-[15px] font-medium text-[#1F2622]">{t("foundation")}</p>
         </div>
       </div>
 

@@ -1,8 +1,8 @@
 {
   "Metadata": {
     "title": "GoodTribes.org",
-    "description": "Här möts människor för att tillsammans förverkliga idéer, bygga företag och driva ideella projekt som gör världen bättre.",
-    "shareImageAlt": "Fyra vandrare på en kulle med en flagga där det står Dröm. Goda drömmar förtjänar att bli verklighet."
+    "description": "Drömmer du också om en bättre värld? Här möts vi som vill göra något åt det, i ideella projekt och i företag. Berätta om din dröm, eller häng med på en som redan är på väg.",
+    "shareImageAlt": "Fyra vandrare på väg ner från ett berg med en flagga där det står Dröm. Drömmer du också om en bättre värld?"
   },
   "Nav": {
     "create": "Skapa",
@@ -5411,9 +5411,9 @@
       "tabsLabel": "Välj vad du vill se"
     },
     "scene": {
-      "heading": "Goda drömmar förtjänar att",
-      "headingHighlight": "bli verklighet.",
-      "subline": "Här möts människor för att tillsammans förverkliga idéer, bygga företag och driva ideella projekt som gör världen bättre.",
+      "heading": "Drömmer du också om en",
+      "headingHighlight": "bättre värld?",
+      "subline": "Här möts vi som vill göra något åt det, i ideella projekt och i företag. Berätta om din dröm, eller häng med på en som redan är på väg.",
       "dreamPlaceholder": "Vad drömmer du om? Berätta med dina egna ord …",
       "taskHeading": "Gör skillnad i dag",
       "taskIn": "En första uppgift i <project></project>",
@@ -5445,7 +5445,8 @@
       "dreamSaveFailed": "Webbläsaren sparade inte drömmen, så den står kvar här. Försök igen, eller kopiera texten innan du går vidare.",
       "help": "Jag vill hjälpa till",
       "organisation": "Vi är en organisation",
-      "motto": "Börja själv. Gå längre tillsammans."
+      "motto": "Börja själv. Gå längre tillsammans.",
+      "foundation": "GoodTribes.org drivs av den ideella Stiftelsen GoodTribes."
     },
     "valueSections": {
       "live": {
@@ -5534,8 +5535,8 @@
       "impact": "Vi ser vilken skillnad det gör"
     },
     "establish": {
-      "heading": "Vi bygger något som håller",
-      "body": "När något fungerar i liten skala bygger vi vidare. Det finns två vägar.",
+      "heading": "Två vägar, samma resa",
+      "body": "När något fungerar i liten skala bygger vi vidare, som företag eller ideellt.",
       "company": {
         "title": "Som företag",
         "one": "Kunder och intäkter",
