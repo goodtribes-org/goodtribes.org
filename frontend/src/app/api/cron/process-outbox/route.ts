@@ -2,6 +2,7 @@ import { after, NextResponse } from "next/server";
 import { resumeAiJobs } from "@/lib/aiJobs";
 import { processAiBatches } from "@/lib/aiBatchSweep";
 import { logger } from "@/lib/logger";
+import { deleteOldJourneys } from "@/lib/testJourneys";
 import { settleDuePhaseBonuses } from "@/lib/phaseBonus";
 import { advanceDreamHandovers } from "@/lib/dreamHandover";
 import { autoPublishImportedCalls } from "@/lib/fundingCalls/autoPublish";
@@ -69,6 +70,12 @@ export async function POST(request: Request) {
   after(async () => {
     const r = await autoPublishImportedCalls().catch((err) => (logger.error("funding calls: auto-publish failed", { err: String(err) }), null));
     if (r && r.tried) logger.info("funding calls: auto-publish", r);
+  });
+
+  // Test journeys are deleted on the day the person was promised.
+  after(async () => {
+    const n = await deleteOldJourneys().catch((err) => (logger.error("test journeys: not deleted", { err: String(err) }), 0));
+    if (n) logger.info("test journeys: deleted", { n });
   });
 
   return NextResponse.json({ ok: true, processed, failed });
