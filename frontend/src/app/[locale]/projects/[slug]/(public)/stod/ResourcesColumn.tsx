@@ -54,9 +54,9 @@ function NeedEditor({ slug, need, onDone }: { slug: string; need: { id: string |
       <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={MAX_RESOURCE_TITLE} placeholder={t("resourceTitlePlaceholder")} className={field} style={{ borderColor: LINE }} />
       <textarea value={detail} onChange={(e) => setDetail(e.target.value)} maxLength={MAX_RESOURCE_DETAIL} rows={3} placeholder={t("resourceDetailPlaceholder")} className={field} style={{ borderColor: LINE }} />
       <input value={when} onChange={(e) => setWhen(e.target.value)} maxLength={MAX_RESOURCE_WHEN} placeholder={t("resourceWhenPlaceholder")} className={field} style={{ borderColor: LINE }} />
-      {error && <p className="m-0 text-xs text-[#C8553D]">{error}</p>}
+      {error && <p className="m-0 text-[14px] text-[#C8553D]">{error}</p>}
       <div className="flex justify-end gap-2">
-        <button type="button" onClick={onDone} className="rounded-xl px-3 py-1.5 text-sm font-semibold" style={{ color: SUBTLE }}>{tc("cancel")}</button>
+        <button type="button" onClick={onDone} className="rounded-xl px-3 py-1.5 text-[15px] font-semibold" style={{ color: SUBTLE }}>{tc("cancel")}</button>
         <button
           type="button"
           disabled={pending || !title.trim()}
@@ -68,7 +68,7 @@ function NeedEditor({ slug, need, onDone }: { slug: string; need: { id: string |
               router.refresh();
             })
           }
-          className="rounded-xl bg-coral px-4 py-1.5 text-sm font-bold text-white disabled:opacity-50"
+          className="rounded-xl bg-coral px-4 py-1.5 text-[15px] font-bold text-white disabled:opacity-50"
         >
           {tc("save")}
         </button>
@@ -94,7 +94,7 @@ function OfferForm({ slug, needId, myOrgs, onDone }: { slug: string; needId: str
       <textarea autoFocus value={text} onChange={(e) => setText(e.target.value)} maxLength={MAX_RESOURCE_OFFER} rows={3} placeholder={t("resourceOfferPlaceholder")} aria-label={t("resourceOfferPlaceholder")} className={field} style={{ borderColor: LINE }} />
       <div className="flex flex-wrap gap-2">
         {myOrgs.length > 0 && (
-          <label htmlFor={ids.as} className="flex min-w-0 flex-1 flex-col gap-1 text-xs font-semibold text-dark-slate/65">
+          <label htmlFor={ids.as} className="flex min-w-0 flex-1 flex-col gap-1 text-[14px] font-semibold text-dark-slate/80">
             {t("resourceOfferAs")}
             <select id={ids.as} value={orgId} onChange={(e) => setOrgId(e.target.value)} className={field} style={{ borderColor: LINE }}>
               <option value="">{t("resourceOfferAsSelf")}</option>
@@ -102,16 +102,16 @@ function OfferForm({ slug, needId, myOrgs, onDone }: { slug: string; needId: str
             </select>
           </label>
         )}
-        <label htmlFor={ids.qty} className="flex w-32 flex-col gap-1 text-xs font-semibold text-dark-slate/65">
+        <label htmlFor={ids.qty} className="flex w-32 flex-col gap-1 text-[14px] font-semibold text-dark-slate/80">
           {t("resourceQuantity")}
           <input id={ids.qty} value={quantity} onChange={(e) => setQuantity(e.target.value)} inputMode="numeric" aria-describedby={ids.hint} className={field} style={{ borderColor: LINE }} />
         </label>
       </div>
-      <p id={ids.hint} className="m-0 text-xs text-dark-slate/70">{t("resourceQuantityHint")}</p>
-      {org && <p className="m-0 text-xs text-dark-slate/70">{t("resourceOfferAsOrgNote", { org: org.name })}</p>}
-      {error && <p role="alert" className="m-0 text-xs text-[#C8553D]">{error}</p>}
+      <p id={ids.hint} className="m-0 text-[14px] text-dark-slate/80">{t("resourceQuantityHint")}</p>
+      {org && <p className="m-0 text-[14px] text-dark-slate/80">{t("resourceOfferAsOrgNote", { org: org.name })}</p>}
+      {error && <p role="alert" className="m-0 text-[14px] text-[#C8553D]">{error}</p>}
       <div className="flex justify-end gap-2">
-        <button type="button" onClick={() => onDone(false)} className="rounded-xl px-3 py-1.5 text-sm font-semibold" style={{ color: SUBTLE }}>{tc("cancel")}</button>
+        <button type="button" onClick={() => onDone(false)} className="rounded-xl px-3 py-1.5 text-[15px] font-semibold" style={{ color: SUBTLE }}>{tc("cancel")}</button>
         <button
           type="button"
           disabled={pending || !text.trim()}
@@ -123,7 +123,7 @@ function OfferForm({ slug, needId, myOrgs, onDone }: { slug: string; needId: str
               router.refresh();
             })
           }
-          className="rounded-xl bg-seagrass px-4 py-1.5 text-sm font-bold text-white disabled:opacity-50"
+          className="rounded-xl bg-seagrass px-4 py-1.5 text-[15px] font-bold text-white disabled:opacity-50"
         >
           {t("resourceSend")}
         </button>
@@ -145,7 +145,7 @@ function DeliveryForm({ slug, offerId, orgName, onDone }: { slug: string; offerI
   const [pending, start] = useTransition();
   return (
     <div className="mt-2 space-y-2 rounded-lg border bg-white p-3" style={{ borderColor: LINE }}>
-      <fieldset className="m-0 flex flex-wrap gap-3 border-0 p-0 text-sm">
+      <fieldset className="m-0 flex flex-wrap gap-3 border-0 p-0 text-[15px]">
         <legend className="sr-only">{t("resourceStepKind")}</legend>
         {(["RECEIVED", "DISTRIBUTED"] as const).map((k) => (
           <label key={k} className="flex items-center gap-1.5">
@@ -156,19 +156,19 @@ function DeliveryForm({ slug, offerId, orgName, onDone }: { slug: string; offerI
         ))}
       </fieldset>
       <div className="flex flex-wrap gap-2">
-        <label className="flex w-32 flex-col gap-1 text-xs font-semibold text-dark-slate/65">
+        <label className="flex w-32 flex-col gap-1 text-[14px] font-semibold text-dark-slate/80">
           {t("resourceQuantity")}
           <input value={quantity} onChange={(e) => setQuantity(e.target.value)} inputMode="numeric" aria-describedby={`step-qty-hint-${offerId}`} className={field} style={{ borderColor: LINE }} />
         </label>
-        <label className="flex min-w-0 flex-1 flex-col gap-1 text-xs font-semibold text-dark-slate/65">
+        <label className="flex min-w-0 flex-1 flex-col gap-1 text-[14px] font-semibold text-dark-slate/80">
           {orgName ? t("resourceStepNoteShared", { org: orgName }) : t("resourceStepNote")}
           <input value={note} onChange={(e) => setNote(e.target.value)} maxLength={MAX_DELIVERY_NOTE} className={field} style={{ borderColor: LINE }} />
         </label>
       </div>
-      <p id={`step-qty-hint-${offerId}`} className="m-0 text-xs text-dark-slate/70">{t("resourceQuantityHint")}</p>
-      {error && <p role="alert" className="m-0 text-xs text-[#C8553D]">{error}</p>}
+      <p id={`step-qty-hint-${offerId}`} className="m-0 text-[14px] text-dark-slate/80">{t("resourceQuantityHint")}</p>
+      {error && <p role="alert" className="m-0 text-[14px] text-[#C8553D]">{error}</p>}
       <div className="flex justify-end gap-2">
-        <button type="button" onClick={onDone} className="rounded-xl px-3 py-1.5 text-sm font-semibold" style={{ color: SUBTLE }}>{tc("cancel")}</button>
+        <button type="button" onClick={onDone} className="rounded-xl px-3 py-1.5 text-[15px] font-semibold" style={{ color: SUBTLE }}>{tc("cancel")}</button>
         <button
           type="button"
           disabled={pending}
@@ -180,7 +180,7 @@ function DeliveryForm({ slug, offerId, orgName, onDone }: { slug: string; offerI
               router.refresh();
             })
           }
-          className="rounded-xl bg-seagrass px-4 py-1.5 text-sm font-bold text-white disabled:opacity-50"
+          className="rounded-xl bg-seagrass px-4 py-1.5 text-[15px] font-bold text-white disabled:opacity-50"
         >
           {tc("save")}
         </button>
@@ -202,15 +202,15 @@ function OfferItem({ slug, o }: { slug: string; o: ResourceOfferView }) {
     window.setTimeout(() => recordRef.current?.focus(), 0);
   };
   return (
-    <li className="rounded-lg bg-[#FBFAF7] px-3 py-2 text-sm">
-      <p className="m-0 text-xs text-dark-slate/55">
+    <li className="rounded-lg bg-[#FBFAF7] px-3 py-2 text-[15px]">
+      <p className="m-0 text-[14px] text-dark-slate/80">
         {o.showProfile ? <Link href={`/members/${o.userId}`} className="font-semibold text-dark-slate hover:underline">{o.name}</Link> : <span className="font-semibold text-dark-slate">{o.name}</span>}
         {o.organisation && <> {t("resourceForOrg")} <Link href={`/org/${o.organisation.slug}`} className="font-semibold text-dark-slate hover:underline">{o.organisation.name}</Link></>} · {o.when}
       </p>
       <p className="m-0 mt-0.5 whitespace-pre-line text-dark-slate/80">{o.message}</p>
       <div className="mt-2"><ResourceChain chain={o.chain} /></div>
       {o.steps.length > 0 && (
-        <ul className="m-0 mt-2 list-none space-y-1 p-0 text-xs text-dark-slate/70">
+        <ul className="m-0 mt-2 list-none space-y-1 p-0 text-[14px] text-dark-slate/80">
           {o.steps.map((st) => (
             <li key={st.id} className="flex flex-wrap items-center gap-x-2">
               <span>
@@ -218,7 +218,7 @@ function OfferItem({ slug, o }: { slug: string; o: ResourceOfferView }) {
                 {st.note && <> · {st.note}</>}
                 {st.confirmed && <> · <span className="font-semibold text-seagrass">✓ {t("resourceOrgConfirmed")}</span></>}
               </span>
-              <button type="button" disabled={pending} onClick={() => { if (confirm(t("resourceStepRemoveConfirm"))) start(async () => { await removeResourceDelivery(slug, st.id); router.refresh(); }); }} className="rounded px-1 font-semibold text-dark-slate/50 hover:text-[#C8553D]">{tc("remove")}</button>
+              <button type="button" disabled={pending} onClick={() => { if (confirm(t("resourceStepRemoveConfirm"))) start(async () => { await removeResourceDelivery(slug, st.id); router.refresh(); }); }} className="rounded px-1 font-semibold text-dark-slate/80 hover:text-[#C8553D]">{tc("remove")}</button>
             </li>
           ))}
         </ul>
@@ -226,7 +226,7 @@ function OfferItem({ slug, o }: { slug: string; o: ResourceOfferView }) {
       {recording ? (
         <DeliveryForm slug={slug} offerId={o.id} orgName={o.organisation?.name ?? null} onDone={closeForm} />
       ) : (
-        <button ref={recordRef} type="button" onClick={() => setRecording(true)} className="mt-2 rounded-lg border border-[#E4E4DF] bg-white px-2.5 py-1 text-xs font-semibold text-dark-slate hover:bg-[#F6F6F3]">{t("resourceRecordStep")}</button>
+        <button ref={recordRef} type="button" onClick={() => setRecording(true)} className="mt-2 rounded-lg border border-[#E4E4DF] bg-white px-2.5 py-1 text-[14px] font-semibold text-dark-slate hover:bg-[#F6F6F3]">{t("resourceRecordStep")}</button>
       )}
     </li>
   );
@@ -257,17 +257,17 @@ export default function ResourcesColumn({
   const [sentTo, setSentTo] = useState<{ needId: string; org: Org | null } | null>(null);
   const [pending, start] = useTransition();
   const act = (fn: () => Promise<unknown>) => start(async () => { await fn(); router.refresh(); });
-  const small = "rounded-lg px-2 py-1 text-xs font-semibold text-dark-slate/60 hover:bg-[#F3F1EC] hover:text-dark-slate disabled:opacity-40";
+  const small = "rounded-lg px-2 py-1 text-[14px] font-semibold text-dark-slate/80 hover:bg-[#F3F1EC] hover:text-dark-slate disabled:opacity-40";
 
   return (
     <div className="mt-4">
       {needs.length === 0 && !isLead && (
         <div className="rounded-2xl border border-[#E4E4DF] bg-white p-4">
-          <p className="m-0 text-sm text-dark-slate/70">{t("resourcesText")}</p>
-          <Link href={`/projects/${slug}/kommentarer`} className="mt-3 inline-block rounded-xl border border-[#E4E4DF] px-4 py-2 text-sm font-semibold text-dark-slate hover:bg-[#F6F6F3]">{t("offerSomething")}</Link>
+          <p className="m-0 text-[15px] text-dark-slate/80">{t("resourcesText")}</p>
+          <Link href={`/projects/${slug}#fragor`} className="mt-3 inline-block rounded-xl border border-[#E4E4DF] px-4 py-2 text-[15px] font-semibold text-dark-slate hover:bg-[#F6F6F3]">{t("offerSomething")}</Link>
         </div>
       )}
-      {needs.length === 0 && isLead && editing !== "new" && <p className="m-0 text-sm text-dark-slate/60">{t("resourceEmptyLead")}</p>}
+      {needs.length === 0 && isLead && editing !== "new" && <p className="m-0 text-[15px] text-dark-slate/80">{t("resourceEmptyLead")}</p>}
 
       <ul className="m-0 list-none space-y-3 p-0">
         {needs.map((n, i) =>
@@ -277,28 +277,28 @@ export default function ResourcesColumn({
             <li key={n.id} id={`resurs-${n.id}`} className="scroll-mt-28 rounded-2xl border border-[#E4E4DF] bg-white p-4">
               <div className="flex items-start justify-between gap-2">
                 <p className="m-0 font-semibold leading-snug text-dark-slate">{n.title}</p>
-                {n.when && <span className="shrink-0 rounded-full bg-[#F3F1EC] px-2 py-0.5 text-[11px] text-dark-slate/65">{n.when}</span>}
+                {n.when && <span className="shrink-0 rounded-full bg-[#F3F1EC] px-2 py-0.5 text-[14px] text-dark-slate/80">{n.when}</span>}
               </div>
-              {n.detail && <p className="m-0 mt-1 whitespace-pre-line text-sm text-dark-slate/70">{n.detail}</p>}
+              {n.detail && <p className="m-0 mt-1 whitespace-pre-line text-[15px] text-dark-slate/80">{n.detail}</p>}
 
               {sentTo?.needId === n.id ? (
-                <p role="status" className="m-0 mt-3 text-sm font-semibold text-seagrass">
+                <p role="status" className="m-0 mt-3 text-[15px] font-semibold text-seagrass">
                   {t("resourceThanks")}
                   {sentTo.org && <> <Link href={`/org/${sentTo.org.slug}/resurser`} className="underline">{t("resourceFollowOffers")}</Link></>}
                 </p>
               ) : offering === n.id ? (
                 <OfferForm slug={slug} needId={n.id} myOrgs={myOrgs} onDone={(sent) => { setOffering(null); if (sent) setSentTo({ needId: n.id, org: sent === true ? null : sent }); }} />
               ) : n.myOffer ? (
-                <p className="m-0 mt-3 text-sm text-seagrass">✓ {t("resourceYouOffered")}</p>
+                <p className="m-0 mt-3 text-[15px] text-seagrass">✓ {t("resourceYouOffered")}</p>
               ) : loggedIn ? (
-                <button type="button" onClick={() => setOffering(n.id)} className="mt-3 rounded-xl border border-[#E4E4DF] px-3 py-1.5 text-sm font-semibold text-dark-slate hover:bg-[#F6F6F3]">{t("resourceCanHelp")}</button>
+                <button type="button" onClick={() => setOffering(n.id)} className="mt-3 rounded-xl border border-[#E4E4DF] px-3 py-1.5 text-[15px] font-semibold text-dark-slate hover:bg-[#F6F6F3]">{t("resourceCanHelp")}</button>
               ) : (
-                <Link href={loginHref} className="mt-3 inline-block rounded-xl border border-[#E4E4DF] px-3 py-1.5 text-sm font-semibold text-dark-slate hover:bg-[#F6F6F3]">{t("resourceCanHelp")}</Link>
+                <Link href={loginHref} className="mt-3 inline-block rounded-xl border border-[#E4E4DF] px-3 py-1.5 text-[15px] font-semibold text-dark-slate hover:bg-[#F6F6F3]">{t("resourceCanHelp")}</Link>
               )}
 
               {isLead && (
                 <div className="mt-3 border-t border-[#EFECE5] pt-3">
-                  <p className="m-0 text-xs font-bold uppercase tracking-[0.06em] text-dark-slate/50">{n.offers && n.offers.length > 0 ? t("resourceOffers", { count: n.offers.length }) : t("resourceNoOffers")}</p>
+                  <p className="m-0 text-[14px] font-bold uppercase tracking-[0.06em] text-dark-slate/80">{n.offers && n.offers.length > 0 ? t("resourceOffers", { count: n.offers.length }) : t("resourceNoOffers")}</p>
                   {n.offers && n.offers.length > 0 && (
                     <ul className="m-0 mt-2 list-none space-y-2 p-0">
                       {n.offers.map((o) => <OfferItem key={o.id} slug={slug} o={o} />)}
@@ -323,16 +323,16 @@ export default function ResourcesColumn({
           {editing === "new" ? (
             <NeedEditor slug={slug} need={{ id: null, title: "", detail: "", when: "" }} onDone={() => setEditing(null)} />
           ) : (
-            <button type="button" onClick={() => setEditing("new")} className="w-full rounded-2xl border-2 border-dashed border-[#DDD9D0] px-4 py-3 text-sm font-semibold text-dark-slate/70 hover:bg-[#F6F6F3]">{t("resourceAdd")}</button>
+            <button type="button" onClick={() => setEditing("new")} className="w-full rounded-2xl border-2 border-dashed border-[#DDD9D0] px-4 py-3 text-[15px] font-semibold text-dark-slate/80 hover:bg-[#F6F6F3]">{t("resourceAdd")}</button>
           )}
           {fulfilled.length > 0 && (
             <details className="mt-3">
-              <summary className="cursor-pointer text-sm font-semibold text-dark-slate/60">{t("resourceFulfilled", { count: fulfilled.length })}</summary>
+              <summary className="cursor-pointer text-[15px] font-semibold text-dark-slate/80">{t("resourceFulfilled", { count: fulfilled.length })}</summary>
               <ul className="m-0 mt-2 list-none space-y-1.5 p-0">
                 {fulfilled.map((f) => (
-                  <li key={f.id} id={`resurs-${f.id}`} className="rounded-lg bg-[#FBFAF7] px-3 py-2 text-sm">
+                  <li key={f.id} id={`resurs-${f.id}`} className="rounded-lg bg-[#FBFAF7] px-3 py-2 text-[15px]">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="min-w-0 text-dark-slate/70 line-through">{f.title}</span>
+                      <span className="min-w-0 text-dark-slate/80 line-through">{f.title}</span>
                       <button type="button" disabled={pending} onClick={() => act(() => setResourceNeedFulfilled(slug, f.id, false))} className={small}>{t("resourceReopen")}</button>
                     </div>
                     {f.offers.length > 0 && (

@@ -63,9 +63,11 @@ function buildColumnLabel(t: Awaited<ReturnType<typeof getTranslations<"KanbanSh
 // project" — see docs/PRD.md's "Flöde i projekten" entry. One source doesn't make sense scoped
 // to a single project and is skipped entirely in that mode: `project` (new-project
 // announcements, which since #620 also cover open dreams — the old ideas).
+// What the team writes to each other on a card (#1064) is theirs: it is in their
+// own project's feed and never in the platform-wide one.
 export async function fetchActivityItems(
   perSourceLimit: number,
-  opts?: { projectId: string; projectSlug: string }
+  opts?: { projectId: string; projectSlug: string; /** The reader is in the team (canViewDraft): only then the talk on the cards. */ team: boolean }
 ): Promise<PulseItem[]> {
   const LIMIT = perSourceLimit;
 
@@ -153,10 +155,10 @@ export async function fetchActivityItems(
           room: { select: { project: { select: { id: true, title: true, slug: true, imageUrl: true } } } },
         },
       }),
-      prisma.kanbanCardComment.findMany({
+      !opts?.team ? [] : prisma.kanbanCardComment.findMany({
         where: {
           hiddenAt: null,
-          card: opts ? { projectSlug: opts.projectSlug } : { project: PUBLIC_PROJECT_WHERE },
+          card: { projectSlug: opts.projectSlug },
         },
         orderBy: { createdAt: "desc" },
         take: LIMIT,
@@ -197,7 +199,7 @@ export async function fetchActivityItems(
       actorId: p.author.id, avatarName: p.author.name, avatarImage: p.author.image, projectImage: p.project.imageUrl,
       projectName: p.project.title, projectHref: `/projects/${p.projectSlug}`, projectId: p.project.id,
       action: t("postedUpdate"),
-      href: `/projects/${p.projectSlug}/updates#post-${p.id}`, date: p.createdAt,
+      href: `/projects/${p.projectSlug}/uppdateringar/${p.id}`, date: p.createdAt,
     })),
     ...milestones.map((m) => ({
       id: `milestone-${m.id}`, targetType: "milestone", targetId: m.id,

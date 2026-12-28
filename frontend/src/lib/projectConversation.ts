@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { PROJECT_LEAD_ROLES } from "@/lib/authz";
 
-// Kommentarer and FAQ on a project (#386).
+// The questions and comments on a project, and its FAQ (#386, one place since #1064).
 //
 // Kommentarer is the public conversation about a project: anyone logged in
 // writes, the team answers. It reuses FeedComment — which already has
@@ -10,29 +10,14 @@ import { PROJECT_LEAD_ROLES } from "@/lib/authz";
 // and "projectComment" (targetId = the comment's id) for a reply. Comments
 // on the project's own feed item use the same pair, so they show up here too.
 //
-// FAQ is ProjectFaq: answered questions are public; a visitor's question
-// waits (answer = null) for the project's leads.
+// FAQ is ProjectFaq: the team's own answers. Before #1064 a visitor's question
+// waited there unseen (answer = null); the leads still answer those.
 
 export const COMMENT_TARGET = "project";
 export const REPLY_TARGET = "projectComment";
 export const MAX_COMMENT_LENGTH = 2000;
 export const MAX_FAQ_QUESTION = 300;
 export const MAX_FAQ_ANSWER = 4000;
-
-/** The counts in the project's menu row. */
-export async function getProjectMenuCounts(projectId: string): Promise<{ comments: number; faq: number }> {
-  const top = await prisma.feedComment.findMany({
-    where: { targetType: COMMENT_TARGET, targetId: projectId, hiddenAt: null },
-    select: { id: true },
-  });
-  const [replies, faq] = await Promise.all([
-    top.length
-      ? prisma.feedComment.count({ where: { targetType: REPLY_TARGET, targetId: { in: top.map((c) => c.id) }, hiddenAt: null } })
-      : Promise.resolve(0),
-    prisma.projectFaq.count({ where: { projectId, answer: { not: null } } }),
-  ]);
-  return { comments: top.length + replies, faq };
-}
 
 /** The project's leads, who get the notices about comments and questions. */
 export async function projectLeadIds(projectId: string): Promise<string[]> {

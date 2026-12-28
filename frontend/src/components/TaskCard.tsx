@@ -416,7 +416,7 @@ function TaskCardImpl({ card, project, members, currentUserId, isMember, isLead,
                 <div className="flex flex-wrap items-center gap-2"><button type="button" disabled={busy} onClick={take} className={SOLID}>{t("take")}</button>{isMember && <button type="button" onClick={() => talk.current?.focus()} className={SOFT}><MessageCircle aria-hidden className="h-5 w-5" />{t("askFirst")}</button>}</div>
                 <p className="m-0 mt-2 text-[14px] text-[#56605B]">{!isMember && c.forMany ? tFirst("sheetWhoSeesMany") : t("canGiveBack")}</p>
               </>
-            ) : <Link href={`/projects/${card.projectSlug}/stod#forsta-uppgifter`} className={SOLID}>{t(c.firstTaskChoose ? "signUp" : "take")}</Link>)}
+            ) : <Link href={`/projects/${card.projectSlug}#forsta-uppgifter`} className={SOLID}>{t(c.firstTaskChoose ? "signUp" : "take")}</Link>)}
             {showFooter && view === "mine" && !ask && (
               <div className="flex flex-wrap items-center gap-2">
                 <button type="button" disabled={busy} onClick={() => open("finish", takeHandInDraft(card.id))} className={SOLID}><Check aria-hidden className="h-5 w-5" />{t("finish")}</button>

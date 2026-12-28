@@ -13,6 +13,7 @@ jest.mock("next-intl/server", () => ({
 import { getAwaitingView, linkCandidates } from "@/lib/cardAwaiting";
 import { changeFor, mayReadBoard } from "@/lib/boardReader";
 import { getDecisionView } from "@/lib/decisions";
+import { fetchActivityItems } from "@/lib/activityFeed";
 import { getProjectTimeline } from "@/lib/projectTimeline";
 import { getTimelineEvents, lastVisitBefore, recordVisit } from "@/lib/timelineEvents";
 
@@ -54,6 +55,20 @@ it("the team sees it all", async () => {
   expect(await getDecisionView({ decisionId }, ids.Anna)).toMatchObject({ why: "Hemligt motiv" });
   expect(JSON.stringify(await getProjectTimeline(project, ids.Anna))).toContain("Hemligt motiv");
   expect(JSON.stringify(await getTimelineEvents(project, "sv", true))).toContain("Hemlig anteckning");
+});
+
+it("what the team writes to each other on a card stays in the team (#1064)", async () => {
+  const card = await prisma.kanbanCard.create({ data: { projectSlug: project.slug, createdById: ids.Anna, title: "Ring kommunen" } });
+  await prisma.kanbanCardComment.create({ data: { cardId: card.id, authorId: ids.Anna, body: "Hemligt telefonnummer" } });
+  const scope = { projectId: project.id, projectSlug: project.slug };
+  expect(JSON.stringify(await fetchActivityItems(50))).not.toContain("Hemligt telefonnummer");
+  expect(JSON.stringify(await fetchActivityItems(50, { ...scope, team: false }))).not.toContain("Hemligt telefonnummer");
+  expect(JSON.stringify(await fetchActivityItems(50, { ...scope, team: true }))).toContain("Hemligt telefonnummer");
+
+  const change = (assigneeId: string | null) => JSON.stringify({ action: "updated", card: { id: card.id, assigneeId, comments: [{ body: "Hemligt telefonnummer" }] } });
+  for (const userId of [null, ids.Folke, ids.Gunnel]) expect(await changeFor(project.slug, userId, change(null))).not.toContain("Hemligt");
+  expect(await changeFor(project.slug, ids.Gunnel, change(ids.Gunnel))).toContain("Hemligt");
+  expect(await changeFor(project.slug, ids.Anna, change(null))).toContain("Hemligt");
 });
 
 it("a card's question, who it went to and the vote objections started stay in the team", async () => {

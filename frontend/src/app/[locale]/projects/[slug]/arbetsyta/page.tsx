@@ -251,7 +251,7 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
         })
       : Promise.resolve(null),
     hasTool("ekonomi") ? prisma.tokenLedger.aggregate({ where: { projectSlug: slug }, _sum: { tokens: true } }) : Promise.resolve(null),
-    hasTool("handelser") ? fetchActivityItems(6, { projectId: project.id, projectSlug: slug }) : Promise.resolve([]),
+    hasTool("handelser") ? fetchActivityItems(6, { projectId: project.id, projectSlug: slug, team: isRealMember || isLead }) : Promise.resolve([]),
     // Min lista (#421): only the team has one, and only you see yours.
     isRealMember && userId ? getWorkspaceTodos(userId, project.id, slug) : Promise.resolve(null),
     // What waits for a member (#275), shown in the coach box. The next step, cards
@@ -668,7 +668,7 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
               below={
                 // The feed and its post box, where the team talks (moved from the project page)
                 <div className="mt-10 max-w-[680px]">
-                  <WorkspaceFeed projectId={project.id} slug={slug} userId={userId} />
+                  <WorkspaceFeed projectId={project.id} slug={slug} userId={userId} team={isRealMember || isLead} />
                 </div>
               }
               aside={
@@ -929,7 +929,7 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
         centerTitle
       />
       <div className="-mt-8" style={{ marginLeft: "calc(50% - 50vw)", width: "100vw" }}>
-        <ProjectMenuRow slug={slug} projectId={project.id} />
+        <ProjectMenuRow slug={slug} />
         <div className="mx-auto w-full max-w-[1012px] px-4 pb-12 pt-4 sm:max-w-[1044px] sm:px-8">
           {content}
         </div>

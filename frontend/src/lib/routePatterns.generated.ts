@@ -145,6 +145,7 @@ export const ROUTE_PATTERNS: readonly string[] = [
   "/projects/[slug]/updates",
   "/projects/[slug]/updates/new",
   "/projects/[slug]/uppdateringar",
+  "/projects/[slug]/uppdateringar/[postId]",
   "/projects/[slug]/uppstart",
   "/projects/[slug]/value-proposition",
   "/projects/[slug]/wiki",

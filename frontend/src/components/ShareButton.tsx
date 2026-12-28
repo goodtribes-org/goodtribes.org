@@ -15,7 +15,7 @@ export default function ShareButton({
   title: string;
   text?: string;
   // "header": a plain share icon sized like the site header's other icons.
-  // "block": fills its container, sized like the project page's Gilla button.
+  // "block": fills its container, sized like the project page's Följ button.
   // "pill": the round button on a coloured top; its panel hangs from the nearest positioned parent.
   variant?: "icon" | "button" | "header" | "block" | "pill";
 }) {
@@ -95,9 +95,10 @@ export default function ShareButton({
       ) : variant === "block" ? (
         <button
           onClick={() => setOpen((o) => !o)}
-          className="w-full flex items-center justify-center gap-1.5 text-sm font-medium rounded-lg py-2 border border-muted-teal/40 text-dark-slate/60 hover:text-coral hover:border-coral/40 transition-colors"
+          aria-expanded={open}
+          className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-[#C9D2CE] bg-white px-4 text-[15px] font-semibold text-dark-slate hover:bg-[#F3F6F4]"
         >
-          <span aria-hidden>⤴</span> {t("shareTitle")}
+          <Share2 aria-hidden className="h-4 w-4" /> {t("shareTitle")}
         </button>
       ) : (
         <button
