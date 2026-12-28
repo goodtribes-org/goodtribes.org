@@ -1670,17 +1670,6 @@
     "noChannelsAtAll": "Du är inte med i några kanaler ännu. Kanaler skapas av projekt- och organisationsadmins.",
     "noMatches": "Inga kanaler matchar \"{query}\"."
   },
-  "AboutPillars": {
-    "levaGottHeading": "Leva Gott",
-    "levaGottBody": "Leva Gott: Vi människor har samma grundläggande fysiska behov av ren luft, rent vatten, mat, kläder, bostad, trygghet, välmående osv. GoodTribes vill ge alla människor möjligheten att möta dessa behov genom att kunna försörja sig på sitt engagemang för en långsiktigt hållbar miljö- och samhällsutveckling.",
-    "maGottHeading": "Må Gott",
-    "maGottBody": "Må Gott: Vi människor har samma grundläggande psykologiska behov av gemenskap, uppskattning, kärlek, självbestämmande, frihet, rättvisa, utveckling och engagemang. GoodTribes vill ge alla människor friheten och möjligheten att förverkliga sina drömmar och sin fulla potential.",
-    "goraGottHeading": "Göra Gott",
-    "goraGottBody": "Göra Gott: Vi människor har samma övergripande önskan om lycka, mening och att vara en del av ett större sammanhang. GoodTribes utgår från forskningen som visar att människor upplever störst och mest långvarig lycka, tillfredsställelse och mening när vi tillsammans med andra gör världen bättre.",
-    "dreamGoodHeading": "Dröm gott/stort",
-    "dreamGoodBody": "Dröm gott/stort: Vi människor delar samma drömmar om ett bättre liv.",
-    "editLink": "Redigera rutorna"
-  },
   "Showroom": {
     "ideaBand": {
       "heading": "Har du en idé/dröm som kan göra världen bättre?",
@@ -2074,8 +2063,7 @@
     "errorUploadFailed": "Uppladdning misslyckades.",
     "previewAlt": "Förhandsgranskning",
     "uploadingButton": "Laddar upp…",
-    "chooseFileButton": "Välj fil",
-    "chooseImageButton": "Välj en bild"
+    "chooseFileButton": "Välj fil"
   },
   "OwnershipBanner": {
     "seekingOwnerTitle": "🏳️ Det här projektet söker en ny ägare",
@@ -3897,16 +3885,6 @@
     "intro": "Rubrik och text i hero-sektionen högst upp på startsidan för {localeName} besökare.",
     "localeSv": "svenska",
     "localeEn": "engelska"
-  },
-  "AboutPillarsAdminPage": {
-    "heading": "Rutorna på Om GoodTribes ({locale})",
-    "intro": "De fyra rutorna (Leva Gott, Må Gott, Göra Gott, Dröm gott/stort) under rubriken på Om GoodTribes (/about)."
-  },
-  "AboutPillarsEditor": {
-    "pillarHeadingLabel": "Rubrik",
-    "pillarBodyLabel": "Text",
-    "saveButton": "Spara",
-    "savingButton": "Sparar…"
   },
   "SiteCopyAdminPage": {
     "heading": "Sidtexter ({locale})",
@@ -5983,50 +5961,133 @@
   },
   "WelcomePage": {
     "pageTitle": "Välkommen",
-    "heading": "Välkommen till GoodTribes!",
-    "headingContinue": "Välkommen! Berätta lite om dig, sedan fortsätter du.",
-    "headingDream": "Välkommen! Din dröm väntar på dig.",
-    "headingInvite": "Välkommen! Inbjudan väntar på dig.",
-    "intro": "Så att de du samarbetar med vet vem du är.",
-    "introDream": "Säg vad du heter, så fortsätter vi där du var.",
-    "introInvite": "Säg vad du heter, så att de som bjöd in dig ser vem det är.",
-    "nameLabel": "För- och efternamn",
-    "namePlaceholder": "t.ex. Anna Andersson",
-    "nameHint": "På GoodTribes använder vi riktiga namn, så att alla vet vem de samarbetar med. Namnet syns för andra i projekten du är med i.",
-    "goalLabel": "Vad vill du göra först?",
-    "goals": {
-      "start": "Starta ett projekt",
-      "join": "Hjälpa till i ett projekt",
-      "explore": "Titta runt"
+    "name": {
+      "title": "Välkommen! Vad heter du?",
+      "intro": "Här använder vi våra riktiga namn, så att vi vet vem vi gör saker med.",
+      "go": "Det är jag"
     },
-    "continue": "Fortsätt →",
-    "moreLater": "Kompetenser och intressen kan du lägga till när du vill.",
-    "fullProfile": "Fyll i hela profilen",
-    "photoLabel": "Lägg till en bild på dig",
-    "photoHint": "Ett ansikte gör det lättare att lära känna varandra.",
+    "nameDream": {
+      "title": "Din dröm väntar på dig",
+      "intro": "Säg bara vad du heter, så fortsätter vi där du var.",
+      "go": "Fortsätt till din dröm"
+    },
+    "nameInvite": {
+      "title": "Inbjudan väntar på dig",
+      "intro": "Säg bara vad du heter, så att de som bjöd in dig ser vem det är.",
+      "go": "Fortsätt till inbjudan"
+    },
+    "nameContinue": {
+      "title": "Välkommen! Vad heter du?",
+      "intro": "Här använder vi våra riktiga namn. Sedan fortsätter du där du var.",
+      "go": "Fortsätt"
+    },
+    "nameLabel": "För- och efternamn",
+    "nameHint": "Namnet syns för dem du är med i projekt med.",
+    "failed": "Det gick inte att spara. Försök igen.",
+    "coach": "Coachen",
+    "notHuman": "Coachen är inte en människa.",
+    "askName": "Vad heter du?",
+    "askYou": "Fint att du är här, {name}! Vill du visa dig lite? Ett ansikte och några ord gör det lättare att lära känna varandra.",
+    "photo": "Din bild",
+    "photoChange": "Byt bild",
+    "photoUploading": "Laddar upp…",
+    "photoAdded": "Där är min bild.",
     "bioLabel": "Några ord om dig",
-    "bioPlaceholder": "t.ex. Lärare i Uppsala som gillar att odla. Kan hjälpa till med att skriva och ordna träffar.",
-    "bioHint": "Vad brinner du för, och vad kan du bidra med? Syns på din profil.",
-    "optional": "(valfritt)"
+    "bioPlaceholder": "Lärare i Uppsala som gillar att odla. Kan hjälpa till att skriva och ordna träffar.",
+    "bioHint": "Syns på din profil.",
+    "save": "Spara",
+    "notNow": "Inte nu",
+    "askWay": "Vad har du lust med först?",
+    "ways": {
+      "dream": {
+        "title": "Berätta om en dröm",
+        "body": "Något jag vill förändra"
+      },
+      "help": {
+        "title": "Hjälpa till",
+        "body": "Jag har en stund över"
+      },
+      "look": {
+        "title": "Titta runt först",
+        "body": "Se vad andra gör"
+      }
+    },
+    "fullProfile": "Fyll i hela profilen",
+    "moreLater": "Vad du kan och gillar lägger du till när du vill."
   },
   "HowItWorks": {
     "pageTitle": "Så fungerar det",
-    "waysHeading": "Två sätt att vara med",
-    "ways": {
-      "start": {
-        "title": "Berätta om din dröm",
-        "text": "Driv den själv eller låt någon annan ta den vidare. Du väljer när du har berättat.",
-        "cta": "Börja →"
+    "description": "Någon har en dröm. Andra hjälper till med det de kan. Så tar vi oss från dröm till verklighet, ett steg i taget.",
+    "title": "Från dröm till verklighet, tillsammans.",
+    "intro": "Någon har en dröm. Andra hjälper till med det de kan. Så tar vi oss dit, ett steg i taget.",
+    "dream": "Jag har en dröm",
+    "dreamGo": "Berätta om den",
+    "help": "Jag vill hjälpa till",
+    "helpGo": "Hitta en uppgift",
+    "hillAlt": "Fyra vandrare på en kulle med en flagga där det står Dröm.",
+    "journey": "Resan har sex steg",
+    "journeyIntro": "En del går fort, annat tar år. Följ fotspåren.",
+    "endWhen": "Framme när:",
+    "phases": {
+      "dream": {
+        "lead": "Vi berättar vad vi vill förändra och vem det hjälper.",
+        "s1": "Beskriva drömmen med egna ord",
+        "s2": "Prata med dem den är till för",
+        "s3": "Se vad som redan finns",
+        "end": "Vi vet varför drömmen behövs."
       },
-      "join": {
-        "title": "Hjälp till i ett projekt",
-        "text": "Se vilka projekt som söker någon med just din kompetens, och gå med.",
-        "cta": "Se projekten →"
+      "startup": {
+        "lead": "Vi blir ett team och gör en plan för det första försöket.",
+        "s1": "Samla några som vill vara med",
+        "s2": "Göra den enklaste versionen som går att prova",
+        "s3": "Bestämma var och med vilka vi provar",
+        "end": "Vi har något att prova, och några att prova med."
+      },
+      "launch": {
+        "lead": "Vi provar i liten skala och lär oss av det som händer.",
+        "s1": "Bestämma vad som är ett lyckat försök",
+        "s2": "Göra det på riktigt",
+        "s3": "Skriva ner vad vi lärde oss",
+        "end": "Vi vet om det fungerar."
+      },
+      "establish": {
+        "lead": "Det som fungerade ska fortsätta, även när någon av oss är borta.",
+        "s1": "Hitta pengar som räcker över tid",
+        "s2": "Göra samarbeten till riktiga avtal",
+        "s3": "Skriva ner hur vi gör, så att andra kan göra likadant",
+        "end": "Det går runt utan att någon sliter ut sig."
+      },
+      "scale": {
+        "lead": "Vi når fler människor och platser.",
+        "s1": "Välja: växa själva, eller låta andra starta sin egen",
+        "s2": "Hitta nya platser",
+        "s3": "Hjälpa dem som är på plats att ta över",
+        "end": "Det finns på fler ställen än där det började."
+      },
+      "impact": {
+        "lead": "Vi visar vad som har blivit bättre, och firar.",
+        "s1": "Mäta skillnaden",
+        "s2": "Låta någon utanför teamet granska den",
+        "s3": "Bestämma vad som händer sedan",
+        "end": "Vi kan visa att världen blev lite bättre."
       }
     },
-    "description": "GoodTribes är platsen där människor tillsammans förverkligar idéer som gör världen bättre. Någon har en dröm, andra hjälper till med det de kan, och projektet tar sig steg för steg från idé till verklig skillnad.",
-    "ctaStart": "Starta ett projekt",
-    "ctaBrowse": "Se projekten"
+    "along": "Medan vi går",
+    "decide": {
+      "title": "Vi bestämmer tillsammans",
+      "body": "Efter varje steg väljer vi: fortsätta, ändra något, byta riktning eller pausa. Inget är låst."
+    },
+    "seen": {
+      "title": "Det du gör syns",
+      "body": "När en uppgift är godkänd får du Tribe Tokens. De visar vad du har bidragit med och räknas när projektet röstar."
+    },
+    "coach": {
+      "title": "Hjälp när vi vill ha den",
+      "body": "Coachen frågar, föreslår och skriver utkast. Vi ändrar det vi vill, eller stänger av. Coachen är inte en människa."
+    },
+    "where": "Var vill du börja?",
+    "tellDream": "Berätta om din dröm",
+    "findTask": "Hitta en uppgift"
   },
   "PhaseSteps": {
     "heading": "Stegen i Drömfasen",
@@ -9572,5 +9633,35 @@
       "HOURS2_4": "2–4 timmar",
       "RECURRING": "Återkommande"
     }
+  },
+  "AboutPage": {
+    "pageTitle": "Om oss",
+    "description": "Det började med en dator. Infos Datordonation gav datorer som skulle skrotas till barn, unga och föreningar. Ur det växte GoodTribes.",
+    "title": "Det började med en dator.",
+    "intro": "Infos Datordonation samlade in datorer som skulle skrotas och gav dem till barn, unga och föreningar. Ur det växte GoodTribes.",
+    "photoAlt": "Foto från {project}",
+    "photoCaption": "Från Infos Datordonation",
+    "figures": "Vad Infos gjorde",
+    "peopleHeading": "Det som förändrade allt var människorna vi mötte.",
+    "people1": "Överallt fanns någon med en bra idé om hur världen kunde bli bättre. En del var små och nära, andra kunde förändra ett helt samhälle.",
+    "people2": "Men nästan alla saknade något: tid, kunskap, kontakter, pengar, eller bara någon som trodde på dem.",
+    "whatIf": "Tänk om de kunde hitta varandra.",
+    "founded": "2021 grundades Stiftelsen GoodTribes. Här möts den som har en dröm och de som kan hjälpa den på vägen.",
+    "wholeStory": "Läs hela historien",
+    "believe": "Det här tror vi på",
+    "values": {
+      "live": "Alla behöver trygghet, ett hem, mat och hälsa. Vi vill att man ska kunna försörja sig på sitt engagemang för en hållbar värld.",
+      "feel": "Alla behöver gemenskap, uppskattning och frihet att utvecklas. Det får vi när vi gör något tillsammans.",
+      "do": "Vi mår som bäst när vi hjälper andra. Här möts vi för att göra världen bättre.",
+      "dream": "Alla förändringar börjar med en dröm. Ingen dröm är för liten, och ingen är för stor."
+    },
+    "openHeading": "Allt som kan vara öppet är öppet",
+    "openBody": "Vi är en ideell stiftelse. Koden, besluten och riktningen delar vi öppet, så att alla kan se hur det går till.",
+    "orgNumber": "Org.nr {number}",
+    "country": "Sverige",
+    "joinHeading": "Kom med på resan",
+    "joinBody": "Vi har kul på vår resa mot en bättre värld för alla.",
+    "tellDream": "Berätta om din dröm",
+    "howItWorks": "Så fungerar det"
   }
 }

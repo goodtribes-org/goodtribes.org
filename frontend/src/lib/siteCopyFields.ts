@@ -5,8 +5,7 @@
 //
 // NOT included here (already have their own dedicated editors, or aren't
 // visible page content): HomePage.heroDefaultHeading/heroDefaultBody
-// (site-admin/hero-carousel), AboutPillars (site-admin/about-pillars), and
-// any aria-label-only text.
+// (site-admin/hero-carousel), and any aria-label-only text.
 export type SiteCopyField = { key: string; label: string; multiline?: boolean };
 export type SiteCopySection = { title: string; fields: SiteCopyField[] };
 

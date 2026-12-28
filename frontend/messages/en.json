@@ -1670,17 +1670,6 @@
     "noChannelsAtAll": "You're not part of any channels yet. Channels are created by project and organisation admins.",
     "noMatches": "No channels match \"{query}\"."
   },
-  "AboutPillars": {
-    "levaGottHeading": "Living Well",
-    "levaGottBody": "Living Well: We humans share the same basic physical needs — clean air, clean water, food, clothing, housing, security, wellbeing, and more. GoodTribes wants to give everyone the opportunity to meet these needs by being able to make a living through their commitment to long-term sustainable environmental and social development.",
-    "maGottHeading": "Feeling Good",
-    "maGottBody": "Feeling Good: We humans share the same basic psychological needs — belonging, appreciation, love, self-determination, freedom, fairness, growth, and engagement. GoodTribes wants to give everyone the freedom and opportunity to realize their dreams and their full potential.",
-    "goraGottHeading": "Doing Good",
-    "goraGottBody": "Doing Good: We humans share the same underlying desire for happiness, meaning, and being part of something bigger than ourselves. GoodTribes is grounded in research showing that people experience their greatest and most lasting happiness, satisfaction, and meaning when we make the world better together with others.",
-    "dreamGoodHeading": "Dream good/big",
-    "dreamGoodBody": "Dream good/big: We humans share the same dreams about a better life.",
-    "editLink": "Edit the boxes"
-  },
   "Showroom": {
     "ideaBand": {
       "heading": "Got an idea or dream that could make the world better?",
@@ -2074,8 +2063,7 @@
     "errorUploadFailed": "Upload failed.",
     "previewAlt": "Preview",
     "uploadingButton": "Uploading…",
-    "chooseFileButton": "Choose file",
-    "chooseImageButton": "Choose a picture"
+    "chooseFileButton": "Choose file"
   },
   "OwnershipBanner": {
     "seekingOwnerTitle": "🏳️ This project is looking for a new owner",
@@ -3897,16 +3885,6 @@
     "intro": "Heading and text in the hero section at the top of the homepage for {localeName} visitors.",
     "localeSv": "Swedish",
     "localeEn": "English"
-  },
-  "AboutPillarsAdminPage": {
-    "heading": "The boxes on About GoodTribes ({locale})",
-    "intro": "The four boxes (Living Well, Feeling Good, Doing Good, Dream good/big) under the heading on About GoodTribes (/about)."
-  },
-  "AboutPillarsEditor": {
-    "pillarHeadingLabel": "Heading",
-    "pillarBodyLabel": "Body",
-    "saveButton": "Save",
-    "savingButton": "Saving…"
   },
   "SiteCopyAdminPage": {
     "heading": "Page text ({locale})",
@@ -5983,50 +5961,133 @@
   },
   "WelcomePage": {
     "pageTitle": "Welcome",
-    "heading": "Welcome to GoodTribes!",
-    "headingContinue": "Welcome! Tell us a little about yourself, then you carry on.",
-    "headingDream": "Welcome! Your dream is waiting for you.",
-    "headingInvite": "Welcome! Your invitation is waiting for you.",
-    "intro": "So the people you work with know who you are.",
-    "introDream": "Tell us your name, and we carry on where you were.",
-    "introInvite": "Tell us your name, so the people who invited you see who it is.",
-    "nameLabel": "First and last name",
-    "namePlaceholder": "e.g. Anna Andersson",
-    "nameHint": "On GoodTribes we use real names, so everyone knows who they're working with. Your name is shown to others in the projects you're part of.",
-    "goalLabel": "What would you like to do first?",
-    "goals": {
-      "start": "Start a project",
-      "join": "Help out in a project",
-      "explore": "Look around"
+    "name": {
+      "title": "Welcome! What's your name?",
+      "intro": "We use our real names here, so we know who we're doing things with.",
+      "go": "That's me"
     },
-    "continue": "Continue →",
-    "moreLater": "You can add skills and interests whenever you like.",
-    "fullProfile": "Fill in the full profile",
-    "photoLabel": "Add a picture of yourself",
-    "photoHint": "A face makes it easier to get to know each other.",
+    "nameDream": {
+      "title": "Your dream is waiting for you",
+      "intro": "Just tell us your name, and we carry on where you were.",
+      "go": "Continue to your dream"
+    },
+    "nameInvite": {
+      "title": "Your invitation is waiting for you",
+      "intro": "Just tell us your name, so the people who invited you see who it is.",
+      "go": "Continue to the invitation"
+    },
+    "nameContinue": {
+      "title": "Welcome! What's your name?",
+      "intro": "We use our real names here. Then you carry on where you were.",
+      "go": "Continue"
+    },
+    "nameLabel": "First and last name",
+    "nameHint": "Your name is shown to the people you're in projects with.",
+    "failed": "It couldn't be saved. Please try again.",
+    "coach": "The Coach",
+    "notHuman": "The Coach isn't a person.",
+    "askName": "What's your name?",
+    "askYou": "It's good to have you here, {name}! Would you like to show yourself a little? A face and a few words make it easier to get to know each other.",
+    "photo": "Your picture",
+    "photoChange": "Change picture",
+    "photoUploading": "Uploading…",
+    "photoAdded": "There's my picture.",
     "bioLabel": "A few words about you",
-    "bioPlaceholder": "e.g. Teacher in Uppsala who loves gardening. Can help with writing and organising meetups.",
-    "bioHint": "What are you passionate about, and what can you contribute? Shown on your profile.",
-    "optional": "(optional)"
+    "bioPlaceholder": "Teacher in Uppsala who loves gardening. Can help with writing and organising meetups.",
+    "bioHint": "Shown on your profile.",
+    "save": "Save",
+    "notNow": "Not now",
+    "askWay": "What do you feel like doing first?",
+    "ways": {
+      "dream": {
+        "title": "Tell us about a dream",
+        "body": "Something I want to change"
+      },
+      "help": {
+        "title": "Help out",
+        "body": "I have a little time"
+      },
+      "look": {
+        "title": "Look around first",
+        "body": "See what others are doing"
+      }
+    },
+    "fullProfile": "Fill in the full profile",
+    "moreLater": "You can add skills and interests whenever you like."
   },
   "HowItWorks": {
     "pageTitle": "How it works",
-    "waysHeading": "Two ways to take part",
-    "ways": {
-      "start": {
-        "title": "Tell us about your dream",
-        "text": "Run it yourself or let someone else take it forward. You choose once you've told us.",
-        "cta": "Start →"
+    "description": "Someone has a dream. Others help with what they can. That's how we get from dream to reality, one step at a time.",
+    "title": "From dream to reality, together.",
+    "intro": "Someone has a dream. Others help with what they can. That's how we get there, one step at a time.",
+    "dream": "I have a dream",
+    "dreamGo": "Tell us about it",
+    "help": "I want to help",
+    "helpGo": "Find a task",
+    "hillAlt": "Four hikers on a hill with a flag that says Dream.",
+    "journey": "The journey has six steps",
+    "journeyIntro": "Some go quickly, others take years. Follow the footprints.",
+    "endWhen": "We're there when:",
+    "phases": {
+      "dream": {
+        "lead": "We say what we want to change and who it helps.",
+        "s1": "Describe the dream in our own words",
+        "s2": "Talk to the people it's for",
+        "s3": "See what already exists",
+        "end": "We know why the dream is needed."
       },
-      "join": {
-        "title": "Help out in a project",
-        "text": "See which projects are looking for someone with your skills, and join.",
-        "cta": "See the projects →"
+      "startup": {
+        "lead": "We become a team and make a plan for the first try.",
+        "s1": "Gather a few people who want to join in",
+        "s2": "Make the simplest version we can try",
+        "s3": "Decide where and with whom we try it",
+        "end": "We have something to try, and people to try it with."
+      },
+      "launch": {
+        "lead": "We try it on a small scale and learn from what happens.",
+        "s1": "Decide what a successful try looks like",
+        "s2": "Do it for real",
+        "s3": "Write down what we learned",
+        "end": "We know whether it works."
+      },
+      "establish": {
+        "lead": "What worked should carry on, even when one of us is away.",
+        "s1": "Find funding that lasts",
+        "s2": "Turn collaborations into proper agreements",
+        "s3": "Write down how we do it, so others can do the same",
+        "end": "It keeps going without wearing anyone out."
+      },
+      "scale": {
+        "lead": "We reach more people and places.",
+        "s1": "Choose: grow ourselves, or let others start their own",
+        "s2": "Find new places",
+        "s3": "Help the people there take over",
+        "end": "It exists in more places than where it began."
+      },
+      "impact": {
+        "lead": "We show what has become better, and celebrate.",
+        "s1": "Measure the difference",
+        "s2": "Let someone outside the team review it",
+        "s3": "Decide what happens next",
+        "end": "We can show that the world got a little better."
       }
     },
-    "description": "GoodTribes is where people turn ideas that make the world better into reality, together. Someone has a dream, others help with what they can, and the project moves step by step from idea to real change.",
-    "ctaStart": "Start a project",
-    "ctaBrowse": "See the projects"
+    "along": "Along the way",
+    "decide": {
+      "title": "We decide together",
+      "body": "After each step we choose: carry on, change something, take a new direction or pause. Nothing is locked."
+    },
+    "seen": {
+      "title": "What you do is seen",
+      "body": "When a task is approved you get Tribe Tokens. They show what you have contributed and count when the project votes."
+    },
+    "coach": {
+      "title": "Help when we want it",
+      "body": "The Coach asks, suggests and writes drafts. We change what we like, or turn it off. The Coach isn't a person."
+    },
+    "where": "Where would you like to start?",
+    "tellDream": "Tell us about your dream",
+    "findTask": "Find a task"
   },
   "PhaseSteps": {
     "heading": "The steps of the Dream phase",
@@ -9572,5 +9633,35 @@
       "HOURS2_4": "2–4 hours",
       "RECURRING": "Recurring"
     }
+  },
+  "AboutPage": {
+    "pageTitle": "About us",
+    "description": "It started with a computer. Infos Datordonation gave computers that were going to be scrapped to children, young people and non-profits. GoodTribes grew out of that.",
+    "title": "It started with a computer.",
+    "intro": "Infos Datordonation collected computers that were going to be scrapped and gave them to children, young people and non-profits. GoodTribes grew out of that.",
+    "photoAlt": "Photo from {project}",
+    "photoCaption": "From Infos Datordonation",
+    "figures": "What Infos did",
+    "peopleHeading": "What changed everything was the people we met.",
+    "people1": "Everywhere there was someone with a good idea for making the world better. Some were small and close to home, others could change a whole society.",
+    "people2": "But almost everyone was missing something: time, knowledge, contacts, money, or just someone who believed in them.",
+    "whatIf": "What if they could find each other?",
+    "founded": "The GoodTribes Foundation was founded in 2021. Here, people with a dream meet people who can help it along.",
+    "wholeStory": "Read the whole story",
+    "believe": "What we believe in",
+    "values": {
+      "live": "Everyone needs safety, a home, food and health. We want people to be able to make a living from their work for a sustainable world.",
+      "feel": "Everyone needs community, appreciation and the freedom to grow. We get that when we do something together.",
+      "do": "We feel our best when we help others. Here we meet to make the world better.",
+      "dream": "Every change begins with a dream. No dream is too small, and none is too big."
+    },
+    "openHeading": "Everything that can be open is open",
+    "openBody": "We are a non-profit foundation. We share the code, the decisions and the direction openly, so everyone can see how it's done.",
+    "orgNumber": "Org. no. {number}",
+    "country": "Sweden",
+    "joinHeading": "Join the journey",
+    "joinBody": "We're having fun on our journey towards a better world for everyone.",
+    "tellDream": "Tell us about your dream",
+    "howItWorks": "How it works"
   }
 }
