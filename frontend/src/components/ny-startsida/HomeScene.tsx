@@ -24,7 +24,7 @@ export default async function HomeScene({ locale, hasTasks }: { locale: Locale; 
   const hikers = `/img/home/vandrarna-${locale === "en" ? "en" : "sv"}`;
 
   return (
-    <section className="relative -mt-[var(--home-header-h,75px)] flex min-h-[min(100svh,980px)] flex-col overflow-hidden">
+    <section className="relative -mt-[var(--home-header-h,75px)] flex min-h-[min(100svh,980px)] flex-col overflow-hidden lg:min-h-0">
       <HeaderHeightVar />
       {/* On wide screens the header lies over the picture, on this page only. */}
       <style>{`@media(min-width:1024px){header[data-site-header]{background:transparent;border-color:transparent}}`}</style>
@@ -41,10 +41,12 @@ export default async function HomeScene({ locale, hasTasks }: { locale: Locale; 
           The light at the top keeps the menu readable. */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-y-0 right-0 hidden w-[min((100vw-604px)*1.5,(50vw-44px)*1.5,(min(100svh,980px)-192px)*1.95)] flex-col justify-end overflow-hidden pb-[142px] [mask-image:linear-gradient(to_right,transparent,black_34%)] lg:flex xl:pb-[118px] [@media(min-width:2200px)]:w-[1700px]"
+        className="pointer-events-none absolute inset-y-0 right-0 hidden w-[min((100vw-604px)*1.5,(50vw-44px)*1.5,(min(100svh,980px)-192px)*1.95)] flex-col justify-end overflow-hidden pb-[142px] [mask-image:linear-gradient(to_right,transparent,black_34%)] lg:flex xl:pb-[84px] [@media(min-width:2200px)]:w-[1700px] [@media(min-width:2200px)]:pb-[64px]"
       >
         {/* The colours of the picture's own top edge, from left to right. */}
         <div className="absolute inset-x-0 top-0 h-1/2 bg-[linear-gradient(to_right,#FBFCFF_0%,#EFF6FF_10%,#E1EEFF_20%,#CEE5FE_25%,#AED4FE_30%,#79B6FD_38%,#6AAEFD_50%,#69AEFD_65%,#74B2FC_80%,#7DB6FC_100%)]" />
+        {/* The grass goes on under the see-through edge below. */}
+        <div className="absolute inset-x-0 bottom-0 h-[150px] bg-[linear-gradient(to_right,#F8F8F0_10%,#D9E0B9_25%,#7C961A_40%,#67840D_60%,#618010_80%,#5C7D15_98%)]" />
         <picture>
           <source media="(max-width: 1023px)" srcSet={NOTHING} />
           <img src={`${hikers}.webp`} alt="" fetchPriority="high" className="relative aspect-[2200/1761] w-full max-w-none shrink-0 select-none [mask-image:linear-gradient(to_bottom,transparent,black_14%)]" />
@@ -52,7 +54,7 @@ export default async function HomeScene({ locale, hasTasks }: { locale: Locale; 
         <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-white/50 to-transparent" />
       </div>
 
-      <div className="relative mx-auto flex w-full max-w-7xl [@media(min-width:2200px)]:max-w-[2300px] flex-1 flex-col justify-center px-5 pb-9 pt-[calc(var(--home-header-h,75px)+280px)] sm:px-6 sm:pt-[calc(var(--home-header-h,75px)+min(73vw,560px))] lg:pb-10 lg:justify-start lg:pt-[calc(var(--home-header-h,75px)+clamp(20px,(100svh-790px)*0.55,130px))]">
+      <div className="relative mx-auto flex w-full max-w-7xl [@media(min-width:2200px)]:max-w-[2300px] flex-1 flex-col justify-center px-5 pb-9 pt-[calc(var(--home-header-h,75px)+280px)] sm:px-6 sm:pt-[calc(var(--home-header-h,75px)+min(73vw,560px))] lg:pb-7 lg:justify-start lg:pt-[calc(var(--home-header-h,75px)+clamp(12px,(100svh-790px)*0.2,40px))]">
         <div className="flex max-w-[560px] flex-col gap-6 lg:gap-5 lg:max-w-[570px] xl:max-w-[650px] [@media(min-width:2200px)]:[zoom:1.3]">
           <h1 className={`${newHomeDisplayFont.className} text-[clamp(34px,10.6vw,44px)] font-extrabold leading-[0.98] tracking-tight sm:text-[60px] xl:text-[70px] xl:[@media(min-height:950px)]:text-[78px]`}>
             {t("heading")} <span className="block text-action">{t("headingHighlight")}</span>
