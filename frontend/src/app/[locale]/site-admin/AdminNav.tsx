@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  Award, BookOpen, KeyRound, Bot, Building, Building2, ClipboardCheck, Coins, FileText, Flag, FolderKanban, Gavel, GraduationCap, HandCoins, Home,
+  Award, BookOpen, KeyRound, Bot, Building, Building2, ClipboardCheck, Coins, FileText, Flag, FolderKanban, Gavel, Gift, GraduationCap, HandCoins, Home,
   Landmark, LayoutDashboard, Megaphone, MessageSquareText, PieChart, QrCode, Scale, ShoppingBag, ToggleLeft, TrendingUp, Users,
   type LucideIcon,
 } from "lucide-react";
@@ -10,6 +10,7 @@ import { SITE_ADMIN_GROUPS, type AdminQueue } from "@/lib/siteAdminNav";
 
 const ICONS: Record<string, LucideIcon> = {
   "/site-admin": LayoutDashboard,
+  "/site-admin/given-dreams": Gift,
   "/site-admin/content-flags": Flag,
   "/site-admin/ethics": Scale,
   "/site-admin/impact-reports": Award,

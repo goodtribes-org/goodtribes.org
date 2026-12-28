@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import { signIn } from "next-auth/react";
 import { useLocale, useTranslations } from "next-intl";
-import { Lock, Users } from "lucide-react";
+import { Gift, Lock, Users } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import DraftLimitNotice from "@/components/DraftLimitNotice";
 import { newHomeDisplayFont } from "@/components/ny-startsida/fonts";
@@ -13,7 +13,7 @@ import { TALK_AREAS, parseTalk, type TalkKnown, type TalkMsg } from "@/lib/dream
 import { dropOwnGuideHandoff, dropSharedGuideHandoff, forgetHandoffInUrl, HANDOFF_PARAM, handoffFromUrl, keepGuideHandoff, saveGuideHandoff, takeGuideHandoff } from "@/lib/guideHandoff";
 import { GUIDE_KEEP_MS, clearGuideProgress, clearGuideProgressFor, readGuideProgress, saveGuideProgress } from "@/lib/guideProgress";
 import DreamTalk, { PRIMARY, QUIET, type Intent, type TalkPhase } from "./DreamTalk";
-import { createProjectFromGuide, similarDreamsForGuide, stashGuide } from "./guide-actions";
+import { createProjectFromGuide, giveDreamAway, similarDreamsForGuide, stashGuide } from "./guide-actions";
 
 // The start of every project (#984): a conversation about the dream
 // (DreamTalk.tsx), and then one card with what happens next. This owns what is
@@ -21,13 +21,19 @@ import { createProjectFromGuide, similarDreamsForGuide, stashGuide } from "./gui
 // need no account, the login comes when something is saved.
 
 export type ProjectModelOption = { slug: string; title: string };
-const PHASES: readonly TalkPhase[] = ["talk", "mirror", "begin", "final"];
+const PHASES: readonly TalkPhase[] = ["talk", "mirror", "begin", "who", "final"];
 const FIELD = "min-h-12 w-full rounded-2xl border border-[#7a938b] bg-white px-4 text-base text-[#17302a]";
 
 // "Dela en idé till utmaningen" (#228): the open challenge this answers.
 export type ForChallenge = { slug: string; title: string; organisation: string };
 // "Dela en dröm till utlysningen" (#344, #620): the open funding call it's for.
 export type ForCall = { slug: string; title: string; funder: string };
+
+// The thanks replace a long conversation: begin where they are, not at the footer.
+const toTop = (el: HTMLElement | null) => {
+  el?.focus({ preventScroll: true });
+  if (el) window.scrollTo({ top: 0 });
+};
 
 export default function DreamGuide({
   userId = null,
@@ -107,13 +113,16 @@ export default function DreamGuide({
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [error, setError] = useState<"create" | "mail" | null>(null);
   const [creating, startCreating] = useTransition();
+  // The dream was given away without a name (lib/givenDreams.ts): it's gone from here too.
+  const [gaveAway, setGaveAway] = useState(false);
+  const [giveError, setGiveError] = useState<"crisis" | "wait" | "error" | null>(null);
   // The saved answers are taken once: a second run of the effect (React's
   // development check) must not take another tab's copy instead.
   const restored = useRef(false);
   const [resumed, setResumed] = useState(false);
   // A new dream from the start page while another one was begun: the
   // person picks (Codex, afc00e78), and nothing is saved over either until then.
-  type Saved = GuideInput & { at?: number; fromHome?: boolean; toLogin?: boolean; partial?: boolean; msgs?: unknown; typed?: unknown; phase?: unknown };
+  type Saved = GuideInput & { at?: number; fromHome?: boolean; toLogin?: boolean; partial?: boolean; given?: unknown; msgs?: unknown; typed?: unknown; phase?: unknown };
   const [choice, setChoice] = useState<{ saved: Saved; incoming: Saved; incomingFromLogin: boolean } | null>(null);
   // Never an older dream in the place of the one the link was about: say so,
   // and let the person pick (Codex, 0814fa3e2).
@@ -140,7 +149,7 @@ export default function DreamGuide({
     setMsgs(talk.length || !kept.dream || at !== "talk" ? talk : [{ from: "you", text: kept.dream }]);
     setTyped(typeof g.typed === "string" ? g.typed : "");
     setPhase(at !== "talk" && !kept.dream ? "talk" : at);
-    setIntent(g.share === true ? "share" : g.later === true ? "later" : g.phase || fromLogin || !target ? "lead" : "share");
+    setIntent(g.given === true ? "given" : g.share === true ? "share" : g.later === true ? "later" : g.phase || fromLogin || !target ? "lead" : "share");
     setName(typeof g.name === "string" ? g.name : "");
     // An explicit ?ai=off on this visit wins over the saved choice.
     setWithAi(!withoutAi && g.withAi !== false);
@@ -237,14 +246,14 @@ export default function DreamGuide({
   // Keep the conversation, so stopping halfway and coming back finds it again
   // (lib/guideProgress). Nothing written: nothing kept.
   useEffect(() => {
-    if (!ready || choice || lost) return;
+    if (!ready || choice || lost || gaveAway) return;
     // stashId: which return from logging in this is, so reloading that same
     // link keeps what was chosen since.
-    if (msgs.length || answers.dream || typed.trim()) setSaveFailed(!saveGuideProgress(userId, { ...(input() as unknown as Record<string, unknown>), msgs, typed, phase, ...(stashId || lostId ? { stashId: stashId ?? lostId } : {}) }, 0));
+    if (msgs.length || answers.dream || typed.trim()) setSaveFailed(!saveGuideProgress(userId, { ...(input() as unknown as Record<string, unknown>), given: intent === "given", msgs, typed, phase, ...(stashId || lostId ? { stashId: stashId ?? lostId } : {}) }, 0));
     else clearGuideProgress(userId);
     // input() reads the same state as the list below.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [msgs, typed, phase, answers, name, withAi, draft, intent, microTask, modelSlug, userId, choice, lost, ready, stashId, lostId]);
+  }, [msgs, typed, phase, answers, name, withAi, draft, intent, microTask, modelSlug, userId, choice, lost, ready, stashId, lostId, gaveAway]);
 
   // A fresh, private start: nothing shared and no old challenge, call or
   // model carried over (Codex, afc00e78), only what this page itself asks.
@@ -268,6 +277,8 @@ export default function DreamGuide({
     setSentTo(null);
     setDeclined(null);
     setError(null);
+    setGaveAway(false);
+    setGiveError(null);
   }
 
   function keepBegun() {
@@ -303,6 +314,21 @@ export default function DreamGuide({
       const res = await signIn("resend", { email: email.trim(), redirect: false, callbackUrl: `/${locale}/projects/new?${params}` }).catch(() => null);
       if (!res || res.error) setError("mail");
       else setSentTo(email.trim());
+    });
+  }
+
+  // Only the dream itself, as it stands in the card, and never who said it.
+  function giveAway() {
+    setGiveError(null);
+    const dream = answers.dream ?? "";
+    startCreating(async () => {
+      const res = await giveDreamAway(dream).catch(() => "error" as const);
+      if (res !== "given") return setGiveError(res === "empty" ? "error" : res);
+      clearGuideProgress(userId);
+      clearGuideProgress(null);
+      dropOwnGuideHandoff();
+      dropSharedGuideHandoff();
+      setGaveAway(true);
     });
   }
 
@@ -352,7 +378,24 @@ export default function DreamGuide({
     </label>
   );
 
-  const finish = (
+  const quietBack = () => { setGiveError(null); setMsgs(msgs.slice(0, -1)); setPhase(intent === "share" || intent === "given" ? "who" : "begin"); };
+  const give = (
+    <div className="mt-6 rounded-3xl bg-[#FFF1E2] p-5 text-[#17302a] sm:p-7">
+      <h2 className={`${newHomeDisplayFont.className} m-0 text-2xl font-bold leading-8`}>{t("give.title")}</h2>
+      <div className="mt-4 rounded-2xl bg-white p-4 sm:p-5">
+        <p className="m-0 whitespace-pre-line text-lg leading-7 [overflow-wrap:anywhere]">{answers.dream}</p>
+        <button type="button" onClick={change} className={QUIET}>{t("change")}</button>
+      </div>
+      <ul className="mb-0 mt-4 list-disc space-y-1.5 pl-5 text-base leading-7">
+        {(["only", "read", "noReturn"] as const).map((k) => <li key={k}>{t(`give.${k}`)}</li>)}
+      </ul>
+      {giveError && <p role="alert" className="mb-0 mt-4 whitespace-pre-line rounded-2xl border border-[#8A2A0B]/40 bg-white p-4 text-base leading-7">{giveError === "crisis" ? t("crisis") : t(`give.${giveError}`)}</p>}
+      <button type="button" disabled={creating || !answers.dream?.trim()} onClick={giveAway} className={`${PRIMARY} mt-5`}><Gift size={18} aria-hidden />{creating ? t("working") : t("give.button")}</button>
+      <div className="mt-3"><button type="button" onClick={quietBack} className={QUIET}>{t("otherChoice")}</button></div>
+    </div>
+  );
+
+  const finish = (intent: "lead" | "share" | "later") => (
     <div className="mt-6 rounded-3xl bg-[#E9F4EE] p-5 text-[#17302a] sm:p-7">
       {backFromLogin && <p role="status" className="m-0 mb-4 rounded-2xl bg-white p-3 text-sm">{t("welcomeBack")}</p>}
       <h2 className={`${newHomeDisplayFont.className} m-0 text-2xl font-bold leading-8`}>{t(`end.${intent}.title`)}</h2>
@@ -426,7 +469,7 @@ export default function DreamGuide({
       {!sentTo && (
         <div className="mt-3 flex flex-wrap gap-x-6">
           {target && share && <button type="button" onClick={() => setIntent("lead")} className={QUIET}>{t("keepPrivate")}</button>}
-          {!target && <button type="button" onClick={() => { setMsgs(msgs.slice(0, -1)); setPhase("begin"); }} className={QUIET}>{t("otherChoice")}</button>}
+          {!target && <button type="button" onClick={quietBack} className={QUIET}>{t("otherChoice")}</button>}
         </div>
       )}
 
@@ -482,6 +525,22 @@ export default function DreamGuide({
     </div>
   );
 
+  if (gaveAway) {
+    return (
+      <div className="mx-auto max-w-[840px] px-4 pb-16 pt-10">
+        <div role="status" className="rounded-[28px] bg-white p-7 text-center text-[#17302a] shadow-[0_12px_40px_rgba(20,60,90,.12)] sm:p-12">
+          <Gift size={44} className="mx-auto text-[#B23C00]" aria-hidden />
+          <h1 ref={toTop} tabIndex={-1} className={`${newHomeDisplayFont.className} m-0 mt-4 text-3xl font-bold outline-none sm:text-4xl`}>{t("give.doneTitle")}</h1>
+          <p className="mx-auto mb-0 mt-3 max-w-[46ch] text-lg leading-8 text-[#33504a]">{t("give.doneBody")}</p>
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
+            <Link href="/ideas" className={PRIMARY}>{t("give.seeDreams")}</Link>
+            <button type="button" onClick={startOver} className={QUIET}>{t("give.another")}</button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   const NOTE = "rounded-2xl bg-white/90 px-4 py-3 text-left text-sm text-[#17302a]";
   return (
     <div className="mx-auto max-w-[840px] px-4 pb-16 pt-4">
@@ -529,7 +588,7 @@ export default function DreamGuide({
           below={!target && (
             <p className="mb-0 mt-8 text-sm text-[#33504a]">{tg("formQuestion")} <Link href="/projects/new?manual=1" className={QUIET}>{tg("formInstead")}</Link></p>
           )}
-          final={finish}
+          final={intent === "given" ? give : finish(intent)}
         />
       </div>
     </div>

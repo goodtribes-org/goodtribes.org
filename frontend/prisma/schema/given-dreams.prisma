@@ -1,0 +1,52 @@
+// Bortgivna drömmar (Niklas 2026-12-25): a dream someone gives away without a
+// name. Nothing here says who it was, and nothing may be added that does. A
+// site admin reads it before anyone else sees it, and may only take out names
+// and correct spelling. Several people may start a project of the same dream.
+// Rules in lib/givenDreamRules.ts, the rest in lib/givenDreams.ts.
+
+enum GivenDreamStatus {
+  WAITING
+  SHOWN
+  HIDDEN
+}
+
+enum GivenDreamHideReason {
+  POINTS_OUT // it points someone out
+  HARMFUL // it could hurt someone
+  UNCLEAR // it can't be understood
+  OTHER
+}
+
+model GivenDream {
+  id           String                @id @default(cuid())
+  text         String                @db.Text
+  // What was written, once a site admin has corrected it. Only they see it.
+  original     String?               @db.Text
+  locale       String                @default("sv")
+  status       GivenDreamStatus      @default(WAITING)
+  hideReason   GivenDreamHideReason?
+  // Plain columns: the decision outlives the account.
+  reviewedById String?
+  reviewedAt   DateTime?
+  createdAt    DateTime              @default(now())
+  thoughts     GivenDreamThought[]
+  projects     Project[]             @relation("GivenDreamProjects")
+
+  @@index([status, createdAt])
+}
+
+// "Tankar på vägen": what people write under a dream that is shown.
+model GivenDreamThought {
+  id           String             @id @default(cuid())
+  dreamId      String
+  dream        GivenDream         @relation(fields: [dreamId], references: [id], onDelete: Cascade)
+  authorId     String
+  author       User               @relation("GivenDreamThoughts", fields: [authorId], references: [id], onDelete: Cascade)
+  text         String             @db.Text
+  createdAt    DateTime           @default(now())
+  hiddenAt     DateTime?
+  hiddenById   String?
+  hiddenReason ContentHideReason?
+
+  @@index([dreamId, createdAt])
+}

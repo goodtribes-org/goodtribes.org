@@ -9152,7 +9152,34 @@
     "otherChoice": "Choose something else",
     "more": "More choices",
     "resumed": "You're picking up where you left off. Nothing has been shown to others.",
-    "microTaskHintPrivate": "“Read the dream and say what you think”, 15 minutes. Others see it only once you show the project."
+    "microTaskHintPrivate": "“Read the dream and say what you think”, 15 minutes. Others see it only once you show the project.",
+    "beforeWho": "How kind of you to share it. One more thing.",
+    "who": {
+      "title": "Should your name be with the dream?",
+      "share": {
+        "title": "Yes, show my name",
+        "body": "You see how it goes, and can change or remove the dream.",
+        "said": "Yes, show my name."
+      },
+      "given": {
+        "title": "No, I give it away without a name",
+        "body": "We don't keep who you are. You don't need an email.",
+        "said": "No, I give it away without a name."
+      }
+    },
+    "give": {
+      "title": "This is what you give away",
+      "only": "Only this is passed on, nothing else you've told us.",
+      "read": "A person at GoodTribes reads the dream first, can take out names and decides whether to show it.",
+      "noReturn": "We don't keep that it was you. That's why you can't change the dream or take it back later.",
+      "button": "Give the dream away",
+      "wait": "Many dreams have come from here in a short time. Try again in an hour. Your dream is still here.",
+      "error": "The dream couldn't be given away. It's still here, so try again.",
+      "doneTitle": "Thank you for the dream!",
+      "doneBody": "Now we read it. If we show it, it's among Open dreams, where others can make it come true.",
+      "seeDreams": "See Open dreams",
+      "another": "Tell us about another dream"
+    }
   },
   "ProjectMap": {
     "journey": "Our journey",
@@ -9663,5 +9690,54 @@
     "joinBody": "We're having fun on our journey towards a better world for everyone.",
     "tellDream": "Tell us about your dream",
     "howItWorks": "How it works"
+  },
+  "GivenDream": {
+    "badge": "Dream given away",
+    "about": "Someone has given this dream away without saying who. Now it's ours to make real together.",
+    "back": "Open dreams",
+    "thoughts": "{count, plural, =0 {Be the first with a thought.} one {One thought along the way.} other {# thoughts along the way.}}",
+    "projects": "{count, plural, one {One project has started} other {# projects have started}}",
+    "seeksDriver": "Looking for someone to lead it",
+    "projectsHeading": "{count, plural, one {One project is making the dream real} other {# projects are making the dream real}}",
+    "people": "{count, plural, one {One person is in it} other {# people are in it}}",
+    "thoughtsHeading": "Thoughts along the way",
+    "thoughtsShared": "This is where the projects help each other, and everyone else is welcome to join in.",
+    "thoughtsNone": "Nobody has written yet. Your thought could be what gets it started.",
+    "someone": "Someone at GoodTribes",
+    "loginToWrite": "Log in and write what you think",
+    "yourThought": "What do you think?",
+    "placeholder": "Something you've tried, someone you know or a place that would suit",
+    "send": "Send",
+    "sending": "Sending …",
+    "withName": "Everyone can read it, with your name.",
+    "note": {
+      "sent": "Thank you! Your thought is shown now.",
+      "gone": "The dream isn't shown any more.",
+      "wait": "That was a bit fast. Wait a moment and try again.",
+      "error": "That didn't work. Try again."
+    },
+    "remove": "Remove",
+    "removeSure": "Remove your thought?",
+    "removeYes": "Yes, remove",
+    "removeNo": "Keep it",
+    "start": {
+      "title": "Do you want to lead the dream?",
+      "body": "You don't have to know everything, or do it alone.",
+      "button": "I want to lead the dream",
+      "alsoTitle": "Do you want to do it where you live?",
+      "alsoButton": "Start a project of your own",
+      "askTitle": "Shall we start a project?",
+      "askBody": "You'll be the one who leads it. The dream comes along, the thoughts stay here, and only you see the project until you show it.",
+      "go": "Start the project",
+      "starting": "Starting …",
+      "login": "Log in and start",
+      "notNow": "Not now"
+    },
+    "same": {
+      "heading": "More of us share this dream",
+      "only": "It began with a dream given away",
+      "talk": "Talk to the others",
+      "see": "See the dream"
+    }
   }
 }

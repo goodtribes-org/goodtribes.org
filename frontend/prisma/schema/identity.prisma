@@ -222,6 +222,7 @@ model User {
   coachPromises                 CoachPromise[]                 @relation("CoachPromises")
   coachDeeds                    CoachDeed[]                    @relation("CoachDeeds")
   storyParts                    ProjectStoryPart[]             @relation("ProjectStoryPartsWritten")
+  givenDreamThoughts            GivenDreamThought[]            @relation("GivenDreamThoughts")
 }
 
 model Skill {

@@ -4,3 +4,6 @@
 export function isProjectPage(path: string): boolean {
   return /^\/projects\/(?!new(?:\/|$))[^/]+(?:\/(?:stod|teamet|kommentarer|uppdateringar|faq))?\/?$/.test(path);
 }
+
+// A dream given away without a name stands on the same sky.
+export const isGivenDreamPage = (path: string): boolean => /^\/ideas\/given\/[^/]+\/?$/.test(path);

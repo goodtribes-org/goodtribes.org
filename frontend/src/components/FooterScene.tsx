@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "@/i18n/navigation";
-import { isProjectPage } from "@/lib/projectPagePath";
+import { isGivenDreamPage, isProjectPage } from "@/lib/projectPagePath";
 
 // The four people at the very bottom of every page, in the light of the part
 // of the site you're in (Niklas, 2026-12-23), with the leaf figures small and
@@ -24,7 +24,7 @@ const LIGHT = {
 
 function lightFor(path: string): keyof typeof LIGHT {
   if (path === "/" || path === "/how-it-works") return "sunset";
-  if (isProjectPage(path)) return "open";
+  if (isProjectPage(path) || isGivenDreamPage(path)) return "open";
   if (/^\/(projects|ideas|ideaverkstad|micro-tasks|dashboard|my-goodtribes)(\/|$)/.test(path)) return "morning";
   if (/^\/(org|challenges|utlysningar)(\/|$)/.test(path)) return "evening";
   return "day";

@@ -12,6 +12,7 @@ export const TARGET_TYPES = [
   "DreamWallPost",
   "KanbanCardComment",
   "LeanCanvasComment",
+  "GivenDreamThought",
   "Project",
   "Organisation",
   "WikiPage",
@@ -48,6 +49,8 @@ export async function targetExists(targetType: ContentTargetType, targetId: stri
       return (await prisma.kanbanCardComment.findUnique({ where: { id: targetId }, select: { id: true } })) !== null;
     case "LeanCanvasComment":
       return (await prisma.leanCanvasComment.findUnique({ where: { id: targetId }, select: { id: true } })) !== null;
+    case "GivenDreamThought":
+      return (await prisma.givenDreamThought.findUnique({ where: { id: targetId }, select: { id: true } })) !== null;
     case "Project":
       return (await prisma.project.findUnique({ where: { id: targetId }, select: { id: true } })) !== null;
     case "Organisation":
@@ -111,6 +114,9 @@ export async function hideTarget(
     case "LeanCanvasComment":
       await prisma.leanCanvasComment.update({ where: { id: targetId }, data });
       return;
+    case "GivenDreamThought":
+      await prisma.givenDreamThought.update({ where: { id: targetId }, data });
+      return;
     case "Project":
       await prisma.project.update({ where: { id: targetId }, data });
       invalidateListCache(PROJECTS_LIST_TAG);
@@ -163,6 +169,9 @@ export async function unhideTarget(targetType: ContentTargetType, targetId: stri
     case "LeanCanvasComment":
       await prisma.leanCanvasComment.update({ where: { id: targetId }, data });
       return;
+    case "GivenDreamThought":
+      await prisma.givenDreamThought.update({ where: { id: targetId }, data });
+      return;
     case "Project":
       await prisma.project.update({ where: { id: targetId }, data });
       invalidateListCache(PROJECTS_LIST_TAG);
@@ -202,6 +211,10 @@ export async function getTargetPreview(targetType: ContentTargetType, targetId: 
     case "LeanCanvasComment": {
       const row = await prisma.leanCanvasComment.findUnique({ where: { id: targetId }, select: { body: true } });
       return row?.body ?? null;
+    }
+    case "GivenDreamThought": {
+      const row = await prisma.givenDreamThought.findUnique({ where: { id: targetId }, select: { text: true } });
+      return row?.text ?? null;
     }
     case "Project": {
       const row = await prisma.project.findUnique({ where: { id: targetId }, select: { title: true, summary: true } });
@@ -244,6 +257,8 @@ export async function isTargetHidden(targetType: ContentTargetType, targetId: st
       return (await prisma.kanbanCardComment.findUnique({ where: { id: targetId }, select: { hiddenAt: true } }))?.hiddenAt != null;
     case "LeanCanvasComment":
       return (await prisma.leanCanvasComment.findUnique({ where: { id: targetId }, select: { hiddenAt: true } }))?.hiddenAt != null;
+    case "GivenDreamThought":
+      return (await prisma.givenDreamThought.findUnique({ where: { id: targetId }, select: { hiddenAt: true } }))?.hiddenAt != null;
     case "Project":
       return (await prisma.project.findUnique({ where: { id: targetId }, select: { hiddenAt: true } }))?.hiddenAt != null;
     case "WikiPage":
