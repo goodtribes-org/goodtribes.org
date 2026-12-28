@@ -18,6 +18,7 @@ import { escapeHtml } from "@/lib/renderBody";
 import { markChecklistDone } from "@/app/[locale]/projects/[slug]/guide/actions";
 import { createProjectFromDream } from "./samtal/actions";
 import { talkAboutDream } from "./talk-actions";
+import { type GiveResult, giveAwayDream } from "@/lib/givenDreams";
 import { checkRateLimit } from "@/lib/rateLimit";
 import { announceOpenDream } from "@/lib/openDreamAnnounce";
 import { dropStashedGuideInput, stashGuideInput } from "@/lib/dreamGuideStash";
@@ -69,6 +70,15 @@ export async function similarDreamsForGuide(text: string): Promise<SimilarDream[
   const ip = (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
   if (!(await checkRateLimit(`dream-guide-similar:${ip}`, 30, 60 * 60))) return [];
   return findSimilarDreams(text.slice(0, MAX_ANSWER_LENGTH));
+}
+
+// "Ge bort drömmen utan namn" (Niklas 2026-12-25). No login, and nothing about
+// who it was is kept, also when someone is logged in: the session is never
+// read here. The address only counts for the limit, in Redis, for an hour.
+export async function giveDreamAway(text: string): Promise<GiveResult | "wait"> {
+  const ip = (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+  if (!(await checkRateLimit(`give-dream:${ip}`, 60, 60 * 60))) return "wait";
+  return giveAwayDream(text, await getLocale());
 }
 
 // "Skapa mitt projekt". Login happens here, not before the questions: the

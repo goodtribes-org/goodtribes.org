@@ -9152,7 +9152,34 @@
     "otherChoice": "Välj något annat",
     "more": "Fler val",
     "resumed": "Du fortsätter där du slutade. Inget har visats för andra.",
-    "microTaskHintPrivate": "”Läs drömmen och säg vad du tycker”, 15 minuter. Andra ser den först när du visar projektet."
+    "microTaskHintPrivate": "”Läs drömmen och säg vad du tycker”, 15 minuter. Andra ser den först när du visar projektet.",
+    "beforeWho": "Vad fint att du delar den. En sak till.",
+    "who": {
+      "title": "Ska ditt namn stå vid drömmen?",
+      "share": {
+        "title": "Ja, visa mitt namn",
+        "body": "Du ser hur det går, och kan ändra eller ta bort drömmen.",
+        "said": "Ja, visa mitt namn."
+      },
+      "given": {
+        "title": "Nej, jag ger bort den utan namn",
+        "body": "Vi sparar inte vem du är. Du behöver ingen e-post.",
+        "said": "Nej, jag ger bort den utan namn."
+      }
+    },
+    "give": {
+      "title": "Det här ger du bort",
+      "only": "Bara det här följer med, inget annat du har berättat.",
+      "read": "En människa på GoodTribes läser drömmen först, kan ta bort namn och avgör om den ska visas.",
+      "noReturn": "Vi sparar inte att det var du. Därför kan du inte ändra drömmen eller ta tillbaka den sedan.",
+      "button": "Ge bort drömmen",
+      "wait": "Det har kommit många drömmar härifrån på kort stund. Försök igen om en timme. Drömmen finns kvar här.",
+      "error": "Det gick inte att ge bort drömmen. Den finns kvar här, så försök igen.",
+      "doneTitle": "Tack för drömmen!",
+      "doneBody": "Nu läser vi den. Visar vi den finns den bland Öppna drömmar, där andra kan göra den verklig.",
+      "seeDreams": "Se Öppna drömmar",
+      "another": "Berätta om en dröm till"
+    }
   },
   "ProjectMap": {
     "journey": "Vår resa",
@@ -9663,5 +9690,54 @@
     "joinBody": "Vi har kul på vår resa mot en bättre värld för alla.",
     "tellDream": "Berätta om din dröm",
     "howItWorks": "Så fungerar det"
+  },
+  "GivenDream": {
+    "badge": "Bortgiven dröm",
+    "about": "Någon har gett bort den här drömmen utan att säga vem. Nu är den vår att göra verklig tillsammans.",
+    "back": "Öppna drömmar",
+    "thoughts": "{count, plural, =0 {Bli först med en tanke.} one {En tanke på vägen.} other {# tankar på vägen.}}",
+    "projects": "{count, plural, one {Ett projekt har startat} other {# projekt har startat}}",
+    "seeksDriver": "Söker någon som driver",
+    "projectsHeading": "{count, plural, one {Ett projekt gör drömmen verklig} other {# projekt gör drömmen verklig}}",
+    "people": "{count, plural, one {En person är med} other {# är med}}",
+    "thoughtsHeading": "Tankar på vägen",
+    "thoughtsShared": "Här hjälps projekten åt, och alla andra är välkomna att vara med.",
+    "thoughtsNone": "Ingen har skrivit än. Din tanke kan bli det som får det att börja.",
+    "someone": "Någon på GoodTribes",
+    "loginToWrite": "Logga in och skriv vad du tänker",
+    "yourThought": "Vad tänker du?",
+    "placeholder": "Något du har provat, någon du känner eller en plats som passar",
+    "send": "Skicka",
+    "sending": "Skickar …",
+    "withName": "Alla kan läsa det, med ditt namn.",
+    "note": {
+      "sent": "Tack! Din tanke syns nu.",
+      "gone": "Drömmen visas inte längre.",
+      "wait": "Det gick lite fort. Vänta en stund och försök igen.",
+      "error": "Det gick inte. Försök igen."
+    },
+    "remove": "Ta bort",
+    "removeSure": "Ta bort din tanke?",
+    "removeYes": "Ja, ta bort",
+    "removeNo": "Behåll den",
+    "start": {
+      "title": "Vill du driva drömmen?",
+      "body": "Du behöver inte kunna allt och inte göra det ensam.",
+      "button": "Jag vill driva drömmen",
+      "alsoTitle": "Vill du göra det där du bor?",
+      "alsoButton": "Starta ett eget projekt",
+      "askTitle": "Ska vi starta ett projekt?",
+      "askBody": "Du blir den som driver det. Drömmen följer med, tankarna finns kvar här, och bara du ser projektet tills du själv visar det.",
+      "go": "Starta projektet",
+      "starting": "Startar …",
+      "login": "Logga in och starta",
+      "notNow": "Inte nu"
+    },
+    "same": {
+      "heading": "Vi är fler med samma dröm",
+      "only": "Det började med en bortgiven dröm",
+      "talk": "Prata med de andra",
+      "see": "Se drömmen"
+    }
   }
 }

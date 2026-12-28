@@ -18,6 +18,8 @@ import { latestInsight, type SynthesisContent } from "@/lib/ideaInsights";
 import ProjectVoice, { FounderQuote } from "../ProjectVoice";
 import StoryText from "../StoryText";
 import StoryPart from "../StoryPart";
+import SameDream from "../SameDream";
+import { sameDream } from "@/lib/givenDreams";
 import { loadStoryParts } from "@/lib/projectStory";
 import { ASIDE_HEADING, BOX, DISPLAY } from "../pageStyle";
 import { storyParts, storySays, withoutOpening } from "@/lib/storyParts";
@@ -150,6 +152,8 @@ export default async function ProjectDetailPage({
     !!sharedToCall && !!project.publishedAt && sharedToCall.status === "PUBLISHED" &&
     (sharedToCall.rolling || (!!sharedToCall.deadline && sharedToCall.deadline.getTime() > Date.now()));
   const founderWords = await getFounderWords(project.id, project.description);
+  // Started from a dream given away without a name: the others who share it.
+  const shared = await sameDream(project.id);
 
   const userId = session?.user?.id;
   const userMembership = project.members.find((m) => m.user.id === userId);
@@ -398,6 +402,8 @@ export default async function ProjectDetailPage({
                 {userId && !isOwnerOrAdmin && <span className="ml-auto"><FlagContentButton targetType="Project" targetId={project.id} /></span>}
               </div>
             </article>
+
+            {shared && <SameDream dream={shared} />}
 
             {/* What has happened lately, next to the story it goes on with */}
             {(showUpdate || feedNewsItems.length > 0) && (

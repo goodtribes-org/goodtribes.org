@@ -5,7 +5,7 @@
 // `count` names a queue in getAdminQueueCounts (lib/siteAdminCounts.ts):
 // the item shows how many are waiting.
 
-export type AdminQueue = "contentFlags" | "ethics" | "suggestions" | "impactReports" | "invoicing" | "legalType" | "profitDistribution" | "fundingCalls" | "applications" | "aiCredits";
+export type AdminQueue = "givenDreams" | "contentFlags" | "ethics" | "suggestions" | "impactReports" | "invoicing" | "legalType" | "profitDistribution" | "fundingCalls" | "applications" | "aiCredits";
 
 // `short`: the menu's label where the full one doesn't fit its width.
 export type AdminNavItem = { href: string; label: string; short?: string; count?: AdminQueue };
@@ -15,6 +15,7 @@ export const SITE_ADMIN_GROUPS: AdminNavGroup[] = [
   {
     title: "Granska",
     items: [
+      { href: "/site-admin/given-dreams", label: "Bortgivna drömmar", count: "givenDreams" },
       { href: "/site-admin/content-flags", label: "Innehållsflaggor", count: "contentFlags" },
       { href: "/site-admin/ethics", label: "Etikgranskning", count: "ethics" },
       { href: "/site-admin/impact-reports", label: "Impactrapporter", count: "impactReports" },

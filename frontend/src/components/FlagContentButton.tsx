@@ -12,6 +12,7 @@ export type FlagContentTargetType =
   | "DreamWallPost"
   | "KanbanCardComment"
   | "LeanCanvasComment"
+  | "GivenDreamThought"
   | "Project"
   | "Organisation"
   | "WikiPage"

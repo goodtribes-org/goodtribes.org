@@ -16,9 +16,10 @@ import { talkAboutDream } from "./talk-actions";
 // conversation. Nothing is carried over but what the person has read and said
 // yes to.
 
-export type TalkPhase = "talk" | "mirror" | "begin" | "final";
-export type Intent = "lead" | "share" | "later";
-const INTENTS = ["lead", "share", "later"] as const;
+// "who": the one who doesn't want to drive the dream says whether their name goes with it.
+export type TalkPhase = "talk" | "mirror" | "begin" | "who" | "final";
+export type Intent = "lead" | "share" | "given" | "later";
+const INTENTS = { begin: ["lead", "share", "later"], who: ["share", "given"] } as const satisfies Record<"begin" | "who", readonly Intent[]>;
 
 export const PRIMARY = "inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#115C43] px-6 text-base font-semibold text-white hover:bg-[#0c4733] disabled:opacity-50";
 export const QUIET = "inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-[#115C43] underline underline-offset-4";
@@ -100,18 +101,25 @@ export default function DreamTalk({ msgs, setMsgs, draft, setDraft, phase, setPh
     setMsgs([...msgs, { from: "you", text: text.trim(), ...(said ? { said } : {}) }]);
     setDraft("");
   }
+  const asked = phase === "begin" || phase === "who" ? phase : null;
+  const words = (i: Intent, part: "title" | "body" | "said") => (asked === "who" ? t(`who.${i === "given" ? "given" : "share"}.${part}`) : t(`begin.${i === "given" ? "share" : i}.${part}`));
   function pick(i: Intent) {
-    setMsgs([...msgs, { from: "you", text: t(`begin.${i}.said`) }]);
+    const said: TalkMsg = { from: "you", text: words(i, "said") };
+    if (phase === "begin" && i === "share") {
+      setMsgs([...msgs, said, { from: "coach", text: t("beforeWho") }]);
+      return setPhase("who");
+    }
+    setMsgs([...msgs, said]);
     onIntent(i);
     setPhase("final");
   }
 
   // 1, 2 and 3 answer the question, as the numbers in the box show.
   useEffect(() => {
-    if (phase !== "begin" || paused) return;
+    if (!asked || paused) return;
     const key = (e: KeyboardEvent) => {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
-      const i = INTENTS[Number(e.key) - 1];
+      const i = INTENTS[asked][Number(e.key) - 1];
       if (i) pick(i);
     };
     addEventListener("keydown", key);
@@ -244,17 +252,19 @@ export default function DreamTalk({ msgs, setMsgs, draft, setDraft, phase, setPh
           </div>
         )}
 
-        {phase === "begin" && (
-          <div role="group" aria-labelledby="dream-begin" className="mt-7 overflow-hidden rounded-3xl border-2 border-[#115C43] bg-white shadow-lg">
-            <h2 id="dream-begin" className={`${newHomeDisplayFont.className} m-0 px-5 pb-4 pt-5 text-2xl font-bold leading-8 text-[#17302a] sm:px-7 sm:pt-6`}>{t("begin.title")}</h2>
-            {INTENTS.map((i, n) => (
+        {asked && (
+          <div key={asked} role="group" aria-labelledby="dream-begin" className="mt-7 overflow-hidden rounded-3xl border-2 border-[#115C43] bg-white shadow-lg">
+            <h2 id="dream-begin" className={`${newHomeDisplayFont.className} m-0 px-5 pb-4 pt-5 text-2xl font-bold leading-8 text-[#17302a] sm:px-7 sm:pt-6`}>{t(`${asked}.title`)}</h2>
+            {INTENTS[asked].map((i, n) => (
               <button key={i} type="button" onClick={() => pick(i)} className="flex w-full items-center gap-4 border-t border-[#17302a]/15 px-5 py-4 text-left hover:bg-[#E3F2E9] focus-visible:bg-[#E3F2E9] focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-[#115C43] sm:px-7">
                 <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-xl bg-[#D5ECDD] text-base font-bold text-[#115C43]">{n + 1}</span>
-                <span><span className="block text-lg font-bold leading-6 text-[#17302a]">{t(`begin.${i}.title`)}</span><span className="block text-base leading-6 text-[#33504a]">{t(`begin.${i}.body`)}</span></span>
+                <span><span className="block text-lg font-bold leading-6 text-[#17302a]">{words(i, "title")}</span><span className="block text-base leading-6 text-[#33504a]">{words(i, "body")}</span></span>
               </button>
             ))}
           </div>
         )}
+
+        {phase === "who" && <button type="button" className={`${QUIET} mt-2`} onClick={() => { setMsgs(msgs.slice(0, -2)); setPhase("begin"); }}>{t("otherChoice")}</button>}
 
         {phase === "final" && final}
       </div>

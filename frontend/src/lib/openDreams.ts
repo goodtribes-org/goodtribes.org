@@ -57,7 +57,7 @@ export type OpenDreamCardData = Prisma.ProjectGetPayload<{ select: typeof OPEN_D
 
 type ListOpts = { take?: number; skip?: number; challengeId?: string; fundingCallId?: string; sdg?: number; q?: string; seeksDriver?: boolean };
 
-function listWhere(opts: ListOpts): Prisma.ProjectWhereInput {
+export function listWhere(opts: ListOpts): Prisma.ProjectWhereInput {
   return {
     ...OPEN_DREAM_WHERE,
     ...(opts.challengeId ? { challengeId: opts.challengeId } : {}),
@@ -78,10 +78,6 @@ export async function listOpenDreams(opts: ListOpts = {}): Promise<OpenDreamCard
     skip: opts.skip ?? 0,
     select: OPEN_DREAM_CARD_SELECT,
   });
-}
-
-export async function countOpenDreams(opts: ListOpts = {}): Promise<number> {
-  return prisma.project.count({ where: listWhere(opts) });
 }
 
 // Every public answer to a challenge (#620): the open dreams and the ones
