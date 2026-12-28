@@ -12,49 +12,74 @@ const second = "inline-flex items-center justify-center min-h-12 gap-2 rounded-f
 // The smallest picture there is, for the size of window that shows the other.
 const NOTHING = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
 
-// The start page's top (#939, Niklas's pictures and sketch; the picture of the
-// four walking towards you since #1048): the hikers and their dream on the
-// flag, what GoodTribes is and the three ways in on the left, and the four
-// values on a dark edge along the bottom. The footprints in the grass go on in
-// Trail (#1018). On a phone the picture stands above the text; from 1024 px it
-// lies to the right behind it, at its own proportions so nobody is cut.
+// Where things stand on the mountain from 1024 px. Everything goes from the text
+// column's left edge (--col) and how wide the heading is (--head), so the signpost and
+// the hikers stay clear of the words; --lift keeps orange's feet above the dream box. cqw and cqh are the picture's own size.
+const PLACES = `
+[data-mountain]{container-type:size}
+[data-mountain]>div{
+  --col:max(24px,50cqw - 616px);--head:425px;--sign-h:0px;--lift:17cqh;
+  --sign-x:calc(var(--col) + var(--head));--sign-w:calc(var(--sign-h)*.3854);
+  --land-w:max(100cqw,243.3cqh);--land-h:calc(var(--land-w)*.411);
+  --land-x:clamp(100cqw - var(--land-w),var(--sign-x) + var(--sign-w)/2 - .425*var(--land-w),0px);
+  --land-y:clamp(100cqh - var(--land-h),53cqh - .515*var(--land-h),0px);
+  --hikers-x:calc(var(--sign-x) + var(--sign-w) + 6px);
+}
+@media(min-width:1280px){[data-mountain]>div{--head:500px;--sign-h:43cqh;--lift:12cqh}}
+@media(min-width:1280px) and (min-height:950px){[data-mountain]>div{--head:552px}}
+@media(min-width:1800px){[data-mountain]>div{--lift:4cqh}}
+@media(min-width:2200px){[data-mountain]>div{--col:calc(50cqw - 1126px);--head:716px}}
+[data-land]{left:var(--land-x);top:var(--land-y);width:var(--land-w);height:var(--land-h)}
+[data-sign]{left:var(--sign-x);top:calc(var(--land-y) + .52*var(--land-h) - .97*var(--sign-h));width:var(--sign-w);height:var(--sign-h)}
+[data-hikers]{left:var(--hikers-x);bottom:var(--lift);width:min(100cqw - var(--hikers-x) - 20px,125cqh);aspect-ratio:1638/1001}
+@media(min-width:1024px){header[data-site-header]{background:transparent;border-color:transparent}}
+`;
+
+// The start page's top (#939; the mountain since #1060, Niklas's idea and Codex's
+// pictures): they've been up on the mountain and seen the world, and now they walk
+// down into it. Green goes first with the dream, red after her, blue enjoys his coffee
+// and orange waves you along. The dream is what you find up there, so its board points
+// nowhere; the other five phases point the way they walk. No path: they make their own.
+// The picture is in layers, so the signpost and the hikers can stand right in every
+// window. On a phone it's one picture above the text, without the signpost. The
+// footprints go on in Trail (#1018).
 export default async function HomeScene({ locale, hasTasks }: { locale: Locale; hasTasks: boolean }) {
   const t = await getTranslations({ locale, namespace: "NewHomePage.scene" });
-  // The word on the flag is part of the picture, so there is one per language.
-  const hikers = `/img/home/vandrarna-${locale === "en" ? "en" : "sv"}`;
+  // The words on the flag and the signpost are part of the pictures.
+  const lang = locale === "en" ? "en" : "sv";
 
   return (
     <section className="relative -mt-[var(--home-header-h,75px)] flex min-h-[min(100svh,980px)] flex-col overflow-hidden lg:min-h-0">
       <HeaderHeightVar />
-      {/* On wide screens the header lies over the picture, on this page only. */}
-      <style>{`@media(min-width:1024px){header[data-site-header]{background:transparent;border-color:transparent}}`}</style>
+      <style>{PLACES}</style>
+      <div className="relative flex flex-1 flex-col">
       {/* Decorative: the page says everything in words. */}
       <picture>
-        {/* Only the picture that shows is fetched. */}
+        {/* Only the pictures that show are fetched. */}
         <source media="(min-width: 1024px)" srcSet={NOTHING} />
-        <img src={`${hikers}-mobil.webp`} alt="" fetchPriority="high" className="pointer-events-none absolute inset-x-0 top-[var(--home-header-h,75px)] h-[290px] w-full select-none object-cover object-top [mask-image:linear-gradient(to_bottom,black_91%,transparent)] sm:h-[min(73vw,560px)] lg:hidden" />
+        <img src={`/img/home/berget-mobil-${lang}.webp`} alt="" fetchPriority="high" className="pointer-events-none absolute inset-x-0 top-[var(--home-header-h,75px)] h-[78.3vw] w-full select-none object-cover object-[50%_70%] [mask-image:linear-gradient(to_bottom,black_91%,transparent)] sm:h-[min(73vw,560px)] lg:hidden" />
       </picture>
-      {/* Its right edge is the window's, and it's never wider than what keeps the
-          flag and the hikers clear of the text column (they start about a third in). The
-          wrapper has the exact size, so nothing is worked out from the picture.
-          The picture has sky enough for most windows; where it ends, the sky goes on.
-          The light at the top keeps the menu readable. */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-y-0 right-0 hidden w-[min((100vw-604px)*1.5,(50vw-44px)*1.5,(min(100svh,980px)-192px)*1.95)] flex-col justify-end overflow-hidden pb-[142px] [mask-image:linear-gradient(to_right,transparent,black_34%)] lg:flex xl:pb-[84px] [@media(min-width:2200px)]:w-[1700px] [@media(min-width:2200px)]:pb-[64px]"
-      >
-        {/* The colours of the picture's own top edge, from left to right. */}
-        <div className="absolute inset-x-0 top-0 h-1/2 bg-[linear-gradient(to_right,#FBFCFF_0%,#EFF6FF_10%,#E1EEFF_20%,#CEE5FE_25%,#AED4FE_30%,#79B6FD_38%,#6AAEFD_50%,#69AEFD_65%,#74B2FC_80%,#7DB6FC_100%)]" />
-        {/* The grass goes on under the see-through edge below. */}
-        <div className="absolute inset-x-0 bottom-0 h-[150px] bg-[linear-gradient(to_right,#F8F8F0_10%,#D9E0B9_25%,#7C961A_40%,#67840D_60%,#618010_80%,#5C7D15_98%)]" />
-        <picture>
-          <source media="(max-width: 1023px)" srcSet={NOTHING} />
-          <img src={`${hikers}.webp`} alt="" fetchPriority="high" className="relative aspect-[2200/1761] w-full max-w-none shrink-0 select-none [mask-image:linear-gradient(to_bottom,transparent,black_14%)]" />
-        </picture>
-        <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-white/50 to-transparent" />
+      <div data-mountain aria-hidden className="pointer-events-none absolute inset-0 hidden select-none overflow-hidden lg:block">
+        <div>
+          <picture>
+            <source media="(max-width: 1023px)" srcSet={NOTHING} />
+            <img data-land src="/img/home/berget-1920.webp" srcSet="/img/home/berget-1920.webp 1920w, /img/home/berget.webp 3360w" sizes="max(100vw, 1600px)" alt="" fetchPriority="high" className="absolute max-w-none" />
+          </picture>
+          {/* Light behind the words and the menu, not a white field. */}
+          <div className="absolute inset-0 bg-[linear-gradient(to_right,rgb(252_252_251/.74)_0%,rgb(252_252_251/.62)_calc(var(--sign-x)-90px),transparent_calc(var(--sign-x)+60px))]" />
+          <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-white/50 to-transparent" />
+          <picture>
+            <source media="(max-width: 1279px)" srcSet={NOTHING} />
+            <img data-sign src={`/img/home/vagvisare-${lang}.webp`} alt="" className="absolute max-w-none" />
+          </picture>
+          <picture>
+            <source media="(max-width: 1023px)" srcSet={NOTHING} />
+            <img data-hikers src={`/img/home/vandrarna-berget-${lang}.webp`} alt="" fetchPriority="high" className="absolute max-w-none" />
+          </picture>
+        </div>
       </div>
 
-      <div className="relative mx-auto flex w-full max-w-7xl [@media(min-width:2200px)]:max-w-[2300px] flex-1 flex-col justify-center px-5 pb-9 pt-[calc(var(--home-header-h,75px)+280px)] sm:px-6 sm:pt-[calc(var(--home-header-h,75px)+min(73vw,560px))] lg:pb-7 lg:justify-start lg:pt-[calc(var(--home-header-h,75px)+clamp(12px,(100svh-790px)*0.2,40px))]">
+      <div className="relative mx-auto flex w-full max-w-7xl [@media(min-width:2200px)]:max-w-[2300px] flex-1 flex-col justify-center px-5 pb-9 pt-[calc(var(--home-header-h,75px)+78.3vw+2px)] sm:px-6 sm:pt-[calc(var(--home-header-h,75px)+min(73vw,560px))] lg:pb-7 lg:justify-start lg:pt-[calc(var(--home-header-h,75px)+clamp(12px,(100svh-790px)*0.2,40px))]">
         <div className="flex max-w-[560px] flex-col gap-6 lg:gap-5 lg:max-w-[570px] xl:max-w-[650px] [@media(min-width:2200px)]:[zoom:1.3]">
           <h1 className={`${newHomeDisplayFont.className} text-[clamp(34px,10.6vw,44px)] font-extrabold leading-[0.98] tracking-tight sm:text-[60px] xl:text-[70px] xl:[@media(min-height:950px)]:text-[78px]`}>
             {t("heading")} <span className="block text-action">{t("headingHighlight")}</span>
@@ -73,9 +98,11 @@ export default async function HomeScene({ locale, hasTasks }: { locale: Locale; 
         </div>
       </div>
 
-      {/* The dark, see-through edge along the bottom of the picture (Niklas,
-          2026-12-23: better than four blocks of colour). */}
-      <nav aria-label={t("valuesLabel")} className="relative bg-[#16241B] text-white lg:bg-[#16241B]/90">
+      </div>
+
+      {/* The dark edge along the bottom of the picture (Niklas, 2026-12-23:
+          better than four blocks of colour). */}
+      <nav aria-label={t("valuesLabel")} className="relative bg-[#16241B] text-white lg:bg-[#1E2E1A]">
         <ul className="mx-auto grid max-w-7xl [@media(min-width:2200px)]:max-w-[1769px] [@media(min-width:2200px)]:[zoom:1.3] grid-cols-2 px-2 py-2 sm:px-3 lg:grid-cols-4 lg:divide-x lg:divide-white/25 lg:py-4">
           {VALUE_KEYS.map((key) => {
             const v = VALUES[key];
