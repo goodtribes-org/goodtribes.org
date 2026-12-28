@@ -78,11 +78,11 @@ export async function generateMetadata({
         // SVG first: browsers that support it (Chrome, Firefox, Edge) use this
         // crisp vector at any zoom/DPI instead of the PNGs below, which stay
         // as the fallback for Safari and older browsers with no SVG support.
-        { url: "/img/goodtribes-mark.svg?v=7", type: "image/svg+xml" },
-        { url: "/icons/favicon-32.png?v=7", sizes: "32x32", type: "image/png" },
-        { url: "/icons/favicon-16.png?v=7", sizes: "16x16", type: "image/png" },
+        { url: "/img/goodtribes-mark.svg?v=8", type: "image/svg+xml" },
+        { url: "/icons/favicon-32.png?v=8", sizes: "32x32", type: "image/png" },
+        { url: "/icons/favicon-16.png?v=8", sizes: "16x16", type: "image/png" },
       ],
-      apple: [{ url: "/icons/apple-touch-icon.png?v=7", sizes: "180x180", type: "image/png" }],
+      apple: [{ url: "/icons/apple-touch-icon.png?v=8", sizes: "180x180", type: "image/png" }],
     },
   };
 }

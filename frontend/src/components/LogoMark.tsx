@@ -1,14 +1,12 @@
-// The GoodTribes logo (#1026, drawn with Niklas and Codex): a sprout that is
-// also a person reaching up, with one brush stroke that runs from the tip of
-// the small leaf to the tip of the big one: the journey we make together.
-// Inlined, so it needs no request of its own. The same shapes as /public/img/goodtribes-logo.svg. One colour, so it also works
-// white on green. The small icons (goodtribes-mark.svg, favicons) have a bigger
-// head and no stroke, or they blur together.
+// The GoodTribes logo (#1048, Niklas's choice, P9): a young sprout with one leaf
+// bigger than the other and the sun above it, which is also a person reaching up.
+// Inlined, so it needs no request of its own. The same shape everywhere and in
+// every size, as in /public/img/goodtribes-logo.svg; white on green in the icons.
 export default function LogoMark({ size }: { size: number }) {
   return (
-    <svg viewBox="0 -5 96.5 93.2" aria-hidden="true" style={{ width: size, height: size * 0.966 }}>
-      <path fill="#096547" fillRule="evenodd" d="M54.21 51.00C52.85 25.19 71.53 12.22 94.50 -4.00C80 10 102.5 44 65 61.8C60.3 64 59.6 70 59.6 81.6A3.7 3.7 0 0 1 52.2 81.6C52.2 71 52.8 65 45 65.4C23.5 68 24.5 53 0.8 52.6C18.29 38.15 39.56 37.34 49.78 51.00C51.77 53.66 54.38 54.32 54.21 51.00ZM9.40 50.60C12.06 49.02 14.32 47.93 16.50 47.51C18.69 47.09 20.71 47.21 22.65 47.69C24.59 48.17 26.45 49.01 28.30 50.08C30.14 51.14 31.97 52.43 33.81 53.79C35.66 55.15 37.52 56.58 39.46 57.91C41.40 59.24 43.41 60.47 45.58 61.40C47.75 62.34 50.07 62.97 52.53 63.05C55.97 63.10 58.72 62.41 60.79 60.99C62.86 59.58 64.12 57.53 64.91 55.29C65.71 53.05 66.11 50.56 66.48 47.83C66.86 45.11 67.20 42.14 67.77 38.99C68.33 35.85 69.12 32.53 70.39 29.11C71.65 25.69 73.40 22.17 75.91 18.62C78.42 15.08 81.78 11.64 86.00 8.00C81.36 11.08 77.93 14.60 75.17 18.07C72.41 21.53 70.41 25.06 68.92 28.52C67.43 31.99 66.45 35.38 65.70 38.57C64.96 41.76 64.44 44.74 63.87 47.38C63.31 50.01 62.69 52.29 61.84 54.02C60.99 55.75 59.99 56.87 58.65 57.60C57.31 58.34 55.48 58.79 52.63 58.75C50.82 58.69 48.99 58.27 47.12 57.58C45.25 56.88 43.33 55.92 41.39 54.82C39.45 53.72 37.47 52.49 35.47 51.29C33.47 50.10 31.44 48.94 29.36 48.00C27.28 47.06 25.14 46.34 22.96 46.05C20.77 45.75 18.53 45.88 16.27 46.59C14.01 47.30 11.63 48.46 9.40 50.60Z" />
-      <circle fill="#096547" cx="41.2" cy="30.6" r="7.8" />
+    <svg viewBox="6 7 88 88" aria-hidden="true" fill="#096547" style={{ width: size, height: size }}>
+      <path d="M8 37C25 33 38 38 46 51Q49 56 51 47C56 26 70 14 92 9C88 31 80 46 62 52C49 56 52 73 55.5 88A3.5 3.5 0 0 1 48.7 89.6C44 70 49 61 38 59C22 57 14 48 8 37Z" />
+      <circle cx="42" cy="24" r="9.5" />
     </svg>
   );
 }
