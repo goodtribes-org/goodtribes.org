@@ -2,7 +2,7 @@
 
 import {
   Award, BookOpen, KeyRound, Bot, Building, Building2, ClipboardCheck, Coins, FileText, Flag, FolderKanban, Gavel, GraduationCap, HandCoins, Home,
-  Landmark, LayoutDashboard, Megaphone, MessageSquareText, PieChart, QrCode, Scale, ShoppingBag, Sparkles, ToggleLeft, TrendingUp, Users,
+  Landmark, LayoutDashboard, Megaphone, MessageSquareText, PieChart, QrCode, Scale, ShoppingBag, ToggleLeft, TrendingUp, Users,
   type LucideIcon,
 } from "lucide-react";
 import { Link, usePathname } from "@/i18n/navigation";
@@ -31,7 +31,6 @@ const ICONS: Record<string, LucideIcon> = {
   "/site-admin/shop": ShoppingBag,
   "/site-admin/token-backfill": Coins,
   "/site-admin/hero-carousel": Home,
-  "/site-admin/about-pillars": Sparkles,
   "/site-admin/site-copy": FileText,
   "/site-admin/feature-flags": ToggleLeft,
   "/site-admin/api-keys": KeyRound,

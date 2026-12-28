@@ -4,10 +4,9 @@ import type { Locale } from "next-intl";
 import { ArrowRight, Lightbulb } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { toProxyUrl } from "@/lib/storageUrl";
-import {
-  STAT_CIRCLE_HIDE_APPROX_SYMBOL, STAT_CIRCLE_MERGE_INTO, STAT_CIRCLE_UNIT_OVERRIDES, formatStatNumber, sponsorLogosFor,
-} from "@/components/showroom/FoundingStory";
+import { sponsorLogosFor } from "@/components/showroom/FoundingStory";
 import { newHomeDisplayFont } from "./fonts";
+import { foundingFacts } from "./foundingFacts";
 import type { StartPageData } from "./startPageData";
 import Trail, { TogetherTrail, TrailDefs, type TrailPhase } from "./Trail";
 import Roads from "./Roads";
@@ -63,15 +62,6 @@ function ValueSection({ value, copy, href, right = false, children }: { value: V
   );
 }
 
-// Report id → its words in the page's language; the figures themselves are
-// always the project's verified reports, shown as reported and never summed.
-const FACT_KEYS: Record<string, "units" | "purchaseValue" | "co2" | "volunteers"> = {
-  "infos-units-total": "units",
-  "infos-equipment-purchase-value": "purchaseValue",
-  "infos-co2-total": "co2",
-  "infos-volunteers": "volunteers",
-};
-
 export default async function ValueSections({ locale, data }: { locale: Locale; data: StartPageData }) {
   const t = await getTranslations({ locale, namespace: "NewHomePage" });
   const tPhase = await getTranslations({ locale, namespace: "ProjectPhase" });
@@ -86,17 +76,7 @@ export default async function ValueSections({ locale, data }: { locale: Locale; 
 
   const phase = (key: TrailPhase, value: Parameters<typeof tPhase>[0]) => ({ phase: key, title: tPhase(value), body: t(`journey.${key}`) });
 
-  const facts = (founding?.delivered ?? [])
-    .filter((r) => !(r.id in STAT_CIRCLE_MERGE_INTO))
-    .slice(0, 4)
-    .map((r) => ({
-      id: r.id,
-      number: formatStatNumber(r.metricValue, r.valueQualifier, locale, {
-        hideApprox: STAT_CIRCLE_HIDE_APPROX_SYMBOL.has(r.id),
-        millionsInUnit: r.id in STAT_CIRCLE_UNIT_OVERRIDES && r.metricValue >= 1_000_000,
-      }),
-      label: FACT_KEYS[r.id] ? t(`valueSections.do.facts.${FACT_KEYS[r.id]}`) : r.metricUnit,
-    }));
+  const facts = await foundingFacts(founding, locale);
   const [headline, ...otherFacts] = facts;
   const logos = (founding?.supportReceived ?? [])
     .flatMap((r) => sponsorLogosFor(r.sourceName ?? ""))

@@ -10,7 +10,7 @@ import { isProjectPage } from "@/lib/projectPagePath";
 // everywhere else it means an agent did something or offers help.
 const PEOPLE = ["gron", "bla", "rod", "orange"] as const;
 
-// Sunset: the start page, whose light follows the day (#1020). Day: about and the rest. Morning: dreams, projects and your
+// Sunset: the start page and "Så fungerar det", whose light follows the day (#1020). Day: about and the rest. Morning: dreams, projects and your
 // own work. Evening: organisations, challenges and funding calls. Open: a
 // project's own pages, where the page's sky runs on behind the hills (ProjectSky,
 // which also makes it see-through in the project's work rooms).
@@ -23,7 +23,7 @@ const LIGHT = {
 } as const;
 
 function lightFor(path: string): keyof typeof LIGHT {
-  if (path === "/") return "sunset";
+  if (path === "/" || path === "/how-it-works") return "sunset";
   if (isProjectPage(path)) return "open";
   if (/^\/(projects|ideas|ideaverkstad|micro-tasks|dashboard|my-goodtribes)(\/|$)/.test(path)) return "morning";
   if (/^\/(org|challenges|utlysningar)(\/|$)/.test(path)) return "evening";

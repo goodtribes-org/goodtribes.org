@@ -1,48 +1,29 @@
 import type { Metadata } from "next";
 import type { Locale } from "next-intl";
 import { getTranslations } from "next-intl/server";
-import { auth } from "@/auth";
+import { ArrowRight, HandHeart, MessageCircleHeart, Star, Vote } from "lucide-react";
 import { Link } from "@/i18n/navigation";
-import { isSiteAdmin } from "@/lib/authz";
-import { getSitePage } from "@/lib/sitePages";
-import { sanitizeHtml } from "@/lib/sanitizeHtml";
-import { DEFAULT_SITE_PAGES } from "@/lib/defaultSitePages";
-import { sitePageBlocks, stripNumber, type SitePageBlock } from "@/lib/sitePageBlocks";
-import { PHASE_COLORS, type ProjectPhaseValue } from "@/lib/projectPhase";
-import EditableSitePage from "@/components/EditableSitePage";
 import { buildMetadata } from "@/lib/metadata";
+import { newHomeDisplayFont } from "@/components/ny-startsida/fonts";
+import Trail, { TogetherTrail, TrailDefs, type TrailPhase } from "@/components/ny-startsida/Trail";
 
-// "Så fungerar det": what GoodTribes is and the six phases a project goes
-// through. The text is a SitePage, edited in place with the site-admin
-// pencil like /about, and laid out from its structure (sitePageBlocks):
-// the opening text, each h3 as a numbered card, a blockquote as a box, the
-// short sections at the end side by side. "Tre sätt att vara med" and the
-// buttons are links into the app, so they stay in code. Linked from the
-// menu, the help panel's "Kom igång" and the start page's phase cards,
-// which point at the phase anchors below.
+// "Så fungerar det" (#1046): the journey from dream to impact, with the start
+// page's footprints leading from one phase to the next. The texts are in
+// messages (HowItWorks), so both languages always say the same thing. The start
+// page's phases, the menu and the help panel link here; the anchors are fixed.
 
-// Phase heading text (either language, numbering ignored) → fixed anchor.
-const HOW_IT_WORKS_ANCHORS: Record<string, string> = {
-  ide: "idea", idea: "idea",
-  uppstart: "startup", "start-up": "startup",
-  lansering: "launch", launch: "launch",
-  etablera: "establish", establish: "establish",
-  skala: "scale", scale: "scale",
-  impact: "impact",
-};
-const ANCHOR_PHASE: Record<string, ProjectPhaseValue> = {
-  idea: "IDEA", startup: "PILOT", launch: "PRODUCTION", establish: "ESTABLISH", scale: "SCALE", impact: "IMPACT",
-};
+const display = newHomeDisplayFont.className;
+const H2 = `${display} text-balance text-[34px] font-extrabold leading-[1.05] tracking-tight sm:text-[46px]`;
+const RING = "focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-[#1B1F1D]";
 
-const WAYS = [
-  { key: "start", href: "/projects/new" },
-  { key: "join", href: "/projects" },
-] as const;
-
-const BASE = "text-dark-slate/75 [&_a]:text-coral hover:[&_a]:underline [&_p+p]:mt-3 [&_strong]:text-dark-slate";
-const TEXT = `${BASE} [&_ul]:mt-2 [&_ul]:list-disc [&_ul]:pl-5`;
-const STEPS =
-  "[&_ul]:mt-3 [&_ul]:flex [&_ul]:list-none [&_ul]:flex-col [&_ul]:gap-1 [&_ul]:p-0 [&_ul]:text-sm [&_ul]:text-dark-slate/80 [&_li]:before:mr-1.5 [&_li]:before:content-['✓']";
+const PHASES = [
+  { key: "dream", id: "idea", phase: "IDEA", photo: "gnista", color: "#FF6500", tint: "#FFE5CC" },
+  { key: "startup", id: "startup", phase: "PILOT", photo: "fika", color: "#12486C", tint: "#D3E6F5" },
+  { key: "launch", id: "launch", phase: "PRODUCTION", photo: "kangor", color: "#0A7A0A", tint: "#DDF0CF" },
+  { key: "establish", id: "establish", phase: "ESTABLISH", photo: "skott", color: "#D30505", tint: "#E1F0E4" },
+  { key: "scale", id: "scale", phase: "SCALE", photo: "utsikt", color: "#12486C", tint: "#D9E8EE" },
+  { key: "impact", id: "impact", phase: "IMPACT", photo: "alla", color: "#FF6500", tint: "#FFDFD8" },
+] as const satisfies readonly { key: TrailPhase; id: string; phase: string; photo: string; color: string; tint: string }[];
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -50,133 +31,94 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: L
   return buildMetadata({ locale, path: "/how-it-works", title: t("pageTitle"), description: t("description") });
 }
 
-type Group =
-  | { kind: "text"; html: string; first: boolean }
-  | { kind: "callout"; html: string }
-  | { kind: "section"; id: string; title: string; html: string }
-  | { kind: "cards"; cards: { id: string; title: string; html: string }[] }
-  | { kind: "columns"; sections: { id: string; title: string; html: string }[] };
-
-// Consecutive cards become one numbered list; the sections
-// after the last card or box sit side by side, like the first design.
-function group(blocks: SitePageBlock[]): Group[] {
-  const lastCardOrBox = blocks.reduce((at, b, i) => (b.kind === "card" || b.kind === "callout" ? i : at), -1);
-  const out: Group[] = [];
-  blocks.forEach((b, i) => {
-    const prev = out[out.length - 1];
-    if (b.kind === "card") {
-      if (prev?.kind === "cards") prev.cards.push(b);
-      else out.push({ kind: "cards", cards: [b] });
-    } else if (b.kind === "section" && lastCardOrBox >= 0 && i > lastCardOrBox) {
-      if (prev?.kind === "columns") prev.sections.push(b);
-      else out.push({ kind: "columns", sections: [b] });
-    } else if (b.kind === "section") {
-      out.push(b);
-    } else if (b.kind === "text") {
-      out.push({ ...b, first: i === 0 });
-    } else {
-      out.push(b);
-    }
-  });
-  return out;
-}
-
 export default async function HowItWorksPage({ params }: { params: Promise<{ locale: Locale }> }) {
   const { locale } = await params;
-  const [session, t] = await Promise.all([auth(), getTranslations({ locale, namespace: "HowItWorks" })]);
-  const canEdit = session?.user?.id ? await isSiteAdmin(session.user.id) : false;
-  const page = (await getSitePage("how-it-works", locale)) ?? DEFAULT_SITE_PAGES["how-it-works"][locale];
-  const groups = group(sitePageBlocks(page.body, HOW_IT_WORKS_ANCHORS));
-
-  const ways = (
-    <section className="mt-10">
-      <h2 className="text-xl font-bold text-dark-slate">{t("waysHeading")}</h2>
-      <div className="mt-4 grid gap-3 sm:grid-cols-2">
-        {WAYS.map((w) => (
-          <Link key={w.key} href={w.href} className="flex flex-col rounded-2xl border border-muted-teal/40 bg-white p-4 hover:border-seagrass/60">
-            <span className="font-semibold text-dark-slate">{t(`ways.${w.key}.title`)}</span>
-            <span className="mt-1 flex-1 text-sm text-dark-slate/70">{t(`ways.${w.key}.text`)}</span>
-            <span className="mt-3 text-sm font-semibold text-seagrass">{t(`ways.${w.key}.cta`)}</span>
-          </Link>
-        ))}
-      </div>
-    </section>
-  );
-
-  const display = (
-    <div>
-      {groups.map((g, i) => {
-        if (g.kind === "text") {
-          return (
-            <div key={i}>
-              <div className={g.first ? `text-lg ${TEXT}` : `mt-4 ${TEXT}`} dangerouslySetInnerHTML={{ __html: g.html }} />
-              {g.first && ways}
-            </div>
-          );
-        }
-        if (g.kind === "callout") {
-          return <div key={i} className={`mt-4 rounded-xl bg-dry-sage/20 p-4 text-sm ${TEXT}`} dangerouslySetInnerHTML={{ __html: g.html }} />;
-        }
-        if (g.kind === "section") {
-          return (
-            <section key={i} className="mt-12">
-              <h2 id={g.id} className="scroll-mt-24 text-xl font-bold text-dark-slate">{g.title}</h2>
-              <div className={`mt-2 ${TEXT}`} dangerouslySetInnerHTML={{ __html: g.html }} />
-            </section>
-          );
-        }
-        if (g.kind === "cards") {
-          return (
-            <ol key={i} className="mt-6 flex list-none flex-col gap-4 p-0">
-              {g.cards.map((c, n) => (
-                <li key={c.id || n} id={c.id} className="scroll-mt-24 rounded-2xl border border-muted-teal/40 bg-white">
-                  <div className="flex gap-4 p-5">
-                    <span
-                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full font-semibold text-white"
-                      style={{ background: ANCHOR_PHASE[c.id] ? PHASE_COLORS[ANCHOR_PHASE[c.id]] : "var(--color-seagrass)" }}
-                    >
-                      {n + 1}
-                    </span>
-                    <div className="min-w-0">
-                      <h3 className="text-lg font-bold text-dark-slate">{stripNumber(c.title)}</h3>
-                      <div className={`mt-1 ${BASE} ${STEPS}`} dangerouslySetInnerHTML={{ __html: c.html }} />
-                    </div>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          );
-        }
-        return (
-          <section key={i} className="mt-12 grid gap-6 sm:grid-cols-2">
-            {g.sections.map((s) => (
-              <div key={s.id}>
-                <h2 id={s.id} className="scroll-mt-24 text-xl font-bold text-dark-slate">{s.title}</h2>
-                <div className={`mt-2 ${TEXT}`} dangerouslySetInnerHTML={{ __html: s.html }} />
+  const [t, tPhase, tJourney] = await Promise.all([
+    getTranslations({ locale, namespace: "HowItWorks" }),
+    getTranslations({ locale, namespace: "ProjectPhase" }),
+    getTranslations({ locale, namespace: "NewHomePage.journey" }),
+  ]);
+  return (
+    <div data-day className="text-[#1B1F1D]">
+      <style>{`main:has([data-day]){max-width:none;padding:0}[data-day]{background:linear-gradient(#FFF1E6,#FFF8F0 10%,#F4FAFF 25%,#F1F8FF 40%,#FBFDF6 55%,#FFFBEA 70%,#FFF3D6 85%,#FFE3C4)}[data-site-footer]{background:#FFE3C4}[data-site-footer] :is(p,a,li){color:#3D4540}@media(min-width:2200px){[data-under]{zoom:1.3}}`}</style>
+      <TrailDefs />
+      <div className="relative">
+        <div aria-hidden className="pointer-events-none absolute inset-0 opacity-60 [mask-image:linear-gradient(black_calc(100%-260px),transparent)]" style={{ background: "url(/img/home/kartlinjer.webp) 50% 0 / 1000px" }} />
+        <div data-under className="relative mx-auto max-w-7xl px-5 pb-20 sm:px-6">
+          <header className="grid items-center gap-8 pt-10 lg:grid-cols-[1.05fr_1fr] lg:gap-14 lg:pt-16">
+            <div>
+              <h1 className={`${display} text-balance text-[42px] font-extrabold leading-[1.02] tracking-tight sm:text-[64px]`}>{t("title")}</h1>
+              <p className="mt-5 max-w-[46ch] text-xl leading-relaxed">{t("intro")}</p>
+              <div className="mt-8 grid gap-3 sm:grid-cols-2">
+                <Link href="/projects/new" className={`rounded-[20px] bg-coral p-5 text-[#1B1F1D] hover:brightness-105 ${RING}`}>
+                  <MessageCircleHeart className="h-7 w-7" aria-hidden />
+                  <span className={`${display} mt-3 block text-2xl font-extrabold leading-tight`}>{t("dream")}</span>
+                  <span className="mt-1 flex items-center gap-2 text-base font-semibold">{t("dreamGo")} <ArrowRight className="h-5 w-5" aria-hidden /></span>
+                </Link>
+                <Link href="/micro-tasks" className={`rounded-[20px] bg-seagrass p-5 text-white hover:brightness-110 ${RING}`}>
+                  <HandHeart className="h-7 w-7" aria-hidden />
+                  <span className={`${display} mt-3 block text-2xl font-extrabold leading-tight`}>{t("help")}</span>
+                  <span className="mt-1 flex items-center gap-2 text-base font-semibold">{t("helpGo")} <ArrowRight className="h-5 w-5" aria-hidden /></span>
+                </Link>
               </div>
-            ))}
-          </section>
-        );
-      })}
-      {groups[0]?.kind !== "text" && ways}
+            </div>
+            <img src={`/img/home/kullen-gras-${locale}-mobil.webp`} alt={t("hillAlt")} className="mx-auto h-[300px] w-full rounded-[24px] object-cover object-[50%_62%] sm:h-[440px] lg:h-[540px]" />
+          </header>
 
-      <div className="mt-12 flex flex-wrap gap-3">
-        <Link href="/projects/new" className="rounded-full bg-seagrass px-5 py-2.5 text-sm font-semibold text-white hover:bg-seagrass/90">{t("ctaStart")}</Link>
-        <Link href="/projects" className="rounded-full border border-muted-teal/50 bg-white px-5 py-2.5 text-sm font-semibold text-dark-slate hover:border-seagrass/60">{t("ctaBrowse")}</Link>
+          <div className="mb-3 mt-14 text-center lg:mb-12 lg:mt-20">
+            <h2 className={H2}>{t("journey")}</h2>
+            <p className="mt-3 text-lg">{t("journeyIntro")}</p>
+          </div>
+
+          {PHASES.map((p, i) => {
+            const right = i % 2 === 0;
+            return (
+              <div key={p.key} id={p.id} className="scroll-mt-20">
+                <Trail phase={p.key} title={tPhase(p.phase)} body={tJourney(p.key)} to={right ? "right" : "left"} />
+                <section className={`grid items-center gap-7 rounded-[24px] p-6 sm:p-9 lg:gap-12 ${right ? "lg:grid-cols-[minmax(0,1fr)_400px]" : "lg:grid-cols-[400px_minmax(0,1fr)]"}`} style={{ background: p.tint }}>
+                  <div className={right ? "" : "lg:order-2"}>
+                    <p className={`${display} text-balance text-[27px] font-extrabold leading-[1.12] sm:text-[36px]`}>{t(`phases.${p.key}.lead`)}</p>
+                    <ul className="mt-5 space-y-3 text-lg leading-snug">
+                      {(["s1", "s2", "s3"] as const).map((s) => <li key={s} className="flex gap-3"><span aria-hidden className="mt-[9px] h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: p.color }} />{t(`phases.${p.key}.${s}`)}</li>)}
+                    </ul>
+                    <p className="mt-6 inline-block rounded-2xl bg-white px-5 py-3 text-lg"><strong>{t("endWhen")}</strong> {t(`phases.${p.key}.end`)}</p>
+                  </div>
+                  <figure aria-hidden className={`relative mx-auto w-full max-w-[380px] bg-white p-3 pb-9 shadow-[0_16px_34px_-16px_rgba(27,31,29,.45)] ${right ? "rotate-2 lg:order-2" : "-rotate-2 lg:order-1"}`}>
+                    <span className="absolute -top-3 left-1/2 h-7 w-28 -translate-x-1/2 -rotate-3 opacity-80" style={{ background: p.color }} />
+                    <img src={`/img/home/resa-${p.photo}.webp`} alt="" loading="lazy" className="aspect-[4/3] w-full object-cover" />
+                  </figure>
+                </section>
+              </div>
+            );
+          })}
+
+          <TogetherTrail straight />
+          <section className="mt-10 lg:mt-24">
+            <h2 className={`${H2} lg:text-center`}>{t("along")}</h2>
+            <div className="mt-8 grid gap-8 md:grid-cols-3 lg:gap-12">
+              {([
+                { key: "decide", icon: <Vote className="h-7 w-7" aria-hidden />, color: "bg-navy text-white" },
+                { key: "seen", icon: <Star className="h-7 w-7" aria-hidden />, color: "bg-watermelon text-white" },
+                { key: "coach", icon: <img src="/agents/coachen-figur.webp" alt="" className="h-9 w-auto" />, color: "bg-[#D3E6F5]" },
+              ] as const).map((x) => (
+                <div key={x.key}>
+                  <span className={`grid h-16 w-16 place-items-center rounded-full ${x.color}`}>{x.icon}</span>
+                  <h3 className={`${display} mt-4 text-[26px] font-extrabold leading-tight`}>{t(`${x.key}.title`)}</h3>
+                  <p className="mt-2 max-w-[40ch] text-lg leading-relaxed">{t(`${x.key}.body`)}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <section className="pt-20 text-center">
+            <h2 className={H2}>{t("where")}</h2>
+            <div className="mt-7 flex flex-wrap justify-center gap-3">
+              <Link href="/projects/new" className={`rounded-full bg-action px-7 py-3.5 text-lg font-bold text-white hover:bg-action-hover ${RING}`}>{t("tellDream")}</Link>
+              <Link href="/micro-tasks" className={`rounded-full border-2 border-[#1B1F1D] bg-white px-7 py-3 text-lg font-bold hover:bg-[#1B1F1D] hover:text-white ${RING}`}>{t("findTask")}</Link>
+            </div>
+          </section>
+        </div>
       </div>
     </div>
-  );
-
-  return (
-    <EditableSitePage
-      slug="how-it-works"
-      locale={locale}
-      canEdit={canEdit}
-      title={page.title}
-      body={sanitizeHtml(page.body)}
-      titleClassName="text-3xl font-extrabold tracking-tight"
-      className="mx-auto max-w-3xl px-4 py-10"
-      display={display}
-    />
   );
 }
