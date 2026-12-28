@@ -50,7 +50,7 @@ export default async function HowItWorksPage({ params }: { params: Promise<{ loc
               <h1 className={`${display} text-balance text-[42px] font-extrabold leading-[1.02] tracking-tight sm:text-[64px]`}>{t("title")}</h1>
               <p className="mt-5 max-w-[46ch] text-xl leading-relaxed">{t("intro")}</p>
               <div className="mt-8 grid gap-3 sm:grid-cols-2">
-                <Link href="/projects/new" className={`rounded-[20px] bg-coral p-5 text-[#1B1F1D] hover:brightness-105 ${RING}`}>
+                <Link href="/projects/new" className={`rounded-[20px] bg-[#E25600] p-5 text-white hover:brightness-105 ${RING}`}>
                   <MessageCircleHeart className="h-7 w-7" aria-hidden />
                   <span className={`${display} mt-3 block text-2xl font-extrabold leading-tight`}>{t("dream")}</span>
                   <span className="mt-1 flex items-center gap-2 text-base font-semibold">{t("dreamGo")} <ArrowRight className="h-5 w-5" aria-hidden /></span>

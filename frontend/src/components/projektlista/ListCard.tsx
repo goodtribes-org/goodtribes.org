@@ -58,7 +58,7 @@ export default function ListCard({ project: p, index }: { project: ListCardProje
         )}
         {skills.length > 0 && (
           // The skills are named in words below.
-          <span aria-hidden className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-coral px-3 py-1.5 text-sm font-bold text-[#1B1F1D]"><Hand className="h-4 w-4" /> {tCard("seekingHelp")}</span>
+          <span aria-hidden className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-[#E25600] px-3 py-1.5 text-sm font-bold text-white"><Hand className="h-4 w-4" /> {tCard("seekingHelp")}</span>
         )}
       </span>
       <span className="flex flex-1 flex-col p-4 pb-5">

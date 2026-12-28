@@ -48,7 +48,7 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
   return (
     <ListPage value="feel" base="/projects" params={params} heading={t("hero")} body={t("heroBody")} searchLabel={t("searchLabel")}>
       <nav aria-label={t("choicesLabel")} className={CHIP_ROW}>
-        <Link href={projectListUrl(params, { behov: need ? undefined : "any" })} aria-current={need ? "true" : undefined} className={`${CHIP} focus-visible:outline-navy text-[#1B1F1D] ${need ? "bg-coral" : "bg-[#FFE5CC] hover:bg-[#FFD3AE]"}`}>
+        <Link href={projectListUrl(params, { behov: need ? undefined : "any" })} aria-current={need ? "true" : undefined} className={`${CHIP} focus-visible:outline-navy ${need ? "bg-[#E25600] text-white" : "text-[#1B1F1D] bg-[#FFE5CC] hover:bg-[#FFD3AE]"}`}>
           <Hand className="h-5 w-5" aria-hidden /> {t("seekingNow")}
         </Link>
         <Link href={projectListUrl(params, { phase: undefined })} aria-current={phase ? undefined : "true"} className={chip("feel", !phase)}>{tFilters("allStages")}</Link>
