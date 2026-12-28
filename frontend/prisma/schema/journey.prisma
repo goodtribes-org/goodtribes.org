@@ -1,0 +1,24 @@
+// Min resa (Niklas 2026-12-25): a person's own words, private until they show
+// a part of it themselves. What happened is read from the tables it happened
+// in and never copied here. Rules in lib/myJourneyRules.ts, the rest in
+// lib/myJourney.ts. Nobody else, site admins included, is given these rows.
+
+enum JourneyWish {
+  LEARN
+  EARN
+  LIVE
+}
+
+model JourneyNote {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation("JourneyNotes", fields: [userId], references: [id], onDelete: Cascade)
+  // q:<question>, card:<id>, started:<project id> or joined:<project id>
+  key       String
+  text      String?  @db.Text
+  shown     Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, key])
+}

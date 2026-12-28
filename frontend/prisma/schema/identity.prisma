@@ -33,6 +33,8 @@ model User {
   interests     Int[]     @default([])
   availability  String?
   showProfile   Boolean   @default(false)
+  // Min resa: what they want GoodTribes to give them. Private.
+  journeyWish   JourneyWish?
   digestOptIn   Boolean   @default(true)
   // Veckobrevet med uppgifter som passar (#709): asked at profile setup,
   // off until the person says yes (Niklas, 2026-12-13).
@@ -223,6 +225,7 @@ model User {
   coachDeeds                    CoachDeed[]                    @relation("CoachDeeds")
   storyParts                    ProjectStoryPart[]             @relation("ProjectStoryPartsWritten")
   givenDreamThoughts            GivenDreamThought[]            @relation("GivenDreamThoughts")
+  journeyNotes                  JourneyNote[]                  @relation("JourneyNotes")
 }
 
 model Skill {
