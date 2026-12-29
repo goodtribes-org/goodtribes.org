@@ -60,6 +60,11 @@ export const FEATURE_FLAGS = {
   },
   // #840: the three-column workspace and the phase line. Read in the
   // workspace layout ((workspace)/layout.tsx); off = the workspace as before.
+  "ai-hjalp": {
+    label: "AI-hjälp på ett kort",
+    description:
+      "Teamet kan be om AI-hjälp på ett kort, och en medlem låter sin egen AI göra ett utkast som en annan persons AI kontrollerar. Medlemmen skickar det och den som frågade bestämmer. Kostar inga krediter. Än så länge kan bara projektets egna medlemmar hjälpa till. Av (standard): inget syns.",
+  },
   "arbetsyta-tre-kolumner": {
     label: "Arbetsyta i tre kolumner",
     description:

@@ -297,7 +297,47 @@ export const ASSISTANT_TOOLS: ToolDef[] = [
   },
 ];
 
-export const WRITE_TOOLS = new Set(ASSISTANT_TOOLS.filter((t) => t.scope === "SUGGEST").map((t) => t.name));
+// "Hjälp till med din AI" (#1071): the only tools a HELP connection has, and
+// no other connection gets them. What a stranger wrote in a task can then
+// never lead an assistant into its member's own projects. lib/aiHelp.ts.
+export const HELP_TOOLS: ToolDef[] = [
+  {
+    name: "next_work",
+    description:
+      "Uppgiften som medlemmen har tackat ja till. kind = draft: skriv en färdig text utifrån need och material och lämna den med submit_work. kind = check: någon annans AI har skrivit text, jämför den med need, material och länkarna och lämna resultatet med submit_work. Är task null finns inget att göra: be medlemmen välja en uppgift på GoodTribes (Mitt GoodTribes → Kopplingar).",
+    scope: "HELP",
+    inputSchema: { type: "object", properties: {}, additionalProperties: false },
+  },
+  {
+    name: "submit_work",
+    description:
+      "Lämnar resultatet av uppgiften från next_work. Inget skickas till teamet: medlemmen läser först. För draft: text (hela den färdiga texten, ett förslag) och uncertain (det påstående du är mest osäker på). För check: checked (vad du kontrollerade mot underlaget, börja med det påstående som skulle ställa till mest om det är fel), och vid behov text (hela texten rättad), changes (vad du rättade och varför) och disagreement (det ni är oense om: vad den andra skrev, vad du anser och vad det betyder för den som ska läsa). Hitta inte på oenighet. Saknas något i underlaget, skriv det i stället för att gissa.",
+    scope: "HELP",
+    inputSchema: {
+      type: "object",
+      properties: {
+        task: { type: "string" },
+        version: { type: "integer" },
+        kind: { type: "string", enum: ["draft", "check"] },
+        text: { type: "string", maxLength: 12000 },
+        uncertain: { type: "string", maxLength: 2000 },
+        checked: { type: "string", maxLength: 2000 },
+        changes: { type: "string", maxLength: 2000 },
+        disagreement: { type: "string", maxLength: 2000 },
+      },
+      required: ["task", "version", "kind"],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "release_work",
+    description: "Lämnar tillbaka uppgiften så att någon annan kan ta den. Använd det när underlaget inte räcker eller medlemmen ber om det.",
+    scope: "HELP",
+    inputSchema: { type: "object", properties: { task: { type: "string" } }, required: ["task"], additionalProperties: false },
+  },
+];
+
+export const WRITE_TOOLS = new Set([...ASSISTANT_TOOLS.filter((t) => t.scope === "SUGGEST").map((t) => t.name), "submit_work", "release_work"]);
 
 // Who is calling (#635): a member's own assistant, or an agent key working as
 // one of the agent roles. An agent has no projects or to-do list of its own,
@@ -308,6 +348,7 @@ export const MEMBER_ONLY_TOOLS: ReadonlySet<string> = new Set(["my_projects", "m
 export const AGENT_ONLY_TOOLS: ReadonlySet<string> = new Set(["agent_projects"]);
 
 export function toolsFor(scope: AssistantScopeName, kind: McpCallerKind = "member", role?: AgentRole): ToolDef[] {
+  if (scope === "HELP") return kind === "member" ? HELP_TOOLS : [];
   const hidden = kind === "agent" ? MEMBER_ONLY_TOOLS : AGENT_ONLY_TOOLS;
   const roleOk = (t: ToolDef) => !t.roles || (kind === "agent" && !!role && t.roles.includes(role));
   const tools = ASSISTANT_TOOLS.filter((t) => !hidden.has(t.name) && roleOk(t) && (scope === "SUGGEST" || t.scope === "READ"));

@@ -18,9 +18,9 @@ export function CopyAddress({ url }: { url: string }) {
   );
 }
 
-export type ConnectionRow = { id: string; client: string; scope: "READ" | "SUGGEST"; created: string; lastUsed: string | null; actions: number };
+export type ConnectionRow = { id: string; client: string; scope: "READ" | "SUGGEST" | "HELP"; created: string; lastUsed: string | null; actions: number };
 
-export function ConnectionList({ rows }: { rows: ConnectionRow[] }) {
+export function ConnectionList({ rows, canHelp }: { rows: ConnectionRow[]; canHelp: boolean }) {
   const t = useTranslations("AssistantConnect");
   const [pending, start] = useTransition();
   if (rows.length === 0) return <p className="mt-2 text-[14px] text-dark-slate/60">{t("noConnections")}</p>;
@@ -33,9 +33,10 @@ export function ConnectionList({ rows }: { rows: ConnectionRow[] }) {
             <div className="font-semibold text-dark-slate">{c.client}</div>
             <div className="text-[12px] text-dark-slate/55">{t("connectionMeta", { created: c.created, lastUsed: c.lastUsed ?? t("never"), actions: c.actions })}</div>
           </div>
-          <select disabled={pending} value={c.scope} onChange={(e) => start(() => setAssistantScope(c.id, e.target.value as ConnectionRow["scope"]))} className="rounded-lg border border-[#E4E4DF] px-2 py-1.5 text-[13px]">
+          <select disabled={pending} aria-label={t("scopeLabel", { client: c.client })} value={c.scope} onChange={(e) => start(() => setAssistantScope(c.id, e.target.value as ConnectionRow["scope"]))} className="rounded-lg border border-[#E4E4DF] px-2 py-1.5 text-[13px]">
             <option value="READ">{t("scopeRead")}</option>
             <option value="SUGGEST">{t("scopeSuggest")}</option>
+            {(canHelp || c.scope === "HELP") && <option value="HELP">{t("scopeHelp")}</option>}
           </select>
           <button type="button" disabled={pending} onClick={() => start(() => disconnectAssistant(c.id))} className="text-[13px] font-semibold text-red-700 hover:underline">{t("disconnect")}</button>
         </div>

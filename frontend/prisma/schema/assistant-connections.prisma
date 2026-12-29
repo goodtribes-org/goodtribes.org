@@ -19,6 +19,9 @@ model OAuthClient {
 enum AssistantScope {
   READ
   SUGGEST
+  // Only the task its member said yes to (#1071, ai-help.prisma): never the
+  // member's own projects.
+  HELP
 }
 
 // One member's approval of one client. Revoking it kills every token at

@@ -4,7 +4,11 @@ import { CANONICAL_HOST } from "@/lib/canonicalHost";
 // Pure rules for connecting a member's own assistant over OAuth 2.1 (#590).
 // No database here, so all of it is unit-tested.
 
-export type AssistantScopeName = "READ" | "SUGGEST";
+// HELP (#1071) is not more than SUGGEST but something else: only the one task
+// the member said yes to, never the member's own projects.
+export type AssistantScopeName = "READ" | "SUGGEST" | "HELP";
+
+export const isAssistantScope = (v: unknown): v is AssistantScopeName => v === "READ" || v === "SUGGEST" || v === "HELP";
 
 export const ACCESS_TOKEN_SECONDS = 60 * 60; // 1 hour
 export const REFRESH_TOKEN_DAYS = 30;
@@ -65,11 +69,12 @@ export function parseRegistration(body: unknown): ClientRegistration | { error: 
 // offered and the member picks on the consent page.
 export function scopeFromRequest(raw: string | null | undefined): AssistantScopeName {
   const parts = (raw ?? "").split(/\s+/);
+  if (parts.includes("help") && !parts.includes("suggest")) return "HELP";
   return parts.includes("suggest") || !parts.includes("read") ? "SUGGEST" : "READ";
 }
 
 export function scopeString(scope: AssistantScopeName): string {
-  return scope === "SUGGEST" ? "read suggest" : "read";
+  return { READ: "read", SUGGEST: "read suggest", HELP: "help" }[scope];
 }
 
 // The site's own address as the client sees it: always https://goodtribes.org

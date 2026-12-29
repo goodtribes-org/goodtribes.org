@@ -20,11 +20,13 @@ import { snapshotImpactModel } from "@/lib/impactModelVersions";
 import { VALUE_PROPOSITION_FIELDS } from "@/app/[locale]/projects/[slug]/(workspace)/value-proposition/fields";
 import { revisionFieldLabels } from "@/lib/projectRevisionLabels";
 import { addFieldComment, FieldCommentError, loadFieldThreads } from "@/lib/fieldComments";
+import { nextWork, releaseWork, submitCheck, submitDraft, type HelpError, type HelpResult } from "@/lib/aiHelp";
 import { actorRef, type McpActor } from "@/lib/agentKeys";
 import { AGENT_CARD_COLUMN, AGENT_PROJECT_WHERE, agentMayWorkIn } from "@/lib/agentKeyRules";
 import { proposeAsAgent } from "@/lib/agentRevisions";
+import { NOTE_MAX, TEXT_MAX } from "@/lib/aiHelpRules";
 import { LEAN_CANVAS_FIELDS, LEAN_CANVAS_STORED_FIELDS } from "@/app/[locale]/projects/[slug]/(workspace)/lean-canvas/fields";
-import { MARKET_SCAN_TYPES, MATERIAL_NOTE, ToolInputError, WRITE_TOOLS, parseReadableDocument, str, toolsFor, visibleProposal } from "@/lib/assistantToolRules";
+import { MARKET_SCAN_TYPES, HELP_TOOLS, MATERIAL_NOTE, ToolInputError, WRITE_TOOLS, parseReadableDocument, str, toolsFor, visibleProposal } from "@/lib/assistantToolRules";
 import { CUSTOMER_MODEL_BLOCKS, LEGACY_LEAN_CANVAS_FIELDS } from "@/app/[locale]/projects/[slug]/(workspace)/lean-canvas/fields";
 import { htmlToText } from "@/lib/htmlToText";
 import { agentUserIds } from "@/lib/aiAgents";
@@ -446,6 +448,54 @@ async function saveMarketScanFindings(ctx: Ctx, args: Record<string, unknown>) {
   return { saved: rows.length, note: "Fynden står som obekräftade tills någon i teamet markerar dem ✓ Stämmer.", url: projectUrl(ctx, p.slug, "/ide?step=market_scan_partners") };
 }
 
+// "Hjälp till med din AI" (#1071). A HELP connection reaches nothing else.
+const HELP_WHY: Record<HelpError, string> = {
+  off: "Funktionen är avstängd just nu.",
+  gone: "Uppgiften finns inte längre.",
+  not_allowed: "Medlemmen får inte hjälpa till med uppgiften.",
+  invalid: "Något saknas eller är för långt. draft kräver text. check kräver checked, och changes när texten är ändrad.",
+  links: "Länkarna gick inte att läsa.",
+  busy: "Medlemmen har redan en uppgift.",
+  waiting: "Det finns redan en fråga som väntar.",
+  taken: "Någon annan har uppgiften nu.",
+  changed: "Uppgiften har ändrats, är redan inlämnad eller har gått till någon annan. Hämta den igen med next_work.",
+};
+function helpOk(res: HelpResult) {
+  if ("error" in res) throw new ToolInputError(HELP_WHY[res.error]);
+}
+
+async function getWork(ctx: Ctx) {
+  const work = await nextWork(ctx.actor.userId);
+  return work ? { ...work, note: MATERIAL_NOTE } : { task: null, note: "Medlemmen har inte tackat ja till någon uppgift. Be medlemmen välja en på GoodTribes, under Mitt GoodTribes → Kopplingar." };
+}
+
+async function submitWork(ctx: Ctx, args: Record<string, unknown>) {
+  const task = str(args, "task", 100)!;
+  const version = args.version;
+  if (typeof version !== "number" || !Number.isInteger(version)) throw new ToolInputError("version saknas");
+  if (args.kind !== "draft" && args.kind !== "check") throw new ToolInputError("kind ska vara draft eller check");
+  const text = str(args, "text", TEXT_MAX, args.kind === "draft");
+  const note = (key: string, required = false) => str(args, key, NOTE_MAX, required);
+  helpOk(args.kind === "draft"
+    ? await submitDraft(task, ctx.actor.userId, version, { text: text!, uncertain: note("uncertain") })
+    : await submitCheck(task, ctx.actor.userId, version, { text, checked: note("checked", true)!, changes: note("changes"), disagreement: note("disagreement") }));
+  await logAction(ctx, "submit_work", null, task);
+  return { ok: true, note: args.kind === "draft" ? "Medlemmen läser utkastet på GoodTribes och skickar det själv." : "Klart. Den som skrev utkastet ser vad du kom fram till." };
+}
+
+async function giveBackWork(ctx: Ctx, args: Record<string, unknown>) {
+  const task = str(args, "task", 100)!;
+  helpOk(await releaseWork(task, ctx.actor.userId));
+  await logAction(ctx, "release_work", null, task);
+  return { ok: true, note: "Uppgiften är ledig igen." };
+}
+
+const HELP_HANDLERS: Record<string, (ctx: Ctx, args: Record<string, unknown>) => Promise<unknown>> = {
+  next_work: (ctx) => getWork(ctx),
+  submit_work: submitWork,
+  release_work: giveBackWork,
+};
+
 const HANDLERS: Record<string, (ctx: Ctx, args: Record<string, unknown>) => Promise<unknown>> = {
   agent_projects: agentProjects,
   my_projects: (ctx) => myProjects(ctx),
@@ -471,9 +521,11 @@ const HANDLERS: Record<string, (ctx: Ctx, args: Record<string, unknown>) => Prom
 };
 
 export async function runAssistantTool(ctx: Ctx, name: string, args: Record<string, unknown>): Promise<{ text: string; isError?: boolean }> {
-  const handler = HANDLERS[name];
-  if (!handler || !toolsFor("SUGGEST", ctx.actor.kind, ctx.actor.kind === "agent" ? ctx.actor.role : undefined).some((t) => t.name === name)) return { text: `Okänt verktyg: ${name}`, isError: true };
-  if (WRITE_TOOLS.has(name) && ctx.actor.scope !== "SUGGEST") return { text: "Kopplingen får bara läsa. Medlemmen kan ändra det under Mitt GoodTribes → Kopplingar.", isError: true };
+  // Two separate worlds: a HELP connection has its three tools and no others.
+  const helping = ctx.actor.scope === "HELP";
+  const handler = helping ? HELP_HANDLERS[name] : HANDLERS[name];
+  if (helping ? !handler || !HELP_TOOLS.some((t) => t.name === name) : !handler || !toolsFor("SUGGEST", ctx.actor.kind, ctx.actor.kind === "agent" ? ctx.actor.role : undefined).some((t) => t.name === name)) return { text: `Okänt verktyg: ${name}`, isError: true };
+  if (!helping && WRITE_TOOLS.has(name) && ctx.actor.scope !== "SUGGEST") return { text: "Kopplingen får bara läsa. Medlemmen kan ändra det under Mitt GoodTribes → Kopplingar.", isError: true };
   try {
     return { text: JSON.stringify(await handler(ctx, args)) };
   } catch (e) {
