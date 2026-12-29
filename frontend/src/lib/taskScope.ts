@@ -6,8 +6,8 @@
 // Lediga: open cards nobody is responsible for that the person may take —
 //   a real member any such card in Önskelistan or Att göra (the same rule as
 //   "Jag börjar" in a step's task list, StepCards' canStart), someone outside
-//   the team only the ones opened to everyone (openToPublic, the same as
-//   Första uppgifter).
+//   the team, signed in or not, only the ones opened to everyone
+//   (openToPublic, the same as Första uppgifter).
 import { isForOthers } from "@/lib/microTask";
 
 export type TaskScope = "all" | "mine" | "free";
@@ -28,8 +28,8 @@ export function isMine(card: ScopeCard, me: string | null): boolean {
 }
 
 export function isFree(card: ScopeCard, me: string | null, isMember: boolean): boolean {
-  if (!me || card.assigneeId || !TAKEABLE_COLUMNS.has(card.column) || isForOthers({ title: card.title, createdById: card.createdById }, me)) return false;
-  return isMember || !!card.openToPublic;
+  if (card.assigneeId || !TAKEABLE_COLUMNS.has(card.column) || isForOthers({ title: card.title, createdById: card.createdById }, me)) return false;
+  return (!!me && isMember) || !!card.openToPublic;
 }
 
 export function inScope(card: ScopeCard, scope: TaskScope, me: string | null, isMember: boolean): boolean {
@@ -46,10 +46,12 @@ export function inScope(card: ScopeCard, scope: TaskScope, me: string | null, is
  * direct link (?card=) or an explicit step filter (?steg=) always starts at
  * Alla, so the start filter never hides what the link points to. Chosen
  * once per visit, never saved. "Se lediga uppgifter" (?visa=lediga, #1000)
- * asks for Lediga outright.
+ * asks for Lediga outright. guests: someone not signed in starts like anyone
+ * else from outside (#1073); without it they have no filters to change.
  */
-export function startScope(cards: ScopeCard[], me: string | null, isMember: boolean, opts: { directLink?: boolean; free?: boolean } = {}): TaskScope {
-  if (opts.free && me) return "free";
-  if (opts.directLink || !me || isMember) return "all";
+export function startScope(cards: ScopeCard[], me: string | null, isMember: boolean, opts: { directLink?: boolean; free?: boolean; guests?: boolean } = {}): TaskScope {
+  const chooses = !!me || !!opts.guests;
+  if (opts.free && chooses) return "free";
+  if (opts.directLink || !chooses || isMember) return "all";
   return cards.some((c) => isFree(c, me, false)) ? "free" : "all";
 }

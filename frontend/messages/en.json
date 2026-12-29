@@ -1922,7 +1922,8 @@
     "boardLabel": "Board",
     "listLabel": "List",
     "ganttLabel": "Gantt",
-    "helpLabel": "Help"
+    "helpLabel": "Help",
+    "viewLabel": "Show as"
   },
   "TaskListView": {
     "addTaskButton": "Add task",
@@ -9514,7 +9515,8 @@
     "statusMany": "Open to several",
     "for_many": "This task is open to several people, so nobody is given the task itself. Whoever takes it gets a card of their own.",
     "blocked": "This task is waiting for another task. Try again when that one is done.",
-    "approveJoins": "When you approve {name}'s first task, {name} joins the team and can vote in your decisions."
+    "approveJoins": "When you approve {name}'s first task, {name} joins the team and can vote in your decisions.",
+    "takenWhere": "It’s yours. You find it under Tasks, Mine."
   },
   "NewTask": {
     "question": "What needs doing?",
@@ -10308,6 +10310,42 @@
       "stepDone": "Done",
       "stepNow": "We're here now",
       "stepLater": "After that"
+    },
+    "tasks": {
+      "title": "Tasks",
+      "intro": "Everything that needs doing to make this real. Take a free task, or ask if there is something you wonder about.",
+      "introTeam": "Everything we need to do. Take a free task or add a new one.",
+      "new": "New task",
+      "newIn": "New task in {column}",
+      "fold": "Fold {column}",
+      "unfold": "Show {column}, {count, plural, one {# task} other {# tasks}}",
+      "scope_all": "All",
+      "scope_mine": "Mine",
+      "scope_free": "Free",
+      "search": "Find a task",
+      "filter": "Filter",
+      "filterCount": "Filter, {count} chosen",
+      "byArea": "Split by area",
+      "needHelp": "{count, plural, one {# needs help} other {# need help}}",
+      "helpMark": "Needs help",
+      "decisionMark": "Waiting for a decision",
+      "waitsFor": "Waiting for: {title}",
+      "due": "By {date}",
+      "steps": "{done} of {total} steps",
+      "comments": "{count, plural, one {# comment} other {# comments}}",
+      "free": "Free",
+      "someone": "Someone",
+      "aside": "Something to take on",
+      "aside_mine": "Your tasks",
+      "aside_free": "Free to take",
+      "seeAll": "See all {count}",
+      "seeFree": "See free tasks",
+      "ask": "Ask a question",
+      "emptyTeam": "There are no tasks here yet. What is the first thing that needs doing?",
+      "emptyVisitor": "There are no tasks here yet. If you wonder about something, just ask.",
+      "emptyMine": "You have no open tasks right now.",
+      "emptyFree": "Nothing is free right now. If you would still like to help, just ask.",
+      "emptyFreeTeam": "Nothing is free right now. Is there something more to do?"
     }
   }
 }

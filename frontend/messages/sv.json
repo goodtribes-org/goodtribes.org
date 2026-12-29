@@ -1922,7 +1922,8 @@
     "boardLabel": "Tavla",
     "listLabel": "Lista",
     "ganttLabel": "Gantt",
-    "helpLabel": "Hjälp"
+    "helpLabel": "Hjälp",
+    "viewLabel": "Visa som"
   },
   "TaskListView": {
     "addTaskButton": "Lägg till uppgift",
@@ -9514,7 +9515,8 @@
     "statusMany": "Öppen för flera",
     "for_many": "Uppgiften är öppen för flera, så ingen får själva uppgiften. Den som tar den får ett eget kort.",
     "blocked": "Uppgiften väntar på en annan uppgift. Prova igen när den är klar.",
-    "approveJoins": "Godkänner du {name}s första uppgift är {name} med i teamet och får rösta i era beslut."
+    "approveJoins": "Godkänner du {name}s första uppgift är {name} med i teamet och får rösta i era beslut.",
+    "takenWhere": "Den är din. Du hittar den under Uppgifter, Mina."
   },
   "NewTask": {
     "question": "Vad behöver bli gjort?",
@@ -10308,6 +10310,42 @@
       "stepDone": "Klart",
       "stepNow": "Här är vi nu",
       "stepLater": "Sedan"
+    },
+    "tasks": {
+      "title": "Uppgifter",
+      "intro": "Allt som behöver göras för att det här ska bli verklighet. Ta en ledig uppgift, eller fråga om det är något du undrar över.",
+      "introTeam": "Allt vi behöver göra. Ta en ledig uppgift eller lägg till en ny.",
+      "new": "Ny uppgift",
+      "newIn": "Ny uppgift i {column}",
+      "fold": "Fäll ihop {column}",
+      "unfold": "Visa {column}, {count, plural, one {# uppgift} other {# uppgifter}}",
+      "scope_all": "Alla",
+      "scope_mine": "Mina",
+      "scope_free": "Lediga",
+      "search": "Sök uppgift",
+      "filter": "Filter",
+      "filterCount": "Filter, {count} valda",
+      "byArea": "Dela upp efter område",
+      "needHelp": "{count, plural, one {# behöver hjälp} other {# behöver hjälp}}",
+      "helpMark": "Behöver hjälp",
+      "decisionMark": "Väntar på beslut",
+      "waitsFor": "Väntar på: {title}",
+      "due": "Senast {date}",
+      "steps": "{done} av {total} steg",
+      "comments": "{count, plural, one {# kommentar} other {# kommentarer}}",
+      "free": "Ledig",
+      "someone": "Någon",
+      "aside": "Att ta tag i",
+      "aside_mine": "Dina uppgifter",
+      "aside_free": "Lediga att ta",
+      "seeAll": "Se alla {count}",
+      "seeFree": "Se lediga uppgifter",
+      "ask": "Ställ en fråga",
+      "emptyTeam": "Här finns inga uppgifter än. Vad är det första som behöver göras?",
+      "emptyVisitor": "Här finns inga uppgifter än. Undrar du över något går det bra att fråga.",
+      "emptyMine": "Du har inga öppna uppgifter just nu.",
+      "emptyFree": "Inget är ledigt just nu. Vill du hjälpa till ändå, ställ gärna en fråga.",
+      "emptyFreeTeam": "Inget är ledigt just nu. Behövs det något mer?"
     }
   }
 }

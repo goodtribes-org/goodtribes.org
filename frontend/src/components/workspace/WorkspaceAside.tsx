@@ -41,8 +41,9 @@ export function useCloseAside() {
 // fallback (#1073): the frame's own overview, which has the column only while
 // the page fills it with nothing. Opened from the menu, so it has no button in
 // the middle. sheetOnly: never as a column (beside a board, which needs the room).
+// columnOnly (#1073): gone where there is no column, for what the middle already has.
 // orInline (#1073): without room for the column the content stands where it is in the page.
-export default function WorkspaceAside({ title, openLabel, focusOnHash, stepSupport, fallback = false, sheetOnly = false, orInline = false, children }: { title: string; openLabel?: string; stepSupport?: boolean; focusOnHash?: string; fallback?: boolean; sheetOnly?: boolean; orInline?: boolean; children: ReactNode }) {
+export default function WorkspaceAside({ title, openLabel, focusOnHash, stepSupport, fallback = false, sheetOnly = false, orInline = false, columnOnly = false, children }: { title: string; openLabel?: string; stepSupport?: boolean; focusOnHash?: string; fallback?: boolean; sheetOnly?: boolean; orInline?: boolean; columnOnly?: boolean; children: ReactNode }) {
   const t = useTranslations("WorkspaceAside");
   const [slot, setSlot] = useState<HTMLElement | null>(null);
   const [openerSlot, setOpenerSlot] = useState<HTMLElement | null>(null);
@@ -52,7 +53,7 @@ export default function WorkspaceAside({ title, openLabel, focusOnHash, stepSupp
   const closed = useAsideClosed();
   const wide = isWide && !closed && !sheetOnly;
   const hasPageAside = useHasPageAside();
-  useEffect(() => (fallback ? undefined : pageAsideMounted()), [fallback]);
+  useEffect(() => (fallback || (columnOnly && !wide) ? undefined : pageAsideMounted()), [fallback, columnOnly, wide]);
   const [open, setOpen] = useState(false);
   // Whether focus is in the supporting content (the column or the sheet), so
   // it can follow when the window crosses the breakpoint (Codex, #840).
@@ -90,7 +91,7 @@ export default function WorkspaceAside({ title, openLabel, focusOnHash, stepSupp
   }, [wide, headingId]);
 
   // The menu's Överblick. The column that was closed comes back; otherwise the sheet opens.
-  const quiet = fallback && hasPageAside;
+  const quiet = (fallback && hasPageAside) || (columnOnly && !wide);
   const inline = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (quiet) return;

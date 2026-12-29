@@ -5,7 +5,7 @@ import { usePathname } from "@/i18n/navigation";
 import FrameEdge from "@/components/workspace/FrameEdge";
 import WorkspaceAside, { WORKSPACE_ASIDE_ID, WORKSPACE_ASIDE_OPENER_ID } from "@/components/workspace/WorkspaceAside";
 import { OnePlaceMode, ThreeColumnMode } from "@/components/workspace/WorkspaceMode";
-import { useMenuNarrow } from "@/components/workspace/columns";
+import { useMenuNarrow, useReadingRoom } from "@/components/workspace/columns";
 import { setProjectMenuContext } from "@/lib/projectMenuStore";
 import { findPage, pathInProject } from "@/lib/projectMenu";
 import { OneMenuBar, OneMenuColumn, type OneMenuProps } from "./OneMenu";
@@ -17,7 +17,8 @@ export default function OneShell({ menu, color, open, phaseLine, overview, overv
   const { slug, phase, viewer } = menu;
   const path = pathInProject(usePathname(), slug) ?? "";
   const page = findPage(path)?.page;
-  const wide = !!page?.wide;
+  const reading = useReadingRoom();
+  const wide = !!page?.wide && !reading;
   const narrow = useMenuNarrow();
   // The ☰ menu then holds only the site's own sections.
   useEffect(() => {

@@ -3,7 +3,9 @@
 import { useState, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useThreeColumns } from "@/components/workspace/WorkspaceMode";
+import { setReadingRoom } from "@/components/workspace/columns";
+import { ViewSwitch } from "@/components/uppgifter/TaskRoomBar";
+import { useOnePlace, useThreeColumns } from "@/components/workspace/WorkspaceMode";
 import KanbanBoard, { type Member } from "@/components/KanbanBoard";
 import TaskListView from "@/components/TaskListView";
 import GanttView from "@/components/GanttView";
@@ -87,6 +89,10 @@ export default function TasksPage({
   // Lediga and the card panel stay when switching. Without a saved choice:
   // Tavla on a computer, Lista on a phone (Niklas, 2026-12-20).
   const threeColumns = useThreeColumns();
+  // Ett projekt, en plats (#1073): who comes from outside starts with the list,
+  // which keeps the middle's width and leaves the right column its own.
+  const onePlace = useOnePlace();
+  const outside = onePlace && !isMember;
   // Changes when a card link is clicked again on this very page.
   const cardParam = useSearchParams().get("card");
   const storageKey = `tasks-view-${projectSlug}`;
@@ -100,7 +106,7 @@ export default function TasksPage({
     if (threeColumns) {
       const saved = localStorage.getItem(storageKey);
       // Tavla on a computer, Lista on a phone, where the board scrolls sideways.
-      setView(saved === "list" || saved === "board" ? saved : window.matchMedia("(max-width: 639px)").matches ? "list" : "board");
+      setView(saved === "list" || saved === "board" ? saved : outside || window.matchMedia("(max-width: 639px)").matches ? "list" : "board");
       return;
     }
     if (openCardId) {
@@ -110,7 +116,12 @@ export default function TasksPage({
     const saved = localStorage.getItem(storageKey);
     if (saved === "list" || saved === "board" || saved === "gantt") setView(saved);
     else if (stepFilter || showFree) setView("board");
-  }, [storageKey, openCardId, cardParam, stepFilter, showFree, threeColumns]);
+  }, [storageKey, openCardId, cardParam, stepFilter, showFree, threeColumns, outside]);
+  useEffect(() => {
+    if (!onePlace) return;
+    setReadingRoom(view === "list");
+    return () => setReadingRoom(false);
+  }, [onePlace, view]);
 
   function switchView(v: View) {
     setView(v);
@@ -178,7 +189,7 @@ export default function TasksPage({
         initialStepFilter={stepFilter}
           showFree={showFree}
         leading={titleAndHelp}
-        viewToggle={viewToggle}
+        viewToggle={onePlace ? <ViewSwitch view={view === "list" ? "list" : "board"} onView={switchView} /> : viewToggle}
         layout={view === "list" ? "list" : "board"}
         scopes
       />
