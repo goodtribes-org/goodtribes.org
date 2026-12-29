@@ -9,11 +9,13 @@ import { FounderQuote } from "./ProjectVoice";
 // so both always look the same. Plain text, never HTML.
 export const STORY_HEADING = `${DISPLAY} text-balance text-[26px] font-extrabold leading-[1.1] tracking-tight text-dark-slate sm:text-[30px]`;
 
-export default function StoryPart({ kind, heading, text, by }: { kind: StoryPartKind; heading: string; text: string; by: string | null }) {
+export default function StoryPart({ kind, heading, text, by, plain = false }: { kind: StoryPartKind; heading: string; text: string; by: string | null; plain?: boolean }) {
   const body = "whitespace-pre-line break-words";
   // The dream has no heading of its own: it stands alone, like on the page.
-  if (kind === "DREAM") return <FounderQuote quote={text} by={by} />;
-  if (kind === "MEETING") {
+  if (kind === "DREAM") return <FounderQuote quote={text} by={by} plain={plain} />;
+  // On the page's one surface (#1073) what someone said is in their hand, and nothing has a box.
+  if (plain && kind === "MEETING" && text.length <= 260) return <><h2 className={STORY_HEADING}>{heading}</h2><div className="mt-3"><FounderQuote quote={text} by={by} plain /></div></>;
+  if (kind === "MEETING" && !plain) {
     return (
       <>
         <h2 className={STORY_HEADING}>{heading}</h2>
@@ -25,7 +27,7 @@ export default function StoryPart({ kind, heading, text, by }: { kind: StoryPart
       </>
     );
   }
-  if (kind === "SETBACK") {
+  if (kind === "SETBACK" && !plain) {
     return (
       <div className="rounded-[20px] bg-[color:var(--t)] p-6 sm:p-7">
         <h2 className={STORY_HEADING}>{heading}</h2>

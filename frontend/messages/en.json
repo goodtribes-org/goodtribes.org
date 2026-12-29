@@ -1064,7 +1064,10 @@
     "invoicingRejectedWithNote": "Application rejected: {note}",
     "invoicingRejectedPlain": "Application rejected.",
     "invoicingApply": "Apply for invoicing",
-    "invoicingApplying": "Sending …"
+    "invoicingApplying": "Sending …",
+    "visionLabel": "Where we're going",
+    "visionHint": "(shown last on the project's first page)",
+    "visionPlaceholder": "What does it look like when you've made it?"
   },
   "TranslationSuggestPanel": {
     "heading": "English translation",
@@ -2086,7 +2089,12 @@
     "askYes": "Yes, I'll drive it",
     "askNo": "No thanks",
     "askConfirmYes": "Become owner? You become founder and the one who drives the project on.",
-    "askError": "That didn't work. The question may have expired."
+    "askError": "That didn't work. The question may have expired.",
+    "plainTitle": "We're looking for a project lead",
+    "plainTitleDream": "The dream is looking for someone to drive it",
+    "plainTitleLead": "You're looking for a project lead",
+    "plainText": "The person who led the project has let it go. Do you want to take it on, together with us?",
+    "plainTextLead": "Whoever reads can see that the project is looking for someone. See who has been in touch."
   },
   "PostComposer": {
     "projectPlaceholder": "What has happened in the project?",
@@ -10168,7 +10176,7 @@
     "toFirstPage": "{project}, first page",
     "overview": "Overview",
     "more": "More",
-    "join": "Join",
+    "join": "Come along",
     "narrow": "Make the menu narrow",
     "widen": "Show the whole menu",
     "weAreHere": "This is where we are",
@@ -10268,6 +10276,38 @@
         "scan": "What others already do",
         "interviews": "What people have told us"
       }
+    },
+    "first": {
+      "follow": "Get news",
+      "following": "You get news",
+      "dream": "The dream",
+      "you": "You?",
+      "youText": "There's room here",
+      "invite": "More?",
+      "inviteText": "Invite someone",
+      "joinTitle": "Come along with us",
+      "meet": "{count, plural, one {Meet the person behind it} other {Meet the team}}",
+      "moreWays": "More ways to come along",
+      "moreWaysText": "Take a task when it suits you. You don't have to be in the team first.",
+      "things": "Things we need",
+      "where": "Where we are on the journey",
+      "whereText": "<b>{phase}</b>, step {at} of {of}.",
+      "whole": "See the whole journey",
+      "nextPhase": "Next step: {phase}",
+      "ahead": "Where we're going",
+      "aheadEmpty": "What does it look like when you've made it? Tell it here, so whoever reads can see where you're heading.",
+      "aheadWrite": "Write where you're going",
+      "edit": "Change the text",
+      "addPicture": "Add a picture",
+      "badge_leader": "Looking for a project lead",
+      "badge_new": "Brand new",
+      "results": "What we've done",
+      "howCounted": "How it was counted",
+      "onTheWay": "On our way",
+      "steps": "What we're doing now",
+      "stepDone": "Done",
+      "stepNow": "We're here now",
+      "stepLater": "After that"
     }
   }
 }

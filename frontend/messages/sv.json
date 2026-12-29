@@ -1064,7 +1064,10 @@
     "invoicingRejectedWithNote": "Ansökan avslogs: {note}",
     "invoicingRejectedPlain": "Ansökan avslogs.",
     "invoicingApply": "Ansök om fakturering",
-    "invoicingApplying": "Skickar …"
+    "invoicingApplying": "Skickar …",
+    "visionLabel": "Dit vill vi",
+    "visionHint": "(visas sist på projektets första sida)",
+    "visionPlaceholder": "Hur ser det ut när ni har lyckats?"
   },
   "TranslationSuggestPanel": {
     "heading": "Engelsk översättning",
@@ -2086,7 +2089,12 @@
     "askYes": "Ja, jag driver den",
     "askNo": "Nej tack",
     "askConfirmYes": "Bli ägare? Du blir grundare och den som driver projektet vidare.",
-    "askError": "Det gick inte. Frågan kan ha gått ut."
+    "askError": "Det gick inte. Frågan kan ha gått ut.",
+    "plainTitle": "Vi söker en projektledare",
+    "plainTitleDream": "Drömmen söker någon som driver den",
+    "plainTitleLead": "Ni söker en projektledare",
+    "plainText": "Den som ledde projektet har släppt det. Vill du ta det vidare, tillsammans med oss?",
+    "plainTextLead": "Här ser den som läser att projektet söker någon. Se vilka som har hört av sig."
   },
   "PostComposer": {
     "projectPlaceholder": "Vad har hänt i projektet?",
@@ -10168,7 +10176,7 @@
     "toFirstPage": "{project}, första sidan",
     "overview": "Överblick",
     "more": "Mer",
-    "join": "Gå med",
+    "join": "Slå följe",
     "narrow": "Gör menyn smal",
     "widen": "Visa hela menyn",
     "weAreHere": "Här är vi nu",
@@ -10268,6 +10276,38 @@
         "scan": "Vad andra redan gör",
         "interviews": "Vad människor har berättat för oss"
       }
+    },
+    "first": {
+      "follow": "Få nyheter",
+      "following": "Du får nyheter",
+      "dream": "Drömmen",
+      "you": "Du?",
+      "youText": "Här finns plats",
+      "invite": "Fler?",
+      "inviteText": "Bjud in någon",
+      "joinTitle": "Slå följe med oss",
+      "meet": "{count, plural, one {Möt den som är med} other {Möt teamet}}",
+      "moreWays": "Fler sätt att slå följe",
+      "moreWaysText": "Ta en uppgift när det passar dig. Du behöver inte vara med i teamet först.",
+      "things": "Saker vi behöver",
+      "where": "Här är vi på resan",
+      "whereText": "<b>{phase}</b>, steg {at} av {of}.",
+      "whole": "Se hela resan",
+      "nextPhase": "Nästa steg: {phase}",
+      "ahead": "Dit vill vi",
+      "aheadEmpty": "Hur ser det ut när ni har lyckats? Berätta det här, så ser den som läser vart ni är på väg.",
+      "aheadWrite": "Skriv vart ni vill",
+      "edit": "Ändra texten",
+      "addPicture": "Lägg till en bild",
+      "badge_leader": "Söker en projektledare",
+      "badge_new": "Alldeles nytt",
+      "results": "Det här har vi gjort",
+      "howCounted": "Så är det räknat",
+      "onTheWay": "På väg",
+      "steps": "Det här gör vi nu",
+      "stepDone": "Klart",
+      "stepNow": "Här är vi nu",
+      "stepLater": "Sedan"
     }
   }
 }

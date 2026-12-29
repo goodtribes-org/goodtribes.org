@@ -5,7 +5,16 @@ const HEADING = `${DISPLAY} text-balance text-[26px] font-extrabold leading-[1.1
 
 // The founder's own words (#275, #962), large and in the project's colour: this
 // is where a project sounds like the people in it.
-export function FounderQuote({ quote, by }: { quote: string; by: string | null }) {
+// plain (#1073): on the page itself, without a box of its own.
+export function FounderQuote({ quote, by, plain = false }: { quote: string; by: string | null; plain?: boolean }) {
+  if (plain) {
+    return (
+      <blockquote className="text-[var(--c)]">
+        <p className={`${handwritingFontThin.className} text-balance text-[27px] leading-tight sm:text-[32px]`}>{quote}</p>
+        {by && <footer className="mt-2 text-base font-semibold text-dark-slate">{by}</footer>}
+      </blockquote>
+    );
+  }
   return (
     <blockquote className="rounded-[20px] bg-[color:var(--c)] px-6 py-7 text-white sm:px-9 sm:py-9">
       <p className={`${handwritingFontThin.className} text-balance text-[28px] leading-tight sm:text-[38px]`}>{quote}</p>

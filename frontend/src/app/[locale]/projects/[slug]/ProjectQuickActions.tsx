@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
+import { Bell, Check, Heart } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { useRouter } from "next/navigation";
 import { toggleFeedLike } from "@/app/actions";
@@ -56,11 +57,13 @@ export default function ProjectQuickActions({
   taskCta?: { href: string; label: string } | null;
   // "hero": the project card's way in (#383) — Gå med (or Lämna) on top, then
   // Gilla · Följ · Dela in one row. First tasks live in the page's own column.
-  variant?: "box" | "hero";
+  // "first": the first page in the project's one frame (#1073).
+  variant?: "box" | "hero" | "first";
 }) {
   const t = useTranslations("ProjectDetailPage");
   const tLike = useTranslations("LikeCommentBlock");
   const tFirst = useTranslations("FirstTasks");
+  const tOne = useTranslations("OnePlace");
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [likeCount, setLikeCount] = useState(initialLikeCount);
@@ -127,6 +130,32 @@ export default function ProjectQuickActions({
     // Runs once, on the first render after login.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [userId]);
+
+  if (variant === "first") {
+    const light = "inline-flex min-h-[52px] items-center justify-center gap-2 rounded-full bg-white px-5 text-base font-semibold text-dark-slate shadow-sm ring-1 ring-dark-slate/15 hover:bg-[var(--t)]";
+    const lead = "inline-flex min-h-[52px] items-center justify-center gap-2 rounded-full bg-[#D14F00] px-7 text-[17px] font-bold text-white hover:bg-[#B84500]";
+    return (
+      <div className="relative flex flex-wrap items-center gap-2.5">
+        {effectiveIsRealMember ? (
+          <span className="inline-flex min-h-[52px] items-center gap-2 pr-2 text-base font-semibold text-[var(--c)]"><Check className="h-5 w-5" aria-hidden />{t("memberLabel")}</span>
+        ) : userId ? (
+          <JoinButton projectId={projectId} slug={slug} existingStatus={left ? null : existingJoinStatus} founderVeto={founderVeto} label={tOne("join")} className={lead} roomy />
+        ) : (
+          <Link href={`/login?callbackUrl=${encodeURIComponent(`/projects/${slug}`)}`} className={lead}>{tOne("join")}</Link>
+        )}
+        {!effectiveIsRealMember && (
+          <button type="button" onClick={handleFollow} disabled={isPending} aria-pressed={following} title={t("followHint")} className={light}>
+            {following ? <Check className="h-5 w-5" aria-hidden /> : <Bell className="h-5 w-5" aria-hidden />}{tOne(following ? "first.following" : "first.follow")}
+          </button>
+        )}
+        <ShareButton url={shareUrl} title={shareTitle} text={shareText} variant="light" />
+        <button type="button" onClick={handleLike} aria-pressed={liked} title={!userId ? tLike("likeTooltipLoginRequired") : liked ? tLike("likeTooltipRemove") : tLike("likeTooltipAdd")} className={`${light} ${likeCount > 0 ? "" : "!px-4"}`}>
+          <Heart className="h-5 w-5" fill={liked ? "currentColor" : "none"} aria-hidden /><span className="sr-only">{tLike("likeButton")}</span>{likeCount > 0 && likeCount}
+        </button>
+        {effectiveIsRealMember && canLeave && <button type="button" onClick={handleLeave} disabled={isPending} className="min-h-11 text-[15px] text-dark-slate/80 underline underline-offset-4">{t("leaveProjectButton")}</button>}
+      </div>
+    );
+  }
 
   if (variant === "hero") {
     const rowBtn = "flex items-center justify-center gap-1 whitespace-nowrap rounded-lg border px-1 py-1.5 text-[13px] font-semibold transition-colors cursor-pointer";

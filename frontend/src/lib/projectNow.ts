@@ -7,8 +7,10 @@ import { pickNow, type Now } from "@/lib/projectNowRules";
 import { prisma } from "@/lib/prisma";
 import { loadStartNow } from "@/lib/startNow";
 
+export type NowHere = Exclude<Now, { kind: "free" }> | (Extract<Now, { kind: "free" }> & { member: boolean });
+
 /** What this person can do in the project right now. Once per request: the first page and the overview both ask. */
-export const loadProjectNow = cache(async (slug: string, userId: string | null): Promise<Now> => {
+export const loadProjectNow = cache(async (slug: string, userId: string | null): Promise<NowHere> => {
   const project = await prisma.project.findUniqueOrThrow({ where: { slug } });
   const [role, admin] = userId ? await Promise.all([getProjectRole(project.id, userId), isSiteAdmin(userId)]) : [null, false];
   const lead = isLeadRole(role) || admin;
@@ -24,7 +26,7 @@ export const loadProjectNow = cache(async (slug: string, userId: string | null):
     own && prisma.kanbanCard.findFirst({ where: { ...own, column: "DOING" }, orderBy: { updatedAt: "desc" }, select: card }),
     own && prisma.kanbanCard.findFirst({ where: { ...own, column: "TODO" }, orderBy: { updatedAt: "desc" }, select: card }),
     own && prisma.kanbanCard.findFirst({ where: { ...own, column: "REVIEW" }, orderBy: { updatedAt: "desc" }, select: card }),
-    project.publishedAt && !project.removedAt && !project.abandonedAt ? getOpenFirstTasks(slug, userId) : [],
+    project.publishedAt && !project.removedAt ? getOpenFirstTasks(slug, userId) : [],
   ]);
   const mine = doing ?? taken;
   const open = free.find((x) => !x.full && !x.mine && x.myOffer !== "PENDING");
@@ -32,5 +34,7 @@ export const loadProjectNow = cache(async (slug: string, userId: string | null):
   const steps = member && userId && (lead || !open) && !handedIn && !review && !waiting && !mine && !project.abandonedAt
     ? await getMemberNextSteps({ project: { id: project.id, slug, phase: project.phase, joinRequestCount: 0 }, userId, isLead: lead, startNow: lead ? await loadStartNow(project, userId) : null })
     : [];
-  return pickNow({ review: review && { id: review.id, title: review.title, by: review.assignee?.name?.split(" ")[0] ?? null }, waiting, mine, handedIn, free: open ? { id: open.id, title: open.title, time: open.time } : null, next: steps[0] ?? null });
+  const now = pickNow({ review: review && { id: review.id, title: review.title, by: review.assignee?.name?.split(" ")[0] ?? null }, waiting, mine, handedIn, free: open ? { id: open.id, title: open.title, time: open.time } : null, next: steps[0] ?? null });
+  // The team takes tasks on the board; someone from outside reads about it on the first page.
+  return now.kind === "free" ? { ...now, member } : now;
 });

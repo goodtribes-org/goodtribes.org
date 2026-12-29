@@ -123,6 +123,7 @@ export default async function EditProjectPage({
           slogan: project.slogan,
           summary: (project as typeof project & { summary: string | null }).summary,
           description: project.description,
+          vision: project.vision,
           phase: project.phase,
           publishedAt: project.publishedAt?.toISOString() ?? null,
           needsInvoicing,
