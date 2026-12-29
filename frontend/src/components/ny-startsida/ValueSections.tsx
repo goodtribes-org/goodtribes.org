@@ -99,9 +99,9 @@ export default async function ValueSections({ locale, data }: { locale: Locale; 
     <div data-day className="relative">
       {/* The faint contour lines of a map, fading out before the footer. */}
       <div aria-hidden className="pointer-events-none absolute inset-0 opacity-60 [mask-image:linear-gradient(to_bottom,black_calc(100%-260px),transparent)]" style={{ background: "url(/img/home/kartlinjer.webp) 50% 0 / 1000px" }} />
-      {/* A very wide window gets the same page, larger. The light goes from
-          early morning at the dream to sunset in the footer. */}
-      <style>{`@media(min-width:1600px){[data-under]{max-width:1480px}}@media(min-width:2200px){[data-under]{zoom:1.3;max-width:1769px}}[data-day]{background:linear-gradient(#FFF1E6,#FFF8F0 9%,#F4FAFF 22%,#F1F8FF 34%,#FBFDF6 46%,#FFFBEA 58%,#FFF3D6 72%,#FFE9C9 86%,#FFE3C4)}[data-site-footer]{background:#FFE3C4}[data-site-footer] :is(p,a,li){color:#3D4540}@media(min-width:1024px){[data-footer-sky]{margin-top:34px}}`}</style>
+      {/* A very wide window gets the same page, larger. The page is a
+          clear sky that gets bluer down to the footer (Niklas: no yellow or brown). */}
+      <style>{`@media(min-width:1600px){[data-under]{max-width:1480px}}@media(min-width:2200px){[data-under]{zoom:1.3;max-width:1769px}}[data-day]{background:linear-gradient(#FCFCFB,#F4FAFF 22%,#EDF6FE 60%,#E3F1FD)}[data-site-footer]{background:#E3F1FD}[data-site-footer] :is(p,a,li){color:#3D4540}@media(min-width:1024px){[data-footer-sky]{margin-top:34px}}`}</style>
       <TrailDefs />
       <div data-under className="relative mx-auto w-full max-w-7xl px-5 sm:px-6">
         <Trail {...phase("dream", "IDEA")} to="right" />

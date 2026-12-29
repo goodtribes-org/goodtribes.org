@@ -29,16 +29,11 @@
    (e.g. a disabled-state tint), since a utility class always wins over this
    base-layer rule. */
 @layer base {
-  /* Room for the fixed personal bar (PersonalBar sets --personal-bar-h) and,
-     on a phone, the floating coach button above it, so they never cover the
-     end of a page. */
+  /* Room for the fixed personal bar (PersonalBar sets --personal-bar-h), so it
+     never covers the end of a page. Nothing extra for the corner button: every
+     page ends with the footer's grass, and more room showed as a green field. */
   body {
     padding-bottom: var(--personal-bar-h, 0px);
-  }
-  @media (max-width: 767px) {
-    body:has(.coach-dock-corner) {
-      padding-bottom: calc(var(--personal-bar-h, 0px) + 4rem);
-    }
   }
   /* The coach's panel at the right (#385) moves the page aside on a wide
      screen instead of covering it; narrower, it lies over the page. */
