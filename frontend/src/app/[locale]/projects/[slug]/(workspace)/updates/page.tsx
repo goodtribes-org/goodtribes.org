@@ -11,6 +11,7 @@ import { isSiteAdmin } from "@/lib/authz";
 import { canWriteUpdateRole } from "@/lib/projectUpdates";
 import WorkspacePageHeader from "@/components/WorkspacePageHeader";
 import ProjectUpdateStatusBadge from "@/components/ProjectUpdateStatusBadge";
+import LinkedText from "@/components/LinkedText";
 import ThankButton from "@/components/ThankButton";
 
 
@@ -101,7 +102,7 @@ export default async function UpdatesPage({
               </div>
               {post.title && <h2 className="text-lg font-semibold mb-3">{post.title}</h2>}
               <p className="text-dark-slate/70 text-sm whitespace-pre-wrap leading-relaxed">
-                {post.body}
+                <LinkedText text={post.body} />
               </p>
               <div className="mt-4 flex justify-end">
                 <ThankButton
