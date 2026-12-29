@@ -31,7 +31,7 @@ export type StartProject = {
   count: number; skills: string[]; openTasks: number; stepKey: string | null;
 };
 export type StartTask = {
-  id: string; title: string; why: string | null; time: NonNullable<FirstTaskListItem["time"]>; place: string | null;
+  id: string; title: string; why: string | null; time: NonNullable<FirstTaskListItem["time"]>; place: string | null; tokens: number;
   project: { slug: string; title: string; lang: string; image: string | null };
 };
 
@@ -113,7 +113,7 @@ export async function getStartPageData(locale: Locale) {
     projects: shown,
     // The deck is sorted by how long a task takes, so one without a time isn't in it.
     tasks: pickTasks([...quarter.items, ...short.items, ...any.items].filter((x) => x.time), TASKS).map((x): StartTask => ({
-      id: x.id, title: x.title, why: x.why, time: x.time!, place: x.place,
+      id: x.id, title: x.title, why: x.why, time: x.time!, place: x.place, tokens: x.tokens,
       project: { slug: x.project.slug, title: x.project.title, lang: x.project.lang, image: image(x.project.imageUrl) },
     })),
     dreams: seeking

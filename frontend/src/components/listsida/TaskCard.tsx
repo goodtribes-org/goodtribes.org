@@ -13,6 +13,7 @@ const display = newHomeDisplayFont.className;
 export default function TaskCard({ task, reason }: { task: FirstTaskListItem; reason?: MatchReason | null }) {
   const t = useTranslations("FirstTasksDiscover");
   const tHome = useTranslations("NewHomePage.valueSections");
+  const tHomeDeck = useTranslations("NewHomePage.deck");
   const tTask = useTranslations("FirstTasks");
   const locale = useLocale();
   const tint = tone("live").tint;
@@ -37,7 +38,8 @@ export default function TaskCard({ task, reason }: { task: FirstTaskListItem; re
           </span>
         )}
         <span lang={task.project.lang} className="mt-auto pt-4 text-[15px] font-semibold leading-snug">{task.project.title}</span>
-        <span className="mt-0.5 text-[15px] font-semibold text-seagrass">{t("placeAndTokens", { place: task.place ?? tTask("remote"), count: task.tokens })}</span>
+        <span className="mt-0.5 text-[15px] text-[#4A514D]">{task.place ?? tTask("remote")}</span>
+        <span className="mt-3 border-t border-[#DDE5DC] pt-3 text-[15px] font-semibold leading-snug text-seagrass">{tHomeDeck("youGet", { count: task.tokens })}</span>
       </span>
     </Link>
   );

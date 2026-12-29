@@ -5646,7 +5646,8 @@
       "helps": "Hjälper drömmen",
       "remote": "På distans",
       "see": "Se uppgiften",
-      "draw": "Dra ett nytt kort"
+      "draw": "Dra ett nytt kort",
+      "youGet": "Du får {count} Tribe Tokens och en röst i projektets beslut när insatsen är godkänd."
     },
     "world": {
       "here": "Här finns vi",
@@ -6581,7 +6582,6 @@
     "emptyHeading": "Ingen uppgift matchar än",
     "emptyNoneHeading": "Inga uppgifter just nu",
     "ownPace": "I egen takt",
-    "placeAndTokens": "{place}, {count} Tribe Tokens",
     "shareHeading": "Bär du på en dröm?",
     "shareBody": "Dela den här, så hjälps vi åt att göra den verklig.",
     "shareCta": "Dela en dröm"
@@ -9058,8 +9058,7 @@
     "srDone": ", klart",
     "srOpen": ", öppen",
     "workspace": "Se hela arbetsytan",
-    "private": "Bara du och de du bjuder in ser projektet än.",
-    "savedHeading": "Drömmen är sparad. Bara du ser den.",
+    "savedHeading": "Drömmen är sparad",
     "ask": {
       "people": "Vilka vill vi nå?",
       "problem": "Hur är det för dem i dag?",
@@ -9072,7 +9071,10 @@
     "invitePrivate": "Bjud in en person du litar på. Projektet förblir privat.",
     "inviteSomeone": "Bjud in någon",
     "inviteWhy": "Nu vet vi tillräckligt för att fråga någon annan",
-    "notNow": "Inte nu"
+    "notNow": "Inte nu",
+    "onlyYou": "Bara du ser det här",
+    "onlyTeam": "Bara du och de du bjuder in ser det här",
+    "howToShow": "Inget har publicerats. Den dag du vill visa det för alla går du till <link>projektets sida</link> och väljer Publicera projektet under Fler val."
   },
   "DreamTalk": {
     "title": "Vad drömmer du om?",
@@ -9194,6 +9196,14 @@
       "doneBody": "Nu läser vi den. Visar vi den finns den bland Öppna drömmar, där andra kan göra den verklig.",
       "seeDreams": "Se Öppna drömmar",
       "another": "Berätta om en dröm till"
+    },
+    "steps": {
+      "label": "Så går det till",
+      "tell": "Berätta",
+      "right": "Stämmer det?",
+      "choose": "Bestäm",
+      "finish": "Gör klart",
+      "done": ", klart"
     }
   },
   "ProjectMap": {

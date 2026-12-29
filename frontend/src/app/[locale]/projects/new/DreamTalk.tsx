@@ -149,6 +149,21 @@ export default function DreamTalk({ msgs, setMsgs, draft, setDraft, phase, setPh
     </form>
   );
 
+  // The whole way from the start (test journey 1): where we are and what is left.
+  const way = (["tell", "right", "choose", "finish"] as const).filter((s) => !(target && s === "choose"));
+  const here = way.indexOf(phase === "talk" ? "tell" : phase === "mirror" ? "right" : phase === "final" ? "finish" : "choose");
+  const steps = (
+    <ol aria-label={t("steps.label")} className="m-0 flex list-none justify-between p-0">
+      {way.map((s, i) => (
+        <li key={s} aria-current={i === here ? "step" : undefined} className="relative flex flex-1 flex-col items-center gap-1.5 text-center">
+          {i > 0 && <span aria-hidden className={`absolute right-[calc(50%+18px)] top-[13px] h-0.5 w-[calc(100%-36px)] ${i <= here ? "bg-[#115C43]" : "bg-[#B9CBC3]"}`} />}
+          <span aria-hidden className={`grid size-7 place-items-center rounded-full text-sm font-bold ${i <= here ? "bg-[#115C43] text-white" : "border-2 border-[#8FA89C] bg-white text-[#4d635c]"}`}>{i < here ? <Check size={15} /> : i + 1}</span>
+          <span className={`whitespace-nowrap text-[13px] leading-tight sm:text-sm ${i === here ? "font-bold text-[#17302a]" : "text-[#4d635c]"}`}>{t(`steps.${s}`)}{i < here && <span className="sr-only">{t("steps.done")}</span>}</span>
+        </li>
+      ))}
+    </ol>
+  );
+
   if (!msgs.length && phase === "talk") {
     return (
       <section className="mx-auto max-w-2xl pt-4 text-center sm:pt-10">
@@ -156,7 +171,8 @@ export default function DreamTalk({ msgs, setMsgs, draft, setDraft, phase, setPh
         <h1 className={`${newHomeDisplayFont.className} m-0 mt-4 text-3xl font-bold text-[#17302a] sm:text-5xl`}>{t("title")}</h1>
         <p className="mx-auto mb-0 mt-3 max-w-md text-lg leading-7 text-[#33504a]">{t("intro")}</p>
         {notice}
-        <div className="mt-7">{composer}</div>
+        <div className="mx-auto mt-6 max-w-lg">{steps}</div>
+        <div className="mt-6">{composer}</div>
         <p className="mx-auto mb-0 mt-3 max-w-md text-sm text-[#33504a]">{t(coach ? "whoReads" : "whoReadsFixed")}</p>
         {below}
       </section>
@@ -176,6 +192,7 @@ export default function DreamTalk({ msgs, setMsgs, draft, setDraft, phase, setPh
           <p className="m-0 text-xs text-[#4d635c]">{t("private")}</p>
         </div>
       </div>
+      <div className="sticky top-0 z-10 -mx-5 rounded-b-2xl bg-white/95 px-5 py-4 sm:-mx-9 sm:px-9">{steps}</div>
       <div role="log" aria-live="polite" className="mt-6 flex flex-col gap-5">
         {msgs.map((m, i) => m.from === "you" ? (
           <p key={i} className="m-0 ml-auto w-fit max-w-[85%] whitespace-pre-line rounded-3xl rounded-br-md bg-[#D5ECDD] px-5 py-3 text-base leading-7 text-[#17302a] [overflow-wrap:anywhere]">{m.text}</p>

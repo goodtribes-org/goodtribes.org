@@ -68,27 +68,34 @@ function Prints({ curves, scale }: { curves: Curve[]; scale: number }) {
   return <g fill="#FF6500">{steps.map((s, i) => { const a = Math.round(18 + (i * 34) / steps.length); return <use key={i} href="#gt-fotspar" transform={s} style={{ animationRange: `cover ${a}% cover ${a + 3}%` }} />; })}</g>;
 }
 
-// Where they lie along the footprints: the phone first, then wider windows.
+// Where they lie along the footprints: from a small tablet and up.
 const SPOTS = [
-  "left-0 top-[2%] w-[70%] -rotate-3 sm:w-[53%]",
-  "right-0 top-[42%] w-[50%] rotate-3 sm:right-[1%] sm:top-[5%] sm:w-[38%]",
-  "hidden rotate-2 sm:left-[4%] sm:top-[57%] sm:block sm:w-[38%]",
-  "left-0 top-[63%] w-[52%] -rotate-2 sm:left-auto sm:right-[3%] sm:top-[50%] sm:w-[46%]",
+  "left-0 top-[2%] w-[53%] -rotate-3",
+  "right-[1%] top-[5%] w-[38%] rotate-3",
+  "left-[4%] top-[57%] w-[38%] rotate-2",
+  "right-[3%] top-[50%] w-[46%] -rotate-2",
 ];
 
 /** The dream phase's photos, spread out along the first person's footprints. */
 export default function Photos({ album }: { album: Snap[] }) {
   const { dialog, open } = useAlbum(album);
   return (
-    <div data-trail className="relative aspect-[350/545] w-full sm:aspect-[772/680]">
-      <svg viewBox="0 0 772 680" className="absolute inset-0 hidden h-full w-full sm:block" aria-hidden>
+    <>
+    {/* A phone has them in one low row to swipe through, so the dreams come soon after (test journey 1, #1066). */}
+    <ul className="-mx-5 flex snap-x scroll-px-5 gap-4 overflow-x-auto px-5 pb-5 pt-4 [scrollbar-width:none] sm:hidden">
+      {album.map((snap, i) => (
+        <li key={snap.id} className="flex w-[43%] shrink-0 snap-start">
+          <Photo snap={snap} onOpen={() => open(snap.id)} className={`relative w-full ${i % 2 ? "rotate-2" : "-rotate-2"}`} />
+        </li>
+      ))}
+    </ul>
+    <div data-trail className="relative hidden aspect-[772/680] w-full sm:block">
+      <svg viewBox="0 0 772 680" className="absolute inset-0 h-full w-full" aria-hidden>
         <Prints scale={0.9} curves={[[[380, 60], [440, 20], [450, 60], [500, 80]], [[600, 270], [600, 330], [500, 350], [400, 350]], [[400, 350], [250, 340], [170, 340], [170, 400]], [[330, 560], [370, 620], [400, 600], [420, 560]]]} />
       </svg>
-      <svg viewBox="0 0 350 545" className="absolute inset-0 h-full w-full sm:hidden" aria-hidden>
-        <Prints scale={0.6} curves={[[[262, 60], [330, 80], [320, 150], [290, 212]], [[160, 260], [90, 250], [70, 290], [90, 325]], [[200, 480], [280, 500], [300, 440], [280, 410]]]} />
-      </svg>
       {SPOTS.map((spot, i) => <Photo key={album[i].id} snap={album[i]} onOpen={() => open(album[i].id)} className={`absolute ${spot}`} />)}
-      {dialog}
     </div>
+    {dialog}
+    </>
   );
 }

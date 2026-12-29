@@ -52,6 +52,7 @@ export default function Deck({ tasks, album }: { tasks: StartTask[]; album: Snap
                 {card.project.image && <img src={card.project.image} alt="" loading="lazy" className="h-11 w-11 shrink-0 rounded-full object-cover" />}
                 <span className="min-w-0">{t("deck.helps")}<strong lang={card.project.lang} className="block break-words text-[17px]">{card.project.title}</strong><span className="block text-[#4A514D]">{card.place ?? t("deck.remote")}</span></span>
               </p>
+              <p className="mt-4 rounded-xl bg-[#E6F2E4] px-4 py-3 text-base font-semibold leading-snug text-seagrass">{t("deck.youGet", { count: card.tokens })}</p>
               <div className="mt-auto flex flex-wrap gap-3 pt-6">
                 <Link href={`/projects/${card.project.slug}?take=${card.id}#forsta-uppgifter`} className="inline-flex rounded-full bg-action px-6 py-3 text-base font-bold text-white hover:bg-action-hover focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#1B1F1D]">{t("deck.see")}</Link>
                 {hand.length > 1 && <button type="button" onClick={() => setDrawn(drawn + 1)} className="inline-flex items-center gap-2 rounded-full bg-[#F0F2EE] px-5 py-3 text-base font-bold hover:bg-[#DDE2DA] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-[#1B1F1D]"><Shuffle className="h-5 w-5" aria-hidden /> {t("deck.draw")}</button>}

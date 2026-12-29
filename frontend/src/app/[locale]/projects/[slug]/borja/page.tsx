@@ -56,6 +56,7 @@ export default async function StartPage({ params, searchParams }: Props) {
         dream={start.dream ?? project.summary?.trim() ?? project.title}
         questions={start.questions}
         published={!!project.publishedAt}
+        fresh={skapad === "1" || sparad === "1"}
         notice={utanForslag === "grans" ? tIdea("createdWithoutSuggestionsLimit") : utanForslag === "1" ? tIdea("createdWithoutSuggestions") : fill.active ? t("drafting") : null}
         invite={guests && (
           <GuestLinkBox
