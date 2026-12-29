@@ -96,12 +96,13 @@ export default async function ValueSections({ locale, data }: { locale: Locale; 
               );
 
   return (
-    <div data-day className="relative">
+    <div data-day className="relative z-[1]">
       {/* The faint contour lines of a map, fading out before the footer. */}
       <div aria-hidden className="pointer-events-none absolute inset-0 opacity-60 [mask-image:linear-gradient(to_bottom,black_calc(100%-260px),transparent)]" style={{ background: "url(/img/home/kartlinjer.webp) 50% 0 / 1000px" }} />
-      {/* A very wide window gets the same page, larger. The page is a
-          clear sky that gets bluer down to the footer (Niklas: no yellow or brown). */}
-      <style>{`@media(min-width:1600px){[data-under]{max-width:1480px}}@media(min-width:2200px){[data-under]{zoom:1.3;max-width:1769px}}[data-day]{background:linear-gradient(#FCFCFB,#F4FAFF 22%,#EDF6FE 60%,#E3F1FD)}[data-site-footer]{background:#E3F1FD}[data-site-footer] :is(p,a,li){color:#3D4540}@media(min-width:1024px){[data-footer-sky]{margin-top:34px}}`}</style>
+      {/* A very wide window gets the same page, larger. The page is
+          near white, and the sky starts at the questions (Niklas: no yellow or brown,
+          and no blue higher up than that). */}
+      <style>{`@media(min-width:1600px){[data-under]{max-width:1480px}}@media(min-width:2200px){[data-under]{zoom:1.3;max-width:1769px}}[data-day]{background:linear-gradient(#E3F1FD,#E3F1FD) bottom/100% 60px no-repeat #FCFCFB}[data-site-footer]{background:#E3F1FD}[data-site-footer] :is(p,a,li){color:#3D4540}@media(min-width:1024px){[data-footer-sky]{margin-top:34px}}`}</style>
       <TrailDefs />
       <div data-under className="relative mx-auto w-full max-w-7xl px-5 sm:px-6">
         <Trail {...phase("dream", "IDEA")} to="right" />
@@ -206,6 +207,8 @@ export default async function ValueSections({ locale, data }: { locale: Locale; 
         </ValueSection>
 
         <div className="relative">
+        {/* The sky, from the questions down into the footer, behind the contour lines. */}
+        <div data-sky aria-hidden className="pointer-events-none absolute bottom-0 left-1/2 top-32 -z-10 w-screen -translate-x-1/2 bg-[linear-gradient(#FCFCFB,#EDF6FE_45%,#E3F1FD)] lg:top-[170px]" />
         <TogetherTrail />
         <QuestionsTrail />
       <section data-questions className="relative grid gap-6 pt-6 lg:grid-cols-[480px_1fr] lg:gap-14 lg:pt-[170px]">
