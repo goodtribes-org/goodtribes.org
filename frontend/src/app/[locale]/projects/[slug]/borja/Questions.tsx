@@ -12,12 +12,14 @@ import StartQuestionForm from "./StartQuestionForm";
 const PRIMARY = "inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#115C43] px-7 text-base font-semibold text-white hover:bg-[#0c4733] disabled:opacity-60";
 const LINK = "inline-flex min-h-11 items-center text-sm font-semibold text-[#115C43] underline underline-offset-4";
 
-export default function Questions({ slug, heading, dream, questions, published, notice, invite }: {
+export default function Questions({ slug, heading, dream, questions, published, fresh, notice, invite }: {
   slug: string;
   heading: string;
   dream: string;
   questions: StartQuestion[];
   published: boolean;
+  /** Just made: nobody else can have been invited yet. */
+  fresh: boolean;
   notice: string | null;
   invite: ReactNode;
 }) {
@@ -41,6 +43,15 @@ export default function Questions({ slug, heading, dream, questions, published, 
       <section className="min-w-0 rounded-[28px] bg-white p-6 shadow-[0_12px_40px_rgba(20,60,90,.12)] sm:p-9">
         <h1 className="m-0 text-sm font-semibold text-[#B84300]">{heading}</h1>
         <p className={`${newHomeDisplayFont.className} m-0 mt-3 whitespace-pre-line [overflow-wrap:anywhere] font-bold ${dream.length > 160 ? "text-xl leading-snug sm:text-2xl" : "text-[26px] leading-[1.15] sm:text-[36px]"}`}>{dream}</p>
+        {!published && (
+          <div className="mt-5 flex gap-3 rounded-2xl bg-[#DCEBF7] px-5 py-4 text-[#17302a]">
+            <Lock size={20} className="mt-0.5 shrink-0" aria-hidden />
+            <div className="min-w-0">
+              <p className="m-0 text-base font-bold">{t(fresh ? "onlyYou" : "onlyTeam")}</p>
+              <p className="m-0 mt-0.5 text-[15px] leading-snug">{t.rich("howToShow", { link: (c) => <Link href={`/projects/${slug}`} className="font-semibold underline underline-offset-2">{c}</Link> })}</p>
+            </div>
+          </div>
+        )}
         {notice && <p role="status" className="mb-0 mt-4 text-sm text-[#4B5F57]">{notice}</p>}
 
         <div className="mt-6 rounded-2xl bg-[#EAF5EF] p-5 sm:p-6">
@@ -90,7 +101,6 @@ export default function Questions({ slug, heading, dream, questions, published, 
         </ul>
         <div className="mt-4 border-t border-[#D5E0DA] pt-3">
           <Link href={`/projects/${slug}/arbetsyta`} className={`${LINK} gap-1.5`}>{t("workspace")} <ArrowRight size={16} aria-hidden /></Link>
-          {!published && <p className="mb-0 mt-2 flex gap-2 text-xs text-[#4B5F57]"><Lock size={14} className="shrink-0" aria-hidden />{t("private")}</p>}
         </div>
       </aside>
     </div>

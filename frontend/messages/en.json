@@ -5646,7 +5646,8 @@
       "helps": "Helps the dream",
       "remote": "Remote",
       "see": "See the task",
-      "draw": "Draw another card"
+      "draw": "Draw another card",
+      "youGet": "You get {count} Tribe Tokens and a vote in the project's decisions once your work is approved."
     },
     "world": {
       "here": "We are here",
@@ -6581,7 +6582,6 @@
     "emptyHeading": "No task matches yet",
     "emptyNoneHeading": "No tasks right now",
     "ownPace": "At your own pace",
-    "placeAndTokens": "{place}, {count} Tribe Tokens",
     "shareHeading": "Are you carrying a dream?",
     "shareBody": "Share it here, and we'll make it real together.",
     "shareCta": "Share a dream"
@@ -9058,8 +9058,7 @@
     "srDone": ", done",
     "srOpen": ", open",
     "workspace": "See the whole workspace",
-    "private": "Only you and the people you invite see the project so far.",
-    "savedHeading": "The dream is saved. Only you can see it.",
+    "savedHeading": "The dream is saved",
     "ask": {
       "people": "Who do we want to reach?",
       "problem": "What is it like for them today?",
@@ -9072,7 +9071,10 @@
     "invitePrivate": "Invite a person you trust. The project stays private.",
     "inviteSomeone": "Invite someone",
     "inviteWhy": "Now we know enough to ask someone else",
-    "notNow": "Not now"
+    "notNow": "Not now",
+    "onlyYou": "Only you can see this",
+    "onlyTeam": "Only you and the people you invite can see this",
+    "howToShow": "Nothing has been published. The day you want to show it to everyone, go to <link>the project's page</link> and choose Publish the project under More options."
   },
   "DreamTalk": {
     "title": "What do you dream of?",
@@ -9194,6 +9196,14 @@
       "doneBody": "Now we read it. If we show it, it's among Open dreams, where others can make it come true.",
       "seeDreams": "See Open dreams",
       "another": "Tell us about another dream"
+    },
+    "steps": {
+      "label": "How it works",
+      "tell": "Tell us",
+      "right": "Is it right?",
+      "choose": "Decide",
+      "finish": "Finish",
+      "done": ", done"
     }
   },
   "ProjectMap": {
