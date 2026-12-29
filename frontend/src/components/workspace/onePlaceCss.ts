@@ -14,11 +14,15 @@ export const ONE_PLACE_CSS = `
 [data-one] [data-page-frame] { max-width: none; padding-inline: 0; }
 [data-one] [data-work][data-open-page] { background: transparent; box-shadow: none; padding: 0; border-radius: 0; margin-inline: 0; }
 [data-one] [data-page-frame]:first-child { padding-top: 0; }
-[data-one] [data-forum] { height: calc(100dvh / var(--z) - 190px); min-height: 460px; }
+/* Samtal (#1073): the list is as long as it is; a topic in the middle fits the window, with the writing field in view. */
+[data-one] :is([data-forum], [data-topic]) { --color-seagrass: var(--c); }
+[data-one] [data-forum] > [data-topic] { height: calc(100dvh / var(--z) - 210px); min-height: 460px; }
+[data-one] [data-forum] [data-new-topic] { background: transparent; border-radius: 0; border-block: 1px solid rgb(37 68 65 / .15); padding: 20px 0; margin-bottom: 20px; }
+[data-one] [data-talk] { --main-action: #D14F00; }
 @media (min-width: 1024px) {
   [data-one] { --top: calc(75px / var(--z)); --column-h: calc(100vh / var(--z) - var(--top)); flex-direction: row; gap: 16px; padding-inline: 16px !important; }
   [data-one] [data-work] { flex: 1 1 0; width: auto; margin: 12px 0 24px; }
-  [data-one] [data-forum] { height: calc(var(--column-h) - 36px); }
+  [data-one] [data-forum] > [data-topic] { height: calc(var(--column-h) - 76px); }
 }
 @media (min-width: 1280px) {
   [data-one] #workspace-aside { width: var(--side-now) !important; padding: 12px 0 !important; }
@@ -57,7 +61,7 @@ export const ONE_PLACE_CSS = `
 [data-one] [data-plain] .bg-seagrass, [data-one] [data-phase-page] :is(a, button).bg-seagrass:not([data-main-action]) { background: var(--c); }
 [data-one] [data-plain] .bg-coral { background: #D14F00; }
 [data-one] [data-plain] [data-flat] { border-width: 1px 0; border-radius: 0; padding-inline: 0; }
-[data-one] :is([data-timeline], [data-pending]) { --tl-now: var(--c); --tl-done: var(--c); --tl-ink: var(--c); --tl-soft: var(--t); --tl-line: color-mix(in oklab, var(--c) 35%, white); }
+[data-one] :is([data-timeline], [data-pending], [data-talk]) { --tl-now: var(--c); --tl-done: var(--c); --tl-ink: var(--c); --tl-soft: var(--t); --tl-line: color-mix(in oklab, var(--c) 35%, white); }
 [data-one] [data-room-title] { font-size: 34px; font-weight: 600; line-height: 1.08; letter-spacing: -.01em; }
 [data-one] [data-timeline] [data-flat] { border: 0; border-top: 1px solid rgb(37 68 65 / .15); border-radius: 0; background: transparent; padding-inline: 0; }
 [data-one] [data-result-detail] > div { border: 0; border-radius: 0; padding: 12px 0 0; background: transparent; }

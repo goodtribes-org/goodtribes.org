@@ -3,7 +3,11 @@
 import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Heart, MessageCircle, Paperclip, PenLine } from "lucide-react";
+import { useSearchParams } from "next/navigation";
 import { Link, useRouter } from "@/i18n/navigation";
+import { LEAD, TITLE } from "@/components/resan/styles";
+import { MAIN } from "@/components/uppgifter/TaskRoomBar";
+import { useWideAsideSlot } from "@/components/workspace/WorkspaceAside";
 import { CONVERSATIONS_CHANGED_EVENT } from "@/components/ConversationsPanel";
 import type { MentionItem } from "@/components/mentionSuggestion";
 import { useUserEvents } from "@/components/UserEventsProvider";
@@ -32,6 +36,8 @@ export default function ForumView({ place, topics, nextShow, roomId, me, startWr
   const label = useAreaLabel();
   const locale = useLocale();
   const router = useRouter();
+  const params = useSearchParams();
+  const tRoom = useTranslations("OnePlace.talk");
   const { readAt, opened } = useFrame();
   const events = useUserEvents();
   const writable = place.rooms.filter((r) => r.canPost);
@@ -62,14 +68,28 @@ export default function ForumView({ place, topics, nextShow, roomId, me, startWr
   const stop = () => { setWriting(false); if (startWriting) router.replace(here); };
   const pill = (on: boolean) => `inline-flex min-h-10 items-center rounded-full px-4 text-[15px] font-semibold ${on ? "bg-dark-slate text-white" : "bg-[#EEF4F0] text-dark-slate hover:bg-[#E0EBE4]"}`;
   const none = topics.length === 0;
+  const inside = links.inside;
+  // Inside the project (#1073) the topic opens beside the list, so the page stays where it is.
+  const beside = !!useWideAsideSlot() && inside;
+  const openId = inside ? params.get("m") : null;
+  const tab = (on: boolean) => `inline-flex min-h-11 items-center border-b-[3px] text-[16px] font-semibold ${on ? "border-[var(--c)] text-[var(--c)]" : "border-transparent text-dark-slate/80 hover:text-dark-slate"}`;
 
   return (
-    <section aria-label={place.name} className={`${BOX} flex min-h-0 flex-1 flex-col`}>
-      <ForumHeader place={place} back={null} />
-      <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4 sm:px-6">
+    <section aria-label={place.name} className={inside ? "pt-3 sm:px-2 sm:pt-5" : `${BOX} flex min-h-0 flex-1 flex-col`}>
+      {inside ? (
+        <header className="mb-5 flex flex-wrap items-start gap-x-6 gap-y-3">
+          <div className="min-w-0 flex-[1_1_320px]">
+            <h1 className={TITLE}>{tRoom("title")}</h1>
+            <p className={LEAD}>{tRoom(place.open ? "introOpen" : "introTeam")}</p>
+            {writable.length === 0 && <WhyNotWrite place={place} me={me} />}
+          </div>
+          {writable.length > 0 && !writing && <button type="button" onClick={() => setWriting(true)} className={MAIN}><PenLine className="h-5 w-5" aria-hidden />{t("writeToAll")}</button>}
+        </header>
+      ) : <ForumHeader place={place} back={null} />}
+      <div className={inside ? "" : "min-h-0 flex-1 overflow-y-auto px-4 py-4 sm:px-6"}>
         {writing ? (
-          <NewTopic place={place} rooms={writable} roomId={roomId} mentionables={mentionables} onCancel={stop} />
-        ) : writable.length > 0 && !(none && !roomId) ? (
+          <NewTopic place={place} rooms={writable} roomId={roomId} mentionables={mentionables} onCancel={stop} onSent={() => setWriting(false)} />
+        ) : !inside && writable.length > 0 && !(none && !roomId) ? (
           <button type="button" onClick={() => setWriting(true)} className={`flex min-h-14 w-full items-center gap-3 rounded-[20px] border border-[#8FA399] px-4 text-left text-[17px] hover:border-seagrass ${muted}`}>
             <PenLine className="h-5 w-5 shrink-0 text-seagrass" aria-hidden /> {t("writeToAll")}
           </button>
@@ -80,23 +100,23 @@ export default function ForumView({ place, topics, nextShow, roomId, me, startWr
             <Faces people={place.people} size={64} />
             <p className={`${DISPLAY} mt-5 text-balance text-2xl font-bold text-dark-slate`}>{writable.length > 0 ? t("emptyAsk") : t("nothingYet")}</p>
             {writable.length > 0 && <p className={`mt-1 max-w-sm text-base ${muted}`}>{t("emptyHint")}</p>}
-            {writable.length > 0 && <button type="button" onClick={() => setWriting(true)} className={`${primary} mt-4`}>{t("writeFirst")}</button>}
+            {writable.length > 0 && !inside && <button type="button" onClick={() => setWriting(true)} className={`${primary} mt-4`}>{t("writeFirst")}</button>}
           </div>
         ) : (!none || roomId) && (
           <>
             {place.rooms.length > 1 && (
-              <nav aria-label={t("showLabel")} className="mt-4 flex flex-wrap gap-2">
-                <Link href={base} aria-current={!roomId ? "true" : undefined} className={pill(!roomId)}>{t("all")}</Link>
-                {place.rooms.map((r) => <Link key={r.id} href={links.room(r.id)} aria-current={roomId === r.id ? "true" : undefined} className={pill(roomId === r.id)}>{label(areaKey(r.name), areaName(r.name))}</Link>)}
+              <nav aria-label={t("showLabel")} className={inside ? "mt-2 flex flex-wrap gap-x-6 border-b border-dark-slate/15" : "mt-4 flex flex-wrap gap-2"}>
+                <Link href={links.everything} aria-current={!roomId ? "true" : undefined} className={(inside ? tab : pill)(!roomId)}>{t("all")}</Link>
+                {place.rooms.map((r) => <Link key={r.id} href={links.room(r.id)} aria-current={roomId === r.id ? "true" : undefined} className={(inside ? tab : pill)(roomId === r.id)}>{label(areaKey(r.name), areaName(r.name))}</Link>)}
               </nav>
             )}
             {none && <p className={`mt-6 text-base ${muted}`}>{t("nothingHere")}</p>}
-            <ul className="mt-2 divide-y divide-[#E6ECE8]">
+            <ul className={none && inside ? "" : inside ? `divide-y divide-dark-slate/15 border-b border-dark-slate/15 ${place.rooms.length > 1 ? "" : "border-t"}` : "mt-2 divide-y divide-[#E6ECE8]"}>
               {topics.map((x) => {
                 const { heading, rest } = topicLines(x);
                 return (
                   <li key={x.id}>
-                    <Link href={links.topic(x.roomId, x.id)} className="group flex w-full items-start gap-3 py-4 text-left sm:gap-4">
+                    <Link id={inside ? `amne-${x.id}` : undefined} href={links.topic(x.roomId, x.id)} scroll={!beside} aria-current={openId === x.id ? "true" : undefined} className={`group flex w-full items-start gap-3 py-4 text-left sm:gap-4 ${inside ? `px-1 sm:px-2 ${openId === x.id ? "bg-[var(--t)]" : ""}` : ""}`}>
                       <Face name={x.author.name} image={x.author.image} size={44} />
                       <span className="min-w-0 flex-1">
                         <span className={`${DISPLAY} block text-balance break-words text-[19px] font-bold leading-snug text-dark-slate group-hover:underline`}>
@@ -120,7 +140,7 @@ export default function ForumView({ place, topics, nextShow, roomId, me, startWr
           </>
         )}
       </div>
-      {writable.length === 0 && <WhyNotWrite place={place} me={me} />}
+      {!inside && writable.length === 0 && <WhyNotWrite place={place} me={me} />}
     </section>
   );
 }

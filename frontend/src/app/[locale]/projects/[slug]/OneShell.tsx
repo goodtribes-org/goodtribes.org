@@ -17,6 +17,8 @@ export default function OneShell({ menu, color, open, phaseLine, overview, overv
   const { slug, phase, viewer } = menu;
   const path = pathInProject(usePathname(), slug) ?? "";
   const page = findPage(path)?.page;
+  // The visitor's pages that have become one surface stand on the frame's own.
+  const oneSurface = page?.label === "faq" || page?.label === "comments";
   const reading = useReadingRoom();
   const wide = !!page?.wide && !reading;
   const narrow = useMenuNarrow();
@@ -32,7 +34,7 @@ export default function OneShell({ menu, color, open, phaseLine, overview, overv
         <OneMenuBar {...menu} />
         <OneMenuColumn {...menu} />
         {!narrow && <FrameEdge of="menu" />}
-        <div data-work data-open-page={open ? "" : undefined} className="relative px-4 pb-12 pt-3 sm:px-6 lg:pt-4">
+        <div data-work data-open-page={open && !oneSurface ? "" : undefined} className="relative px-4 pb-12 pt-3 sm:px-6 lg:pt-4">
           {page?.label?.startsWith("phase_") && <div data-phase-line className="mb-3">{phaseLine}</div>}
           {/* The page's own "Visa …" button when the right column has no room (WorkspaceAside). */}
           <div id={WORKSPACE_ASIDE_OPENER_ID} data-phase-line className="mb-3 empty:hidden" />

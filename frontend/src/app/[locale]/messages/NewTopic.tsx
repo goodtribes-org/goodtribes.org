@@ -24,7 +24,7 @@ export function saveDraft(draft: Draft) { try { sessionStorage.setItem(DRAFT, JS
 function readDraft(): Draft | null { try { return JSON.parse(sessionStorage.getItem(DRAFT) ?? "null"); } catch { return null; } }
 function dropDraft() { try { sessionStorage.removeItem(DRAFT); } catch { /* nothing to drop */ } }
 
-export default function NewTopic({ place, rooms, roomId, mentionables, onCancel }: { place: ForumPlace; rooms: ForumPlace["rooms"]; roomId: string | null; mentionables: MentionItem[]; onCancel: () => void }) {
+export default function NewTopic({ place, rooms, roomId, mentionables, onCancel, onSent }: { place: ForumPlace; rooms: ForumPlace["rooms"]; roomId: string | null; mentionables: MentionItem[]; onCancel: () => void; onSent: () => void }) {
   const t = useTranslations("Forum");
   const label = useAreaLabel();
   const router = useRouter();
@@ -60,13 +60,14 @@ export default function NewTopic({ place, rooms, roomId, mentionables, onCancel 
         const sent = await sendRoomMessage(room, body.replace(/<[^>]*>/g, "").trim() ? body : "", undefined, files.map((f) => f.id), title);
         dropDraft();
         router.push(links.topic(room, sent.id));
+        onSent();
         router.refresh();
       } catch { setError(t("failed")); }
     });
   };
 
   return (
-    <form onSubmit={submit} className="space-y-3 rounded-[20px] bg-[#EEF4F0] p-4 sm:p-5">
+    <form data-new-topic onSubmit={submit} className="space-y-3 rounded-[20px] bg-[#EEF4F0] p-4 sm:p-5">
       {carried && <p className="text-base text-dark-slate">{t("carried")}</p>}
       {carried && forums.length > 1 && (
         <label className="block text-base font-semibold text-dark-slate">{t("whichProject")}
@@ -99,7 +100,7 @@ export default function NewTopic({ place, rooms, roomId, mentionables, onCancel 
       )}
       {error && <p role="alert" className="text-base font-semibold text-watermelon">{error}</p>}
       <div className="flex flex-wrap items-center gap-2">
-        <button type="submit" disabled={!title.trim() || busy} className={primary}>{t("publish")}</button>
+        <button type="submit" data-main-action disabled={!title.trim() || busy} className={primary}>{t("publish")}</button>
         <button type="button" onClick={() => { dropDraft(); onCancel(); }} className={quiet}>{t("cancel")}</button>
         <span className={`flex items-center gap-1.5 text-[15px] ${muted}`}>{place.open ? <Globe className="h-4 w-4" aria-hidden /> : <Lock className="h-4 w-4" aria-hidden />} {place.open ? t("allCanRead") : place.kind === "org" ? t("orgCanRead") : t("teamCanRead")}</span>
       </div>

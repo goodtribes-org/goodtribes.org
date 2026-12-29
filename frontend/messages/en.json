@@ -10377,6 +10377,32 @@
       "received": "support we received",
       "about": "About this result",
       "leftEmpty": "No tasks are linked to this phase yet."
+    },
+    "talk": {
+      "title": "Conversations",
+      "introOpen": "This is where we talk about the project. Anyone can read.",
+      "introTeam": "This is where we talk about the project. Only the team can read, because the project is not published.",
+      "teamWrites": "The team writes here.",
+      "askInstead": "Wondering about something? Ask us",
+      "allTopics": "All topics",
+      "close": "Close the conversation"
+    },
+    "faq": {
+      "title": "Questions and answers",
+      "intro": "Wondering about something in the project? Ask us. The answer ends up here, so the next person finds it too.",
+      "introTeam": "Answer what people are wondering about. The answer ends up here, so the next person finds it too.",
+      "add": "Write a common question",
+      "yourQuestion": "What are you wondering?",
+      "askNote": "The question is shown to everyone once we have answered.",
+      "mine": "{count, plural, one {Your question is waiting for an answer} other {Your questions are waiting for an answer}}",
+      "answerAria": "Answer: {question}",
+      "emptyTeam": "No answers yet. Write down what you are often asked.",
+      "up": "Move up",
+      "down": "Move down",
+      "removeSure": "Remove it?",
+      "removeYes": "Yes, remove",
+      "failed": "That did not work. Please try again.",
+      "talkNow": "What we are talking about"
     }
   }
 }
