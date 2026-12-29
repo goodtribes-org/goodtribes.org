@@ -10,7 +10,7 @@ import { Sparkles } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { loadAiHelp, stepAiHelp, type AiHelpAnswer, type AiHelpStep } from "@/app/[locale]/projects/[slug]/(workspace)/kanban/ai-help-actions";
 import { ANSWER_DAYS, briefAsText, MATERIAL_MAX, NEED_MAX, NOTE_MAX, TEXT_MAX } from "@/lib/aiHelpRules";
-import type { AiHelpView } from "@/lib/aiHelp";
+import type { AiHelpView, Held } from "@/lib/aiHelp";
 
 const INK = "text-[#1D2B26]";
 const BTN = "inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-5 text-[16px] font-bold disabled:opacity-50";
@@ -56,8 +56,9 @@ export default function CardAiHelp({ cardId, canAsk }: { cardId: string; canAsk:
   return (
     <section aria-label={t("title")} className="grid gap-3 rounded-2xl bg-[#F4F7F5] p-4 sm:p-5">
       <h3 className={`m-0 flex items-center gap-2 text-[19px] font-bold ${INK}`}><Sparkles aria-hidden className="h-5 w-5 text-[var(--c)]" />{t("title")}</h3>
-      {/* A new version, or a check that came in, starts its fields over. */}
-      {h && <Request key={`${h.id}:${h.version}:${h.status}:${h.isChecked}`} h={h} busy={busy} step={step} reload={load} />}
+      {/* Only a new version starts the fields over: what someone has written stays. */}
+      {h && <Request key={`${h.id}:${h.version}`} h={h} busy={busy} step={step} reload={load} />}
+      {state.saved && <details className="rounded-xl bg-white px-3.5"><summary className={`min-h-11 cursor-pointer py-2.5 text-[15px] font-bold ${INK}`}>{t("savedBefore")}</summary><p className={`${P} whitespace-pre-wrap break-words pb-3.5`}>{state.saved}</p></details>}
       {over && canAsk && (asking
         ? <AskForm busy={busy} onCancel={() => { setAsking(false); setError(undefined); }} onAsk={async (s) => { if (await step(s)) setAsking(false); }} />
         : <>
@@ -91,24 +92,32 @@ function Request({ h, busy, step, reload }: { h: AiHelpView; busy: boolean; step
   const t = useTranslations("CardAiHelp");
   const locale = useLocale();
   const [text, setText] = useState(h.text ?? "");
+  // The draft as it was when the person last saw it. A check can change it while
+  // they write: then they compare the two and choose before anything is sent.
+  const theirs = h.text ?? "";
+  const [seen, setSeen] = useState(theirs);
+  if (theirs !== seen && (text === seen || text.trim() === theirs.trim())) { setSeen(theirs); setText(theirs); }
+  const choose = theirs !== seen && text !== seen && text.trim() !== theirs.trim();
   const [note, setNote] = useState("");
   const [open, setOpen] = useState(false);
-  const [copied, setCopied] = useState(false);
+  const [pasting, setPasting] = useState(false);
+  const [copied, setCopied] = useState<"text" | "brief">();
   const { id, version } = h;
   const who = (name: string | null) => name ?? t("someone");
   const when = new Intl.DateTimeFormat(locale === "sv" ? "sv-SE" : "en-GB", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Stockholm" }).format(new Date(h.answerBy));
-  const giveBack = <button type="button" disabled={busy} onClick={() => void step({ do: "release", id })} className={LINE}>{t("release")}</button>;
-  const copy = (s: string) => void navigator.clipboard?.writeText(s).then(() => setCopied(true));
+  const giveBack = (held: Held) => <button type="button" disabled={busy} onClick={() => void step({ do: "release", id, version, held })} className={LINE}>{t("release")}</button>;
+  const copy = (s: string, what: "text" | "brief") => void navigator.clipboard?.writeText(s).then(() => setCopied(what));
 
   let body: ReactNode;
   if (h.status === "SAVED") {
-    body = <><p className={`${P} font-semibold`}>{t("savedTitle")}</p><p className={SMALL}>{t("savedText")}</p><Text>{h.text}</Text><Said h={h} /><div><button type="button" onClick={() => copy(h.text ?? "")} className={LINE}>{copied ? t("copied") : t("copyText")}</button></div></>;
+    body = <><p className={`${P} font-semibold`}>{t("savedTitle")}</p><p className={SMALL}>{t("savedText")}</p><Text>{h.text}</Text><Said h={h} /><div><button type="button" onClick={() => copy(h.text ?? "", "text")} className={LINE}>{copied === "text" ? t("copied") : t("copyText")}</button></div></>;
   } else if (h.status === "DECLINED" || h.status === "CLOSED") {
     body = <p className={P}>{t(h.status === "DECLINED" ? "declined" : "closed")}</p>;
   } else if (h.status === "SENT") {
     body = h.isAsker ? (
       <>
         <p className={`${P} font-semibold`}>{t("readTitle")}</p>
+        <div className="grid gap-2 rounded-xl bg-white p-3.5"><p className={`${SMALL} whitespace-pre-wrap break-words`}><strong>{t("youAsked")}</strong> {h.changeNote ?? h.need}</p><Material h={h} /></div>
         <Text>{h.text}</Text>
         <Said h={h} />
         {open ? (
@@ -130,11 +139,18 @@ function Request({ h, busy, step, reload }: { h: AiHelpView; busy: boolean; step
       <>
         <p className={`${P} font-semibold`}>{t("yourDraft")}</p>
         <Label text={t("yourDraftHint", { name: who(h.asker) })}><textarea rows={9} maxLength={TEXT_MAX} value={text} onChange={(e) => setText(e.target.value)} className={FIELD} /></Label>
+        {choose && (
+          <div className="grid gap-3 rounded-xl border-2 border-[var(--c)] bg-white p-3.5">
+            <p className={`${P} font-semibold`}>{t("choose")}</p>
+            <p className={`${P} max-h-72 overflow-y-auto whitespace-pre-wrap break-words`}>{theirs}</p>
+            <div className="flex flex-wrap gap-2"><button type="button" onClick={() => { setText(theirs); setSeen(theirs); }} className={LINE}>{t("useTheirs")}</button><button type="button" onClick={() => setSeen(theirs)} className={LINE}>{t("keepMine")}</button></div>
+          </div>
+        )}
         <Said h={h} />
         {!h.isChecked && <p className={SMALL}>{h.checker ? t("beingChecked", { name: h.checker }) : t("notCheckedYet")}</p>}
         <div className="flex flex-wrap gap-2">
-          <button type="button" disabled={busy || !text.trim()} onClick={() => void step({ do: "send", id, version, text, seenCheck: h.isChecked })} className={SOLID}>{t(h.isChecked ? "send" : "sendUnchecked", { name: who(h.asker) })}</button>
-          {giveBack}
+          <button type="button" disabled={busy || choose || !text.trim()} onClick={() => void step({ do: "send", id, version, text, seenCheck: h.isChecked })} className={SOLID}>{t(h.isChecked ? "send" : "sendUnchecked", { name: who(h.asker) })}</button>
+          {giveBack({ step: "ready", seenCheck: h.isChecked })}
         </div>
       </>
     );
@@ -145,18 +161,20 @@ function Request({ h, busy, step, reload }: { h: AiHelpView; busy: boolean; step
         <p className={`${P} font-semibold`}>{t("yours")}</p>
         <Brief h={h} when={when} />
         <p className={P}>{t("yoursHow")} <Link href="/my-goodtribes?tab=connections" className="font-semibold underline underline-offset-4">{t("connect")}</Link></p>
-        {open && <Label text={t("paste")}><textarea autoFocus rows={7} maxLength={TEXT_MAX} value={text} onChange={(e) => setText(e.target.value)} className={FIELD} /></Label>}
+        {pasting && <Label text={t("paste")}><textarea autoFocus rows={7} maxLength={TEXT_MAX} value={text} onChange={(e) => setText(e.target.value)} className={FIELD} /></Label>}
         <div className="flex flex-wrap gap-2">
-          {open
+          {pasting
             ? <button type="button" disabled={busy || !text.trim()} onClick={() => void step({ do: "draft", id, version, text })} className={SOLID}>{t("pasteDone")}</button>
-            : <><button type="button" onClick={() => void reload()} className={SOLID}>{t("look")}</button><button type="button" onClick={() => { copy(briefAsText(brief)); setOpen(true); }} className={LINE}>{t("byHand")}</button></>}
-          {giveBack}
+            : <><button type="button" onClick={() => void reload()} className={SOLID}>{t("look")}</button><button type="button" onClick={() => { copy(briefAsText(brief, locale), "brief"); setPasting(true); }} className={LINE}>{t("byHand")}</button></>}
+          {giveBack({ step: "draft" })}
         </div>
-        <p role="status" className={`${SMALL} empty:hidden`}>{copied ? t("briefCopied") : ""}</p>
+        <p role="status" className={`${SMALL} empty:hidden`}>{copied === "brief" ? t("briefCopied") : ""}</p>
       </>
     );
   } else if (h.isChecker && h.status === "CHECKING" && !h.isChecked && !h.mayCheck) {
-    body = <><p className={`${P} font-semibold`}>{t("youCheck")}</p><p className={P}>{t("youCheckHow")}</p><div className="flex flex-wrap gap-2"><button type="button" onClick={() => void reload()} className={SOLID}>{t("look")}</button>{giveBack}</div></>;
+    body = <><p className={`${P} font-semibold`}>{t("youCheck")}</p><p className={P}>{t("youCheckHow")}</p><div className="flex flex-wrap gap-2"><button type="button" onClick={() => void reload()} className={SOLID}>{t("lookCheck")}</button>{giveBack({ step: "check" })}</div></>;
+  } else if (h.isChecker && h.status === "CHECKING" && h.isChecked) {
+    body = <p className={P}>{t("checkDone", { name: who(h.helper) })}</p>;
   } else {
     body = (
       <>
@@ -183,15 +201,21 @@ function Brief({ h, when }: { h: AiHelpView; when: string }) {
     <div className="grid gap-2 rounded-xl bg-white p-3.5">
       <p className={`${P} whitespace-pre-wrap break-words`}>{h.need}</p>
       {h.changeNote && <p className={`${P} whitespace-pre-wrap break-words`}><strong>{t("wasMissing")}</strong> {h.changeNote}</p>}
-      {(h.material || h.links.length > 0) && (
-        <details>
-          <summary className={`min-h-11 cursor-pointer py-2.5 text-[15px] font-bold ${INK}`}>{t("materialShow")}</summary>
-          <p className={`${P} whitespace-pre-wrap break-words`}>{h.material}</p>
-          {h.links.map((l) => <a key={l} href={l} target="_blank" rel="noopener noreferrer nofollow" className="block break-all py-1 text-[15px] underline underline-offset-4">{l}</a>)}
-        </details>
-      )}
+      <Material h={h} />
       <p className={SMALL}>{t("readsBy", { name: h.asker ?? t("someone"), when })}</p>
     </div>
+  );
+}
+
+function Material({ h }: { h: AiHelpView }) {
+  const t = useTranslations("CardAiHelp");
+  if (!h.material && !h.links.length) return null;
+  return (
+    <details>
+      <summary className={`min-h-11 cursor-pointer py-2.5 text-[15px] font-bold ${INK}`}>{t("materialShow")}</summary>
+      <p className={`${P} whitespace-pre-wrap break-words`}>{h.material}</p>
+      {h.links.map((l) => <a key={l} href={l} target="_blank" rel="noopener noreferrer nofollow" className="block break-all py-1 text-[15px] underline underline-offset-4">{l}</a>)}
+    </details>
   );
 }
 

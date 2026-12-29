@@ -41,17 +41,32 @@ type Loaded = NonNullable<Awaited<ReturnType<typeof load>>>;
 
 async function tell(userIds: (string | null)[], from: string, h: Loaded, title: string, body?: string) {
   for (const userId of new Set(userIds)) {
-    if (userId && userId !== from) await createNotification({ userId, type: "card_ai_help", title, body, url: cardUrl(h.card) });
+    // Someone who has left the project hears nothing more about it.
+    if (userId && userId !== from && (await isRealMember(h.projectId, userId))) await createNotification({ userId, type: "card_ai_help", title, body, url: cardUrl(h.card) });
   }
 }
 
 // Told about work to do: those in the project whose AI is connected for it.
-async function tellReady(h: Loaded, from: string, title: string) {
+async function tellReady(h: Loaded, not: string[], title: string) {
   const rows = await prisma.assistantConnection.findMany({
-    where: { scope: "HELP", revokedAt: null, userId: { notIn: [from, h.helperId ?? from] }, user: { deletedAt: null, projectMemberships: { some: { projectId: h.projectId, role: { not: "FOLLOWER" } } } } },
+    where: { scope: "HELP", revokedAt: null, userId: { notIn: not }, user: { deletedAt: null, projectMemberships: { some: { projectId: h.projectId, role: { not: "FOLLOWER" } } } } },
     select: { userId: true }, distinct: ["userId"],
   });
-  await tell(rows.map((r) => r.userId), from, h, title);
+  await tell(rows.map((r) => r.userId), "", h, title);
+}
+
+/** The card is done or its project is no longer open: the request is over, and
+ *  must not stand in the way of the next one. */
+export async function closeFinishedAiHelp(where: Prisma.CardAiHelpWhereInput = {}): Promise<number> {
+  const rows = await prisma.cardAiHelp.findMany({ where: { AND: [where, { status: { in: ACTIVE }, card: { NOT: ON_THE_BOARD } }] }, take: 100, include: { card: { select: CARD } } });
+  let closed = 0;
+  for (const h of rows) {
+    const { count } = await prisma.cardAiHelp.updateMany({ where: { id: h.id, status: { in: ACTIVE } }, data: { status: "CLOSED", answeredAt: new Date() } });
+    if (!count) continue;
+    closed++;
+    await tell([h.askedById, h.helperId, h.checkerId], "", h, `AI-hjälpen till "${h.card.title}" är avslutad`, "Du behöver inte göra något mer.");
+  }
+  return closed;
 }
 
 export async function askForAiHelp(cardId: string, userId: string, input: { need: string; material: string; links: string; days: number }, now = new Date()): Promise<HelpResult> {
@@ -64,12 +79,15 @@ export async function askForAiHelp(cardId: string, userId: string, input: { need
   if (!need || need.length > NEED_MAX || material.length > MATERIAL_MAX || !(ANSWER_DAYS as readonly number[]).includes(input.days)) return { error: "invalid" };
   const links = parseLinks(input.links);
   if (!links) return { error: "links" };
+  await closeFinishedAiHelp({ OR: [{ cardId }, { askedById: userId }] });
+  // Nor does a request in a project one has left.
+  await prisma.cardAiHelp.updateMany({ where: { askedById: userId, status: { in: ACTIVE }, card: { project: { members: { none: { userId, role: { not: "FOLLOWER" } } } } } }, data: { status: "CLOSED", answeredAt: now } });
   try {
     const row = await prisma.cardAiHelp.create({
       data: { cardId, projectId: card.project.id, askedById: userId, need, material, links, answerBy: answerByFor(input.days as AnswerDays, now) },
     });
     const h = await load(row.id);
-    if (h) await tellReady(h, userId, `Kan din AI hjälpa till med "${card.title}"?`);
+    if (h) await tellReady(h, [userId], `Kan din AI hjälpa till med "${card.title}"?`);
     return OK;
   } catch (e) {
     // The partial unique indexes: one at a time per card and per reader.
@@ -86,20 +104,25 @@ export async function acceptAiHelp(id: string, userId: string, kind: "draft" | "
   if (!(await mayHelp(h.projectId, userId))) return { error: "not_allowed" };
   if (!(kind === "draft" ? mayTakeDraft(h, userId, now) : mayTakeCheck(h, userId, now))) return { error: "taken" };
   return prisma.$transaction(async (tx): Promise<HelpResult> => {
-    // One task at a time, also when two tabs say yes at once.
-    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`ai-help:${userId}`}, 0))`;
-    if (await tx.cardAiHelp.count({ where: { ...mine(userId, now), card: ON_THE_BOARD } })) return { error: "busy" };
+    if (await hasWork(tx, userId, now)) return { error: "busy" };
     const { count } = kind === "draft"
       ? await tx.cardAiHelp.updateMany({
           where: { id, version: h.version, OR: [{ status: "OPEN" }, { status: "DRAFTING", helperUntil: { lte: now } }] },
           data: { status: "DRAFTING", helperId: userId, helperUntil: until(now) },
         })
       : await tx.cardAiHelp.updateMany({
-          where: { id, version: h.version, status: "CHECKING", checkedAt: null, helperId: { not: userId }, OR: [{ checkerId: null }, { checkerUntil: { lte: now } }] },
+          where: { id, version: h.version, status: "CHECKING", checkedAt: null, helperId: { not: userId }, askedById: { not: userId }, OR: [{ checkerId: null }, { checkerUntil: { lte: now } }] },
           data: { checkerId: userId, checkerUntil: until(now) },
         });
     return count ? OK : { error: "taken" };
   });
+}
+
+// One task at a time, also when two tabs say yes at once: holds the person's
+// lock until the transaction ends.
+async function hasWork(tx: Prisma.TransactionClient, userId: string, now: Date): Promise<boolean> {
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`ai-help:${userId}`}, 0))`;
+  return (await tx.cardAiHelp.count({ where: { ...mine(userId, now), card: ON_THE_BOARD } })) > 0;
 }
 
 // What someone's AI has to do now.
@@ -147,7 +170,7 @@ export async function submitDraft(id: string, userId: string, version: number, i
   });
   if (!count) return { error: "changed" };
   await tell([userId], "", h, `Ett utkast till "${h.card.title}" är klart att läsa`);
-  await tellReady({ ...h, helperId: userId }, userId, `Kan din AI kontrollera ett utkast till "${h.card.title}"?`);
+  await tellReady(h, [userId, h.askedById], `Kan din AI kontrollera ett utkast till "${h.card.title}"?`);
   return OK;
 }
 
@@ -169,16 +192,23 @@ export async function submitCheck(id: string, userId: string, version: number, i
   return OK;
 }
 
+/** What is given back, exactly as the person saw it: an old button or a slow AI
+ *  must never empty a newer draft, or one that has been checked since. */
+export type Held = { step: "draft" } | { step: "check" } | { step: "ready"; seenCheck: boolean };
+
 /** Give back what one said yes to. The task is free again. */
-export async function releaseWork(id: string, userId: string): Promise<HelpResult> {
-  const [draft, check] = await prisma.$transaction([
-    prisma.cardAiHelp.updateMany({
-      where: { id, helperId: userId, status: { in: ["DRAFTING", "CHECKING"] } },
-      data: { status: "OPEN", helperId: null, helperUntil: null, draft: null, uncertain: null, ...NO_CHECK },
-    }),
-    prisma.cardAiHelp.updateMany({ where: { id, checkerId: userId, status: "CHECKING", checkedAt: null }, data: { checkerId: null, checkerUntil: null } }),
-  ]);
-  return draft.count + check.count ? OK : { error: "changed" };
+export async function releaseWork(id: string, userId: string, version: number, held: Held): Promise<HelpResult> {
+  if (!(await isOn(userId))) return { error: "off" };
+  const h = await load(id);
+  if (!h) return { error: "gone" };
+  if (!(await mayHelp(h.projectId, userId))) return { error: "not_allowed" };
+  const { count } = held.step === "check"
+    ? await prisma.cardAiHelp.updateMany({ where: { id, version, checkerId: userId, status: "CHECKING", checkedAt: null }, data: { checkerId: null, checkerUntil: null } })
+    : await prisma.cardAiHelp.updateMany({
+        where: { id, version, helperId: userId, ...(held.step === "draft" ? { status: "DRAFTING" } : { status: "CHECKING", checkedAt: held.seenCheck ? { not: null } : null }) },
+        data: { status: "OPEN", helperId: null, helperUntil: null, draft: null, uncertain: null, ...NO_CHECK },
+      });
+  return count ? OK : { error: "changed" };
 }
 const NO_CHECK = { checkerId: null, checkerUntil: null, checkedAt: null, checked: null, changes: null, checkText: null, disagreement: null };
 
@@ -202,28 +232,40 @@ export async function sendAiHelp(id: string, userId: string, version: number, ra
 
 /** Once per version, by the one who asked. */
 export async function answerAiHelp(id: string, userId: string, version: number, answer: "save" | "missing" | "decline", note = "", now = new Date()): Promise<HelpResult> {
+  if (!(await isOn(userId))) return { error: "off" };
   const h = await load(id);
   if (!h) return { error: "gone" };
   if (h.askedById !== userId || !(await isRealMember(h.projectId, userId))) return { error: "not_allowed" };
   const missing = note.trim();
   if (answer === "missing" && (!missing || missing.length > NOTE_MAX || version >= LAST_VERSION)) return { error: "invalid" };
-  const { count } = await prisma.cardAiHelp.updateMany({
-    where: { id, version, status: "SENT" },
-    data: answer === "missing"
-      ? { status: "DRAFTING", version: version + 1, changeNote: missing, helperUntil: until(now), draft: null, uncertain: null, editedAfterCheck: false, lateToldAt: null, answerBy: answerByFor(1, now), ...NO_CHECK }
-      : { status: answer === "save" ? "SAVED" : "DECLINED", answeredAt: now },
-  });
+  if (answer === "missing") {
+    // Back to the one who wrote it, unless they have left or have taken
+    // something else: then it is free, with the previous version to go on.
+    const back = await prisma.$transaction(async (tx) => {
+      const helper = h.helperId && (await mayHelp(h.projectId, h.helperId)) && !(await hasWork(tx, h.helperId, now)) ? h.helperId : null;
+      const { count } = await tx.cardAiHelp.updateMany({
+        where: { id, version, status: "SENT" },
+        data: { status: helper ? "DRAFTING" : "OPEN", helperId: helper, helperUntil: helper ? until(now) : null, version: version + 1, changeNote: missing, draft: null, uncertain: null, editedAfterCheck: false, lateToldAt: null, answerBy: answerByFor(1, now), ...NO_CHECK },
+      });
+      return count ? { helper } : null;
+    });
+    if (!back) return { error: "changed" };
+    if (back.helper) await tell([back.helper], userId, h, `Något saknas i "${h.card.title}"`, missing);
+    else await tellReady(h, [userId], `Kan din AI rätta ett utkast till "${h.card.title}"?`);
+    return OK;
+  }
+  const { count } = await prisma.cardAiHelp.updateMany({ where: { id, version, status: "SENT" }, data: { status: answer === "save" ? "SAVED" : "DECLINED", answeredAt: now } });
   if (!count) return { error: "changed" };
-  if (answer === "missing") await tell([h.helperId], userId, h, `Något saknas i "${h.card.title}"`, missing);
-  else await tell([h.helperId, h.checkerId], userId, h, answer === "save" ? `Tack! Texten till "${h.card.title}" sparades på kortet` : `"${h.card.title}" löser teamet på ett annat sätt`, answer === "save" ? undefined : "Tack för att du hjälpte till.");
+  await tell([h.helperId, h.checkerId], userId, h, answer === "save" ? `Tack! Texten till "${h.card.title}" sparades på kortet` : `"${h.card.title}" löser teamet på ett annat sätt`, answer === "save" ? undefined : "Tack för att du hjälpte till.");
   return OK;
 }
 
 /** The team does it itself: the one who asked, or a lead. */
 export async function takeOverAiHelp(id: string, userId: string): Promise<HelpResult> {
-  const h = await prisma.cardAiHelp.findUnique({ where: { id }, include: { card: { select: CARD } } });
+  if (!(await isOn(userId))) return { error: "off" };
+  const h = await load(id);
   if (!h) return { error: "gone" };
-  if (h.askedById !== userId && !(await hasProjectRole(h.projectId, userId, [...PROJECT_LEAD_ROLES]))) return { error: "not_allowed" };
+  if (!(await isRealMember(h.projectId, userId)) || (h.askedById !== userId && !(await hasProjectRole(h.projectId, userId, [...PROJECT_LEAD_ROLES])))) return { error: "not_allowed" };
   const { count } = await prisma.cardAiHelp.updateMany({ where: { id, status: { in: ACTIVE } }, data: { status: "CLOSED", answeredAt: new Date() } });
   if (!count) return { error: "changed" };
   await tell([h.helperId, h.checkerId], userId, h, `"${h.card.title}" gör teamet själva nu`, "Du behöver inte göra något mer.");
@@ -264,16 +306,18 @@ async function namesOf(rows: CardAiHelp[]): Promise<Map<string, string | null>> 
   return new Map((await prisma.user.findMany({ where: { id: { in: ids } }, select: { id: true, name: true } })).map((u) => [u.id, u.name]));
 }
 
-/** The card's latest request. null = nothing to show this person here. */
-export async function loadCardAiHelp(cardId: string, userId: string, now = new Date()): Promise<{ help: AiHelpView | null } | null> {
+/** The card's latest request, and the draft it already has when that is an
+ *  earlier one. null = nothing to show this person here. */
+export async function loadCardAiHelp(cardId: string, userId: string, now = new Date()): Promise<{ help: AiHelpView | null; saved: string | null } | null> {
   if (!(await isOn(userId))) return null;
   const card = await prisma.kanbanCard.findFirst({ where: { id: cardId, project: OPEN_PROJECT }, select: { source: true, column: true, project: { select: { id: true } } } });
   if (!card || card.source === "github" || !(await isRealMember(card.project.id, userId))) return null;
-  const h = await prisma.cardAiHelp.findFirst({ where: { cardId }, orderBy: { createdAt: "desc" }, include: WITH_CARD });
-  if (!h) return card.column === "DONE" ? null : { help: null };
-  if (card.column === "DONE" && h.status !== "SAVED") return null;
+  const latest = (where: Prisma.CardAiHelpWhereInput) => prisma.cardAiHelp.findFirst({ where: { cardId, ...where }, orderBy: { createdAt: "desc" }, include: WITH_CARD });
+  const kept = await latest({ status: "SAVED" });
+  const h = card.column === "DONE" ? kept : await latest({});
+  if (!h) return card.column === "DONE" ? null : { help: null, saved: null };
   const lead = await hasProjectRole(h.projectId, userId, [...PROJECT_LEAD_ROLES]);
-  return { help: view(h, userId, lead, await namesOf([h]), now) };
+  return { help: view(h, userId, lead, await namesOf([h]), now), saved: kept && kept.id !== h.id ? kept.sentText : null };
 }
 
 export type AiHelpRow = { id: string; card: string; project: string; url: string; what: "mine_draft" | "mine_check" | "mine_read" | "answer" | "draft" | "check" };
@@ -300,6 +344,7 @@ export async function listAiHelp(userId: string, now = new Date()): Promise<AiHe
 
 /** Nothing in time: the one who asked is told once, and can take it over. */
 export async function tellLateAiHelp(now = new Date()): Promise<number> {
+  await closeFinishedAiHelp();
   const rows = await prisma.cardAiHelp.findMany({
     where: { status: { in: ["OPEN", "DRAFTING", "CHECKING"] }, answerBy: { lte: now }, lateToldAt: null, card: ON_THE_BOARD },
     take: 50, include: { card: { select: CARD } },

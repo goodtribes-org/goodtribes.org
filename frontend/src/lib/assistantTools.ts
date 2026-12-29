@@ -469,23 +469,29 @@ async function getWork(ctx: Ctx) {
   return work ? { ...work, note: MATERIAL_NOTE } : { task: null, note: "Medlemmen har inte tackat ja till någon uppgift. Be medlemmen välja en på GoodTribes, under Mitt GoodTribes → Kopplingar." };
 }
 
-async function submitWork(ctx: Ctx, args: Record<string, unknown>) {
+// The task exactly as next_work gave it.
+function whichWork(args: Record<string, unknown>) {
   const task = str(args, "task", 100)!;
-  const version = args.version;
+  const { version, kind } = args;
   if (typeof version !== "number" || !Number.isInteger(version)) throw new ToolInputError("version saknas");
-  if (args.kind !== "draft" && args.kind !== "check") throw new ToolInputError("kind ska vara draft eller check");
-  const text = str(args, "text", TEXT_MAX, args.kind === "draft");
+  if (kind !== "draft" && kind !== "check") throw new ToolInputError("kind ska vara draft eller check");
+  return { task, version, kind: kind as "draft" | "check" };
+}
+
+async function submitWork(ctx: Ctx, args: Record<string, unknown>) {
+  const { task, version, kind } = whichWork(args);
+  const text = str(args, "text", TEXT_MAX, kind === "draft");
   const note = (key: string, required = false) => str(args, key, NOTE_MAX, required);
-  helpOk(args.kind === "draft"
+  helpOk(kind === "draft"
     ? await submitDraft(task, ctx.actor.userId, version, { text: text!, uncertain: note("uncertain") })
     : await submitCheck(task, ctx.actor.userId, version, { text, checked: note("checked", true)!, changes: note("changes"), disagreement: note("disagreement") }));
   await logAction(ctx, "submit_work", null, task);
-  return { ok: true, note: args.kind === "draft" ? "Medlemmen läser utkastet på GoodTribes och skickar det själv." : "Klart. Den som skrev utkastet ser vad du kom fram till." };
+  return { ok: true, note: kind === "draft" ? "Medlemmen läser utkastet på GoodTribes och skickar det själv." : "Klart. Den som skrev utkastet ser vad du kom fram till." };
 }
 
 async function giveBackWork(ctx: Ctx, args: Record<string, unknown>) {
-  const task = str(args, "task", 100)!;
-  helpOk(await releaseWork(task, ctx.actor.userId));
+  const { task, version, kind } = whichWork(args);
+  helpOk(await releaseWork(task, ctx.actor.userId, version, { step: kind }));
   await logAction(ctx, "release_work", null, task);
   return { ok: true, note: "Uppgiften är ledig igen." };
 }

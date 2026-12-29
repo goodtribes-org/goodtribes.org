@@ -7,7 +7,7 @@ jest.mock("../../lib/redis", () => ({ publishToKanban: jest.fn(), publishToUser:
 jest.mock("next-intl/server", () => ({ getTranslations: async () => (k: string) => k }));
 jest.mock("../../auth", () => ({ auth: async () => null }));
 
-import { acceptAiHelp, answerAiHelp, askForAiHelp, listAiHelp, loadCardAiHelp, nextWork, releaseWork, sendAiHelp, submitCheck, submitDraft, takeOverAiHelp, tellLateAiHelp } from "@/lib/aiHelp";
+import { acceptAiHelp, answerAiHelp, askForAiHelp, closeFinishedAiHelp, listAiHelp, loadCardAiHelp, nextWork, releaseWork, sendAiHelp, submitCheck, submitDraft, takeOverAiHelp, tellLateAiHelp } from "@/lib/aiHelp";
 import { runAssistantTool } from "@/lib/assistantTools";
 
 const s = `${process.pid}-aihelp`;
@@ -28,6 +28,10 @@ async function asked() {
 const row = (id: string) => prisma.cardAiHelp.findUniqueOrThrow({ where: { id } });
 
 beforeAll(async () => {
+  // CI builds its schema with db push, which leaves out the migration's partial indexes.
+  for (const [name, col] of [["one_per_card", "cardId"], ["one_per_reader", "askedById"]]) {
+    await prisma.$executeRawUnsafe(`CREATE UNIQUE INDEX IF NOT EXISTS "CardAiHelp_${name}" ON "CardAiHelp"("${col}") WHERE "status" IN ('OPEN', 'DRAFTING', 'CHECKING', 'SENT')`);
+  }
   for (const k of ["leila", "niklas", "omar", "ali", "gast"]) u[k] = (await prisma.user.create({ data: { email: `${k}-${s}@test.goodtribes.org`, name: k } })).id;
   slug = `p-${s}`;
   projectId = (await prisma.project.create({ data: { slug, title: "Cykelköket", summary: "Vi lagar cyklar", ownerId: u.leila, tags: [], sdgGoals: [], publishedAt: new Date() } })).id;
@@ -134,11 +138,91 @@ it("given back, it is free without a trace of the draft", async () => {
   await acceptAiHelp(id, u.niklas, "draft");
   await submitDraft(id, u.niklas, 1, { text: "halvfärdigt" });
   await acceptAiHelp(id, u.omar, "check");
-  expect(await releaseWork(id, u.omar)).toEqual(ok);
+  expect(await releaseWork(id, u.omar, 1, { step: "check" })).toEqual(ok);
   expect(await row(id)).toMatchObject({ status: "CHECKING", checkerId: null, draft: "halvfärdigt" });
-  expect(await releaseWork(id, u.ali)).toEqual({ error: "changed" });
-  expect(await releaseWork(id, u.niklas)).toEqual(ok);
+  expect(await releaseWork(id, u.ali, 1, { step: "check" })).toEqual({ error: "changed" });
+  expect(await releaseWork(id, u.niklas, 1, { step: "ready", seenCheck: false })).toEqual(ok);
   expect(await row(id)).toMatchObject({ status: "OPEN", helperId: null, draft: null });
+});
+
+it("an old Give back never empties a newer draft or a finished check", async () => {
+  const { id } = await asked();
+  await acceptAiHelp(id, u.niklas, "draft");
+  expect(await releaseWork(id, u.niklas, 2, { step: "draft" })).toEqual({ error: "changed" });
+  await submitDraft(id, u.niklas, 1, { text: "utkast" });
+  // Pressed, or called by a slow AI, before the draft came in.
+  expect(await releaseWork(id, u.niklas, 1, { step: "draft" })).toEqual({ error: "changed" });
+  await acceptAiHelp(id, u.omar, "check");
+  await submitCheck(id, u.omar, 1, { checked: "Allt" });
+  expect(await releaseWork(id, u.niklas, 1, { step: "ready", seenCheck: false })).toEqual({ error: "changed" });
+  expect(await releaseWork(id, u.omar, 1, { step: "check" })).toEqual({ error: "changed" });
+  expect(await row(id)).toMatchObject({ draft: "utkast", checked: "Allt" });
+  flag = false;
+  expect(await releaseWork(id, u.niklas, 1, { step: "ready", seenCheck: true })).toEqual({ error: "off" });
+  expect(await takeOverAiHelp(id, u.leila)).toEqual({ error: "off" });
+});
+
+it("the one who asked can't check: they would read it before it is sent", async () => {
+  await prisma.oAuthClient.create({ data: { id: `gtc_l_${s}`, name: "Claude", redirectUris: [], connections: { create: { userId: u.leila, scope: "HELP" } } } });
+  try {
+    const { cardId, id } = await asked();
+    await acceptAiHelp(id, u.niklas, "draft");
+    await submitDraft(id, u.niklas, 1, { text: "inte skickat" });
+    expect(await acceptAiHelp(id, u.leila, "check")).toEqual({ error: "taken" });
+    expect((await loadCardAiHelp(cardId, u.leila))!.help).toMatchObject({ mayCheck: false, text: null });
+    expect(await listAiHelp(u.leila)).toEqual([]);
+    expect(await prisma.notification.count({ where: { userId: u.leila, type: "card_ai_help" } })).toBe(0);
+  } finally {
+    await prisma.oAuthClient.delete({ where: { id: `gtc_l_${s}` } });
+  }
+});
+
+async function sent() {
+  const a = await asked();
+  await acceptAiHelp(a.id, u.niklas, "draft");
+  await submitDraft(a.id, u.niklas, 1, { text: "första" });
+  await sendAiHelp(a.id, u.niklas, 1, "första", false);
+  await prisma.notification.deleteMany({ where: { userId: u.niklas } });
+  return a;
+}
+
+it("a correction never gives the writer two tasks at once", async () => {
+  const { id } = await sent();
+  const other = await prisma.cardAiHelp.create({ data: { cardId: await card(), projectId, askedById: u.ali, need: "x", links: [], answerBy: new Date(Date.now() + DAY) } });
+  expect(await acceptAiHelp(other.id, u.niklas, "draft")).toEqual(ok);
+  expect(await answerAiHelp(id, u.leila, 1, "missing", "Platsen")).toEqual(ok);
+  expect(await row(id)).toMatchObject({ status: "OPEN", version: 2, helperId: null, sentText: "första", changeNote: "Platsen" });
+  expect(await nextWork(u.niklas)).toMatchObject({ task: other.id });
+  await acceptAiHelp(id, u.omar, "draft");
+  expect(await nextWork(u.omar)).toMatchObject({ version: 2, previous: "första", changeNote: "Platsen" });
+});
+
+it("a correction isn't sent to someone who has left", async () => {
+  const { id } = await sent();
+  await prisma.projectMember.updateMany({ where: { projectId, userId: u.niklas }, data: { role: "FOLLOWER" } });
+  try {
+    expect(await answerAiHelp(id, u.leila, 1, "missing", "Hemligt")).toEqual(ok);
+    expect(await row(id)).toMatchObject({ status: "OPEN", helperId: null });
+    expect(await prisma.notification.count({ where: { userId: u.niklas } })).toBe(0);
+  } finally {
+    await prisma.projectMember.updateMany({ where: { projectId, userId: u.niklas }, data: { role: "MEMBER" } });
+  }
+});
+
+it("a finished card ends its request, and an earlier draft stays in sight", async () => {
+  const a = await sent();
+  expect(await answerAiHelp(a.id, u.leila, 1, "save")).toEqual(ok);
+  expect(await askForAiHelp(a.cardId, u.leila, ASK)).toEqual(ok);
+  expect(await loadCardAiHelp(a.cardId, u.leila)).toMatchObject({ help: { status: "OPEN" }, saved: "första" });
+  await prisma.kanbanCard.update({ where: { id: a.cardId }, data: { column: "DONE" } });
+  // Done: the saved draft, not the open question. And the next card is free to ask.
+  expect(await loadCardAiHelp(a.cardId, u.leila)).toMatchObject({ help: { status: "SAVED", text: "första" }, saved: null });
+  const next = await card();
+  expect(await askForAiHelp(next, u.leila, ASK)).toEqual(ok);
+  expect(await prisma.cardAiHelp.count({ where: { cardId: a.cardId, status: "CLOSED" } })).toBe(1);
+  expect(await closeFinishedAiHelp()).toBe(0);
+  await prisma.kanbanCard.update({ where: { id: next }, data: { column: "DONE" } });
+  expect(await closeFinishedAiHelp({ cardId: next })).toBe(1);
 });
 
 it("a follower, a stranger's draft project and a switched-off flag get nothing", async () => {
@@ -177,7 +261,9 @@ it("a HELP connection does its task and reaches nothing else, not even its membe
     for (const tool of ["next_work", "submit_work", "release_work"]) expect(await runAssistantTool(ctx("SUGGEST"), tool, {})).toMatchObject({ isError: true });
     expect(JSON.parse((await runAssistantTool(ctx("HELP"), "next_work", {})).text)).toMatchObject({ task: id, kind: "draft" });
     expect(await runAssistantTool(ctx("HELP"), "submit_work", { task: id, version: 1, kind: "draft" })).toMatchObject({ isError: true });
+    expect(await runAssistantTool(ctx("HELP"), "release_work", { task: id })).toMatchObject({ isError: true });
     expect((await runAssistantTool(ctx("HELP"), "submit_work", { task: id, version: 1, kind: "draft", text: "Hej" })).isError).toBeFalsy();
+    expect(await runAssistantTool(ctx("HELP"), "release_work", { task: id, version: 1, kind: "draft" })).toMatchObject({ isError: true });
     expect(await row(id)).toMatchObject({ status: "CHECKING", draft: "Hej" });
     expect(await prisma.assistantAction.count({ where: { connectionId: conn.id, tool: "submit_work", targetId: id } })).toBe(1);
   } finally {

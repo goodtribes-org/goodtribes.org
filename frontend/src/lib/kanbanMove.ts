@@ -12,6 +12,8 @@ import { GITHUB_CARD_LOCKED_MESSAGE } from "@/lib/githubSync";
 import { agentUserIds } from "@/lib/aiAgents";
 import { anotherLeadMustApprove } from "@/lib/assistantApprovalRules";
 import { isMicroTask, OWN_DREAM_MESSAGE } from "@/lib/microTask";
+import { closeFinishedAiHelp } from "@/lib/aiHelp";
+import { logger } from "@/lib/logger";
 import { FOR_MANY_MESSAGE } from "@/lib/forMany";
 import { computeCardPayees } from "@/lib/payoutMath";
 import { handInSeen, handInVersion } from "@/lib/taskCardRules";
@@ -278,6 +280,7 @@ export async function moveKanbanCard(cardId: string, newColumn: string, userId: 
   // Tokens mint the moment a card actually lands in Done — a lead moving it
   // there (directly, or approving it out of Review) is the approval act.
   if (landsInDone) {
+    await closeFinishedAiHelp({ cardId }).catch((e) => logger.error("ai help: not closed", { cardId, error: String(e) }));
     // The last of a step's cards in Done: the step is done (#200).
     if (project) await markStepDoneIfCardsDone(project.id, card, userId);
     // An agent's share lands with Stiftelsen GoodTribes (payeeFor in
