@@ -192,7 +192,7 @@ export default function DreamTalk({ msgs, setMsgs, draft, setDraft, phase, setPh
           <p className="m-0 text-xs text-[#4d635c]">{t("private")}</p>
         </div>
       </div>
-      <div className="sticky top-0 z-10 -mx-5 rounded-b-2xl bg-white/95 px-5 py-4 sm:-mx-9 sm:px-9">{steps}</div>
+      <div className="sticky top-0 z-10 -mx-5 rounded-b-2xl bg-white px-5 py-4 sm:-mx-9 sm:px-9">{steps}</div>
       <div role="log" aria-live="polite" className="mt-6 flex flex-col gap-5">
         {msgs.map((m, i) => m.from === "you" ? (
           <p key={i} className="m-0 ml-auto w-fit max-w-[85%] whitespace-pre-line rounded-3xl rounded-br-md bg-[#D5ECDD] px-5 py-3 text-base leading-7 text-[#17302a] [overflow-wrap:anywhere]">{m.text}</p>
