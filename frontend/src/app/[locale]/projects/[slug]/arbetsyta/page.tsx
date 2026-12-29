@@ -58,6 +58,9 @@ import { AGENT_ROLES, type AgentRole } from "@/lib/aiAgents";
 import AgentSuggestions, { type AgentSuggestionItem } from "./AgentSuggestions";
 import DreamConfirm from "./DreamConfirm";
 import StoryQuestion from "./StoryQuestion";
+import { canViewDraft } from "@/lib/projectVisibility";
+import Latest from "@/components/resan/Latest";
+import { DISPLAY } from "@/components/resan/styles";
 import { storyQuestionFor } from "@/lib/projectStory";
 import { shouldAskDreamConfirm } from "@/lib/dreamConfirm";
 import { isFromGuide, isFounderConfirmed } from "@/lib/fieldProvenance";
@@ -548,6 +551,7 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
     </>
   );
   const color = pageColor(project);
+  const tOne = await getTranslations({ locale, namespace: "OnePlace.journey" });
   // One line about what the others have done since last time (#996), until they have seen it on the timeline.
   let news: string | null = null;
   const visit = threeColumns && isRealMember && userId ? await lastVisitBefore(project.id, userId) : null;
@@ -569,7 +573,7 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
     const open = allCards.filter(({ c }) => !c.done);
     // What each one is doing: what's in progress before what's only taken.
     const doing = (id: string) => ["DOING", "REVIEW", "TODO"].map((col) => open.find(({ c }) => c.assignee?.id === id && c.column === col)?.c).find(Boolean);
-    const h3 = "m-0 text-[16px] font-bold text-[#1D2B26]";
+    const h3 = onePlace ? `${DISPLAY} text-[21px] leading-tight` : "m-0 text-[16px] font-bold text-[#1D2B26]";
     map = (
       <ProjectMap
         data={{
@@ -585,13 +589,14 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
         tail={
           <>
             {extras}
-            <nav aria-label={tMap("moreHere")} className="mt-6 flex flex-wrap gap-x-5 border-t border-[#E1E6E3] pt-2">
+            {onePlace && <Latest slug={slug} events={(await getTimelineEvents(project, locale, await canViewDraft(project.id, userId))).events} />}
+            {!onePlace && <nav aria-label={tMap("moreHere")} className="mt-6 flex flex-wrap gap-x-5 border-t border-[#E1E6E3] pt-2">
               {visibleTabs(hubsFor(true)[0], isCommercialLegalType(project.legalType), isLead).filter((tab) => tab.key !== "overview").map((tab) => (
                 <Link key={tab.key} href={tabHref(tab, slug)} className="inline-flex min-h-11 items-center text-[15px] font-semibold text-[var(--c)] hover:underline">
                   {tNav(tab.labelKey as Parameters<typeof tNav>[0])}{tab.key === "inbox" && inboxCount > 0 ? ` (${inboxCount})` : ""}
                 </Link>
               ))}
-            </nav>
+            </nav>}
           </>
         }
       />
@@ -666,16 +671,17 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
               map={map}
               asideTop={teamNow}
               data={pathData}
-              asideTitle={threeColumns ? t("asideTitle") : undefined}
-              asideOpenLabel={t("asideOpen")}
+              asideTitle={threeColumns ? (onePlace ? tOne("aside") : t("asideTitle")) : undefined}
+              asideOpenLabel={onePlace ? undefined : t("asideOpen")}
               asideFocusOnHash={shareTools ? "share-and-help-heading" : undefined}
-              below={
+              below={onePlace ? null :
                 // The feed and its post box, where the team talks (moved from the project page)
                 <div className="mt-10 max-w-[680px]">
                   <WorkspaceFeed projectId={project.id} slug={slug} userId={userId} />
                 </div>
               }
-              aside={
+              // One place (#1073): the tools are the menu's rooms, so they need no tiles here.
+              aside={onePlace ? <>{shareTools}{mapAside}</> :
                 <>
             {/* Dela och få hjälp (#840): moved here from the Dröm steps in the three-column workspace. */}
             {threeColumns && shareTools}

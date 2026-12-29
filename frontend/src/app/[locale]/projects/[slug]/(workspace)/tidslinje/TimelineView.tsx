@@ -17,11 +17,15 @@ import { PHASE_ICONS } from "@/components/phaseIcons";
 import DecisionDialog from "./DecisionDialog";
 import TimelineWeeks, { type WeeksData } from "./TimelineWeeks";
 import { newDecision } from "./decision-actions";
+import { useWideAsideSlot } from "@/components/workspace/WorkspaceAside";
+import { useOnePlace } from "@/components/workspace/WorkspaceMode";
+import { pageAsideMounted } from "@/components/workspace/columns";
 import { createMilestone, toggleMilestone } from "../milestones/actions";
 import { upsertPhaseTarget } from "../roadmap/actions";
 
-const ACCENT = "#E8531F";
-const GREEN = "#2F6B35";
+// In one place (#1073) the timeline wears the project's own colour (onePlaceCss).
+const ACCENT = "var(--tl-now,#E8531F)";
+const GREEN = "var(--tl-done,#2F6B35)";
 const GREY = "#C9C5BC";
 
 export default function TimelineView({
@@ -96,6 +100,12 @@ export default function TimelineView({
     find();
     return () => cancelAnimationFrame(frame);
   }, []);
+  // One place (#1073): the decision one opens stands in the right column.
+  const onePlace = useOnePlace();
+  const wideSlot = useWideAsideSlot();
+  const slot = onePlace ? wideSlot : null;
+  const beside = !!target && !!slot;
+  useEffect(() => (beside ? pageAsideMounted() : undefined), [beside]);
   const { share } = timeline;
   const pct = share.total > 0 ? Math.round((share.mine / share.total) * 100) : 0;
   const nothing = timeline.phases.every((p) => p.worth === 0) && timeline.untagged.length === 0;
@@ -109,17 +119,17 @@ export default function TimelineView({
           ))}
         </div>
         {isMember && (
-          <button type="button" data-new-decision onClick={() => setCreating(true)} className="min-h-11 rounded-full border-2 border-[var(--c)] bg-white px-4 text-[15px] font-bold text-[var(--c)] hover:bg-[var(--t)] sm:ml-auto">
+          <button type="button" data-new-decision onClick={() => { if (beside) closeDecision(); setCreating(true); }} className="min-h-11 rounded-full border-2 border-[var(--c)] bg-white px-4 text-[15px] font-bold text-[var(--c)] hover:bg-[var(--t)] sm:ml-auto">
             + {t("newDecision")}
           </button>
         )}
       </div>
 
-      {view === "weeks" && <TimelineWeeks slug={slug} data={weeks} onOpen={canOpen ? setTarget : undefined} covered={!!target || creating} />}
+      {view === "weeks" && <TimelineWeeks slug={slug} data={weeks} onOpen={canOpen ? setTarget : undefined} covered={(!!target && !beside) || creating} />}
 
       {view === "steps" && (
         <div className="mt-5 max-w-3xl">
-          <p className="m-0 rounded-xl bg-[#F6F6F3] px-4 py-3 text-sm text-dark-slate/70">
+          <p data-flat className="m-0 rounded-xl bg-[#F6F6F3] px-4 py-3 text-sm text-dark-slate/70">
             {share.mine > 0 && (
               <>
                 {t.rich("share", { pct, mine: Math.round(share.mine), total: Math.round(share.total), strong: (c) => <strong className="text-dark-slate">{c}</strong> })}{" "}
@@ -133,7 +143,7 @@ export default function TimelineView({
           {nothing && (
             <p className="mt-6 text-sm text-dark-slate/60">
               {t("empty")}{" "}
-              <Link href={`/projects/${slug}/tasks`} className="font-semibold text-[#C2410C] hover:underline">
+              <Link href={`/projects/${slug}/tasks`} className="font-semibold text-[var(--tl-ink,#C2410C)] hover:underline">
                 {t("toBoard")}
               </Link>
             </p>
@@ -150,7 +160,7 @@ export default function TimelineView({
           {timeline.wishlist > 0 && (
             <p className="mt-4 text-xs text-dark-slate/60">
               {t("wishlist", { count: timeline.wishlist })}{" "}
-              <Link href={`/projects/${slug}/tasks`} className="font-semibold text-[#C2410C] hover:underline">
+              <Link href={`/projects/${slug}/tasks`} className="font-semibold text-[var(--tl-ink,#C2410C)] hover:underline">
                 {t("toBoard")}
               </Link>
             </p>
@@ -158,14 +168,14 @@ export default function TimelineView({
         </div>
       )}
 
-      {target && <DecisionDialog slug={slug} target={target} onClose={closeDecision} />}
+      {target && <DecisionDialog key={slot ? JSON.stringify(target) : undefined} slug={slug} target={target} onClose={closeDecision} slot={slot} />}
       {notLinked.length > 0 && (
         <div role="status" className="mt-4 rounded-xl border border-[#F4C9A8] bg-[#FFF7F0] px-4 py-3 text-sm">
           <p className="m-0 font-semibold">{t("notLinkedTitle")}</p>
           <ul className="m-0 mt-1 list-disc pl-5">
             {notLinked.map((c) => (
               <li key={c.id}>
-                <Link href={`/projects/${slug}/tasks?card=${c.id}`} className="text-[#C2410C] hover:underline">{c.title || t("notLinkedCard")}</Link>
+                <Link href={`/projects/${slug}/tasks?card=${c.id}`} className="text-[var(--tl-ink,#C2410C)] hover:underline">{c.title || t("notLinkedCard")}</Link>
               </li>
             ))}
           </ul>
@@ -218,7 +228,7 @@ function Phase({ phase: p, slug, onOpen, isLead, projectId }: { phase: TimelineP
         <span className="text-base font-bold">{tPhase(p.phase)}</span>
         <span
           className="rounded-full px-2 py-0.5 text-[11px] font-bold"
-          style={p.status === "current" ? { background: "#FDEEE7", color: "#C2410C" } : p.status === "done" ? { background: "#E7F3E8", color: GREEN } : { background: "#EEEBE4", color: "#6B6F6C" }}
+          style={p.status === "current" ? { background: "var(--tl-soft,#FDEEE7)", color: "var(--tl-ink,#C2410C)" } : p.status === "done" ? { background: "var(--tl-soft,#E7F3E8)", color: GREEN } : { background: "#EEEBE4", color: "#6B6F6C" }}
         >
           {t(`status.${p.status}`)}
         </span>
@@ -232,7 +242,7 @@ function Phase({ phase: p, slug, onOpen, isLead, projectId }: { phase: TimelineP
       </button>
 
       {open && (
-        <ol className="m-0 ml-[11px] mt-2 list-none border-l-2 p-0 pl-4" style={{ borderColor: p.status === "current" ? "#F4C6B3" : "#E4E4DF" }}>
+        <ol className="m-0 ml-[11px] mt-2 list-none border-l-2 p-0 pl-4" style={{ borderColor: p.status === "current" ? "var(--tl-line,#F4C6B3)" : "#E4E4DF" }}>
           {isLead && p.status !== "done" && <PhaseDates phase={p} projectId={projectId} slug={slug} />}
           {p.steps.map((s) => {
             const status = s.done ? "done" : s.here || s.cards.some((c) => !c.done) ? "active" : "todo";
@@ -242,7 +252,7 @@ function Phase({ phase: p, slug, onOpen, isLead, projectId }: { phase: TimelineP
               <li key={s.key} className="relative py-2">
                 <span
                   className="absolute -left-[25px] top-3 flex h-4 w-4 items-center justify-center rounded-full text-[9px] font-bold text-white"
-                  style={{ background: status === "done" ? GREEN : status === "active" ? ACCENT : GREY, boxShadow: s.here ? "0 0 0 3px #FDEEE7" : "none" }}
+                  style={{ background: status === "done" ? GREEN : status === "active" ? ACCENT : GREY, boxShadow: s.here ? "0 0 0 3px var(--tl-soft,#FDEEE7)" : "none" }}
                   aria-hidden="true"
                 >
                   {status === "done" ? "✓" : ""}
@@ -491,7 +501,7 @@ function Untagged({ cards, slug }: { cards: TimelineCard[]; slug: string }) {
   const t = useTranslations("ProjectTimeline");
   const [open, setOpen] = useState(false);
   return (
-    <section className="mt-6 rounded-xl border border-[#E4E4DF] px-4 py-3">
+    <section data-flat className="mt-6 rounded-xl border border-[#E4E4DF] px-4 py-3">
       <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="flex w-full items-center gap-2 text-left text-sm">
         <span className="font-bold">{t("untagged", { count: cards.length })}</span>
         <span className="ml-auto text-xs text-dark-slate/50" aria-hidden="true">{open ? "▾" : "▸"}</span>
@@ -508,7 +518,7 @@ function Untagged({ cards, slug }: { cards: TimelineCard[]; slug: string }) {
 
 function Column({ column }: { column: string }) {
   const t = useTranslations("ProjectTimeline");
-  const s = column === "DONE" ? { bg: "#E7F3E8", fg: GREEN } : column === "TODO" ? { bg: "#EEEBE4", fg: "#6B6F6C" } : { bg: "#FDEEE7", fg: "#C2410C" };
+  const s = column === "DONE" ? { bg: "var(--tl-soft,#E7F3E8)", fg: GREEN } : column === "TODO" ? { bg: "#EEEBE4", fg: "#6B6F6C" } : { bg: "var(--tl-soft,#FDEEE7)", fg: "var(--tl-ink,#C2410C)" };
   return (
     <span className="mt-0.5 shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold" style={{ background: s.bg, color: s.fg }}>
       {t.has(`column.${column}`) ? t(`column.${column}`) : column}
@@ -573,11 +583,11 @@ function Milestones({ milestones, isLead, projectId, slug }: { milestones: Timel
   const [adding, setAdding] = useState(false);
   if (milestones.length === 0 && !isLead) return null;
   return (
-    <section className="mt-6 rounded-xl border border-[#E4E4DF] px-4 py-3">
+    <section data-flat className="mt-6 rounded-xl border border-[#E4E4DF] px-4 py-3">
       <div className="flex items-center gap-2">
         <h2 className="m-0 text-sm font-bold">{t("milestones")}</h2>
         {isLead && !adding && (
-          <button type="button" onClick={() => setAdding(true)} className="ml-auto text-xs font-semibold text-[#C2410C] hover:underline">
+          <button type="button" onClick={() => setAdding(true)} className="ml-auto text-xs font-semibold text-[var(--tl-ink,#C2410C)] hover:underline">
             + {t("newMilestone")}
           </button>
         )}

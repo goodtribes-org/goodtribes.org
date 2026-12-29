@@ -7,6 +7,9 @@ import { Link } from "@/i18n/navigation";
 import { isRealMember } from "@/lib/authz";
 import { notFoundUnlessVisible } from "@/lib/projectDraftGate";
 import { isAnswer, PULSE_INTERVAL_DAYS, PULSE_PHASES, pulseDue } from "@/lib/impactPulse";
+import WorkspaceAside from "@/components/workspace/WorkspaceAside";
+import { isOnePlace } from "@/lib/featureFlags";
+import { TITLE } from "@/components/resan/styles";
 import PulseForm from "./PulseForm";
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -47,24 +50,10 @@ export default async function ImpactPulsePage({ params }: { params: Promise<{ lo
   const monthFmt = new Intl.DateTimeFormat(locale === "sv" ? "sv-SE" : "en-GB", { month: "long" });
   const dateFmt = new Intl.DateTimeFormat(locale === "sv" ? "sv-SE" : "en-GB", { day: "numeric", month: "long", year: "numeric" });
 
-  return (
-    <div className="mx-auto flex w-full max-w-2xl flex-col gap-5 pt-4 pb-10">
-      <div>
-        <p className="text-xs font-semibold uppercase tracking-wide text-seagrass">{t("eyebrow")}</p>
-        <h1 className="mt-1 text-2xl font-bold text-dark-slate">{t("heading", { month: monthFmt.format(new Date(now)) })}</h1>
-        <p className="mt-1 text-sm text-dark-slate/70">{t("intro")}</p>
-      </div>
-
-      {!started && <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">{t("notYet")}</p>}
-      {started && !due && last && (
-        <p className="rounded-xl border border-seagrass/30 bg-seagrass/5 px-4 py-3 text-sm text-dark-slate/80">
-          ✓ {t("doneThisMonth", { name: last.user.name ?? t("someone"), days: nextInDays })}
-        </p>
-      )}
-      {started && <PulseForm slug={slug} metrics={metrics} canSnooze={due} />}
-
-      <section className="flex flex-col gap-3">
-        <h2 className="text-base font-semibold text-dark-slate">{t("earlier")}</h2>
+  const onePlace = await isOnePlace(session.user.id);
+  const earlier = (
+      <section data-plain className="flex flex-col gap-3">
+        {!onePlace && <h2 className="text-base font-semibold text-dark-slate">{t("earlier")}</h2>}
         {answers.length === 0 ? (
           <p className="text-sm text-dark-slate/50">{t("earlierEmpty")}</p>
         ) : (
@@ -86,6 +75,26 @@ export default async function ImpactPulsePage({ params }: { params: Promise<{ lo
           </ul>
         )}
       </section>
+  );
+
+  return (
+    <div data-plain className="mx-auto flex w-full max-w-2xl flex-col gap-5 pt-4 pb-10 in-[[data-one]]:mx-0 in-[[data-one]]:max-w-none in-[[data-one]]:sm:px-2">
+      <div>
+        <p className="text-xs font-semibold uppercase tracking-wide text-seagrass">{t("eyebrow")}</p>
+        <h1 className={onePlace ? `mt-1 ${TITLE}` : "mt-1 text-2xl font-bold text-dark-slate"}>{t("heading", { month: monthFmt.format(new Date(now)) })}</h1>
+        <p className="mt-1 text-sm text-dark-slate/70">{t("intro")}</p>
+      </div>
+
+      {!started && <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">{t("notYet")}</p>}
+      {started && !due && last && (
+        <p className="rounded-xl border border-seagrass/30 bg-seagrass/5 px-4 py-3 text-sm text-dark-slate/80">
+          ✓ {t("doneThisMonth", { name: last.user.name ?? t("someone"), days: nextInDays })}
+        </p>
+      )}
+      {started && <PulseForm slug={slug} metrics={metrics} canSnooze={due} />}
+
+      {/* One place (#1073): the earlier months stand beside this month's question. */}
+      {onePlace ? <WorkspaceAside title={t("earlier")} orInline>{earlier}</WorkspaceAside> : earlier}
 
       <Link href={`/projects/${slug}/impactfasen`} className="text-sm font-semibold text-seagrass hover:underline">
         {t("toImpact")} →

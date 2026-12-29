@@ -66,7 +66,7 @@ export default async function TimelinePage({
   const answerCard = kort && awaitingCards.some((c) => c.id === kort) ? kort : null;
 
   return (
-    <div data-timeline className="mx-auto w-full max-w-[1080px]" style={{ "--c": color, "--t": `color-mix(in oklab, ${color} 12%, white)` } as React.CSSProperties}>
+    <div data-timeline className="mx-auto w-full max-w-[1080px] in-[[data-one]]:max-w-none in-[[data-one]]:pt-3 in-[[data-one]]:sm:px-2 in-[[data-one]]:sm:pt-5" style={{ "--c": color, "--t": `color-mix(in oklab, ${color} 12%, white)` } as React.CSSProperties}>
       <WorkspacePageHeader title={t("heading")} help={t("helpText")} />
       <TimelineView
         slug={slug}

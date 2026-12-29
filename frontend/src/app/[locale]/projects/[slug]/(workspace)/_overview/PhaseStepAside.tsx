@@ -8,6 +8,8 @@ import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import WorkspaceAside from "@/components/workspace/WorkspaceAside";
 import CoachAsk from "@/components/workspace/CoachAsk";
+import { useOnePlace } from "@/components/workspace/WorkspaceMode";
+import PhaseLeft from "@/components/resan/PhaseLeft";
 import StepCards, { type StepCard } from "../ide/StepCards";
 
 const READER = "/img/arbetsyta/vandrare-gron.webp";
@@ -37,7 +39,8 @@ export default function PhaseStepAside({
   tools?: ReactNode;
 }) {
   // The column is filled after hydration, so its picture would come last.
-  preload(READER, { as: "image" });
+  const onePlace = useOnePlace();
+  if (!onePlace) preload(READER, { as: "image" });
   const t = useTranslations("PhaseStepAside");
   const tStep = useTranslations("ProjectPhaseChecklist");
   const params = useSearchParams();
@@ -45,6 +48,17 @@ export default function PhaseStepAside({
   const step = usePhaseStep(params.get("step") ?? defaultStep);
 
   const hasTasks = !!step && !noTasks.includes(step);
+  if (onePlace) {
+    return (
+      <WorkspaceAside title={t("title")} openLabel={t("open")}>
+        {hasTasks ? <StepCards key={step} slug={slug} stepKey={step} cards={cardsByStep[step] ?? []} canEdit={canEdit} me={me} inline /> : <PhaseLeft slug={slug} cards={Object.values(cardsByStep).flat()} />}
+        <p className="m-0 mt-2 border-t border-dark-slate/15 pt-4 text-[16px] text-dark-slate">
+          {t("dream")}: <Link href={`/projects/${slug}/ide?step=lean_canvas_created#lean-canvas`} className="font-semibold text-[var(--c)] underline underline-offset-4">{t("canvasHint")}</Link>
+        </p>
+        {tools && <div className="flex flex-col gap-3 border-t border-dark-slate/15 pt-4">{tools}</div>}
+      </WorkspaceAside>
+    );
+  }
   return (
     <WorkspaceAside title={t("title")} openLabel={t("open")} stepSupport>
       {/* The step is the heading in the middle; the sheet covers it. */}

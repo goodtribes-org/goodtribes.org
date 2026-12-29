@@ -6,6 +6,7 @@
 // of the project's tokens — the line where it becomes a vote.
 
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
+import { createPortal } from "react-dom";
 import { useDialogFocus } from "@/lib/useDialogFocus";
 import { useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/navigation";
@@ -19,7 +20,8 @@ const BLUE = "#12486C";
 type Mode = "COMMENT" | "QUESTION" | "OBJECTION" | "ANSWER" | "VETO";
 const VETO_COLOR = "#5B3E8C";
 
-export default function DecisionDialog({ slug, target, onClose }: { slug: string; target: DecisionTarget; onClose: () => void }) {
+// slot (#1073): the right column to stand in, beside the timeline, instead of over it.
+export default function DecisionDialog({ slug, target, onClose, slot = null }: { slug: string; target: DecisionTarget; onClose: () => void; slot?: HTMLElement | null }) {
   const t = useTranslations("Decisions");
   const router = useRouter();
   const [view, setView] = useState<DecisionView | null>(null);
@@ -57,7 +59,7 @@ export default function DecisionDialog({ slug, target, onClose }: { slug: string
     const heading = document.querySelector<HTMLElement>("main h1");
     if (heading && !heading.hasAttribute("tabindex")) heading.setAttribute("tabindex", "-1");
     return heading;
-  });
+  }, !!slot);
 
   function run(action: () => Promise<{ ok: boolean; reason?: string }>, after?: () => void) {
     setError(null);
@@ -98,15 +100,16 @@ export default function DecisionDialog({ slug, target, onClose }: { slug: string
         ? t(view.founderVeto.holds ? "veto.WHILE_MAJORITY_holds" : "veto.WHILE_MAJORITY_off")
         : t(`veto.${view.founderVeto.mode}`);
 
-  return (
-    <div className="fixed inset-0 z-[70] flex items-end justify-center bg-[rgba(37,51,49,.18)] sm:items-center" onClick={onClose}>
+  const box = (
+    <div className={slot ? "contents" : "fixed inset-0 z-[70] flex items-end justify-center bg-[rgba(37,51,49,.18)] sm:items-center"} onClick={slot ? undefined : onClose}>
       <div
         ref={dialogRef}
-        role="dialog"
-        aria-modal="true"
+        role={slot ? "region" : "dialog"}
+        aria-modal={slot ? undefined : "true"}
+        data-decision-beside={slot ? "" : undefined}
         tabIndex={-1}
         aria-label={view?.title ?? t("label")}
-        className="flex max-h-[88dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-2xl bg-white focus:outline-none text-dark-slate shadow-[0_24px_60px_-16px_rgba(37,51,49,.3)] sm:rounded-2xl"
+        className={`flex w-full flex-col overflow-hidden bg-white text-dark-slate focus:outline-none ${slot ? "max-h-[calc(var(--column-h,100vh)-24px)] rounded-[22px]" : "max-h-[88dvh] max-w-lg rounded-t-2xl shadow-[0_24px_60px_-16px_rgba(37,51,49,.3)] sm:rounded-2xl"}`}
         onClick={(e) => e.stopPropagation()}
       >
         {!view ? (
@@ -287,6 +290,7 @@ export default function DecisionDialog({ slug, target, onClose }: { slug: string
       </div>
     </div>
   );
+  return slot ? createPortal(box, slot) : box;
 }
 
 function Avatar({ person }: { person: { name: string | null; image: string | null } }) {

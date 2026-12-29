@@ -71,7 +71,7 @@ export default function PulseForm({ slug, metrics, canSnooze }: { slug: string; 
   }
 
   return (
-    <div className="flex flex-col gap-4 rounded-2xl border border-muted-teal/30 bg-white px-5 py-5">
+    <div data-flat className="flex flex-col gap-4 rounded-2xl border border-muted-teal/30 bg-white px-5 py-5">
       <label className="flex flex-col gap-1">
         <span className="text-sm font-semibold text-dark-slate">{t("noteLabel")}</span>
         <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} maxLength={500} placeholder={t("notePlaceholder")} className={input} />

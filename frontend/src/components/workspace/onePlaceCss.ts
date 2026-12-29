@@ -42,5 +42,28 @@ export const ONE_PLACE_CSS = `
 /* The support stands in columns when there is room for it. */
 @container (min-width: 720px) { [data-aside-flow] { columns: 2; column-gap: 40px; } [data-aside-flow] > * { break-inside: avoid; } }
 @container (min-width: 1100px) { [data-aside-flow] { columns: 3; } }
+/* Resan (#1073): the project's colour on what the steps let you do, and no boxes in the box. */
+[data-one] { --color-action: var(--c); --color-action-hover: color-mix(in oklab, var(--c) 85%, black); }
+[data-one] [data-main-action] { background: #D14F00; min-height: 48px; padding-inline: 24px; font-size: 16px; }
+[data-one] [data-main-action]:hover { background: #B84500; }
+[data-one] [data-phase-page] > :not([data-wide]), [data-one] [data-phase-line] { max-width: none; }
+[data-one] [data-phase-page] [data-step-card] { margin-top: 0; padding: 0 8px !important; }
+[data-one] [data-now] > section { border: 0; border-left: 5px solid var(--c); border-radius: 0; background: transparent; padding: 4px 0 4px 20px; }
+[data-one] [data-now] > section > * > :is(a, button)[class*="bg-[var(--c)]"] { background: #D14F00; }
+[data-one] [data-plain] .text-xs { font-size: 14.5px; }
+[data-one] [data-plain] .text-sm { font-size: 16px; line-height: 1.5; }
+[data-one] [data-plain] [class*="text-dark-slate/"] { color: rgb(37 68 65 / .85); }
+[data-one] [data-plain] :is(a, button, p).text-seagrass, [data-one] [data-phase-page] :is(a, button).text-seagrass { color: var(--c); }
+[data-one] [data-plain] .bg-seagrass, [data-one] [data-phase-page] :is(a, button).bg-seagrass:not([data-main-action]) { background: var(--c); }
+[data-one] [data-plain] .bg-coral { background: #D14F00; }
+[data-one] [data-plain] [data-flat] { border-width: 1px 0; border-radius: 0; padding-inline: 0; }
+[data-one] :is([data-timeline], [data-pending]) { --tl-now: var(--c); --tl-done: var(--c); --tl-ink: var(--c); --tl-soft: var(--t); --tl-line: color-mix(in oklab, var(--c) 35%, white); }
+[data-one] [data-room-title] { font-size: 34px; font-weight: 600; line-height: 1.08; letter-spacing: -.01em; }
+[data-one] [data-timeline] [data-flat] { border: 0; border-top: 1px solid rgb(37 68 65 / .15); border-radius: 0; background: transparent; padding-inline: 0; }
+[data-one] [data-result-detail] > div { border: 0; border-radius: 0; padding: 12px 0 0; background: transparent; }
+[data-one] [data-result-add] > button { min-height: 44px; border-radius: 99px; padding-inline: 18px; font-size: 15px; font-weight: 600; color: #254441; box-shadow: inset 0 0 0 1px rgb(37 68 65 / .25); }
+[data-one] [data-pending] { font-size: 16px; }
+[data-one] [data-pending] li { font-size: 16px; }
+[data-one] [data-pending] li p + p, [data-one] [data-pending] li div > a + p { font-size: 14.5px; }
 @media (prefers-reduced-motion: no-preference) { [data-one] [data-one-menu] { transition: width .25s ease; } [data-one][data-dragging] [data-one-menu] { transition: none; } }
 `;

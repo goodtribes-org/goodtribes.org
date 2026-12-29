@@ -10346,6 +10346,37 @@
       "emptyMine": "You have no open tasks right now.",
       "emptyFree": "Nothing is free right now. If you would still like to help, just ask.",
       "emptyFreeTeam": "Nothing is free right now. Is there something more to do?"
+    },
+    "journey": {
+      "title": "The journey",
+      "towards": "This is where we are heading: {dream}",
+      "here": "We are here now",
+      "stepAt": "Step {at} of {of}",
+      "goOn": "Do we go on?",
+      "left": "Left to do in this phase",
+      "leftNone": "All the tasks in this phase are done.",
+      "free": "Free to take",
+      "toMap": "See the map of this phase",
+      "latest": "Latest",
+      "toTimeline": "See everything week by week",
+      "toFeed": "Read the feed",
+      "aside": "Right now",
+      "close": "Close",
+      "results": "Results",
+      "resultsText": "The difference we make, in figures we can stand by.",
+      "own": "What we count ourselves",
+      "ownText": "We add to these as we go. Nobody outside the team has reviewed them.",
+      "ownEmpty": "What would you like to be able to tell people in a year? Start with one figure, such as how many you have helped.",
+      "reviewed": "Reviewed results",
+      "reviewedText": "The figures GoodTribes has reviewed are also shown on the project's first page.",
+      "reviewedEmpty": "Send in a result, with evidence if you have it, and GoodTribes will review it.",
+      "none": "We have no results to show yet.",
+      "goal": "goal {target}",
+      "since": "Changed {time}",
+      "history": "How the figure has changed",
+      "received": "support we received",
+      "about": "About this result",
+      "leftEmpty": "No tasks are linked to this phase yet."
     }
   }
 }

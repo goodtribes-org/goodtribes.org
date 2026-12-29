@@ -11,9 +11,12 @@ import { AddMetricForm, UpdateMetricForm } from "./ImpactForms";
 import { ImpactReportForm, WithdrawReportButton } from "./ImpactReportForm";
 import { ImpactReportCard } from "@/components/ImpactReportCard";
 import { impactReportStatus } from "@/lib/impactReports";
-import { isLeadRole } from "@/lib/authz";
+import { isLeadRole, isSiteAdmin } from "@/lib/authz";
 import { sumByInterval } from "@/lib/recurringFunding";
 import { formatCurrency } from "@/lib/currency";
+import { isOnePlace } from "@/lib/featureFlags";
+import OpenRows, { type OpenRow } from "@/components/resan/OpenRows";
+import { DISPLAY, LEAD, TITLE } from "@/components/resan/styles";
 import WorkspacePageHeader from "@/components/WorkspacePageHeader";
 import { Link } from "@/i18n/navigation";
 
@@ -142,6 +145,69 @@ export default async function ImpactPage({
   const totalMetrics = metrics.length;
   const reports = project.impactReports;
   const verifiedCount = reports.filter((r) => r.verifiedAt !== null).length;
+
+  // One place (#1073): what we count ourselves and what has been reviewed, as rows.
+  // Outside the team only reviewed results show, as on the project's first page.
+  const userId = session?.user?.id ?? null;
+  if (await isOnePlace(userId)) {
+    const [r, tCard, admin] = await Promise.all([
+      getTranslations({ locale, namespace: "OnePlace.journey" }),
+      getTranslations({ locale, namespace: "ImpactReportCard" }),
+      userId ? isSiteAdmin(userId) : false,
+    ]);
+    const inside = admin || (!!role && role !== "FOLLOWER");
+    const n = (v: number) => v.toLocaleString(locale === "sv" ? "sv-SE" : "en-GB");
+    const own: OpenRow[] = metrics.map((m) => ({
+      id: m.id,
+      figure: `${n(m.currentValue)} ${m.unit}`.trim(),
+      text: m.label,
+      meta: [m.targetValue ? r("goal", { target: n(m.targetValue) }) : null, m.updates[0] ? r("since", { time: formatRelative(m.updates[0].createdAt, t) }) : null].filter(Boolean).join(" · "),
+      detail: (
+        <div>
+          <p className={`${DISPLAY} m-0 text-[26px] leading-tight`}>{`${n(m.currentValue)} ${m.unit}`.trim()}</p>
+          <p className="m-0 mt-1 text-[16px] font-semibold text-dark-slate">{m.label}</p>
+          {m.description && <p className="m-0 mt-1 text-[16px] leading-relaxed text-dark-slate/85">{m.description}</p>}
+          {m.updates.length > 0 && (
+            <>
+              <h3 className="m-0 mt-5 text-[16px] font-bold text-dark-slate">{r("history")}</h3>
+              <ul className="m-0 mt-1 list-none divide-y divide-dark-slate/15 p-0">
+                {m.updates.map((u) => (
+                  <li key={u.id} className="py-2.5 text-[16px] text-dark-slate">
+                    <b>{n(u.value)} {m.unit}</b>{u.note && <span className="block">{u.note}</span>}
+                    <span className="block text-[14.5px] text-dark-slate/80">{[u.updatedBy.name, formatRelative(u.createdAt, t)].filter(Boolean).join(" · ")}</span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+          {isOwnerOrAdmin && <div className="mt-4"><UpdateMetricForm metricId={m.id} projectSlug={slug} currentValue={m.currentValue} /></div>}
+        </div>
+      ),
+    }));
+    const reviewed: OpenRow[] = reports.filter((x) => inside || x.verifiedAt).map((x) => ({
+      id: x.id,
+      figure: `${x.valueQualifier === "EXACT" ? "" : `${tCard(`qualifier.${x.valueQualifier}`)} `}${n(x.metricValue)} ${x.metricUnit ?? ""}`.trim(),
+      text: x.metricDescription,
+      meta: [tCard(`status.${impactReportStatus(x)}`), x.kind === "SUPPORT_RECEIVED" ? r("received") : null, x.isCumulative ? tCard("cumulativeBadge") : null].filter(Boolean).join(" · "),
+      detail: <ImpactReportCard report={x} locale={locale} actions={isOwnerOrAdmin && impactReportStatus(x) === "pending" ? <WithdrawReportButton projectSlug={slug} reportId={x.id} /> : undefined} />,
+    }));
+    const part = (title: string, text: string, rows: OpenRow[], add: React.ReactNode) => (rows.length > 0 || isOwnerOrAdmin) && (
+      <section className="mt-9">
+        <h2 className={`${DISPLAY} text-[26px] leading-tight`}>{title}</h2>
+        <p className="m-0 mt-1 max-w-[62ch] text-[16px] leading-relaxed text-dark-slate/85">{text}</p>
+        {rows.length > 0 && <OpenRows rows={rows} />}
+        {isOwnerOrAdmin && <div data-result-add className="mt-3">{add}</div>}
+      </section>
+    );
+    return (
+      <div className="pt-3 sm:px-2 sm:pt-5">
+        <h1 className={TITLE}>{r("results")}</h1>
+        <p className={LEAD}>{own.length + reviewed.length > 0 || isOwnerOrAdmin ? r("resultsText") : r("none")}</p>
+        {part(r("reviewed"), reviewed.length > 0 ? r("reviewedText") : r("reviewedEmpty"), reviewed, <ImpactReportForm projectSlug={slug} />)}
+        {part(r("own"), own.length > 0 ? r("ownText") : r("ownEmpty"), own, <AddMetricForm projectSlug={slug} />)}
+      </div>
+    );
+  }
 
   // Find most recent update across all metrics
   const allUpdates = metrics.flatMap((m) => m.updates);

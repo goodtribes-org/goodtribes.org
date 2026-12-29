@@ -19,7 +19,7 @@ export default function PhaseWorkSummary({ slug, work }: { slug: string; work: G
   const more = work.open - work.openCards.length;
 
   return (
-    <div className="rounded-xl border border-muted-teal/40 bg-white p-4 text-sm">
+    <div data-flat className="rounded-xl border border-muted-teal/40 bg-white p-4 text-sm">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="font-semibold text-dark-slate">{t("workHeading")}</h3>
         <Link href={`/projects/${slug}/tasks`} className="text-xs font-medium text-seagrass hover:underline">

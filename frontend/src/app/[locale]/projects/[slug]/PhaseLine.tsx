@@ -9,6 +9,8 @@ import { Link, usePathname } from "@/i18n/navigation";
 import { DISPLAY_PHASES, toDisplayPhase, type ProjectPhaseValue } from "@/lib/projectPhase";
 import { phaseStepProgress, STEP_PAGES, stepHref } from "@/lib/phaseProgress";
 import { activePhaseFor } from "@/lib/phaseForPath";
+import { useOnePlace } from "@/components/workspace/WorkspaceMode";
+import StepRow from "@/components/resan/StepRow";
 
 type DisplayPhase = Exclude<ProjectPhaseValue, "SPRINT">;
 
@@ -34,6 +36,8 @@ export default function PhaseLine({
   const t = useTranslations("PhaseLine");
   const tPhase = useTranslations("ProjectPhase");
   const tChecklist = useTranslations("ProjectPhaseChecklist");
+  const tRoom = useTranslations("OnePlace.journey");
+  const onePlace = useOnePlace();
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
@@ -87,6 +91,15 @@ export default function PhaseLine({
         })}
       </ul>
     );
+
+  // One place (#1073): the phases are in the menu, so only this phase's steps, and last
+  // the question whether to go on, while the project is here.
+  if (onePlace) {
+    const steps = progress[DISPLAY_PHASES.findIndex((p) => p.value === pagePhase)]?.steps ?? [];
+    const row = steps.map((s) => ({ key: s.key, label: tChecklist(s.key), href: stepHref(slug, pagePhase, s), done: s.done }));
+    if (pagePhase === projectPhase && pagePhase !== "IMPACT") row.push({ key: "gate", label: tRoom("goOn"), href: stepHref(slug, pagePhase, { key: "gate" }), done: false });
+    return <StepRow phase={tPhase(pagePhase)} steps={row} current={currentStepOf(pagePhase, steps) ?? (steps.length > 0 && onStepPage(pagePhase) ? "gate" : null)} />;
+  }
 
   return (
     <nav aria-label={t("navLabel")} className="@container w-full">

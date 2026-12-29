@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import HelpButton from "./HelpButton";
+import { newHomeDisplayFont } from "@/components/ny-startsida/fonts";
 
 // Shared header for every project workspace subpage (Kalender, Wiki,
 // Omröstningar, ...) — see the "Undersidestandarden" design proposal.
@@ -25,7 +26,7 @@ export default function WorkspacePageHeader({
     <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
       <div className="min-w-0">
         <div className="flex items-center gap-2">
-          <h1 className="text-2xl font-bold text-dark-slate">{title}</h1>
+          <h1 data-room-title className="text-2xl font-bold text-dark-slate in-[[data-one]]:[font-family:var(--room-font)]" style={{ "--room-font": newHomeDisplayFont.style.fontFamily } as React.CSSProperties}>{title}</h1>
           {help && <HelpButton text={help} moreHref={helpMoreHref} moreLabel={helpMoreLabel} />}
         </div>
         {description && <p className="mt-1 max-w-prose text-sm text-dark-slate/60">{description}</p>}

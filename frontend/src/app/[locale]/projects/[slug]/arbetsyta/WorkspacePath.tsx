@@ -10,6 +10,7 @@
 // "Ta" goes through the board's own paths (path-actions.ts).
 
 import { useOnePlace } from "@/components/workspace/WorkspaceMode";
+import { DISPLAY } from "@/components/resan/styles";
 import WorkspaceAside, { useCloseAside } from "@/components/workspace/WorkspaceAside";
 import { useEffect, useLayoutEffect, useRef, useState, useTransition } from "react";
 import Image from "next/image";
@@ -493,7 +494,16 @@ export default function WorkspacePath({ data, aside, below, asideTitle, asideOpe
     setCoachNudgeOnPage(true);
     return () => setCoachNudgeOnPage(false);
   }, [showsCoach]);
-  const coachBox = () => me && data.canAct ? (
+  // One place (#1073): what waits for you is said under the map's heading and in the menu;
+  // only the rest is listed here.
+  const coachBox = () => onePlace ? (data.waiting.length > 0 ? (
+    <section>
+      <h3 className={`${DISPLAY} text-[21px] leading-tight`}>{t("waitingTitle")}</h3>
+      <ul className="m-0 mt-2 list-none divide-y divide-dark-slate/15 border-y border-dark-slate/15 p-0">
+        {data.waiting.map((w) => <li key={w.key} className="py-3 text-[16px] text-dark-slate">{w.label} <Link href={w.href} className="font-semibold text-[var(--c)] underline underline-offset-4">{w.cta}</Link></li>)}
+      </ul>
+    </section>
+  ) : null) : me && data.canAct ? (
     <section className="rounded-xl border bg-white p-3.5" style={{ borderColor: LINE }}>
       <div className="mb-2 flex items-center gap-2">
         {hasCoach ? <AgentFace role="coach" size={40} /> : <span className="flex h-7 w-7 items-center justify-center rounded-full text-white" style={{ background: INK }}><Sparkles size={14} /></span>}
@@ -696,7 +706,7 @@ export default function WorkspacePath({ data, aside, below, asideTitle, asideOpe
             {/* Under lg the coach and the decisions are already in the middle
                 (above the path): only one copy at a time (Codex, 1e30ee99). */}
             {asideTop}
-            <div className="hidden flex-col gap-3 lg:flex">{coachBox()}{decisionsBox()}</div>
+            <div className={onePlace ? "hidden flex-col gap-8 lg:flex" : "hidden flex-col gap-3 lg:flex"}>{coachBox()}{decisionsBox()}</div>
             {aside}
           </WorkspaceAside>
         ) : (
