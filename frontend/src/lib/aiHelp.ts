@@ -41,8 +41,8 @@ type Loaded = NonNullable<Awaited<ReturnType<typeof load>>>;
 
 async function tell(userIds: (string | null)[], from: string, h: Loaded, title: string, body?: string) {
   for (const userId of new Set(userIds)) {
-    // Someone who has left the project hears nothing more about it.
-    if (userId && userId !== from && (await isRealMember(h.projectId, userId))) await createNotification({ userId, type: "card_ai_help", title, body, url: cardUrl(h.card) });
+    // Nothing to someone who has left the project, or who can't open it.
+    if (userId && userId !== from && (await isOn(userId)) && (await isRealMember(h.projectId, userId))) await createNotification({ userId, type: "card_ai_help", title, body, url: cardUrl(h.card) });
   }
 }
 
@@ -351,6 +351,8 @@ export async function tellLateAiHelp(now = new Date()): Promise<number> {
   });
   let told = 0;
   for (const h of rows) {
+    // Switched off for them: say it when they can do something about it again.
+    if (!(await isOn(h.askedById))) continue;
     const { count } = await prisma.cardAiHelp.updateMany({ where: { id: h.id, lateToldAt: null }, data: { lateToldAt: now } });
     if (!count) continue;
     await tell([h.askedById], "", h, `Inget utkast till "${h.card.title}" än`, "Vänta lite till, eller ta över själv på kortet.");

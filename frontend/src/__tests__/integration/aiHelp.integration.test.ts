@@ -123,6 +123,13 @@ it("tells the one who asked once when nothing came, and they can take over", asy
   const { cardId, id } = await asked();
   await acceptAiHelp(id, u.niklas, "draft");
   const late = new Date(Date.now() + 3 * DAY);
+  // Switched off meanwhile: no word about something they can't open, and the
+  // reminder is still there for when it is on again.
+  flag = false;
+  expect(await tellLateAiHelp(late)).toBe(0);
+  expect((await row(id)).lateToldAt).toBeNull();
+  expect(await prisma.notification.count({ where: { userId: u.leila } })).toBe(0);
+  flag = true;
   await tellLateAiHelp(late);
   await tellLateAiHelp(late);
   expect(await prisma.notification.count({ where: { userId: u.leila, type: "card_ai_help" } })).toBe(1);
