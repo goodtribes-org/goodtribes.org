@@ -65,7 +65,7 @@ export async function getDayAround(userId: string, projects: { id: string; slug:
     if (who.id === userId || agents.has(who.id)) return [];
     return card
       ? [{ ...base, kind: "done", who, title: card.title, tokens: card.tokenLedger.filter((l) => isWorkPayout(l.reason)).reduce((n, l) => n + l.tokens, 0), href: `/projects/${slug}/tasks?card=${card.id}&fran=mitt` }]
-      : [{ ...base, kind: "joined", who, title: null, tokens: 0, href: `/projects/${slug}/teamet` }];
+      : [{ ...base, kind: "joined", who, title: null, tokens: 0, href: `/projects/${slug}#vi` }];
   }).slice(0, 5);
   const state = await getThanksState(events.map((e) => ({ targetType: "activityEvent", targetId: e.id })), userId);
 

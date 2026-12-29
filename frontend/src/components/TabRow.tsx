@@ -20,7 +20,7 @@ export default function TabRow({ entries, active, label, color, className = "w-f
 
   return (
     <nav className={`mx-auto max-w-[980px] ${className}`} aria-label={label}>
-      <div ref={ref} className="relative flex items-center gap-1 overflow-x-auto [scrollbar-width:none] lg:justify-between">
+      <div ref={ref} className={`relative flex items-center gap-1 overflow-x-auto [scrollbar-width:none] ${entries.length > 3 ? "lg:justify-between" : ""}`}>
         {entries.map((e) => {
           const on = e.key === active;
           return (

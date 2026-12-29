@@ -247,7 +247,7 @@ export function numberChecklist(items: { key: string; parentKey?: string }[], ph
 }
 
 // One fixed color per phase, used everywhere a phase is drawn (the phase
-// bars in PhaseMenuBar/PhaseProgressStrip, PhaseChecklistWidget's progress
+// bars in PhaseMenuBar/PhaseProgressStrip, the phase pages' progress
 // bar, the new homepage's journey section) so the same phase always reads as
 // the same color. The warm-to-green scale from the new homepage design
 // (2026-09-29, docs/plans/fasframsteg-och-overblick.md): yellow → orange →

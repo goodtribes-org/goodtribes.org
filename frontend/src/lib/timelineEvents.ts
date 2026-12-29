@@ -85,7 +85,7 @@ export async function getTimelineEvents(
   for (const m of members) {
     // The one who started it is in the first event already.
     if (agents.has(m.user.id) || swedishDay(m.joinedAt) === start) continue;
-    events.push({ id: m.id, kind: "person", ...happened(m.joinedAt), title: t("joined", { name: m.user.name ?? "?" }), note: null, who: who(m.user), href: `${base}/teamet` });
+    events.push({ id: m.id, kind: "person", ...happened(m.joinedAt), title: t("joined", { name: m.user.name ?? "?" }), note: null, who: who(m.user), href: `${base}#vi` });
   }
   for (const m of milestones) {
     if (m.status === "done") {
@@ -96,7 +96,7 @@ export async function getTimelineEvents(
     const past = c.startsAt <= now;
     events.push({ id: c.id, kind: "event", day: swedishDay(c.startsAt), at: past ? c.startsAt.toISOString() : null, title: c.title, note: c.description, who: who(c.createdBy), href: `${base}/calendar` });
   }
-  for (const b of updates) events.push({ id: b.id, kind: "update", ...happened(b.createdAt), title: b.title, note: null, who: who(b.author), href: `${base}/updates#post-${b.id}` });
+  for (const b of updates) events.push({ id: b.id, kind: "update", ...happened(b.createdAt), title: b.title, note: null, who: who(b.author), href: `${base}/uppdateringar/${b.id}` });
   for (const r of results) {
     const figure = `${r.valueQualifier === "EXACT" ? "" : `${t(`figure.${r.valueQualifier}`)} `}${format.number(r.metricValue)}${r.metricUnit ? ` ${r.metricUnit}` : ""}`;
     events.push({ id: r.id, kind: "result", ...happened(r.verifiedAt!), title: figure, note: r.metricDescription, who: [] });

@@ -1,8 +1,8 @@
-// The pages of a project a visitor reads (the (public) layout): the story and
-// its tabs. `path` is without the locale. The work rooms and /projects/new
+// The pages of a project a visitor reads (the (public) layout): the one page,
+// its news and its finances (the old tabs lead there). `path` is without the locale. The work rooms and /projects/new
 // are not among them.
 export function isProjectPage(path: string): boolean {
-  return /^\/projects\/(?!new(?:\/|$))[^/]+(?:\/(?:stod|teamet|kommentarer|uppdateringar|faq|ekonomi))?\/?$/.test(path);
+  return /^\/projects\/(?!new(?:\/|$))[^/]+(?:\/(?:stod|teamet|kommentarer|uppdateringar(?:\/[^/]+)?|faq|ekonomi))?\/?$/.test(path);
 }
 
 // The foundation's own money, on the same sky.

@@ -1,6 +1,7 @@
 export const dynamic = "force-dynamic";
 
 import { notFoundUnlessVisible } from "@/lib/projectDraftGate";
+import { canViewDraft } from "@/lib/projectVisibility";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma"
 import { auth } from "@/auth";
@@ -41,7 +42,7 @@ export default async function ProjectActivityPage({
 
   // Each source is over-fetched up to the current page's window, so `total` (and thus
   // pagination) grows as the user pages further rather than reflecting the true lifetime count.
-  const allItems = await fetchActivityItems(page * PAGE_SIZE, { projectId: project.id, projectSlug: slug });
+  const allItems = await fetchActivityItems(page * PAGE_SIZE, { projectId: project.id, projectSlug: slug, team: await canViewDraft(project.id, session?.user?.id ?? null) });
   const total = allItems.length;
   const pageItems = allItems.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 

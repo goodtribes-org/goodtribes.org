@@ -59,7 +59,7 @@ export async function createBlogPost(slug: string, formData: FormData) {
         type: "blog_post",
         title: `New update in ${project.title}`,
         body: heading,
-        url: `/projects/${slug}/updates#post-${post.id}`,
+        url: `/projects/${slug}/uppdateringar/${post.id}`,
       })
     )
   );
@@ -78,7 +78,7 @@ export async function createBlogPost(slug: string, formData: FormData) {
           sendEmail({
             to: u.email!,
             subject: `New update in ${project.title}: ${heading}`,
-            html: `<p>Hi ${escapeHtml(u.name ?? "there")},</p><p><strong>${escapeHtml(project.title)}</strong> just posted a new update: <strong>${escapeHtml(heading)}</strong></p><p><a href="${base}/projects/${slug}/updates" style="background:#E85D4A;color:white;padding:10px 20px;border-radius:4px;text-decoration:none;display:inline-block;margin:16px 0;">Read update →</a></p>`,
+            html: `<p>Hi ${escapeHtml(u.name ?? "there")},</p><p><strong>${escapeHtml(project.title)}</strong> just posted a new update: <strong>${escapeHtml(heading)}</strong></p><p><a href="${base}/projects/${slug}/uppdateringar/${post.id}" style="background:#E85D4A;color:white;padding:10px 20px;border-radius:4px;text-decoration:none;display:inline-block;margin:16px 0;">Read update →</a></p>`,
           }).catch(() => {})
         )
     );

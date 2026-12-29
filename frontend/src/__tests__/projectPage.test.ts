@@ -13,8 +13,8 @@ test("white text is readable on every project colour", () => {
 });
 
 test("the sky is for the project's own pages, not the work rooms", () => {
-  for (const p of ["/projects/infos", "/projects/infos/stod", "/projects/newton", "/projects/infos/faq/"]) expect(isProjectPage(p)).toBe(true);
-  for (const p of ["/projects", "/projects/new", "/projects/infos/tasks", "/projects/infos/arbetsyta", "/ideas/1"]) expect(isProjectPage(p)).toBe(false);
+  for (const p of ["/projects/infos", "/projects/infos/stod", "/projects/newton", "/projects/infos/faq/", "/projects/infos/uppdateringar", "/projects/infos/uppdateringar/abc"]) expect(isProjectPage(p)).toBe(true);
+  for (const p of ["/projects", "/projects/new", "/projects/infos/tasks", "/projects/infos/arbetsyta", "/projects/infos/updates/new", "/ideas/1"]) expect(isProjectPage(p)).toBe(false);
 });
 
 describe("storyParts", () => {

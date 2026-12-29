@@ -30,7 +30,7 @@ async function requireLead(slug: string) {
 }
 
 function revalidate(slug: string) {
-  revalidatePath(`/projects/${slug}/stod`);
+  revalidatePath(`/projects/${slug}`);
   revalidatePath(`/projects/${slug}`);
 }
 
@@ -117,7 +117,7 @@ export async function offerResource(slug: string, needId: string, message: strin
   const name = session.user?.name ?? "Någon";
   for (const to of await projectLeadIds(project.id)) {
     if (to === userId) continue;
-    await createNotification({ userId: to, type: "project_resource_offer", title: `${name} kan bidra med ${need.title}`, body: text.slice(0, 140), url: `/projects/${slug}/stod#resurs-${need.id}` });
+    await createNotification({ userId: to, type: "project_resource_offer", title: `${name} kan bidra med ${need.title}`, body: text.slice(0, 140), url: `/projects/${slug}#resurs-${need.id}` });
   }
   revalidate(slug);
   return { ok: true };

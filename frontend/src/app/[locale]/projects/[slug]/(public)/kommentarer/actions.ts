@@ -11,7 +11,7 @@ import { COMMENT_TARGET, MAX_COMMENT_LENGTH, REPLY_TARGET, projectLeadIds } from
 
 type Result = { ok: true } | { error: string };
 
-// A comment or a reply on a project's Kommentarer page (#386). Anyone
+// A comment or a reply in a project's public conversation (#386). Anyone
 // logged in may write, on a published project; on a draft only those who
 // can see it (members, site admins). Replies are one level deep.
 export async function addProjectComment(slug: string, body: string, parentId: string | null): Promise<Result> {
@@ -42,7 +42,7 @@ export async function addProjectComment(slug: string, body: string, parentId: st
   const comment = await prisma.feedComment.create({
     data: { authorId: userId, targetType: parentId ? REPLY_TARGET : COMMENT_TARGET, targetId: parentId ?? project.id, body: text },
   });
-  const url = `/projects/${slug}/kommentarer#c-${parentId ?? comment.id}`;
+  const url = `/projects/${slug}#c-${parentId ?? comment.id}`;
   await runProactiveModeration({ targetType: "FeedComment", targetId: comment.id, authorId: userId, text, url });
 
   // The team hears about every new comment; whoever wrote a comment hears
@@ -60,7 +60,6 @@ export async function addProjectComment(slug: string, body: string, parentId: st
     });
   }
 
-  revalidatePath(`/projects/${slug}/kommentarer`);
   revalidatePath(`/projects/${slug}`);
   return { ok: true };
 }

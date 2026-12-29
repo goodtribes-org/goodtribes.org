@@ -51,7 +51,7 @@ export async function resolveThanksTarget(targetType: ThankableType, targetId: s
       if (!b || b.project?.hiddenAt) return null;
       // A project update (#469) may have no title; its opening words stand in.
       return {
-        recipientId: b.authorId, href: `/projects/${b.projectSlug}/updates#post-${targetId}`,
+        recipientId: b.authorId, href: `/projects/${b.projectSlug}/uppdateringar/${targetId}`,
         projectId: b.project?.id ?? null, kind: "wroteBlogPost", project: b.project?.title, title: b.title || (b.body.length > 60 ? `${b.body.slice(0, 59)}…` : b.body),
       };
     }

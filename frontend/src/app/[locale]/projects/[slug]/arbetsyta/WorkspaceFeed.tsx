@@ -5,16 +5,16 @@ import { fetchActivityItems, getFeedInteractionData } from "@/lib/activityFeed";
 import FeedTabs from "../FeedTabs";
 
 // The project's feed ("Flöde"), with the post box, moved from the project
-// page to the workspace — it's where the team talks. The project page keeps
-// a short "Senaste nytt" box that links to the full feed.
+// page to the workspace — it's where the team talks. The project page
+// shows only what the team tells in its news (#1064).
 const FEED_PREVIEW_SIZE = 10;
 // Activity events about the board, folded into one line in the "Nyheter" tab.
 const TASK_EVENT_TYPES = new Set(["task_created", "task_moved", "task_completed", "todo_completed"]);
 
-export default async function WorkspaceFeed({ projectId, slug, userId }: { projectId: string; slug: string; userId: string | null }) {
+export default async function WorkspaceFeed({ projectId, slug, userId, team }: { projectId: string; slug: string; userId: string | null; team: boolean }) {
   const t = await getTranslations("ProjectDetailPage");
   // Fetched twice as deep so "Nyheter" (people's posts, without task events) still has ten.
-  const feedItems = await fetchActivityItems(FEED_PREVIEW_SIZE * 2, { projectId, projectSlug: slug });
+  const feedItems = await fetchActivityItems(FEED_PREVIEW_SIZE * 2, { projectId, projectSlug: slug, team });
   const pageItems = feedItems.slice(0, FEED_PREVIEW_SIZE);
   const isTaskEvent = (i: (typeof feedItems)[number]) =>
     i.targetType === "activityEvent" && !!i.activityType && TASK_EVENT_TYPES.has(i.activityType);
