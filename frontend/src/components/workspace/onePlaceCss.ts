@@ -31,6 +31,9 @@ export const ONE_PLACE_CSS = `
   [data-one][data-wide-room] #workspace-aside { flex: 0 0 clamp(420px, 30%, 640px); }
 }
 @media (min-width: 2200px) { [data-one] { --z: 1.3; margin-top: calc(-2rem / 1.3); } }
+/* A task open beside the list: with room, the talk stands beside what is to be done. */
+[data-one] #workspace-aside [data-task-frame] { container-type: inline-size; }
+@container (min-width: 900px) { [data-task-body] { grid-template-columns: 1fr 1fr; column-gap: 48px; } [data-task-body] > [data-task-main] { display: grid; gap: 24px; align-content: start; } }
 [data-one] #workspace-aside [data-first-aside] { padding: 0; box-shadow: none; }
 [data-one] #workspace-aside [data-first-aside] > section { border: 0; padding-block: 0 28px; }
 /* The first page is one surface (#1073): who we are across it, the rest in columns. */

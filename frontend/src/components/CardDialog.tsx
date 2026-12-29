@@ -42,6 +42,7 @@ export default function CardDialog({ label, panel, onClose, children }: { label:
         role={panel ? "region" : "dialog"}
         aria-modal={panel ? undefined : "true"}
         aria-label={label}
+        data-task-frame={panel ? "" : undefined}
         tabIndex={-1}
         className={`relative flex w-full flex-col overflow-clip bg-white outline-none ${panel ? "max-h-[calc(100vh-var(--top,0px)-7rem)] rounded-[24px] border border-[#E2E2E0] focus-visible:ring-2 focus-visible:ring-seagrass" : "mx-2 max-h-[94dvh] max-w-[660px] rounded-[28px] shadow-2xl sm:mx-4 sm:max-h-[90vh]"}`}
       >

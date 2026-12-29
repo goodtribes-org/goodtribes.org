@@ -3,7 +3,7 @@
 import { isNotWaitedFor, staysPut } from "@/lib/microTask";
 import { PHASE_OVERVIEW_PATH, phaseOfStep } from "@/lib/projectPhase";
 import { setOpenCard } from "@/lib/openCard";
-import { useState, useTransition, useEffect, useMemo, useCallback, useRef, type ReactNode } from "react";
+import { useState, useTransition, useEffect, useMemo, useCallback, useRef, type CSSProperties, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
@@ -46,6 +46,12 @@ import KanbanListBody from "./KanbanListBody";
 import { inScope, isFree, isMine, startScope, type TaskScope } from "@/lib/taskScope";
 import { createPortal } from "react-dom";
 import { useWideAsideSlot } from "@/components/workspace/WorkspaceAside";
+import { pageAsideMounted } from "@/components/workspace/columns";
+import { useOnePlace } from "@/components/workspace/WorkspaceMode";
+import TaskAside from "./uppgifter/TaskAside";
+import TaskBoard from "./uppgifter/TaskBoard";
+import TaskList from "./uppgifter/TaskList";
+import TaskRoomBar, { LIGHT, MAIN } from "./uppgifter/TaskRoomBar";
 import { KanbanColumn } from "./KanbanColumn";
 import { TokenPayoutDialog } from "./TokenPayoutDialog";
 import { HiddenColumnsMenu } from "./HiddenColumnsMenu";
@@ -123,6 +129,8 @@ export default function KanbanBoard({
   // The three-column workspace's right column, when it shows (#840): the
   // chosen card opens there beside the board instead of as a dialog.
   const asideSlot = useWideAsideSlot();
+  // Ett projekt, en plats (#1073): the same board drawn as one surface (uppgifter/).
+  const onePlace = useOnePlace();
   const [activeCard, setActiveCard] = useState<Card | null>(null);
   const [editingCard, setEditingCard] = useState<Card | null>(null);
   // Tell the coach which card is open (lib/openCard.ts).
@@ -130,6 +138,9 @@ export default function KanbanBoard({
     setOpenCard(editingCard?.id ?? null);
     return () => setOpenCard(null);
   }, [editingCard?.id]);
+  // The open card has the right column to itself.
+  const beside = onePlace && !!editingCard && !!asideSlot;
+  useEffect(() => (beside ? pageAsideMounted() : undefined), [beside]);
   const [moveError, setMoveError] = useState<string | null>(null);
   const [pendingDonePayout, setPendingDonePayout] = useState<{ sourceCol: string; card: Card; seen: string; handIn?: string; answer?: (a: PayoutAnswer) => void } | null>(null);
   const [isNewCard, setIsNewCard] = useState(false);
@@ -144,12 +155,13 @@ export default function KanbanBoard({
   // Alla / Mina / Lediga, chosen once when the page opens (startScope).
   const [scope, setScope] = useState<TaskScope>(() =>
     scopes
-      ? startScope(Object.values(initialColumns).flat() as Card[], currentUserId, isMember, { directLink: !!requestOpenCardId || !!initialStepFilter, free: showFree })
+      ? startScope(Object.values(initialColumns).flat() as Card[], currentUserId, isMember, { directLink: !!requestOpenCardId || !!initialStepFilter, free: showFree, guests: onePlace })
       : "all",
   );
   const locale = useLocale();
   const tStep = useTranslations("ProjectPhaseChecklist");
   const tCard = useTranslations("TaskCard");
+  const tRoom = useTranslations("OnePlace.tasks");
   // ?fran=mitt (Mitt GoodTribes), karta (Hem), tidslinje (its week, ?vecka=),
   // faser (its Fas och steg), oversikt (older links to it) or steg (a
   // step's task list, with ?steg=): the way back, read once from the link
@@ -194,7 +206,7 @@ export default function KanbanBoard({
     });
   }
 
-  const [swimlanesOn, setSwimlanesOn] = useState(true);
+  const [swimlanesOn, setSwimlanesOn] = useState(!onePlace);
   const [, startTransition] = useTransition();
   // One tri-state choice per column — normal (full), narrow (still a real
   // drop target, card list just not shown, for columns like Done that
@@ -620,6 +632,77 @@ export default function KanbanBoard({
     });
   }, []);
 
+  const freeForMe = (c: Card) => isFree(c, currentUserId, isMember);
+  const mayMove = (c: Card) => isLoggedIn && c.source !== "github" && (isMember || c.assigneeId === currentUserId);
+  const filtersEmpty = scope === "all" && !hasFilters;
+  const nothing = onePlace && (
+    <div className="px-2 py-12 text-center">
+      <p className="mx-auto max-w-[46ch] text-[18px] leading-relaxed text-dark-slate">
+        {hasFilters ? t("filtersEmpty") : tRoom(scope === "all" ? (isMember ? "emptyTeam" : "emptyVisitor") : scope === "mine" ? "emptyMine" : isMember ? "emptyFreeTeam" : "emptyFree")}
+      </p>
+      <div className="mt-5 flex justify-center">
+        {hasFilters ? null
+          : scope === "mine" ? freeCount > 0 && <button type="button" onClick={() => setScope("free")} className={LIGHT}>{tRoom("seeFree")}</button>
+          : isMember ? <button type="button" onClick={() => openNewCard("TODO")} className={filtersEmpty ? MAIN : LIGHT}>{tRoom("new")}</button>
+          : <Link href={`/projects/${projectSlug}/faq`} className={MAIN}>{tRoom("ask")}</Link>}
+      </div>
+    </div>
+  );
+  const board = (cols: Columns, lane?: string) => (
+    <TaskBoard
+      key={lane ?? "all"}
+      columns={cols}
+      lane={lane}
+      heading={lane && (lane === "none" ? t("uncategorized") : tShared(CATEGORY_LABEL_KEYS[lane]))}
+      folded={(key) => (columnModes[key] ?? "normal") !== "normal"}
+      onFold={(key, fold) => setColumnMode(key, fold ? "narrow" : "normal")}
+      canDrag={mayMove}
+      isFree={freeForMe}
+      onOpen={setEditingCard}
+      onNew={isMember ? (key) => openNewCard(key, !lane || lane === "none" ? null : lane) : undefined}
+    />
+  );
+  const room = onePlace && (
+    <>
+      <TaskRoomBar
+        intro={tRoom(isMember ? "introTeam" : "intro")}
+        view={viewToggle}
+        scope={scope}
+        scopes={[{ key: "all", count: totalCards }, ...(currentUserId ? [{ key: "mine" as const, count: mineCount }] : []), { key: "free", count: freeCount }]}
+        onScope={setScope}
+        onNew={isMember ? () => openNewCard("TODO") : undefined}
+        filters={{ query: filterQuery, category: filterCategory, priority: filterPriority, assignee: filterAssignee }}
+        onFilters={(f) => {
+          if (f.query !== undefined) setFilterQuery(f.query);
+          if (f.category !== undefined) setFilterCategory(f.category);
+          if (f.priority !== undefined) setFilterPriority(f.priority);
+          if (f.assignee !== undefined) setFilterAssignee(f.assignee);
+        }}
+        members={members}
+        help={{ on: filterHelp, count: helpCount, toggle: () => setFilterHelp((v) => !v) }}
+        step={filterStep ? { label: t("stepFilter", { step: tStep(filterStep as Parameters<typeof tStep>[0]) }), clear: () => { setFilterStep(null); dropParam("steg"); } } : null}
+        lanes={layout === "board" ? { on: swimlanesOn, toggle: () => setSwimlanesOn((v) => !v) } : null}
+      />
+      {layout === "list" ? (
+        <TaskList columns={filteredColumns} isLead={isLead} roomForCheck={isMember} canCheck={mayMove} isFree={freeForMe} onOpen={setEditingCard} onCheck={checkFromList} empty={nothing} />
+      ) : (
+        <DndContext sensors={sensors} onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
+          {Object.values(filteredColumns).every((c) => c.length === 0) && !filtersEmpty ? nothing : (
+            <div className="relative overflow-x-auto pb-4">
+              {swimlanes && Object.keys(swimlanes).length > 0 ? Object.entries(swimlanes).map(([lane, cols]) => board(cols, lane)) : board(filteredColumns)}
+            </div>
+          )}
+          <OnBody>
+            <DragOverlay>{activeCard && <div className="w-60 rotate-1 rounded-2xl bg-white px-3.5 py-3 text-[16px] font-semibold leading-snug text-dark-slate shadow-xl ring-2 ring-[var(--c)]" style={{ "--c": project.color } as CSSProperties}>{activeCard.title}</div>}</DragOverlay>
+          </OnBody>
+        </DndContext>
+      )}
+      {layout === "list" && !beside && (
+        <TaskAside mine={scope === "mine" ? [] : allCards.filter((c) => isMine(c, currentUserId))} free={scope === "free" ? [] : allCards.filter(freeForMe)} onOpen={setEditingCard} onScope={setScope} />
+      )}
+    </>
+  );
+
   return (
     <div>
       {moveError && (
@@ -630,10 +713,11 @@ export default function KanbanBoard({
       )}
       {/* Where the person came from (?fran=, #840): a named way back. */}
       {backLink && (
-        <Link ref={backLinkRef} href={backLink.href} className="mb-2 inline-flex text-sm font-semibold text-seagrass hover:underline">
+        <Link ref={backLinkRef} href={backLink.href} className={`mb-2 inline-flex font-semibold hover:underline ${onePlace ? "min-h-11 items-center px-2 text-[15px] text-[var(--c)]" : "text-sm text-seagrass"}`}>
           ← {backLink.label}
         </Link>
       )}
+      {room || <>
       {/* Toolbar: title+help, add button, filters centered, view toggle */}
       <div className="flex items-center gap-3 mb-2 flex-wrap">
         {leading}
@@ -868,6 +952,7 @@ export default function KanbanBoard({
         </OnBody>
       </DndContext>
       )}
+      </>}
 
       <ChunkErrorBoundary>
         {editingCard && (asideSlot ? (ui: React.ReactElement) => createPortal(ui, asideSlot) : (ui: React.ReactElement) => ui)(

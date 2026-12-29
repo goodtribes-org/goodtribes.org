@@ -16,6 +16,7 @@ import { setCardNeedsHelp } from "@/app/[locale]/projects/[slug]/(workspace)/kan
 import { saveFirstTask } from "@/app/[locale]/projects/[slug]/first-task-actions";
 import { isForOthers } from "@/lib/microTask";
 import { takeCard } from "@/app/[locale]/projects/[slug]/arbetsyta/path-actions";
+import { useOnePlace } from "@/components/workspace/WorkspaceMode";
 import CardAiHelp from "@/components/CardAiHelp";
 import CardAwaitingDecision from "@/components/CardAwaitingDecision";
 import CardDialog from "@/components/CardDialog";
@@ -81,6 +82,9 @@ function TaskCardImpl({ card, project, members, currentUserId, isMember, isLead,
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
   const [saved, setSaved] = useState(false);
+  // Ett projekt, en plats (#1073): where the task just taken is found again.
+  const onePlace = useOnePlace();
+  const [taken, setTaken] = useState(false);
   const talk = useRef<HTMLTextAreaElement>(null);
 
   const steps = useMemo(() => c.subtasks ?? [], [c.subtasks]);
@@ -148,6 +152,7 @@ function TaskCardImpl({ card, project, members, currentUserId, isMember, isLead,
     }
     const me = members.find((m) => m.id === currentUserId) ?? null;
     patch({ assigneeId: currentUserId, assignee: me ?? (currentUserId ? { id: currentUserId, name: t("you") } : null) });
+    setTaken(true);
   });
   const giveBack = () => run(async () => {
     const res = isMember && !c.forManyFromId ? await updateCard(card.id, { assigneeId: null }) : await abandonCard(card.id);
@@ -156,6 +161,7 @@ function TaskCardImpl({ card, project, members, currentUserId, isMember, isLead,
     // The task is still open for others; one's own card of it is gone.
     if (c.forManyFromId) return window.location.assign(`/${locale}/projects/${card.projectSlug}/tasks`);
     patch({ assigneeId: null, assignee: null, claimedAt: null });
+    setTaken(false);
   });
 
   // The last step ticked hands the card in on the server, so for whoever has
@@ -275,7 +281,10 @@ function TaskCardImpl({ card, project, members, currentUserId, isMember, isLead,
               {view === "done" && !byAgent && payee && <p role="status" className="m-0 mt-4 rounded-2xl bg-[var(--t)] p-4 text-[17px] font-semibold leading-snug text-[#1D2B26]">{mine ? t("doneYou", { count: payee.tokens }) : t("doneOther", { name: who, count: payee.tokens })}</p>}
               {c.needsHelpAt && view !== "done" && canWork && <div className="mt-4 grid gap-2 rounded-2xl bg-[#FFF1D6] p-4"><CardHelpToggle card={c} onSaved={patch} /></div>}
 
-              <div className="mt-6 grid gap-6">
+              {onePlace && taken && view === "mine" && <p role="status" className="m-0 mt-4 rounded-2xl bg-[var(--t)] p-4 text-[17px] font-semibold leading-snug text-[#1D2B26]">{t("takenWhere")}</p>}
+
+              <div data-task-body className="mt-6 grid gap-6">
+                <div data-task-main className="contents">
                 {result && <Block title={result.authorId === currentUserId ? t("resultYou") : t("result", { name: result.author.name ?? t("someone") })}><Bubble name={result.author.name ?? who} image={faces.get(result.authorId)}>{htmlToPreviewText(result.body)}</Bubble></Block>}
                 {c.firstTaskWhy && <Block title={t("why")}><p className={`m-0 text-[17px] leading-relaxed ${INK}`}>{c.firstTaskWhy}</p></Block>}
                 {c.description && <Block title={t("what")}><div className={`prose max-w-none break-words text-[17px] leading-relaxed ${INK}`} dangerouslySetInnerHTML={{ __html: sanitizeHtml(c.description) }} /></Block>}
@@ -322,6 +331,7 @@ function TaskCardImpl({ card, project, members, currentUserId, isMember, isLead,
                   </div>
                 )}
                 {isMember && !locked && <CardAiHelp cardId={card.id} canAsk={view !== "done" && !c.forMany} />}
+                </div>
                 <TaskTalk card={c} hideId={result?.id} faces={faces} currentUserId={currentUserId} canTalk={isMember || (mine && !!c.openToPublic)} inputRef={talk} onChange={patch} />
               </div>
 
@@ -418,7 +428,7 @@ function TaskCardImpl({ card, project, members, currentUserId, isMember, isLead,
                 <div className="flex flex-wrap items-center gap-2"><button type="button" disabled={busy} onClick={take} className={SOLID}>{t("take")}</button>{isMember && <button type="button" onClick={() => talk.current?.focus()} className={SOFT}><MessageCircle aria-hidden className="h-5 w-5" />{t("askFirst")}</button>}</div>
                 <p className="m-0 mt-2 text-[14px] text-[#56605B]">{!isMember && c.forMany ? tFirst("sheetWhoSeesMany") : t("canGiveBack")}</p>
               </>
-            ) : <Link href={`/projects/${card.projectSlug}/stod#forsta-uppgifter`} className={SOLID}>{t(c.firstTaskChoose ? "signUp" : "take")}</Link>)}
+            ) : <Link href={onePlace ? `/projects/${card.projectSlug}?take=${card.id}` : `/projects/${card.projectSlug}/stod#forsta-uppgifter`} className={SOLID}>{t(c.firstTaskChoose ? "signUp" : "take")}</Link>)}
             {showFooter && view === "mine" && !ask && (
               <div className="flex flex-wrap items-center gap-2">
                 <button type="button" disabled={busy} onClick={() => open("finish", takeHandInDraft(card.id))} className={SOLID}><Check aria-hidden className="h-5 w-5" />{t("finish")}</button>

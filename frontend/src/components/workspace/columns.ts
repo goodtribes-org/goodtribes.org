@@ -117,5 +117,15 @@ export function pageAsideMounted() {
 }
 export const useHasPageAside = () => useSyncExternalStore(subscribe, () => pageAsides > 0, () => false);
 
+// A wide room's page read as a list (Uppgifter): it keeps the middle's width,
+// so the right column has its own.
+let reading = false;
+export function setReadingRoom(next: boolean) {
+  if (next === reading) return;
+  reading = next;
+  emit();
+}
+export const useReadingRoom = () => useSyncExternalStore(subscribe, () => reading, () => false);
+
 /** Asks whatever has the right column to show itself (the menu's Överblick). */
 export const OPEN_ASIDE_EVENT = "gt:open-aside";
