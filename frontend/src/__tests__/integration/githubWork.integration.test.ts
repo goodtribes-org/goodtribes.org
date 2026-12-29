@@ -3,7 +3,6 @@
 import { prisma } from "@/lib/prisma";
 import { githubExtraDoneBySlug, githubWorkCounts, payGithubWork, saveRepoWork } from "@/lib/githubWork";
 import type { RawIssue } from "@/lib/githubWorkRules";
-import { STEWARD } from "@/lib/aiAgents";
 
 const ai = { nodes: [{ commit: { message: "x\n\nCo-Authored-By: Claude <noreply@anthropic.com>" } }] };
 const issue = (number: number, login: string, withAi: boolean, state = "CLOSED"): RawIssue => ({
@@ -29,14 +28,15 @@ describe("githubWork (integration)", () => {
     await prisma.user.delete({ where: { id: owner.id } });
   });
 
-  it("splits AI work with the foundation, waits for the unknown, and never pays twice", async () => {
+  it("pays the whole value also for work done with AI, waits for the unknown, and never pays twice", async () => {
     let s = await connect({ anna: owner.id });
     await saveRepoWork(s.id, { issues: [issue(1, "anna", true), issue(2, "anna", false), issue(3, "okand", false)], pulls: [] });
     // Two runs at once (the button and the cron): each piece is claimed once.
     const runs = await Promise.all([payGithubWork(s.id), payGithubWork(s.id)]);
     expect(runs.reduce((n, r) => n + r.paid, 0)).toBe(2);
-    const steward = await prisma.user.findUniqueOrThrow({ where: { email: STEWARD.email }, select: { id: true } });
-    expect([await sum(owner.id), await sum(steward.id)]).toEqual([30, 10]);
+    expect(await sum(owner.id)).toBe(40);
+    // Nothing went to anyone else, the foundation included.
+    expect(await prisma.tokenLedger.count({ where: { projectSlug: slug, userId: { not: owner.id } } })).toBe(0);
 
     // Reopened and finished again.
     await saveRepoWork(s.id, { issues: [issue(1, "anna", true, "OPEN")], pulls: [] });
@@ -47,7 +47,9 @@ describe("githubWork (integration)", () => {
     s = await prisma.githubWorkSource.create({ data: { projectId: project.id, repo: "org/repo", payees: { anna: owner.id }, payFrom: new Date() } });
     await saveRepoWork(s.id, { issues: [issue(1, "anna", true), issue(2, "anna", false)], pulls: [] });
     await payGithubWork(s.id);
-    expect([await sum(owner.id), await sum(steward.id)]).toEqual([30, 10]);
+    expect(await sum(owner.id)).toBe(40);
+    // Nothing went to anyone else, the foundation included.
+    expect(await prisma.tokenLedger.count({ where: { projectSlug: slug, userId: { not: owner.id } } })).toBe(0);
 
     // Counted once when it is also a card on the board.
     await prisma.kanbanCard.create({ data: { projectSlug: slug, title: "x", column: "DONE", source: "github", githubItemId: "i1", githubRepoName: "Org/Repo", githubNumber: 1, createdById: owner.id } });

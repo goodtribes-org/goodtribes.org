@@ -47,7 +47,7 @@ export async function setGithubPayee(id: string, login: string, userId: string):
 
 export async function startGithubPayout(id: string): Promise<GithubWorkResult> {
   await requireAdminSession();
-  const source = await prisma.githubWorkSource.findUnique({ where: { id }, select: { payees: true, works: { where: { paidAt: null }, select: { workers: true, aiAssisted: true } } } });
+  const source = await prisma.githubWorkSource.findUnique({ where: { id }, select: { payees: true, works: { where: { paidAt: null }, select: { workers: true } } } });
   if (!source) return { ok: false, reason: "project" };
   const payees = parsePayees(source.payees);
   if (!source.works.some((w) => workPayouts(w, payees))) return { ok: false, reason: "nothing" };

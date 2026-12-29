@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { agentUserIds } from "@/lib/aiAgents";
-import { awardStewardTokens, awardTokens } from "@/lib/tokens";
+import { awardTokens } from "@/lib/tokens";
 import { createNotification } from "@/lib/notify";
 import { fetchRepoWork, isGithubConfigured } from "@/lib/github";
 import { logger } from "@/lib/logger";
@@ -77,14 +77,13 @@ export async function payGithubWork(sourceId: string): Promise<{ paid: number; t
         const claimed = await tx.githubWork.updateMany({ where: { id: w.id, paidAt: null }, data: { paidAt: new Date() } });
         if (!claimed.count) return false;
         for (const p of payouts) {
-          const award = {
+          await awardTokens(tx, {
+            userId: p.userId,
             projectSlug: source.project.slug,
             tokens: p.tokens,
             reason: `GitHub ${source.repo}#${w.number}: ${w.title}`.slice(0, 500),
-            idempotencyKey: `github-work:${source.projectId}:${source.repo.toLowerCase()}#${w.number}:${p.userId ?? "steward"}`,
-          };
-          if (p.userId) await awardTokens(tx, { ...award, userId: p.userId });
-          else await awardStewardTokens(tx, award);
+            idempotencyKey: `github-work:${source.projectId}:${source.repo.toLowerCase()}#${w.number}:${p.userId}`,
+          });
         }
         return true;
       });
@@ -92,7 +91,7 @@ export async function payGithubWork(sourceId: string): Promise<{ paid: number; t
       paid++;
       for (const p of payouts) {
         tokens += p.tokens;
-        if (p.userId) perPerson.set(p.userId, (perPerson.get(p.userId) ?? 0) + p.tokens);
+        perPerson.set(p.userId, (perPerson.get(p.userId) ?? 0) + p.tokens);
       }
     } catch (err) {
       // Left unpaid, so the next run tries it again.

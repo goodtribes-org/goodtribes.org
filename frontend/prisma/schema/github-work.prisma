@@ -39,6 +39,7 @@ model GithubWork {
   url        String
   // Who did it, as GitHub logins: the PR's author, else the assignees.
   workers    String[]
+  // Only noted: the payout is the same with or without AI (#1067).
   aiAssisted Boolean          @default(false)
   finishedAt DateTime
   paidAt     DateTime?

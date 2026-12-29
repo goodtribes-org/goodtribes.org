@@ -3042,7 +3042,7 @@
   },
   "GithubWorkAdmin": {
     "heading": "Arbete på GitHub",
-    "intro": "Färdiga ärenden i ett publikt repo, och mergade PR:er utan ärende, räknas som klart arbete i projektet. Varje arbete ger {tokens} Tribe Tokens. Är det skrivet med AI går hälften till Stiftelsen GoodTribes, utan röst.",
+    "intro": "Färdiga ärenden i ett publikt repo, och mergade PR:er utan ärende, räknas som klart arbete i projektet. Varje arbete ger {tokens} Tribe Tokens. Alla går till den som gjort arbetet, oavsett verktyg.",
     "project": "Projektets adress (slug)",
     "repo": "Repo, till exempel goodtribes-org/goodtribes.org",
     "add": "Lägg till och hämta",
@@ -3060,9 +3060,7 @@
     "works": "{count, plural, one {# arbete} other {# arbeten}}",
     "noWorker": "Utan känd person",
     "preview": "Så delas det ut",
-    "steward": "Stiftelsen GoodTribes (utan röst)",
     "share": "{tokens} tokens · röstandel {before} % → {after} %",
-    "tokensOnly": "{tokens} tokens",
     "pay": "Dela ut och slå på",
     "payConfirm": "Det här delar ut {tokens} Tribe Tokens nu och ger tokens för nytt arbete framöver. Det går inte att ångra med ett klick.",
     "payYes": "Ja, dela ut",

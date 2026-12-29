@@ -6,9 +6,9 @@ import { PRIORITY_TOKEN_VALUES } from "@/lib/priorityTokens";
 // A PR that closes an issue is the same work, so it never counts twice, and a
 // bot's PR (dependency bumps) is nobody's work.
 //
-// What it pays (Niklas, 2026-12-22): the same as a card with normal priority.
-// Work written with AI is split evenly between the people and the stewardship
-// account (Stiftelsen GoodTribes, no vote).
+// What it pays: the same as a card with normal priority, all of it to whoever
+// did the work. Which tools they used, AI included, makes no difference
+// (Niklas, 2026-12-29, #1067; it used to be split with the foundation).
 
 export const GITHUB_WORK_TOKENS = PRIORITY_TOKEN_VALUES.normal;
 
@@ -85,21 +85,19 @@ export function parsePayees(raw: unknown): Record<string, string> {
   return Object.fromEntries(Object.entries(raw).filter((e): e is [string, string] => typeof e[1] === "string" && !!e[1]));
 }
 
-export type WorkPayout = { userId: string | null; tokens: number };
+export type WorkPayout = { userId: string; tokens: number };
 
 /**
- * Who a piece of work pays; userId null is the stewardship account. Null when
- * someone who did it isn't connected to a member yet: it then waits whole,
- * rather than being paid in parts.
+ * Who a piece of work pays. Null when someone who did it isn't connected to a
+ * member yet: it then waits whole, rather than being paid in parts.
  */
-export function workPayouts(work: { workers: string[]; aiAssisted: boolean }, payees: Record<string, string>): WorkPayout[] | null {
+export function workPayouts(work: { workers: string[] }, payees: Record<string, string>): WorkPayout[] | null {
   if (work.workers.length === 0) return null;
   const people = work.workers.map((w) => payees[w]);
   if (people.some((p) => !p)) return null;
-  const pool = work.aiAssisted ? GITHUB_WORK_TOKENS / 2 : GITHUB_WORK_TOKENS;
   const share = new Map<string, number>();
-  for (const p of people) share.set(p, (share.get(p) ?? 0) + pool / people.length);
-  return [...[...share].map(([userId, tokens]) => ({ userId, tokens })), ...(work.aiAssisted ? [{ userId: null, tokens: GITHUB_WORK_TOKENS - pool }] : [])];
+  for (const p of people) share.set(p, (share.get(p) ?? 0) + GITHUB_WORK_TOKENS / people.length);
+  return [...share].map(([userId, tokens]) => ({ userId, tokens }));
 }
 
 const REPO = /^[A-Za-z0-9-]+\/[A-Za-z0-9._-]+$/;
