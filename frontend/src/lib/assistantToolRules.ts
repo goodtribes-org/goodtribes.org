@@ -333,7 +333,7 @@ export const HELP_TOOLS: ToolDef[] = [
     name: "release_work",
     description: "Lämnar tillbaka uppgiften så att någon annan kan ta den. Använd det när underlaget inte räcker eller medlemmen ber om det.",
     scope: "HELP",
-    inputSchema: { type: "object", properties: { task: { type: "string" } }, required: ["task"], additionalProperties: false },
+    inputSchema: { type: "object", properties: { task: { type: "string" }, version: { type: "integer" }, kind: { type: "string", enum: ["draft", "check"] } }, required: ["task", "version", "kind"], additionalProperties: false },
   },
 ];
 

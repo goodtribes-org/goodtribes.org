@@ -36,6 +36,15 @@ export default async function AuthorizePage({ params, searchParams }: { params: 
   }
   const canHelp = await isFeatureEnabled("ai-hjalp", session.user.id);
   const asked = scopeFromRequest(q.scope);
+  // Asked for one task only: never offer more in its place.
+  if (asked === "HELP" && !canHelp) {
+    return (
+      <div className="mx-auto max-w-md px-4 py-16">
+        <h1 className="text-xl font-bold text-dark-slate">{t("helpOffTitle")}</h1>
+        <p className="mt-2 text-[14px] text-dark-slate/70">{t("helpOff")}</p>
+      </div>
+    );
+  }
   return (
     <div className="mx-auto max-w-md px-4 py-12">
       <ConsentForm
@@ -45,7 +54,7 @@ export default async function AuthorizePage({ params, searchParams }: { params: 
         redirectUri={redirectUri}
         codeChallenge={q.code_challenge!}
         state={q.state ?? null}
-        scope={asked === "HELP" && !canHelp ? "SUGGEST" : asked}
+        scope={asked}
         canHelp={canHelp}
         host={new URL(redirectUri).host}
       />

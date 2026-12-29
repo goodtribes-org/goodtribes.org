@@ -8193,7 +8193,9 @@
     "help_mine_draft": "You're helping",
     "help_mine_check": "You're checking",
     "help_check": "Needs a check",
-    "help_draft": "Needs a draft"
+    "help_draft": "Needs a draft",
+    "helpOffTitle": "AI help is switched off",
+    "helpOff": "AI help is switched off right now, so nothing was connected. Your AI has not been given access to anything."
   },
   "ProposableFields": {
     "document": {
@@ -10076,7 +10078,7 @@
     "linksHint": "Three at most, one per line. They start with https.",
     "when": "I'll read and answer by",
     "days": "{count, plural, =1 {tomorrow at 16:00} other {in # days, at 16:00}}",
-    "shared": "What you write here, the card's title and the project's short description are shared with whoever helps and their AI. Nothing else on the card is.",
+    "shared": "Whoever helps and their AI get what you write here, the card's title and the project's short description. The team can read the material too. Nothing else on the card is shared.",
     "waiting": "Waiting for someone to help",
     "canYou": "Can your AI help {name}?",
     "canYouCheck": "Can your AI look for mistakes in {name}'s draft?",
@@ -10136,6 +10138,13 @@
     "e_busy": "You already have a task. Finish it or give it back first.",
     "e_waiting": "You already have a request for AI help on another card. Answer that one first.",
     "e_taken": "Someone else got there first.",
-    "e_changed": "Something has happened since you opened the card. This is how it is now."
+    "e_changed": "Something has happened since you opened the card. This is how it is now.",
+    "savedBefore": "Show the draft you saved before",
+    "youAsked": "You asked for:",
+    "choose": "The check changed the text while you were writing. Which one do you want to send?",
+    "useTheirs": "Use the checked one",
+    "keepMine": "Keep mine",
+    "lookCheck": "See if the check is done",
+    "checkDone": "Thank you! The check is done. {name} reads it and sends the draft."
   }
 }

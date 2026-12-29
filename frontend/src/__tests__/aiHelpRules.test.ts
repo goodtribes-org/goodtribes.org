@@ -20,6 +20,8 @@ describe("who can take what", () => {
     const h = { ...base, status: "CHECKING" as const, helperId: "niklas" };
     expect(mayTakeCheck(h, "niklas", now)).toBe(false);
     expect(mayTakeCheck(h, "omar", now)).toBe(true);
+    // The one who asked reads it when it is sent, not before.
+    expect(mayTakeCheck(h, "leila", now)).toBe(false);
     expect(mayTakeCheck({ ...h, checkerId: "omar", checkerUntil: later }, "ali", now)).toBe(false);
     expect(mayTakeCheck({ ...h, checkerId: "omar", checkerUntil: before }, "ali", now)).toBe(true);
     expect(mayTakeCheck({ ...h, checkedAt: before }, "ali", now)).toBe(false);
@@ -44,9 +46,12 @@ it("shows the corrected text, and what was sent once it is", () => {
 });
 
 it("the task as text has all of it and nothing empty", () => {
-  const s = briefAsText({ project: "Cykelköket", card: "Inbjudan", about: null, need: "Skriv", material: "", links: [], changeNote: "Plats", previous: "Hej" });
+  const s = briefAsText({ project: "Cykelköket", card: "Inbjudan", about: null, need: "Skriv", material: "", links: [], changeNote: "Plats", previous: "Hej" }, "sv");
   expect(s).toMatch(/Cykelköket[\s\S]*Inbjudan[\s\S]*Skriv[\s\S]*Hej[\s\S]*Plats/);
   expect(s).not.toMatch(/null|undefined|Länkar/);
+  const en = briefAsText({ project: "Bikes", card: "Invite", about: null, need: "Write", material: "Sat", links: ["https://a.se"], changeNote: "Place", previous: "Hi" }, "en");
+  expect(en).toMatch(/^Project: Bikes/);
+  expect(en).not.toMatch(/[åäö]|Uppgift/);
 });
 
 describe("a HELP connection", () => {

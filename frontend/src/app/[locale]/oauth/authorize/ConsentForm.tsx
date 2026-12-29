@@ -9,9 +9,11 @@ import { answerAssistant } from "./actions";
 export default function ConsentForm(props: { clientName: string; userName: string; clientId: string; redirectUri: string; codeChallenge: string; state: string | null; scope: AssistantScopeName; canHelp: boolean; host: string }) {
   const t = useTranslations("AssistantConnect");
   const [scope, setScope] = useState<AssistantScopeName>(props.scope);
+  const [off, setOff] = useState(false);
   const [pending, start] = useTransition();
   const answer = (approve: boolean) => start(async () => {
-    await answerAssistant({ clientId: props.clientId, redirectUri: props.redirectUri, codeChallenge: props.codeChallenge, state: props.state, scope, approve });
+    const res = await answerAssistant({ clientId: props.clientId, redirectUri: props.redirectUri, codeChallenge: props.codeChallenge, state: props.state, scope, approve });
+    if (res?.helpOff) setOff(true);
   });
   const options: [AssistantScopeName, string, string, typeof Eye][] = [
     ["READ", t("scopeRead"), t("scopeReadHelp"), Eye],
@@ -39,6 +41,7 @@ export default function ConsentForm(props: { clientName: string; userName: strin
         <ShieldCheck size={16} className="mt-0.5 shrink-0 text-amber-700" />
         {t("neverDo")}
       </div>
+      <p role="alert" className="mt-4 text-[14px] font-semibold text-[#A32D2D] empty:hidden">{off ? t("helpOff") : ""}</p>
       <div className="mt-5 flex gap-2">
         <button type="button" disabled={pending} onClick={() => answer(true)} className="flex-1 rounded-lg bg-coral px-4 py-2.5 text-[14px] font-bold text-white disabled:opacity-50">{t("approve")}</button>
         <button type="button" disabled={pending} onClick={() => answer(false)} className="rounded-lg border border-[#E4E4DF] px-4 py-2.5 text-[14px] font-semibold text-dark-slate">{t("deny")}</button>

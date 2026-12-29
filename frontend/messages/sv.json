@@ -8193,7 +8193,9 @@
     "help_mine_draft": "Du hjälper till",
     "help_mine_check": "Du kontrollerar",
     "help_check": "Behöver kontrolleras",
-    "help_draft": "Behöver ett utkast"
+    "help_draft": "Behöver ett utkast",
+    "helpOffTitle": "AI-hjälpen är avstängd",
+    "helpOff": "AI-hjälpen är avstängd just nu, så inget har kopplats. Din AI har inte fått tillgång till något."
   },
   "ProposableFields": {
     "document": {
@@ -10076,7 +10078,7 @@
     "linksHint": "Högst tre, en per rad. De ska börja med https.",
     "when": "Jag läser och svarar senast",
     "days": "{count, plural, =1 {i morgon klockan 16} other {om # dagar, klockan 16}}",
-    "shared": "Det du skriver här, kortets rubrik och projektets korta beskrivning delas med den som hjälper till och deras AI. Inget annat på kortet följer med.",
+    "shared": "Den som hjälper till och personens AI får det du skriver här, kortets titel och projektets korta beskrivning. Teamet kan också läsa underlaget. Inget annat på kortet delas.",
     "waiting": "Väntar på någon som vill hjälpa till",
     "canYou": "Kan din AI hjälpa {name}?",
     "canYouCheck": "Kan din AI leta fel i utkastet från {name}?",
@@ -10136,6 +10138,13 @@
     "e_busy": "Du har redan en uppgift. Gör klart den eller lämna tillbaka den först.",
     "e_waiting": "Du har redan en fråga om AI-hjälp på ett annat kort. Svara på den först.",
     "e_taken": "Någon annan hann före.",
-    "e_changed": "Det har hänt något sedan du öppnade kortet. Här är det som gäller nu."
+    "e_changed": "Det har hänt något sedan du öppnade kortet. Här är det som gäller nu.",
+    "savedBefore": "Visa det tidigare sparade utkastet",
+    "youAsked": "Ni bad om:",
+    "choose": "Kontrollen ändrade texten medan du skrev. Vilken vill du skicka?",
+    "useTheirs": "Använd den kontrollerade",
+    "keepMine": "Behåll min",
+    "lookCheck": "Titta om kontrollen är klar",
+    "checkDone": "Tack! Kontrollen är klar. {name} läser den och skickar utkastet."
   }
 }
