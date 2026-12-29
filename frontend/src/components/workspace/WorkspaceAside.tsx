@@ -4,7 +4,7 @@ import { createContext, useContext, useEffect, useRef, useState, type ReactNode 
 import { createPortal } from "react-dom";
 import { useTranslations } from "next-intl";
 import { Lightbulb, PanelRight, X } from "lucide-react";
-import { setAsideClosed, useAsideClosed } from "./columns";
+import { OPEN_ASIDE_EVENT, pageAsideMounted, setAsideClosed, useAsideClosed, useHasPageAside } from "./columns";
 import { newHomeDisplayFont } from "@/components/ny-startsida/fonts";
 import { useDialogFocus } from "@/lib/useDialogFocus";
 
@@ -38,7 +38,11 @@ export function useCloseAside() {
 // ("Visa stöd i steget", Codex 1e30ee99).
 // focusOnHash: an element id in the content. Arriving with #<id> opens the
 // sheet on narrow screens and moves focus there (a link from elsewhere).
-export default function WorkspaceAside({ title, openLabel, focusOnHash, stepSupport, children }: { title: string; openLabel?: string; stepSupport?: boolean; focusOnHash?: string; children: ReactNode }) {
+// fallback (#1073): the frame's own overview, which has the column only while
+// the page fills it with nothing. Opened from the menu, so it has no button in
+// the middle. sheetOnly: never as a column (beside a board, which needs the room).
+// orInline (#1073): without room for the column the content stands where it is in the page.
+export default function WorkspaceAside({ title, openLabel, focusOnHash, stepSupport, fallback = false, sheetOnly = false, orInline = false, children }: { title: string; openLabel?: string; stepSupport?: boolean; focusOnHash?: string; fallback?: boolean; sheetOnly?: boolean; orInline?: boolean; children: ReactNode }) {
   const t = useTranslations("WorkspaceAside");
   const [slot, setSlot] = useState<HTMLElement | null>(null);
   const [openerSlot, setOpenerSlot] = useState<HTMLElement | null>(null);
@@ -46,7 +50,9 @@ export default function WorkspaceAside({ title, openLabel, focusOnHash, stepSupp
   // Closed by the person: the column goes and the "Visa …" button comes, in a
   // wide window too.
   const closed = useAsideClosed();
-  const wide = isWide && !closed;
+  const wide = isWide && !closed && !sheetOnly;
+  const hasPageAside = useHasPageAside();
+  useEffect(() => (fallback ? undefined : pageAsideMounted()), [fallback]);
   const [open, setOpen] = useState(false);
   // Whether focus is in the supporting content (the column or the sheet), so
   // it can follow when the window crosses the breakpoint (Codex, #840).
@@ -83,6 +89,23 @@ export default function WorkspaceAside({ title, openLabel, focusOnHash, stepSupp
     return () => cancelAnimationFrame(id);
   }, [wide, headingId]);
 
+  // The menu's Överblick. The column that was closed comes back; otherwise the sheet opens.
+  const quiet = fallback && hasPageAside;
+  const inline = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (quiet) return;
+    const show = () => {
+      if (isWide && !sheetOnly) setAsideClosed(false);
+      else if (!orInline) setOpen(true);
+      else {
+        inline.current?.scrollIntoView({ block: "start" });
+        inline.current?.focus({ preventScroll: true });
+      }
+    };
+    window.addEventListener(OPEN_ASIDE_EVENT, show);
+    return () => window.removeEventListener(OPEN_ASIDE_EVENT, show);
+  }, [quiet, isWide, sheetOnly, orInline]);
+
   // Arriving with #<focusOnHash>: open the sheet (narrow) and focus the target
   // once it's there (after the sheet has taken focus itself). A plain
   // arrival leaves the sheet closed.
@@ -108,7 +131,10 @@ export default function WorkspaceAside({ title, openLabel, focusOnHash, stepSupp
     return () => window.clearInterval(id);
   }, [hashTarget, wide, open]);
 
-  if (!slot) return null;
+  // Before the browser knows how wide it is, a wide window leaves the place empty.
+  if (!slot) return orInline ? <div className="xl:hidden">{children}</div> : null;
+  if (quiet) return null;
+  if (orInline && !wide) return <div ref={inline} tabIndex={-1} role="group" aria-label={title} className="scroll-mt-28 outline-none">{children}</div>;
 
   const body = (
     <section aria-label={title} data-step-support={stepSupport ? "" : undefined} className={stepSupport ? "flex max-w-[520px] flex-col gap-5 xl:min-h-full" : "flex flex-col gap-3 xl:min-h-full"}>
@@ -133,6 +159,9 @@ export default function WorkspaceAside({ title, openLabel, focusOnHash, stepSupp
   if (wide) return createPortal(body, slot);
   const close = () => setOpen(false);
 
+  const sheet = open && createPortal(<Sheet title={title} onClose={close} closeLabel={t("close")}><CloseAsideContext.Provider value={close}>{body}</CloseAsideContext.Provider></Sheet>, document.body);
+  if (fallback) return sheet || null;
+
   const opener = (
     <div className="flex justify-end">
       <button
@@ -149,7 +178,7 @@ export default function WorkspaceAside({ title, openLabel, focusOnHash, stepSupp
         {stepSupport ? <Lightbulb aria-hidden className="h-4 w-4 text-action" strokeWidth={2} /> : <PanelRight aria-hidden className="h-4 w-4" strokeWidth={2} />}
         {openLabel ?? t("show", { title })}
       </button>
-      {open && createPortal(<Sheet title={title} onClose={close} closeLabel={t("close")}><CloseAsideContext.Provider value={close}>{body}</CloseAsideContext.Provider></Sheet>, document.body)}
+      {sheet}
     </div>
   );
   return openerSlot ? createPortal(opener, openerSlot) : opener;
@@ -158,6 +187,12 @@ export default function WorkspaceAside({ title, openLabel, focusOnHash, stepSupp
 function Sheet({ title, onClose, closeLabel, children }: { title: string; onClose: () => void; closeLabel: string; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   useDialogFocus(ref, onClose, () => document.querySelector<HTMLElement>("[data-aside-opener]"));
+  // The sheet hangs on the page itself, so the project's color comes along.
+  const [color] = useState(() => {
+    const frame = document.querySelector("[data-one]");
+    const of = frame && getComputedStyle(frame);
+    return of ? ({ "--c": of.getPropertyValue("--c"), "--t": of.getPropertyValue("--t") } as React.CSSProperties) : undefined;
+  });
   return (
     <div className="fixed inset-0 z-[10000] flex justify-end bg-dark-slate/30" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div
@@ -167,6 +202,7 @@ function Sheet({ title, onClose, closeLabel, children }: { title: string; onClos
         aria-modal="true"
         aria-label={title}
         tabIndex={-1}
+        style={color}
         className="relative h-full w-full max-w-xl overflow-y-auto bg-[#FBFBF9] p-4 pt-12 shadow-xl outline-none sm:p-6 sm:pt-14"
       >
         <button

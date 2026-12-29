@@ -23,7 +23,7 @@ import { hasProjectRole, isRealMember, PROJECT_LEAD_ROLES, isSiteAdmin } from "@
 import { getAutoDoneKeys } from "@/lib/projectSignals";
 import PhaseSteps, { type PhaseStep } from "./PhaseSteps";
 import DreamCanvasAside from "./DreamCanvasAside";
-import { isFeatureEnabled } from "@/lib/featureFlags";
+import { hasThreeColumns } from "@/lib/featureFlags";
 import type { StepCard } from "./StepCards";
 import { sanitizeHtml } from "@/lib/sanitizeHtml";
 import { getFieldProvenance } from "@/lib/fieldProvenance";
@@ -183,7 +183,7 @@ export default async function IdeaOverviewPage({
   const isRealMemberHere = isLead || (await isRealMember(project.id, session.user.id));
   // The three-column workspace (#840): sharing and help move from above the
   // step to the right column, and the canvas step shows one block at a time.
-  const threeColumns = await isFeatureEnabled("arbetsyta-tre-kolumner", session.user.id);
+  const threeColumns = await hasThreeColumns(session.user.id);
   const canLogInterviews = isRealMemberHere;
 
   // The steps of the phase, in #201's order, each with where it stands: done

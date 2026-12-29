@@ -38,8 +38,33 @@ const FrameContext = createContext<{
   opened: Record<string, string>;
   markOpened: (topicId: string) => void;
   setGuest: (f: ForumListItem | null) => void;
+  /** Inside a project (#1073): the forum's addresses stay in it. */
+  project?: string;
 }>({ forums: [], readAt: {}, opened: {}, markOpened: () => {}, setGuest: () => {} });
 export const useFrame = () => useContext(FrameContext);
+
+/** Where a forum's topics are: under /messages, or in the project the visitor is in. */
+export function useForumLinks(place: { kind: "project" | "org"; slug: string }) {
+  const { project } = useFrame();
+  const inside = project === place.slug && place.kind === "project" ? `/projects/${project}/samtal` : null;
+  return {
+    inside: !!inside,
+    all: inside ?? forumHref(place),
+    room: (id: string) => (inside ? `${inside}?rum=${id}` : `/messages/${id}`),
+    topic: (id: string, messageId: string) => (inside ? `${inside}?rum=${id}&m=${messageId}` : `/messages/${id}?m=${messageId}`),
+  };
+}
+
+const nobody = () => {};
+/** The forum in the project's own frame (/projects/[slug]/samtal). */
+export function ProjectForumFrame({ slug, children }: { slug: string; children: React.ReactNode }) {
+  const [opened, setOpened] = useState<Record<string, string>>({});
+  const markOpened = useCallback((id: string) => setOpened((o) => ({ ...o, [id]: new Date().toISOString() })), []);
+  // As under /messages: the coach's sentence would cover the send button.
+  useEffect(() => { setCoachNudgeOnPage(true); return () => setCoachNudgeOnPage(false); }, []);
+  const context = useMemo(() => ({ forums: [], readAt: {}, opened, markOpened, setGuest: nobody, project: slug }), [opened, markOpened, slug]);
+  return <FrameContext.Provider value={context}><div data-forum className="-mx-4 flex flex-col sm:-mx-6 [&>section]:!shadow-none">{children}</div></FrameContext.Provider>;
+}
 
 const row = (on: boolean) => `flex w-full items-center gap-3 rounded-2xl p-2.5 text-left hover:bg-[#EEF4F0] ${on ? "md:bg-[#E3F1E6]" : ""}`;
 

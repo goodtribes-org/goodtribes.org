@@ -11,7 +11,7 @@ import type { ForumPlace, TopicRow } from "@/lib/forum";
 import { areaKey, areaName, isNewTopic, topicLines } from "@/lib/forumRules";
 import { BOX, DISPLAY } from "../projects/[slug]/pageStyle";
 import { markRoomRead } from "./actions";
-import { forumHref, useFrame } from "./ConversationsFrame";
+import { useForumLinks, useFrame } from "./ConversationsFrame";
 import ForumHeader, { useAreaLabel, WhyNotWrite } from "./ForumHeader";
 import NewTopic from "./NewTopic";
 import { Face, Faces, muted, primary, quiet } from "./style";
@@ -36,8 +36,9 @@ export default function ForumView({ place, topics, nextShow, roomId, me, startWr
   const events = useUserEvents();
   const writable = place.rooms.filter((r) => r.canPost);
   const [writing, setWriting] = useState(startWriting && writable.length > 0);
-  const base = forumHref(place);
-  const here = roomId ? `/messages/${roomId}` : base;
+  const links = useForumLinks(place);
+  const base = links.all;
+  const here = roomId ? links.room(roomId) : base;
 
   // Coming here is reading it. What was new keeps its dot: the frame
   // remembers when you last read, from before this visit.
@@ -86,7 +87,7 @@ export default function ForumView({ place, topics, nextShow, roomId, me, startWr
             {place.rooms.length > 1 && (
               <nav aria-label={t("showLabel")} className="mt-4 flex flex-wrap gap-2">
                 <Link href={base} aria-current={!roomId ? "true" : undefined} className={pill(!roomId)}>{t("all")}</Link>
-                {place.rooms.map((r) => <Link key={r.id} href={`/messages/${r.id}`} aria-current={roomId === r.id ? "true" : undefined} className={pill(roomId === r.id)}>{label(areaKey(r.name), areaName(r.name))}</Link>)}
+                {place.rooms.map((r) => <Link key={r.id} href={links.room(r.id)} aria-current={roomId === r.id ? "true" : undefined} className={pill(roomId === r.id)}>{label(areaKey(r.name), areaName(r.name))}</Link>)}
               </nav>
             )}
             {none && <p className={`mt-6 text-base ${muted}`}>{t("nothingHere")}</p>}
@@ -95,7 +96,7 @@ export default function ForumView({ place, topics, nextShow, roomId, me, startWr
                 const { heading, rest } = topicLines(x);
                 return (
                   <li key={x.id}>
-                    <Link href={`/messages/${x.roomId}?m=${x.id}`} className="group flex w-full items-start gap-3 py-4 text-left sm:gap-4">
+                    <Link href={links.topic(x.roomId, x.id)} className="group flex w-full items-start gap-3 py-4 text-left sm:gap-4">
                       <Face name={x.author.name} image={x.author.image} size={44} />
                       <span className="min-w-0 flex-1">
                         <span className={`${DISPLAY} block text-balance break-words text-[19px] font-bold leading-snug text-dark-slate group-hover:underline`}>

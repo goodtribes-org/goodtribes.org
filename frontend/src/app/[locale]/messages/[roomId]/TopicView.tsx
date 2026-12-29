@@ -11,7 +11,7 @@ import type { ForumPlace } from "@/lib/forum";
 import { areaKey, areaName, topicLines } from "@/lib/forumRules";
 import { BOX, DISPLAY } from "../../projects/[slug]/pageStyle";
 import { deleteRoomMessage, editRoomMessage, markRoomRead, toggleReaction, topicToCard } from "../actions";
-import { forumHref, useFrame } from "../ConversationsFrame";
+import { useForumLinks, useFrame } from "../ConversationsFrame";
 import ForumHeader, { useAreaLabel, WhyNotWrite } from "../ForumHeader";
 import { act, Face, muted } from "../style";
 import { whenLabel } from "../when";
@@ -25,6 +25,7 @@ export default function TopicView({ place, roomId, topic: first, answers: initia
   const label = useAreaLabel();
   const locale = useLocale();
   const { markOpened } = useFrame();
+  const links = useForumLinks(place);
   const [topic, setTopic] = useState(first);
   const [answers, setAnswers] = useState(initial);
   const [editing, setEditing] = useState<string | null>(null);
@@ -98,7 +99,7 @@ export default function TopicView({ place, roomId, topic: first, answers: initia
 
   return (
     <section aria-label={place.name} className={`${BOX} flex min-h-0 flex-1 flex-col`}>
-      <ForumHeader place={place} back={forumHref(place)} />
+      <ForumHeader place={place} back={links.all} />
       <div ref={list} data-scroller tabIndex={0} role="region" aria-label={lines.heading || t("topic")} className="min-h-0 flex-1 overflow-y-auto px-4 py-5 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-seagrass/40 sm:px-6">
         <article id={`msg-${topicId}`}>
           <div className="flex items-center gap-3">

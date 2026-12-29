@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { Send } from "lucide-react";
 import { COACH_CORNER_EVENT, isCoachDockAvailable, openCoachDock } from "@/components/CoachDock";
 import { useCloseAside } from "./WorkspaceAside";
+import { useOnePlace } from "./WorkspaceMode";
 
 /** "Fråga coachen …" at the bottom of the support column (#929): the question
  *  opens the coach's panel as the person's own message. Nothing when there's
@@ -13,6 +14,7 @@ import { useCloseAside } from "./WorkspaceAside";
 export default function CoachAsk() {
   const t = useTranslations("CoachAsk");
   const closeAside = useCloseAside();
+  const onePlace = useOnePlace();
   const [available, setAvailable] = useState(false);
   const [text, setText] = useState("");
   useEffect(() => {
@@ -21,7 +23,7 @@ export default function CoachAsk() {
     window.addEventListener(COACH_CORNER_EVENT, update);
     return () => window.removeEventListener(COACH_CORNER_EVENT, update);
   }, []);
-  if (!available) return null;
+  if (!available || onePlace) return null;
   return (
     <form
       data-coach-ask

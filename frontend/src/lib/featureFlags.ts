@@ -70,6 +70,11 @@ export const FEATURE_FLAGS = {
     description:
       "Projektets arbetsyta med menyn till vänster, arbetet i mitten och det som stödjer arbetet till höger (till exempel hela Social Lean Canvas bredvid Drömfasens steg). Faslinjen överst visar faserna som symboler, och bara den fas man är i visar sina steg. Av (standard): arbetsytan som förut.",
   },
+  "projektet-pa-en-plats": {
+    label: "Projektet på en plats",
+    description:
+      "Projektets sida och arbetsytan är ett: samma meny till vänster för alla (Uppgifter, Resan, Samtal, Dokument, Beslut, Ekonomi, Teamet), arbetet i mitten och det som hjälper till höger. Vad var och en får läsa och göra är oförändrat. Av (standard): projektsidan och arbetsytan var för sig, som förut.",
+  },
 } as const satisfies Record<string, { label: string; description: string; requiresAi?: boolean }>;
 
 export type FeatureFlagKey = keyof typeof FEATURE_FLAGS;
@@ -112,6 +117,15 @@ export async function isFeatureEnabled(key: FeatureFlagKey, userId?: string | nu
   const state = await getFeatureFlagState(key);
   if (state !== "ADMINS_ONLY") return evaluateFeatureFlag(state, false);
   return evaluateFeatureFlag(state, userId ? await isSiteAdmin(userId) : false);
+}
+
+/** Ett projekt, en plats (#1073): the project's page and its workspace in one frame. */
+export const isOnePlace = (userId?: string | null) => isFeatureEnabled("projektet-pa-en-plats", userId);
+
+/** The work in three columns: in the older workspace (#840), or because the whole project is. */
+export async function hasThreeColumns(userId?: string | null): Promise<boolean> {
+  const [one, three] = await Promise.all([isOnePlace(userId), isFeatureEnabled("arbetsyta-tre-kolumner", userId)]);
+  return one || three;
 }
 
 export async function setFeatureFlagState(key: FeatureFlagKey, state: FeatureFlagState, updatedById: string | null) {

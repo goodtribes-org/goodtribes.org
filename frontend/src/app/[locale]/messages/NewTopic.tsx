@@ -9,7 +9,7 @@ import type { MentionItem } from "@/components/mentionSuggestion";
 import type { ForumPlace } from "@/lib/forum";
 import { areaKey, areaName, TITLE_MAX } from "@/lib/forumRules";
 import { sendRoomMessage } from "./actions";
-import { forumHref, useFrame } from "./ConversationsFrame";
+import { forumHref, useForumLinks, useFrame } from "./ConversationsFrame";
 import { useAreaLabel } from "./ForumHeader";
 import { AttachmentPicker, type UploadedAttachment } from "./[roomId]/AttachmentPicker";
 import { field, muted, primary, quiet } from "./style";
@@ -29,6 +29,7 @@ export default function NewTopic({ place, rooms, roomId, mentionables, onCancel 
   const label = useAreaLabel();
   const router = useRouter();
   const { forums } = useFrame();
+  const links = useForumLinks(place);
   const [carried, setCarried] = useState(false);
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
@@ -58,7 +59,7 @@ export default function NewTopic({ place, rooms, roomId, mentionables, onCancel 
       try {
         const sent = await sendRoomMessage(room, body.replace(/<[^>]*>/g, "").trim() ? body : "", undefined, files.map((f) => f.id), title);
         dropDraft();
-        router.push(`/messages/${room}?m=${sent.id}`);
+        router.push(links.topic(room, sent.id));
         router.refresh();
       } catch { setError(t("failed")); }
     });

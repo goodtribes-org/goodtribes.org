@@ -9,6 +9,7 @@
 // above the path). Everything here is the project's real data; a tick or a
 // "Ta" goes through the board's own paths (path-actions.ts).
 
+import { useOnePlace } from "@/components/workspace/WorkspaceMode";
 import WorkspaceAside, { useCloseAside } from "@/components/workspace/WorkspaceAside";
 import { useEffect, useLayoutEffect, useRef, useState, useTransition } from "react";
 import Image from "next/image";
@@ -480,10 +481,12 @@ export default function WorkspacePath({ data, aside, below, asideTitle, asideOpe
   // ── Coachen: lifted to the top; what it says here is built by rules, no model call ──
   // Without the coach (AI off for the site), the box still shows what waits for you.
   const waiting = data.decisions.length;
-  const hasCoach = !!data.coach?.available;
+  // In the project's one frame the coach is in the corner only (#1073); the box keeps what waits.
+  const onePlace = useOnePlace();
+  const hasCoach = !!data.coach?.available && !onePlace;
   const nudge = hasCoach && level !== "OFF" ? data.coach!.nudge : null;
   const nudgeWaits = nudge?.kind === "waiting";
-  const showsCoach = !!(me && data.canAct);
+  const showsCoach = !!(me && data.canAct) && !onePlace;
   // The box says the coach's sentence, so the corner bubble doesn't say it again.
   useEffect(() => {
     if (!showsCoach) return;

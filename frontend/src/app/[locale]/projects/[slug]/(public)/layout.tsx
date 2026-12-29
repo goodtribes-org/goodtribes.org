@@ -6,6 +6,9 @@ import ProjectMenuRow from "../ProjectMenuRow";
 import ProjectSky from "../ProjectSky";
 import { pageColor } from "@/lib/projectColor";
 import { toProxyUrl } from "@/lib/storageUrl";
+import { auth } from "@/auth";
+import { isOnePlace } from "@/lib/featureFlags";
+import ProjectFrame from "../ProjectFrame";
 
 // Every page of a project a visitor reads — Projektet, Stöd, Teamet,
 // Kommentarer, Uppdateringar, FAQ — shares the menu row and the card on top;
@@ -16,6 +19,8 @@ import { toProxyUrl } from "@/lib/storageUrl";
 export default async function ProjectPublicLayout({ children, params }: { children: React.ReactNode; params: Promise<{ slug: string; locale: string }> }) {
   const { slug, locale } = await params;
   await notFoundUnlessVisible(slug);
+  // Ett projekt, en plats (#1073): the same frame as the work; the card is then the first page's own.
+  if (await isOnePlace((await auth())?.user?.id)) return <ProjectFrame slug={slug} open>{children}</ProjectFrame>;
   const project = await prisma.project.findUnique({ where: { slug }, select: { id: true, sdgGoals: true, storyColor: true, coverImageUrl: true } });
   if (!project) notFound();
   const color = pageColor(project);

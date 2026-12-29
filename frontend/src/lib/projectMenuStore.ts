@@ -22,6 +22,8 @@ export type ProjectMenuContext = {
   isCommercial?: boolean;
   /** The three-column workspace: on wide screens the rooms are a column of their own. */
   roomsBeside?: boolean;
+  /** Ett projekt, en plats (#1073): the page has the project's whole menu, on every screen. */
+  onePlace?: boolean;
 };
 
 type Listener = () => void;

@@ -30,7 +30,7 @@ import { DraftCta, FieldGrid, FocusBox, GateClosed } from "../_overview/parts";
 import PhaseSteps, { type PhaseStep } from "../ide/PhaseSteps";
 import PhaseStepAside from "../_overview/PhaseStepAside";
 import type { StepCard } from "../ide/StepCards";
-import { isFeatureEnabled } from "@/lib/featureFlags";
+import { hasThreeColumns } from "@/lib/featureFlags";
 import FillJobBar from "../_overview/FillJobBar";
 import { fillJobState } from "@/lib/aiJobs";
 import PlanFields from "./PlanFields";
@@ -189,7 +189,7 @@ export default async function UppstartOverviewPage({
   const inUppstart = project.phase === "PILOT";
   if (inUppstart) steps.push({ key: "gate", anchor: "fasgrind", status: gateDecision ? "done" : "empty", label: t("gateHeading") });
   // #840: in the three-column workspace the step's tasks are in the right column.
-  const threeColumns = await isFeatureEnabled("arbetsyta-tre-kolumner", session.user.id);
+  const threeColumns = await hasThreeColumns(session.user.id);
   const assigneeIds = [...new Set(cards.map((c) => c.assigneeId).filter((id): id is string => !!id))];
   const assigneeRows = threeColumns && assigneeIds.length ? await prisma.user.findMany({ where: { id: { in: assigneeIds } }, select: { id: true, name: true, image: true } }) : [];
   const cardsByStep: Record<string, StepCard[]> = {};

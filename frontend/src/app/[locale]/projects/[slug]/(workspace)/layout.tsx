@@ -11,7 +11,8 @@ import { isCommercialLegalType } from "@/lib/legalType";
 import { countProjectInbox } from "@/lib/projectInbox";
 import { isOnlyGuest } from "@/lib/projectGuests";
 import GuestNav from "../GuestNav";
-import { isFeatureEnabled } from "@/lib/featureFlags";
+import { isFeatureEnabled, isOnePlace } from "@/lib/featureFlags";
+import ProjectFrame from "../ProjectFrame";
 import WorkspaceFrame from "../WorkspaceFrame";
 import VisitMark from "../VisitMark";
 
@@ -40,6 +41,9 @@ export default async function WorkspaceLayout({
       </div>
     );
   }
+
+  // Ett projekt, en plats (#1073): one frame and one menu for the whole project.
+  if (await isOnePlace(session?.user?.id)) return <ProjectFrame slug={slug}>{children}</ProjectFrame>;
 
   const [isOwner, checklistItems, threeColumns] = await Promise.all([
     session?.user?.id
