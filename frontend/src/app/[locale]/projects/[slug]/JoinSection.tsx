@@ -20,6 +20,7 @@ export function JoinButton({
   label,
   className,
   founderVeto,
+  roomy = false,
 }: {
   projectId: string;
   slug: string;
@@ -28,6 +29,8 @@ export function JoinButton({
   founderVeto?: FounderVetoMode;
   label?: string;
   className?: string;
+  /** On the first page in the one frame (#1073): the same form, larger and across the row. */
+  roomy?: boolean;
 }) {
   const t = useTranslations("JoinSection");
   const tVeto = useTranslations("FounderVeto");
@@ -40,20 +43,22 @@ export function JoinButton({
 
   if (sent || existingStatus === "pending") {
     return (
-      <p className="text-sm text-dark-slate/50 italic">{t("joinRequestSent")}</p>
+      <p className={roomy ? "text-base font-semibold text-dark-slate" : "text-sm text-dark-slate/50 italic"}>{t("joinRequestSent")}</p>
     );
   }
 
   return open ? (
-    <div className="border border-muted-teal rounded-lg p-4 space-y-3">
-      <p className="text-sm font-medium">{t("requestToJoinHeading")}</p>
-      {founderVeto && <p className="text-xs text-dark-slate/60" data-founder-veto={founderVeto}>{tVeto(`badge.${founderVeto}`)}</p>}
+    <div className={roomy ? "w-full space-y-3 rounded-[20px] bg-white p-4 shadow-sm ring-1 ring-dark-slate/15" : "border border-muted-teal rounded-lg p-4 space-y-3"}>
+      <p className={roomy ? "text-[17px] font-semibold text-dark-slate" : "text-sm font-medium"}>{t("requestToJoinHeading")}</p>
+      {founderVeto && <p className={roomy ? "text-[15px] leading-snug text-dark-slate" : "text-xs text-dark-slate/60"} data-founder-veto={founderVeto}>{tVeto(`badge.${founderVeto}`)}</p>}
       <textarea
         value={message}
         onChange={(e) => setMessage(e.target.value)}
         rows={3}
         placeholder={t("joinMessagePlaceholder")}
-        className="w-full border border-muted-teal rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-seagrass resize-none"
+        aria-label={t("joinMessagePlaceholder")}
+        autoFocus={roomy}
+        className={roomy ? "w-full rounded-xl border border-dark-slate/50 px-3 py-2 text-base" : "w-full border border-muted-teal rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-seagrass resize-none"}
       />
       <div className="flex gap-2">
         <button
@@ -65,13 +70,13 @@ export function JoinButton({
               setOpen(false);
             });
           }}
-          className="bg-seagrass text-white text-sm font-medium px-4 py-1.5 rounded-md hover:opacity-90 disabled:opacity-60 transition-opacity"
+          className={roomy ? "min-h-11 rounded-full bg-[#D14F00] px-5 text-base font-semibold text-white hover:bg-[#B84500] disabled:opacity-60" : "bg-seagrass text-white text-sm font-medium px-4 py-1.5 rounded-md hover:opacity-90 disabled:opacity-60 transition-opacity"}
         >
           {isPending ? t("sendingButton") : t("sendRequestButton")}
         </button>
         <button
           onClick={() => setOpen(false)}
-          className="text-sm text-dark-slate/50 hover:text-dark-slate px-4 py-1.5"
+          className={roomy ? "min-h-11 px-3 text-base text-dark-slate underline underline-offset-4" : "text-sm text-dark-slate/50 hover:text-dark-slate px-4 py-1.5"}
         >
           {t("cancelButton")}
         </button>

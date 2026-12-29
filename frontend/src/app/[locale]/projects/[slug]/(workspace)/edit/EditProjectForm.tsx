@@ -17,6 +17,7 @@ import RichTextEditor from "@/components/RichTextEditor";
 import { SdgIcon } from "@/components/SdgIcon";
 import { SDG_NUMBERS, sdgLabelsFor } from "@/lib/sdg";
 import { getNextPhase, isValidProjectPhase, getChecklistForPhase, type ProjectPhaseValue } from "@/lib/projectPhase";
+import { MAX_VISION } from "@/lib/storyRules";
 import { CATEGORIES } from "@/lib/categories";
 import { MAX_NEW_SKILLS_PER_SAVE, MAX_SKILL_NAME_LENGTH } from "@/lib/skillLimits";
 
@@ -41,6 +42,7 @@ interface Props {
     title: string;
     slogan: string | null;
     summary: string | null;
+    vision: string | null;
     description: string | null;
     phase: string;
     publishedAt: string | null;
@@ -163,7 +165,7 @@ export default function EditProjectForm({ slug, projectId, showTranslationSugges
       )}
 
       {/* Cover image */}
-      <div>
+      <div id="bild" className="scroll-mt-28">
         <label className="block text-sm font-medium text-dark-slate mb-2">
           {t("coverImageLabel")} <span className="text-dark-slate/50 font-normal">{t("optionalSuffix")}</span>
         </label>
@@ -249,6 +251,18 @@ export default function EditProjectForm({ slug, projectId, showTranslationSugges
         </label>
         <input type="hidden" name="description" value={description} />
         <RichTextEditor content={description} onChange={setDescription} />
+      </div>
+
+      <div>
+        <label htmlFor="vision" className="mb-1 block text-sm font-medium text-dark-slate">
+          {t("visionLabel")} <span className="font-normal text-dark-slate/70">{t("visionHint")}</span>
+        </label>
+        <textarea
+          id="vision" name="vision" rows={3} maxLength={MAX_VISION}
+          defaultValue={initial.vision ?? ""}
+          placeholder={t("visionPlaceholder")}
+          className="w-full scroll-mt-28 rounded-md border border-muted-teal px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-coral"
+        />
       </div>
 
       {showTranslationSuggest && (

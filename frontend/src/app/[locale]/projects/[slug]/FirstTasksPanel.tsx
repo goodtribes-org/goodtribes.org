@@ -152,7 +152,9 @@ function TakeSheet({ task, slug, projectTitle, userId, textLang, onClose, onDone
 
 // textLang: the language the project's own cards are written in (contentLocale),
 // so a Swedish task on the English page is read out as Swedish.
-export default function FirstTasksPanel({ tasks, slug, projectTitle, userId, textLang }: { tasks: OpenFirstTask[]; slug: string; projectTitle: string; userId: string | null; textLang?: string }) {
+// rows (#1073): a plain list in the right column, without the one that already
+// stands in the line of what I can do now (it can still be opened with ?take=).
+export default function FirstTasksPanel({ tasks, slug, projectTitle, userId, textLang, rows: asRows }: { tasks: OpenFirstTask[]; slug: string; projectTitle: string; userId: string | null; textLang?: string; rows?: { without: string | null } }) {
   const t = useTranslations("FirstTasks");
   const router = useRouter();
   const [open, setOpen] = useState<OpenFirstTask | null>(null);
@@ -198,7 +200,24 @@ export default function FirstTasksPanel({ tasks, slug, projectTitle, userId, tex
   // a refresh doesn't remount it and lose "sent".
   return (
     <div id="forsta-uppgifter" tabIndex={-1} className="scroll-mt-24 outline-none">
-      {tasks.length > 0 && (
+      {asRows && (
+        <ul className="mt-3 divide-y divide-dark-slate/15 border-y border-dark-slate/15 empty:mb-3 empty:border-b-0">
+          {tasks.filter((x) => x.id !== asRows.without).map((task) => {
+            const said = task.mine ? t(task.mine.handedIn ? "seeMine" : "continueMine") : task.myOffer === "PENDING" ? t("myOffer_PENDING") : task.full ? t("full") : task.time ? t(`time_${task.time}`) : "";
+            const row = "flex min-h-[52px] w-full min-w-0 items-center gap-3 py-2 text-left text-base leading-snug text-dark-slate";
+            const inner = <><span lang={textLang} className="min-w-0 flex-1 hyphens-auto break-words font-semibold">{task.title}</span><span className="max-w-[45%] shrink-0 text-right text-[15px]">{said}</span></>;
+            return (
+              <li key={task.id} className="flex items-center gap-3">
+                {task.mine ? <a href={`/${locale}/projects/${slug}/tasks?card=${task.mine.id}`} className={`${row} hover:underline`}>{inner}</a>
+                  : task.full || task.myOffer === "PENDING" ? <span className={row}>{inner}</span>
+                  : <button type="button" data-take-button={task.id} onClick={() => setOpen(task)} className={`${row} hover:underline`}>{inner}</button>}
+                {task.myOffer === "PENDING" && !task.mine && <button type="button" onClick={() => startTransition(async () => { await withdrawOffer(task.id); router.refresh(); })} className="min-h-11 shrink-0 text-[15px] underline underline-offset-4">{t("withdraw")}</button>}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      {!asRows && tasks.length > 0 && (
       <>
       <p className="mb-3 text-sm leading-snug text-dark-slate/75">{t("panelIntro")}</p>
       <ul className="flex flex-col gap-2.5">

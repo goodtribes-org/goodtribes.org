@@ -17,7 +17,8 @@ export default function ShareButton({
   // "header": a plain share icon sized like the site header's other icons.
   // "block": fills its container, sized like the project page's Gilla button.
   // "pill": the round button on a coloured top; its panel hangs from the nearest positioned parent.
-  variant?: "icon" | "button" | "header" | "block" | "pill";
+  // "light": the same on a white page (#1073).
+  variant?: "icon" | "button" | "header" | "block" | "pill" | "light";
 }) {
   const t = useTranslations("ShareButton");
   const [open, setOpen] = useState(false);
@@ -46,6 +47,7 @@ export default function ShareButton({
     }
   }
 
+  const hangs = variant === "pill" || variant === "light";
   const encodedUrl = encodeURIComponent(url);
   const encodedTitle = encodeURIComponent(title);
   const destinations = [
@@ -58,7 +60,7 @@ export default function ShareButton({
   ];
 
   return (
-    <div className={variant === "pill" ? "contents" : variant === "block" ? "relative block w-full" : "relative inline-block"}>
+    <div className={hangs ? "contents" : variant === "block" ? "relative block w-full" : "relative inline-block"}>
       {variant === "header" ? (
         <button
           onClick={() => setOpen((o) => !o)}
@@ -74,12 +76,12 @@ export default function ShareButton({
             <path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4" />
           </svg>
         </button>
-      ) : variant === "pill" ? (
+      ) : hangs ? (
         <button
           type="button"
           onClick={() => setOpen((o) => !o)}
           aria-expanded={open}
-          className={`${PILL} gap-2 border-2 border-white/70 hover:bg-white hover:text-[#1B1F1D] focus-visible:outline-current`}
+          className={variant === "light" ? "inline-flex min-h-[52px] items-center justify-center gap-2 rounded-full bg-white px-5 text-base font-semibold text-dark-slate shadow-sm ring-1 ring-dark-slate/15 hover:bg-[var(--t)]" : `${PILL} gap-2 border-2 border-white/70 hover:bg-white hover:text-[#1B1F1D] focus-visible:outline-current`}
         >
           <Share2 className="h-5 w-5" aria-hidden /> {t("shareTitle")}
         </button>
@@ -109,7 +111,7 @@ export default function ShareButton({
       )}
 
       {open && (
-        <div className={`absolute z-50 mt-2 w-80 max-w-full ${variant === "pill" ? "left-0 top-full" : "right-0"} border border-muted-teal/40 rounded-lg p-4 bg-white shadow-lg`}>
+        <div className={`absolute z-50 mt-2 w-80 max-w-full ${hangs ? "left-0 top-full" : "right-0"} border border-muted-teal/40 rounded-lg p-4 bg-white shadow-lg`}>
           <div className="flex items-center justify-between mb-3">
             <h3 className="text-sm font-semibold text-dark-slate">{t("shareTitle")}</h3>
             <button

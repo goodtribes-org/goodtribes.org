@@ -4,6 +4,7 @@ import { auth } from "@/auth";
 import { diffSkills } from "@/lib/projectNeedRules";
 import { findOrCreateSkill, normalizeSkillNames, MAX_NEW_SKILLS_PER_SAVE } from "@/lib/skills";
 import { prisma } from "@/lib/prisma"
+import { MAX_VISION } from "@/lib/storyRules";
 import { recordHumanEdits } from "@/lib/fieldProvenance";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -131,6 +132,8 @@ export async function updateProject(slug: string, formData: FormData) {
 
   const slogan = (formData.get("slogan") as string | null)?.trim() || null;
   const summary = (formData.get("summary") as string | null)?.trim() || null;
+  // Where the project is going (#1073), at the end of its first page.
+  const vision = formData.has("vision") ? (formData.get("vision") as string).trim().slice(0, MAX_VISION) || null : undefined;
   const descriptionRaw = (formData.get("description") as string | null)?.trim() || null;
   const description = descriptionRaw ? sanitizeHtml(descriptionRaw) : null;
   const category = (formData.get("category") as string | null)?.trim() || null;
@@ -155,7 +158,7 @@ export async function updateProject(slug: string, formData: FormData) {
 
   await prisma.project.update({
     where: { slug },
-    data: { title, slogan, summary, description, category, tags, sdgGoals, ...(imageUrl ? { imageUrl } : {}), ...(coverImageUrl !== undefined ? { coverImageUrl } : {}), ...(logoUrl !== undefined ? { logoUrl } : {}), orgId },
+    data: { title, slogan, summary, vision, description, category, tags, sdgGoals, ...(imageUrl ? { imageUrl } : {}), ...(coverImageUrl !== undefined ? { coverImageUrl } : {}), ...(logoUrl !== undefined ? { logoUrl } : {}), orgId },
   });
   await recordHumanEdits(project.id, "project", project, { title, summary, description, category, tags, sdgGoals }, session.user.id);
 

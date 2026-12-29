@@ -12,6 +12,8 @@ export const isStoryKind = (v: unknown): v is StoryPartKind => typeof v === "str
 export const SAID_ONCE: readonly StoryPartKind[] = ["DREAM", "WHY"];
 
 export const MAX_STORY_TEXT = 800;
+/** Where the project is going (Project.vision), at the end of its first page. */
+export const MAX_VISION = 600;
 export const MAX_STORY_HEADING = 80;
 
 const DAY = 86_400_000;

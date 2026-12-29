@@ -33,6 +33,9 @@ export const ONE_PLACE_CSS = `
 @media (min-width: 2200px) { [data-one] { --z: 1.3; margin-top: calc(-2rem / 1.3); } }
 [data-one] #workspace-aside [data-first-aside] { padding: 0; box-shadow: none; }
 [data-one] #workspace-aside [data-first-aside] > section { border: 0; padding-block: 0 28px; }
+/* The first page is one surface (#1073): who we are across it, the rest in columns. */
+[data-one] [data-who] { display: grid; gap: 24px; }
+@container (min-width: 720px) { [data-one] [data-who] { grid-template-columns: 1fr 1fr; gap: 24px 48px; align-items: center; } }
 /* The support stands in columns when there is room for it. */
 @container (min-width: 720px) { [data-aside-flow] { columns: 2; column-gap: 40px; } [data-aside-flow] > * { break-inside: avoid; } }
 @container (min-width: 1100px) { [data-aside-flow] { columns: 3; } }

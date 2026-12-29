@@ -5,9 +5,13 @@ import type { Metadata } from "next";
 import { Link } from "@/i18n/navigation";
 import { PenLine, Presentation } from "lucide-react";
 import { isOnePlace } from "@/lib/featureFlags";
-import WorkspaceAside from "@/components/workspace/WorkspaceAside";
-import NowLine from "../NowLine";
-import ProjectHero from "../ProjectHero";
+import { isAgentEmail } from "@/lib/aiAgents";
+import { getVerifiedImpactReports } from "@/lib/impactReports";
+import { phaseSteps } from "@/lib/phaseProgress";
+import { loadProjectNow } from "@/lib/projectNow";
+import { getLikeCommentData } from "@/lib/socialInteractions";
+import FirstPage from "./FirstPage";
+import ProjectQuickActions from "../ProjectQuickActions";
 import LatestUpdateBox from "./LatestUpdateBox";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
@@ -26,7 +30,7 @@ import SameDream from "../SameDream";
 import { sameDream } from "@/lib/givenDreams";
 import { loadStoryParts } from "@/lib/projectStory";
 import { ASIDE_HEADING, BOX, DISPLAY } from "../pageStyle";
-import { storyParts, storySays, withoutOpening } from "@/lib/storyParts";
+import { sameWords, storyParts, storySays, withoutOpening } from "@/lib/storyParts";
 import { sdgLabelsFor, SDG_UN_URLS } from "@/lib/sdg";
 import { SdgIcon } from "@/components/SdgIcon";
 import Tooltip from "@/components/Tooltip";
@@ -39,7 +43,7 @@ import { getAutoDoneKeys } from "@/lib/projectSignals";
 import OwnershipBanner from "@/components/OwnershipBanner";
 import { after } from "next/server";
 import { advanceDreamHandover, myHandoverAsk } from "@/lib/dreamHandover";
-import { isLeadRole, isSiteAdmin } from "@/lib/authz";
+import { isLastFounder, isLeadRole, isSiteAdmin } from "@/lib/authz";
 import { canWriteUpdateRole } from "@/lib/projectUpdates";
 import { buildMetadata, APP_URL } from "@/lib/metadata";
 import { shareDescription } from "@/lib/shareCard";
@@ -54,6 +58,9 @@ import { InterestSection } from "@/components/InterestSection";
 import StartApplicationButton from "@/components/StartApplicationButton";
 import PhaseChecklistWidget from "../PhaseChecklistWidget";
 import { isUsableModel, loadStartedFrom } from "@/lib/projectModels";
+
+// How long a project is new on its own page.
+const NEW_FOR_MS = 30 * 86_400_000;
 
 // Activity events about the board, folded into one line in the "Nyheter" tab.
 const TASK_EVENT_TYPES = new Set(["task_created", "task_moved", "task_completed", "todo_completed"]);
@@ -120,7 +127,7 @@ export default async function ProjectDetailPage({
       githubBoard: true,
       members: {
         include: {
-          user: { select: { name: true, id: true } },
+          user: { select: { name: true, id: true, image: true, email: true, showProfile: true } },
         },
         orderBy: { joinedAt: "asc" },
       },
@@ -297,11 +304,6 @@ export default async function ProjectDetailPage({
 
   const projectLinks: string[] = (project as typeof project & { links: string[] }).links ?? [];
 
-  // Ett projekt, en plats (#1073): the card and the line of what I can do now stand
-  // here, on the first page only, and what was beside the story is the right column.
-  const onePlace = await isOnePlace(userId);
-  const tOne = await getTranslations("OnePlace");
-
   // #383, #962: the visitor's page. Under the card and the tabs: the project's
   // own story in one white box, and one narrow box with how to join in, where
   // they are, what they work for and how they decide.
@@ -322,80 +324,9 @@ export default async function ProjectDetailPage({
   const smallHead = "text-sm font-bold text-dark-slate";
   const asideLink = "inline-flex min-h-9 items-center text-base font-semibold underline underline-offset-4";
 
-  return (
+  // What both layouts of the page show.
+  const storyActions = (
     <>
-    {/* Next only scrolls up for a page whose top is out of sight, and this one
-        starts under the layout's card: without a mark at the very top, opening
-        a project from a list left the card above the screen (#998). */}
-    <span aria-hidden className="pointer-events-none absolute left-0 top-0 h-px w-px" />
-    <div className="flex flex-1 flex-col">
-      {onePlace && (
-        <>
-          <ProjectHero slug={slug} locale={locale} inFrame />
-          <div className="mt-5"><NowLine slug={slug} userId={userId ?? null} /></div>
-        </>
-      )}
-      {publishedQr && <PublishedShare url={shareUrl} title={content.title} text={shareText} qr={publishedQr} slug={slug} />}
-
-      {/* The story on the left, one narrow box on the right — the same edges as the card */}
-      <div data-page-frame className="mx-auto w-full max-w-[1012px] px-4 pb-6 pt-5 sm:max-w-[1044px] sm:px-8">
-        {project.abandonedAt && (
-          <div className={`${BOX} mb-5 p-4 [&>div]:mb-0`}>
-            <OwnershipBanner
-              slug={slug}
-              isFounder={!!isOwnerOrAdmin}
-              userId={userId ?? null}
-              alreadyExpressedInterest={!!myOwnershipInterest}
-              dream={project.phase === "IDEA" || project.phase === "SPRINT"}
-              ask={myHandover ? { askedBy: myHandover.askedBy, until: myHandover.until.toLocaleDateString(locale === "sv" ? "sv-SE" : "en-GB", { day: "numeric", month: "short" }) } : null}
-            />
-          </div>
-        )}
-        {callOpenForApplications && sharedToCall && (
-          <div className={`${BOX} mb-5 p-4`}>
-            <StartApplicationButton slug={slug} callTitle={sharedToCall.title} loggedIn={!!userId} />
-          </div>
-        )}
-        {isOwnerOrAdmin && project.joinRequests.length > 0 && (
-          <div className={`${BOX} mb-5 p-4`}>
-            <JoinRequestsPanel requests={project.joinRequests} slug={slug} />
-          </div>
-        )}
-
-        <div className={`grid items-start gap-5 ${onePlace ? "" : "lg:grid-cols-[minmax(0,1fr)_312px]"}`}>
-          <div className="min-w-0 space-y-5 [&>section]:!rounded-[24px] [&>section]:!border-0 [&>section]:!p-5 sm:[&>section]:!px-10 sm:[&>section]:!py-8 [&>section]:shadow-[0_14px_40px_-22px_rgba(18,72,108,.45)]">
-            <article id="berattelsen" className={`${BOX} scroll-mt-28 space-y-8 px-5 py-7 sm:px-10 sm:py-10`}>
-              {pendingRevisions > 0 && (
-                <Link href={`/projects/${slug}/changes`} className="inline-block rounded-full bg-coral/10 px-3 py-1 text-sm font-semibold text-[#B23A10] hover:bg-coral/20">
-                  {tRev("pendingBadge", { count: pendingRevisions })} →
-                </Link>
-              )}
-              {story.before && <StoryText text={story.before} lang={content.lang} />}
-              {quote && <FounderQuote quote={quote} by={founderWords.dreamBy ?? quoteBy} />}
-              {story.after && <StoryText text={story.after} lang={content.lang} />}
-              {!content.description && <p className="text-base italic text-dark-slate/70">{t("noDescriptionYet")}</p>}
-              <ProjectVoice
-                why={founderWords.why && !storySays(content.description, founderWords.why) ? founderWords.why : null}
-                founderName={project.owner.name}
-                learnings={learnings}
-                labels={{
-                  why: t("whyHeading"),
-                  whyBy: t("whyBy", { name: project.owner.name?.split(" ")[0] ?? "" }),
-                  learned: t("learnedHeading"),
-                  learnedSource: t("learnedSource"),
-                }}
-              />
-              {toldParts.map((p) => (
-                <section key={p.id}>
-                  <StoryPart
-                    kind={p.kind}
-                    heading={p.heading ?? tStory(`q.${p.kind}.heading`)}
-                    text={p.text}
-                    by={p.authorName ? tStory("byline", { name: p.authorName, date: p.createdAt.toLocaleDateString(locale === "sv" ? "sv-SE" : "en-GB", { month: "long", year: "numeric" }) }) : null}
-                  />
-                </section>
-              ))}
-              <div className="flex flex-wrap items-center gap-3 border-t border-dark-slate/10 pt-5">
                 {(isRealMember || isOwnerOrAdmin) && !project.removedAt && (
                   <Link href={`/projects/${slug}/beratta`} className="inline-flex items-center gap-1.5 rounded-full border border-[#D5D2CA] bg-white px-3 py-1.5 text-sm font-semibold text-dark-slate hover:bg-dry-sage/40">
                     <PenLine className="h-4 w-4" aria-hidden /> {tStory("tellMore")}
@@ -415,48 +346,9 @@ export default async function ProjectDetailPage({
                   />
                 )}
                 {userId && !isOwnerOrAdmin && <span className="ml-auto"><FlagContentButton targetType="Project" targetId={project.id} /></span>}
-              </div>
-            </article>
-
-            {shared && <SameDream dream={shared} />}
-
-            {/* What has happened lately, next to the story it goes on with */}
-            {(showUpdate || feedNewsItems.length > 0) && (
-            <div className={`${BOX} grid gap-x-10 gap-y-7 px-5 py-6 sm:px-10 sm:py-8 ${showUpdate && feedNewsItems.length > 0 ? "sm:grid-cols-2" : ""}`}>
-              {showUpdate && <LatestUpdateBox
-                slug={slug}
-                post={latestPost}
-                canWrite={canWriteUpdate}
-                labels={{
-                  heading: tUpd("latestHeading"), none: tUpd("noUpdate"), readAll: tUpd("readAll"), write: tUpd("write"),
-                  status: (st) => tUpd(`status_${st}`), ago: (days) => tUpd("daysAgo", { days }),
-                }}
-              />}
-              {/* Senaste nytt: the three latest news, the full feed is in the workspace */}
-              {feedNewsItems.length > 0 && (
-                <section>
-                  <h2 className={ASIDE_HEADING}>{t("latestNewsHeading")}</h2>
-                  <ul className="mt-2 space-y-2.5">
-                    {feedNewsItems.slice(0, 3).map((item) => (
-                      <li key={item.id} className="text-sm leading-snug text-dark-slate">
-                        <span className="font-semibold">{item.avatarName?.split(" ")[0] ?? "?"}</span> {item.action}
-                        {item.body && <span className="line-clamp-1 text-dark-slate/75">{item.body.replace(/<[^>]*>/g, " ").trim()}</span>}
-                        <span className="block text-sm text-dark-slate/70">{relativeTime(item.date, t)}</span>
-                      </li>
-                    ))}
-                  </ul>
-                  <Link href={`/projects/${slug}/activity`} className={asideLink}>{t("viewFullActivityFeed")}</Link>
-                </section>
-              )}
-            </div>
-            )}
-
-            {/* Verified impact (PRD 4d) — renders nothing until a report is verified */}
-            <VerifiedImpactPanel projectId={project.id} locale={locale} />
-            <ImpactStoryCard projectId={project.id} slug={slug} locale={locale} />
-            <InterestSection projectId={project.id} slug={slug} locale={locale} />
-
-            {answersChallenge || sharedToCall || project.forkedFromProject || startedFrom || project.forks.length > 0 || projectLinks.length > 0 ? (
+    </>
+  );
+  const connections = answersChallenge || sharedToCall || project.forkedFromProject || startedFrom || project.forks.length > 0 || projectLinks.length > 0 ? (
               <section className="space-y-2 bg-white p-5 text-base text-dark-slate/80">
                 {answersChallenge && (
                   <p>
@@ -518,30 +410,9 @@ export default async function ProjectDetailPage({
                   </ul>
                 )}
               </section>
-            ) : null}
-          </div>
-
-          {/* The right column: one box with thin lines, how to join in first */}
-          <Beside title={onePlace ? tOne("overview") : null}>
-            <section id="stod" className="scroll-mt-24">
-              <h2 className={`${DISPLAY} text-2xl font-extrabold leading-tight text-dark-slate`}>{t("joinInHeading")}</h2>
-              {nothingAsked && <p className="mt-2 text-base leading-snug text-dark-slate/80">{t("supportEmpty")}</p>}
-              {!isRealMember && (
-                <div className="mt-3">
-                  <FirstTasksPanel tasks={openFirstTasks} slug={slug} projectTitle={content.title} userId={userId ?? null} textLang={project.contentLocale || "sv"} />
-                </div>
-              )}
-              {project.neededSkills.length > 0 && (
-                <div className="mt-5">
-                  <h3 className={ASIDE_HEADING}>{t("seekingHeading")}</h3>
-                  <ProjectNeedList needs={project.neededSkills} />
-                </div>
-              )}
-              {(kanbanCards.length > 0 || work.done > 0) && (
-                <p className="mt-4 text-sm text-dark-slate/70">{t.rich("workSoFar", { ...work, strong: (c) => <strong className="text-dark-slate">{c}</strong> })}</p>
-              )}
-              {fundingCampaign && (
-                <div className="mt-5">
+            ) : null;
+  const money = fundingCampaign && (
+                <section>
                   <h3 className={ASIDE_HEADING}>{t("moneyHeading")}</h3>
                   <div className="mt-2 flex items-end justify-between">
                     <span className="text-lg font-bold text-dark-slate">{raised.toLocaleString("sv-SE")}</span>
@@ -565,8 +436,248 @@ export default async function ProjectDetailPage({
                     </ul>
                   )}
                   <Link href={`/projects/${slug}/funding`} className="mt-3 block w-full rounded-xl bg-coral px-4 py-2 text-center text-sm font-semibold text-white transition-colors hover:bg-coral/90">{t("supportProjectButton")}</Link>
+                </section>
+              );
+  const lessons = startedFromLessons && (
+              <section>
+                <h2 className={ASIDE_HEADING}>{tModel("fromModelHeading")}</h2>
+                <p className="mt-1 text-sm text-dark-slate/70">{tModel(startedFromLessons.lessons.length > 0 ? "fromModelBody" : "fromModelBodyNoLessons", { title: startedFromLessons.title })}</p>
+                {startedFromLessons.lessons.length > 0 && (
+                  <>
+                    <p className={`${smallHead} mt-3`}>{tModel("lessonsHeading")}</p>
+                    <ul className="mt-2 space-y-2 text-sm text-dark-slate/80">
+                      {startedFromLessons.lessons.map((l, i) => (
+                        <li key={i} className="border-l-2 border-seagrass/40 pl-3">
+                          <span className="whitespace-pre-line">{l.text.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim().slice(0, 400)}</span>
+                          {l.who && <span className="block text-xs text-dark-slate/50">– {l.who}</span>}
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                )}
+                <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs font-semibold">
+                  <Link href={`/projects/${startedFromLessons.slug}/impact-model`} className="text-seagrass hover:underline">{tModel("seeImpactModel")}</Link>
+                  <Link href={`/projects/${startedFromLessons.slug}`} className="text-seagrass hover:underline">{tModel("seeModel")}</Link>
+                </div>
+              </section>
+            );
+  const useAsModel = isUsableModel(project) && !isRealMember && (
+              <section>
+                <h2 className={ASIDE_HEADING}>{tModel("useHeading")}</h2>
+                <p className="mt-1 text-base leading-snug text-dark-slate/80">{tModel("useBody")}</p>
+                <Link href={`/projects/new?forebild=${slug}`} className="mt-3 inline-block rounded-full bg-seagrass px-4 py-2 text-sm font-semibold text-white hover:bg-seagrass/90">
+                  {tModel("useButton")}
+                </Link>
+              </section>
+            );
+  const latestNews = feedNewsItems.length > 0 && (
+                <section>
+                  <h2 className={ASIDE_HEADING}>{t("latestNewsHeading")}</h2>
+                  <ul className="mt-2 space-y-2.5">
+                    {feedNewsItems.slice(0, 3).map((item) => (
+                      <li key={item.id} className="text-sm leading-snug text-dark-slate">
+                        <span className="font-semibold">{item.avatarName?.split(" ")[0] ?? "?"}</span> {item.action}
+                        {item.body && <span className="line-clamp-1 text-dark-slate/75">{item.body.replace(/<[^>]*>/g, " ").trim()}</span>}
+                        <span className="block text-sm text-dark-slate/70">{relativeTime(item.date, t)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <Link href={`/projects/${slug}/activity`} className={asideLink}>{t("viewFullActivityFeed")}</Link>
+                </section>
+  );
+  const latestUpdate = showUpdate && <LatestUpdateBox
+                slug={slug}
+                post={latestPost}
+                canWrite={canWriteUpdate}
+                labels={{
+                  heading: tUpd("latestHeading"), none: tUpd("noUpdate"), readAll: tUpd("readAll"), write: tUpd("write"),
+                  status: (st) => tUpd(`status_${st}`), ago: (days) => tUpd("daysAgo", { days }),
+                }}
+              />;
+  const voice = (
+              <ProjectVoice
+                why={founderWords.why && !storySays(content.description, founderWords.why) ? founderWords.why : null}
+                founderName={project.owner.name}
+                learnings={learnings}
+                labels={{
+                  why: t("whyHeading"),
+                  whyBy: t("whyBy", { name: project.owner.name?.split(" ")[0] ?? "" }),
+                  learned: t("learnedHeading"),
+                  learnedSource: t("learnedSource"),
+                }}
+              />
+  );
+  const told = (p: (typeof toldParts)[number]) => ({
+    kind: p.kind,
+    heading: p.heading ?? tStory(`q.${p.kind}.heading`),
+    text: p.text,
+    by: p.authorName ? tStory("byline", { name: p.authorName, date: p.createdAt.toLocaleDateString(locale === "sv" ? "sv-SE" : "en-GB", { month: "long", year: "numeric" }) }) : null,
+  });
+
+  // Ett projekt, en plats (#1073): the same facts as one surface, and what stands beside it is the right column.
+  if (await isOnePlace(userId)) {
+    const [mine, reports, faqs, coming] = await Promise.all([
+      loadProjectNow(slug, userId ?? null),
+      getVerifiedImpactReports(project.id),
+      prisma.projectFaq.findMany({ where: { projectId: project.id, answer: { not: null } }, orderBy: [{ order: "asc" }, { createdAt: "asc" }], take: 5, select: { id: true, question: true, answer: true } }),
+      prisma.calendarEvent.findMany({ where: { projectSlug: slug, startsAt: { gte: now } }, orderBy: { startsAt: "asc" }, take: 3, select: { id: true, title: true, startsAt: true } }),
+    ]);
+    const team = project.members
+      .filter((m) => m.role !== "FOLLOWER" && !isAgentEmail(m.user.email))
+      .sort((a, b) => Number(b.role === "FOUNDER") - Number(a.role === "FOUNDER"));
+    const starter = started?.user.name?.trim().split(" ")[0] ?? null;
+    // On the note: the dream in someone's own words, else what the project says it is.
+    const words = founderWords.dream ? { text: founderWords.dream, by: founderWords.dreamBy?.split(" ")[0] ?? starter } : content.summary ? { text: content.summary, by: null } : null;
+    const day = (d: Date) => d.toLocaleDateString(locale === "sv" ? "sv-SE" : "en-GB", { day: "numeric", month: "short", timeZone: "Europe/Stockholm" });
+    const likes = await getLikeCommentData("project", project.id, userId ?? null);
+    const [canLeave, joinRequest] = await Promise.all([
+      isRealMember && userId ? isLastFounder(project.id, userId).then((last) => !last) : false,
+      userId && !isMember ? prisma.projectJoinRequest.findFirst({ where: { projectId: project.id, userId }, select: { status: true } }) : null,
+    ]);
+    return (
+      <>
+        {publishedQr && <PublishedShare url={shareUrl} title={content.title} text={shareText} qr={publishedQr} slug={slug} />}
+        <FirstPage
+          slug={slug}
+          locale={locale}
+          userId={userId ?? null}
+          viewer={{ lead: isOwnerOrAdmin, member: isRealMember }}
+          project={{ ...project, ...content, summary: !project.imageUrl && (!founderWords.dream || sameWords(founderWords.dream, content.summary)) ? null : content.summary }}
+          words={project.imageUrl ? null : words}
+          badge={project.abandonedAt ? "leader" : project.publishedAt && Date.now() - project.publishedAt.getTime() < NEW_FOR_MS ? "new" : null}
+          people={team.map((m) => ({ id: m.user.id, name: m.user.name?.trim() || "?", image: m.user.image, showProfile: m.user.showProfile }))}
+          takeOver={project.abandonedAt && !myHandover ? { expressed: !!myOwnershipInterest, dream: project.phase === "IDEA" || project.phase === "SPRINT" } : null}
+          actions={<ProjectQuickActions variant="first" projectId={project.id} slug={slug} userId={userId ?? null} isRealMember={isRealMember} canLeave={canLeave} initialIsFollowing={userMembership?.role === "FOLLOWER"} existingJoinStatus={joinRequest?.status ?? null} initialLikeCount={likes.likeCount} initialLiked={likes.liked} shareUrl={shareUrl} shareTitle={content.title} shareText={shareText} founderVeto={project.founderVeto} />}
+          notices={(myHandover || (callOpenForApplications && sharedToCall) || (isOwnerOrAdmin && project.joinRequests.length > 0)) && (
+            <div className="space-y-5 px-5 pt-6 sm:px-10">
+              {myHandover && <OwnershipBanner slug={slug} isFounder={!!isOwnerOrAdmin} userId={userId ?? null} alreadyExpressedInterest={!!myOwnershipInterest} dream={project.phase === "IDEA" || project.phase === "SPRINT"} ask={{ askedBy: myHandover.askedBy, until: day(myHandover.until) }} />}
+              {callOpenForApplications && sharedToCall && <StartApplicationButton slug={slug} callTitle={sharedToCall.title} loggedIn={!!userId} />}
+              {isOwnerOrAdmin && <JoinRequestsPanel requests={project.joinRequests} slug={slug} />}
+            </div>
+          )}
+          story={
+            <>
+              {story.before && <StoryText text={story.before} lang={content.lang} />}
+              {quote && <FounderQuote quote={quote} by={founderWords.dreamBy ?? quoteBy} plain />}
+              {story.after && <StoryText text={story.after} lang={content.lang} />}
+              {!content.description && <p className="text-[17px] text-dark-slate">{t("noDescriptionYet")}</p>}
+              {voice}
+              {toldParts.map((p) => <section key={p.id}><StoryPart plain {...told(p)} /></section>)}
+            </>
+          }
+          untold={!content.description && !quote && !founderWords.why && learnings.length === 0 && toldParts.length === 0}
+          storyActions={<>{pendingRevisions > 0 && <Link href={`/projects/${slug}/changes`} className="rounded-full bg-[#FFE7D1] px-3 py-1.5 text-sm font-semibold text-[#7A2F00]">{tRev("pendingBadge", { count: pendingRevisions })}</Link>}{storyActions}</>}
+          faqs={faqs.map((f) => ({ ...f, answer: f.answer ?? "" }))}
+          reports={reports}
+          steps={phaseSteps(project.phase, new Set([...autoDoneKeys, ...checklistItems.map((c) => c.itemKey)]))}
+          news={(latestUpdate || latestNews) && <>{latestUpdate}{latestNews}</>}
+          after={<>{shared && <SameDream dream={shared} />}<ImpactStoryCard projectId={project.id} slug={slug} locale={locale} /><InterestSection projectId={project.id} slug={slug} locale={locale} />{connections}</>}
+          tasks={openFirstTasks}
+          taskInLine={mine.kind === "free" ? mine.card.id : null}
+          needs={{ skills: project.neededSkills, things: project.resourceNeeds, money }}
+          events={coming.map((e) => ({ id: e.id, title: e.title, day: day(e.startsAt) }))}
+          beside={<>{lessons}{useAsModel}</>}
+        />
+      </>
+    );
+  }
+
+  return (
+    <>
+    {/* Next only scrolls up for a page whose top is out of sight, and this one
+        starts under the layout's card: without a mark at the very top, opening
+        a project from a list left the card above the screen (#998). */}
+    <span aria-hidden className="pointer-events-none absolute left-0 top-0 h-px w-px" />
+    <div className="flex flex-1 flex-col">
+      {publishedQr && <PublishedShare url={shareUrl} title={content.title} text={shareText} qr={publishedQr} slug={slug} />}
+
+      {/* The story on the left, one narrow box on the right — the same edges as the card */}
+      <div className="mx-auto w-full max-w-[1012px] px-4 pb-6 pt-5 sm:max-w-[1044px] sm:px-8">
+        {project.abandonedAt && (
+          <div className={`${BOX} mb-5 p-4 [&>div]:mb-0`}>
+            <OwnershipBanner
+              slug={slug}
+              isFounder={!!isOwnerOrAdmin}
+              userId={userId ?? null}
+              alreadyExpressedInterest={!!myOwnershipInterest}
+              dream={project.phase === "IDEA" || project.phase === "SPRINT"}
+              ask={myHandover ? { askedBy: myHandover.askedBy, until: myHandover.until.toLocaleDateString(locale === "sv" ? "sv-SE" : "en-GB", { day: "numeric", month: "short" }) } : null}
+            />
+          </div>
+        )}
+        {callOpenForApplications && sharedToCall && (
+          <div className={`${BOX} mb-5 p-4`}>
+            <StartApplicationButton slug={slug} callTitle={sharedToCall.title} loggedIn={!!userId} />
+          </div>
+        )}
+        {isOwnerOrAdmin && project.joinRequests.length > 0 && (
+          <div className={`${BOX} mb-5 p-4`}>
+            <JoinRequestsPanel requests={project.joinRequests} slug={slug} />
+          </div>
+        )}
+
+        <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_312px]">
+          <div className="min-w-0 space-y-5 [&>section]:!rounded-[24px] [&>section]:!border-0 [&>section]:!p-5 sm:[&>section]:!px-10 sm:[&>section]:!py-8 [&>section]:shadow-[0_14px_40px_-22px_rgba(18,72,108,.45)]">
+            <article id="berattelsen" className={`${BOX} scroll-mt-28 space-y-8 px-5 py-7 sm:px-10 sm:py-10`}>
+              {pendingRevisions > 0 && (
+                <Link href={`/projects/${slug}/changes`} className="inline-block rounded-full bg-coral/10 px-3 py-1 text-sm font-semibold text-[#B23A10] hover:bg-coral/20">
+                  {tRev("pendingBadge", { count: pendingRevisions })} →
+                </Link>
+              )}
+              {story.before && <StoryText text={story.before} lang={content.lang} />}
+              {quote && <FounderQuote quote={quote} by={founderWords.dreamBy ?? quoteBy} />}
+              {story.after && <StoryText text={story.after} lang={content.lang} />}
+              {!content.description && <p className="text-base italic text-dark-slate/70">{t("noDescriptionYet")}</p>}
+              {voice}
+              {toldParts.map((p) => (
+                <section key={p.id}>
+                  <StoryPart {...told(p)} />
+                </section>
+              ))}
+              <div className="flex flex-wrap items-center gap-3 border-t border-dark-slate/10 pt-5">
+                {storyActions}
+              </div>
+            </article>
+
+            {shared && <SameDream dream={shared} />}
+
+            {/* What has happened lately, next to the story it goes on with */}
+            {(showUpdate || feedNewsItems.length > 0) && (
+            <div className={`${BOX} grid gap-x-10 gap-y-7 px-5 py-6 sm:px-10 sm:py-8 ${showUpdate && feedNewsItems.length > 0 ? "sm:grid-cols-2" : ""}`}>
+              {latestUpdate}
+              {/* Senaste nytt: the three latest news, the full feed is in the workspace */}
+              {latestNews}
+            </div>
+            )}
+
+            {/* Verified impact (PRD 4d) — renders nothing until a report is verified */}
+            <VerifiedImpactPanel projectId={project.id} locale={locale} />
+            <ImpactStoryCard projectId={project.id} slug={slug} locale={locale} />
+            <InterestSection projectId={project.id} slug={slug} locale={locale} />
+
+            {connections}
+          </div>
+
+          {/* The right column: one box with thin lines, how to join in first */}
+          <aside className={`${BOX} min-w-0 divide-y divide-dark-slate/10 px-5 [&>section]:py-5`}>
+            <section id="stod" className="scroll-mt-24">
+              <h2 className={`${DISPLAY} text-2xl font-extrabold leading-tight text-dark-slate`}>{t("joinInHeading")}</h2>
+              {nothingAsked && <p className="mt-2 text-base leading-snug text-dark-slate/80">{t("supportEmpty")}</p>}
+              {!isRealMember && (
+                <div className="mt-3">
+                  <FirstTasksPanel tasks={openFirstTasks} slug={slug} projectTitle={content.title} userId={userId ?? null} textLang={project.contentLocale || "sv"} />
                 </div>
               )}
+              {project.neededSkills.length > 0 && (
+                <div className="mt-5">
+                  <h3 className={ASIDE_HEADING}>{t("seekingHeading")}</h3>
+                  <ProjectNeedList needs={project.neededSkills} />
+                </div>
+              )}
+              {(kanbanCards.length > 0 || work.done > 0) && (
+                <p className="mt-4 text-sm text-dark-slate/70">{t.rich("workSoFar", { ...work, strong: (c) => <strong className="text-dark-slate">{c}</strong> })}</p>
+              )}
+              {money && <div className="mt-5">{money}</div>}
               {/* Resurser (#400): the things it takes in or borrows, as chips */}
               {project.resourceNeeds.length > 0 && (
                 <div className="mt-5">
@@ -610,29 +721,7 @@ export default async function ProjectDetailPage({
               <h2 className={ASIDE_HEADING}>{t("decideHeading")}</h2>
               <p className="mt-1 text-base leading-snug text-dark-slate" data-founder-veto={project.founderVeto}>{tVeto(`decide.${project.founderVeto}`)}</p>
             </section>
-            {startedFromLessons && (
-              <section>
-                <h2 className={ASIDE_HEADING}>{tModel("fromModelHeading")}</h2>
-                <p className="mt-1 text-sm text-dark-slate/70">{tModel(startedFromLessons.lessons.length > 0 ? "fromModelBody" : "fromModelBodyNoLessons", { title: startedFromLessons.title })}</p>
-                {startedFromLessons.lessons.length > 0 && (
-                  <>
-                    <p className={`${smallHead} mt-3`}>{tModel("lessonsHeading")}</p>
-                    <ul className="mt-2 space-y-2 text-sm text-dark-slate/80">
-                      {startedFromLessons.lessons.map((l, i) => (
-                        <li key={i} className="border-l-2 border-seagrass/40 pl-3">
-                          <span className="whitespace-pre-line">{l.text.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim().slice(0, 400)}</span>
-                          {l.who && <span className="block text-xs text-dark-slate/50">– {l.who}</span>}
-                        </li>
-                      ))}
-                    </ul>
-                  </>
-                )}
-                <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs font-semibold">
-                  <Link href={`/projects/${startedFromLessons.slug}/impact-model`} className="text-seagrass hover:underline">{tModel("seeImpactModel")}</Link>
-                  <Link href={`/projects/${startedFromLessons.slug}`} className="text-seagrass hover:underline">{tModel("seeModel")}</Link>
-                </div>
-              </section>
-            )}
+            {lessons}
             {/* Coming up (was the month calendar) */}
             {(isRealMember || upcomingEvents.length > 0) && (
               <section>
@@ -652,26 +741,18 @@ export default async function ProjectDetailPage({
               </section>
             )}
 
-            {isUsableModel(project) && !isRealMember && (
-              <section>
-                <h2 className={ASIDE_HEADING}>{tModel("useHeading")}</h2>
-                <p className="mt-1 text-base leading-snug text-dark-slate/80">{tModel("useBody")}</p>
-                <Link href={`/projects/new?forebild=${slug}`} className="mt-3 inline-block rounded-full bg-seagrass px-4 py-2 text-sm font-semibold text-white hover:bg-seagrass/90">
-                  {tModel("useButton")}
-                </Link>
-              </section>
-            )}
+            {useAsModel}
             {/* Undrar du något? — the way to the FAQ and to ask the team (#386) */}
             <section>
               <h2 className={ASIDE_HEADING}>{t("faqBoxHeading")}</h2>
               <Link href={`/projects/${slug}/faq`} className={asideLink}>{t("askUs")}</Link>
             </section>
-          </Beside>
+          </aside>
         </div>
       </div>
 
       {/* Phone: the way to help always within reach */}
-      {!isRealMember && !onePlace && (
+      {!isRealMember && (
         <div className="sticky z-30 flex items-center gap-3 border-t border-[#E4E4DF] bg-white px-4 py-3 lg:hidden" style={{ bottom: "var(--personal-bar-h, 0px)" }}>
           <p className="min-w-0 flex-1 text-xs text-dark-slate/60">{t("mobileHelpNote")}</p>
           <Link href={!wayIn ? `/projects/${slug}/stod` : wayIn.mine ? `/projects/${slug}/tasks?card=${wayIn.mine.id}` : `/projects/${slug}?take=${wayIn.id}`} className="rounded-xl bg-coral px-5 py-2.5 font-bold text-white">{t("mobileHelpCta")}</Link>
@@ -680,12 +761,4 @@ export default async function ProjectDetailPage({
     </div>
     </>
   );
-}
-
-// What stands beside the story. In the project's one frame (`title`, #1073) it
-// is the right column, or under the story when there is no room for one.
-function Beside({ title, children }: { title: string | null; children: React.ReactNode }) {
-  const box = `${BOX} min-w-0 divide-y divide-dark-slate/10 px-5 [&>section]:py-5`;
-  if (!title) return <aside className={box}>{children}</aside>;
-  return <WorkspaceAside title={title} orInline><div data-first-aside data-aside-flow className={box}>{children}</div></WorkspaceAside>;
 }

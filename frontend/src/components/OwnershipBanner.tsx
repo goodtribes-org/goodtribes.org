@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { newHomeDisplayFont } from "@/components/ny-startsida/fonts";
 import { Link } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
@@ -13,6 +14,7 @@ export default function OwnershipBanner({
   alreadyExpressedInterest,
   dream = false,
   ask = null,
+  plain = false,
 }: {
   slug: string;
   isFounder: boolean;
@@ -23,6 +25,8 @@ export default function OwnershipBanner({
   dream?: boolean;
   // The viewer has been asked to take it over (#667): they answer here.
   ask?: { askedBy: "FOUNDER" | "TOKENS"; until: string } | null;
+  // In the project's right column (#1073): the question itself, without a box.
+  plain?: boolean;
 }) {
   const t = useTranslations("OwnershipBanner");
   const [expressed, setExpressed] = useState(alreadyExpressedInterest);
@@ -78,14 +82,24 @@ export default function OwnershipBanner({
     });
   }
 
+  const solid = "inline-flex min-h-12 items-center rounded-full bg-[var(--c)] px-6 text-base font-semibold text-white hover:brightness-90";
   return (
-    <div className="mb-6 border-2 border-amber-300 bg-amber-50/60 rounded-xl p-4">
+    <div className={plain ? "" : "mb-6 border-2 border-amber-300 bg-amber-50/60 rounded-xl p-4"}>
       <div className="flex items-center justify-between gap-4 flex-wrap">
-        <div>
+        <div className={plain ? "w-full" : undefined}>
+          {plain ? (
+            <>
+              <h3 className={`${newHomeDisplayFont.className} text-[23px] font-semibold leading-tight tracking-[-.01em] text-dark-slate`}>{t(isFounder ? "plainTitleLead" : dream ? "plainTitleDream" : "plainTitle")}</h3>
+              <p className="mt-1.5 text-[17px] leading-snug text-dark-slate">{t(isFounder ? "plainTextLead" : "plainText")}</p>
+            </>
+          ) : (
+            <>
           <p className="text-sm font-medium text-dark-slate">{t(dream ? "dreamTitle" : "seekingOwnerTitle")}</p>
           <p className="text-xs text-dark-slate/60 mt-0.5">
             {t(dream ? "dreamDescription" : "seekingOwnerDescription")}
           </p>
+            </>
+          )}
           {dream && !isFounder && (
             <Link href={`/fork/new?sourceId=${slug}`} className="mt-1 inline-block text-xs font-medium text-amber-800 underline hover:text-coral">
               {t("dreamCopyLink")}
@@ -96,14 +110,14 @@ export default function OwnershipBanner({
         {isFounder ? (
           <Link
             href={`/projects/${slug}/edit`}
-            className="text-sm font-medium text-amber-700 border border-amber-400 rounded-md px-4 py-2 hover:bg-amber-100 transition-colors flex-shrink-0"
+            className={plain ? solid : "text-sm font-medium text-amber-700 border border-amber-400 rounded-md px-4 py-2 hover:bg-amber-100 transition-colors flex-shrink-0"}
           >
             {t("manageInterestLink")}
           </Link>
         ) : !userId ? (
           <Link
             href={`/login?callbackUrl=${encodeURIComponent(`/projects/${slug}`)}`}
-            className="text-sm font-medium text-amber-700 border border-amber-400 rounded-md px-4 py-2 hover:bg-amber-100 transition-colors flex-shrink-0"
+            className={plain ? solid : "text-sm font-medium text-amber-700 border border-amber-400 rounded-md px-4 py-2 hover:bg-amber-100 transition-colors flex-shrink-0"}
           >
             {t("loginToExpressInterest")}
           </Link>
@@ -120,7 +134,7 @@ export default function OwnershipBanner({
           <button
             type="button"
             onClick={() => setShowForm((v) => !v)}
-            className="text-sm font-medium text-white bg-coral hover:bg-watermelon rounded-md px-4 py-2 transition-colors flex-shrink-0"
+            className={plain ? solid : "text-sm font-medium text-white bg-coral hover:bg-watermelon rounded-md px-4 py-2 transition-colors flex-shrink-0"}
           >
             {t("takeOverButton")}
           </button>
