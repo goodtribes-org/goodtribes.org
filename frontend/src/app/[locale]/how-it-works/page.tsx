@@ -40,7 +40,7 @@ export default async function HowItWorksPage({ params }: { params: Promise<{ loc
   ]);
   return (
     <div data-day className="text-[#1B1F1D]">
-      <style>{`main:has([data-day]){max-width:none;padding:0}[data-day]{background:linear-gradient(#FCFCFB,#F4FAFF 22%,#EDF6FE 60%,#E3F1FD)}[data-site-footer]{background:#E3F1FD}[data-site-footer] :is(p,a,li){color:#3D4540}@media(min-width:2200px){[data-under]{zoom:1.3}}`}</style>
+      <style>{`main:has([data-day]){max-width:none;padding:0}[data-day]{background:linear-gradient(#FCFCFB calc(100% - 900px),#EDF6FE calc(100% - 450px),#E3F1FD)}[data-site-footer]{background:#E3F1FD}[data-site-footer] :is(p,a,li){color:#3D4540}@media(min-width:2200px){[data-under]{zoom:1.3}}`}</style>
       <TrailDefs />
       <div className="relative">
         <div aria-hidden className="pointer-events-none absolute inset-0 opacity-60 [mask-image:linear-gradient(black_calc(100%-260px),transparent)]" style={{ background: "url(/img/home/kartlinjer.webp) 50% 0 / 1000px" }} />
