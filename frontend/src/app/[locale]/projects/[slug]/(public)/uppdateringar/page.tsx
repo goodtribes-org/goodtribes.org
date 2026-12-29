@@ -13,6 +13,7 @@ import { canWriteUpdateRole } from "@/lib/projectUpdates";
 import { newHomeDisplayFont } from "@/components/ny-startsida/fonts";
 import PagePanel from "../PagePanel";
 import ProjectUpdateStatusBadge from "@/components/ProjectUpdateStatusBadge";
+import LinkedText from "@/components/LinkedText";
 import ThankButton from "@/components/ThankButton";
 
 // Uppdateringar: the project's own news (BlogPost), newest first, under the
@@ -72,7 +73,7 @@ export default async function UpdatesPage({ params }: { params: Promise<{ slug: 
                 {post.status && <ProjectUpdateStatusBadge status={post.status} label={tU(`status_${post.status}`)} />}
               </div>
               {post.title && <h2 className="mt-1 text-xl font-bold leading-snug text-dark-slate">{post.title}</h2>}
-              <p className="mt-3 whitespace-pre-wrap text-[15px] leading-relaxed text-dark-slate/80">{post.body}</p>
+              <p className="mt-3 whitespace-pre-wrap text-[15px] leading-relaxed text-dark-slate/80"><LinkedText text={post.body} /></p>
               <div className="mt-4 flex items-center gap-2 text-sm text-dark-slate/55">
                 <span className="relative flex h-6 w-6 items-center justify-center overflow-hidden rounded-full bg-dry-sage text-[10px] font-bold text-dark-slate">
                   {post.author.image ? <Image src={post.author.image} alt="" fill className="object-cover" unoptimized /> : (post.author.name ?? "?").charAt(0)}
