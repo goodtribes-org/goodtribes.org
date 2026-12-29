@@ -20,7 +20,7 @@ import OverviewSection from "../ide/OverviewSection";
 import PhaseSteps, { type PhaseStep } from "../ide/PhaseSteps";
 import PhaseStepAside from "../_overview/PhaseStepAside";
 import type { StepCard } from "../ide/StepCards";
-import { isFeatureEnabled } from "@/lib/featureFlags";
+import { hasThreeColumns } from "@/lib/featureFlags";
 import FillJobBar from "../_overview/FillJobBar";
 import { fillJobState } from "@/lib/aiJobs";
 import { DraftCta, FieldGrid, FocusBox, GateClosed } from "../_overview/parts";
@@ -155,7 +155,7 @@ export default async function LanseringOverviewPage({
   if (inLansering) steps.push({ key: "gate", anchor: "fasgrind", status: gateDecision ? "done" : "empty", label: t("gateHeading") });
 
   // #840: in the three-column workspace the step's tasks are in the right column (PhaseStepAside).
-  const threeColumns = await isFeatureEnabled("arbetsyta-tre-kolumner", session.user.id);
+  const threeColumns = await hasThreeColumns(session.user.id);
   const asideMe = threeColumns && (await isRealMember(project.id, session.user.id)) ? session.user.id : null;
   const asideAssigneeIds = [...new Set(cards.map((c) => c.assigneeId).filter((id): id is string => !!id))];
   const asideAssignees = threeColumns && asideAssigneeIds.length ? await prisma.user.findMany({ where: { id: { in: asideAssigneeIds } }, select: { id: true, name: true, image: true } }) : [];

@@ -15,3 +15,15 @@ export function ThreeColumnMode({ children }: { children: ReactNode }) {
 export function useThreeColumns() {
   return useContext(ThreeColumnContext);
 }
+
+// Ett projekt, en plats (#1073): the coach stays in the corner on every
+// screen (Niklas, 2026-12-29), so the columns leave it out.
+const OnePlaceContext = createContext(false);
+
+export function OnePlaceMode({ children }: { children: ReactNode }) {
+  return <OnePlaceContext.Provider value>{children}</OnePlaceContext.Provider>;
+}
+
+export function useOnePlace() {
+  return useContext(OnePlaceContext);
+}

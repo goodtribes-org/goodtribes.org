@@ -277,9 +277,11 @@ export default function GanttView({
     const container = scrollRef.current;
     if (!container) return;
     const containerRect = container.getBoundingClientRect();
+    // In an enlarged frame (ProjectSky, #1073) the pointer moves in screen pixels, the days don't.
+    const enlarged = containerRect.width / container.offsetWidth || 1;
     const finalClientX = dragStartClientX.current + event.delta.x;
     const dayIndex = Math.round(
-      (finalClientX - containerRect.left + container.scrollLeft - LABEL_WIDTH) / DAY_WIDTH
+      ((finalClientX - containerRect.left) / enlarged + container.scrollLeft - LABEL_WIDTH) / DAY_WIDTH
     );
     const date = toISODate(addDays(rangeStart, dayIndex));
 

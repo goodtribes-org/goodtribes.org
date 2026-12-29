@@ -22,7 +22,7 @@ import PhaseSteps, { type PhaseStep } from "../ide/PhaseSteps";
 import { isRealMember } from "@/lib/authz";
 import PhaseStepAside from "../_overview/PhaseStepAside";
 import type { StepCard } from "../ide/StepCards";
-import { isFeatureEnabled } from "@/lib/featureFlags";
+import { hasThreeColumns } from "@/lib/featureFlags";
 import FillJobBar from "../_overview/FillJobBar";
 import { fillJobState } from "@/lib/aiJobs";
 import DraftButton from "../uppstart/DraftButton";
@@ -177,7 +177,7 @@ export default async function ImpactOverviewPage({
   const keyOf = (...v: (string | null | undefined)[]) => v.map((x) => x ?? "").join("|");
   const fmt = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1).replace(".", ","));
   // #840: in the three-column workspace the step's tasks are in the right column (PhaseStepAside).
-  const threeColumns = await isFeatureEnabled("arbetsyta-tre-kolumner", session.user.id);
+  const threeColumns = await hasThreeColumns(session.user.id);
   const asideMe = threeColumns && (await isRealMember(project.id, session.user.id)) ? session.user.id : null;
   const asideAssigneeIds = [...new Set(cards.map((c) => c.assigneeId).filter((id): id is string => !!id))];
   const asideAssignees = threeColumns && asideAssigneeIds.length ? await prisma.user.findMany({ where: { id: { in: asideAssigneeIds } }, select: { id: true, name: true, image: true } }) : [];

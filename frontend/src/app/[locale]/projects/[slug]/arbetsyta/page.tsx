@@ -21,8 +21,9 @@ import { isAiCallAllowed, resolveAiMode } from "@/lib/aiMode";
 import ProjectTopNav from "../ProjectTopNav";
 import ProjectMenuRow from "../ProjectMenuRow";
 import WorkspaceFrame from "../WorkspaceFrame";
+import ProjectFrame from "../ProjectFrame";
 import VisitMark from "../VisitMark";
-import { isFeatureEnabled } from "@/lib/featureFlags";
+import { hasThreeColumns, isOnePlace } from "@/lib/featureFlags";
 import { countProjectInbox } from "@/lib/projectInbox";
 import { loadGuestLinkState } from "@/lib/projectGuests";
 import { APP_URL } from "@/lib/metadata";
@@ -491,7 +492,7 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
 
   // #840: Hem in the three-column workspace (flag), its old look for everyone else.
   // Kartan (#988): the middle of Hem in the three-column workspace.
-  const threeColumns = await isFeatureEnabled("arbetsyta-tre-kolumner", userId);
+  const [threeColumns, onePlace] = await Promise.all([hasThreeColumns(userId), isOnePlace(userId)]);
   const inboxCount = threeColumns && isLead && userId ? await countProjectInbox({ id: project.id, slug }, userId) : 0;
   // Dela och få hjälp (#617, #619): from the Dröm steps to Hem in the
   // three-column workspace, for those who may change the project. Offered in
@@ -744,7 +745,7 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
             )}
 
             {/* Forum: the topics with the newest messages (#970) */}
-            <Tile title={t("forum")} href={`/messages?project=${slug}`}>
+            <Tile title={t("forum")} href={onePlace ? `${base}/samtal` : `/messages?project=${slug}`}>
               {forum.topics.length === 0 ? (
                 <Empty text={t("forumEmpty")} />
               ) : (
@@ -904,6 +905,7 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
     </div>
   );
 
+  if (onePlace) return <ProjectFrame slug={slug}>{content}</ProjectFrame>;
   if (threeColumns) {
     return (
       <WorkspaceFrame

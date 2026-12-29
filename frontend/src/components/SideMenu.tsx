@@ -104,7 +104,7 @@ export default function SideMenu() {
   // In the three-column workspace the project's rooms are already beside the
   // menu on a wide screen (#933), so it holds only the site's own sections,
   // unfolded as on every other page.
-  const inWorkspace = open && !!projectContext?.roomsBeside && window.matchMedia("(min-width: 1024px)").matches;
+  const inWorkspace = open && (!!projectContext?.onePlace || (!!projectContext?.roomsBeside && window.matchMedia("(min-width: 1024px)").matches));
   const pinned = useProjectMenuPinned();
 
   const { data: session } = useSession();

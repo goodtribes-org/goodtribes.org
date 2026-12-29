@@ -4,6 +4,10 @@ import { notFoundUnlessVisible } from "@/lib/projectDraftGate";
 import type { Metadata } from "next";
 import { Link } from "@/i18n/navigation";
 import { PenLine, Presentation } from "lucide-react";
+import { isOnePlace } from "@/lib/featureFlags";
+import WorkspaceAside from "@/components/workspace/WorkspaceAside";
+import NowLine from "../NowLine";
+import ProjectHero from "../ProjectHero";
 import LatestUpdateBox from "./LatestUpdateBox";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
@@ -293,6 +297,11 @@ export default async function ProjectDetailPage({
 
   const projectLinks: string[] = (project as typeof project & { links: string[] }).links ?? [];
 
+  // Ett projekt, en plats (#1073): the card and the line of what I can do now stand
+  // here, on the first page only, and what was beside the story is the right column.
+  const onePlace = await isOnePlace(userId);
+  const tOne = await getTranslations("OnePlace");
+
   // #383, #962: the visitor's page. Under the card and the tabs: the project's
   // own story in one white box, and one narrow box with how to join in, where
   // they are, what they work for and how they decide.
@@ -320,10 +329,16 @@ export default async function ProjectDetailPage({
         a project from a list left the card above the screen (#998). */}
     <span aria-hidden className="pointer-events-none absolute left-0 top-0 h-px w-px" />
     <div className="flex flex-1 flex-col">
+      {onePlace && (
+        <>
+          <ProjectHero slug={slug} locale={locale} inFrame />
+          <div className="mt-5"><NowLine slug={slug} userId={userId ?? null} /></div>
+        </>
+      )}
       {publishedQr && <PublishedShare url={shareUrl} title={content.title} text={shareText} qr={publishedQr} slug={slug} />}
 
       {/* The story on the left, one narrow box on the right — the same edges as the card */}
-      <div className="mx-auto w-full max-w-[1012px] px-4 pb-6 pt-5 sm:max-w-[1044px] sm:px-8">
+      <div data-page-frame className="mx-auto w-full max-w-[1012px] px-4 pb-6 pt-5 sm:max-w-[1044px] sm:px-8">
         {project.abandonedAt && (
           <div className={`${BOX} mb-5 p-4 [&>div]:mb-0`}>
             <OwnershipBanner
@@ -347,7 +362,7 @@ export default async function ProjectDetailPage({
           </div>
         )}
 
-        <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_312px]">
+        <div className={`grid items-start gap-5 ${onePlace ? "" : "lg:grid-cols-[minmax(0,1fr)_312px]"}`}>
           <div className="min-w-0 space-y-5 [&>section]:!rounded-[24px] [&>section]:!border-0 [&>section]:!p-5 sm:[&>section]:!px-10 sm:[&>section]:!py-8 [&>section]:shadow-[0_14px_40px_-22px_rgba(18,72,108,.45)]">
             <article id="berattelsen" className={`${BOX} scroll-mt-28 space-y-8 px-5 py-7 sm:px-10 sm:py-10`}>
               {pendingRevisions > 0 && (
@@ -507,7 +522,7 @@ export default async function ProjectDetailPage({
           </div>
 
           {/* The right column: one box with thin lines, how to join in first */}
-          <aside className={`${BOX} min-w-0 divide-y divide-dark-slate/10 px-5 [&>section]:py-5`}>
+          <Beside title={onePlace ? tOne("overview") : null}>
             <section id="stod" className="scroll-mt-24">
               <h2 className={`${DISPLAY} text-2xl font-extrabold leading-tight text-dark-slate`}>{t("joinInHeading")}</h2>
               {nothingAsked && <p className="mt-2 text-base leading-snug text-dark-slate/80">{t("supportEmpty")}</p>}
@@ -651,12 +666,12 @@ export default async function ProjectDetailPage({
               <h2 className={ASIDE_HEADING}>{t("faqBoxHeading")}</h2>
               <Link href={`/projects/${slug}/faq`} className={asideLink}>{t("askUs")}</Link>
             </section>
-          </aside>
+          </Beside>
         </div>
       </div>
 
       {/* Phone: the way to help always within reach */}
-      {!isRealMember && (
+      {!isRealMember && !onePlace && (
         <div className="sticky z-30 flex items-center gap-3 border-t border-[#E4E4DF] bg-white px-4 py-3 lg:hidden" style={{ bottom: "var(--personal-bar-h, 0px)" }}>
           <p className="min-w-0 flex-1 text-xs text-dark-slate/60">{t("mobileHelpNote")}</p>
           <Link href={!wayIn ? `/projects/${slug}/stod` : wayIn.mine ? `/projects/${slug}/tasks?card=${wayIn.mine.id}` : `/projects/${slug}?take=${wayIn.id}`} className="rounded-xl bg-coral px-5 py-2.5 font-bold text-white">{t("mobileHelpCta")}</Link>
@@ -665,4 +680,12 @@ export default async function ProjectDetailPage({
     </div>
     </>
   );
+}
+
+// What stands beside the story. In the project's one frame (`title`, #1073) it
+// is the right column, or under the story when there is no room for one.
+function Beside({ title, children }: { title: string | null; children: React.ReactNode }) {
+  const box = `${BOX} min-w-0 divide-y divide-dark-slate/10 px-5 [&>section]:py-5`;
+  if (!title) return <aside className={box}>{children}</aside>;
+  return <WorkspaceAside title={title} orInline><div data-first-aside data-aside-flow className={box}>{children}</div></WorkspaceAside>;
 }

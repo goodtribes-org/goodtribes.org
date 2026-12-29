@@ -9,7 +9,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import GanttView from "@/components/GanttView";
 import NewMeetingForm from "../moten/NewMeetingForm";
-import { isFeatureEnabled } from "@/lib/featureFlags";
+import { hasThreeColumns } from "@/lib/featureFlags";
 import { isLeadRole } from "@/lib/authz";
 import { isOverdue } from "@/lib/roadmap";
 import Tooltip from "@/components/Tooltip";
@@ -148,7 +148,7 @@ export default async function CalendarPage({
   const isTeam = !!memberRow && memberRow.role !== "FOLLOWER";
   // Möten went into Planering in the three-column workspace (Niklas,
   // 2026-12-20): "Nytt möte" here and the latest meetings under the calendar.
-  const meetingsInPlanning = isTeam && (await isFeatureEnabled("arbetsyta-tre-kolumner", session?.user?.id));
+  const meetingsInPlanning = isTeam && (await hasThreeColumns(session?.user?.id));
   const recentMeetings = meetingsInPlanning
     ? await prisma.projectMeeting.findMany({
         where: { projectId: project.id },
@@ -376,7 +376,7 @@ export default async function CalendarPage({
                 </svg>
               </Link>
             </div>
-            <div className="ml-auto flex items-center gap-2">
+            <div className="ml-auto flex flex-wrap items-center gap-2">
               {meetingsInPlanning && (
                 <Link
                   href="#nytt-mote"

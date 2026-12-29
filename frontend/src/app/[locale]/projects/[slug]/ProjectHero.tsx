@@ -33,7 +33,9 @@ const MAX_FACES = 5;
 // Kept low so the story is in sight under it: the dream, what they look for,
 // the goals and how they decide are on the page itself. It tops every page of
 // the project a visitor reads (the (public) layout); only Arbetsyta has its own.
-export default async function ProjectHero({ slug, locale }: { slug: string; locale: string }) {
+// inFrame (#1073): on the first page only, with the name in the card. What the
+// person can do now is then the line under it (NowLine), so it isn't said here.
+export default async function ProjectHero({ slug, locale, inFrame = false }: { slug: string; locale: string; inFrame?: boolean }) {
   const [session, t] = await Promise.all([auth(), getTranslations("ProjectDetailPage")]);
   const project = await prisma.project.findUnique({
     where: { slug },
@@ -89,7 +91,7 @@ export default async function ProjectHero({ slug, locale }: { slug: string; loca
 
   return (
     <>
-      <ProjectTopNav
+      {!inFrame && <ProjectTopNav
         slug={slug}
         title={content.title}
         isOwner={isLead}
@@ -99,9 +101,9 @@ export default async function ProjectHero({ slug, locale }: { slug: string; loca
         centerTitle
         titleInHeader="wide"
         logoUrl={project.logoUrl}
-      />
+      />}
 
-      <div className="mx-auto w-full max-w-[1012px] px-4 pt-5 sm:max-w-[1044px] sm:px-8">
+      <div data-page-frame className="mx-auto w-full max-w-[1012px] px-4 pt-5 sm:max-w-[1044px] sm:px-8">
           <div className={`${BOX} p-4 sm:p-5`}>
             <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_330px] lg:gap-7">
               {/* The picture — or, without one, the dream in the founder's own words */}
@@ -123,15 +125,15 @@ export default async function ProjectHero({ slug, locale }: { slug: string; loca
               </div>
 
               {/* All the text on the right: the name and what it is, who they are, the way in */}
-              <div className={`flex min-w-0 flex-col justify-between gap-4 lg:py-1 ${firstHelp ? "order-first lg:order-none" : ""}`}>
-                <div className={content.summary && !summaryOnCover ? undefined : "lg:sr-only"}>
+              <div className={`flex min-w-0 flex-col justify-between gap-4 lg:py-1 ${firstHelp && !inFrame ? "order-first lg:order-none" : ""}`}>
+                <div className={inFrame || (content.summary && !summaryOnCover) ? undefined : "lg:sr-only"}>
                   {/* From lg the name is in the header (ProjectTopNav); here it stays as the page's heading. */}
-                  <div className={`${DISPLAY} flex items-center gap-3 text-[26px] font-bold leading-tight tracking-tight text-dark-slate sm:text-[30px] lg:sr-only`}>
+                  <div className={`${DISPLAY} flex items-center gap-3 text-[26px] font-bold leading-tight tracking-tight text-dark-slate sm:text-[30px] ${inFrame ? "" : "lg:sr-only"}`}>
                     {/* The project's own logo (#420) — only an uploaded one, never a placeholder */}
                     {project.logoUrl && <img src={toProxyUrl(project.logoUrl)} alt="" className="h-12 w-12 shrink-0 rounded-lg object-contain" />}
                     <h1 lang={content.lang} className="min-w-0 break-words hyphens-auto">{content.title}</h1>
                   </div>
-                  {content.summary && !summaryOnCover && <p lang={content.lang} className="mt-2 text-[15px] leading-snug text-dark-slate/75 lg:mt-0 lg:text-lg lg:font-medium lg:text-dark-slate">{content.summary}</p>}
+                  {content.summary && !summaryOnCover && <p lang={content.lang} className={`mt-2 text-[15px] leading-snug text-dark-slate/75 ${inFrame ? "" : "lg:mt-0"} lg:text-lg lg:font-medium lg:text-dark-slate`}>{content.summary}</p>}
                 </div>
                 {members.length > 0 && (
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
@@ -171,7 +173,7 @@ export default async function ProjectHero({ slug, locale }: { slug: string; loca
                 )}
 
                 {/* A member's next step (#272): the first of what waits, and the way to the rest */}
-                {firstHelp ? <FirstHelpBox slug={slug} help={firstHelp} name={membership?.user.name?.split(" ")[0] ?? null} /> : isRealMember && (
+                {inFrame ? null : firstHelp ? <FirstHelpBox slug={slug} help={firstHelp} name={membership?.user.name?.split(" ")[0] ?? null} /> : isRealMember && (
                   <div className="rounded-xl border-2 border-coral/30 bg-coral/5 p-3">
                     <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-coral">{t("heroNextStepHeading")}</p>
                     {nextStep ? (
@@ -188,6 +190,7 @@ export default async function ProjectHero({ slug, locale }: { slug: string; loca
                   </div>
                 )}
 
+                <div id="ga-med" className="scroll-mt-28">
                 <ProjectQuickActions
                   variant="hero"
                   projectId={project.id}
@@ -203,8 +206,9 @@ export default async function ProjectHero({ slug, locale }: { slug: string; loca
                   shareTitle={content.title}
                   shareText={shareText}
                   founderVeto={project.founderVeto}
-                  taskCta={taskCta}
+                  taskCta={inFrame ? null : taskCta}
                 />
+                </div>
               </div>
             </div>
           </div>

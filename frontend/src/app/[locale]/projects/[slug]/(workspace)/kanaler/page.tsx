@@ -1,5 +1,7 @@
 import { notFoundUnlessVisible } from "@/lib/projectDraftGate";
 import { redirect } from "next/navigation";
+import { auth } from "@/auth";
+import { isOnePlace } from "@/lib/featureFlags";
 
 // Legacy URL kept as a redirect for old bookmarks/links; UI links go straight to /messages now.
 export default async function KanalerRedirect({
@@ -9,5 +11,5 @@ export default async function KanalerRedirect({
 }) {
   const { slug } = await params;
   await notFoundUnlessVisible(slug);
-  redirect(`/messages?project=${slug}`);
+  redirect((await isOnePlace((await auth())?.user?.id)) ? `/projects/${slug}/samtal` : `/messages?project=${slug}`);
 }

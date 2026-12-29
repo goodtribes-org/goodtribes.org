@@ -58,6 +58,14 @@ export type { Member };
 // CATEGORY_ORDER import, not anything from the component.
 const LANE_ORDER = [...CATEGORY_ORDER, "none"];
 
+// The card being dragged hangs directly on the page: inside an enlarged frame
+// (ProjectSky's zoom, #1073) its place would be enlarged too, away from the pointer.
+function OnBody({ children }: { children: ReactNode }) {
+  const [body, setBody] = useState<HTMLElement | null>(null);
+  useEffect(() => setBody(document.body), []);
+  return body && createPortal(children, body);
+}
+
 export default function KanbanBoard({
   projectSlug,
   project,
@@ -849,6 +857,7 @@ export default function KanbanBoard({
             </div>
           )}
         </div>
+        <OnBody>
         <DragOverlay>
           {activeCard && (
             <div className="bg-white border border-gray-200 rounded-lg p-3 shadow-xl rotate-1 w-72">
@@ -856,6 +865,7 @@ export default function KanbanBoard({
             </div>
           )}
         </DragOverlay>
+        </OnBody>
       </DndContext>
       )}
 
