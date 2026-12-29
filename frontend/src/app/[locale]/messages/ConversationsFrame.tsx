@@ -46,24 +46,28 @@ export const useFrame = () => useContext(FrameContext);
 /** Where a forum's topics are: under /messages, or in the project the visitor is in. */
 export function useForumLinks(place: { kind: "project" | "org"; slug: string }) {
   const { project } = useFrame();
+  // Inside a project the topics keep the choice of room while one of them is open.
+  const chosen = useSearchParams().get("rum");
   const inside = project === place.slug && place.kind === "project" ? `/projects/${project}/samtal` : null;
   return {
     inside: !!inside,
-    all: inside ?? forumHref(place),
+    all: inside ? (chosen ? `${inside}?rum=${chosen}` : inside) : forumHref(place),
+    everything: inside ?? forumHref(place),
     room: (id: string) => (inside ? `${inside}?rum=${id}` : `/messages/${id}`),
-    topic: (id: string, messageId: string) => (inside ? `${inside}?rum=${id}&m=${messageId}` : `/messages/${id}?m=${messageId}`),
+    topic: (id: string, messageId: string) => (inside ? `${inside}?${chosen ? `rum=${chosen}&` : ""}m=${messageId}` : `/messages/${id}?m=${messageId}`),
   };
 }
 
 const nobody = () => {};
 /** The forum in the project's own frame (/projects/[slug]/samtal). */
-export function ProjectForumFrame({ slug, children }: { slug: string; children: React.ReactNode }) {
+export function ProjectForumFrame({ slug, readAt: before, children }: { slug: string; /** When you last read each room, before this visit. */ readAt: Record<string, string | null>; children: React.ReactNode }) {
+  const [readAt] = useState(before);
   const [opened, setOpened] = useState<Record<string, string>>({});
   const markOpened = useCallback((id: string) => setOpened((o) => ({ ...o, [id]: new Date().toISOString() })), []);
   // As under /messages: the coach's sentence would cover the send button.
   useEffect(() => { setCoachNudgeOnPage(true); return () => setCoachNudgeOnPage(false); }, []);
-  const context = useMemo(() => ({ forums: [], readAt: {}, opened, markOpened, setGuest: nobody, project: slug }), [opened, markOpened, slug]);
-  return <FrameContext.Provider value={context}><div data-forum className="-mx-4 flex flex-col sm:-mx-6 [&>section]:!shadow-none">{children}</div></FrameContext.Provider>;
+  const context = useMemo(() => ({ forums: [], readAt, opened, markOpened, setGuest: nobody, project: slug }), [readAt, opened, markOpened, slug]);
+  return <FrameContext.Provider value={context}><div data-forum>{children}</div></FrameContext.Provider>;
 }
 
 const row = (on: boolean) => `flex w-full items-center gap-3 rounded-2xl p-2.5 text-left hover:bg-[#EEF4F0] ${on ? "md:bg-[#E3F1E6]" : ""}`;

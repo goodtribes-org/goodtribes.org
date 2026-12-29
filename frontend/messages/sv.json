@@ -10377,6 +10377,32 @@
       "received": "stöd vi fått",
       "about": "Om resultatet",
       "leftEmpty": "Inga uppgifter är kopplade till fasen än."
+    },
+    "talk": {
+      "title": "Samtal",
+      "introOpen": "Här pratar vi om projektet. Alla kan läsa.",
+      "introTeam": "Här pratar vi om projektet. Bara teamet kan läsa, eftersom projektet inte är publicerat.",
+      "teamWrites": "Det är teamet som skriver här.",
+      "askInstead": "Undrar du något? Fråga oss",
+      "allTopics": "Alla ämnen",
+      "close": "Stäng samtalet"
+    },
+    "faq": {
+      "title": "Frågor och svar",
+      "intro": "Undrar du något om projektet? Fråga oss. Svaret hamnar här, så att nästa person också hittar det.",
+      "introTeam": "Svara på det människor undrar. Svaret hamnar här, så att nästa person också hittar det.",
+      "add": "Skriv en vanlig fråga",
+      "yourQuestion": "Vad undrar du?",
+      "askNote": "Frågan syns för alla när vi har svarat.",
+      "mine": "{count, plural, one {Din fråga väntar på svar} other {Dina frågor väntar på svar}}",
+      "answerAria": "Svara på: {question}",
+      "emptyTeam": "Inga svar än. Skriv det ni ofta får frågor om.",
+      "up": "Flytta upp",
+      "down": "Flytta ner",
+      "removeSure": "Ska den tas bort?",
+      "removeYes": "Ja, ta bort",
+      "failed": "Det gick inte. Försök igen.",
+      "talkNow": "Det vi pratar om"
     }
   }
 }

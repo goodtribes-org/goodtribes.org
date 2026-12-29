@@ -11,6 +11,9 @@ import { timeAgo } from "@/lib/timeAgo";
 import { newHomeDisplayFont } from "@/components/ny-startsida/fonts";
 import PagePanel from "../PagePanel";
 import FaqView from "./FaqView";
+import { isOnePlace } from "@/lib/featureFlags";
+import FaqRoom from "@/components/samtal/FaqRoom";
+import TalkAside from "@/components/samtal/TalkAside";
 
 // FAQ (#386): the team's answers to common questions (ProjectFaq).
 
@@ -43,6 +46,24 @@ export default async function FaqPage({ params }: { params: Promise<{ slug: stri
       ? prisma.projectFaq.findMany({ where: { projectId: project.id, answer: null }, orderBy: { createdAt: "asc" }, select: { id: true, question: true, createdAt: true, askedBy: { select: { name: true } } } })
       : Promise.resolve([]),
   ]);
+
+  if (await isOnePlace(userId)) {
+    const mine = userId && !canEdit ? await prisma.projectFaq.findMany({ where: { projectId: project.id, answer: null, askedById: userId }, orderBy: { createdAt: "asc" }, select: { id: true, question: true } }) : [];
+    return (
+      <>
+        <FaqRoom
+          slug={slug}
+          items={answered.map((f) => ({ id: f.id, question: f.question, answer: f.answer ?? "" }))}
+          waiting={waiting.map((w) => ({ id: w.id, question: w.question, askedBy: w.askedBy?.name ?? null, when: timeAgo(w.createdAt) }))}
+          mine={mine}
+          canEdit={canEdit}
+          loggedIn={!!userId}
+          loginHref={`/login?callbackUrl=${encodeURIComponent(`/projects/${slug}/faq`)}`}
+        />
+        <TalkAside slug={slug} userId={userId} />
+      </>
+    );
+  }
 
   return (
     <>

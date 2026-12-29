@@ -10,6 +10,9 @@ import { timeAgo } from "@/lib/timeAgo";
 import { COMMENT_TARGET, REPLY_TARGET } from "@/lib/projectConversation";
 import { newHomeDisplayFont } from "@/components/ny-startsida/fonts";
 import PagePanel from "../PagePanel";
+import { isOnePlace } from "@/lib/featureFlags";
+import { LEAD, TITLE } from "@/components/resan/styles";
+import TalkAside from "@/components/samtal/TalkAside";
 import CommentsView, { type CommentEntry, type CommentThread } from "./CommentsView";
 
 // Kommentarer (#386): the public conversation about a project. See
@@ -76,6 +79,19 @@ export default async function CommentsPage({ params }: { params: Promise<{ slug:
     mine: c.author.id === userId,
   });
   const threads: CommentThread[] = top.map((c) => ({ ...toEntry(c), replies: replies.filter((r) => r.targetId === c.id).map(toEntry) }));
+
+  if (await isOnePlace(userId)) {
+    return (
+      <>
+        <div data-plain data-talk className="pt-3 sm:px-2 sm:pt-5">
+          <h1 className={TITLE}>{t("commentsHeading")}</h1>
+          <p className={`${LEAD} mb-5`}>{t("commentsIntro")}</p>
+          <CommentsView slug={slug} threads={threads} loggedIn={!!userId} loginHref={`/login?callbackUrl=${encodeURIComponent(`/projects/${slug}/kommentarer`)}`} />
+        </div>
+        <TalkAside slug={slug} userId={userId} />
+      </>
+    );
+  }
 
   return (
     <>

@@ -17,7 +17,8 @@ export type CommentPerson = { name: string | null; image: string | null; team: b
 export type CommentEntry = { id: string; body: string; when: string; author: CommentPerson; likes: number; liked: boolean; mine: boolean };
 export type CommentThread = CommentEntry & { replies: CommentEntry[] };
 
-const ACCENT = "#E8531F";
+// In one place (#1073) the project's own colour (onePlaceCss).
+const ACCENT = "var(--tl-now,#E8531F)";
 const SUBTLE = "#6B726E";
 const LINE = "#E4E4DF";
 
@@ -59,11 +60,12 @@ function Composer({ slug, parentId, placeholder, onDone, autoFocus }: { slug: st
         maxLength={2000}
         autoFocus={autoFocus}
         placeholder={placeholder}
+        aria-label={placeholder}
         className="w-full resize-none border-0 p-1 text-[15px] text-dark-slate outline-none"
       />
       <div className="flex items-center justify-between gap-3">
         <span className="text-xs" style={{ color: error ? "#C8553D" : SUBTLE }}>{error ?? (parentId ? "" : t("composerHint"))}</span>
-        <button type="button" disabled={pending || !text.trim()} onClick={send} className="rounded-xl px-4 py-1.5 text-sm font-bold text-white disabled:opacity-50" style={{ background: ACCENT }}>
+        <button type="button" data-main-action disabled={pending || !text.trim()} onClick={send} className="rounded-xl px-4 py-1.5 text-sm font-bold text-white disabled:opacity-50" style={{ background: "var(--main-action,#E8531F)" }}>
           {pending ? t("sending") : t("send")}
         </button>
       </div>
@@ -89,7 +91,7 @@ function Entry({ c, small, loggedIn, onReply }: { c: CommentEntry; small?: boole
       <div className="min-w-0 flex-1">
         <p className="m-0 text-sm">
           <strong className="text-dark-slate">{c.author.name ?? t("someone")}</strong>
-          {c.author.team && <span className="ml-1.5 rounded-full bg-[#FDF3EE] px-1.5 py-0.5 text-[10px] font-bold uppercase" style={{ color: ACCENT }}>{t("team")}</span>}
+          {c.author.team && <span className="ml-1.5 rounded-full bg-[var(--tl-soft,#FDF3EE)] px-1.5 py-0.5 text-[10px] font-bold uppercase" style={{ color: ACCENT }}>{t("team")}</span>}
           <span style={{ color: SUBTLE }}> · {c.when}</span>
         </p>
         <p className="m-0 mt-1 whitespace-pre-line leading-relaxed text-dark-slate">{c.body}</p>
