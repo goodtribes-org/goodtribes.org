@@ -11,13 +11,16 @@ import { Link } from "@/i18n/navigation";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { ArrowRight } from "lucide-react";
+import { DISPLAY } from "@/components/resan/styles";
+import { useOnePlace } from "@/components/workspace/WorkspaceMode";
 import { daysUntil, SOON_DAYS, sortByDate } from "@/lib/decisionDates";
 import { approveDecisionSchedule, discardProposedDates, proposeDecisionSchedule, setDecisionDate } from "./plan-actions";
 
 const SUB = "#6B726E";
 const LINE = "#E4E4DF";
-const ACCENT = "#E8531F";
-const GREEN = "#2F6B35";
+// In one place (#1073) the project's own colour (onePlaceCss).
+const ACCENT = "var(--tl-now,#E8531F)";
+const GREEN = "var(--tl-done,#2F6B35)";
 const DRAFT_BG = "#FFF6DC";
 
 export type PendingItem = { id: string; key?: string; title: string; now: boolean; note: string; href?: string };
@@ -34,6 +37,7 @@ export default function PendingDecisions({ slug, base, items, dates, today, canA
   solo: boolean;
 }) {
   const t = useTranslations("WorkspacePath");
+  const onePlace = useOnePlace();
   const locale = useLocale();
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -70,9 +74,9 @@ export default function PendingDecisions({ slug, base, items, dates, today, canA
   };
 
   return (
-    <section className="rounded-xl border bg-white p-3" style={{ borderColor: LINE }}>
+    <section data-pending={onePlace ? "" : undefined} className={onePlace ? "" : "rounded-xl border bg-white p-3"} style={{ borderColor: LINE }}>
       <div className="mb-2 flex items-baseline justify-between gap-2">
-        <h3 className="m-0 text-[14px] font-bold">{t("pendingTitle")} <span className="font-semibold" style={{ color: SUB }}>{items.length}</span></h3>
+        <h3 className={onePlace ? `${DISPLAY} text-[21px] leading-tight` : "m-0 text-[14px] font-bold"}>{t("pendingTitle")} <span className="font-semibold" style={{ color: SUB }}>{items.length}</span></h3>
         <Link href={`${base}/tidslinje`} className="inline-flex items-center gap-0.5 text-[12px] font-semibold" style={{ color: GREEN }}>{t("timeline")} <ArrowRight size={12} /></Link>
       </div>
       {drafts > 0 && (
@@ -97,13 +101,13 @@ export default function PendingDecisions({ slug, base, items, dates, today, canA
             const label = date ? dayLabel(date.day) : null;
             return (
               <li key={d.id} className="flex items-start gap-2.5 border-t py-2 text-[13px] first:border-t-0" style={{ borderColor: "#F1EFE9" }}>
-                <span
+                {(!onePlace || date) && <span
                   className="flex w-[42px] shrink-0 flex-col items-center rounded-md py-0.5 text-center leading-tight"
                   title={date && !date.approved ? t("planDraftTitle") : undefined}
                   style={{ background: !date ? "#F6F5F1" : !date.approved ? DRAFT_BG : soon ? "#FDEEE7" : "#F1EFE9", color: soon ? ACCENT : SUB }}
                 >
                   {label ? <><b className="text-[13px]">{label.day}</b><span className="text-[10px]">{label.month}</span></> : <span className="py-1 text-[10px]">–</span>}
-                </span>
+                </span>}
                 <div className="min-w-0 flex-1">
                   {d.href ? <Link href={d.href} className="leading-snug hover:underline">{d.title}</Link> : <p className="m-0 leading-snug">{d.title}</p>}
                   <p className="m-0 text-[11px]" style={{ color: SUB }}>{d.note}{date ? ` · ${relative(date.day)}` : ""}</p>

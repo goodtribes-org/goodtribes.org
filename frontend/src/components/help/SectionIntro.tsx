@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { useThreeColumns } from "@/components/workspace/WorkspaceMode";
+import { useOnePlace, useThreeColumns } from "@/components/workspace/WorkspaceMode";
 import { newHomeDisplayFont } from "@/components/ny-startsida/fonts";
 
 // Short "how to do this" boxes per section, in the spirit of IdeaBuddy's
@@ -100,6 +100,7 @@ export function SectionHeaderWithIntro({
   const t = useTranslations("SectionIntro");
   const [open, setOpen] = useIntroOpen(introKey);
   const threeColumns = useThreeColumns();
+  const onePlace = useOnePlace();
   // In the three-column workspace (#840, Codex's page table) the step's
   // question is the heading and the step's name a small line above it; the
   // middle column is too narrow for the big centred title. Steps without a
@@ -108,6 +109,24 @@ export function SectionHeaderWithIntro({
     const question = t.has(`question.${introKey}`) ? t(`question.${introKey}` as never) : null;
     const heading = question ?? title;
     const above = kicker ?? (question ? title : null);
+    // One place (#1073): the page is the project's own, so no picture of ours, and
+    // the steps' names stand above already.
+    if (onePlace) {
+      return (
+        <>
+          <div className="mb-5 mt-4 sm:px-2">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+              <h2 id={`${id}-heading`} className={`${newHomeDisplayFont.className} min-w-0 flex-1 text-balance text-[30px] font-semibold leading-[1.08] tracking-[-.01em] text-dark-slate [overflow-wrap:anywhere] sm:text-[34px]`}>{heading}</h2>
+              {action}
+              <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-label={t("reopen")} title={t("reopen")} className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-[17px] font-semibold text-dark-slate ring-1 ring-dark-slate/20 hover:bg-[var(--t)]">?</button>
+            </div>
+            {badge && <p className="m-0 mt-1 text-[15px] font-semibold text-[var(--c)]">{badge}</p>}
+            {lead && <p className="m-0 mt-1.5 max-w-[62ch] text-[17px] leading-relaxed text-dark-slate/85">{lead}</p>}
+          </div>
+          {open && <IntroBox introKey={introKey} onClose={() => setOpen(false)} />}
+        </>
+      );
+    }
     return (
       <>
         {/* The heading with the team's picture beside it; the step's card

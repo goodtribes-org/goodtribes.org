@@ -118,7 +118,7 @@ export default function PhaseGateSection({
   const label = (key: string) => fieldLabels[key] ?? key;
 
   return (
-    <div className="flex flex-col gap-5">
+    <div data-plain className="flex flex-col gap-5">
       <p className="text-sm text-dark-slate/70">{tg("intro")}</p>
 
       <ul className="grid gap-1.5 sm:grid-cols-2">

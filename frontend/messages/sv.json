@@ -10346,6 +10346,37 @@
       "emptyMine": "Du har inga öppna uppgifter just nu.",
       "emptyFree": "Inget är ledigt just nu. Vill du hjälpa till ändå, ställ gärna en fråga.",
       "emptyFreeTeam": "Inget är ledigt just nu. Behövs det något mer?"
+    },
+    "journey": {
+      "title": "Resan",
+      "towards": "Dit är vi på väg: {dream}",
+      "here": "Här är vi nu",
+      "stepAt": "Steg {at} av {of}",
+      "goOn": "Går vi vidare?",
+      "left": "Kvar att göra i fasen",
+      "leftNone": "Alla fasens uppgifter är klara.",
+      "free": "Ledig",
+      "toMap": "Se kartan över fasen",
+      "latest": "Det senaste",
+      "toTimeline": "Se allt vecka för vecka",
+      "toFeed": "Läs flödet",
+      "aside": "Just nu",
+      "close": "Stäng",
+      "results": "Resultat",
+      "resultsText": "Vilken skillnad vi gör, i siffror vi kan stå för.",
+      "own": "Det vi räknar själva",
+      "ownText": "Vi fyller på allt eftersom. Ingen utanför teamet har granskat siffrorna.",
+      "ownEmpty": "Vad vill ni kunna berätta om ett år? Börja med en siffra, till exempel hur många ni har hjälpt.",
+      "reviewed": "Granskade resultat",
+      "reviewedText": "Siffrorna som GoodTribes har granskat visas också på projektets första sida.",
+      "reviewedEmpty": "Skicka in ett resultat, gärna med underlag, så granskar GoodTribes det.",
+      "none": "Vi har inga resultat att visa än.",
+      "goal": "mål {target}",
+      "since": "Ändrad {time}",
+      "history": "Så har siffran ändrats",
+      "received": "stöd vi fått",
+      "about": "Om resultatet",
+      "leftEmpty": "Inga uppgifter är kopplade till fasen än."
     }
   }
 }

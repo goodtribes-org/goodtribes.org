@@ -6,6 +6,8 @@ import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import WorkspaceAside from "@/components/workspace/WorkspaceAside";
+import { useOnePlace } from "@/components/workspace/WorkspaceMode";
+import PhaseLeft from "@/components/resan/PhaseLeft";
 import StepCards, { type StepCard } from "./StepCards";
 import { LEAN_CANVAS_BLOCKS, type LeanCanvasField } from "../lean-canvas/fields";
 
@@ -108,6 +110,7 @@ export default function DreamCanvasAside({
   const params = useSearchParams();
   // The step in the middle (PhaseSteps), so both columns agree.
   const step = usePhaseStep(params.get("step") ?? defaultStep);
+  const onePlace = useOnePlace();
   const onCanvas = step === CANVAS_STEP;
   const chosen = onCanvas ? (LEAN_CANVAS_BLOCKS.find((b) => b.field === params.get("ruta"))?.field ?? "purpose") : null;
   const here = new Set<string>(onCanvas ? [chosen!] : (STEP_BLOCKS[step ?? ""] ?? []));
@@ -150,6 +153,7 @@ export default function DreamCanvasAside({
       </div>
       <p className="text-[11px] text-dark-slate/50">{onCanvas ? t("hintCanvas") : t("hint")}</p>
       <p className="text-[10px] text-dark-slate/40">{tPage("attribution")}</p>
+      {onePlace && step === "gate" && <PhaseLeft slug={slug} cards={Object.values(cardsByStep).flat()} />}
       {step && !NO_TASKS.has(step) && (
         <StepCards key={step} slug={slug} stepKey={step} cards={cardsByStep?.[step] ?? []} canEdit={canEdit} me={me} inline />
       )}

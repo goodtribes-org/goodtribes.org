@@ -113,6 +113,7 @@ export default function StepDone({ slug, stepKey, done, auto, openCards }: { slu
         onClick={() => (openCards > 0 ? ask() : set(true, false))}
         disabled={pending || !!preview}
         aria-expanded={openCards > 0 ? !!preview : undefined}
+        data-main-action
         className="col-start-3 inline-flex items-center gap-2 justify-self-end rounded-full bg-seagrass px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-seagrass/90 disabled:opacity-60"
       >
         <span aria-hidden>✓</span>

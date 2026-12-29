@@ -22,6 +22,8 @@ import HowDidItGo from "@/components/HowDidItGo";
 import { createCard } from "../(workspace)/kanban/actions";
 import ReviewBox, { type PathReview } from "./ReviewBox";
 import type { PathCard, PathPerson, PathPhase } from "./WorkspacePath";
+import { useOnePlace } from "@/components/workspace/WorkspaceMode";
+import { DISPLAY, LEAD, TITLE } from "@/components/resan/styles";
 
 export type MapData = {
   base: string;
@@ -91,7 +93,7 @@ function Worth({ n }: { n: number }) {
 
 // The journey: a dot between two phases is a task in the first of them, and
 // it lights when the task is done.
-function Journey({ data, shown, pick }: { data: MapData; shown: number; pick: (i: number) => void }) {
+function Journey({ data, shown, pick, flat = false }: { data: MapData; shown: number; pick: (i: number) => void; flat?: boolean }) {
   const t = useTranslations("ProjectMap");
   const box = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
@@ -115,7 +117,7 @@ function Journey({ data, shown, pick }: { data: MapData; shown: number; pick: (i
   const there = legs[last].dots.every((d) => d === "done") && at === last;
   return (
     <div>
-      <div ref={box} style={width ? { height } : undefined} className="relative h-[360px] rounded-[24px] bg-[color-mix(in_oklab,var(--c)_6%,white)] sm:h-[245px]">
+      <div ref={box} style={width ? { height } : undefined} className={`relative h-[360px] sm:h-[245px] ${flat ? "" : "rounded-[24px] bg-[color-mix(in_oklab,var(--c)_6%,white)]"}`}>
         {width > 0 && (
           <>
             <div aria-hidden>
@@ -158,6 +160,7 @@ function Journey({ data, shown, pick }: { data: MapData; shown: number; pick: (i
 export default function ProjectMap({ data, now, news, tail }: { data: MapData; now?: ReactNode; news?: string | null; tail?: ReactNode }) {
   const t = useTranslations("ProjectMap");
   const tPath = useTranslations("WorkspacePath");
+  const tRoom = useTranslations("OnePlace.journey");
   const router = useRouter();
   const [pending, start] = useTransition();
   const at = Math.max(0, data.phases.findIndex((p) => p.state === "current"));
@@ -171,6 +174,7 @@ export default function ProjectMap({ data, now, news, tail }: { data: MapData; n
   const thanks = useRef<HTMLHeadingElement>(null);
   useEffect(() => { if (approved?.next === "ask") thanks.current?.focus(); }, [approved]);
   const { base } = data;
+  const onePlace = useOnePlace();
   const phase = data.phases[shown];
   const steps = phase.steps;
   const hereIdx = steps.findIndex((s) => s.here);
@@ -297,19 +301,7 @@ export default function ProjectMap({ data, now, news, tail }: { data: MapData; n
   const after = data.phases[at + 1];
   const left = data.phases[at].steps.filter((s) => !s.done).length;
 
-  return (
-    <div data-project-map>
-      <header>
-        {/* A new project is often named after its dream: said once. */}
-        <h1 className={saidInDream ? "sr-only" : "m-0 text-[15px] font-bold text-[var(--c)]"}>{data.title}</h1>
-        {data.dream ? (
-          <p aria-hidden={sameWords || undefined} className={`${display} m-0 mt-1 break-words font-bold leading-[1.15] ${INK} ${data.dream.length > 110 ? "text-[20px] sm:text-[26px]" : "text-[23px] sm:text-[32px]"}`}>{data.dream}</p>
-        ) : data.canAct ? (
-          <Link href={`${base}/edit`} className="mt-1 inline-flex min-h-11 items-center text-[15px] font-semibold text-[var(--c)] underline">{tPath("introAdd")}</Link>
-        ) : null}
-      </header>
-
-      {approved && (
+  const thanksBox = approved && (
         <section className="mt-4 rounded-[22px] bg-[#FFF1D6] px-5 py-4 sm:px-6">
           <div className="flex items-start gap-3">
             <h2 ref={thanks} tabIndex={-1} className={`${display} m-0 min-w-0 flex-1 break-words text-[20px] font-bold leading-tight outline-none ${INK}`}>{t("thanksApproved", { name: approved.name, worth: approved.worth })}</h2>
@@ -336,7 +328,170 @@ export default function ProjectMap({ data, now, news, tail }: { data: MapData; n
             </form>
           )}
         </section>
+  );
+  const toast = (
+    <div role="status" className="empty:hidden">
+          {said && <p className={`fixed inset-x-4 bottom-20 z-40 m-0 mx-auto flex max-w-[560px] items-center gap-3 rounded-2xl px-4 py-2 text-[15px] font-semibold shadow-lg ${INK} ${said.bad ? "bg-[#FDECE6]" : "bg-[#FFF1D6]"}`}><span className="flex-1">{said.text}</span><button type="button" onClick={() => setSaid(null)} aria-label={tPath("close")} className="grid h-11 w-11 place-items-center rounded-full hover:bg-white/60"><X aria-hidden className="h-4 w-4" /></button></p>}
+    </div>
+  );
+  const dialogs = (
+    <>
+      {finishing && (
+        <HowDidItGo
+          cardId={finishing.id}
+          href={cardHref(finishing.id)}
+          title={finishing.title}
+          isLead={data.isLead}
+          onClose={() => setFinishing(null)}
+          send={async (text) => {
+            const c = finishing;
+            const res = await finishCard(c.id, text);
+            if (!res.ok) return errorText(res.error);
+            setFinishing(null);
+            run(async () => res, c.worth);
+          }}
+        />
       )}
+      {hasReview(toReview) && (
+        <CardDialog label={t("approveAria", { title: toReview.title })} panel={false} onClose={() => setReviewing(null)}>
+          <div className="overflow-y-auto bg-[var(--t)] p-5 pt-3 sm:p-8 sm:pt-4">
+            <div className="flex justify-end"><button type="button" onClick={() => setReviewing(null)} aria-label={tPath("close")} className="-mr-2 grid h-11 w-11 place-items-center rounded-full bg-white hover:bg-white/60"><X aria-hidden className="h-5 w-5" /></button></div>
+            <ReviewBox card={toReview} href={cardHref(toReview.id)} onApproved={() => onApproved(toReview)} onSentBack={() => onSentBack(toReview)} onStale={onStale} />
+          </div>
+        </CardDialog>
+      )}
+    </>
+  );
+  const addForm = (s: { key: string; label: string }) => (
+                <form
+                  className="mt-2 rounded-2xl bg-white p-3"
+                  onKeyDown={(e) => { if (e.key === "Escape") setAdding(null); }}
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    const title = String(new FormData(e.currentTarget).get("title") ?? "").trim();
+                    if (title) run(async () => {
+                      const res = await createStepCard(data.slug, s.key, title);
+                      if ("error" in res && res.error) return { ok: false, error: String(res.error) };
+                      setAdding(null);
+                      return { ok: true };
+                    });
+                  }}
+                >
+                  <label className={`block text-[14px] font-bold ${INK}`}>{t("addLabel")}
+                    <input name="title" autoFocus required maxLength={200} className="mt-1.5 min-h-11 w-full rounded-xl border border-[#7C8781] px-3 text-[16px] font-normal outline-none focus:border-[var(--c)] focus:ring-1 focus:ring-[var(--c)]" />
+                  </label>
+                  <div className="mt-2 flex flex-wrap gap-2"><button type="submit" disabled={pending} className={SOLID}>{t("add")}</button><button type="button" onClick={() => setAdding(null)} className={`min-h-11 px-3 text-[14px] font-bold ${INK}`}>{t("cancel")}</button></div>
+                </form>
+  );
+  const pick = (i: number) => { setShown(i); setAdding(null); setSaid(null); };
+
+  // One place (#1073): the map as one surface. The project's name, its tasks and
+  // its timeline are in the menu, so here are the way, and the steps as rows.
+  if (onePlace) {
+    const row = (c: PathCard) => (
+      <li key={c.id} className="flex flex-wrap items-center gap-x-3 gap-y-1.5 py-2.5">
+        <Link href={cardHref(c.id)} className={`min-w-0 flex-[1_1_220px] break-words text-[16px] leading-snug hover:underline ${c.done ? "text-dark-slate/75" : "font-semibold text-dark-slate"}`}>{c.done && <Check aria-label={t("done")} className="mr-1.5 inline h-4 w-4 align-[-2px] text-[var(--c)]" strokeWidth={3} />}{c.title}</Link>
+        {!c.done && <span className="inline-flex items-center gap-2 text-[14.5px] text-dark-slate/85">{c.assignee && <Faces who={[c.assignee]} />}{state(c)}</span>}
+        {!c.done && <Worth n={c.worth} />}
+        {!c.done && action(c)}
+      </li>
+    );
+    const rows = (all: PathCard[], most: number) => {
+      const rank = (c: PathCard) => (data.me && c.assignee?.id === data.me ? 0 : c.column === "REVIEW" ? 1 : c.column === "DOING" ? 2 : 3);
+      const sorted = [...all.filter((c) => !c.done).sort((a, b) => rank(a) - rank(b)), ...all.filter((c) => c.done)];
+      const first = sorted.filter((c) => !c.done).slice(0, most);
+      const more = sorted.filter((c) => !first.includes(c));
+      const ul = "m-0 list-none divide-y divide-dark-slate/10 p-0";
+      return (
+        <>
+          {first.length > 0 && <ul className={`${ul} mt-1`}>{first.map(row)}</ul>}
+          {more.length > 0 && (
+            <details className="group/fler">
+              <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-1.5 text-[15px] font-semibold text-[var(--c)] hover:underline [&::-webkit-details-marker]:hidden">{more.every((c) => c.done) ? t("doneCards", { count: more.length }) : t("showMore", { count: more.length })}<ChevronDown aria-hidden className="h-4 w-4 group-open/fler:rotate-180" /></summary>
+              <ul className={ul}>{more.map(row)}</ul>
+            </details>
+          )}
+        </>
+      );
+    };
+    const open = "inline-flex min-h-11 items-center justify-center rounded-full px-5 text-[15px] font-semibold";
+    return (
+      <div data-project-map className="pt-3 sm:px-2 sm:pt-5">
+        <header>
+          <h1 className={TITLE}>{tRoom("title")}</h1>
+          {data.dream ? <p className={LEAD}>{tRoom("towards", { dream: data.dream })}</p> : data.canAct && <Link href={`${base}/edit`} className="mt-1 inline-flex min-h-11 items-center text-[15px] font-semibold text-[var(--c)] underline underline-offset-4">{tPath("introAdd")}</Link>}
+        </header>
+        {thanksBox}
+        {now || data.review ? (
+          <div data-now className="mt-6">
+            {now || <section id="nu" tabIndex={-1} className="outline-none"><ReviewBox key={data.review!.id} card={data.review!} href={cardHref(data.review!.id)} onApproved={() => onApproved(data.review!)} onSentBack={() => onSentBack(data.review!)} onStale={onStale} /></section>}
+          </div>
+        ) : main && (
+          <div data-now className="mt-6">
+            <section id="nu" tabIndex={-1} aria-labelledby="nu-rubrik" className="flex flex-wrap items-center gap-x-6 gap-y-3 outline-none">
+              <div className="min-w-[200px] flex-1">
+                <h2 id="nu-rubrik" className="m-0 text-[15px] font-semibold text-dark-slate/80">{tPath("mainTitle")}</h2>
+                <p className={`${DISPLAY} break-words text-[23px] leading-tight`}>{main.title}</p>
+                <p className="m-0 mt-1 text-[16px] text-dark-slate/85">{t(`why.${main.reason}`, { due: main.due ?? "" })}</p>
+              </div>
+              <Link href={main.href} className="inline-flex min-h-12 items-center justify-center rounded-full bg-[#D14F00] px-6 text-[16px] font-bold text-white hover:bg-[#B84500]">{t(main.source.kind === "step" ? "goStep" : main.source.kind === "card" ? "goCard" : "goAnswer")}</Link>
+            </section>
+          </div>
+        )}
+        {news && <p data-news className="m-0 mt-5 text-[16px] text-dark-slate">{news} <Link href={`${base}/tidslinje`} className="font-semibold text-[var(--c)] underline underline-offset-4">{t("seeNews")}</Link></p>}
+
+        <div className="mt-7"><Journey data={data} shown={shown} pick={pick} flat /></div>
+
+        <section aria-labelledby="fas-rubrik" className="mt-9">
+          <div className="flex flex-wrap items-end gap-x-6 gap-y-2">
+            <div className="min-w-0 flex-1">
+              <p className="m-0 text-[15px] font-semibold text-dark-slate/80">{phase.label}, {isNow ? (hereIdx >= 0 ? t("stepOf", { step: hereIdx + 1, total: steps.length }) : t("allSteps")) : shown < at ? t("phasePast") : t("phaseAhead")}</p>
+              <h2 id="fas-rubrik" className={`${DISPLAY} text-[26px] leading-tight`}>{tPath(`q_${phase.key}` as "q_IDEA")}</h2>
+              <p className="m-0 mt-1 text-[15px] text-dark-slate/80">{counted.length ? t("progress", { steps: doneSteps, allSteps: steps.length, cards: doneCards, allCards: counted.length }) : t("progressSteps", { steps: doneSteps, allSteps: steps.length })}</p>
+            </div>
+            {!isNow && <button type="button" onClick={() => setShown(at)} className={`${open} text-dark-slate ring-1 ring-dark-slate/20 hover:bg-[var(--t)]`}>{t("backToNow")}</button>}
+          </div>
+          {toast}
+          <ol className="m-0 mt-4 list-none divide-y divide-dark-slate/15 border-y border-dark-slate/15 p-0">
+            {steps.map((s, i) => (
+              <li key={s.key} className="grid grid-cols-[34px_minmax(0,1fr)] gap-x-3 py-4 sm:grid-cols-[40px_minmax(0,1fr)]">
+                <span className={`mt-1.5 grid h-8 w-8 place-items-center rounded-full text-[15px] font-bold ${s.done ? "bg-[var(--c)] text-white" : s.here ? "bg-white text-[var(--c)] ring-[3px] ring-[var(--c)]" : "bg-white text-dark-slate ring-1 ring-dark-slate/30"}`}>{s.done ? <Check aria-label={t("done")} className="h-4 w-4" strokeWidth={3} /> : i + 1}</span>
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                    <h3 className={`${DISPLAY} min-w-0 flex-[1_1_100%] break-words text-[20px] sm:flex-[1_1_180px] leading-tight`}>{s.label}{s.here && <span className="ml-2 whitespace-nowrap font-sans text-[14.5px] font-semibold tracking-normal text-[var(--c)]">{tRoom("here")}</span>}</h3>
+                    {data.canAct && shown >= at && !s.done && adding !== s.key && <button type="button" aria-label={t("addAria", { step: s.label })} onClick={() => setAdding(s.key)} className="inline-flex min-h-11 items-center gap-1.5 text-[15px] font-semibold text-[var(--c)] hover:underline"><Plus aria-hidden className="h-4 w-4" />{t("addTask")}</button>}
+                    {/* The steps' pages ask for a login, so a guest reads the map without them. */}
+                    {data.me && <Link href={`${base}/${phase.guide}?step=${encodeURIComponent(s.key)}`} aria-label={`${t(s.done ? "seeStep" : "openStep")}: ${s.label}`} className={`${open} ${s.here ? "bg-[var(--c)] text-white hover:opacity-90" : "text-dark-slate ring-1 ring-dark-slate/20 hover:bg-[var(--t)]"}`}>{t(s.done ? "seeStep" : "openStep")}</Link>}
+                  </div>
+                  {rows(s.cards, 3)}
+                  {adding === s.key && addForm(s)}
+                </div>
+              </li>
+            ))}
+          </ol>
+          {isNow && after && <p className="m-0 mt-5 text-[16px] text-dark-slate">{left > 0 ? t("gateAhead", { count: left, phase: after.label }) : <Link href={`${base}/${phase.guide}?step=gate`} className={SOLID}>{t("gateNow", { phase: after.label })}</Link>}</p>}
+          {rest.length > 0 && <div className="mt-9"><h3 className={`${DISPLAY} text-[21px] leading-tight`}>{t("more")}</h3><div className="mt-2 border-y border-dark-slate/15">{rows(rest, 5)}</div></div>}
+          {cards.some((c) => c.worth > 0) && <p className="m-0 mt-4 text-[14.5px] text-dark-slate/80">{t("ttMeans")} <Link href={`${base}/tokens`} className="font-semibold underline">{t("ttMore")}</Link></p>}
+        </section>
+        {tail}
+        {dialogs}
+      </div>
+    );
+  }
+
+  return (
+    <div data-project-map>
+      <header>
+        {/* A new project is often named after its dream: said once. */}
+        <h1 className={saidInDream ? "sr-only" : "m-0 text-[15px] font-bold text-[var(--c)]"}>{data.title}</h1>
+        {data.dream ? (
+          <p aria-hidden={sameWords || undefined} className={`${display} m-0 mt-1 break-words font-bold leading-[1.15] ${INK} ${data.dream.length > 110 ? "text-[20px] sm:text-[26px]" : "text-[23px] sm:text-[32px]"}`}>{data.dream}</p>
+        ) : data.canAct ? (
+          <Link href={`${base}/edit`} className="mt-1 inline-flex min-h-11 items-center text-[15px] font-semibold text-[var(--c)] underline">{tPath("introAdd")}</Link>
+        ) : null}
+      </header>
+
+      {thanksBox}
       {now ? <div className="mt-4">{now}</div> : data.review ? (
         <section id="nu" tabIndex={-1} className="mt-4 rounded-[22px] bg-[var(--t)] px-5 py-5 outline-none sm:px-6">
           <ReviewBox key={data.review.id} card={data.review} href={cardHref(data.review.id)} onApproved={() => onApproved(data.review!)} onSentBack={() => onSentBack(data.review!)} onStale={onStale} />
@@ -376,9 +531,7 @@ export default function ProjectMap({ data, now, news, tail }: { data: MapData; n
           <span className={`text-[14px] ${QUIET}`}>{counted.length ? t("progress", { steps: doneSteps, allSteps: steps.length, cards: doneCards, allCards: counted.length }) : t("progressSteps", { steps: doneSteps, allSteps: steps.length })}</span>
           {!isNow && <button type="button" onClick={() => setShown(at)} className={`${LINE_BTN} ml-auto`}>{t("backToNow")}</button>}
         </div>
-        <div role="status" className="empty:hidden">
-          {said && <p className={`fixed inset-x-4 bottom-20 z-40 m-0 mx-auto flex max-w-[560px] items-center gap-3 rounded-2xl px-4 py-2 text-[15px] font-semibold shadow-lg ${INK} ${said.bad ? "bg-[#FDECE6]" : "bg-[#FFF1D6]"}`}><span className="flex-1">{said.text}</span><button type="button" onClick={() => setSaid(null)} aria-label={tPath("close")} className="grid h-11 w-11 place-items-center rounded-full hover:bg-white/60"><X aria-hidden className="h-4 w-4" /></button></p>}
-        </div>
+        {toast}
 
         <ol className="m-0 mt-4 grid list-none gap-3 p-0 md:grid-cols-[repeat(auto-fit,minmax(230px,1fr))]">
           {steps.map((s, i) => (
@@ -389,27 +542,7 @@ export default function ProjectMap({ data, now, news, tail }: { data: MapData; n
               </div>
               <Link href={`${base}/${phase.guide}?step=${encodeURIComponent(s.key)}`} aria-label={`${t(s.done ? "seeStep" : "openStep")}: ${s.label}`} className={`flex min-h-11 items-center text-[14px] font-bold ${s.done ? "mt-0.5 pl-[42px] text-[var(--c)] underline" : "mt-3 justify-center rounded-full px-4"} ${s.done ? "" : s.here ? "bg-[var(--c)] text-white hover:opacity-90" : "bg-white text-[var(--c)] hover:underline"}`}>{t(s.done ? "seeStep" : "openStep")}</Link>
               {list(s.cards)}
-              {data.canAct && shown >= at && !s.done && (adding === s.key ? (
-                <form
-                  className="mt-2 rounded-2xl bg-white p-3"
-                  onKeyDown={(e) => { if (e.key === "Escape") setAdding(null); }}
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    const title = String(new FormData(e.currentTarget).get("title") ?? "").trim();
-                    if (title) run(async () => {
-                      const res = await createStepCard(data.slug, s.key, title);
-                      if ("error" in res && res.error) return { ok: false, error: String(res.error) };
-                      setAdding(null);
-                      return { ok: true };
-                    });
-                  }}
-                >
-                  <label className={`block text-[14px] font-bold ${INK}`}>{t("addLabel")}
-                    <input name="title" autoFocus required maxLength={200} className="mt-1.5 min-h-11 w-full rounded-xl border border-[#7C8781] px-3 text-[16px] font-normal outline-none focus:border-[var(--c)] focus:ring-1 focus:ring-[var(--c)]" />
-                  </label>
-                  <div className="mt-2 flex flex-wrap gap-2"><button type="submit" disabled={pending} className={SOLID}>{t("add")}</button><button type="button" onClick={() => setAdding(null)} className={`min-h-11 px-3 text-[14px] font-bold ${INK}`}>{t("cancel")}</button></div>
-                </form>
-              ) : (
+              {data.canAct && shown >= at && !s.done && (adding === s.key ? addForm(s) : (
                 <button type="button" aria-label={t("addAria", { step: s.label })} onClick={() => setAdding(s.key)} className="mt-1.5 flex min-h-11 w-full items-center gap-2 rounded-xl px-2 text-[14px] font-bold text-[var(--c)] hover:bg-white"><Plus aria-hidden className="h-4 w-4" />{t("addTask")}</button>
               ))}
             </li>
@@ -424,30 +557,7 @@ export default function ProjectMap({ data, now, news, tail }: { data: MapData; n
         {cards.some((c) => c.worth > 0) && <p className={`m-0 mt-4 text-[14px] ${QUIET}`}>{t("ttMeans")} <Link href={`${base}/tokens`} className="font-semibold underline">{t("ttMore")}</Link></p>}
       </section>
       {tail}
-      {finishing && (
-        <HowDidItGo
-          cardId={finishing.id}
-          href={cardHref(finishing.id)}
-          title={finishing.title}
-          isLead={data.isLead}
-          onClose={() => setFinishing(null)}
-          send={async (text) => {
-            const c = finishing;
-            const res = await finishCard(c.id, text);
-            if (!res.ok) return errorText(res.error);
-            setFinishing(null);
-            run(async () => res, c.worth);
-          }}
-        />
-      )}
-      {hasReview(toReview) && (
-        <CardDialog label={t("approveAria", { title: toReview.title })} panel={false} onClose={() => setReviewing(null)}>
-          <div className="overflow-y-auto bg-[var(--t)] p-5 pt-3 sm:p-8 sm:pt-4">
-            <div className="flex justify-end"><button type="button" onClick={() => setReviewing(null)} aria-label={tPath("close")} className="-mr-2 grid h-11 w-11 place-items-center rounded-full bg-white hover:bg-white/60"><X aria-hidden className="h-5 w-5" /></button></div>
-            <ReviewBox card={toReview} href={cardHref(toReview.id)} onApproved={() => onApproved(toReview)} onSentBack={() => onSentBack(toReview)} onStale={onStale} />
-          </div>
-        </CardDialog>
-      )}
+      {dialogs}
     </div>
   );
 }
