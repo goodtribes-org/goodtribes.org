@@ -16,6 +16,7 @@ import { setCardNeedsHelp } from "@/app/[locale]/projects/[slug]/(workspace)/kan
 import { saveFirstTask } from "@/app/[locale]/projects/[slug]/first-task-actions";
 import { isForOthers } from "@/lib/microTask";
 import { takeCard } from "@/app/[locale]/projects/[slug]/arbetsyta/path-actions";
+import CardAiHelp from "@/components/CardAiHelp";
 import CardAwaitingDecision from "@/components/CardAwaitingDecision";
 import CardDialog from "@/components/CardDialog";
 import CardHelpToggle from "@/components/CardHelpToggle";
@@ -320,6 +321,7 @@ function TaskCardImpl({ card, project, members, currentUserId, isMember, isLead,
                     {steps.length === 0 && <button type="button" onClick={() => setEditSteps(true)} className={SOFT}><Plus aria-hidden className="h-4 w-4" />{t("addSteps")}</button>}
                   </div>
                 )}
+                {isMember && !locked && <CardAiHelp cardId={card.id} canAsk={view !== "done" && !c.forMany} />}
                 <TaskTalk card={c} hideId={result?.id} faces={faces} currentUserId={currentUserId} canTalk={isMember || (mine && !!c.openToPublic)} inputRef={talk} onChange={patch} />
               </div>
 

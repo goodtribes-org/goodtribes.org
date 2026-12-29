@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import type { Locale } from "next-intl";
 import { auth } from "@/auth";
 import { findClient } from "@/lib/assistantOAuth";
+import { isFeatureEnabled } from "@/lib/featureFlags";
 import { isValidChallenge, scopeFromRequest } from "@/lib/assistantOAuthRules";
 import ConsentForm from "./ConsentForm";
 
@@ -33,6 +34,8 @@ export default async function AuthorizePage({ params, searchParams }: { params: 
     const here = `/${locale}/oauth/authorize?${new URLSearchParams(q as Record<string, string>).toString()}`;
     redirect(`/${locale}/login?callbackUrl=${encodeURIComponent(here)}`);
   }
+  const canHelp = await isFeatureEnabled("ai-hjalp", session.user.id);
+  const asked = scopeFromRequest(q.scope);
   return (
     <div className="mx-auto max-w-md px-4 py-12">
       <ConsentForm
@@ -42,7 +45,8 @@ export default async function AuthorizePage({ params, searchParams }: { params: 
         redirectUri={redirectUri}
         codeChallenge={q.code_challenge!}
         state={q.state ?? null}
-        scope={scopeFromRequest(q.scope)}
+        scope={asked === "HELP" && !canHelp ? "SUGGEST" : asked}
+        canHelp={canHelp}
         host={new URL(redirectUri).host}
       />
     </div>

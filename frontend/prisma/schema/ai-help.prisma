@@ -1,0 +1,63 @@
+// "Be om AI-hjälp" on a card (#1071): the team says what it needs, a member's
+// own AI drafts it, another person's AI checks it, the member sends it and
+// the one who asked answers. Logic in lib/aiHelp.ts, rules in
+// lib/aiHelpRules.ts. The card stays the team's: nothing here moves it, pays
+// tokens or publishes anything.
+
+enum CardAiHelpStatus {
+  OPEN // waiting for someone to help
+  DRAFTING // the helper's AI is writing
+  CHECKING // a draft is with the helper; another AI may check it
+  SENT // waiting for the one who asked
+  SAVED // kept as a draft on the card
+  DECLINED // the team went another way
+  CLOSED // the team took it back
+}
+
+model CardAiHelp {
+  id        String     @id @default(cuid())
+  cardId    String
+  card      KanbanCard @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  projectId String // plain, for the log
+
+  // Who asked, and reads. Plain ids, like the card's other audit ids.
+  askedById String
+  need      String
+  material  String   @default("")
+  links     String[]
+  answerBy  DateTime
+  // When the one who asked was told that nothing had come in time.
+  lateToldAt DateTime?
+
+  status     CardAiHelpStatus @default(OPEN)
+  version    Int              @default(1) // 2 = the one correction
+  changeNote String? // what was missing in version 1
+
+  // Whoever has it, and until when nobody else can take it.
+  helperId    String?
+  helperUntil DateTime?
+  draft       String?
+  uncertain   String? // the claim the writer is least sure of
+
+  checkerId    String?
+  checkerUntil DateTime?
+  checkedAt    DateTime?
+  checked      String? // what was compared with the material
+  changes      String? // what the checker corrected
+  checkText    String? // the whole text after the correction
+  disagreement String?
+
+  // What the helper sent. editedAfterCheck = not the text that was checked.
+  sentText         String?
+  sentAt           DateTime?
+  editedAfterCheck Boolean   @default(false)
+  answeredAt       DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([cardId, createdAt])
+  @@index([status, answerBy])
+  @@index([helperId])
+  @@index([checkerId])
+}

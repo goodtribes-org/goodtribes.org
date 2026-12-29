@@ -2,6 +2,7 @@ import { after, NextResponse } from "next/server";
 import { resumeAiJobs } from "@/lib/aiJobs";
 import { processAiBatches } from "@/lib/aiBatchSweep";
 import { logger } from "@/lib/logger";
+import { tellLateAiHelp } from "@/lib/aiHelp";
 import { deleteOldJourneys } from "@/lib/testJourneys";
 import { settleDuePhaseBonuses } from "@/lib/phaseBonus";
 import { advanceDreamHandovers } from "@/lib/dreamHandover";
@@ -70,6 +71,11 @@ export async function POST(request: Request) {
   after(async () => {
     const r = await autoPublishImportedCalls().catch((err) => (logger.error("funding calls: auto-publish failed", { err: String(err) }), null));
     if (r && r.tried) logger.info("funding calls: auto-publish", r);
+  });
+
+  // "Be om AI-hjälp" (#1071): tell the one who asked when nothing came in time.
+  after(async () => {
+    await tellLateAiHelp().catch((err) => logger.error("ai help: late sweep failed", { err: String(err) }));
   });
 
   // Test journeys are deleted on the day the person was promised.
