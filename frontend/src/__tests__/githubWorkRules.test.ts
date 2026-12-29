@@ -32,22 +32,21 @@ describe("what counts as finished work (#927)", () => {
 
 describe("what it pays", () => {
   const payees = { anna: "u1", bo: "u2" };
-  it("everything to the person, or half to the foundation when written with AI", () => {
-    expect(workPayouts({ workers: ["anna"], aiAssisted: false }, payees)).toEqual([{ userId: "u1", tokens: 20 }]);
-    expect(workPayouts({ workers: ["anna"], aiAssisted: true }, payees)).toEqual([{ userId: "u1", tokens: 10 }, { userId: null, tokens: 10 }]);
+  it("everything to the person, however the work was done", () => {
+    const withAi = issueAsWork(issue({ closedByPullRequestsReferences: { nodes: [{ merged: true, author: { __typename: "User", login: "anna" }, ...claude }] } }))!;
+    expect(withAi.aiAssisted).toBe(true);
+    expect(workPayouts(withAi, payees)).toEqual([{ userId: "u1", tokens: GITHUB_WORK_TOKENS }]);
+    expect(workPayouts({ workers: ["anna"] }, payees)).toEqual([{ userId: "u1", tokens: GITHUB_WORK_TOKENS }]);
   });
   it("several people share, and the sum is always one card's worth", () => {
-    for (const aiAssisted of [true, false]) {
-      const p = workPayouts({ workers: ["anna", "bo"], aiAssisted }, payees)!;
-      expect(p.reduce((n, x) => n + x.tokens, 0)).toBe(GITHUB_WORK_TOKENS);
-    }
+    expect(workPayouts({ workers: ["anna", "bo"] }, payees)).toEqual([{ userId: "u1", tokens: 10 }, { userId: "u2", tokens: 10 }]);
   });
   it("two accounts of the same person are one payout", () => {
-    expect(workPayouts({ workers: ["anna", "anna2"], aiAssisted: false }, { ...payees, anna2: "u1" })).toEqual([{ userId: "u1", tokens: 20 }]);
+    expect(workPayouts({ workers: ["anna", "anna2"] }, { ...payees, anna2: "u1" })).toEqual([{ userId: "u1", tokens: 20 }]);
   });
   it("waits whole while someone isn't connected", () => {
-    expect(workPayouts({ workers: ["anna", "okand"], aiAssisted: false }, payees)).toBeNull();
-    expect(workPayouts({ workers: [], aiAssisted: true }, payees)).toBeNull();
+    expect(workPayouts({ workers: ["anna", "okand"] }, payees)).toBeNull();
+    expect(workPayouts({ workers: [] }, payees)).toBeNull();
   });
 });
 

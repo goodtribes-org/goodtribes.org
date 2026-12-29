@@ -11,7 +11,7 @@ export default async function GithubWorkSection() {
   const t = await getTranslations("GithubWorkAdmin");
   const sources = await prisma.githubWorkSource.findMany({
     orderBy: { createdAt: "asc" },
-    include: { project: { select: { slug: true, title: true } }, works: { select: { workers: true, aiAssisted: true, paidAt: true } } },
+    include: { project: { select: { slug: true, title: true } }, works: { select: { workers: true, paidAt: true } } },
   });
   const views: SourceView[] = await Promise.all(
     sources.map(async (s) => {
@@ -20,7 +20,7 @@ export default async function GithubWorkSection() {
       const saved = parsePayees(s.payees);
       const payees = Object.fromEntries(Object.entries(saved).filter(([, id]) => allowed.has(id)));
       const logins = new Map<string, number>();
-      const gets = new Map<string | null, number>();
+      const gets = new Map<string, number>();
       let waiting = 0;
       for (const w of s.works) {
         for (const l of w.workers) logins.set(l, (logins.get(l) ?? 0) + 1);
@@ -31,7 +31,7 @@ export default async function GithubWorkSection() {
       }
       const now = new Map(holders.map((h) => [h.userId, h.balance]));
       const total = holders.reduce((n, h) => n + h.balance, 0);
-      const added = [...gets].reduce((n, [id, tok]) => (id ? n + tok : n), 0);
+      const added = [...gets.values()].reduce((n, x) => n + x, 0);
       const pct = (a: number, b: number) => (b > 0 ? Math.round((a / b) * 1000) / 10 : 0);
       return {
         id: s.id,
@@ -43,13 +43,12 @@ export default async function GithubWorkSection() {
         total: s.works.length,
         waiting,
         noWorker: s.works.filter((w) => w.workers.length === 0).length,
-        unpaidTokens: Math.round([...gets.values()].reduce((n, x) => n + x, 0)),
+        unpaidTokens: Math.round(added),
         members,
         logins: [...logins].sort((a, b) => b[1] - a[1]).map(([login, works]) => ({ login, works, userId: payees[login] ?? "" })),
         preview: members
           .filter((m) => gets.has(m.id) || now.has(m.id))
           .map((m) => ({ name: m.name ?? "?", tokens: Math.round(gets.get(m.id) ?? 0), before: pct(now.get(m.id) ?? 0, total), after: pct((now.get(m.id) ?? 0) + (gets.get(m.id) ?? 0), total + added) })),
-        stewardTokens: Math.round(gets.get(null) ?? 0),
       };
     }),
   );

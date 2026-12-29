@@ -19,7 +19,6 @@ export type SourceView = {
   members: { id: string; name: string | null }[];
   logins: { login: string; works: number; userId: string }[];
   preview: { name: string; tokens: number; before: number; after: number }[];
-  stewardTokens: number;
 };
 
 const BUTTON = "rounded-lg border border-muted-teal/40 px-4 py-2 text-sm font-medium text-dark-slate hover:border-seagrass disabled:opacity-40";
@@ -107,7 +106,6 @@ export default function GithubWorkPanel({ source: s }: { source: SourceView }) {
             {s.preview.map((p) => (
               <li key={p.name} className="flex justify-between gap-3"><span>{p.name}</span><span className="tabular-nums text-dark-slate/70">{t("share", { tokens: p.tokens, before: p.before, after: p.after })}</span></li>
             ))}
-            {s.stewardTokens > 0 && <li className="flex justify-between gap-3"><span>{t("steward")}</span><span className="tabular-nums text-dark-slate/70">{t("tokensOnly", { tokens: s.stewardTokens })}</span></li>}
           </ul>
         </>
       )}
