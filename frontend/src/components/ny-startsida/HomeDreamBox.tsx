@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/navigation";
-import { ArrowRight } from "lucide-react";
+import { ArrowUp, Lock } from "lucide-react";
 import { countVisitEvent } from "@/components/PageVisitBeacon";
 import { MAX_ANSWER_LENGTH } from "@/lib/dreamGuide";
 import { saveGuideHandoff, HANDOFF_PARAM } from "@/lib/guideHandoff";
@@ -12,6 +12,8 @@ import { saveGuideHandoff, HANDOFF_PARAM } from "@/lib/guideHandoff";
 // nobody feels held back): the dream, then straight into the conversation
 // with the text kept under the key it already keeps across the login round
 // trip (gt:dream-guide, never the URL), as the first thing said.
+// Shaped like a chat's writing box since 2026-12-30 (Niklas): low until you
+// write, grows with the text, one arrow to go on.
 // After Codex's review (33251781): both ways into the guide take the text,
 // a refused save keeps it on the page, the guide's own limit shows here,
 // and starting with a dream counts once (#707's "dream-box-started").
@@ -71,13 +73,13 @@ export default function HomeDreamBox() {
       <form
         onSubmit={go}
         onClick={(e) => { if (e.target === e.currentTarget) field.current?.focus(); }}
-        className="cursor-text rounded-[28px] border border-[#C9D3CD] bg-white p-3 shadow-[0_6px_24px_rgba(27,31,29,0.14)] focus-within:border-action focus-within:ring-2 focus-within:ring-action/40"
+        className="cursor-text rounded-[22px] border border-[#C9D3CD] bg-white p-3 shadow-[0_4px_20px_rgba(27,31,29,0.08)] transition-[border-color,box-shadow] hover:border-[#A9B5AE] focus-within:border-[#6B756F] focus-within:shadow-[0_6px_28px_rgba(27,31,29,0.16)] hover:focus-within:border-[#6B756F]"
       >
         <label className="sr-only" htmlFor={INPUT_ID}>{t("dreamPlaceholder")}</label>
         <textarea
           id={INPUT_ID}
           ref={field}
-          rows={3}
+          rows={2}
           value={dream}
           maxLength={MAX_ANSWER_LENGTH}
           aria-describedby="home-dream-note"
@@ -93,15 +95,15 @@ export default function HomeDreamBox() {
             if (dream.trim()) handOverAndGo(router.push);
           }}
           placeholder={t("dreamPlaceholder")}
-          className="field-sizing-content block scroll-mt-32 max-h-60 min-h-24 w-full resize-none bg-transparent px-3 pt-2 text-lg leading-8 text-[#1B1F1D] outline-none placeholder:text-[#5B6460]"
+          className="field-sizing-content block scroll-mt-32 max-h-72 min-h-16 w-full resize-none bg-transparent px-2 pt-1 text-lg leading-7 text-[#1B1F1D] outline-none placeholder:text-[#5B6460]"
         />
-        <div className="flex items-end justify-between gap-3 pl-3">
-          <p id="home-dream-note" className="pb-1 text-sm leading-5 text-[#4A514D]">
-            {t("dreamNote")}
+        <div className="mt-2 flex items-center justify-between gap-3 pl-2">
+          <p id="home-dream-note" className="text-sm leading-5 text-[#4A514D]">
+            <Lock className="mr-1.5 inline h-3.5 w-3.5 -translate-y-px" aria-hidden />{t("dreamNote")}
             {dream.length >= COUNTER_FROM && <> {t("dreamLength", { count: dream.length, max: MAX_ANSWER_LENGTH })}</>}
           </p>
-          <button type="submit" className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-action px-5 text-base font-semibold text-white hover:bg-action/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B1F1D]">
-            {t("dreamSubmit")} <ArrowRight className="h-5 w-5" aria-hidden />
+          <button type="submit" title={t("dreamSubmit")} className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-action text-white transition-colors hover:bg-action/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B1F1D]">
+            <span className="sr-only">{t("dreamSubmit")}</span><ArrowUp className="h-5 w-5" strokeWidth={2.25} aria-hidden />
           </button>
         </div>
       </form>
