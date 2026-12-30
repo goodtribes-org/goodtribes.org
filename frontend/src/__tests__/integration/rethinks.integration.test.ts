@@ -15,8 +15,8 @@ let project = { id: "", slug };
 const OLD = "En app där eleverna röstar på veckans mat";
 const NEW = "Två klasser provar att äta en timme senare";
 const title = { title: (f: string[]) => f.join(",") };
-const input = (x: Partial<RethinkInput> = {}): RethinkInput => ({ believed: "Maten var inte god", learned: "Lunchen är för tidig", how: "INTERVIEW", insightById: ids.Amir, changes: [{ field: "leanCanvas.solution", seen: OLD, after: NEW }], ...x });
-const save = (who: string, x?: Partial<RethinkInput>) => saveRethink(ids[who], slug, input(x), title);
+const input = (x: Partial<RethinkInput> = {}): RethinkInput => ({ believed: "Maten var inte god", learned: "Lunchen är för tidig", how: "INTERVIEW", insightById: ids.Amir, me: ids.Leila, open: true, changes: [{ field: "leanCanvas.solution", seen: OLD, after: NEW }], ...x });
+const save = (who: string, x?: Partial<RethinkInput>) => saveRethink(ids[who], slug, input({ me: ids[who], ...x }), title);
 const idOf = (r: Awaited<ReturnType<typeof save>>) => { if (!r.ok) throw new Error(r.error); return r.id; };
 const canvas = () => prisma.leanCanvas.findUniqueOrThrow({ where: { projectSlug: slug } });
 const ledger = () => prisma.tokenLedger.findMany({ where: { projectSlug: slug }, select: { userId: true, tokens: true }, orderBy: { tokens: "asc" } });
@@ -111,6 +111,32 @@ test("a box already changed in the canvas: asked about, and what it said is read
   expect((await prisma.rethink.findUniqueOrThrow({ where: { id } })).changes).toEqual([{ field: "leanCanvas.solution", before: OLD, after: NEW }]);
   // The same change can't be told twice.
   expect(await save("Leila", { changes: [change] })).toEqual({ ok: false, error: "changed" });
+});
+
+test("the same change is never told twice, not after a new phase, a new month or from two tabs", async () => {
+  const change = { field: "leanCanvas.solution", seen: NEW, after: NEW, saved: true };
+  // Written on the journey, then tried again from the canvas in the next phase.
+  idOf(await save("Leila"));
+  await prisma.project.update({ where: { id: project.id }, data: { phase: "PILOT" } });
+  expect(await textBefore(project, "leanCanvas.solution", ids.Leila)).toBeNull();
+  expect(await save("Leila", { changes: [change] })).toEqual({ ok: false, error: "changed" });
+  // The month's place is free again.
+  await prisma.rethink.updateMany({ where: { projectId: project.id }, data: { payKey: "IDEA:2020-01" } });
+  await prisma.project.update({ where: { id: project.id }, data: { phase: "IDEA" } });
+  expect(await save("Leila", { changes: [change] })).toEqual({ ok: false, error: "changed" });
+  // A new change of the same box still counts, once, from two tabs at the same time.
+  await new Promise((r) => setTimeout(r, 20));
+  await saveLeanCanvasField(slug, project.id, "solution", "Vi frågar köket varje dag", ids.Leila);
+  const again = { ...change, seen: "Vi frågar köket varje dag", after: "Vi frågar köket varje dag" };
+  const both = await Promise.all([save("Leila", { changes: [again] }), save("Leila", { changes: [again] })]);
+  expect(both.filter((r) => r.ok)).toHaveLength(1);
+  expect(await prisma.rethink.count({ where: { projectId: project.id } })).toBe(2);
+});
+
+test("another account, or a project opened since, saves nothing", async () => {
+  expect(await save("Leila", { me: ids.Amir })).toEqual({ ok: false, error: "account" });
+  expect(await save("Leila", { open: false })).toEqual({ ok: false, error: "opened" });
+  expect((await canvas()).solution).toBe(OLD);
 });
 
 test("outside the team only what was written in the open is read", async () => {

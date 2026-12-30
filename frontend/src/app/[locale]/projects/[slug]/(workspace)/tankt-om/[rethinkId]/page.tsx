@@ -33,7 +33,7 @@ export default async function RethinkOnePage({ params, searchParams }: { params:
   const reader = await workReader(project.id, userId);
   const [r] = await loadRethinks(project, userId, reader, rethinkId);
   if (!r) notFound();
-  const [t, labels, lead] = await Promise.all([getTranslations({ locale, namespace: "Rethink" }), getCanvasFieldLabels(locale), mayRethink(project.id, userId)]);
+  const [t, labels, lead, outside] = await Promise.all([getTranslations({ locale, namespace: "Rethink" }), getCanvasFieldLabels(locale), mayRethink(project.id, userId), workReader(project.id, null)]);
   const list = (names: string[], type: "conjunction" | "disjunction" = "conjunction") => new Intl.ListFormat(locale, { type }).format(names);
   const nameOf = (id: string) => (id === userId ? t("you") : (id === r.writtenBy.id ? r.writtenBy : r.insightBy).name ?? "?");
   const who = [...new Map([r.insightBy, r.writtenBy].map((p) => [p.id, p])).values()];
@@ -66,7 +66,7 @@ export default async function RethinkOnePage({ params, searchParams }: { params:
       ) : <p className="m-0 mt-2 text-[16px] text-dark-slate/85">{t("noTokens")}</p>}
       {r.read && <p className="m-0 mt-2 text-[16px] text-dark-slate/85">{t("paid")}</p>}
       {waits && !r.mine && !justNow && <p className="m-0 mt-2 text-[16px] text-dark-slate/85">{reader.inside && r.readers.length ? t("waitsFor", { or: list(r.readers, "disjunction") }) : t("waitsForMore")}{reader.inside && !r.readers.length && lead && <> <Link href={`/projects/${slug}/members#bjud-in`} className="font-semibold text-[var(--c)] underline underline-offset-4">{t("invite")}</Link></>}</p>}
-      {r.mine && <ReadIt slug={slug} id={r.id} decisionHref={r.decisionHref} tokens={r.tokens} button={MAIN} />}
+      {r.mine && userId && <ReadIt me={userId} open={outside.reads(r.at)} id={r.id} decisionHref={r.decisionHref} tokens={r.tokens} button={MAIN} />}
       {!justNow && <p className="m-0 mt-8"><Link href={`/projects/${slug}/arbetsyta`} className="inline-flex min-h-11 items-center text-[15px] font-semibold text-[var(--c)] underline underline-offset-4">{t("toJourney")}</Link></p>}
     </article>
   );
