@@ -16,11 +16,11 @@ export const ONE_PLACE_CSS = `
 [data-one] [data-page-frame]:first-child { padding-top: 0; }
 /* Samtal (#1073): the list is as long as it is; a topic in the middle fits the window, with the writing field in view. */
 [data-one] :is([data-forum], [data-topic]) { --color-seagrass: var(--c); }
-[data-one] [data-forum] > [data-topic] { height: calc(100dvh / var(--z) - 210px); min-height: 460px; }
+[data-one] [data-forum] > [data-topic] { height: calc((100dvh - var(--header-h)) / var(--z) - 135px); min-height: 460px; }
 [data-one] [data-forum] [data-new-topic] { background: transparent; border-radius: 0; border-block: 1px solid rgb(37 68 65 / .15); padding: 20px 0; margin-bottom: 20px; }
 [data-one] [data-talk] { --main-action: #D14F00; }
 @media (min-width: 1024px) {
-  [data-one] { --top: calc(75px / var(--z)); --column-h: calc(100vh / var(--z) - var(--top)); flex-direction: row; gap: 16px; padding-inline: 16px !important; }
+  [data-one] { --top: calc(var(--header-h) / var(--z)); --column-h: calc(100vh / var(--z) - var(--top)); flex-direction: row; gap: 16px; padding-inline: 16px !important; }
   [data-one] [data-work] { flex: 1 1 0; width: auto; margin: 12px 0 24px; }
   [data-one] [data-forum] > [data-topic] { height: calc(var(--column-h) - 76px); }
 }

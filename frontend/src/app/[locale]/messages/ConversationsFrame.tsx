@@ -124,7 +124,7 @@ export default function ConversationsFrame({ loggedIn, forums, rooms, children }
     <FrameContext.Provider value={context}>
       <div data-project-inner className="mx-auto -mt-4 w-full max-w-[1320px] px-3 pb-10 sm:px-8 sm:pb-14">
         {/* It all fits the window, so the writing field is always in view. */}
-        <div data-conversations className="grid h-[calc(100dvh-180px)] min-h-[460px] grid-cols-[minmax(0,1fr)] gap-5 md:h-[calc(100dvh-172px)] md:grid-cols-[320px_minmax(0,1fr)] lg:grid-cols-[380px_minmax(0,1fr)] min-[137.5rem]:h-[calc(100dvh/1.3-95px)]">
+        <div data-conversations className="grid h-[calc(100dvh-var(--header-h)-105px)] min-h-[460px] grid-cols-[minmax(0,1fr)] gap-5 md:h-[calc(100dvh-var(--header-h)-97px)] md:grid-cols-[320px_minmax(0,1fr)] lg:grid-cols-[380px_minmax(0,1fr)] min-[137.5rem]:h-[calc((100dvh-var(--header-h))/1.3-37px)]">
           <section aria-label={t("title")} className={`${BOX} ${inside ? "hidden md:flex" : "flex"} min-h-0 flex-col p-4`}>
             <div className="flex items-center justify-between gap-2">
               <h1 className={`${DISPLAY} px-1 text-[28px] font-extrabold tracking-tight text-dark-slate`}>{t("title")}</h1>

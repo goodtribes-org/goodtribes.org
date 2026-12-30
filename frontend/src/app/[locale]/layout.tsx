@@ -164,7 +164,7 @@ export default async function LocaleLayout({
             {/* Besök per sida och dag (#683): the page pattern only, no cookie. */}
           <UserEventsProvider enabled={!!session?.user}>
             <SiteHeader>
-              <nav className="relative w-full h-[74px] pl-3 pr-6 flex items-center gap-4 max-[359px]:gap-2 max-[359px]:pr-3">
+              <nav className="relative w-full h-[calc(var(--header-h)-1px)] pl-3 pr-6 flex items-center gap-4 max-[359px]:gap-2 max-[359px]:pr-3">
                 <SideMenu />
                 {/* Project pages portal their name into #project-title-slot and set
                     data-project on this wrapper (ProjectTopNav), which swaps

@@ -27,7 +27,7 @@ import { Card, Face, H2, INK, LINK, OUTLINE, QUIET, SOLID, display, type Mine } 
 const FIELD = `min-h-12 rounded-2xl border border-[#A9B5AE] bg-white px-4 text-[16px] ${INK} placeholder:text-[#56605B]`;
 // The header stays while the page scrolls, and the sides stay under it. In a
 // very wide window everything grows, like the project's own page.
-const CSS = `[data-min-dag]{--z:1;--col:calc((100vh - 174px)/var(--z))}
+const CSS = `[data-min-dag]{--z:1;--col:calc((100vh - var(--header-h) - 99px)/var(--z))}
 @media(min-width:1024px){body:has([data-min-dag]) header[data-site-header]{position:sticky;top:0;background:#fff}}
 @media(min-width:2200px){[data-min-dag]{--z:1.25;zoom:1.25}}
 [data-min-dag] :focus-visible{outline:3px solid #1F5F9E;outline-offset:2px}`;
