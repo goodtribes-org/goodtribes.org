@@ -10318,7 +10318,8 @@
       "steps": "Det här gör vi nu",
       "stepDone": "Klart",
       "stepNow": "Här är vi nu",
-      "stepLater": "Sedan"
+      "stepLater": "Sedan",
+      "summaryMore": "Läs mer"
     },
     "tasks": {
       "title": "Uppgifter",
