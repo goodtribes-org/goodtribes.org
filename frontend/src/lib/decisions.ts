@@ -70,6 +70,8 @@ export type DecisionView = {
   openObjections: number;
   status: ObjectionStatus;
   cards: { id: string; title: string; column: string }[];
+  /** "Vi har tänkt om" (#1100): the texts before and now are on its own page. */
+  rethinkId: string | null;
   poll: { id: string; status: string } | null;
   /** Gate decisions only: the phase bonus it started (#535). */
   bonus: PhaseBonusView | null;
@@ -94,7 +96,7 @@ export async function getDecisionView(target: DecisionTarget, userId: string | n
     "decisionId" in target
       ? prisma.projectDecision.findUnique({
           where: { id: target.decisionId },
-          select: { title: true, why: true, createdAt: true, decidedBy: person, cards: { select: { id: true, title: true, column: true }, orderBy: { createdAt: "asc" } }, poll: { select: { id: true, status: true } } },
+          select: { title: true, why: true, createdAt: true, decidedBy: person, cards: { select: { id: true, title: true, column: true }, orderBy: { createdAt: "asc" } }, poll: { select: { id: true, status: true } }, rethink: { select: { id: true } } },
         })
       : prisma.phaseGateDecision.findUnique({ where: { id: target.gateDecisionId }, select: { outcome: true, note: true, createdAt: true, decidedById: true, poll: { select: { id: true, status: true } } } }),
     prisma.decisionReaction.findMany({ where: where(target), orderBy: { createdAt: "asc" }, select: { id: true, kind: true, text: true, answeredAt: true, createdAt: true, user: person } }),
@@ -128,6 +130,7 @@ export async function getDecisionView(target: DecisionTarget, userId: string | n
     openObjections: reactions.filter((r) => (r.kind === "OBJECTION" || r.kind === "QUESTION") && !r.answeredAt).length,
     status: objectionStatus(objectors, holdings),
     cards: "cards" in base ? base.cards : [],
+    rethinkId: "rethink" in base ? (base.rethink?.id ?? null) : null,
     poll: "poll" in base && base.poll ? { id: base.poll.id, status: base.poll.status } : null,
     bonus: reader.inside && "gateDecisionId" in target ? await getPhaseBonusView(target.gateDecisionId) : null,
     canReact: member,

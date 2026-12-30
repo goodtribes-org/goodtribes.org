@@ -59,6 +59,8 @@ import AgentSuggestions, { type AgentSuggestionItem } from "./AgentSuggestions";
 import DreamConfirm from "./DreamConfirm";
 import StoryQuestion from "./StoryQuestion";
 import { pollsFor, readerFor, workReader } from "@/lib/openWork";
+import { getCanvasFieldLabels } from "@/lib/canvasFieldLabels";
+import { loadRethinks, mayRethink, rethinkTexts } from "@/lib/rethinks";
 import Latest from "@/components/resan/Latest";
 import { DISPLAY } from "@/components/resan/styles";
 import { storyQuestionFor } from "@/lib/projectStory";
@@ -565,6 +567,8 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
   let mapAside: React.ReactNode = null;
   let teamNow: React.ReactNode = null;
   if (threeColumns) {
+    const [labels, rethinks, mayWrite] = await Promise.all([getCanvasFieldLabels(locale), loadRethinks(project, userId, reader), project.removedAt || project.abandonedAt ? false : mayRethink(project.id, userId)]);
+    const canRethink = mayWrite && Object.keys(await rethinkTexts(project.id, Object.keys(labels).filter((k) => k.startsWith("leanCanvas.")))).length > 0;
     const [tMap, tNav, words, made] = await Promise.all([
       getTranslations({ locale, namespace: "ProjectMap" }),
       getTranslations({ locale, namespace: "ProjectSideNav" }),
@@ -584,6 +588,13 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
           phases: phases.map((p, i) => ({ ...p, loose: timeline.phases[i].loose.map(toPathCard) })),
           untagged: timeline.untagged.map(toPathCard),
           team: team.map((m) => m.user),
+          canRethink,
+          rethinks: rethinks.map((r) => ({
+            id: r.id, phase: r.phase, mine: r.mine, believed: r.believed, learned: r.learned, how: r.how,
+            changed: r.changes.map((c) => labels[c.field] ?? c.field),
+            who: new Intl.ListFormat(locale).format([...new Map([r.insightBy, r.writtenBy].map((p) => [p.id, p.name ?? "?"])).values()]),
+            day: r.at.toLocaleDateString(locale === "en" ? "en-GB" : "sv-SE", { day: "numeric", month: "long", timeZone: "Europe/Stockholm" }),
+          })),
         }}
         now={dreamBox || (startNow && <StartNowBox slug={slug} projectId={project.id} now={startNow} />) || undefined}
         news={news}

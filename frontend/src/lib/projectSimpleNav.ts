@@ -96,6 +96,7 @@ export const JOURNEY_PATHS = [
   "/establishment-plan", "/review-request",
   "/scaling-plan", "/scale",
   "/impact", "/impact-followup",
+  "/tankt-om",
 ];
 
 // Arbetet in the three-column workspace (#840; Codex and Claude's

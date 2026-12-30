@@ -2851,7 +2851,11 @@
     "save": "Save",
     "cancel": "Cancel",
     "emptyEditable": "Empty — click here to fill it in.",
-    "emptyReadOnly": "Not filled in yet."
+    "emptyReadOnly": "Not filled in yet.",
+    "askRethink": "Have you rethought?",
+    "askRethinkWhy": "Then tell us what you learned. The text you wrote comes along.",
+    "askRethinkYes": "Yes, we have",
+    "askRethinkNo": "No, just polish"
   },
   "LeanCanvasFields": {
     "hintProblem": "Top 3 problems worth solving",
@@ -7138,7 +7142,8 @@
       "WHILE_MAJORITY_holds": "The founder has a veto while they've done most of the work, and it applies right now.",
       "WHILE_MAJORITY_off": "The founder has a veto only while they've done most of the work. Others have contributed more now, so the vote decides.",
       "ALWAYS": "The founder always has a veto in this project."
-    }
+    },
+    "rethink": "Read what changed"
   },
   "FounderVeto": {
     "heading": "The founder's veto",
@@ -9307,7 +9312,16 @@
     "forOthers": "For another reader · optional",
     "error_own_dream": "it is for someone other than whoever wrote the dream.",
     "error_blocked": "it is waiting for another task.",
-    "forTeam": "For the team, nobody has it yet"
+    "forTeam": "For the team, nobody has it yet",
+    "rethought": "We rethought",
+    "rethinkQ": "Have you learned something new?",
+    "rethinkWhy": "Then the dream may need a new path. Rethinking is work too, and it earns tokens.",
+    "rethinkGo": "We have rethought",
+    "rethinkToRead": "{names} rethought the idea",
+    "rethinkToReadWhy": "Read it and say if it rings true. Then the tokens are paid.",
+    "rethinkRead": "Read",
+    "rethinkBefore": "See what the texts said before",
+    "rethinkBeforeAria": "See what the texts said before, {day}"
   },
   "MyDay": {
     "onlyYou": "Only you see this",
@@ -11112,6 +11126,113 @@
     "open": {
       "all": "Everyone can read what you write.",
       "later": "Once the project is published, everyone can read what you write."
+    }
+  },
+  "Rethink": {
+    "title": "We have rethought",
+    "weRethought": "We rethought",
+    "decisionTitle": "We rethought: {texts}",
+    "questionOf": "Question {n} of 3",
+    "next": "Next",
+    "back": "Back",
+    "cancel": "Cancel",
+    "you": "You",
+    "open": "What you write can be read by everyone. Leave out the names of people you talked to.",
+    "believedQ": "What did we believe?",
+    "believedHint": "One sentence is enough.",
+    "learnedQ": "What have we learned?",
+    "howQ": "How did we find out?",
+    "how": {
+      "INTERVIEW": "An interview",
+      "TEST": "A trial",
+      "TOLD": "Someone told us",
+      "OTHER": "Something else"
+    },
+    "howShort": {
+      "INTERVIEW": "an interview",
+      "TEST": "a trial",
+      "TOLD": "someone told us",
+      "OTHER": "something else"
+    },
+    "learnedHint": "Say briefly what you found out.",
+    "whoQ": "Who came to the insight?",
+    "myself": "I did",
+    "textsQ": "What do we change?",
+    "textsHint": "Choose the texts that no longer fit. They are in your canvas and change there at the same time.",
+    "alreadyIn": "Your change to {text} in the canvas is already included.",
+    "notYet": "Write what is true now for: {texts}.",
+    "before": "Before",
+    "now": "Now",
+    "nowFor": "Now: {text}",
+    "ofMany": "{n} of {total}",
+    "stillQ": "Is this still true?",
+    "because": "{text} has changed, so more may need to follow.",
+    "stillYes": "Yes, it is",
+    "stillNo": "No, change it",
+    "keepNew": "Keep and go on",
+    "stillAfterAll": "It was true after all",
+    "lookQ": "Does this feel right?",
+    "webelieved": "We believed",
+    "welearned": "We learned ({how})",
+    "wechanged": "We changed",
+    "tokens": "Tribe Tokens",
+    "tokensHeading": "{n} Tribe Tokens for the whole rethink",
+    "tokensSame": "The same whether you change one text or five.",
+    "part": {
+      "insight": "came to the insight",
+      "texts": "rewrote the texts",
+      "both": "came to the insight and rewrote the texts"
+    },
+    "atOnce": "The new texts apply at once, as assumptions to try.",
+    "paidWhenRead": "The tokens are paid when someone else in the team has read it.",
+    "paidWhenMore": "The tokens are paid when someone more has joined the team and read it.",
+    "oneAMonth": "One rethink per phase and month earns tokens.",
+    "save": "Save the new path",
+    "saving": "Saving …",
+    "know": "Good to know",
+    "knowOld": "Whoever did the earlier work keeps their tokens.",
+    "knowDream": "The dream can stay the same. Often only the way there changes.",
+    "knowPolish": "Fix spelling and wording directly in the text. That earns no tokens.",
+    "newPath": "Now we take a new path",
+    "newPathLead": "The texts are updated. The old ones are kept, so everyone can see how you got here.",
+    "asked": "{names} have been asked to read it. The tokens are paid when {or} has answered. You don’t have to wait to go on.",
+    "inviteToRead": "Invite someone to read it. Then your tokens are paid, and you have someone to think with.",
+    "noTokens": "This phase already has a rethink that earns tokens this month. This one is part of your journey but earns no tokens.",
+    "invite": "Invite someone",
+    "tryFirst": "What do we try first?",
+    "try": {
+      "ask": "Ask three people it concerns whether the new path is right",
+      "small": "Try the new path on a small scale",
+      "measure": "Find out how things are today, so we can compare",
+      "cost": "Work out what the new path costs",
+      "reach": "Try a new way to reach the people it concerns",
+      "story": "Tell someone the new idea and ask them to say it in their own words"
+    },
+    "add": "Add",
+    "addAria": "Add: {title}",
+    "inTasks": "In Tasks",
+    "seeJourney": "See the journey",
+    "toJourney": "To the journey",
+    "haveRethought": "{count, plural, one {{names} has rethought} other {{names} have rethought}}",
+    "readLead": "Read it and say if it rings true.",
+    "oldCounts": "What we did for the first idea still counts. Without it we wouldn’t have known this.",
+    "paid": "The tokens have been paid.",
+    "waitsFor": "The tokens are paid when {or} has read it.",
+    "waitsForMore": "The tokens wait until someone more in the team has read it.",
+    "itIsTrue": "That’s true, pay {n} TT",
+    "iWonder": "I have a question",
+    "wonderQ": "What are you wondering?",
+    "sendQuestion": "Send the question",
+    "questionSent": "The question is sent. The tokens wait until you or someone else has said it’s true.",
+    "questions": "{n, plural, one {One question is waiting for an answer.} other {# questions are waiting for an answer.}}",
+    "answer": "Answer",
+    "seeQuestions": "See the question",
+    "error": {
+      "changed": "Someone changed one of the texts after you opened this page. The new text is shown under Before. Have a look and save again.",
+      "invalid": "Something is missing. Go back and check that every text is filled in and changed.",
+      "not_allowed": "You can’t do this right now.",
+      "failed": "It couldn’t be saved. Try again.",
+      "gone": "Someone else has already read it and paid the tokens."
     }
   }
 }

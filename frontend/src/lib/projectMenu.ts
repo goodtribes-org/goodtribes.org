@@ -39,7 +39,7 @@ export const ROOMS: Room[] = [
     key: "journey",
     icon: Map,
     pages: [
-      { path: "/arbetsyta", label: "map", also: ["/activity", "/puls", "/guide", "/scale"] },
+      { path: "/arbetsyta", label: "map", also: ["/activity", "/puls", "/guide", "/scale", "/tankt-om"] },
       ...phasePages,
       { path: "/tidslinje", label: "timeline" },
       { path: "/impact", label: "results", also: ["/impact-followup"] },

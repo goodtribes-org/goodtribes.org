@@ -23,7 +23,9 @@ import { createCard } from "../(workspace)/kanban/actions";
 import ReviewBox, { type PathReview } from "./ReviewBox";
 import type { PathCard, PathPerson, PathPhase } from "./WorkspacePath";
 import { useOnePlace } from "@/components/workspace/WorkspaceMode";
-import { DISPLAY, LEAD, TITLE } from "@/components/resan/styles";
+import { DISPLAY, LEAD, LIGHT, TITLE } from "@/components/resan/styles";
+import type { RethinkHow } from "@/lib/rethinkRules";
+import RethinkStory from "../(workspace)/tankt-om/RethinkStory";
 
 export type MapData = {
   base: string;
@@ -40,6 +42,9 @@ export type MapData = {
   /** Cards that belong to no phase: shown with the phase the project is in. */
   untagged: PathCard[];
   team: PathPerson[];
+  /** "Vi har tänkt om" (#1100): may this person write one, and the ones they may read, latest first. */
+  canRethink: boolean;
+  rethinks: { id: string; phase: string; mine: boolean; believed: string; learned: string; how: RethinkHow; changed: string[]; who: string; day: string }[];
 };
 
 const display = newHomeDisplayFont.className;
@@ -138,6 +143,13 @@ function Journey({ data, shown, pick, flat = false }: { data: MapData; shown: nu
                       <span className={`grid h-11 w-11 place-items-center rounded-full text-[17px] font-bold group-hover:scale-105 ${past ? "bg-[var(--c)] text-white" : now ? "border-4 border-[var(--c)] bg-white text-[var(--c)] shadow-[0_0_0_5px_color-mix(in_oklab,var(--c)_18%,transparent)]" : "border-2 border-[#C3CCC7] bg-white text-[#56605B]"}`}>
                         {past ? <Check aria-label={t("done")} className="h-5 w-5" strokeWidth={3} /> : i + 1}
                       </span>
+                      {/* The way turned here (#1100). */}
+                      {data.rethinks.some((r) => r.phase === p.key) && (
+                        <span className="absolute -top-[34px] left-1/2 flex -translate-x-1/2 flex-col items-center whitespace-nowrap text-[13px] font-bold leading-4 text-[#A83E00]">
+                          {t("rethought")}
+                          <svg aria-hidden width="30" height="17" viewBox="0 0 30 17" fill="none" stroke="#C94A00" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M4 15C-1 -1 31 -1 26 13M20.5 9.5 26 14l3-6.5" /></svg>
+                        </span>
+                      )}
                       <span className={`mt-1 whitespace-nowrap rounded-full px-2 text-[14px] font-bold leading-6 ${shown === i ? "bg-[var(--c)] text-white" : INK}`}>{p.label}</span>
                       {tasks.length > 0 && <span className={`whitespace-nowrap text-[12px] leading-4 ${QUIET}`}><span aria-hidden>{t("ofTasks", { done, total: tasks.length })}</span><span className="sr-only">{t("ofTasksRead", { done, total: tasks.length })}</span></span>}
                     </button>
@@ -415,6 +427,9 @@ export default function ProjectMap({ data, now, news, tail }: { data: MapData; n
       );
     };
     const open = "inline-flex min-h-11 items-center justify-center rounded-full px-5 text-[15px] font-semibold";
+    const toRead = data.rethinks.find((r) => r.mine);
+    const turned = data.rethinks.filter((r) => data.phases.some((p) => p.key === r.phase));
+    const here = turned.filter((r) => r.phase === phase.key);
     return (
       <div data-project-map className="pt-3 sm:px-2 sm:pt-5">
         <header>
@@ -440,7 +455,39 @@ export default function ProjectMap({ data, now, news, tail }: { data: MapData; n
         )}
         {news && <p data-news className="m-0 mt-5 text-[16px] text-dark-slate">{news} <Link href={`${base}/tidslinje`} className="font-semibold text-[var(--c)] underline underline-offset-4">{t("seeNews")}</Link></p>}
 
-        <div className="mt-7"><Journey data={data} shown={shown} pick={pick} flat /></div>
+        {toRead && (
+          <section aria-labelledby="las-omtanket" className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 rounded-2xl bg-[#FFF1D6] px-5 py-4">
+            <div className="min-w-[200px] flex-1">
+              <h2 id="las-omtanket" className={`${DISPLAY} break-words text-[21px] leading-tight`}>{t("rethinkToRead", { names: toRead.who })}</h2>
+              <p className="m-0 mt-1 text-[16px] text-dark-slate/85">{t("rethinkToReadWhy")}</p>
+            </div>
+            <Link href={`${base}/tankt-om/${toRead.id}`} className={LIGHT}>{t("rethinkRead")}</Link>
+          </section>
+        )}
+
+        <div className={turned.length ? "mt-11" : "mt-7"}><Journey data={data} shown={shown} pick={pick} flat /></div>
+
+        {here.length > 0 && (
+          <section aria-labelledby="omtankt" className="mt-7 border-l-4 border-[#C94A00] pl-4 sm:pl-5">
+            <h2 id="omtankt" className={`${DISPLAY} text-[23px] leading-tight`}>{t("rethought")}</h2>
+            {here.map((r, i) => (
+              <div key={r.id} className={i ? "mt-6 border-t border-dark-slate/15 pt-5" : ""}>
+                <p className="m-0 mt-1 text-[15px] text-dark-slate/80">{r.day} · {r.who}</p>
+                <RethinkStory believed={r.believed} learned={r.learned} how={r.how} changed={r.changed} />
+                <Link href={`${base}/tankt-om/${r.id}`} aria-label={t("rethinkBeforeAria", { day: r.day })} className="inline-flex min-h-11 items-center text-[15px] font-semibold text-[var(--c)] underline underline-offset-4">{t("rethinkBefore")}</Link>
+              </div>
+            ))}
+          </section>
+        )}
+        {data.canRethink && (
+          <section aria-labelledby="tankt-om" className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
+            <div className="min-w-[200px] flex-1">
+              <h2 id="tankt-om" className={`${DISPLAY} text-[21px] leading-tight`}>{t("rethinkQ")}</h2>
+              <p className="m-0 mt-1 text-[16px] text-dark-slate/85">{t("rethinkWhy")}</p>
+            </div>
+            <Link href={`${base}/tankt-om`} className={LIGHT}>{t("rethinkGo")}</Link>
+          </section>
+        )}
 
         <section aria-labelledby="fas-rubrik" className="mt-9">
           <div className="flex flex-wrap items-end gap-x-6 gap-y-2">
