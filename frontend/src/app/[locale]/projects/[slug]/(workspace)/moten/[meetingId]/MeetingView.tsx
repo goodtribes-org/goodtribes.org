@@ -2,6 +2,8 @@
 
 import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
+import WorkspaceAside from "@/components/workspace/WorkspaceAside";
+import { useOnePlace } from "@/components/workspace/WorkspaceMode";
 import { Link, useRouter } from "@/i18n/navigation";
 import { CATEGORY_LABEL_KEYS, CATEGORY_ORDER } from "@/lib/kanbanCategories";
 import { MAX_ITEM_DETAIL, MAX_ITEM_TITLE, MAX_MEETING_TITLE, MAX_NOTES, type MeetingItemKindValue } from "@/lib/meetingRules";
@@ -164,6 +166,7 @@ export default function MeetingView({
 }) {
   const t = useTranslations("ProjectMeetings");
   const router = useRouter();
+  const onePlace = useOnePlace();
   const [title, setTitle] = useState(initial.title);
   const [heldOn, setHeldOn] = useState(initial.heldOn);
   const [notes, setNotes] = useState(initial.notes);
@@ -224,42 +227,9 @@ export default function MeetingView({
   const done = items.filter((i) => i.status === "ACCEPTED");
   const dismissed = items.filter((i) => i.status === "DISMISSED").length;
 
-  return (
-    <div className="mt-3 flex flex-col gap-8">
-      <section className="flex flex-col gap-3">
-        <div className="flex flex-wrap gap-2">
-          <input value={title} maxLength={MAX_MEETING_TITLE} onChange={(e) => { setTitle(e.target.value); touch(); }} aria-label={t("title")} className="min-w-0 flex-1 rounded-xl border border-[#E4E4DF] bg-white px-3 py-2 text-xl font-bold text-dark-slate" />
-          <input type="date" value={heldOn} onChange={(e) => { setHeldOn(e.target.value); touch(); }} aria-label={t("heldOn")} className="rounded-xl border border-[#E4E4DF] bg-white px-3 py-2 text-sm" />
-        </div>
-        <label className="block">
-          <span className="mb-1 block text-sm font-semibold text-dark-slate">{t("notes")}</span>
-          <textarea value={notes} maxLength={MAX_NOTES} rows={14} placeholder={t("notesPlaceholder")} onChange={(e) => { setNotes(e.target.value); touch(); }} className={input} />
-        </label>
-        <div className="flex flex-wrap items-center gap-2">
-          <button type="button" disabled={saving || !dirty} onClick={save} className={primary}>
-            {t("save")}
-          </button>
-          {aiAvailable && (
-            <button
-              type="button"
-              disabled={suggesting || notes.trim().length < 20}
-              onClick={suggest}
-              className="rounded-full border border-coral/60 px-4 py-1.5 text-sm font-semibold text-coral hover:bg-coral/5 disabled:opacity-50"
-            >
-              {suggesting ? t("suggesting") : suggested ? t("suggestAgain") : t("suggest")}
-            </button>
-          )}
-          <span className="text-sm text-dark-slate/55">{dirty ? t("unsaved") : message}</span>
-          {error && <span className="text-sm text-[#92400E]">{t(`error_${error}` as "error_forbidden")}</span>}
-          {canDelete && (
-            <button type="button" onClick={remove} className={`${quiet} ml-auto`}>
-              {t("delete")}
-            </button>
-          )}
-        </div>
-        {aiAvailable && <p className="m-0 text-xs text-dark-slate/50">{t("suggestHelp")}</p>}
-      </section>
-
+  // Beside the notes in one place (#1073), under them otherwise.
+  const result = (
+    <>
       {open.length > 0 && (
         <section>
           <h2 className="mb-1 text-lg font-semibold text-dark-slate">{t("toReview", { count: open.length })}</h2>
@@ -300,6 +270,47 @@ export default function MeetingView({
         <AddItem meetingId={meetingId} />
         {dismissed > 0 && <p className="m-0 mt-3 text-xs text-dark-slate/45">{t("dismissedCount", { count: dismissed })}</p>}
       </section>
+    </>
+  );
+
+  return (
+    <div className="mt-3 flex flex-col gap-8">
+      {onePlace && <h1 className="sr-only">{initial.title}</h1>}
+      <section className="flex flex-col gap-3">
+        <div className="flex flex-wrap gap-2">
+          <input value={title} maxLength={MAX_MEETING_TITLE} onChange={(e) => { setTitle(e.target.value); touch(); }} aria-label={t("title")} className="min-w-0 flex-1 rounded-xl border border-[#E4E4DF] bg-white px-3 py-2 text-xl font-bold text-dark-slate" />
+          <input type="date" value={heldOn} onChange={(e) => { setHeldOn(e.target.value); touch(); }} aria-label={t("heldOn")} className="rounded-xl border border-[#E4E4DF] bg-white px-3 py-2 text-sm" />
+        </div>
+        <label className="block">
+          <span className="mb-1 block text-sm font-semibold text-dark-slate">{t("notes")}</span>
+          <textarea value={notes} maxLength={MAX_NOTES} rows={14} placeholder={t("notesPlaceholder")} onChange={(e) => { setNotes(e.target.value); touch(); }} className={input} />
+        </label>
+        <div className="flex flex-wrap items-center gap-2">
+          <button type="button" disabled={saving || !dirty} onClick={save} className={primary}>
+            {t("save")}
+          </button>
+          {aiAvailable && (
+            <button
+              type="button"
+              disabled={suggesting || notes.trim().length < 20}
+              onClick={suggest}
+              className="rounded-full border border-coral/60 px-4 py-1.5 text-sm font-semibold text-coral hover:bg-coral/5 disabled:opacity-50"
+            >
+              {suggesting ? t("suggesting") : suggested ? t("suggestAgain") : t("suggest")}
+            </button>
+          )}
+          <span className="text-sm text-dark-slate/55">{dirty ? t("unsaved") : message}</span>
+          {error && <span className="text-sm text-[#92400E]">{t(`error_${error}` as "error_forbidden")}</span>}
+          {canDelete && (
+            <button type="button" onClick={remove} className={`${quiet} ml-auto`}>
+              {t("delete")}
+            </button>
+          )}
+        </div>
+        {aiAvailable && <p className="m-0 text-xs text-dark-slate/50">{t("suggestHelp")}</p>}
+      </section>
+
+      {onePlace ? <WorkspaceAside title={open.length > 0 ? t("toReview", { count: open.length }) : t("fromMeeting")} orInline><div data-meeting className="flex flex-col gap-8">{result}</div></WorkspaceAside> : result}
     </div>
   );
 }

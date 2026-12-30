@@ -42,7 +42,7 @@ export default async function MeetingPage({ params }: { params: Promise<{ locale
   const items: MeetingItemView[] = full.items.map((i) => ({ ...i }));
 
   return (
-    <div className="max-w-3xl">
+    <div data-meeting className="max-w-3xl">
       <Link href={`/projects/${slug}/moten`} className="text-sm text-dark-slate/60 hover:text-dark-slate">
         ← {t("back")}
       </Link>

@@ -1,6 +1,8 @@
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { auth } from "@/auth";
+import MeetingsRoom from "@/components/kalender/MeetingsRoom";
+import { isOnePlace } from "@/lib/featureFlags";
 import { prisma } from "@/lib/prisma";
 import { Link } from "@/i18n/navigation";
 import { notFoundUnlessVisible } from "@/lib/projectDraftGate";
@@ -17,6 +19,7 @@ export default async function MeetingsPage({ params }: { params: Promise<{ local
   const userId = (await auth())?.user?.id;
   const project = await prisma.project.findUnique({ where: { slug }, select: { id: true } });
   if (!project) notFound();
+  if (await isOnePlace(userId)) return <MeetingsRoom slug={slug} />;
   const t = await getTranslations({ locale, namespace: "ProjectMeetings" });
   const role = userId ? await getProjectRole(project.id, userId) : null;
 

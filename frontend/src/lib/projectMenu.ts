@@ -33,7 +33,7 @@ export const ROOMS: Room[] = [
     icon: ListChecks,
     pages: [
       { path: "/tasks", label: "tasks", also: ["/kanban", "/sprints", "/roadmap"], wide: true },
-      { path: "/calendar", label: "calendar", also: ["/moten"], wide: true },
+      { path: "/calendar", label: "calendar", also: ["/moten"] },
     ],
   },
   {

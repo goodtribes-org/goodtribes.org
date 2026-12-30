@@ -6,6 +6,7 @@ import { Link } from "@/i18n/navigation";
 import { prisma } from "@/lib/prisma"
 import { auth } from "@/auth";
 import { isRealMember } from "@/lib/authz";
+import { isOnePlace } from "@/lib/featureFlags";
 import { getTranslations } from "next-intl/server";
 import { createCalendarEvent } from "../actions";
 import type { Metadata } from "next";
@@ -43,6 +44,8 @@ export default async function NewCalendarEventPage({
     getTranslations({ locale, namespace: "NewCalendarEventPage" }),
   ]);
   if (!session?.user?.id) redirect("/login");
+
+  if (await isOnePlace(session.user.id)) redirect(`/${locale}/projects/${slug}/calendar?ny=1`);
 
   const project = await prisma.project.findUnique({
     where: { slug },

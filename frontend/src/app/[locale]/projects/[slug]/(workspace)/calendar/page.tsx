@@ -7,9 +7,10 @@ import { prisma } from "@/lib/prisma";
 import { auth } from "@/auth";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import CalendarRoom, { CalendarTop } from "@/components/kalender/CalendarRoom";
 import GanttView from "@/components/GanttView";
 import NewMeetingForm from "../moten/NewMeetingForm";
-import { hasThreeColumns } from "@/lib/featureFlags";
+import { hasThreeColumns, isOnePlace } from "@/lib/featureFlags";
 import { isLeadRole } from "@/lib/authz";
 import { isOverdue } from "@/lib/roadmap";
 import Tooltip from "@/components/Tooltip";
@@ -103,7 +104,7 @@ export default async function CalendarPage({
   searchParams,
 }: {
   params: Promise<{ slug: string; locale: string }>;
-  searchParams: Promise<{ year?: string; month?: string; view?: string }>;
+  searchParams: Promise<{ year?: string; month?: string; view?: string; ny?: string }>;
 }) {
   const { slug, locale } = await params;
   await notFoundUnlessVisible(slug);
@@ -131,6 +132,8 @@ export default async function CalendarPage({
       })
     : null;
   const isOwnerOrAdmin = isLeadRole(memberRow?.role);
+  const onePlace = await isOnePlace(session?.user?.id);
+  if (onePlace && view === "calendar") return <CalendarRoom slug={slug} year={year} month={month} adding={sp.ny === "1"} />;
 
   // Grid geometry — computed early so we can derive the visible date range
   const daysInMonth = getDaysInMonth(year, month);
@@ -332,7 +335,8 @@ export default async function CalendarPage({
 
   return (
     <div>
-      {view === "gantt" && (
+      {view === "gantt" && onePlace && <CalendarTop slug={slug} plan />}
+      {view === "gantt" && !onePlace && (
         <WorkspacePageHeader
           title={t("pageHeading")}
           description={t("pageDescription")}
@@ -613,7 +617,7 @@ export default async function CalendarPage({
       {view === "gantt" && (
         <>
           {/* Toolbar: kalender/gantt toggle — full bleed */}
-          <div>
+          <div className={onePlace ? "hidden" : undefined}>
             <div className="flex items-center mb-2">
               <div className="ml-auto flex items-center gap-1 bg-gray-100 rounded-lg p-1">
                 <Link
