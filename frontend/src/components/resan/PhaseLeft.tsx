@@ -7,7 +7,7 @@ import { DISPLAY } from "./styles";
 type Left = { id: string; title: string; column: string; assignee: { name: string | null } | null };
 
 /** Beside the question whether to go on (#1073): the phase's tasks that are still open. */
-export default function PhaseLeft({ slug, cards }: { slug: string; cards: Left[] }) {
+export default function PhaseLeft({ slug, cards, team }: { slug: string; cards: Left[]; team: boolean }) {
   const t = useTranslations("OnePlace.journey");
   const left = cards.filter((c) => c.column !== "DONE");
   return (
@@ -19,7 +19,7 @@ export default function PhaseLeft({ slug, cards }: { slug: string; cards: Left[]
             <li key={c.id}>
               <Link href={`/projects/${slug}/tasks?card=${c.id}`} className="flex min-h-12 flex-wrap items-baseline gap-x-3 py-3 text-[16px] font-semibold text-dark-slate hover:underline">
                 <span className="min-w-0 flex-1">{c.title}</span>
-                <span className="text-[14.5px] font-normal text-dark-slate/80">{c.assignee?.name?.split(" ")[0] ?? t("free")}</span>
+                <span className="text-[14.5px] font-normal text-dark-slate/80">{c.assignee?.name?.split(" ")[0] ?? t(team ? "free" : "nobody")}</span>
               </Link>
             </li>
           ))}

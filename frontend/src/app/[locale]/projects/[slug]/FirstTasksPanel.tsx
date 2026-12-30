@@ -112,8 +112,8 @@ function TakeSheet({ task, slug, projectTitle, userId, textLang, onClose, onDone
                 ))}
               </ol>
             )}
-            <p className="rounded-2xl bg-seagrass/10 p-3 text-sm text-seagrass">
-              {t("sheetInfo")} {task.choose && t("sheetInfoChoose")}
+            <p className="rounded-2xl bg-seagrass/10 p-3.5 text-[16px] leading-relaxed text-dark-slate">
+              {task.choose && <>{t("sheetInfoChoose")} </>}{!userId && <>{t(task.many ? "loginNoteMany" : "loginNote")} </>}{t("sheetInfo", { count: task.tokens })}
             </p>
             <p className="text-sm text-dark-slate/70">{t(task.choose ? "sheetWhoSeesChoose" : task.many ? "sheetWhoSeesMany" : "sheetWhoSeesTake")}</p>
             {task.choose && task.question && (
@@ -130,7 +130,6 @@ function TakeSheet({ task, slug, projectTitle, userId, textLang, onClose, onDone
             <button type="button" onClick={submit} disabled={pending} className="rounded-full bg-coral px-4 py-3 font-bold text-white hover:bg-coral/90 disabled:opacity-60">
               {pending ? t("sending") : t(task.choose ? "submitOffer" : task.many ? (userId ? "submitMany" : "submitManyLogin") : "submitTake")}
             </button>
-            {!userId && <p className="text-center text-xs text-dark-slate/50">{t(task.many ? "loginNoteMany" : "loginNote")}</p>}
           </div>
         ) : (
           <div className="flex flex-col items-center gap-3 py-4 text-center">

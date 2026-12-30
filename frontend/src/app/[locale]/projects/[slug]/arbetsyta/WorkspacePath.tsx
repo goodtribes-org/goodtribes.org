@@ -30,7 +30,7 @@ import CoachOffers, { type OffersData } from "./CoachOffers";
 import type { Recommendation } from "@/lib/homeRecommendation";
 
 export type PathPerson = { id: string; name: string | null; image: string | null };
-export type PathCard = { id: string; title: string; column: string; done: boolean; worth: number; assignee: PathPerson | null; earned: { person: PathPerson; tokens: number }[]; review?: PathReview; /** Finishing is asked on the card itself (finishOnCard). */ onCard?: boolean; extra?: "own" | "free" };
+export type PathCard = { id: string; title: string; column: string; done: boolean; worth: number; assignee: PathPerson | null; earned: { person: PathPerson; tokens: number }[]; review?: PathReview; /** Finishing is asked on the card itself (finishOnCard). */ onCard?: boolean; extra?: "own" | "free"; open?: boolean };
 export type PathStep = { key: string; label: string; done: boolean; here: boolean; cards: PathCard[]; decision: string | null };
 export type PathPhase = { key: string; label: string; color: string; state: "done" | "current" | "next"; steps: PathStep[]; guide: string };
 /** key: the decision's key in Tidsplanen (lib/decisionDates.ts); none for a card to approve. */

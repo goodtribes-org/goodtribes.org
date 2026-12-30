@@ -239,7 +239,7 @@ export default function ProjectMap({ data, now, news, tail }: { data: MapData; n
   // The state in words, never by colour alone.
   const state = (c: PathCard) => {
     const who = c.assignee ? (c.assignee.id === data.me ? t("you") : first(c.assignee.name)) : null;
-    const word = c.column === "REVIEW" ? t("inReview") : c.column === "DOING" ? t("doing") : who ? null : t(c.extra === "own" ? "forOthers" : "free");
+    const word = c.column === "REVIEW" ? t("inReview") : c.column === "DOING" ? t("doing") : who ? null : t(c.extra === "own" ? "forOthers" : data.canAct || c.open ? "free" : "forTeam");
     return [who, word].filter(Boolean).join(" · ");
   };
 

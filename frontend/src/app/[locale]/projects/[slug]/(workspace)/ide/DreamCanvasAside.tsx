@@ -153,7 +153,7 @@ export default function DreamCanvasAside({
       </div>
       <p className="text-[11px] text-dark-slate/50">{onCanvas ? t("hintCanvas") : t("hint")}</p>
       <p className="text-[10px] text-dark-slate/40">{tPage("attribution")}</p>
-      {onePlace && step === "gate" && <PhaseLeft slug={slug} cards={Object.values(cardsByStep).flat()} />}
+      {onePlace && step === "gate" && <PhaseLeft slug={slug} team={canEdit} cards={Object.values(cardsByStep).flat()} />}
       {step && !NO_TASKS.has(step) && (
         <StepCards key={step} slug={slug} stepKey={step} cards={cardsByStep?.[step] ?? []} canEdit={canEdit} me={me} inline />
       )}

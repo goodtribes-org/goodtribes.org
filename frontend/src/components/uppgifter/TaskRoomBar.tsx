@@ -2,6 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import { ChevronDown, HandHelping, Plus, Search, SlidersHorizontal, X } from "lucide-react";
 import { newHomeDisplayFont } from "@/components/ny-startsida/fonts";
 import { LIGHT, MAIN } from "@/components/resan/styles";
@@ -31,8 +32,10 @@ export type TaskFilters = { query: string; category: string; priority: string; a
 
 // The top of Uppgifter when the project is one place (#1073): what the room
 // is, a new task, whose tasks to show, and the rest of the choices put away.
-export default function TaskRoomBar({ intro, view, scope, scopes, onScope, onNew, filters, onFilters, members, help, step, lanes }: {
+export default function TaskRoomBar({ intro, ask, view, scope, scopes, onScope, onNew, filters, onFilters, members, help, step, lanes }: {
   intro: string;
+  /** Where a visitor asks when there is nothing for them to take. */
+  ask?: string;
   view: ReactNode;
   scope: TaskScope;
   scopes: { key: TaskScope; count: number }[];
@@ -61,6 +64,7 @@ export default function TaskRoomBar({ intro, view, scope, scopes, onScope, onNew
         {onNew && <button type="button" onClick={onNew} className={MAIN}><Plus aria-hidden className="h-5 w-5" />{t("new")}</button>}
       </div>
       <p className="mt-1.5 max-w-[62ch] text-[17px] leading-relaxed text-dark-slate/85">{intro}</p>
+      {ask && <Link href={ask} className={`${LIGHT} mt-3`}>{t("ask")}</Link>}
 
       <div className="mt-5 flex flex-wrap items-end gap-x-6 gap-y-3 border-b border-dark-slate/15">
         <div role="group" aria-label={tBoard("scopeLabel")} className="-mb-px mr-auto flex gap-6">

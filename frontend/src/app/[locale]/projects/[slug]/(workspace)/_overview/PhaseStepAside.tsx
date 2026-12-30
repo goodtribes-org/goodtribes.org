@@ -51,7 +51,7 @@ export default function PhaseStepAside({
   if (onePlace) {
     return (
       <WorkspaceAside title={t("title")} openLabel={t("open")}>
-        {hasTasks ? <StepCards key={step} slug={slug} stepKey={step} cards={cardsByStep[step] ?? []} canEdit={canEdit} me={me} inline /> : <PhaseLeft slug={slug} cards={Object.values(cardsByStep).flat()} />}
+        {hasTasks ? <StepCards key={step} slug={slug} stepKey={step} cards={cardsByStep[step] ?? []} canEdit={canEdit} me={me} inline /> : <PhaseLeft slug={slug} team={canEdit} cards={Object.values(cardsByStep).flat()} />}
         <p className="m-0 mt-2 border-t border-dark-slate/15 pt-4 text-[16px] text-dark-slate">
           {t("dream")}: <Link href={`/projects/${slug}/ide?step=lean_canvas_created#lean-canvas`} className="font-semibold text-[var(--c)] underline underline-offset-4">{t("canvasHint")}</Link>
         </p>

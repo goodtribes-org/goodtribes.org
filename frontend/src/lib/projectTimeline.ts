@@ -1,3 +1,4 @@
+import { TAKEABLE } from "@/lib/taskScope";
 import { isForOthers, isNotWaitedFor } from "@/lib/microTask";
 import type { PhaseGateOutcome, ProjectPhase } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
@@ -29,6 +30,8 @@ export type TimelineCard = {
   due: string | null;
   /** "Läs drömmen" with nobody on it: never waited for. "own": the viewer wrote the dream, so it is for someone else. */
   extra?: "own" | "free";
+  /** Nobody has it and anyone may take it, also from outside the team. */
+  open?: boolean;
 };
 // A decision (#380) with its reactions counted: support, and questions or
 // objections still waiting for an answer.
@@ -70,6 +73,7 @@ export function cardWorth(card: { lockedTokenValue: number | null; priority: str
 
 export type RawCard = {
   extra?: TimelineCard["extra"];
+  openToPublic?: boolean;
   id: string;
   title: string;
   column: string;
@@ -106,6 +110,7 @@ function toCard(c: RawCard): TimelineCard {
     assignee: c.assignee,
     due: c.dueDate ? c.dueDate.toISOString().slice(0, 10) : null,
     ...(c.extra ? { extra: c.extra } : {}),
+    ...(c.openToPublic && !c.assignee && TAKEABLE.includes(c.column) ? { open: true } : {}),
   };
 }
 
@@ -184,6 +189,7 @@ export async function getProjectTimeline(project: { id: string; slug: string; ph
         lockedTokenValue: true,
         dueDate: true,
         createdById: true,
+        openToPublic: true,
         forMany: true,
         forManyFromId: true,
         assignee: { select: { id: true, name: true, image: true } },

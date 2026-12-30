@@ -9,7 +9,7 @@ import { OnePlaceMode, ThreeColumnMode } from "@/components/workspace/WorkspaceM
 import { useMenuNarrow, useReadingRoom } from "@/components/workspace/columns";
 import { setProjectMenuContext } from "@/lib/projectMenuStore";
 import { findPage, pathInProject } from "@/lib/projectMenu";
-import { OneMenuBar, OneMenuColumn, type OneMenuProps } from "./OneMenu";
+import { OneMenuBar, OneMenuColumn, OneProjectName, type OneMenuProps } from "./OneMenu";
 
 // The frame itself (#1073): menu | work | what helps the work. Which page it
 // holds decides how it stands: a visitor's page has its own white boxes on the
@@ -40,6 +40,7 @@ export default function OneShell({ menu, color, open, publishedAt = null, phaseL
         <OneMenuColumn {...menu} />
         {!narrow && <FrameEdge of="menu" />}
         <div data-work data-open-page={open && !oneSurface ? "" : undefined} className="relative px-4 pb-12 pt-3 sm:px-6 lg:pt-4">
+          {found?.room.key !== "home" && <OneProjectName {...menu} />}
           {page?.label?.startsWith("phase_") && <div data-phase-line className="mb-3">{phaseLine}</div>}
           {/* The page's own "Visa …" button when the right column has no room (WorkspaceAside). */}
           <div id={WORKSPACE_ASIDE_OPENER_ID} data-phase-line className="mb-3 empty:hidden" />

@@ -665,7 +665,8 @@ export default function KanbanBoard({
   const room = onePlace && (
     <>
       <TaskRoomBar
-        intro={tRoom(isMember ? "introTeam" : "intro")}
+        intro={tRoom(isMember ? "introTeam" : freeCount > 0 ? "intro" : "introNone")}
+        ask={!isMember && freeCount === 0 && totalCards > 0 ? `/projects/${projectSlug}/faq` : undefined}
         view={viewToggle}
         scope={scope}
         scopes={[{ key: "all", count: totalCards }, ...(currentUserId ? [{ key: "mine" as const, count: mineCount }] : []), { key: "free", count: freeCount }]}

@@ -6470,8 +6470,8 @@
     "remote": "På distans",
     "tokens": "+{count} tokens",
     "sheetEyebrow": "Din första uppgift i {project}",
-    "sheetInfo": "När en ledare har godkänt din första uppgift är du med i teamet och får Tribe Tokens. Då får du också rösta i projektets beslut. Du kan lämna teamet när du vill.",
-    "sheetInfoChoose": "Projektet väljer bland dem som anmäler sig. Du får svar oavsett.",
+    "sheetInfo": "När en ledare har godkänt ditt arbete är du med i teamet, får {count} Tribe Tokens (TT) och kan rösta i projektets beslut. Du kan lämna teamet när du vill.",
+    "sheetInfoChoose": "Projektet väljer vem som får uppgiften bland dem som anmäler sig. Du får svar oavsett.",
     "sheetWhoSeesTake": "Du blir ansvarig för uppgiften direkt när du skickar, och ditt namn syns som ansvarig på projektets uppgiftstavla, som alla besökare kan se. Projektets ledare får en notis med ditt namn och det du skriver här. Du börjar också följa projektet.",
     "sheetWhoSeesChoose": "När du skickar får projektets ledare en notis med ditt namn och det du skriver här, och du börjar följa projektet. Väljer de dig blir du ansvarig, och då syns ditt namn på projektets uppgiftstavla, som alla besökare kan se. Du kan ångra anmälan medan den väntar.",
     "questionLabel": "Projektet undrar: {question}",
@@ -6480,7 +6480,7 @@
     "messagePlaceholder": "Hej! Jag kan hjälpa till med det här …",
     "submitTake": "Ta uppgiften",
     "submitOffer": "Anmäl mig",
-    "loginNote": "Inte inloggad? Du loggar in med din e-post när du skickar. Det du skrivit sparas så länge.",
+    "loginNote": "Du loggar in med din e-post när du skickar. Det du skrivit sparas så länge.",
     "sending": "Skickar …",
     "doneTakeTitle": "Uppgiften är din!",
     "doneTakeBody": "Den ligger på projektets tavla med dig som ansvarig, och projektets ledare har fått en notis. Du följer projektet från och med nu.",
@@ -8992,7 +8992,7 @@
     "toWorkspace": "Till arbetsytan",
     "toProject": "Till projektet",
     "toOrg": "Till organisationen",
-    "leadsWrite": "I {area} är det projektets ledare som skriver.",
+    "leadsWrite": "Under ”{area}” är det projektets ledare som skriver.",
     "joinToWrite": "Vill du vara med och skriva?",
     "joinLink": "Gå med i {name}",
     "writeToAll": "Skriv till gänget",
@@ -9045,7 +9045,7 @@
     "area": {
       "general": "Allmänt",
       "ideas": "Idéer",
-      "decisions": "Beslut"
+      "decisions": "Om beslut"
     }
   },
   "ProjectStart": {
@@ -9306,7 +9306,8 @@
     "error_changed": "uppgiften ändrades just nu. Försök igen.",
     "forOthers": "För en annan läsare · frivillig",
     "error_own_dream": "den är till för någon annan än den som skrev drömmen.",
-    "error_blocked": "den väntar på en annan uppgift."
+    "error_blocked": "den väntar på en annan uppgift.",
+    "forTeam": "För teamet, ingen har den än"
   },
   "MyDay": {
     "onlyYou": "Bara du ser det här",
@@ -9522,7 +9523,10 @@
     "for_many": "Uppgiften är öppen för flera, så ingen får själva uppgiften. Den som tar den får ett eget kort.",
     "blocked": "Uppgiften väntar på en annan uppgift. Prova igen när den är klar.",
     "approveJoins": "Godkänner du {name}s första uppgift är {name} med i teamet och får rösta i era beslut.",
-    "takenWhere": "Den är din. Du hittar den under Uppgifter, Mina."
+    "takenWhere": "Den är din. Du hittar den under Uppgifter, Mina.",
+    "statusTeam": "För teamet, ingen har den än",
+    "teamDoes": "Den här uppgiften gör teamet själva. Vill du hjälpa till är det bara att fråga.",
+    "askTeam": "Ställ en fråga"
   },
   "NewTask": {
     "question": "Vad behöver bli gjort?",
@@ -10184,7 +10188,7 @@
     "toFirstPage": "{project}, första sidan",
     "overview": "Överblick",
     "more": "Mer",
-    "join": "Slå följe",
+    "join": "Så kan du bidra",
     "narrow": "Gör menyn smal",
     "widen": "Visa hela menyn",
     "weAreHere": "Här är vi nu",
@@ -10355,7 +10359,8 @@
       "emptyVisitor": "Här finns inga uppgifter än. Undrar du över något går det bra att fråga.",
       "emptyMine": "Du har inga öppna uppgifter just nu.",
       "emptyFree": "Inget är ledigt just nu. Vill du hjälpa till ändå, ställ gärna en fråga.",
-      "emptyFreeTeam": "Inget är ledigt just nu. Behövs det något mer?"
+      "emptyFreeTeam": "Inget är ledigt just nu. Behövs det något mer?",
+      "introNone": "Allt som behöver göras för att det här ska bli verklighet. Just nu finns ingen ledig uppgift att ta, men vill du hjälpa till är det bara att fråga."
     },
     "journey": {
       "title": "Resan",
@@ -10386,7 +10391,8 @@
       "history": "Så har siffran ändrats",
       "received": "stöd vi fått",
       "about": "Om resultatet",
-      "leftEmpty": "Inga uppgifter är kopplade till fasen än."
+      "leftEmpty": "Inga uppgifter är kopplade till fasen än.",
+      "nobody": "Ingen har den än"
     },
     "talk": {
       "title": "Samtal",
@@ -10778,7 +10784,7 @@
       "join": "Vill du vara med?",
       "joinText": "Börja med en liten uppgift, eller berätta vad du kan. Alla som hjälper till är med och bestämmer.",
       "joinAsked": "Du har frågat om att vara med. Teamet svarar dig.",
-      "joinGo": "Slå följe",
+      "joinGo": "Så kan du bidra",
       "decide": "Så bestämmer vi",
       "tokens": "Tribe Tokens",
       "tokensLead": "Man får dem när man gör något för projektet, aldrig för pengar. De visar vem som har bidragit.",
