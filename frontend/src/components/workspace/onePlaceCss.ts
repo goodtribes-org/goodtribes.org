@@ -130,6 +130,12 @@ ${["purpose", "impact", "jobs", "solution", "metrics", "uvp", "advantage", "chan
 [data-one] [data-poll-form] :is(.text-sm, .text-xs) { font-size: 16px; }
 [data-one] [data-poll-form] [class*="text-dark-slate/"] { color: rgb(37 68 65 / .85); }
 [data-one] [data-poll-form] button[type="submit"] { min-height: 48px; border-radius: 99px; background: #D14F00; padding-inline: 24px; font-weight: 700; }
+/* Ekonomi (#1073): the row's own boxes lie flat, and the older form and button get their size. */
+[data-one] [data-money] :is(a, button)[class*="text-[#115C43]"], [data-one] [data-money] [class*="text-[#1F5F9E]"] { color: var(--c); border-color: currentColor; }
+[data-one] [data-money] [class*="border-[#1F5F9E]"] { border-width: 0 0 0 5px; border-radius: 0; border-color: var(--c); padding: 2px 0 2px 16px; }
+[data-one] [data-money] :is([class*="bg-[#EAF5EF]"], [class*="bg-[#F3F6F4]"]):not(button) { background: transparent; border-radius: 0; padding-inline: 0; }
+[data-one] [data-end-source] button { min-height: 44px; font-size: 16px; font-weight: 600; color: var(--c); text-decoration: underline; text-underline-offset: 4px; }
+[data-one] [data-poll-form] > form.border { border: 0; padding-inline: 0; background: transparent; }
 [data-one] [data-rows] { gap: 0; border-top: 1px solid rgb(37 68 65 / .15); }
 [data-one] [data-rows] > * { border-width: 0 0 1px; border-radius: 0; background: transparent; padding: 16px 0; }
 [data-one] [data-doc-list] { padding: 8px 8px 0; }

@@ -69,13 +69,18 @@ export async function createCampaign(projectId: string, slug: string, formData: 
 }
 
 export async function pledge(campaignId: string, slug: string, formData: FormData) {
+  await givePromise(campaignId, slug, formData);
+}
+
+/** Whether the promise was kept in the campaign (#1073). A reward must be the campaign's own, paid for and not gone. */
+export async function givePromise(campaignId: string, slug: string, formData: FormData): Promise<boolean> {
   const session = await auth();
   if (!session?.user?.id) redirect("/login");
 
   const amount = parseInt(formData.get("amount") as string, 10);
   const message = (formData.get("message") as string | null)?.trim() || null;
 
-  if (isNaN(amount) || amount <= 0) return;
+  if (isNaN(amount) || amount <= 0) return false;
 
   const campaign = await prisma.fundingCampaign.findUnique({
     where: { id: campaignId },
@@ -92,10 +97,16 @@ export async function pledge(campaignId: string, slug: string, formData: FormDat
       },
     },
   });
-  if (!campaign || !isOpenCampaignType(campaign.campaignType)) return;
+  if (!campaign || campaign.status !== "active" || !isOpenCampaignType(campaign.campaignType)) return false;
+
+  const rewardTierId = (formData.get("rewardTierId") as string | null) || null;
+  if (rewardTierId) {
+    const tier = await prisma.fundingRewardTier.findFirst({ where: { id: rewardTierId, campaignId }, select: { minAmount: true, maxBackers: true, _count: { select: { pledges: true } } } });
+    if (!tier || amount < tier.minAmount || (tier.maxBackers !== null && tier._count.pledges >= tier.maxBackers)) return false;
+  }
 
   await prisma.fundingPledge.create({
-    data: { campaignId, userId: session.user.id, amount, message },
+    data: { campaignId, userId: session.user.id, amount, message, rewardTierId },
   });
 
   const pledger = await prisma.user.findUnique({ where: { id: session.user.id }, select: { name: true } });
@@ -127,6 +138,7 @@ export async function pledge(campaignId: string, slug: string, formData: FormDat
   );
 
   revalidatePath(`/projects/${slug}/funding`);
+  return true;
 }
 
 export async function closeCampaign(campaignId: string, slug: string) {

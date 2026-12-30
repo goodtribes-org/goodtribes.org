@@ -5,6 +5,8 @@ import { notFound } from "next/navigation";
 import { Link } from "@/i18n/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { auth } from "@/auth";
+import FundingRoom from "@/components/ekonomi/FundingRoom";
+import { isOnePlace } from "@/lib/featureFlags";
 import { prisma } from "@/lib/prisma"
 import type { Metadata } from "next";
 import { isStripeConfigured } from "@/lib/stripe";
@@ -37,6 +39,7 @@ export default async function FundingPage({ params }: { params: Promise<{ slug: 
   await notFoundUnlessVisible(slug);
   const session = await auth();
   const userId = session?.user?.id ?? null;
+  if (await isOnePlace(userId)) return <FundingRoom slug={slug} />;
   const locale = await getLocale();
   const t = await getTranslations("FundingPage");
   const fmt = (amount: number, currency: string) => formatCurrency(amount, currency, locale);

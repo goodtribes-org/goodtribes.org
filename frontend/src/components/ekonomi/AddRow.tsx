@@ -6,13 +6,14 @@ import { useTranslations } from "next-intl";
 import { addRow } from "@/app/money-actions";
 import { type MoneyPageData, kindsFor } from "@/lib/moneyRules";
 import { CARD, FIELD, GREEN, H2, LINK, OUTLINE, QUIET, WRONG } from "./look";
+import { MAIN } from "@/components/resan/styles";
 import { Mine } from "./Row";
 
 const EMPTY = { kind: "", kr: "", day: "", title: "", why: "", paperUrl: "" };
 const whole = (s: string) => (/^\d+$/.test(s.replace(/\s/g, "")) ? Number(s.replace(/\s/g, "")) : NaN);
 
 /** Writes down something that has already happened. No money moves from here, and the form says so. */
-export default function AddRow({ data }: { data: MoneyPageData }) {
+export default function AddRow({ data, plain = false }: { data: MoneyPageData; plain?: boolean }) {
   const t = useTranslations("Money");
   const [open, setOpen] = useState(false);
   const [v, setV] = useState(EMPTY);
@@ -32,9 +33,9 @@ export default function AddRow({ data }: { data: MoneyPageData }) {
       setTimeout(() => said.current?.focus(), 30);
     });
   return (
-    <section className={CARD}>
+    <section className={plain ? "mt-7" : CARD}>
       {!open ? (
-        <button type="button" onClick={() => { setOpen(true); setNote(null); }} className={OUTLINE}><Plus aria-hidden size={18} />{t("add")}</button>
+        <button type="button" onClick={() => { setOpen(true); setNote(null); }} className={plain ? MAIN : OUTLINE}><Plus aria-hidden size={18} />{t("add")}</button>
       ) : (
         <form onSubmit={(e) => { e.preventDefault(); save(); }} className="grid gap-5 [&>*]:min-w-0">
           <div><h2 className={H2}>{t("addHeading")}</h2><p className={`m-0 mt-2 text-[16px] ${QUIET}`}>{t("addIntro")}</p></div>

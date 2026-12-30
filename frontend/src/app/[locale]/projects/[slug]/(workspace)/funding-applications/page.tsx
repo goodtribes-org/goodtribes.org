@@ -4,6 +4,8 @@ import { notFoundUnlessVisible } from "@/lib/projectDraftGate";
 import type { Metadata } from "next";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/auth";
+import ApplicationsRoom from "@/components/ekonomi/ApplicationsRoom";
+import { isOnePlace } from "@/lib/featureFlags";
 import { hasProjectRole, PROJECT_LEAD_ROLES } from "@/lib/authz";
 import { resolveAiMode, isAiCallAllowed } from "@/lib/aiMode";
 import WorkspacePageHeader from "@/components/WorkspacePageHeader";
@@ -37,6 +39,7 @@ export default async function FundingApplicationsPage({
   const { slug } = await params;
   await notFoundUnlessVisible(slug);
   const session = await auth();
+  if (await isOnePlace(session?.user?.id)) return <ApplicationsRoom slug={slug} />;
 
   const project = await prisma.project.findUnique({
     where: { slug },

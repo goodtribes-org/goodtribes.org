@@ -4,14 +4,15 @@ import { Plus } from "lucide-react";
 import { auth } from "@/auth";
 import { Link } from "@/i18n/navigation";
 import { DISPLAY, LEAD, MAIN, TITLE } from "@/components/resan/styles";
+import SideRows from "@/components/workspace/SideRows";
 import WorkspaceAside from "@/components/workspace/WorkspaceAside";
 import { getProjectRole, isLeadRole } from "@/lib/authz";
 import { takesVotes, tally, winner } from "@/lib/pollRules";
 import { prisma } from "@/lib/prisma";
 import { canViewDraft } from "@/lib/projectVisibility";
 import { votingHolders } from "@/lib/tokens";
+import { InlineTitle } from "@/components/ekonomi/parts";
 import PollFrame from "./PollFrame";
-import PollRows from "./PollRows";
 import Vote, { ClosePoll } from "./Vote";
 
 // One's whole vote goes to one option, except where the options share it.
@@ -107,6 +108,7 @@ export default async function PollsRoom({ slug, pollId }: { slug: string; pollId
   const linked = now.flatMap((p) => about(p) ?? []);
   const aside = (linked.length > 0 || earlier.length > 0) && (
     <WorkspaceAside title={t(linked.length ? "about" : "before")} columnOnly={earlier.length === 0} orInline={earlier.length > 0}>
+      {linked.length === 0 && <InlineTitle>{t("before")}</InlineTitle>}
       {linked.map((l) => <div key={l.href} className="border-t border-dark-slate/15 pt-4"><p className={`${DISPLAY} m-0 text-[21px] leading-tight`}>{l.title}</p><Link href={l.href} className="mt-1 inline-flex min-h-11 items-center text-[16px] font-semibold text-[var(--c)] underline underline-offset-4">{t("readDecision")}</Link></div>)}
       {earlier.length > 0 && <div>{(linked.length > 0) && <h3 className={`${DISPLAY} m-0 mt-4 text-[21px]`}>{t("before")}</h3>}<ul className="m-0 list-none divide-y divide-dark-slate/15 p-0">{earlier.map((p) => <li key={p.id} className="py-3"><Link href={`/projects/${slug}/polls/${p.id}`} className="text-[17px] font-semibold underline-offset-4 hover:underline">{p.title}</Link><span className="block text-[16px]">{outcome(p)}</span><span className="block text-[15px] text-dark-slate/85">{ended(p)}</span></li>)}</ul></div>}
     </WorkspaceAside>
@@ -121,7 +123,7 @@ export default async function PollsRoom({ slug, pollId }: { slug: string; pollId
       </div>
       {now.length === 0 && <p className="m-0 mt-6 border-t border-dark-slate/15 pt-6 text-[17px]">{t(done.length ? "pollsNone" : "pollsNoneYet")}</p>}
       {now.map((p) => <article key={p.id} className="mt-6 border-t border-dark-slate/15 pt-6">{poll(p, "h2")}</article>)}
-      {done.length > 0 && <section className="mt-10"><h2 className={`${DISPLAY} m-0 text-[24px]`}>{t("closed")}</h2><PollRows rows={done.map((p) => ({ id: p.id, title: p.title, result: outcome(p), meta: ended(p), body: poll(p, null) }))} /></section>}
+      {done.length > 0 && <SideRows groups={[{ title: t("closed"), rows: done.map((p) => ({ id: p.id, title: p.title, text: outcome(p), meta: ended(p), body: poll(p, null) })) }]} />}
       {aside}
     </div>
   );
