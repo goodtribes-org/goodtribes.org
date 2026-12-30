@@ -5429,9 +5429,9 @@
       "tabsLabel": "Välj vad du vill se"
     },
     "scene": {
-      "heading": "Drömmer du också om en",
-      "headingHighlight": "bättre värld?",
-      "subline": "Här möts vi som vill göra något åt det, i ideella projekt och i företag. Berätta om din dröm, eller häng med på en som redan är på väg.",
+      "heading": "Vill du göra",
+      "headingHighlight": "världen bättre?",
+      "subline": "Här förverkligar vi goda drömmar tillsammans. Du behöver ingen egen idé för att vara med.",
       "dreamPlaceholder": "Vad drömmer du om? Berätta med dina egna ord …",
       "taskHeading": "Gör skillnad i dag",
       "taskIn": "En första uppgift i <project></project>",
@@ -5460,12 +5460,21 @@
       "dreamSubmit": "Berätta",
       "dreamLength": "{count} av {max} tecken.",
       "dreamSaveFailed": "Webbläsaren sparade inte drömmen, så den står kvar här. Försök igen, eller kopiera texten innan du går vidare.",
-      "help": "Hjälp till en stund",
       "organisation": "Var med som organisation",
-      "motto": "Börja själv. Gå längre tillsammans.",
       "foundation": "GoodTribes.org drivs av den ideella Stiftelsen GoodTribes.",
-      "helpBody": "Hitta en uppgift eller ett projekt som passar dig",
-      "organisationBody": "För föreningar, företag, skolor och kommuner"
+      "organisationBody": "För föreningar, företag, skolor och kommuner",
+      "ways": {
+        "label": "Hur vill du vara med?",
+        "help": "Jag vill hjälpa till",
+        "dream": "Jag har en dröm",
+        "question": "Vad kan eller vill du göra?",
+        "example": "Snickra, djur, data …",
+        "search": "Sök uppgifter",
+        "quarter": "Jag har en kvart",
+        "remote": "Hemifrån",
+        "all": "Visa allt",
+        "openDreams": "Se drömmar som söker någon"
+      }
     },
     "valueSections": {
       "live": {
@@ -6606,7 +6615,9 @@
     "ownPace": "I egen takt",
     "shareHeading": "Bär du på en dröm?",
     "shareBody": "Dela den här, så hjälps vi åt att göra den verklig.",
-    "shareCta": "Dela en dröm"
+    "shareCta": "Dela en dröm",
+    "projectsHeading": "Projekt som söker människor",
+    "projectsBody": "Hittade du ingen uppgift som passar? Läs om ett projekt och säg vad du kan."
   },
   "Event": {
     "heading": "Välkommen! Tre steg ikväll",

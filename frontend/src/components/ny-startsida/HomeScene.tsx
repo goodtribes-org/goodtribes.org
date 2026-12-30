@@ -1,9 +1,9 @@
 import { getTranslations } from "next-intl/server";
 import type { Locale } from "next-intl";
-import { ArrowRight, Building2, HandHeart, type LucideIcon } from "lucide-react";
+import { ArrowRight, Building2, type LucideIcon } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { newHomeDisplayFont } from "./fonts";
-import HomeDreamBox from "./HomeDreamBox";
+import HomeWays from "./HomeWays";
 import FirstTrail from "./FirstTrail";
 import HeaderHeightVar from "./HeaderHeightVar";
 import { VALUES, VALUE_KEYS } from "./values";
@@ -60,7 +60,7 @@ const PLACES = `
 // The picture is in layers, so the signpost and the hikers can stand right in every
 // window. On a phone it's one picture above the text, without the signpost. The
 // footprints go on in Trail (#1018).
-export default async function HomeScene({ locale, hasTasks }: { locale: Locale; hasTasks: boolean }) {
+export default async function HomeScene({ locale }: { locale: Locale }) {
   const t = await getTranslations({ locale, namespace: "NewHomePage.scene" });
   // The words on the flag and the signpost are part of the pictures.
   const lang = locale === "en" ? "en" : "sv";
@@ -100,14 +100,10 @@ export default async function HomeScene({ locale, hasTasks }: { locale: Locale; 
           <h1 className={`${newHomeDisplayFont.className} text-[clamp(34px,10.6vw,44px)] font-extrabold leading-[0.98] tracking-tight sm:text-[60px] lg:max-w-[425px] xl:max-w-[490px] xl:text-[70px] xl:[@media(min-height:950px)]:text-[78px]`}>
             <span className="block text-balance">{t("heading")} </span><span className="block text-action">{t("headingHighlight")}</span>
           </h1>
-          <p className="-mt-1 text-balance lg:max-w-[425px] xl:max-w-[490px] text-lg font-medium leading-snug text-[#1F2622] sm:text-xl xl:text-[22px]">{t("subline")} <strong className="mt-2 block font-bold">{t("motto")}</strong></p>
-          <HomeDreamBox />
+          <p className="-mt-1 text-balance lg:max-w-[425px] xl:max-w-[490px] text-lg font-medium leading-snug text-[#1F2622] sm:text-xl xl:text-[22px]">{t("subline")}</p>
+          <HomeWays />
           <p className="-mt-2 text-balance text-center text-[15px] font-medium text-[#1F2622] lg:-mt-1">{t("foundation")}</p>
-          <div className="grid gap-3 sm:grid-cols-2">
-            {/* No first task anywhere: the projects looking for people instead. */}
-            <Way href={hasTasks ? "#uppgifter" : "/projects"} icon={HandHeart} bg="bg-seagrass" title={t("help")} body={t("helpBody")} />
-            <Way href="#organisationer" icon={Building2} bg="bg-navy" title={t("organisation")} body={t("organisationBody")} />
-          </div>
+          <Way href="#organisationer" icon={Building2} bg="bg-navy" title={t("organisation")} body={t("organisationBody")} />
         </div>
       </div>
 
