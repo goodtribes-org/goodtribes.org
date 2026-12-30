@@ -5458,13 +5458,14 @@
         }
       },
       "dreamSubmit": "Tell it",
-      "dreamNote": "You decide who gets to see the dream.",
       "dreamLength": "{count} of {max} characters.",
       "dreamSaveFailed": "Your browser didn't save the dream, so it's still here. Try again, or copy the text before you go on.",
-      "help": "I want to help",
-      "organisation": "We're an organisation",
+      "help": "Help out for a while",
+      "organisation": "Join as an organisation",
       "motto": "Start on your own. Go further together.",
-      "foundation": "GoodTribes.org is run by the non-profit GoodTribes Foundation."
+      "foundation": "GoodTribes.org is run by the non-profit GoodTribes Foundation.",
+      "helpBody": "Find a task or a project that suits you",
+      "organisationBody": "For non-profits, companies, schools and municipalities"
     },
     "valueSections": {
       "live": {
@@ -5494,9 +5495,8 @@
         "heading": "Come along on a dream",
         "body": "The dreams are open to everyone. Help along the way, take the lead on one of them or share a new one.",
         "cta": "See all open dreams",
-        "calls": "Funding you can apply for now",
-        "challenges": "Organisations looking for ideas",
-        "seeking": "Dreams looking for someone"
+        "seeking": "Dreams looking for someone",
+        "open": "Read about the dream"
       },
       "time": {
         "MIN15": {
@@ -5568,7 +5568,8 @@
         "three": "Funding that lasts"
       },
       "both": "Either way we do it together, and the co-creators have a vote in the project's decisions.",
-      "sameJourney": "It's the same journey"
+      "sameJourney": "It's the same journey",
+      "calls": "Need funding? See what you can apply for now"
     },
     "questions": {
       "heading": "Before you start",

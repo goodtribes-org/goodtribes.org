@@ -52,13 +52,13 @@ export function useAlbum(album: Snap[]): { dialog: ReactNode; open: (id: Snap["i
 }
 
 /** An instant photo with a strip of tape. `className` places it. */
-export function Photo({ snap, onOpen, className }: { snap: Snap; onOpen: () => void; className: string }) {
+export function Photo({ snap, onOpen, className, small = false }: { snap: Snap; onOpen: () => void; className: string; small?: boolean }) {
   const t = useTranslations("NewHomePage.album");
   return (
     <button type="button" onClick={onOpen} aria-haspopup="dialog" className={`group block cursor-zoom-in rounded-[4px] bg-white p-[3%] pb-0 text-left shadow-[0_3px_18px_rgba(27,31,29,.22)] transition-[transform,box-shadow] duration-300 hover:z-20 hover:rotate-0 hover:scale-[1.04] hover:shadow-[0_14px_40px_rgba(27,31,29,.3)] focus-visible:z-20 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-[#1B1F1D] motion-reduce:transition-none ${className}`}>
       <span aria-hidden className="absolute left-1/2 top-0 h-[22px] w-[74px] -translate-x-1/2 -translate-y-1/2 -rotate-2 opacity-85 sm:h-[26px] sm:w-[92px]" style={{ background: snap.tape }} />
       <img src={snap.image} alt="" loading="lazy" className="aspect-[4/3] w-full object-cover" />
-      <span className={`${display} block hyphens-auto break-words px-1 py-2.5 text-center text-[16px] font-bold leading-tight sm:text-[20px]`}>{t(`${snap.id}.title`)}</span>
+      <span className={`${display} block hyphens-auto break-words px-1 py-2.5 text-center font-bold leading-tight ${small ? "text-[15px]" : "text-[16px] sm:text-[20px]"}`}>{t(`${snap.id}.title`)}</span>
     </button>
   );
 }
@@ -76,8 +76,9 @@ const SPOTS = [
   "right-[3%] top-[50%] w-[46%] -rotate-2",
 ];
 
-/** The dream phase's photos, spread out along the first person's footprints. */
-export default function Photos({ album }: { album: Snap[] }) {
+/** The dream phase's photos: spread out along the first person's footprints, or in
+ *  one small row (`row`) when there are dreams to look at instead. */
+export default function Photos({ album, row = false }: { album: Snap[]; row?: boolean }) {
   const { dialog, open } = useAlbum(album);
   return (
     <>
@@ -89,12 +90,16 @@ export default function Photos({ album }: { album: Snap[] }) {
         </li>
       ))}
     </ul>
-    <div data-trail className="relative hidden aspect-[772/680] w-full sm:block">
+    {row ? (
+      <ul className="hidden grid-cols-4 gap-5 px-2 pt-4 sm:grid">
+        {album.slice(0, 4).map((snap, i) => <li key={snap.id}><Photo snap={snap} small onOpen={() => open(snap.id)} className={`relative w-full ${["-rotate-2", "rotate-2", "-rotate-1", "rotate-3"][i]}`} /></li>)}
+      </ul>
+    ) : <div data-trail className="relative hidden aspect-[772/680] w-full sm:block">
       <svg viewBox="0 0 772 680" className="absolute inset-0 h-full w-full" aria-hidden>
         <Prints scale={0.9} curves={[[[380, 60], [440, 20], [450, 60], [500, 80]], [[600, 270], [600, 330], [500, 350], [400, 350]], [[400, 350], [250, 340], [170, 340], [170, 400]], [[330, 560], [370, 620], [400, 600], [420, 560]]]} />
       </svg>
       {SPOTS.map((spot, i) => <Photo key={album[i].id} snap={album[i]} onOpen={() => open(album[i].id)} className={`absolute ${spot}`} />)}
-    </div>
+    </div>}
     {dialog}
     </>
   );

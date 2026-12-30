@@ -5458,13 +5458,14 @@
         }
       },
       "dreamSubmit": "Berätta",
-      "dreamNote": "Du bestämmer vem som får se drömmen.",
       "dreamLength": "{count} av {max} tecken.",
       "dreamSaveFailed": "Webbläsaren sparade inte drömmen, så den står kvar här. Försök igen, eller kopiera texten innan du går vidare.",
-      "help": "Jag vill hjälpa till",
-      "organisation": "Vi är en organisation",
+      "help": "Hjälp till en stund",
+      "organisation": "Var med som organisation",
       "motto": "Börja själv. Gå längre tillsammans.",
-      "foundation": "GoodTribes.org drivs av den ideella Stiftelsen GoodTribes."
+      "foundation": "GoodTribes.org drivs av den ideella Stiftelsen GoodTribes.",
+      "helpBody": "Hitta en uppgift eller ett projekt som passar dig",
+      "organisationBody": "För föreningar, företag, skolor och kommuner"
     },
     "valueSections": {
       "live": {
@@ -5494,9 +5495,8 @@
         "heading": "Häng med på en dröm",
         "body": "Drömmarna är öppna för alla. Hjälp till på vägen, driv en av dem framåt eller dela en ny.",
         "cta": "Se alla öppna drömmar",
-        "calls": "Pengar att söka just nu",
-        "challenges": "Organisationer som söker idéer",
-        "seeking": "Drömmar som söker någon"
+        "seeking": "Drömmar som söker någon",
+        "open": "Läs om drömmen"
       },
       "time": {
         "MIN15": {
@@ -5568,7 +5568,8 @@
         "three": "En finansiering som håller"
       },
       "both": "På båda vägarna gör vi det tillsammans, och medskaparna har en röst i projektets beslut.",
-      "sameJourney": "Det är samma resa"
+      "sameJourney": "Det är samma resa",
+      "calls": "Behöver ni pengar? Se vad som går att söka just nu"
     },
     "questions": {
       "heading": "Innan du börjar",

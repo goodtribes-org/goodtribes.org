@@ -61,7 +61,6 @@ describe.each([["sv", sv], ["en", en]] as const)("%s", (locale, messages) => {
     const box = container.querySelector<HTMLTextAreaElement>("#home-dream")!;
     expect(container.querySelector('label[for="home-dream"]')?.textContent).toBe(messages.NewHomePage.scene.dreamPlaceholder);
     expect(submit().textContent!.trim()).toBe(messages.NewHomePage.scene.dreamSubmit);
-    expect(document.getElementById(box.getAttribute("aria-describedby")!)?.textContent).toBe(messages.NewHomePage.scene.dreamNote);
     expect(box.maxLength).toBe(2000);
     typeDream(dream);
     await click(submit());
