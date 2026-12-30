@@ -1,8 +1,6 @@
 "use server";
 
 import { auth } from "@/auth";
-import { diffSkills } from "@/lib/projectNeedRules";
-import { findOrCreateSkill, normalizeSkillNames, MAX_NEW_SKILLS_PER_SAVE } from "@/lib/skills";
 import { prisma } from "@/lib/prisma"
 import { MAX_VISION } from "@/lib/storyRules";
 import { recordHumanEdits } from "@/lib/fieldProvenance";
@@ -14,73 +12,14 @@ import { isCommercialLegalType } from "@/lib/legalType";
 import { sanitizeHtml } from "@/lib/sanitizeHtml";
 import { PROJECT_PHASE_LABEL, getNextPhase, isMoveBack, isValidProjectPhase, toDisplayPhase, type ProjectPhaseValue } from "@/lib/projectPhase";
 import { notifyIdeaAuthor } from "@/lib/ideaOutcome";
-import { parseProjectInput } from "@/lib/github";
 import { syncProjectBoardInBackground } from "@/lib/githubSync";
 import { isColumnKey } from "@/lib/kanbanColumns";
 import { PROJECTS_LIST_TAG, invalidateListCache } from "@/lib/listCache";
 import { syncProjectSearch } from "@/lib/projectTextSave";
 import { logActivity } from "@/lib/activity";
 import { enqueueProjectUpdatedFundingMatch } from "@/lib/fundingMatching";
+import { saveNeededSkills, updateGithubMapping } from "@/lib/projectSettings";
 
-
-/**
- * Apply the GitHub project-board field. Callers must already have verified
- * project lead.
- *
- * Clearing the field, or pointing at a different board, drops the cards that
- * were mirrored from the old one. Only source="github" rows are ever deleted —
- * manually created cards are never touched.
- */
-async function updateGithubMapping(slug: string, raw: string | null) {
-  const ref = parseProjectInput(raw);
-  const current = await prisma.projectGithubBoard.findUnique({ where: { projectSlug: slug } });
-
-  if (!ref) {
-    if (current) {
-      await prisma.projectGithubBoard.delete({ where: { projectSlug: slug } });
-      await prisma.kanbanCard.deleteMany({ where: { projectSlug: slug, source: "github" } });
-    }
-    return;
-  }
-
-  if (
-    current &&
-    current.ownerLogin === ref.ownerLogin &&
-    current.projectNumber === ref.projectNumber
-  ) {
-    return;
-  }
-
-  if (current) {
-    await prisma.kanbanCard.deleteMany({ where: { projectSlug: slug, source: "github" } });
-  }
-
-  const boardRow = await prisma.projectGithubBoard.upsert({
-    where: { projectSlug: slug },
-    create: {
-      projectSlug: slug,
-      ownerLogin: ref.ownerLogin,
-      ownerType: ref.ownerType,
-      projectNumber: ref.projectNumber,
-    },
-    update: {
-      ownerLogin: ref.ownerLogin,
-      ownerType: ref.ownerType,
-      projectNumber: ref.projectNumber,
-      // A different board means a different status vocabulary, so the old
-      // per-status overrides no longer apply.
-      columnMap: {},
-      statusOptions: [],
-      projectNodeId: null,
-      projectTitle: null,
-      projectUrl: null,
-      lastSyncedAt: null,
-      lastSyncError: null,
-    },
-  });
-
-  syncProjectBoardInBackground(boardRow);
-}
 
 /**
  * Save the per-status → column overrides for a project's mirrored board.
@@ -151,34 +90,13 @@ export async function updateProject(slug: string, formData: FormData) {
   const coverImageUrl = optionalImage("coverImageUrl");
   const logoUrl = optionalImage("logoUrl");
   const orgId = (formData.get("orgId") as string | null)?.trim() || null;
-  const skillIds = formData.getAll("skillIds") as string[];
-  // Skills the project typed in itself ("Lägg till kompetens") — created in
-  // the shared catalogue if they don't exist yet, then linked like the rest.
-  const newSkillNames = normalizeSkillNames(formData.getAll("newSkillNames") as string[]).slice(0, MAX_NEW_SKILLS_PER_SAVE);
-
   await prisma.project.update({
     where: { slug },
     data: { title, slogan, summary, vision, description, category, tags, sdgGoals, ...(imageUrl ? { imageUrl } : {}), ...(coverImageUrl !== undefined ? { coverImageUrl } : {}), ...(logoUrl !== undefined ? { logoUrl } : {}), orgId },
   });
   await recordHumanEdits(project.id, "project", project, { title, summary, description, category, tags, sdgGoals }, session.user.id);
 
-  const createdSkills = await Promise.all(
-    newSkillNames.map((name) => findOrCreateSkill({ name, tag: "övrigt", description: "" })),
-  );
-  const allSkillIds = [...new Set([...skillIds, ...createdSkills.map((s) => s.id)])];
-
-  // Only what changed (#708): a skill that stays keeps its form, time and note.
-  const current = await prisma.projectSkill.findMany({ where: { projectId: project.id }, select: { skillId: true } });
-  const { add, remove } = diffSkills(current.map((s) => s.skillId), allSkillIds);
-  await prisma.$transaction([
-    ...(remove.length > 0 ? [prisma.projectSkill.deleteMany({ where: { projectId: project.id, skillId: { in: remove } } })] : []),
-    ...(add.length > 0
-      ? [prisma.projectSkill.createMany({
-          data: add.map((skillId) => ({ projectId: project.id, skillId })),
-          skipDuplicates: true,
-        })]
-      : []),
-  ]);
+  await saveNeededSkills(project.id, formData);
 
   await updateGithubMapping(slug, formData.get("githubProject") as string | null);
 

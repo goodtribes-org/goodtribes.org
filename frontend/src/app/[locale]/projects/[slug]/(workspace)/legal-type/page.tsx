@@ -11,6 +11,8 @@ import { isRealMember } from "@/lib/authz";
 import { LEGAL_TYPES, LEGAL_TYPE_LABEL, isCommercialLegalType } from "@/lib/legalType";
 import { canInvoice } from "@/lib/projectApproval";
 import { proposeLegalTypeChange } from "./actions";
+import LegalRoom from "@/components/ledning/LegalRoom";
+import { isOnePlace } from "@/lib/featureFlags";
 import WorkspacePageHeader from "@/components/WorkspacePageHeader";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -56,6 +58,20 @@ export default async function LegalTypePage({ params }: { params: Promise<{ slug
   const otherTypes = LEGAL_TYPES.filter(
     (t) => t.value !== project.legalType && (t.value !== "COMMERCIAL_AB" || eligibleForOwnAb)
   );
+
+  if (await isOnePlace(userId)) {
+    return (
+      <LegalRoom
+        slug={slug}
+        projectId={project.id}
+        now={project.legalType}
+        company={project.commercialUmbrellaEntity?.name ?? null}
+        request={pendingRequest}
+        choices={isMember ? otherTypes.map((x) => x.value) : null}
+        ownAbLater={isCommercialLegalType(project.legalType) && !eligibleForOwnAb}
+      />
+    );
+  }
 
   return (
     <div className="max-w-2xl mx-auto">

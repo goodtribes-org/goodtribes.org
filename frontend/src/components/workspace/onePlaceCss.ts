@@ -153,6 +153,35 @@ ${["purpose", "impact", "jobs", "solution", "metrics", "uvp", "advantage", "chan
 [data-one] [data-meeting] button.text-coral { color: var(--c); border-color: currentColor; }
 [data-one] [data-meeting] :is(li[data-suggestion], form.border) { border-width: 1px 0 0; border-radius: 0; background: transparent; padding: 16px 0; }
 [data-one] [data-meeting] li:not([data-suggestion]) { font-size: 16px; padding-inline: 0; background: transparent; }
+/* Inställningar (#1073): the older parts lie flat in the row that is open, with sizes one can read and press. */
+[data-one] [data-settings] :is(section, div, details, form)[class*="border"][class*="rounded"]:not(.ProseMirror, [role], .tiptap, .sticky, [data-editor] *) { border: 0; background: transparent; padding: 0; }
+[data-one] [data-settings] .sticky { background: #fff; }
+[data-one] [data-settings] .flex:has(> .flex-shrink-0) { flex-wrap: wrap; }
+[data-one] [data-editor] button { min-height: 40px; min-width: 40px; }
+[data-one] [data-settings] > div > section, [data-one] [data-settings] > section { margin-top: 0; padding-top: 0; border: 0; }
+[data-one] [data-settings] :is(#ai-settings-heading, [data-founder-veto-section] > h2) { display: none; }
+[data-one] [data-settings] :is(input:not([type="checkbox"], [type="radio"], [type="hidden"], [type="file"]), select, textarea) { min-height: 48px; border-radius: 12px; border: 1px solid #7F958B; padding: 10px 14px; font-size: 16px; }
+[data-one] [data-settings] :is(input[type="checkbox"], input[type="radio"]):not(.sr-only) { width: 20px; height: 20px; flex: none; accent-color: var(--c); }
+[data-one] [data-settings] :is(button, a)[class*="rounded"]:not([class*="min-h-"], .w-full, [role="radio"], [class*="border-dashed"], [data-editor] *) { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; border-radius: 99px; padding-inline: 18px; font-size: 16px; font-weight: 600; }
+[data-one] [data-settings] :is(button.text-seagrass, button.border-seagrass) { color: var(--c); border-color: currentColor; }
+[data-one] [data-settings] [role="radio"] { padding: 16px; border-color: rgb(37 68 65 / .3); }
+[data-one] [data-settings] [role="radio"][aria-checked="true"] { border-color: var(--c); background: var(--t); box-shadow: inset 0 0 0 1px var(--c); }
+[data-one] [data-settings] label[class*="border-seagrass"] { border-color: var(--c); background: var(--t); }
+[data-one] [data-settings] .opacity-45 { opacity: .75; }
+[data-one] [data-settings] .text-watermelon { color: #A83A00; font-weight: 600; }
+[data-one] [data-settings] summary { min-height: 44px; padding-block: 10px; font-weight: 600; color: var(--c); }
+[data-one] [data-settings] :is(.text-\\[11px\\], .text-\\[10px\\], .text-\\[9px\\]) { font-size: 14.5px; letter-spacing: 0; text-transform: none; }
+[data-one] [data-change] [data-flat], [data-one] [data-change] > div { max-width: 72ch; }
+[data-one] [data-change] > p { max-width: 72ch; }
+[data-one] [data-change] :is(button.rounded-full) { min-height: 48px; padding-inline: 20px; font-size: 16px; font-weight: 700; }
+[data-one] [data-change] .justify-end { justify-content: flex-end; flex-direction: row-reverse; }
+[data-one] [data-change] > p[class*="bg-dry-sage"] { margin: 12px 0 0; border-left: 5px solid var(--c); border-radius: 0; background: none; padding: 2px 0 2px 16px; font-size: 17px; }
+[data-one] [data-change] input[type="checkbox"] { width: 20px; height: 20px; flex: none; accent-color: var(--c); }
+[data-one] [data-form-room] { max-width: none; padding: 12px 8px 0; }
+[data-one] [data-form-room] h1 { font-size: 30px; line-height: 1.1; }
+[data-one] [data-form-room] li.border { border-width: 1px 0 0; border-radius: 0; background: transparent; padding: 18px 0; }
+[data-one] [data-form-room] li button.underline { min-height: 44px; }
+[data-one] [data-form-room] > a { display: inline-flex; min-height: 44px; align-items: center; color: var(--c); font-weight: 600; }
 [data-one] [data-rows] { gap: 0; border-top: 1px solid rgb(37 68 65 / .15); }
 [data-one] [data-rows] > * { border-width: 0 0 1px; border-radius: 0; background: transparent; padding: 16px 0; }
 [data-one] [data-doc-list] { padding: 8px 8px 0; }

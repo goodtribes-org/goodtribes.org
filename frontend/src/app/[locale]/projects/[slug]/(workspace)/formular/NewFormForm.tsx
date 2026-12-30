@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import { createForm } from "./actions";
 
-export default function NewFormForm({ slug }: { slug: string }) {
+export default function NewFormForm({ slug, label }: { slug: string; /** A visible label instead of the placeholder (#1073). */ label?: string }) {
   const t = useTranslations("ProjectForms");
   const router = useRouter();
   const [title, setTitle] = useState("");
@@ -23,10 +23,12 @@ export default function NewFormForm({ slug }: { slug: string }) {
 
   return (
     <form onSubmit={submit} className="flex flex-wrap gap-2">
+      {label && <label htmlFor="nytt-formular" className="block w-full text-[16px] font-semibold">{label}</label>}
       <input
+        id="nytt-formular"
         value={title}
         onChange={(e) => setTitle(e.target.value)}
-        placeholder={t("newPlaceholder")}
+        placeholder={label ? undefined : t("newPlaceholder")}
         maxLength={150}
         className="min-w-0 flex-1 rounded-full border border-[#E4E4DF] bg-white px-4 py-2 text-sm"
       />

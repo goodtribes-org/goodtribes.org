@@ -6,6 +6,8 @@ import { Link } from "@/i18n/navigation";
 import { notFoundUnlessVisible } from "@/lib/projectDraftGate";
 import { hasProjectRole, isSiteAdmin, PROJECT_LEAD_ROLES } from "@/lib/authz";
 import WorkspacePageHeader from "@/components/WorkspacePageHeader";
+import FormsRoom from "@/components/ledning/FormsRoom";
+import { isOnePlace } from "@/lib/featureFlags";
 import NewFormForm from "./NewFormForm";
 
 export const dynamic = "force-dynamic";
@@ -29,6 +31,8 @@ export default async function FormsPage({ params }: { params: Promise<{ locale: 
     }),
     getTranslations({ locale, namespace: "ProjectForms" }),
   ]);
+
+  if (await isOnePlace(userId)) return <FormsRoom slug={slug} forms={forms.map((f) => ({ id: f.id, title: f.title, closed: f.closedAt !== null, answers: f._count.responses }))} />;
 
   return (
     <div className="max-w-3xl">

@@ -19,7 +19,7 @@ export type InboxItem =
   | { kind: "join"; id: string; at: Date; who: Person; message: string | null }
   | { kind: "offer"; id: string; at: Date; who: Person; task: { id: string; title: string }; answer: string | null; message: string | null }
   | { kind: "revision"; id: string; at: Date; who: Person; field: string; href: string }
-  | { kind: "reaction"; id: string; at: Date; who: Person; reaction: "QUESTION" | "OBJECTION"; text: string | null; decision: string; href: string }
+  | { kind: "reaction"; id: string; at: Date; who: Person; reaction: "QUESTION" | "OBJECTION"; text: string | null; decision: string; href: string; target: { decisionId: string } | { gateDecisionId: string } }
   // Formulär (#477): an answer that left an e-mail address, until a lead marks it handled.
   | { kind: "form"; id: string; at: Date; who: Person; email: string; form: { id: string; title: string }; href: string };
 
@@ -85,6 +85,7 @@ export async function loadProjectInbox(project: { id: string; slug: string }, vi
     ...revisions.map((r): InboxItem => ({ kind: "revision", id: r.id, at: r.createdAt, who: r.author, field: r.field, href: `/projects/${project.slug}/changes` })),
     ...reactions.map((r): InboxItem => ({
       kind: "reaction",
+      target: r.decisionId ? { decisionId: r.decisionId } : { gateDecisionId: r.gateDecisionId! },
       id: r.id,
       at: r.createdAt,
       who: r.user,

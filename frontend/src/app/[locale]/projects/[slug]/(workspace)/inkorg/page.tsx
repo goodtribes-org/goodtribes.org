@@ -7,6 +7,8 @@ import { hasProjectRole, isSiteAdmin, PROJECT_LEAD_ROLES } from "@/lib/authz";
 import { isWaitingLong, loadProjectInbox } from "@/lib/projectInbox";
 import { revisionFieldLabels } from "@/lib/projectRevisionLabels";
 import WorkspacePageHeader from "@/components/WorkspacePageHeader";
+import WaitingRoom from "@/components/ledning/WaitingRoom";
+import { isOnePlace } from "@/lib/featureFlags";
 import InboxList, { type InboxRow } from "./InboxList";
 
 export const dynamic = "force-dynamic";
@@ -23,6 +25,7 @@ export default async function InboxPage({ params }: { params: Promise<{ locale: 
   if (!project) notFound();
   const isLead = (await hasProjectRole(project.id, userId, PROJECT_LEAD_ROLES)) || (await isSiteAdmin(userId));
   if (!isLead) notFound();
+  if (await isOnePlace(userId)) return <WaitingRoom project={project} me={userId} />;
 
   const [items, t, fieldLabel] = await Promise.all([
     loadProjectInbox(project, userId),

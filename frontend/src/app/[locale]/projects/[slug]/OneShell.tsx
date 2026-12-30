@@ -17,7 +17,9 @@ import { OneMenuBar, OneMenuColumn, type OneMenuProps } from "./OneMenu";
 export default function OneShell({ menu, color, open, phaseLine, overview, overviewTitle, children }: { menu: OneMenuProps; color: string; open: boolean; phaseLine: React.ReactNode; overview: React.ReactNode; overviewTitle: string; children: React.ReactNode }) {
   const { slug, phase, viewer } = menu;
   const path = pathInProject(usePathname(), slug) ?? "";
-  const page = findPage(path)?.page;
+  const found = findPage(path), page = found?.page;
+  // Answers and settings stand alone: nothing beside them (Niklas' plan).
+  const quiet = found?.room.key === "waiting" || found?.room.key === "settings";
   // The visitor's pages that have become one surface stand on the frame's own.
   const oneSurface = path === "/faq" || path === "/ekonomi" || path === "/kommentarer" || path === "/teamet";
   const reading = useReadingRoom();
@@ -45,7 +47,7 @@ export default function OneShell({ menu, color, open, phaseLine, overview, overv
         </div>
         <FrameEdge of="middle" />
         <aside id={WORKSPACE_ASIDE_ID} className="relative hidden shrink-0 self-start xl:sticky xl:block xl:max-h-[var(--column-h)] xl:overflow-y-auto xl:empty:hidden" />
-        <WorkspaceAside title={overviewTitle} fallback sheetOnly={wide}>{overview}</WorkspaceAside>
+        <WorkspaceAside title={overviewTitle} fallback sheetOnly={wide || quiet}>{overview}</WorkspaceAside>
       </div>
     </OnePlaceMode>
   );

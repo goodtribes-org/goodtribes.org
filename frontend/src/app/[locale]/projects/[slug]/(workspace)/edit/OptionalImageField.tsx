@@ -17,7 +17,7 @@ const KINDS = {
   logo: { name: "logoUrl", box: "h-24 w-24", fit: "object-contain bg-white p-1.5 border border-muted-teal/30", label: "logoLabel", add: "logoAdd" },
 } as const;
 
-export default function OptionalImageField({ kind, initialUrl, hint }: { kind: keyof typeof KINDS; initialUrl: string | null; hint: string }) {
+export default function OptionalImageField({ kind, initialUrl, hint, onChange, onBusy }: { kind: keyof typeof KINDS; initialUrl: string | null; hint: string; onChange?: () => void; onBusy?: (busy: boolean) => void }) {
   const k = KINDS[kind];
   const t = useTranslations("EditProjectForm");
   const input = useRef<HTMLInputElement>(null);
@@ -32,6 +32,7 @@ export default function OptionalImageField({ kind, initialUrl, hint }: { kind: k
     if (file.size > MAX_BYTES) return setError(t("imageTooLarge"));
     setPreview(URL.createObjectURL(file));
     setUploading(true);
+    onBusy?.(true);
     try {
       const body = new FormData();
       body.append("file", file);
@@ -40,11 +41,13 @@ export default function OptionalImageField({ kind, initialUrl, hint }: { kind: k
       const data = (await res.json().catch(() => ({}))) as { url?: string; key?: string; error?: string };
       if (!res.ok) throw new Error(data.error ?? t("imageFailed"));
       setUrl(data.url ?? (data.key ? `/api/files/${data.key}` : ""));
+      onChange?.();
     } catch (e) {
       setPreview(null);
       setError(e instanceof Error ? e.message : t("imageFailed"));
     } finally {
       setUploading(false);
+      onBusy?.(false);
     }
   }
 
@@ -79,6 +82,7 @@ export default function OptionalImageField({ kind, initialUrl, hint }: { kind: k
             onClick={() => {
               setUrl("");
               setPreview(null);
+              onChange?.();
             }}
             className={button}
           >

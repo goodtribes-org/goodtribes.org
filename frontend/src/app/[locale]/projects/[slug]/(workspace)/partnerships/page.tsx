@@ -9,6 +9,8 @@ import ProposePartnershipForm from "./ProposePartnershipForm";
 import PartnershipActions from "@/components/PartnershipActions";
 import ProposeMatchButton from "@/components/ProposeMatchButton";
 import { findMatchingOrgsForProject } from "@/lib/partnershipMatching";
+import PartnersRoom from "@/components/ledning/PartnersRoom";
+import { isOnePlace } from "@/lib/featureFlags";
 import WorkspacePageHeader from "@/components/WorkspacePageHeader";
 import type { Locale } from "next-intl";
 
@@ -42,6 +44,8 @@ export default async function ProjectPartnershipsPage({ params }: { params: Prom
   const other = partnerships.filter((p) => p.status !== "pending" && p.status !== "active");
 
   const matches = await findMatchingOrgsForProject(project.id);
+
+  if (await isOnePlace(userId)) return <PartnersRoom slug={slug} partnerships={partnerships} matches={matches} />;
 
   return (
     <div className="max-w-2xl">
