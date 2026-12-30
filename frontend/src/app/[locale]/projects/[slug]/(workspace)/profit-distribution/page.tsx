@@ -1,4 +1,7 @@
 import { notFoundUnlessVisible } from "@/lib/projectDraftGate";
+import { auth } from "@/auth";
+import ProfitRoom from "@/components/ekonomi/ProfitRoom";
+import { isOnePlace } from "@/lib/featureFlags";
 import { prisma } from "@/lib/prisma";
 import { notFound } from "next/navigation";
 import { Link } from "@/i18n/navigation";
@@ -12,6 +15,7 @@ export default async function ProfitDistributionPage({
 }) {
   const { slug } = await params;
   await notFoundUnlessVisible(slug);
+  if (await isOnePlace((await auth())?.user?.id)) return <ProfitRoom slug={slug} />;
   const t = await getTranslations("ProfitDistributionPage");
   const STATUS_LABEL: Record<string, string> = {
     pending: t("statusPending"),

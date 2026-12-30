@@ -29,7 +29,7 @@ const form = (fields: Record<string, string>) => {
   for (const [k, v] of Object.entries(fields)) data.set(k, v);
   return data;
 };
-const campaign = (campaignType: string) => ({
+const campaign = (campaignType: string) => ({status: "active", 
   id: "c1", title: "T", currency: "SEK", campaignType, tokenExchangeRate: 100, project: { title: "P", slug: "p", members: [] },
 });
 
@@ -53,6 +53,13 @@ test("an existing token campaign takes no support, a gift still works", async ()
   campaignFind.mockResolvedValue(campaign("donation"));
   await pledge("c1", "p", form({ amount: "100" }));
   expect(pledgeCreate).toHaveBeenCalledTimes(1);
+});
+
+test("a closed fundraiser takes no promise (#1073)", async () => {
+  campaignFind.mockResolvedValue({ ...campaign("donation"), status: "closed" });
+  pledgeCreate.mockClear();
+  await pledge("c1", "p", form({ amount: "100" }));
+  expect(pledgeCreate).not.toHaveBeenCalled();
 });
 
 test("no code that handles money mints tokens", () => {

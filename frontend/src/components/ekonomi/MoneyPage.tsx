@@ -7,11 +7,10 @@ import { newHomeDisplayFont } from "@/components/ny-startsida/fonts";
 import type { MoneyPageData, MoneyRow } from "@/lib/moneyRules";
 import AddRow from "./AddRow";
 import Row from "./Row";
-import { CARD, H2, QUIET, kr } from "./look";
+import { CARD, COLOR, H2, QUIET, kr } from "./look";
 
 // The foundation's money and a project's (Niklas 2026-12-25): the same page,
-// with only what someone has written down. Colours belong to the use, never the order.
-const COLOR: Record<string, string> = { PROJECTS: "#2A8F4B", RUNNING: "#1F5F9E", ACTIVITIES: "#2A8F4B", WORK: "#1F5F9E", left: "#A9B5AE" };
+// with only what someone has written down. A project in one place (#1073) has MoneyRoom.
 type Filter = "all" | "questions" | MoneyRow["kind"];
 
 export default function MoneyPage({ data, lang }: { data: MoneyPageData; lang: string }) {

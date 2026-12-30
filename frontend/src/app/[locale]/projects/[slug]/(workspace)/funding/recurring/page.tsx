@@ -5,6 +5,8 @@ import type { Metadata } from "next";
 import { Link } from "@/i18n/navigation";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/auth";
+import RecurringRoom from "@/components/ekonomi/RecurringRoom";
+import { isOnePlace } from "@/lib/featureFlags";
 import { getTranslations } from "next-intl/server";
 import { hasProjectRole, PROJECT_LEAD_ROLES } from "@/lib/authz";
 import { formatCurrency } from "@/lib/currency";
@@ -37,6 +39,8 @@ export default async function RecurringFundingPage({
     auth(),
     getTranslations({ locale, namespace: "RecurringFundingPage" }),
   ]);
+
+  if (await isOnePlace(session?.user?.id)) return <RecurringRoom slug={slug} />;
 
   const project = await prisma.project.findUnique({
     where: { slug },

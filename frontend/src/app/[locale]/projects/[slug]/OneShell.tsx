@@ -18,7 +18,7 @@ export default function OneShell({ menu, color, open, phaseLine, overview, overv
   const path = pathInProject(usePathname(), slug) ?? "";
   const page = findPage(path)?.page;
   // The visitor's pages that have become one surface stand on the frame's own.
-  const oneSurface = path === "/faq" || path === "/kommentarer";
+  const oneSurface = path === "/faq" || path === "/ekonomi" || path === "/kommentarer";
   const reading = useReadingRoom();
   const wide = !!page?.wide && !reading;
   const narrow = useMenuNarrow();
