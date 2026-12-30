@@ -7,6 +7,8 @@ import { canViewDraft } from "@/lib/projectVisibility";
 import { notFound } from "next/navigation";
 import { Link } from "@/i18n/navigation";
 import { getTranslations } from "next-intl/server";
+import PollsRoom from "@/components/beslut/PollsRoom";
+import { isOnePlace } from "@/lib/featureFlags";
 import WorkspacePageHeader from "@/components/WorkspacePageHeader";
 
 
@@ -30,6 +32,7 @@ export default async function PollsPage({
   const { slug } = await params;
   await notFoundUnlessVisible(slug);
   const session = await auth();
+  if (await isOnePlace(session?.user?.id)) return <PollsRoom slug={slug} />;
   const t = await getTranslations("PollsPage");
 
   const TYPE_LABELS: Record<string, string> = {

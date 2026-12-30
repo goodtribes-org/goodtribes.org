@@ -8,7 +8,9 @@
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { createPortal } from "react-dom";
 import { useDialogFocus } from "@/lib/useDialogFocus";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { newHomeDisplayFont } from "@/components/ny-startsida/fonts";
+import { useOnePlace } from "@/components/workspace/WorkspaceMode";
 import { Link, useRouter } from "@/i18n/navigation";
 import type { DecisionTarget, DecisionView } from "@/lib/decisions";
 import { answerToDecision, cardFromDecision, loadDecision, reactToDecision, supportDecision, updateDecision, vetoDecision } from "./decision-actions";
@@ -20,9 +22,14 @@ const BLUE = "#12486C";
 type Mode = "COMMENT" | "QUESTION" | "OBJECTION" | "ANSWER" | "VETO";
 const VETO_COLOR = "#5B3E8C";
 
+// name (#1073): what the list calls it, for a gate decision, which has no words of its own.
 // slot (#1073): the right column to stand in, beside the timeline, instead of over it.
-export default function DecisionDialog({ slug, target, onClose, slot = null }: { slug: string; target: DecisionTarget; onClose: () => void; slot?: HTMLElement | null }) {
+export default function DecisionDialog({ slug, target, onClose, slot = null, name }: { slug: string; target: DecisionTarget; onClose: () => void; slot?: HTMLElement | null; name?: string }) {
   const t = useTranslations("Decisions");
+  const to = useTranslations("OnePlace.decisions");
+  const onePlace = useOnePlace();
+  const locale = useLocale();
+  const day = (d: string) => (onePlace ? new Date(d).toLocaleDateString(locale === "en" ? "en-GB" : "sv-SE", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }) : d);
   const router = useRouter();
   const [view, setView] = useState<DecisionView | null>(null);
   const [failed, setFailed] = useState(false);
@@ -108,7 +115,8 @@ export default function DecisionDialog({ slug, target, onClose, slot = null }: {
         aria-modal={slot ? undefined : "true"}
         data-decision-beside={slot ? "" : undefined}
         tabIndex={-1}
-        aria-label={view?.title ?? t("label")}
+        aria-label={name ?? view?.title ?? t("label")}
+        data-decision=""
         className={`flex w-full flex-col overflow-hidden bg-white text-dark-slate focus:outline-none ${slot ? "max-h-[calc(var(--column-h,100vh)-24px)] rounded-[22px]" : "max-h-[88dvh] max-w-lg rounded-t-2xl shadow-[0_24px_60px_-16px_rgba(37,51,49,.3)] sm:rounded-2xl"}`}
         onClick={(e) => e.stopPropagation()}
       >
@@ -122,7 +130,7 @@ export default function DecisionDialog({ slug, target, onClose, slot = null }: {
             <div className="border-b border-[#E4E4DF] px-5 py-4">
               <div className="flex items-center gap-2">
                 <span className="rounded-full px-2 py-0.5 text-[11px] font-bold text-white" style={{ background: BLUE }}>{view.gate ? t("gate") : t("decision")}</span>
-                <span className="text-xs text-dark-slate/60">{view.date}</span>
+                <span className="text-xs text-dark-slate/60">{day(view.date)}</span>
                 <button type="button" onClick={onClose} aria-label={t("close")} className="ml-auto text-xl leading-none text-dark-slate/50 hover:text-dark-slate">×</button>
               </div>
               {editing ? (
@@ -139,7 +147,7 @@ export default function DecisionDialog({ slug, target, onClose, slot = null }: {
                 </div>
               ) : (
                 <>
-                  <h2 className="m-0 mt-2 text-xl font-bold">{view.title}</h2>
+                  <h2 className="m-0 mt-2 text-xl font-bold" style={onePlace ? { fontFamily: newHomeDisplayFont.style.fontFamily, fontWeight: 600 } : undefined}>{name ?? view.title}</h2>
                   {view.why && <p className="m-0 mt-1 whitespace-pre-wrap text-sm text-dark-slate/70">{view.why}</p>}
                 </>
               )}
@@ -228,7 +236,7 @@ export default function DecisionDialog({ slug, target, onClose, slot = null }: {
                           {(r.kind === "OBJECTION" || r.kind === "QUESTION") && (
                             <span className="ml-2 text-[10px] font-normal text-dark-slate/50">{r.answered ? t("answered") : t("waiting")}</span>
                           )}
-                          <span className="ml-2 text-[10px] font-normal text-dark-slate/40">{r.date}</span>
+                          <span className="ml-2 text-[10px] font-normal text-dark-slate/40">{day(r.date)}</span>
                         </p>
                         <p className="m-0 mt-0.5 whitespace-pre-wrap leading-snug">{r.kind === "CHANGE" ? t("changedFrom", { title: r.text ?? "" }) : r.text}</p>
                       </div>
@@ -239,7 +247,7 @@ export default function DecisionDialog({ slug, target, onClose, slot = null }: {
 
               {!view.gate && (view.cards.length > 0 || view.canReact) && (
                 <div className="mt-5">
-                  <p className="m-0 text-xs font-bold uppercase tracking-wide text-dark-slate/60">{t("cards")}</p>
+                  <p className="m-0 text-xs font-bold uppercase tracking-wide text-dark-slate/60">{onePlace ? to("cards") : t("cards")}</p>
                   <ul className="m-0 mt-1 list-none space-y-1 p-0">
                     {view.cards.map((c) => (
                       <li key={c.id}>
@@ -251,7 +259,7 @@ export default function DecisionDialog({ slug, target, onClose, slot = null }: {
                   </ul>
                   {view.canReact && "decisionId" in target && (
                     <div className="mt-2 flex gap-2">
-                      <input value={cardTitle} onChange={(e) => setCardTitle(e.target.value)} maxLength={200} placeholder={t("cardPlaceholder")} className="min-w-0 flex-1 rounded-lg border border-[#E4E4DF] px-3 py-1.5 text-sm outline-none focus:border-[#E8531F]" />
+                      <input value={cardTitle} onChange={(e) => setCardTitle(e.target.value)} maxLength={200} placeholder={onePlace ? to("cardPlaceholder") : t("cardPlaceholder")} className="min-w-0 flex-1 rounded-lg border border-[#E4E4DF] px-3 py-1.5 text-sm outline-none focus:border-[#E8531F]" />
                       <button type="button" disabled={pending || !cardTitle.trim()} onClick={() => run(() => cardFromDecision(slug, target.decisionId, cardTitle), () => setCardTitle(""))} className="rounded-full border border-[#E4E4DF] px-3 py-1.5 text-sm disabled:opacity-40">
                         {t("addCard")}
                       </button>

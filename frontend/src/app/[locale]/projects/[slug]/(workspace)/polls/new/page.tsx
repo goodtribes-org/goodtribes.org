@@ -4,6 +4,8 @@ import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import NewPollForm from "./NewPollForm";
 import type { Locale } from "next-intl";
+import { isOnePlace } from "@/lib/featureFlags";
+import PollFrame from "@/components/beslut/PollFrame";
 
 export default async function NewPollPage({
   params,
@@ -17,6 +19,7 @@ export default async function NewPollPage({
     getTranslations({ locale, namespace: "NewPollPage" }),
   ]);
   if (!session?.user?.id) redirect("/login");
+  if (await isOnePlace(session.user.id)) return <PollFrame slug={slug} title={t("heading")} form><NewPollForm slug={slug} /></PollFrame>;
 
   return (
     <div className="max-w-2xl mx-auto">
