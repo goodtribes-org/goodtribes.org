@@ -32,7 +32,7 @@ const PLACES = `
 [data-land]{left:var(--land-x);top:var(--land-y);width:var(--land-w);height:var(--land-h)}
 [data-sign]{left:var(--sign-x);top:calc(var(--land-y) + .52*var(--land-h) - .97*var(--sign-h));width:var(--sign-w);height:var(--sign-h)}
 [data-hikers]{left:var(--hikers-x);bottom:var(--lift);width:min(100cqw - var(--hikers-x) - 20px,125cqh);aspect-ratio:1638/1001}
-@media(min-width:1024px){header[data-site-header]{background:transparent;border-color:transparent}}
+@media(min-width:1024px){header[data-site-header]{background:rgb(255 255 255/.7);border-color:transparent}}
 `;
 
 // The start page's top (#939; the mountain since #1060, Niklas's idea and Codex's
@@ -49,7 +49,7 @@ export default async function HomeScene({ locale, hasTasks }: { locale: Locale; 
   const lang = locale === "en" ? "en" : "sv";
 
   return (
-    <section className="relative -mt-[var(--home-header-h,75px)] flex min-h-[min(100svh,980px)] flex-col overflow-hidden lg:min-h-0">
+    <section className="relative -mt-[var(--home-header-h,var(--header-h))] flex min-h-[min(100svh,980px)] flex-col overflow-hidden lg:min-h-0">
       <HeaderHeightVar />
       <style>{PLACES}</style>
       <div className="relative flex flex-1 flex-col">
@@ -57,7 +57,7 @@ export default async function HomeScene({ locale, hasTasks }: { locale: Locale; 
       <picture>
         {/* Only the pictures that show are fetched. */}
         <source media="(min-width: 1024px)" srcSet={NOTHING} />
-        <img src={`/img/home/berget-mobil-${lang}.webp`} alt="" fetchPriority="high" className="pointer-events-none absolute inset-x-0 top-[var(--home-header-h,75px)] h-[78.3vw] w-full select-none object-cover object-[50%_70%] [mask-image:linear-gradient(to_bottom,black_91%,transparent)] sm:h-[min(73vw,560px)] lg:hidden" />
+        <img src={`/img/home/berget-mobil-${lang}.webp`} alt="" fetchPriority="high" className="pointer-events-none absolute inset-x-0 top-[var(--home-header-h,var(--header-h))] h-[78.3vw] w-full select-none object-cover object-[50%_70%] [mask-image:linear-gradient(to_bottom,black_91%,transparent)] sm:h-[min(73vw,560px)] lg:hidden" />
       </picture>
       <div data-mountain aria-hidden className="pointer-events-none absolute inset-0 hidden select-none overflow-hidden lg:block">
         <div>
@@ -65,9 +65,8 @@ export default async function HomeScene({ locale, hasTasks }: { locale: Locale; 
             <source media="(max-width: 1023px)" srcSet={NOTHING} />
             <img data-land src="/img/home/berget-1920.webp" srcSet="/img/home/berget-1920.webp 1920w, /img/home/berget.webp 3360w" sizes="max(100vw, 1600px)" alt="" fetchPriority="high" className="absolute max-w-none" />
           </picture>
-          {/* Light behind the words and the menu, not a white field. */}
+          {/* Light behind the words, not a white field. The menu has its own white, see-through ground (PLACES). */}
           <div className="absolute inset-0 bg-[linear-gradient(to_right,rgb(252_252_251/.74)_0%,rgb(252_252_251/.62)_calc(var(--sign-x)-90px),transparent_calc(var(--sign-x)+60px))]" />
-          <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-white/50 to-transparent" />
           <picture>
             <source media="(max-width: 1279px)" srcSet={NOTHING} />
             <img data-sign src={`/img/home/vagvisare-${lang}.webp`} alt="" className="absolute max-w-none" />
@@ -79,7 +78,7 @@ export default async function HomeScene({ locale, hasTasks }: { locale: Locale; 
         </div>
       </div>
 
-      <div className="relative mx-auto flex w-full max-w-7xl [@media(min-width:2200px)]:max-w-[2300px] flex-1 flex-col justify-center px-5 pb-9 pt-[calc(var(--home-header-h,75px)+78.3vw+2px)] sm:px-6 sm:pt-[calc(var(--home-header-h,75px)+min(73vw,560px))] lg:pb-7 lg:justify-start lg:pt-[calc(var(--home-header-h,75px)+clamp(12px,(100svh-790px)*0.2,40px))]">
+      <div className="relative mx-auto flex w-full max-w-7xl [@media(min-width:2200px)]:max-w-[2300px] flex-1 flex-col justify-center px-5 pb-9 pt-[calc(var(--home-header-h,var(--header-h))+78.3vw+2px)] sm:px-6 sm:pt-[calc(var(--home-header-h,var(--header-h))+min(73vw,560px))] lg:pb-7 lg:justify-start lg:pt-[calc(var(--home-header-h,var(--header-h))+clamp(12px,(100svh-790px)*0.2,40px))]">
         <div className="flex max-w-[560px] flex-col gap-6 lg:gap-5 lg:max-w-[570px] xl:max-w-[650px] [@media(min-width:2200px)]:[zoom:1.3]">
           <h1 className={`${newHomeDisplayFont.className} text-[clamp(34px,10.6vw,44px)] font-extrabold leading-[0.98] tracking-tight sm:text-[60px] lg:max-w-[425px] xl:max-w-[490px] xl:text-[70px] xl:[@media(min-height:950px)]:text-[78px]`}>
             <span className="block text-balance">{t("heading")} </span><span className="block text-action">{t("headingHighlight")}</span>

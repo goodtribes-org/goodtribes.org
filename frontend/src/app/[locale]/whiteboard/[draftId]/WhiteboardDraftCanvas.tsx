@@ -92,7 +92,7 @@ export default function WhiteboardDraftCanvas({
   }
 
   return (
-    <div className="relative" style={{ height: "calc(100vh - 146px)" }}>
+    <div className="relative" style={{ height: "calc(100vh - var(--header-h) - 71px)" }}>
       {syncedNotice && (
         <div className="absolute top-2 left-2 z-10 text-xs text-seagrass bg-seagrass/10 border border-seagrass/30 rounded-md px-3 py-1.5">
           {t("synced")}

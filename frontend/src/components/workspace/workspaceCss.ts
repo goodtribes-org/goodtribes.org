@@ -36,7 +36,7 @@ export const WORKSPACE_CSS = `
   body:has([data-three-col]) #project-title-slot { display: none; }
   body:has([data-three-col]) #site-brand span { display: inline; }
   body:has([data-three-col]) #site-brand a svg { display: block; }
-  [data-three-col] { --top: 75px; --column-h: calc(100vh - var(--top)); }
+  [data-three-col] { --top: var(--header-h); --column-h: calc(100vh - var(--top)); }
   #workspace-aside { top: var(--top); }
 }
 @media (max-width: 1023px) {
