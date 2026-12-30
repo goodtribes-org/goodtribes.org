@@ -5429,9 +5429,9 @@
       "tabsLabel": "Choose what to show"
     },
     "scene": {
-      "heading": "Do you also dream of a",
-      "headingHighlight": "better world?",
-      "subline": "This is where we do something about it, in non-profits and in companies. Tell us about your dream, or join one that's already under way.",
+      "heading": "Do you want to make",
+      "headingHighlight": "the world better?",
+      "subline": "Here we make good dreams come true together. You don’t need an idea of your own to take part.",
       "dreamPlaceholder": "What do you dream of? Tell it in your own words …",
       "taskHeading": "Make a difference today",
       "taskIn": "A first task in <project></project>",
@@ -5460,12 +5460,21 @@
       "dreamSubmit": "Tell it",
       "dreamLength": "{count} of {max} characters.",
       "dreamSaveFailed": "Your browser didn't save the dream, so it's still here. Try again, or copy the text before you go on.",
-      "help": "Help out for a while",
       "organisation": "Join as an organisation",
-      "motto": "Start on your own. Go further together.",
       "foundation": "GoodTribes.org is run by the non-profit GoodTribes Foundation.",
-      "helpBody": "Find a task or a project that suits you",
-      "organisationBody": "For non-profits, companies, schools and municipalities"
+      "organisationBody": "For non-profits, companies, schools and municipalities",
+      "ways": {
+        "label": "How do you want to take part?",
+        "help": "I want to help",
+        "dream": "I have a dream",
+        "question": "What can or would you like to do?",
+        "example": "Carpentry, animals, data …",
+        "search": "Search tasks",
+        "quarter": "I have 15 minutes",
+        "remote": "From home",
+        "all": "Show all",
+        "openDreams": "See dreams looking for someone"
+      }
     },
     "valueSections": {
       "live": {
@@ -6606,7 +6615,9 @@
     "ownPace": "At your own pace",
     "shareHeading": "Are you carrying a dream?",
     "shareBody": "Share it here, and we'll make it real together.",
-    "shareCta": "Share a dream"
+    "shareCta": "Share a dream",
+    "projectsHeading": "Projects looking for people",
+    "projectsBody": "No task that suits you? Read about a project and say what you can do."
   },
   "Event": {
     "heading": "Welcome! Three steps tonight",

@@ -18,7 +18,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
     // scrollbar, so the few extra pixels are clipped instead of scrolling.
     <div className="-mb-12 -mt-8 bg-[#FCFCFB] text-[#1B1F1D]" style={{ marginLeft: "calc(50% - 50vw)", width: "100vw" }}>
       <style>{`html, body { overflow-x: clip; }`}</style>
-      <HomeScene locale={locale} hasTasks={data.tasks.length > 0} />
+      <HomeScene locale={locale} />
       <ValueSections locale={locale} data={data} />
     </div>
   );
