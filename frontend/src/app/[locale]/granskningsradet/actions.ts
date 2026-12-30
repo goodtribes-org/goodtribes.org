@@ -1,5 +1,6 @@
 "use server";
 
+import { votesAreValid } from "@/lib/pollRules";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
@@ -48,6 +49,8 @@ export async function castCouncilVote(pollId: string, allocations: { optionId: s
   // (castVote in projects/[slug]/(workspace)/polls/actions.ts) — everyone
   // gets at least a symbolic vote regardless of GT contribution so far.
   const gtBalance = Math.max(await getGtBalance(userId), 1);
+  const own = new Set((await prisma.platformPollOption.findMany({ where: { pollId }, select: { id: true } })).map((o) => o.id));
+  if (!votesAreValid(allocations, own)) return { error: "Invalid vote" };
   const totalWeight = allocations.reduce((sum, a) => sum + a.weight, 0);
   if (totalWeight > gtBalance) return { error: "Insufficient GT balance" };
 
