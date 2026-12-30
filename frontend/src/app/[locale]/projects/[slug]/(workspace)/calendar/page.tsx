@@ -12,6 +12,7 @@ import GanttView from "@/components/GanttView";
 import NewMeetingForm from "../moten/NewMeetingForm";
 import { hasThreeColumns, isOnePlace } from "@/lib/featureFlags";
 import { isLeadRole } from "@/lib/authz";
+import { asWritten } from "@/lib/calendarRoomRules";
 import { swedishDay } from "@/lib/timelineRules";
 import { isOverdue } from "@/lib/roadmap";
 import Tooltip from "@/components/Tooltip";
@@ -178,7 +179,7 @@ export default async function CalendarPage({
     // Calendar: events visible in grid
     prisma.calendarEvent.findMany({
       where: { projectSlug: slug, startsAt: { gte: gridStart, lte: gridEnd } },
-      select: { id: true, title: true, type: true, startsAt: true, endsAt: true, description: true, createdBy: { select: { name: true } } },
+      select: { id: true, title: true, type: true, startsAt: true, endsAt: true, description: true, createdAt: true, createdBy: { select: { name: true } } },
     }),
     // Calendar: todo items due in grid
     prisma.todoItem.findMany({
@@ -267,7 +268,7 @@ export default async function CalendarPage({
       e.description ?? null,
     ].filter((s): s is string => Boolean(s));
     // The day in Sweden, as it was written (eventInput), wherever the server stands.
-    addEntry(new Date(`${swedishDay(e.startsAt)}T12:00:00`), { id: e.id, title: e.title, type, color: TYPE_COLORS[type], tooltip: lines });
+    addEntry(new Date(`${swedishDay(asWritten(e.startsAt, e.createdAt))}T12:00:00`), { id: e.id, title: e.title, type, color: TYPE_COLORS[type], tooltip: lines });
   }
   for (const t of todoItemsMonth) {
     if (!t.dueDate) continue;

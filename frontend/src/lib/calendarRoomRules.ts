@@ -41,6 +41,13 @@ export function timeOf(d: Date): string | null {
   return s === "00:00" ? null : s;
 }
 
+// Until this moment (#1073) the clock someone wrote was saved as if it were UTC.
+const READ_AS_SWEDISH_FROM = new Date("2026-12-30T14:02:00Z");
+
+/** The moment as it was meant, also for an event written before its clock was read as Swedish. */
+export const asWritten = (saved: Date, createdAt: Date): Date =>
+  createdAt < READ_AS_SWEDISH_FROM ? (stockholmTime(saved.toISOString().slice(0, 19)) ?? saved) : saved;
+
 /** Day, then those without a time, then the clock. */
 export const inOrder = (a: CalendarEntry, b: CalendarEntry) => a.day.localeCompare(b.day) || (a.time ?? "").localeCompare(b.time ?? "") || a.title.localeCompare(b.title, "sv");
 

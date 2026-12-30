@@ -5026,7 +5026,11 @@
     "aiIntro_playbook": "Få ett utkast till Så här gör vi utifrån piloten.",
     "aiIntro_finansieringsplan": "Få förslag på vilka sorters finansiering som passar och hur den blir återkommande.",
     "aiIntro_partnerskap": "Få förslag på vilka ni kan samarbeta med och vad ett samarbete bör reglera.",
-    "aiIntro_supporters": "Få förslag på hur ni tar hand om människorna runt projektet."
+    "aiIntro_supporters": "Få förslag på hur ni tar hand om människorna runt projektet.",
+    "application_in_review": "hos GoodTribes för granskning",
+    "application_changes_requested": "behöver ändras",
+    "application_approved": "godkänd av GoodTribes, inte skickad än",
+    "application_review_rejected": "nej i GoodTribes granskning"
   },
   "SkalaOverview": {
     "heading": "Skala",

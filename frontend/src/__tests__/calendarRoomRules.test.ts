@@ -1,4 +1,4 @@
-import { comingUp, eventInput, monthWeeks, readMonth, timeOf, type CalendarEntry } from "../lib/calendarRoomRules";
+import { asWritten, comingUp, eventInput, monthWeeks, readMonth, timeOf, type CalendarEntry } from "../lib/calendarRoomRules";
 
 // Kalender in one place (#1073).
 const e = (id: string, day: string, time: string | null = null, done = false): CalendarEntry => ({ id, kind: "event", day, time, title: id, text: null, href: null, done, removable: false });
@@ -37,4 +37,11 @@ test("the form: Swedish time in, an end before the start left out, rubbish refus
   expect(eventInput(form({ title: "", type: "meeting", startsAt: "2027-01-27T18:00" }))).toBeNull();
   expect(eventInput(form({ title: "X", type: "meeting" }))).toBeNull();
   expect(eventInput(form({ title: "X", type: "something", startsAt: "2027-01-27" }))).toBeNull();
+});
+
+test("an event written before its clock was read as Swedish keeps the clock it was given", () => {
+  const before = new Date("2026-12-20T10:00:00Z"), after = new Date("2027-01-02T10:00:00Z");
+  expect(timeOf(asWritten(new Date("2027-01-27T18:00:00Z"), before))).toBe("18:00");
+  expect(timeOf(asWritten(new Date("2027-07-01T18:00:00Z"), before))).toBe("18:00");
+  expect(timeOf(asWritten(new Date("2027-01-27T17:00:00Z"), after))).toBe("18:00");
 });
