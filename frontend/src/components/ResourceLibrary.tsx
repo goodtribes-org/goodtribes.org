@@ -21,13 +21,14 @@ type Props = {
   canUpload: boolean;
 };
 
-function formatSize(bytes: number): string {
+export function formatSize(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
-export default function ResourceLibrary({ organisationId, projectId, files, canUpload }: Props) {
+/** Uploads a chosen file to the project or organisation, and shows it. */
+export function useUpload({ organisationId, projectId }: { organisationId?: string; projectId?: string }) {
   const t = useTranslations("ResourceLibrary");
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -60,6 +61,13 @@ export default function ResourceLibrary({ organisationId, projectId, files, canU
       if (inputRef.current) inputRef.current.value = "";
     }
   }
+
+  return { inputRef, uploading, error, handleChange };
+}
+
+export default function ResourceLibrary({ organisationId, projectId, files, canUpload }: Props) {
+  const t = useTranslations("ResourceLibrary");
+  const { inputRef, uploading, error, handleChange } = useUpload({ organisationId, projectId });
 
   return (
     <div className="flex flex-col gap-4">

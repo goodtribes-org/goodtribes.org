@@ -3,6 +3,8 @@
 import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import RichTextEditor from "@/components/RichTextEditor";
+import { useOnePlace } from "@/components/workspace/WorkspaceMode";
+import { LIGHT, TITLE } from "@/components/resan/styles";
 
 interface Props {
   page: { id: string; title: string; content: string; parentId: string | null };
@@ -30,6 +32,7 @@ function toEditableHtml(raw: string): string {
 
 export default function WikiEditor({ page, projectSlug, canEdit, canDelete, renderedHtml, updateAction, deleteAction, parentOptions }: Props) {
   const t = useTranslations("WikiEditor");
+  const onePlace = useOnePlace();
   const [editing, setEditing] = useState(false);
   const [content, setContent] = useState(() => toEditableHtml(page.content));
   const [isPending, startTransition] = useTransition();
@@ -98,12 +101,12 @@ export default function WikiEditor({ page, projectSlug, canEdit, canDelete, rend
   return (
     <div>
       <div className="flex items-start justify-between gap-4 mb-4">
-        <h1 className="text-xl font-bold text-dark-slate min-w-0 break-words">{page.title}</h1>
+        <h1 className={onePlace ? `${TITLE} min-w-0 break-words` : "text-xl font-bold text-dark-slate min-w-0 break-words"}>{page.title}</h1>
         {canEdit && (
           <div className="flex items-center gap-2 shrink-0">
             <button
               onClick={() => setEditing(true)}
-              className="text-xs text-dark-slate/50 hover:text-dark-slate border border-muted-teal/40 px-3 py-1 rounded transition-colors"
+              className={onePlace ? LIGHT : "text-xs text-dark-slate/50 hover:text-dark-slate border border-muted-teal/40 px-3 py-1 rounded transition-colors"}
             >
               {t("edit")}
             </button>
@@ -111,7 +114,7 @@ export default function WikiEditor({ page, projectSlug, canEdit, canDelete, rend
               <button
                 onClick={handleDelete}
                 disabled={isDeleting}
-                className="text-xs text-dark-slate/30 hover:text-watermelon disabled:opacity-50 transition-colors"
+                className={onePlace ? "min-h-11 px-2 text-[15px] font-semibold text-dark-slate/80 hover:text-[#A12B1B] disabled:opacity-50" : "text-xs text-dark-slate/30 hover:text-watermelon disabled:opacity-50 transition-colors"}
               >
                 {t("delete")}
               </button>
@@ -120,7 +123,7 @@ export default function WikiEditor({ page, projectSlug, canEdit, canDelete, rend
         )}
       </div>
 
-      <div className="bg-white border border-muted-teal/30 rounded-xl p-6">
+      <div data-reading className={onePlace ? "" : "bg-white border border-muted-teal/30 rounded-xl p-6"}>
         {page.content ? (
           <div
             className="prose prose-sm max-w-none"

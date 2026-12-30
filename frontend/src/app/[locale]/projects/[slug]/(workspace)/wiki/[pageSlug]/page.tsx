@@ -3,6 +3,10 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma"
 import { auth } from "@/auth";
 import { getTranslations } from "next-intl/server";
+import WikiSwitch from "@/components/dokument/WikiSwitch";
+import WorkspaceAside from "@/components/workspace/WorkspaceAside";
+import { DISPLAY } from "@/components/resan/styles";
+import { isOnePlace } from "@/lib/featureFlags";
 import { updateWikiPage, deleteWikiPage, getDescendantIds } from "../actions";
 import WikiEditor from "./WikiEditor";
 import WikiSidebar from "../WikiSidebar";
@@ -104,6 +108,51 @@ export default async function WikiPageView({ params }: { params: Promise<{ local
   const parentOptions = project.wikiPages
     .filter((p) => !excludedIds.has(p.id))
     .map((p) => ({ id: p.id, title: p.title }));
+
+  // Ett projekt, en plats (#1073): the page is what one reads; the other pages
+  // and what is said about it stand beside, or below it where there is no room.
+  if (await isOnePlace(session?.user?.id)) {
+    const tDocs = await getTranslations({ locale, namespace: "OnePlace.docs" });
+    return (
+      <div data-plain className="pb-4 pt-3 sm:px-2 sm:pt-5">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+          <p className="m-0 text-[16px] text-dark-slate/85">{tDocs("wikiWhat")}</p>
+          <WikiSwitch slug={slug} current={pageSlug} pages={project.wikiPages} />
+        </div>
+        <WikiEditor
+          key={page.id}
+          page={{ id: page.id, title: page.title, content: page.content, parentId: page.parentId }}
+          projectSlug={slug}
+          canEdit={isMember}
+          canDelete={!!isOwnerOrAdmin}
+          renderedHtml={renderWikiContent(page.content)}
+          updateAction={updateWikiPage}
+          deleteAction={deleteWikiPage}
+          parentOptions={parentOptions}
+        />
+        <div className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-dark-slate/15 pt-4 text-[15px] text-dark-slate/80">
+          {page.updatedBy && <span className="min-w-0 flex-1">{t("lastEditedBy", { name: page.updatedBy.name ?? t("unknownUser") })}</span>}
+          <ShareButton url={`${APP_URL}/${locale}/projects/${slug}/wiki/${pageSlug}`} title={`${page.title} — ${project.title} Wiki`} variant="icon" />
+          {session?.user?.id && <FlagContentButton targetType="WikiPage" targetId={page.id} />}
+        </div>
+        {review && session?.user?.id && <PageReviewRow slug={slug} review={review} userId={session.user.id} isLead={!!isOwnerOrAdmin} className="mt-2" />}
+        <div className="mt-8 xl:mt-0">
+          <WorkspaceAside title={tDocs("wikiPages")} orInline>
+            <div data-plain className="grid gap-8">
+              <section aria-label={tDocs("wikiPages")}>
+                <h2 className={`${DISPLAY} mb-2 text-[21px] xl:hidden`}>{tDocs("wikiPages")}</h2>
+                <WikiSidebar projectSlug={slug} pages={project.wikiPages} currentSlug={pageSlug} canCreate={isOwnerOrAdmin} />
+              </section>
+              <section aria-labelledby="wiki-comments">
+                <h2 id="wiki-comments" className={`${DISPLAY} text-[21px]`}>{tDocs("wikiComments")}</h2>
+                <LikeCommentBlock key={page.id} open targetType="wikiPage" targetId={page.id} hideLike isLoggedIn={!!session?.user?.id} initialLikeCount={0} initialLiked={false} initialComments={comments} />
+              </section>
+            </div>
+          </WorkspaceAside>
+        </div>
+      </div>
+    );
+  }
 
   return (
     // On a phone the page list sits above the page, so the text gets the full

@@ -6,10 +6,13 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/auth";
 import { getTranslations } from "next-intl/server";
+import DocTop from "@/components/dokument/DocTop";
+import { getLeanCanvasHistory } from "../lean-canvas/actions";
+import { CUSTOMER_MODEL_BLOCKS } from "../lean-canvas/fields";
 import type { Locale } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { hasProjectRole, PROJECT_LEAD_ROLES } from "@/lib/authz";
-import { isFeatureEnabled } from "@/lib/featureFlags";
+import { isFeatureEnabled, isOnePlace } from "@/lib/featureFlags";
 import { getCanvasAiContext } from "@/lib/canvasAi";
 import CanvasAiBar from "@/components/ai/CanvasAiBar";
 import WorkspacePageHeader from "@/components/WorkspacePageHeader";
@@ -56,11 +59,20 @@ export default async function CustomerModelPage({
   const ai = (await isFeatureEnabled("ai-project-start", session?.user?.id))
     ? await getCanvasAiContext(project.id, "leanCanvas")
     : null;
+  const tDocs = (await isOnePlace(session?.user?.id)) ? await getTranslations({ locale, namespace: "OnePlace.docs" }) : null;
+  const tField = await getTranslations({ locale, namespace: "LeanCanvasHistory" });
 
   return (
-    <div>
-      <WorkspacePageHeader title={t("pageHeading")} help={t("helpText")} action={<LeanCanvasHistory projectSlug={slug} />} />
-      <SectionIntro introKey="customerModelPage" />
+    <div data-doc data-plain>
+      {tDocs ? (
+        <DocTop slug={slug} entity="leanCanvas" title={t("pageHeading")} lead={tDocs("lead.customer")} hideAgents={!!ai}
+          history={{ load: getLeanCanvasHistory.bind(null, slug), fields: CUSTOMER_MODEL_BLOCKS.map((b) => ({ key: b.field, label: tField(`field${b.translationKey}` as Parameters<typeof tField>[0]) })) }} />
+      ) : (
+        <>
+          <WorkspacePageHeader title={t("pageHeading")} help={t("helpText")} action={<LeanCanvasHistory projectSlug={slug} />} />
+          <SectionIntro introKey="customerModelPage" />
+        </>
+      )}
 
       {ai?.aiAvailable && <CanvasAiBar projectSlug={slug} entity="leanCanvas" stepKey={ai.stepKey} mode={ai.mode} canEdit={canEdit} />}
       <CanvasIterateProvider enabled={!!ai?.aiAvailable && ai.mode !== "MANUAL" && canEdit}>

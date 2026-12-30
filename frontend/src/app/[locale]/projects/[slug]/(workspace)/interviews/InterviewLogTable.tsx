@@ -31,6 +31,7 @@ function today(): string {
 
 export default function InterviewLogTable({ projectSlug, entries: initialEntries, canLog, currentUserId }: Props) {
   const t = useTranslations("InterviewLogPage");
+  const tDocs = useTranslations("OnePlace.docs");
   const [entries, setEntries] = useState(initialEntries);
   const [pending, startTransition] = useTransition();
   const [showForm, setShowForm] = useState(false);
@@ -73,10 +74,11 @@ export default function InterviewLogTable({ projectSlug, entries: initialEntries
   }
 
   return (
-    <div>
+    <div data-plain data-doc-list>
       <WorkspacePageHeader
         title={t("heading")}
         help={t("helpText")}
+        lead={tDocs("lead.interviews")}
         action={
           canLog && (
             <button
@@ -91,7 +93,7 @@ export default function InterviewLogTable({ projectSlug, entries: initialEntries
       />
 
       {showForm && canLog && (
-        <form onSubmit={handleSubmit} className="border border-muted-teal/30 rounded-lg bg-white p-4 mb-4 flex flex-col gap-3">
+        <form data-flat onSubmit={handleSubmit} className="border border-muted-teal/30 rounded-lg bg-white p-4 mb-4 flex flex-col gap-3">
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-medium text-dark-slate mb-1">{t("dateLabel")}</label>
@@ -125,7 +127,7 @@ export default function InterviewLogTable({ projectSlug, entries: initialEntries
       {entries.length === 0 ? (
         <p className="text-sm text-dark-slate/40 italic">{t("emptyState")}</p>
       ) : (
-        <div className="overflow-x-auto border border-muted-teal/30 rounded-lg">
+        <div data-flat className="overflow-x-auto border border-muted-teal/30 rounded-lg">
           <table className="w-full text-sm">
             <thead>
               <tr className="bg-muted-teal/10 text-left text-xs text-dark-slate/50 uppercase tracking-wide">

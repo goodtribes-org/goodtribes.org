@@ -55,7 +55,8 @@ export default function ImpactModelBlock({ projectSlug, field, label, hint, valu
   useEffect(() => setStatus(serverStatus), [serverStatus]);
 
   return (
-    <div className={`border-2 ${CANVAS_BLOCK_BORDER[status]} ${CANVAS_BLOCK_SHADOW} rounded-lg bg-white p-3 flex flex-col min-h-[150px] transition-colors`}>
+    <div data-status={status}
+      className={`border-2 ${CANVAS_BLOCK_BORDER[status]} ${CANVAS_BLOCK_SHADOW} rounded-lg bg-white p-3 flex flex-col min-h-[150px] transition-colors`}>
       <div className="flex items-start justify-between gap-2 mb-1">
         <div>
           <h3 className="text-xs font-bold text-dark-slate uppercase tracking-wide">{label}</h3>

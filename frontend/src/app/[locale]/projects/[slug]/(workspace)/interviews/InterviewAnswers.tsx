@@ -28,10 +28,10 @@ export default async function InterviewAnswers({
   const canRemove = new Set(removableIds);
 
   return (
-    <section id="svar" className="mt-8 scroll-mt-24">
+    <section id="svar" data-plain className="mt-8 scroll-mt-24">
       <h2 className="text-lg font-semibold text-dark-slate">{t("heading", { count: rows.length })}</h2>
       <p className="mt-1 text-sm text-dark-slate/60">{t("intro", { link: counts.LINK, email: counts.EMAIL, direct: counts.DIRECT })}</p>
-      <div className="mt-4 flex flex-col gap-4">
+      <div data-rows className="mt-4 flex flex-col gap-4">
         {groupByQuestion(questions, rows).map((g) => (
           <div key={g.question.id} className="rounded-2xl border border-dark-slate/10 bg-white p-5">
             {g.question.tests && <p className="text-xs font-semibold text-seagrass">{t("tests", { what: g.question.tests })}</p>}

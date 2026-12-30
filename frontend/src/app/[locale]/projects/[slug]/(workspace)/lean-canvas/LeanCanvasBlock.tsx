@@ -33,9 +33,10 @@ interface Props {
   suggestion?: { id: string; content: string };
   // Proposed changes waiting for this block (#290/#592), opened on /changes.
   pendingRevision?: PendingCount;
+  proposalsHere?: boolean;
 }
 
-export default function LeanCanvasBlock({ projectSlug, field, area, label, hint, value, canEdit, canPropose, provenance, suggestion, pendingRevision }: Props) {
+export default function LeanCanvasBlock({ projectSlug, field, area, label, hint, value, canEdit, canPropose, provenance, suggestion, pendingRevision, proposalsHere }: Props) {
   const t = useTranslations("LeanCanvasBlock");
   const [editing, setEditing] = useState(false);
   const [pending, startTransition] = useTransition();
@@ -89,7 +90,7 @@ export default function LeanCanvasBlock({ projectSlug, field, area, label, hint,
           </div>
           <p className="text-[11px] text-dark-slate/65 leading-snug mt-0.5">{hint}</p>
         </div>
-        {pendingRevision && <PendingMarker slug={projectSlug} pending={pendingRevision} small />}
+        {pendingRevision && <PendingMarker slug={projectSlug} pending={pendingRevision} small proposalsHere={proposalsHere} />}
       </div>
 
       <InlineBlockText
