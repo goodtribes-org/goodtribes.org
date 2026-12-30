@@ -237,9 +237,11 @@ function TaskCardImpl({ card, project, members, currentUserId, isMember, isLead,
   };
   const choose = (data: Parameters<typeof updateCard>[1], p: Partial<Card>) => keep(p, () => updateCard(card.id, data));
 
-  const status = { github: "GitHub", free: t(c.forMany ? "statusMany" : c.column === "BACKLOG" ? "statusWish" : "statusFree"), mine: t("statusMine"), theirs: t("statusTheirs", { name: who }), handedIn: t("statusHandedIn"), approve: t("statusApprove"), done: t("statusDone") }[view];
+  const status = { github: "GitHub", free: t(!isMember && !c.openToPublic ? "statusTeam" : c.forMany ? "statusMany" : c.column === "BACKLOG" ? "statusWish" : "statusFree"), mine: t("statusMine"), theirs: t("statusTheirs", { name: who }), handedIn: t("statusHandedIn"), approve: t("statusApprove"), done: t("statusDone") }[view];
   const wrap = panel ? "px-5" : "px-5 sm:px-8";
-  const showFooter = !editing && !locked && !(c.forManyFromId && !c.assigneeId) && ((view === "free" && (canWork || !!c.openToPublic)) || view === "mine" || view === "approve" || (view === "handedIn" && mine));
+  // Someone from outside reads it but may not take it: how to ask is what they can do here.
+  const forTeam = !editing && view === "free" && !isMember && !c.openToPublic;
+  const showFooter = !forTeam && !editing && !locked && !(c.forManyFromId && !c.assigneeId) && ((view === "free" && (canWork || !!c.openToPublic)) || view === "mine" || view === "approve" || (view === "handedIn" && mine));
 
   return (
     <CardDialog label={c.title} panel={panel} onClose={onClose}>
@@ -411,11 +413,17 @@ function TaskCardImpl({ card, project, members, currentUserId, isMember, isLead,
           )}
         </div>
 
-        {(showFooter || (error && !editing)) && (
+        {(showFooter || forTeam || (error && !editing)) && (
           <div className={`shrink-0 border-t border-[#DDE4E0] bg-white py-4 ${wrap}`}>
             {error && <p role="alert" className="m-0 mb-3 text-[15px] font-semibold text-[#A12B1B]">{error}</p>}
             {/* The card is someone else's now: what was written can still be copied. */}
             {error && text && view !== (ask === "back" ? "approve" : "mine") && <textarea readOnly aria-label={t("yourText")} value={text} rows={3} className={`${FIELD} mb-3 w-full py-2.5`} />}
+            {forTeam && (
+              <>
+                <p className={`m-0 mb-3 text-[15px] ${INK}`}>{t("teamDoes")}</p>
+                <Link href={`/projects/${card.projectSlug}/faq`} className={SOLID}>{t("askTeam")}</Link>
+              </>
+            )}
             {showFooter && view === "free" && forOthers && (
               <>
                 <p className={`m-0 text-[17px] font-bold ${INK}`}>{t("forOthers")}</p>

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Bell, Home, MoreHorizontal, PanelLeft, PanelRight, Settings, UserPlus, type LucideIcon } from "lucide-react";
+import { Bell, ChevronDown, Home, MoreHorizontal, PanelLeft, PanelRight, Settings, UserPlus, type LucideIcon } from "lucide-react";
 import { Link, usePathname } from "@/i18n/navigation";
 import { OPEN_ASIDE_EVENT, setMenuNarrow, useAsideClosed, useMenuNarrow } from "@/components/workspace/columns";
 import { findPage, pagesFor, pathInProject, phasePath, ROOMS, type MenuPage, type Room, type RoomKey, type Viewer } from "@/lib/projectMenu";
@@ -122,6 +122,15 @@ function ProjectMark({ title, logoUrl, on, size = 36 }: { title: string; logoUrl
   );
 }
 
+/** Whose page this is, under 1024 px, where the menu has no room for the name. */
+export function OneProjectName({ slug, title, logoUrl }: Pick<OneMenuProps, "slug" | "title" | "logoUrl">) {
+  return (
+    <Link href={`/projects/${slug}`} className="mb-1 inline-flex min-h-11 max-w-full items-center gap-2.5 text-[16px] font-semibold text-dark-slate hover:underline lg:hidden">
+      <ProjectMark title={title} logoUrl={logoUrl} on={false} size={28} /><span className="min-w-0 truncate">{title}</span>
+    </Link>
+  );
+}
+
 /** The row on top, under 1024 px: Hem, Uppgifter, Resan and Mer with the rest. */
 export function OneMenuBar(props: OneMenuProps) {
   const menu = useMenu(props);
@@ -141,9 +150,8 @@ export function OneMenuBar(props: OneMenuProps) {
 
   const near = rooms.slice(0, 2);
   const far = [...rooms.slice(2), ...own];
-  // The room you're in is always named, also when it is one of those behind Mer.
+  // Mer keeps its name: the page's own heading says which room it is.
   const elsewhere = far.find((e) => e.room.key === found?.room.key);
-  const MoreIcon = elsewhere?.icon ?? MoreHorizontal;
   const cell = (on: boolean) => `flex min-h-[54px] min-w-0 flex-col items-center justify-center gap-0.5 rounded-xl px-0.5 text-[13px] font-semibold leading-none ${on ? "bg-[var(--c)] text-white" : "text-dark-slate"}`;
   const waits = own.find((e) => e.count > 0);
   const here = found && [...near, ...far].find((e) => e.room.key === found.room.key);
@@ -154,7 +162,7 @@ export function OneMenuBar(props: OneMenuProps) {
         <Link href={base} aria-current={found?.room.key === "home" ? "page" : undefined} className={cell(found?.room.key === "home")}><Home className="h-5 w-5" aria-hidden />{t("room.home")}</Link>
         {near.map(({ room, icon: Icon, label }) => <Link key={room.key} href={menu.hrefOf(room)} aria-current={found?.room.key === room.key ? "true" : undefined} className={cell(found?.room.key === room.key)}><Icon className="h-5 w-5" aria-hidden />{label}</Link>)}
         <button ref={button} type="button" aria-expanded={more} onClick={() => setMore(!more)} className={`${cell(!!elsewhere)} relative`}>
-          <MoreIcon className="h-5 w-5" aria-hidden /><span className="max-w-full truncate leading-tight">{elsewhere ? <>{elsewhere.label}<span className="sr-only">, {t("more")}</span></> : t("more")}</span>
+          <MoreHorizontal className="h-5 w-5" aria-hidden /><span className="inline-flex max-w-full items-center gap-0.5 leading-tight">{t("more")}<ChevronDown className={`h-3.5 w-3.5 ${more ? "rotate-180" : ""}`} aria-hidden /></span>{elsewhere && <span className="sr-only">, {elsewhere.label}</span>}
           {waits && <span className="absolute right-3 top-1.5 h-2.5 w-2.5 rounded-full bg-[#E25600]"><span className="sr-only">{waits.label}: {waits.count}</span></span>}
         </button>
       </div>

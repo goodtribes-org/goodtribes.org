@@ -6470,8 +6470,8 @@
     "remote": "Remote",
     "tokens": "+{count} tokens",
     "sheetEyebrow": "Your first task in {project}",
-    "sheetInfo": "Once a lead has approved your first task, you're on the team and get Tribe Tokens. You can then vote in the project's decisions too. You can leave the team whenever you like.",
-    "sheetInfoChoose": "The project chooses among those who sign up. You'll hear back either way.",
+    "sheetInfo": "Once a lead has approved your work, you're on the team, get {count} Tribe Tokens (TT) and can vote in the project's decisions. You can leave the team whenever you like.",
+    "sheetInfoChoose": "The project chooses who gets the task from those who sign up. You get an answer either way.",
     "sheetWhoSeesTake": "You become responsible for the task as soon as you send, and your name shows as responsible on the project's task board, which every visitor can see. The project's leads get a notification with your name and what you write here. You also start following the project.",
     "sheetWhoSeesChoose": "When you send, the project's leads get a notification with your name and what you write here, and you start following the project. If they choose you, you become responsible and your name shows on the project's task board, which every visitor can see. You can withdraw while you wait.",
     "questionLabel": "The project asks: {question}",
@@ -6480,7 +6480,7 @@
     "messagePlaceholder": "Hi! I can help with this …",
     "submitTake": "Take the task",
     "submitOffer": "Sign me up",
-    "loginNote": "Not logged in? You log in with your email when you send. What you wrote is kept until then.",
+    "loginNote": "You log in with your email when you send. What you wrote is kept until then.",
     "sending": "Sending …",
     "doneTakeTitle": "The task is yours!",
     "doneTakeBody": "It's on the project's board with you as the assignee, and the project's leads have been notified. You follow the project from now on.",
@@ -8992,7 +8992,7 @@
     "toWorkspace": "To the workspace",
     "toProject": "To the project",
     "toOrg": "To the organisation",
-    "leadsWrite": "In {area}, the project’s leads do the writing.",
+    "leadsWrite": "Under “{area}”, the project’s leads do the writing.",
     "joinToWrite": "Want to join in and write?",
     "joinLink": "Join {name}",
     "writeToAll": "Write to the team",
@@ -9045,7 +9045,7 @@
     "area": {
       "general": "General",
       "ideas": "Ideas",
-      "decisions": "Decisions"
+      "decisions": "About decisions"
     }
   },
   "ProjectStart": {
@@ -9306,7 +9306,8 @@
     "error_changed": "the task changed just now. Try again.",
     "forOthers": "For another reader · optional",
     "error_own_dream": "it is for someone other than whoever wrote the dream.",
-    "error_blocked": "it is waiting for another task."
+    "error_blocked": "it is waiting for another task.",
+    "forTeam": "For the team, nobody has it yet"
   },
   "MyDay": {
     "onlyYou": "Only you see this",
@@ -9522,7 +9523,10 @@
     "for_many": "This task is open to several people, so nobody is given the task itself. Whoever takes it gets a card of their own.",
     "blocked": "This task is waiting for another task. Try again when that one is done.",
     "approveJoins": "When you approve {name}'s first task, {name} joins the team and can vote in your decisions.",
-    "takenWhere": "It’s yours. You find it under Tasks, Mine."
+    "takenWhere": "It’s yours. You find it under Tasks, Mine.",
+    "statusTeam": "For the team, nobody has it yet",
+    "teamDoes": "The team does this task themselves. If you would like to help, just ask.",
+    "askTeam": "Ask a question"
   },
   "NewTask": {
     "question": "What needs doing?",
@@ -10184,7 +10188,7 @@
     "toFirstPage": "{project}, first page",
     "overview": "Overview",
     "more": "More",
-    "join": "Come along",
+    "join": "How you can help",
     "narrow": "Make the menu narrow",
     "widen": "Show the whole menu",
     "weAreHere": "This is where we are",
@@ -10355,7 +10359,8 @@
       "emptyVisitor": "There are no tasks here yet. If you wonder about something, just ask.",
       "emptyMine": "You have no open tasks right now.",
       "emptyFree": "Nothing is free right now. If you would still like to help, just ask.",
-      "emptyFreeTeam": "Nothing is free right now. Is there something more to do?"
+      "emptyFreeTeam": "Nothing is free right now. Is there something more to do?",
+      "introNone": "Everything that needs doing to make this real. There is no free task to take right now, but if you would like to help, just ask."
     },
     "journey": {
       "title": "The journey",
@@ -10386,7 +10391,8 @@
       "history": "How the figure has changed",
       "received": "support we received",
       "about": "About this result",
-      "leftEmpty": "No tasks are linked to this phase yet."
+      "leftEmpty": "No tasks are linked to this phase yet.",
+      "nobody": "Nobody has it yet"
     },
     "talk": {
       "title": "Conversations",
@@ -10778,7 +10784,7 @@
       "join": "Want to join us?",
       "joinText": "Start with a small task, or tell us what you know. Everyone who helps has a say.",
       "joinAsked": "You have asked to join. The team will answer you.",
-      "joinGo": "Join us",
+      "joinGo": "How you can help",
       "decide": "How we decide",
       "tokens": "Tribe Tokens",
       "tokensLead": "You get them for doing something for the project, never for money. They show who has contributed.",
