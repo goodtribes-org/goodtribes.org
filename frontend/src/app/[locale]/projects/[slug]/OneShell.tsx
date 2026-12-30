@@ -14,7 +14,7 @@ import { OneMenuBar, OneMenuColumn, type OneMenuProps } from "./OneMenu";
 // The frame itself (#1073): menu | work | what helps the work. Which page it
 // holds decides how it stands: a visitor's page has its own white boxes on the
 // sky, a board takes the whole width, and a phase has its line of steps.
-export default function OneShell({ menu, color, open, phaseLine, overview, overviewTitle, children }: { menu: OneMenuProps; color: string; open: boolean; phaseLine: React.ReactNode; overview: React.ReactNode; overviewTitle: string; children: React.ReactNode }) {
+export default function OneShell({ menu, color, open, publishedAt = null, phaseLine, overview, overviewTitle, children }: { menu: OneMenuProps; color: string; open: boolean; /** Since when everyone can see the project. */ publishedAt?: string | null; phaseLine: React.ReactNode; overview: React.ReactNode; overviewTitle: string; children: React.ReactNode }) {
   const { slug, phase, viewer } = menu;
   const path = pathInProject(usePathname(), slug) ?? "";
   const found = findPage(path), page = found?.page;
@@ -34,7 +34,7 @@ export default function OneShell({ menu, color, open, phaseLine, overview, overv
   }, [slug, phase, viewer.lead, viewer.commercial]);
 
   return (
-    <OnePlaceMode>
+    <OnePlaceMode publishedAt={publishedAt}>
       <div data-three-col data-one data-project-inner data-narrow={narrow ? "" : undefined} data-wide-room={wide ? "" : undefined} className="relative -mt-6 flex lg:-mt-8" style={{ "--c": color, "--t": `color-mix(in oklab, ${color} 12%, white)` } as React.CSSProperties}>
         <OneMenuBar {...menu} />
         <OneMenuColumn {...menu} />

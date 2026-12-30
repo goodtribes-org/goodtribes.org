@@ -6719,7 +6719,9 @@
     "projectTexts": "The project's texts",
     "phasePending": "Waiting in this phase's documents: {proposals, plural, =0 {} one {# proposal} other {# proposals}}{proposals, plural, =0 {} other {{comments, plural, =0 {} other { and }}}}{comments, plural, =0 {} one {# comment} other {# comments}}.",
     "phasePendingLink": "See what's waiting",
-    "blockPendingHelp": "Proposed new text for this block. Open to compare and decide."
+    "blockPendingHelp": "Proposed new text for this block. Open to compare and decide.",
+    "pageBodyOpen": "Changes proposed to the project's texts, and what the leads answered.",
+    "changedSinceReader": "The text has changed since the suggestion was written."
   },
   "RestartPhase": {
     "heading": "Restart from an earlier phase",
@@ -10450,12 +10452,13 @@
         "scan": "What others already do, what is happening around us and who we could work with.",
         "interviews": "What people have told us. Only the team reads this."
       },
-      "whole": "About the whole document"
+      "whole": "About the whole document",
+      "proposalsOpen": "Changes that have been proposed and are waiting for a lead's answer."
     },
     "decisions": {
       "title": "Decisions",
       "lead": "What we have decided, latest first.",
-      "leadOutside": "What the team has decided, latest first. Only the team can read why and who decided.",
+      "leadOutside": "What the team has decided, latest first. New decisions can be opened and read in full. Older ones show what was decided and when.",
       "new": "New decision",
       "empty": "We haven’t decided anything yet.",
       "emptyTeam": "A decision applies straight away. The others can ask or object afterwards.",
@@ -11094,6 +11097,10 @@
       "send": "Send the question",
       "sent": "The question is sent.",
       "failed": "It didn’t work. Try again in a while."
+    },
+    "open": {
+      "all": "Everyone can read what you write.",
+      "later": "Once the project is published, everyone can read what you write."
     }
   }
 }

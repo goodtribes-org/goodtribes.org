@@ -2,13 +2,14 @@ import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { diffForReview, isRichField, type parseRevisionField } from "@/lib/projectRevisions";
 import { sanitizeHtml } from "@/lib/sanitizeHtml";
+import FlagContentButton from "@/components/FlagContentButton";
 import RevisionDecision from "./RevisionDecision";
 
 type Revision = { id: string; field: string; baseValue: string | null; proposedValue: string; reason: string | null; viaAssistant: boolean; createdAt: Date; author: { id: string; name: string | null } };
 
 // One proposed change (#290): what would change, why, and the lead's answer.
 // On /changes, and beside the document it is about (#1073).
-export default async function RevisionItem({ r, target, label, now, isLead, userId, byAgent, locale }: { r: Revision; target: NonNullable<ReturnType<typeof parseRevisionField>>; label: string; now: string | null; isLead: boolean; userId: string; byAgent: boolean; locale: string }) {
+export default async function RevisionItem({ r, target, label, now, isLead, userId, byAgent, locale }: { r: Revision; target: NonNullable<ReturnType<typeof parseRevisionField>>; label: string; now: string | null; isLead: boolean; userId: string | null; byAgent: boolean; locale: string }) {
   const t = await getTranslations({ locale, namespace: "ProjectRevisions" });
   const date = (d: Date) => d.toLocaleDateString(locale === "sv" ? "sv-SE" : "en-GB", { day: "numeric", month: "short" });
   return (
@@ -29,12 +30,13 @@ export default async function RevisionItem({ r, target, label, now, isLead, user
         </p>
       </div>
       <RevisionChange r={r} target={target} now={now} isLead={isLead} userId={userId} byAgent={byAgent} locale={locale} />
+      {userId && userId !== r.author.id && !byAgent && <div className="mt-2 text-xs"><FlagContentButton targetType="ProjectRevision" targetId={r.id} /></div>}
     </li>
   );
 }
 
 /** Before and after, and the lead's answer. Also in Väntar på mig (#1073). */
-export async function RevisionChange({ r, target, now, isLead, userId, byAgent, locale }: { r: Revision; target: NonNullable<ReturnType<typeof parseRevisionField>>; now: string | null; isLead: boolean; userId: string; byAgent: boolean; locale: string }) {
+export async function RevisionChange({ r, target, now, isLead, userId, byAgent, locale }: { r: Revision; target: NonNullable<ReturnType<typeof parseRevisionField>>; now: string | null; isLead: boolean; userId: string | null; byAgent: boolean; locale: string }) {
   const t = await getTranslations({ locale, namespace: "ProjectRevisions" });
   const changedSince = (now ?? "") !== (r.baseValue ?? "");
   const diff = diffForReview(target, r.baseValue, r.proposedValue);
@@ -43,7 +45,7 @@ export async function RevisionChange({ r, target, now, isLead, userId, byAgent, 
       {r.reason && <p className="mt-2 rounded-lg bg-dry-sage/40 px-3 py-2 text-sm text-dark-slate">&ldquo;{r.reason}&rdquo;</p>}
       {changedSince && (
         <div className="mt-2 rounded-lg border border-amber-300 bg-amber-50 p-3">
-          <p className="text-xs font-medium text-amber-800">{t("changedSince")}</p>
+          <p className="text-xs font-medium text-amber-800">{t(isLead ? "changedSince" : "changedSinceReader")}</p>
           <p className="mt-2 text-[11px] font-semibold uppercase tracking-wide text-amber-800/70">{t("currentHeading")}</p>
           {isRichField(target)
             ? <div className="prose mt-1 max-w-none text-sm text-dark-slate" dangerouslySetInnerHTML={{ __html: sanitizeHtml(now ?? "") }} />

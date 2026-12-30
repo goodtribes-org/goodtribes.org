@@ -21,6 +21,10 @@ model FieldComment {
   resolvedById String?
   createdAt    DateTime       @default(now())
   updatedAt    DateTime       @updatedAt
+  // Everyone may read it (#1073): hidden by a flag or a site admin, like other open words.
+  hiddenAt     DateTime?
+  hiddenById   String?
+  hiddenReason ContentHideReason?
 
   @@index([projectId, field])
   @@index([parentId])

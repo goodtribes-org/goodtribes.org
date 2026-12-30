@@ -17,14 +17,13 @@ export type MenuPage = {
   /** Other pages that light this one up. */
   also?: string[];
   leads?: boolean;
-  loggedIn?: boolean;
   commercial?: boolean;
   /** Boards and canvases: they take the whole width until something is opened beside them. */
   wide?: boolean;
 };
 export type Room = { key: RoomKey; icon?: LucideIcon; pages: MenuPage[] };
 
-const phasePages: MenuPage[] = Object.entries(PHASE_OVERVIEW_PATH).map(([phase, path]) => ({ path: `/${path}`, label: `phase_${phase}`, loggedIn: true }));
+const phasePages: MenuPage[] = Object.entries(PHASE_OVERVIEW_PATH).map(([phase, path]) => ({ path: `/${path}`, label: `phase_${phase}` }));
 
 export const ROOMS: Room[] = [
   { key: "home", pages: [{ path: "", also: ["/uppdateringar", "/updates", "/stod"] }] },
@@ -62,7 +61,7 @@ export const ROOMS: Room[] = [
       { path: "/lean-canvas", also: ["/customer-model", "/impact-model"], wide: true },
       { path: "/wiki", label: "wiki" },
       { path: "/files", label: "files" },
-      { path: "/changes", label: "changes", loggedIn: true },
+      { path: "/changes", label: "changes" },
       { path: "/ai-review", label: "drafts", leads: true },
     ],
   },
@@ -127,7 +126,7 @@ export type Viewer = { lead: boolean; loggedIn: boolean; commercial: boolean };
 
 /** What the menu lists under a room for this person. */
 export function pagesFor(room: Room, who: Viewer): MenuPage[] {
-  return room.pages.filter((p) => p.label && (!p.leads || who.lead) && (!p.loggedIn || who.loggedIn) && (!p.commercial || who.commercial));
+  return room.pages.filter((p) => p.label && (!p.leads || who.lead) && (!p.commercial || who.commercial));
 }
 
 /** The phase page the project is on now, for the mark in the menu. */

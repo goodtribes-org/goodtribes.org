@@ -1,5 +1,5 @@
 import { notFoundUnlessVisible } from "@/lib/projectDraftGate";
-import { canViewDraft } from "@/lib/projectVisibility";
+import { workReader } from "@/lib/openWork";
 import PhasePendingNote from "@/components/PhasePendingNote";
 import { decidedSince, lastRestartAt } from "@/lib/phaseRestart";
 import { resolveAiMode } from "@/lib/aiMode";
@@ -30,7 +30,7 @@ import { DraftCta, FieldGrid, FocusBox, GateClosed } from "../_overview/parts";
 import PhaseSteps, { type PhaseStep } from "../ide/PhaseSteps";
 import PhaseStepAside from "../_overview/PhaseStepAside";
 import type { StepCard } from "../ide/StepCards";
-import { hasThreeColumns } from "@/lib/featureFlags";
+import { hasThreeColumns, isOnePlace } from "@/lib/featureFlags";
 import FillJobBar from "../_overview/FillJobBar";
 import { fillJobState } from "@/lib/aiJobs";
 import PlanFields from "./PlanFields";
@@ -78,7 +78,9 @@ export default async function UppstartOverviewPage({
   const { view } = await searchParams;
   await notFoundUnlessVisible(slug);
   const session = await auth();
-  if (!session?.user?.id) redirect("/login");
+  // Open to read for everyone in the project's one place (#1073); "" is nobody, who may do nothing.
+  const me = session?.user?.id ?? "";
+  if (!me && !(await isOnePlace())) redirect("/login");
   // The phase page for every project (#309); only its AI parts need AI.
   const project = await prisma.project.findUnique({
     where: { slug },
@@ -86,7 +88,8 @@ export default async function UppstartOverviewPage({
   });
   if (!project) notFound();
   // Outside the team a gate is its outcome and date (Niklas, 2026-12-26).
-  const inside = await canViewDraft(project.id, session.user.id);
+  const reader = await workReader(project.id, me);
+  const inside = reader.inside;
   // A restart (#313) reopens this phase's gate: only decisions since then count.
   const restartAt = await lastRestartAt(project.id);
 
@@ -95,8 +98,8 @@ export default async function UppstartOverviewPage({
       getTranslations({ locale, namespace: "UppstartOverview" }),
       getTranslations({ locale, namespace: "ProjectPhaseChecklist" }),
       getTranslations({ locale, namespace: "IdeaOverview" }),
-      hasProjectRole(project.id, session.user.id, PROJECT_LEAD_ROLES),
-      isAiProjectStartAvailable(session.user.id),
+      hasProjectRole(project.id, me, PROJECT_LEAD_ROLES),
+      isAiProjectStartAvailable(me),
       prisma.phaseFill.findUnique({ where: { projectId_phase: { projectId: project.id, phase: "PILOT" } } }),
       latestInsight<GateBrief>(project.id, "PHASE_GATE"),
       prisma.phaseGateDecision.findFirst({ where: { projectId: project.id, fromPhase: { in: ["IDEA", "SPRINT"] }, outcome: "CONTINUE" }, orderBy: { createdAt: "desc" } }),
@@ -118,7 +121,7 @@ export default async function UppstartOverviewPage({
       prisma.projectPlan.findUnique({ where: { projectSlug: slug } }),
       getTranslations({ locale, namespace: "PhaseGate" }),
       getCanvasFieldLabels(locale),
-      hasProjectRole(project.id, session.user.id, ["FOUNDER"]),
+      hasProjectRole(project.id, me, ["FOUNDER"]),
       uppstartGateCriteria(project.id, slug),
       latestInsight<GateBrief>(project.id, "UPPSTART_GATE"),
       prisma.phaseGateDecision.findFirst({ where: { projectId: project.id, ...decidedSince(restartAt), fromPhase: "PILOT" }, orderBy: { createdAt: "desc" } }),
@@ -136,7 +139,7 @@ export default async function UppstartOverviewPage({
   const stepAi = (key: UppstartStep) => canEdit && aiConfigured && stepAiModes[UPPSTART_STEPS.indexOf(key)]?.mode !== "MANUAL";
 
   // A live job keeps the page waiting; the 5-minute guess only applies without one (steg 9).
-  const [fillJob, siteAdmin] = await Promise.all([fillJobState(project.id, "uppstart"), isSiteAdmin(session.user.id)]);
+  const [fillJob, siteAdmin] = await Promise.all([fillJobState(project.id, "uppstart"), isSiteAdmin(me)]);
   const fill: UppstartFillStatus = fillRow ? parseUppstartStatus(fillRow.status, fillJob.active ? undefined : fillRow.updatedAt) : {};
   const doneKeys = new Set([...done.map((d) => d.itemKey), ...autoDone]);
   const shown: Record<string, boolean> = uppstartStepsDone(plan, tests.length, evaluation?.successCriteria);
@@ -189,7 +192,7 @@ export default async function UppstartOverviewPage({
   const inUppstart = project.phase === "PILOT";
   if (inUppstart) steps.push({ key: "gate", anchor: "fasgrind", status: gateDecision ? "done" : "empty", label: t("gateHeading") });
   // #840: in the three-column workspace the step's tasks are in the right column.
-  const threeColumns = await hasThreeColumns(session.user.id);
+  const threeColumns = await hasThreeColumns(me);
   const assigneeIds = [...new Set(cards.map((c) => c.assigneeId).filter((id): id is string => !!id))];
   const assigneeRows = threeColumns && assigneeIds.length ? await prisma.user.findMany({ where: { id: { in: assigneeIds } }, select: { id: true, name: true, image: true } }) : [];
   const cardsByStep: Record<string, StepCard[]> = {};
@@ -257,13 +260,13 @@ export default async function UppstartOverviewPage({
     </div>
   );
   // The sketch (#323): the photo is a private project file, only for members.
-  const isMember = await isRealMember(project.id, session.user.id);
+  const isMember = await isRealMember(project.id, me);
   const sketchImageUrl = isMember && plan?.mvpSketchImageKey ? `/api/files/${plan.mvpSketchImageKey}` : null;
   // In the three-column workspace the intro is under the heading (OverviewSection's lead).
-  const stepIntro = (text: string) => threeColumns ? null : <p className="mb-4 text-center text-sm text-dark-slate/70">{text}</p>;
+  const stepIntro = (text: string) => threeColumns ? null : <p className="mb-4 text-center text-sm text-dark-slate/70 in-[[data-one]]:text-left in-[[data-one]]:text-[16px]">{text}</p>;
   const tPhase = await getTranslations({ locale, namespace: "ProjectPhase" });
   const kicker = (key: string) => t("stepOf", { phase: tPhase("PILOT"), n: steps.findIndex((s) => s.key === key) + 1, total: steps.filter((s) => s.key !== "gate").length });
-  const focusBox = <FocusBox heading={t("focusHeading")} items={brief?.content.nextFocus ?? []} note={inside ? decision?.note : null} />;
+  const focusBox = <FocusBox heading={t("focusHeading")} items={brief?.content.nextFocus ?? []} note={decision && reader.reads(decision.createdAt) ? decision.note : null} />;
   const draftCta =
     !fillRow && canEdit && aiAvailable && !stillInIdea ? (
       <DraftCta text={t("draftIntro")}>
@@ -503,7 +506,7 @@ export default async function UppstartOverviewPage({
             cardsByStep={cardsByStep}
             noTasks={["gate"]}
             canEdit={canEdit}
-            me={isMember ? session.user.id : null}
+            me={isMember ? me : null}
             tools={draftCta}
           />
         </div>

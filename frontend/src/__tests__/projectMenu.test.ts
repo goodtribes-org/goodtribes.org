@@ -38,8 +38,7 @@ describe("the project's one menu", () => {
   });
 
   it("offers a visitor only pages that open for them", () => {
-    expect(pagesFor(get("journey"), visitor).map((p) => p.path)).toEqual(["/arbetsyta", "/tidslinje", "/impact"]);
-    expect(pagesFor(get("journey"), { ...visitor, loggedIn: true })).toHaveLength(9);
+    expect(pagesFor(get("journey"), visitor).map((p) => p.path)).toHaveLength(9);
     expect(pagesFor(get("settings"), visitor)).toEqual([]);
     expect(pagesFor(get("money"), visitor).map((p) => p.path)).not.toContain("/profit-distribution");
     // Every room but the leads' two leads somewhere for everyone.

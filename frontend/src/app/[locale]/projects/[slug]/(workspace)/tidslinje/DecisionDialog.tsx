@@ -10,6 +10,7 @@ import { createPortal } from "react-dom";
 import { useDialogFocus } from "@/lib/useDialogFocus";
 import { useLocale, useTranslations } from "next-intl";
 import { newHomeDisplayFont } from "@/components/ny-startsida/fonts";
+import OpenNote from "@/components/OpenNote";
 import { useOnePlace } from "@/components/workspace/WorkspaceMode";
 import { Link, useRouter } from "@/i18n/navigation";
 import type { DecisionTarget, DecisionView } from "@/lib/decisions";
@@ -274,6 +275,7 @@ export default function DecisionDialog({ slug, target, onClose, slot = null, nam
                 {view.canAnswer && view.openObjections > 0 && (
                   <p className="m-0 mb-2 text-xs font-semibold" style={{ color: RED }}>{t("waitingForYou", { count: view.openObjections })}</p>
                 )}
+                <OpenNote since={view.madeAt} className="mb-2" />
                 {error && <p className="m-0 mb-2 text-xs" style={{ color: RED }}>{error}</p>}
                 <div className="flex items-end gap-2">
                   <textarea

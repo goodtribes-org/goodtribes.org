@@ -69,8 +69,8 @@ export default function LeanCanvasBlock({ projectSlug, field, area, label, hint,
       data-status={status}
       className={`border-2 ${CANVAS_BLOCK_BORDER[status]} ${CANVAS_BLOCK_SHADOW} rounded-lg bg-white p-3 flex flex-col min-h-[150px] transition-colors`}
     >
-      <div className="flex items-start justify-between gap-2 mb-1">
-        <div className="min-w-0">
+      <div className="mb-1 flex flex-wrap items-start justify-between gap-x-2 gap-y-1">
+        <div className="min-w-0 flex-1 basis-32">
           {/* Vet/Antar right after the heading; who wrote it (AI-utkast)
               isn't shown on the canvas — the border colour and the badge
               already say what matters here: known, assumed or empty. */}

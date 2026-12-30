@@ -18,6 +18,7 @@ import DecisionDialog from "./DecisionDialog";
 import TimelineWeeks, { type WeeksData } from "./TimelineWeeks";
 import { newDecision } from "./decision-actions";
 import { useWideAsideSlot } from "@/components/workspace/WorkspaceAside";
+import OpenNote from "@/components/OpenNote";
 import { useOnePlace } from "@/components/workspace/WorkspaceMode";
 import { pageAsideMounted } from "@/components/workspace/columns";
 import { createMilestone, toggleMilestone } from "../milestones/actions";
@@ -285,7 +286,7 @@ function Phase({ phase: p, slug, onOpen, isLead, projectId }: { phase: TimelineP
               <ul className="m-0 mt-1 list-none space-y-1 p-0">
                 {p.gates.map((g) => (
                   <li key={g.id}>
-                    <DecisionRow target={`grind:${g.id}`} onOpen={onOpen && (() => onOpen({ gateDecisionId: g.id }))}>
+                    <DecisionRow target={`grind:${g.id}`} onOpen={onOpen && g.readable ? () => onOpen({ gateDecisionId: g.id }) : undefined}>
                       <span className="shrink-0 rounded-full bg-[#12486C] px-2 py-0.5 text-[11px] font-bold text-white">{tGate(`outcome_${g.outcome}`)}</span>
                       <span className="min-w-0 flex-1">
                         {g.note && <span className="block">{g.note}</span>}
@@ -354,7 +355,7 @@ function Decisions({ decisions, onOpen }: { decisions: TimelineDecision[]; onOpe
     <ul className="m-0 mt-1 list-none space-y-0.5 p-0">
       {decisions.map((d) => (
         <li key={d.id}>
-          <DecisionRow target={`beslut:${d.id}`} onOpen={onOpen && (() => onOpen({ decisionId: d.id }))}>
+          <DecisionRow target={`beslut:${d.id}`} onOpen={onOpen && d.readable ? () => onOpen({ decisionId: d.id }) : undefined}>
             <span className="mt-0.5 shrink-0 rounded-full bg-[#12486C] px-2 py-0.5 text-[10px] font-bold text-white">{t("decision")}</span>
             <span className="min-w-0 flex-1">
               {d.title}
@@ -461,6 +462,7 @@ export function NewDecision({
           <span>{t("whyLabel")}</span>
           <textarea value={why} onChange={(e) => setWhy(e.target.value)} rows={3} maxLength={2000} placeholder={t("whyPlaceholder")} className="w-full resize-none rounded-lg border border-[#E4E4DF] px-3 py-2 text-sm font-normal text-dark-slate outline-none focus:border-[#E8531F]" />
         </label>
+        <OpenNote />
         <label className="block space-y-1 text-xs font-semibold text-dark-slate/70">
           <span>{t("stepLabel")}</span>
         <select value={step} onChange={(e) => setStep(e.target.value)} className="w-full rounded-lg border border-[#E4E4DF] px-3 py-2 text-sm font-normal text-dark-slate">

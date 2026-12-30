@@ -10,8 +10,9 @@ import { publishToKanban } from "@/lib/redis";
 import { moveKanbanCard } from "@/lib/kanbanMove";
 import { toDisplayPhase, type ProjectPhaseValue } from "@/lib/projectPhase";
 import { revisionFieldLabels } from "@/lib/projectRevisionLabels";
-import { checkProposal, MAX_PENDING_PER_PROJECT, parseRevisionField } from "@/lib/projectRevisions";
+import { checkProposal, diffForReview, MAX_PENDING_PER_PROJECT, parseRevisionField } from "@/lib/projectRevisions";
 import { loadProposableValues, writeProposableField } from "@/lib/proposableFieldStore";
+import { runProactiveModeration } from "@/lib/proactiveModeration";
 import { isTeamOnlyField } from "@/lib/outsideTeam";
 import { canViewDraft } from "@/lib/projectVisibility";
 import { isAgentRevision, writeAgentRevision } from "@/lib/agentRevisions";
@@ -64,9 +65,12 @@ export async function proposeRevision(slug: string, field: string, value: unknow
   if (!check.ok) return { error: check.error };
   const why = typeof reason === "string" && reason.trim() ? reason.trim().slice(0, MAX_REASON) : null;
 
-  await prisma.projectRevision.create({
+  const made = await prisma.projectRevision.create({
     data: { projectId: project.id, authorId: user.id, field, baseValue: current, proposedValue: check.value, reason: why },
   });
+  // Everyone may read it (#1073), so what is new in it is looked at like other open words.
+  const added = diffForReview(target, current, check.value).filter((p) => p.type === "add").map((p) => p.text).join(" ");
+  await runProactiveModeration({ targetType: "ProjectRevision", targetId: made.id, authorId: user.id, text: `${added} ${why ?? ""}` });
 
   const t = await getTranslations("ProjectRevisions");
   const label = await fieldLabel(field);

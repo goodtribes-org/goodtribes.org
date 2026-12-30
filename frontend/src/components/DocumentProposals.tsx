@@ -8,11 +8,12 @@ import { revisionFieldLabels } from "@/lib/projectRevisionLabels";
 import ProposeChange from "@/components/ProposeChange";
 import { loadPendingWork } from "@/lib/pendingWork";
 import { isTeamOnlyField } from "@/lib/outsideTeam";
+import { canViewDraft } from "@/lib/projectVisibility";
 import PendingMarker from "@/components/PendingMarker";
 
 // Förslag på ett av projektets dokument (#594): which fields have proposed
-// changes waiting (leads see all, others their own, each linking to /changes)
-// and open comment threads (#597, members),
+// changes waiting (leads see all, others their own and the open ones, each linking to
+// /changes) and open comment threads (#597),
 // and "Föreslå en ändring" for logged-in people who can't edit the document,
 // like the canvas's blocks (#290/#592). Renders nothing when there's nothing
 // to show.
@@ -20,15 +21,14 @@ import PendingMarker from "@/components/PendingMarker";
 // to each field, so they aren't counted here too.
 export default async function DocumentProposals({ slug, entity, hideAgents = false }: { slug: string; entity: Exclude<DocumentEntity, "leanCanvas">; hideAgents?: boolean }) {
   const session = await auth();
-  const userId = session?.user?.id;
-  if (!userId) return null;
+  const userId = session?.user?.id ?? null;
   const project = await prisma.project.findUnique({ where: { slug }, select: { id: true, publishedAt: true, hiddenAt: true } });
   if (!project) return null;
 
-  const { byField, seeAll, seesComments } = await loadPendingWork(project.id, userId, { entity, hideAgents });
-  const canPropose = !(await hasProjectRole(project.id, userId, PROJECT_LEAD_ROLES)) && !!project.publishedAt && !project.hiddenAt;
-  if (!seeAll && !canPropose && !seesComments) return null;
+  const { byField } = await loadPendingWork(project.id, userId, { entity, hideAgents });
+  const canPropose = !!userId && !(await hasProjectRole(project.id, userId, PROJECT_LEAD_ROLES)) && !!project.publishedAt && !project.hiddenAt;
   if (!byField.size && !canPropose) return null;
+  const inside = canPropose && (await canViewDraft(project.id, userId));
 
   const locale = await getLocale();
   const [labelOf, current] = await Promise.all([revisionFieldLabels(locale), canPropose ? loadProposableValues(project.id) : null]);
@@ -36,7 +36,7 @@ export default async function DocumentProposals({ slug, entity, hideAgents = fal
   // The field's own name, without the document's ("Lanseringsplan · Målgrupp" → "Målgrupp").
   const shortLabel = (field: string) => labelOf(field).split(" · ").pop() ?? field;
   const fields = current
-    ? (PROPOSABLE_DOCUMENTS[entity].fields as readonly string[]).filter((f) => !isTeamOnlyField(`${entity}.${f}`) || seesComments).map((f) => ({ field: `${entity}.${f}`, label: shortLabel(`${entity}.${f}`), current: current(`${entity}.${f}`) }))
+    ? (PROPOSABLE_DOCUMENTS[entity].fields as readonly string[]).filter((f) => !isTeamOnlyField(`${entity}.${f}`) || inside).map((f) => ({ field: `${entity}.${f}`, label: shortLabel(`${entity}.${f}`), current: current(`${entity}.${f}`) }))
     : [];
 
   return (

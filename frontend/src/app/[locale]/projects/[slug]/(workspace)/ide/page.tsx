@@ -23,7 +23,7 @@ import { hasProjectRole, isRealMember, PROJECT_LEAD_ROLES, isSiteAdmin } from "@
 import { getAutoDoneKeys } from "@/lib/projectSignals";
 import PhaseSteps, { type PhaseStep } from "./PhaseSteps";
 import DreamCanvasAside from "./DreamCanvasAside";
-import { hasThreeColumns } from "@/lib/featureFlags";
+import { hasThreeColumns, isOnePlace } from "@/lib/featureFlags";
 import type { StepCard } from "./StepCards";
 import { sanitizeHtml } from "@/lib/sanitizeHtml";
 import { getFieldProvenance } from "@/lib/fieldProvenance";
@@ -101,7 +101,9 @@ export default async function IdeaOverviewPage({
   await notFoundUnlessVisible(slug, "dreamGuest");
   const { view, step } = await searchParams;
   const session = await auth();
-  if (!session?.user?.id) redirect("/login");
+  // Open to read for everyone in the project's one place (#1073); "" is nobody, who may do nothing.
+  const me = session?.user?.id ?? "";
+  if (!me && !(await isOnePlace())) redirect("/login");
   const [project] = await Promise.all([
     prisma.project.findUnique({
     where: { slug },
@@ -114,7 +116,7 @@ export default async function IdeaOverviewPage({
   ]);
   if (!project) notFound();
   // Outside the team a gate is its outcome and date (Niklas, 2026-12-26).
-  const inside = await canViewDraft(project.id, session.user.id);
+  const inside = await canViewDraft(project.id, me);
   // ?step=gate means "the gate the project is at". Past the Idé phase that gate
   // lives on the current phase's own page, so go there instead of landing
   // silently on an Idé step.
@@ -131,7 +133,7 @@ export default async function IdeaOverviewPage({
   ] = await Promise.all([
     getTranslations({ locale, namespace: "IdeaOverview" }),
     getCanvasFieldLabels(locale),
-    hasProjectRole(project.id, session.user.id, PROJECT_LEAD_ROLES),
+    hasProjectRole(project.id, me, PROJECT_LEAD_ROLES),
     getFieldProvenance(project.id, "project"),
     getCanvasAiContext(project.id, "leanCanvas"),
     getCanvasAiContext(project.id, "valueProposition"),
@@ -141,10 +143,10 @@ export default async function IdeaOverviewPage({
     latestInsight<CritiqueContent>(project.id, "CRITIQUE"),
     latestInsight<SynthesisContent>(project.id, "INTERVIEW_SYNTHESIS"),
     currentAssumptions(project.id, slug),
-    isAiProjectStartAvailable(session.user.id),
+    isAiProjectStartAvailable(me),
     getTranslations({ locale, namespace: "PhaseGate" }),
     getTranslations({ locale, namespace: "ProjectPhaseChecklist" }),
-    hasProjectRole(project.id, session.user.id, ["FOUNDER"]),
+    hasProjectRole(project.id, me, ["FOUNDER"]),
     ideaGateCriteria(project.id, slug),
     latestInsight<GateBrief>(project.id, "PHASE_GATE"),
     prisma.phaseGateDecision.findFirst({ where: { projectId: project.id, ...decidedSince(restartAt), fromPhase: { in: ["IDEA", "SPRINT"] } }, orderBy: { createdAt: "desc" } }),
@@ -152,10 +154,10 @@ export default async function IdeaOverviewPage({
   ]);
   // Content (texts, canvas, scan, guide, drafts): leads and site admins (#581).
   // Decisions, step "Klar", cards and invitations: leads only (isLead).
-  const canEdit = isLead || (await isSiteAdmin(session.user.id));
+  const canEdit = isLead || (await isSiteAdmin(me));
   // Here through the guest link (#617): the phase's texts and comments, but
   // not the team's cards behind them.
-  const onlyGuest = await isOnlyGuest(project.id, session.user.id);
+  const onlyGuest = await isOnlyGuest(project.id, me);
   const inIdeaPhase = project.phase === "IDEA" || project.phase === "SPRINT";
   // The link to "Dela och få hjälp" on Hem, only when Hem shows the group
   // (same rule as arbetsyta/page.tsx: the Dröm phase, or something still open).
@@ -178,12 +180,12 @@ export default async function IdeaOverviewPage({
   for (const a of answerRows) answerCounts[a.source]++;
   const interviewCount = interviews.length + answerRows.length;
   // Who was interviewed is for the team only (#276); the count and what was learned are open.
-  const canSeeNotes = await canSeeInterviewNotes(project.id, session.user.id);
+  const canSeeNotes = await canSeeInterviewNotes(project.id, me);
   // Every real member may log an interview, as on the interviews page.
-  const isRealMemberHere = isLead || (await isRealMember(project.id, session.user.id));
+  const isRealMemberHere = isLead || (await isRealMember(project.id, me));
   // The three-column workspace (#840): sharing and help move from above the
   // step to the right column, and the canvas step shows one block at a time.
-  const threeColumns = await hasThreeColumns(session.user.id);
+  const threeColumns = await hasThreeColumns(me);
   const canLogInterviews = isRealMemberHere;
 
   // The steps of the phase, in #201's order, each with where it stands: done
@@ -222,7 +224,7 @@ export default async function IdeaOverviewPage({
     doneKeys.has(key) ? "done" : guesses || inReview.has(key) ? "review" : hasContent ? "started" : "empty";
 
   // A live job keeps the page waiting; the 5-minute guess only applies without one (steg 9).
-  const [fillJob, siteAdmin] = await Promise.all([fillJobState(project.id, "idea"), isSiteAdmin(session.user.id)]);
+  const [fillJob, siteAdmin] = await Promise.all([fillJobState(project.id, "idea"), isSiteAdmin(me)]);
   const fillRaw = parseFillStatus(project.dreamConversation?.fillStatus);
   const fill = project.dreamConversation ? (fillJob.active ? fillRaw : withStaleAsFailed(fillRaw, project.dreamConversation.updatedAt)) : {};
   const retry = (section: string) => (canEdit ? <RetryButton slug={slug} section={section} /> : null);
@@ -362,7 +364,7 @@ export default async function IdeaOverviewPage({
           defaultStep={(steps.find((s) => s.status !== "done") ?? steps[0])?.key ?? null}
           cardsByStep={cardsByStep}
           canEdit={isLead}
-          me={isRealMemberHere ? session.user.id : null}
+          me={isRealMemberHere ? me : null}
           tools={
             threeColumns && (nextTools || shareOnHome) ? (
               <>
@@ -675,7 +677,7 @@ export default async function IdeaOverviewPage({
         )
       )}
       </div>
-      <PhaseSteps steps={steps} initialView={view === "all" ? "all" : "steps"} slug={slug} cardsByStep={cardsByStep} canEdit={isLead} me={isRealMemberHere ? session.user.id : null} />
+      <PhaseSteps steps={steps} initialView={view === "all" ? "all" : "steps"} slug={slug} cardsByStep={cardsByStep} canEdit={isLead} me={isRealMemberHere ? me : null} />
     </div>
   );
 }

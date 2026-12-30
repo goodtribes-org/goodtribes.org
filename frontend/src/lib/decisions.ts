@@ -1,6 +1,6 @@
 import type { DecisionReactionKind, ProjectPhase } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import { canViewDraft } from "@/lib/projectVisibility";
+import { workReader } from "@/lib/openWork";
 import { swedishDay } from "@/lib/timelineRules";
 import { votingHolders } from "@/lib/tokens";
 import { getProjectRole, isLeadRole } from "@/lib/authz";
@@ -61,6 +61,8 @@ export type DecisionView = {
   why: string | null;
   outcome: string | null;
   date: string;
+  /** The moment itself: whether the talk about it is in the open. */
+  madeAt: string;
   decidedBy: { id: string; name: string | null; image: string | null };
   reactions: { id: string; kind: DecisionReactionKind; text: string | null; answered: boolean; date: string; user: { id: string; name: string | null; image: string | null } }[];
   support: number;
@@ -85,8 +87,9 @@ const person = { select: { id: true, name: true, image: true } } as const;
 
 export async function getDecisionView(target: DecisionTarget, userId: string | null): Promise<DecisionView | null> {
   const owner = await ownerOf(target);
-  // Why it was decided, by whom and what people answered stays in the team (Niklas, 2026-12-26).
-  if (!owner || !(await canViewDraft(owner.projectId, userId))) return null;
+  if (!owner) return null;
+  // Why, by whom and what people answered: the team, and everyone else for a decision made in the open.
+  const reader = await workReader(owner.projectId, userId);
   const [base, reactions, holdings, role, project] = await Promise.all([
     "decisionId" in target
       ? prisma.projectDecision.findUnique({
@@ -99,7 +102,7 @@ export async function getDecisionView(target: DecisionTarget, userId: string | n
     userId ? getProjectRole(owner.projectId, userId) : null,
     owner.gate ? null : prisma.project.findUnique({ where: { id: owner.projectId }, select: { ownerId: true, founderVeto: true } }),
   ]);
-  if (!base) return null;
+  if (!base || !reader.reads(base.createdAt)) return null;
   const totalTokens = [...holdings.values()].reduce((n, v) => n + Math.max(0, v), 0);
   const founderTokens = project ? (holdings.get(project.ownerId) ?? 0) : 0;
   const vetoed = reactions.some((r) => r.kind === "VETO");
@@ -115,6 +118,7 @@ export async function getDecisionView(target: DecisionTarget, userId: string | n
     why: "why" in base ? base.why : base.note,
     outcome: "outcome" in base ? base.outcome : null,
     date: swedishDay(base.createdAt),
+    madeAt: base.createdAt.toISOString(),
     decidedBy,
     reactions: reactions
       .filter((r) => r.kind !== "SUPPORT")
@@ -125,7 +129,7 @@ export async function getDecisionView(target: DecisionTarget, userId: string | n
     status: objectionStatus(objectors, holdings),
     cards: "cards" in base ? base.cards : [],
     poll: "poll" in base && base.poll ? { id: base.poll.id, status: base.poll.status } : null,
-    bonus: "gateDecisionId" in target ? await getPhaseBonusView(target.gateDecisionId) : null,
+    bonus: reader.inside && "gateDecisionId" in target ? await getPhaseBonusView(target.gateDecisionId) : null,
     canReact: member,
     canAnswer: !!userId && (userId === owner.decidedById || isLeadRole(role)),
     founderVeto: project ? { mode: project.founderVeto, holds: vetoHolds(project.founderVeto, founderTokens, totalTokens) } : null,
