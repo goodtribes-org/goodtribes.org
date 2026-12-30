@@ -12,7 +12,7 @@ import { CONVERSATIONS_CHANGED_EVENT } from "@/components/ConversationsPanel";
 import type { MentionItem } from "@/components/mentionSuggestion";
 import { useUserEvents } from "@/components/UserEventsProvider";
 import type { ForumPlace, TopicRow } from "@/lib/forum";
-import { areaKey, areaName, isNewTopic, topicLines } from "@/lib/forumRules";
+import { areaKey, areaName, isNewTopic, loginToWrite, topicLines } from "@/lib/forumRules";
 import { BOX, DISPLAY } from "../projects/[slug]/pageStyle";
 import { markRoomRead } from "./actions";
 import { useForumLinks, useFrame } from "./ConversationsFrame";
@@ -28,10 +28,11 @@ type Props = {
   roomId: string | null;
   me: string | null;
   startWriting: boolean;
+  earlier?: number;
   mentionables: MentionItem[];
 };
 
-export default function ForumView({ place, topics, nextShow, roomId, me, startWriting, mentionables }: Props) {
+export default function ForumView({ place, topics, nextShow, roomId, me, startWriting, earlier = 0, mentionables }: Props) {
   const t = useTranslations("Forum");
   const label = useAreaLabel();
   const locale = useLocale();
@@ -42,6 +43,9 @@ export default function ForumView({ place, topics, nextShow, roomId, me, startWr
   const events = useUserEvents();
   const writable = place.rooms.filter((r) => r.canPost);
   const [writing, setWriting] = useState(startWriting && writable.length > 0);
+  // A link to write here (?nytt=1) also works when the topics are already open.
+  const canWrite = writable.length > 0;
+  useEffect(() => { if (startWriting && canWrite) setWriting(true); }, [startWriting, canWrite]);
   const links = useForumLinks(place);
   const base = links.all;
   const here = roomId ? links.room(roomId) : base;
@@ -81,9 +85,10 @@ export default function ForumView({ place, topics, nextShow, roomId, me, startWr
           <div className="min-w-0 flex-[1_1_320px]">
             <h1 className={TITLE}>{tRoom("title")}</h1>
             <p className={LEAD}>{tRoom(place.open ? "introOpen" : "introTeam")}</p>
-            {writable.length === 0 && <WhyNotWrite place={place} me={me} />}
+            {writable.length === 0 && me && <WhyNotWrite place={place} me={me} />}
           </div>
           {writable.length > 0 && !writing && <button type="button" onClick={() => setWriting(true)} className={MAIN}><PenLine className="h-5 w-5" aria-hidden />{t("writeToAll")}</button>}
+          {!me && <Link href={loginToWrite(place.slug)} className={MAIN}><PenLine className="h-5 w-5" aria-hidden />{tRoom("loginWrite")}</Link>}
         </header>
       ) : <ForumHeader place={place} back={null} />}
       <div className={inside ? "" : "min-h-0 flex-1 overflow-y-auto px-4 py-4 sm:px-6"}>
@@ -98,8 +103,8 @@ export default function ForumView({ place, topics, nextShow, roomId, me, startWr
         {none && !roomId && !writing ? (
           <div className="flex min-h-full flex-col items-center justify-center py-8 text-center">
             <Faces people={place.people} size={64} />
-            <p className={`${DISPLAY} mt-5 text-balance text-2xl font-bold text-dark-slate`}>{writable.length > 0 ? t("emptyAsk") : t("nothingYet")}</p>
-            {writable.length > 0 && <p className={`mt-1 max-w-sm text-base ${muted}`}>{t("emptyHint")}</p>}
+            <p className={`${DISPLAY} mt-5 text-balance text-2xl font-bold text-dark-slate`}>{writable.length > 0 && place.isMember ? t("emptyAsk") : t("nothingYet")}</p>
+            {writable.length > 0 && <p className={`mt-1 max-w-sm text-base ${muted}`}>{place.isMember ? t("emptyHint") : tRoom("guestHint")}</p>}
             {writable.length > 0 && !inside && <button type="button" onClick={() => setWriting(true)} className={`${primary} mt-4`}>{t("writeFirst")}</button>}
           </div>
         ) : (!none || roomId) && (
@@ -140,6 +145,7 @@ export default function ForumView({ place, topics, nextShow, roomId, me, startWr
           </>
         )}
       </div>
+      {inside && !roomId && earlier > 0 && <p className="m-0 mt-6"><Link href={`/projects/${place.slug}/kommentarer`} className="inline-flex min-h-11 items-center text-[16px] font-semibold text-[var(--c)] underline underline-offset-4">{tRoom("earlier", { count: earlier })}</Link></p>}
       {!inside && writable.length === 0 && <WhyNotWrite place={place} me={me} />}
     </section>
   );

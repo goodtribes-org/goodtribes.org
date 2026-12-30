@@ -4,6 +4,7 @@ import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { getProjectRole, isLeadRole, isRealMember } from "@/lib/authz";
+import { isOnePlace } from "@/lib/featureFlags";
 import { getRoomAccess } from "@/lib/roomAuth";
 import { publishToRoom, publishToUser } from "@/lib/redis";
 import { getAiParticipantUser } from "@/lib/aiParticipant";
@@ -21,7 +22,8 @@ import {
   getSearchableRoomIds,
 } from "@/lib/rooms";
 import { areaName, cleanTitle, topicLines, withTitle } from "@/lib/forumRules";
-import { MESSAGE_INCLUDE } from "@/lib/forum";
+import { generalRoomId, mayOpenForum, MESSAGE_INCLUDE } from "@/lib/forum";
+import { projectLeadIds } from "@/lib/projectConversation";
 import { htmlToPreviewText } from "@/lib/renderBody";
 import { sanitizeMessage } from "@/lib/sanitizeHtml";
 import { FALLBACK_CARD_CATEGORY } from "@/lib/projectAgentRules";
@@ -97,7 +99,9 @@ export async function sendRoomMessage(
     : null;
   if (threadParentId && !parent) throw new Error("Not found");
 
-  const guard = await guardSocialAction(userId, "message");
+  // Someone from outside writes as they used to comment: at that pace, and without files.
+  if (access.asGuest && attachmentFileIds?.length) throw new Error("Forbidden");
+  const guard = await guardSocialAction(userId, access.asGuest ? "comment" : "message");
   if (!guard.ok) throw new Error(guard.error);
 
   const message = await prisma.message.create({
@@ -148,7 +152,7 @@ export async function sendRoomMessage(
   // membership source — RoomParticipant is the only roster, so the first
   // post from a new participant registers them here too.
   const isOpenIdeaThread = access.room.type === "IDEA_THREAD" && !access.room.projectId;
-  if (access.room.type === "PROJECT_CHANNEL" || access.room.type === "ORG_CHANNEL" || isOpenIdeaThread) {
+  if ((access.room.type === "PROJECT_CHANNEL" && !access.asGuest) || access.room.type === "ORG_CHANNEL" || isOpenIdeaThread) {
     await markRoomReadDb(roomId, userId);
   }
 
@@ -192,9 +196,11 @@ export async function sendRoomMessage(
     ? `/messages/${roomId}?thread=${threadParentId}&m=${message.id}`
     : `/messages/${roomId}?m=${message.id}`;
 
-  const recipients = (await getNotificationRecipients(access.room, userId, threadParentId)).filter(
-    (id) => !mentionedIds.includes(id)
-  );
+  // A topic from outside goes to the leads, as a comment did, not to everyone who follows.
+  const audience = access.asGuest && !threadParentId && access.room.projectId
+    ? (await projectLeadIds(access.room.projectId)).filter((id) => id !== userId)
+    : await getNotificationRecipients(access.room, userId, threadParentId);
+  const recipients = audience.filter((id) => !mentionedIds.includes(id));
   if (recipients.length > 0) {
     const { title, body: notifBody } = buildNotificationCopy(access.room, senderName, body, !!threadParentId, heading ?? (parent ? topicLines(parent).heading || null : null));
     const type = threadParentId ? "room_thread_reply" : "room_message";
@@ -251,6 +257,16 @@ export async function sendRoomMessage(
   revalidatePath("/feed");
 
   return messageWithAttachments;
+}
+
+/** The first topic in a project that has no general room yet (#1073). */
+export async function openForum(slug: string): Promise<{ ok: true } | { error: true }> {
+  const userId = (await auth())?.user?.id;
+  const project = userId ? await prisma.project.findUnique({ where: { slug }, select: { id: true } }) : null;
+  if (!userId || !project || !(await isOnePlace(userId)) || !(await mayOpenForum(project.id, userId))) return { error: true };
+  if (!(await guardSocialAction(userId, "comment")).ok) return { error: true };
+  await generalRoomId(project.id);
+  return { ok: true };
 }
 
 // Ephemeral, DB-free signal — mirrors the sprint canvas broadcast pattern in

@@ -12,6 +12,10 @@ import { FEED_LIKE_EMOJI } from "@/lib/activityFeed";
 import { guardSocialAction } from "@/lib/socialActionGuard";
 import { runProactiveModeration } from "@/lib/proactiveModeration";
 import { isRealMember } from "@/lib/authz";
+import { isOnePlace } from "@/lib/featureFlags";
+import { generalRoomId } from "@/lib/forum";
+import { COMMENT_TARGET } from "@/lib/projectConversation";
+import { PUBLIC_PROJECT_WHERE } from "@/lib/projectVisibility";
 
 export async function createFeedPost(body: string, imageUrl?: string | null, projectId?: string | null) {
   const session = await auth();
@@ -122,6 +126,20 @@ export async function addFeedComment(targetType: string, targetId: string, body:
       await sendRoomMessage(message.roomId, trimmed, targetId);
     } catch (err) {
       return { error: err instanceof Error ? err.message : "Failed to send reply" };
+    }
+    revalidatePath("/");
+    revalidatePath("/feed");
+    return { ok: true };
+  }
+
+  // What is said about a project is a topic in its forum (#1073).
+  if (targetType === COMMENT_TARGET && (await isOnePlace(session.user.id))) {
+    const open = await prisma.project.count({ where: { id: targetId, ...PUBLIC_PROJECT_WHERE } });
+    if (!open && !(await isRealMember(targetId, session.user.id))) return { error: "Project not found" };
+    try {
+      await sendRoomMessage(await generalRoomId(targetId), trimmed);
+    } catch (err) {
+      return { error: err instanceof Error ? err.message : "Failed to send" };
     }
     revalidatePath("/");
     revalidatePath("/feed");

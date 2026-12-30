@@ -49,3 +49,6 @@ export function isNewTopic(topic: { lastAt: string; lastById: string }, readAt: 
   if (!me || topic.lastById === me) return false;
   return (!readAt || topic.lastAt > readAt) && (!openedAt || topic.lastAt > openedAt);
 }
+
+/** Log in, and come back to the project's forum with the writing field open (#1073). */
+export const loginToWrite = (slug: string) => `/login?callbackUrl=${encodeURIComponent(`/projects/${slug}/samtal?nytt=1`)}`;

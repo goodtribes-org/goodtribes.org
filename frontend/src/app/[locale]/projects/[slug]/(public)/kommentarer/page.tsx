@@ -1,7 +1,7 @@
 export const dynamic = "force-dynamic";
 
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
@@ -11,7 +11,8 @@ import { COMMENT_TARGET, REPLY_TARGET } from "@/lib/projectConversation";
 import { newHomeDisplayFont } from "@/components/ny-startsida/fonts";
 import PagePanel from "../PagePanel";
 import { isOnePlace } from "@/lib/featureFlags";
-import { LEAD, TITLE } from "@/components/resan/styles";
+import { Link } from "@/i18n/navigation";
+import { LEAD, MAIN, TITLE } from "@/components/resan/styles";
 import TalkAside from "@/components/samtal/TalkAside";
 import CommentsView, { type CommentEntry, type CommentThread } from "./CommentsView";
 
@@ -80,13 +81,21 @@ export default async function CommentsPage({ params }: { params: Promise<{ slug:
   });
   const threads: CommentThread[] = top.map((c) => ({ ...toEntry(c), replies: replies.filter((r) => r.targetId === c.id).map(toEntry) }));
 
+  // New comments are topics in the forum (#1073); these stay to be read.
   if (await isOnePlace(userId)) {
+    if (threads.length === 0) redirect(`/projects/${slug}/samtal`);
+    const tTalk = await getTranslations({ locale, namespace: "OnePlace.talk" });
     return (
       <>
         <div data-plain data-talk className="pt-3 sm:px-2 sm:pt-5">
-          <h1 className={TITLE}>{t("commentsHeading")}</h1>
-          <p className={`${LEAD} mb-5`}>{t("commentsIntro")}</p>
-          <CommentsView slug={slug} threads={threads} loggedIn={!!userId} loginHref={`/login?callbackUrl=${encodeURIComponent(`/projects/${slug}/kommentarer`)}`} />
+          <header className="mb-2 flex flex-wrap items-start gap-x-6 gap-y-3">
+            <div className="min-w-0 flex-[1_1_320px]">
+              <h1 className={TITLE}>{tTalk("earlierTitle")}</h1>
+              <p className={LEAD}>{tTalk("earlierIntro")}</p>
+            </div>
+            <Link href={`/projects/${slug}/samtal?nytt=1`} className={MAIN}>{tTalk("writeInstead")}</Link>
+          </header>
+          <CommentsView closed slug={slug} threads={threads} loggedIn={!!userId} loginHref="" />
         </div>
         <TalkAside slug={slug} userId={userId} />
       </>

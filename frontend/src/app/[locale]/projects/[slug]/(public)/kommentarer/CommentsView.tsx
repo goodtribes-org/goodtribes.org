@@ -109,12 +109,12 @@ function Entry({ c, small, loggedIn, onReply }: { c: CommentEntry; small?: boole
   );
 }
 
-export default function CommentsView({ slug, threads, loggedIn, loginHref }: { slug: string; threads: CommentThread[]; loggedIn: boolean; loginHref: string }) {
+export default function CommentsView({ slug, threads, loggedIn, loginHref, closed = false }: { slug: string; threads: CommentThread[]; loggedIn: boolean; loginHref: string; /** To be read only: what is new is a topic in the forum (#1073). */ closed?: boolean }) {
   const t = useTranslations("ProjectConversation");
   const [replyTo, setReplyTo] = useState<string | null>(null);
   return (
     <div>
-      {loggedIn ? (
+      {closed ? null : loggedIn ? (
         <Composer slug={slug} parentId={null} placeholder={t("placeholder")} />
       ) : (
         <div className="rounded-2xl border bg-white p-4 text-sm" style={{ borderColor: LINE }}>
@@ -129,7 +129,7 @@ export default function CommentsView({ slug, threads, loggedIn, loginHref }: { s
         <ul className="m-0 mt-8 list-none space-y-7 p-0">
           {threads.map((c) => (
             <li key={c.id} id={`c-${c.id}`} className="scroll-mt-28">
-              <Entry c={c} loggedIn={loggedIn} onReply={() => setReplyTo(replyTo === c.id ? null : c.id)} />
+              <Entry c={c} loggedIn={loggedIn} onReply={closed ? undefined : () => setReplyTo(replyTo === c.id ? null : c.id)} />
               {(c.replies.length > 0 || replyTo === c.id) && (
                 <div className="ml-12 mt-3 space-y-3 border-l-2 pl-4" style={{ borderColor: c.replies.some((r) => r.author.team) ? ACCENT : LINE }}>
                   {c.replies.map((r) => <Entry key={r.id} c={r} small loggedIn={loggedIn} />)}

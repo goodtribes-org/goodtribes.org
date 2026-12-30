@@ -26,6 +26,7 @@ function dropDraft() { try { sessionStorage.removeItem(DRAFT); } catch { /* noth
 
 export default function NewTopic({ place, rooms, roomId, mentionables, onCancel, onSent }: { place: ForumPlace; rooms: ForumPlace["rooms"]; roomId: string | null; mentionables: MentionItem[]; onCancel: () => void; onSent: () => void }) {
   const t = useTranslations("Forum");
+  const tRoom = useTranslations("OnePlace.talk");
   const label = useAreaLabel();
   const router = useRouter();
   const { forums } = useFrame();
@@ -77,11 +78,11 @@ export default function NewTopic({ place, rooms, roomId, mentionables, onCancel,
         </label>
       )}
       <label className="block text-base font-semibold text-dark-slate">{t("titleLabel")}
-        <input autoFocus value={title} maxLength={TITLE_MAX} onChange={(e) => setTitle(e.target.value)} placeholder={t("emptyAsk")} className={`${field} mt-1 font-normal`} />
+        <input autoFocus value={title} maxLength={TITLE_MAX} onChange={(e) => setTitle(e.target.value)} placeholder={place.isMember ? t("emptyAsk") : tRoom("guestPlaceholder")} className={`${field} mt-1 font-normal`} />
       </label>
       <div>
         <p className="mb-1 text-base font-semibold text-dark-slate">{t("bodyLabel")}</p>
-        <RichTextEditor key={editor} content={body} onChange={setBody} compact collapsibleToolbar ariaLabel={t("bodyLabel")} mentionables={mentionables} trailingControls={
+        <RichTextEditor key={editor} content={body} onChange={setBody} compact collapsibleToolbar ariaLabel={t("bodyLabel")} mentionables={mentionables} trailingControls={!place.isMember ? undefined :
           <>
             <AttachmentPicker variant="image" projectId={place.projectId} organisationId={place.organisationId} disabled={busy} onUploaded={(f) => setFiles((p) => [...p, f])} onError={setError} />
             <AttachmentPicker projectId={place.projectId} organisationId={place.organisationId} disabled={busy} onUploaded={(f) => setFiles((p) => [...p, f])} onError={setError} />

@@ -31,9 +31,11 @@ type Props = {
   mentionables?: MentionItem[];
   projectId?: string | null;
   organisationId?: string | null;
+  /** Text only, for someone who writes without being in the project. */
+  textOnly?: boolean;
 };
 
-export function MessageComposer({ roomId, threadParentId, onSent, mentionables, projectId, organisationId, placeholder }: Props) {
+export function MessageComposer({ roomId, threadParentId, onSent, mentionables, projectId, organisationId, placeholder, textOnly }: Props) {
   const t = useTranslations("Messages");
   const tComposer = useTranslations("MessageComposer");
   const [body, setBody] = useState("");
@@ -124,7 +126,7 @@ export function MessageComposer({ roomId, threadParentId, onSent, mentionables, 
         onSubmit={submit}
         trailingControls={
           <>
-            <AttachmentPicker
+            {!textOnly && <><AttachmentPicker
               variant="image"
               projectId={projectId}
               organisationId={organisationId}
@@ -138,7 +140,7 @@ export function MessageComposer({ roomId, threadParentId, onSent, mentionables, 
               disabled={isPending}
               onUploaded={(a) => setAttachments((prev) => [...prev, a])}
               onError={(message) => setError(message)}
-            />
+            /></>}
             <button
               type="submit"
               disabled={isPending || (isEmpty(body) && attachments.length === 0)}

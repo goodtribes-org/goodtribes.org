@@ -12,11 +12,11 @@ export async function forumMentionables(place: ForumPlace, userId: string | null
 }
 
 // A project's topics, all of them or one room's.
-export default async function ForumPage({ place, userId, roomId, writing, show }: { place: ForumPlace; userId: string | null; roomId: string | null; writing: boolean; show: number }) {
+export default async function ForumPage({ place, userId, roomId, writing, show, earlier = 0 }: { place: ForumPlace; userId: string | null; roomId: string | null; writing: boolean; show: number; /** Comments from before they became topics (#1073). */ earlier?: number }) {
   const take = Math.min(Math.max(show, TOPICS_PER_PAGE), 300);
   const [{ topics, more }, mentionables] = await Promise.all([
     listTopics(roomId ? [roomId] : place.rooms.map((r) => r.id), take),
     forumMentionables(place, userId),
   ]);
-  return <ForumView key={`${place.kind}:${place.slug}`} place={place} topics={topics} nextShow={more ? take + TOPICS_PER_PAGE : null} roomId={roomId} me={userId} startWriting={writing} mentionables={mentionables} />;
+  return <ForumView key={`${place.kind}:${place.slug}`} place={place} topics={topics} nextShow={more ? take + TOPICS_PER_PAGE : null} roomId={roomId} me={userId} startWriting={writing} earlier={earlier} mentionables={mentionables} />;
 }

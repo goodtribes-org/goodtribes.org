@@ -1,5 +1,6 @@
 "use client";
 
+import { useOnePlace } from "@/components/workspace/WorkspaceMode";
 import { Link } from "@/i18n/navigation";
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
@@ -251,6 +252,7 @@ export default function ResourcesColumn({
 }) {
   const t = useTranslations("ProjectPublic");
   const tc = useTranslations("ProjectConversation");
+  const onePlace = useOnePlace();
   const router = useRouter();
   const [editing, setEditing] = useState<string | null>(null);
   const [offering, setOffering] = useState<string | null>(null);
@@ -264,7 +266,7 @@ export default function ResourcesColumn({
       {needs.length === 0 && !isLead && (
         <div className="rounded-2xl border border-[#E4E4DF] bg-white p-4">
           <p className="m-0 text-sm text-dark-slate/70">{t("resourcesText")}</p>
-          <Link href={`/projects/${slug}/kommentarer`} className="mt-3 inline-block rounded-xl border border-[#E4E4DF] px-4 py-2 text-sm font-semibold text-dark-slate hover:bg-[#F6F6F3]">{t("offerSomething")}</Link>
+          <Link href={`/projects/${slug}/${onePlace ? "samtal?nytt=1" : "kommentarer"}`} className="mt-3 inline-block rounded-xl border border-[#E4E4DF] px-4 py-2 text-sm font-semibold text-dark-slate hover:bg-[#F6F6F3]">{t("offerSomething")}</Link>
         </div>
       )}
       {needs.length === 0 && isLead && editing !== "new" && <p className="m-0 text-sm text-dark-slate/60">{t("resourceEmptyLead")}</p>}
