@@ -12,6 +12,7 @@ import GanttView from "@/components/GanttView";
 import NewMeetingForm from "../moten/NewMeetingForm";
 import { hasThreeColumns, isOnePlace } from "@/lib/featureFlags";
 import { isLeadRole } from "@/lib/authz";
+import { swedishDay } from "@/lib/timelineRules";
 import { isOverdue } from "@/lib/roadmap";
 import Tooltip from "@/components/Tooltip";
 import WorkspacePageHeader from "@/components/WorkspacePageHeader";
@@ -265,7 +266,8 @@ export default async function CalendarPage({
       e.createdBy.name ? t("assigneeLabel", { name: e.createdBy.name }) : null,
       e.description ?? null,
     ].filter((s): s is string => Boolean(s));
-    addEntry(e.startsAt, { id: e.id, title: e.title, type, color: TYPE_COLORS[type], tooltip: lines });
+    // The day in Sweden, as it was written (eventInput), wherever the server stands.
+    addEntry(new Date(`${swedishDay(e.startsAt)}T12:00:00`), { id: e.id, title: e.title, type, color: TYPE_COLORS[type], tooltip: lines });
   }
   for (const t of todoItemsMonth) {
     if (!t.dueDate) continue;

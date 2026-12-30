@@ -1,5 +1,6 @@
 "use client";
 
+import { useOnePlace } from "@/components/workspace/WorkspaceMode";
 import { useState, useTransition, useRef } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { updateProject, advanceProjectPhase, requestInvoicing, toggleChecklistItem, updateGithubColumnMap } from "./actions";
@@ -68,6 +69,8 @@ export default function EditProjectForm({ slug, projectId, showTranslationSugges
   const tPhase = useTranslations("ProjectPhase");
   const tChecklist = useTranslations("ProjectPhaseChecklist");
   const tKanban = useTranslations("KanbanShared");
+  // The dream in one's own words shows on the new page only (#1073).
+  const onePlace = useOnePlace();
   const [description, setDescription] = useState(initial.description ?? "");
   const [selected, setSelected] = useState<Set<number>>(new Set(initial.sdgGoals));
   const [aiSuggested, setAiSuggested] = useState<number[]>([]);
@@ -253,7 +256,7 @@ export default function EditProjectForm({ slug, projectId, showTranslationSugges
         <RichTextEditor content={description} onChange={setDescription} />
       </div>
 
-      <div>
+      {onePlace && <div>
         <label htmlFor="vision" className="mb-1 block text-sm font-medium text-dark-slate">
           {t("visionLabel")} <span className="font-normal text-dark-slate/70">{t("visionHint")}</span>
         </label>
@@ -263,7 +266,7 @@ export default function EditProjectForm({ slug, projectId, showTranslationSugges
           placeholder={t("visionPlaceholder")}
           className="w-full scroll-mt-28 rounded-md border border-muted-teal px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-coral"
         />
-      </div>
+      </div>}
 
       {showTranslationSuggest && (
         <TranslationSuggestPanel projectId={projectId} existing={existingEnTranslation} />

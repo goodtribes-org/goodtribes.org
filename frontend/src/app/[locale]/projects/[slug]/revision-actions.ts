@@ -12,6 +12,7 @@ import { toDisplayPhase, type ProjectPhaseValue } from "@/lib/projectPhase";
 import { revisionFieldLabels } from "@/lib/projectRevisionLabels";
 import { checkProposal, diffForReview, MAX_PENDING_PER_PROJECT, parseRevisionField } from "@/lib/projectRevisions";
 import { loadProposableValues, writeProposableField } from "@/lib/proposableFieldStore";
+import { isOnePlace } from "@/lib/featureFlags";
 import { runProactiveModeration } from "@/lib/proactiveModeration";
 import { isTeamOnlyField } from "@/lib/outsideTeam";
 import { canViewDraft } from "@/lib/projectVisibility";
@@ -68,9 +69,9 @@ export async function proposeRevision(slug: string, field: string, value: unknow
   const made = await prisma.projectRevision.create({
     data: { projectId: project.id, authorId: user.id, field, baseValue: current, proposedValue: check.value, reason: why },
   });
-  // Everyone may read it (#1073), so what is new in it is looked at like other open words.
+  // Where everyone may read it (#1073), what is new in it is looked at like other open words.
   const added = diffForReview(target, current, check.value).filter((p) => p.type === "add").map((p) => p.text).join(" ");
-  await runProactiveModeration({ targetType: "ProjectRevision", targetId: made.id, authorId: user.id, text: `${added} ${why ?? ""}` });
+  if (await isOnePlace(user.id)) await runProactiveModeration({ targetType: "ProjectRevision", targetId: made.id, authorId: user.id, text: `${added} ${why ?? ""}` });
 
   const t = await getTranslations("ProjectRevisions");
   const label = await fieldLabel(field);

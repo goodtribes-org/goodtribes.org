@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
+import { useOnePlace } from "@/components/workspace/WorkspaceMode";
 
 type Reason = "SPAM" | "HARASSMENT" | "OFFENSIVE" | "OFF_TOPIC" | "FRAUD" | "ETHICS_VIOLATION" | "OTHER";
 
@@ -37,6 +38,7 @@ export default function FlagContentButton({
   onClose?: () => void;
 }) {
   const t = useTranslations("FlagContent");
+  const onePlace = useOnePlace();
 
   const REASONS: { value: Reason; label: string }[] = [
     { value: "OFFENSIVE", label: t("reasonOffensive") },
@@ -63,6 +65,9 @@ export default function FlagContentButton({
   const [submitting, setSubmitting] = useState(false);
   const [done, setDone] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // These two are open to read only in the project's one place (#1073).
+  if (!onePlace && (targetType === "FieldComment" || targetType === "ProjectRevision")) return null;
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();

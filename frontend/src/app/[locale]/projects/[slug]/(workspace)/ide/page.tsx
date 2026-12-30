@@ -544,7 +544,7 @@ export default async function IdeaOverviewPage({
           canInterview={canLogInterviews}
         />
         {/* What the interviews say, right under the log — no longer below the whole guide */}
-        <InterviewSynthesisPanel
+        {(canSeeNotes || !(await isOnePlace(me))) && <InterviewSynthesisPanel
           slug={slug}
           interviewCount={interviewCount}
           synthesis={synthesis?.content ?? null}
@@ -553,7 +553,7 @@ export default async function IdeaOverviewPage({
           personaById={canSeeNotes ? Object.fromEntries([...interviews.map((i) => [i.id, i.personaName]), ...answerRows.map((a) => [a.id, a.name ?? t("interviewAnswerAnon")])]) : {}}
           canEdit={canEdit}
           aiAvailable={aiAvailable}
-        />
+        />}
         {/* The project's interview guide, open on the page — the questions to
             take into the interviews. It lives in the wiki, where it's edited. */}
         {interviewGuide && (

@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
+import { isOnePlace } from "@/lib/featureFlags";
 import { runProactiveModeration } from "@/lib/proactiveModeration";
 import { createNotification } from "@/lib/notify";
 import { isRealMember, isSiteAdmin, PROJECT_LEAD_ROLES } from "@/lib/authz";
@@ -87,8 +88,8 @@ export async function addFieldComment(input: { project: Project; field: string; 
     include: authorSelect,
   });
 
-  // Everyone may read it (#1073), so it is looked at like other open words.
-  await runProactiveModeration({ targetType: "FieldComment", targetId: comment.id, authorId, text: check.value });
+  // Where everyone may read it (#1073), it is looked at like other open words.
+  if (await isOnePlace(authorId)) await runProactiveModeration({ targetType: "FieldComment", targetId: comment.id, authorId, text: check.value });
 
   // Who hears about it: leads, whoever is responsible for the document, and
   // everyone already in the thread.

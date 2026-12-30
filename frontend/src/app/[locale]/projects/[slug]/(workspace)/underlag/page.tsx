@@ -5,6 +5,7 @@ import { auth } from "@/auth";
 import DocRows, { type DocRow } from "@/components/dokument/DocRows";
 import { LEAD, TITLE } from "@/components/resan/styles";
 import { canSeeInterviewNotes } from "@/lib/interviewAccess";
+import { isOnePlace } from "@/lib/featureFlags";
 import { interviewCount } from "@/lib/interviews";
 import { prisma } from "@/lib/prisma";
 import { notFoundUnlessVisible } from "@/lib/projectDraftGate";
@@ -28,7 +29,7 @@ export default async function GroundworkPage({ params }: Props) {
   const { slug } = await params;
   await notFoundUnlessVisible(slug);
   const [session, project, t, locale] = await Promise.all([auth(), prisma.project.findUnique({ where: { slug }, select: { id: true } }), getTranslations("OnePlace.groundwork"), getLocale()]);
-  if (!project) notFound();
+  if (!project || !(await isOnePlace(session?.user?.id))) notFound();
   const at = { where: { projectSlug: slug } } as const;
   const [canvas, value, impact, scans, conclusion, inside, reviews, tCanvas, tValue, tImpact] = await Promise.all([
     prisma.leanCanvas.findUnique(at),
