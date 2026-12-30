@@ -1,5 +1,6 @@
 "use server";
 
+import { votesAreValid } from "@/lib/pollRules";
 import { announcePollClosed } from "@/lib/cardAwaiting";
 import { settleBonusForPoll } from "@/lib/phaseBonus";
 import { logToolWork } from "@/lib/toolWork";
@@ -99,7 +100,7 @@ export async function castVote(
   }
 
   const poll = await prisma.poll.findUnique({ where: { id: pollId } });
-  if (!poll) return { error: "Poll not found" };
+  if (!poll || poll.projectSlug !== projectSlug) return { error: "Poll not found" };
   if (poll.status !== "open") return { error: "Poll is closed" };
 
   // Check deadline
@@ -117,6 +118,10 @@ export async function castVote(
     _sum: { tokens: true },
   });
   const tokenBalance = Math.max(aggregate._sum.tokens ?? 0, 1);
+
+  // Each part of the vote is a positive share of one of this poll's own options.
+  const own = new Set((await prisma.pollOption.findMany({ where: { pollId }, select: { id: true } })).map((o) => o.id));
+  if (!votesAreValid(votes, own)) return { error: "Invalid vote" };
 
   // Verify total weight does not exceed token balance
   const totalWeight = votes.reduce((sum, v) => sum + v.weight, 0);
@@ -155,6 +160,7 @@ export async function closePoll(pollId: string, projectSlug: string) {
   if (!(await hasProjectRole(project.id, session.user.id, PROJECT_LEAD_ROLES))) {
     return { error: "Not authorized" };
   }
+  if (!(await prisma.poll.count({ where: { id: pollId, projectSlug } }))) return { error: "Poll not found" };
 
   const poll = await prisma.poll.update({
     where: { id: pollId },
