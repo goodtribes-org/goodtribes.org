@@ -16,7 +16,7 @@ export default function MvpTests({
   canEdit,
 }: {
   slug: string;
-  tests: { id: string; who: string; happened: string | null; signal: MvpSignal }[];
+  tests: { id: string; who: string | null; happened: string | null; signal: MvpSignal }[];
   canEdit: boolean;
 }) {
   const t = useTranslations("UppstartOverview");
@@ -56,7 +56,7 @@ export default function MvpTests({
               <span className="flex items-start gap-2">
                 <span aria-hidden className="text-base leading-5">{MVP_SIGNAL_ICON[x.signal]}</span>
                 <span>
-                  <span className="font-medium text-dark-slate">{x.who}</span>
+                  <span className="font-medium text-dark-slate">{x.who ?? t("testSomeone")}</span>
                   <span className="text-dark-slate/50"> · {t(`signal_${x.signal}`)}</span>
                   {x.happened && <span className="block whitespace-pre-line text-dark-slate/70">{x.happened}</span>}
                 </span>
@@ -82,6 +82,7 @@ export default function MvpTests({
       ) : (
         <p className="text-sm text-dark-slate/50">{t("testsEmpty")}</p>
       )}
+      {tests.some((x) => x.who === null) && <p className="text-xs text-dark-slate/60">{t("testsTeamOnly")}</p>}
 
       {canEdit && (
         <div className="flex flex-col gap-3 rounded-xl border border-muted-teal/30 p-4">

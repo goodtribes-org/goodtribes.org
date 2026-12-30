@@ -31,7 +31,8 @@ import { DraftCta, FocusBox } from "../_overview/parts";
 import NextStepSection from "./NextStepSection";
 import { saveImpactFollowup } from "./actions";
 import { ImpactAiHelp, ShareStory, StoryStart, VoiceForm } from "./ImpactSteps";
-import PartnerLinks, { type PartnerLink } from "./PartnerLinks";
+import PartnerLinks from "./PartnerLinks";
+import { partnerLinksFor, voiceFor, type PartnerLink } from "@/lib/outsideTeam";
 import { confirmationState } from "@/lib/impactConfirmation";
 import PhaseProgressStrip from "../../PhaseProgressStrip";
 import { formatDate } from "@/lib/formatDate";
@@ -170,6 +171,7 @@ export default async function ImpactOverviewPage({
       confirmerName: c.confirmerName, confirmerOrg: c.confirmerOrg, comment: c.comment, showOrgPublicly: c.showOrgPublicly,
     };
   });
+  const voice = voiceFor(inside, followup);
   const stepIntro = (text: string) => <p className="mb-4 text-center text-sm text-dark-slate/70">{text}</p>;
   const sub = (title: string) => <h3 className="mb-2 mt-6 border-t border-muted-teal/20 pt-4 text-base font-semibold text-dark-slate">{title}</h3>;
   const keyOf = (...v: (string | null | undefined)[]) => v.map((x) => x ?? "").join("|");
@@ -336,7 +338,7 @@ export default async function ImpactOverviewPage({
       <div data-step="voice_shared" className="flex flex-col gap-5">
         <OverviewSection id="rost" introKey="aVoice" title={criterionLabel("voice_shared")} writingLabel={writing}>
           {stepIntro(t("voiceIntro"))}
-          <VoiceForm key={keyOf(followup?.voiceQuote, followup?.voiceWho, String(followup?.voiceConsent))} slug={slug} quote={followup?.voiceQuote ?? null} who={followup?.voiceWho ?? null} consent={!!followup?.voiceConsent} canEdit={canEdit} />
+          <VoiceForm key={keyOf(voice.quote, voice.who, String(voice.consent))} slug={slug} {...voice} canEdit={canEdit} />
           {stepTasks("voice_shared")}
         </OverviewSection>
       </div>
@@ -363,7 +365,7 @@ export default async function ImpactOverviewPage({
             fields={[{ key: "externalVerificationNotes", label: t("othersLabel"), value: followup?.externalVerificationNotes ?? null, placeholder: t("othersPlaceholder"), rows: 3 }]}
           />
           {sub(t("partnerHeading"))}
-          <PartnerLinks slug={slug} canEdit={canEdit} hasStory={!!followup?.story?.trim()} links={partnerLinks} />
+          <PartnerLinks slug={slug} canEdit={canEdit} hasStory={!!followup?.story?.trim()} links={partnerLinksFor(inside, partnerLinks)} />
           <div className="mt-4">{toolLink("impact", t("sendForReview"))}</div>
           {stepTasks("impact_externally_verified")}
         </OverviewSection>

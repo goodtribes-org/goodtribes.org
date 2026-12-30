@@ -3,21 +3,10 @@
 import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import type { ConfirmationState } from "@/lib/impactConfirmation";
+import type { PartnerLink } from "@/lib/outsideTeam";
 import { createConfirmationLink, revokeConfirmationLink } from "./confirmation-actions";
 
 const input = "rounded-lg border border-muted-teal/40 px-3 py-2 text-sm text-dark-slate focus:border-seagrass focus:outline-none";
-
-export type PartnerLink = {
-  id: string;
-  label: string;
-  state: ConfirmationState;
-  date: string;
-  confirmerName: string | null;
-  confirmerOrg: string | null;
-  comment: string | null;
-  showOrgPublicly: boolean;
-};
 
 // Partnerbekräftelse (#336): "Be en partner bekräfta". One link per
 // recipient; the link is shown once, right after it's made (only its hash
@@ -89,13 +78,13 @@ export default function PartnerLinks({ slug, links, canEdit, hasStory }: { slug:
           {links.map((l) => (
             <li key={l.id} className="flex flex-col gap-1 rounded-lg border border-muted-teal/25 bg-white px-3 py-2 text-sm">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-semibold text-dark-slate">{l.label}</span>
+                <span className="font-semibold text-dark-slate">{l.label ?? l.confirmerOrg ?? t("partnerSomeone")}</span>
                 <span className={`text-xs ${l.state === "confirmed" ? "text-seagrass" : "text-dark-slate/50"}`}>
                   {l.state === "confirmed" ? "✓ " : ""}
                   {t(`partnerState_${l.state}`, { date: l.date })}
                 </span>
               </div>
-              {l.state === "confirmed" && (
+              {l.state === "confirmed" && l.confirmerName && (
                 <p className="text-dark-slate/75">
                   {l.confirmerName}, {l.confirmerOrg}
                   {!l.showOrgPublicly && <span className="text-xs text-dark-slate/50"> · {t("partnerNotPublic")}</span>}

@@ -39,6 +39,7 @@ import StepAiHelp, { TestSummaryHelp } from "./StepAiHelp";
 import MvpSketch, { MvpSketchView } from "./MvpSketch";
 import { draftText } from "@/lib/aiLanguage";
 import MvpTests from "./MvpTests";
+import { testsFor } from "@/lib/outsideTeam";
 import DraftButton from "./DraftButton";
 import PhaseGateSection from "../ide/PhaseGateSection";
 import PhaseProgressStrip from "../../PhaseProgressStrip";
@@ -378,7 +379,7 @@ export default async function UppstartOverviewPage({
         <OverviewSection id="tester" introKey="mvpTested" title={criterionLabel("mvp_tested")} kicker={kicker("mvp_tested")} lead={t("testsIntro", { min: MIN_MVP_TESTS })} writingLabel={writing}>
           {stepIntro(t("testsIntro", { min: MIN_MVP_TESTS }))}
           <div className="mb-4">{evidenceBox}</div>
-          <MvpTests slug={slug} tests={tests} canEdit={canEdit} />
+          <MvpTests slug={slug} tests={testsFor(inside, tests)} canEdit={canEdit} />
           {stepAi("mvp_tested") && tests.length >= MIN_MVP_TESTS && <TestSummaryHelp slug={slug} />}
           <MvpSketchView initialScene={plan?.mvpSketch ?? null} imageUrl={sketchImageUrl} />
           {testScript}
