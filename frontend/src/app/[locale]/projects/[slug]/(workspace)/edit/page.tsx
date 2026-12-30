@@ -17,6 +17,8 @@ import { isAiProjectStartAvailable } from "@/lib/aiProjectStart";
 import { getProjectAiSettings } from "@/lib/aiMode";
 import { getAiCreditStatus } from "@/lib/aiCredits";
 import { getPersonShareStatus } from "@/lib/aiLimits";
+import SettingsRoom from "@/components/ledning/SettingsRoom";
+import { isOnePlace } from "@/lib/featureFlags";
 import AiModeSettings from "./AiModeSettings";
 import ModelSection from "./ModelSection";
 import FounderVetoSection from "./FounderVetoSection";
@@ -92,6 +94,42 @@ export default async function EditProjectPage({
 
   const [veto, vetoChoice] = await Promise.all([getFounderVetoState(project), founderVetoChoices(project)]);
 
+  const github = project.githubBoard
+    ? {
+        projectInput: project.githubBoard.projectUrl ?? `${project.githubBoard.ownerLogin}/${project.githubBoard.projectNumber}`,
+        projectTitle: project.githubBoard.projectTitle,
+        statusOptions: parseStatusOptions(project.githubBoard.statusOptions),
+        columnMap: parseColumnMap(project.githubBoard.columnMap),
+        lastSyncedAt: project.githubBoard.lastSyncedAt?.toISOString() ?? null,
+        lastSyncError: project.githubBoard.lastSyncError,
+      }
+    : null;
+  const blockers = project.publishedAt ? await unpublishBlockers(project) : [];
+  const missing = publishMissing(project);
+  const startedCount = project.publishedAt && !project.hiddenAt ? await prisma.project.count({ where: { startedFromProjectId: project.id } }) : 0;
+  const founderName = (await prisma.user.findUnique({ where: { id: project.ownerId }, select: { name: true } }))?.name ?? null;
+
+  if (await isOnePlace(session.user.id)) {
+    // The project's own organisation is always a choice, or saving would take it away.
+    const own = project.orgId && !userOrgs.some((o) => o.id === project.orgId) ? await prisma.organisation.findUnique({ where: { id: project.orgId }, select: { id: true, name: true } }) : null;
+    return (
+      <SettingsRoom
+        project={project}
+        skills={skills}
+        orgs={own ? [own, ...userOrgs] : userOrgs}
+        english={locale === routing.defaultLocale ? { existing: project.translations[0] ?? null } : null}
+        github={github}
+        blockers={blockers}
+        missing={missing}
+        startedCount={startedCount}
+        invoice={needsInvoicing ? invoicingRequest : undefined}
+        veto={{ mode: veto.mode, holds: veto.holds, choices: vetoChoice.choices, freeChoice: vetoChoice.freeChoice, founderName, isFounder: project.ownerId === session.user.id }}
+        help={aiSettings && aiBudget ? { initial: aiSettings, credits: aiBudget, myShare, evidence } : null}
+        founder={isOwner}
+      />
+    );
+  }
+
   return (
     <div className="max-w-2xl mx-auto">
       <WorkspacePageHeader title={t("heading")} help={t("helpText")} />
@@ -104,20 +142,7 @@ export default async function EditProjectPage({
         orgs={userOrgs}
         currentSkillIds={project.neededSkills.map((s) => s.skillId)}
         currentOrgId={project.orgId}
-        github={
-          project.githubBoard
-            ? {
-                projectInput:
-                  project.githubBoard.projectUrl ??
-                  `${project.githubBoard.ownerLogin}/${project.githubBoard.projectNumber}`,
-                projectTitle: project.githubBoard.projectTitle,
-                statusOptions: parseStatusOptions(project.githubBoard.statusOptions),
-                columnMap: parseColumnMap(project.githubBoard.columnMap),
-                lastSyncedAt: project.githubBoard.lastSyncedAt?.toISOString() ?? null,
-                lastSyncError: project.githubBoard.lastSyncError,
-              }
-            : null
-        }
+        github={github}
         initial={{
           title: project.title,
           slogan: project.slogan,
@@ -137,8 +162,8 @@ export default async function EditProjectPage({
         }}
         completedChecklistKeys={checklistItems.map((c) => c.itemKey)}
         invoicingRequest={invoicingRequest}
-        unpublishBlockers={project.publishedAt ? await unpublishBlockers(project) : []}
-        publishMissing={publishMissing(project)}
+        unpublishBlockers={blockers}
+        publishMissing={missing}
         ownershipInterests={project.ownershipInterests.map((i) => ({
           id: i.id,
           user: i.user,
@@ -151,7 +176,7 @@ export default async function EditProjectPage({
         <ModelSection
           slug={slug}
           allowed={!!project.modelAllowedAt}
-          startedCount={await prisma.project.count({ where: { startedFromProjectId: project.id } })}
+          startedCount={startedCount}
         />
       )}
       <FounderVetoSection
@@ -161,7 +186,7 @@ export default async function EditProjectPage({
         choices={vetoChoice.choices}
         isFounder={project.ownerId === session.user.id}
         freeChoice={vetoChoice.freeChoice}
-        founderName={(await prisma.user.findUnique({ where: { id: project.ownerId }, select: { name: true } }))?.name ?? null}
+        founderName={founderName}
       />
       {aiSettings && aiBudget && (
         <AiModeSettings

@@ -4,6 +4,8 @@ import { prisma } from "@/lib/prisma";
 import { auth } from "@/auth";
 import MembersManager from "./MembersManager";
 import HelpersToInvite from "./HelpersToInvite";
+import RolesRoom from "@/components/ledning/RolesRoom";
+import { isOnePlace } from "@/lib/featureFlags";
 import NeedsEditor from "./NeedsEditor";
 import { getHelpersToInvite } from "@/lib/firstTasks";
 import type { Metadata } from "next";
@@ -57,12 +59,15 @@ export default async function MembersPage({ params, searchParams }: { params: Pr
   if (!isOwnerOrAdmin) redirect(`/projects/${slug}`);
   const helpers = await getHelpersToInvite(project.id, slug);
 
+  const needs = project.neededSkills.map((n) => ({ skillId: n.skillId, name: n.skill.name, form: n.form, duration: n.duration, note: n.note }));
+
+  if (await isOnePlace(session.user.id)) {
+    return <RolesRoom project={{ id: project.id, slug }} me={session.user.id} mayFound={membership?.role === "FOUNDER" || viewerIsSiteAdmin} asking={project.joinRequests.length} members={project.members} needs={needs} helpers={helpers} helper={helper ?? null} />;
+  }
+
   return (
     <>
-      <NeedsEditor
-        slug={slug}
-        needs={project.neededSkills.map((n) => ({ skillId: n.skillId, name: n.skill.name, form: n.form, duration: n.duration, note: n.note }))}
-      />
+      <NeedsEditor slug={slug} needs={needs} />
       <HelpersToInvite projectId={project.id} helpers={helpers} highlight={helper ?? null} />
       <div id="bjud-in" className="mt-8 scroll-mt-24">
       <MembersManager

@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
+import { useOnePlace } from "@/components/workspace/WorkspaceMode";
 import { Link } from "@/i18n/navigation";
 import { saveNeed } from "../../need-actions";
 import { NEED_DURATIONS, NEED_FORMS, NEED_NOTE_MAX, type NeedDuration, type NeedForm } from "@/lib/projectNeedRules";
@@ -12,6 +13,7 @@ export type NeedRow = { skillId: string; name: string; form: NeedForm | null; du
 // long, and a line about it. Shown on the project's public page.
 export default function NeedsEditor({ slug, needs }: { slug: string; needs: NeedRow[] }) {
   const t = useTranslations("ProjectNeeds");
+  const skills = `/projects/${slug}/edit${useOnePlace() ? "#behov" : ""}`;
   return (
     <section className="rounded-2xl border border-muted-teal/30 bg-white p-5">
       <h2 className="text-lg font-bold text-dark-slate">{t("heading")}</h2>
@@ -19,7 +21,7 @@ export default function NeedsEditor({ slug, needs }: { slug: string; needs: Need
       {needs.length === 0 ? (
         <p className="mt-3 text-sm text-dark-slate/70">
           {t("empty")}{" "}
-          <Link href={`/projects/${slug}/edit`} className="font-medium text-seagrass hover:underline">{t("addSkills")}</Link>
+          <Link href={skills} className="font-medium text-seagrass hover:underline">{t("addSkills")}</Link>
         </p>
       ) : (
         <>
@@ -27,7 +29,7 @@ export default function NeedsEditor({ slug, needs }: { slug: string; needs: Need
             {needs.map((n) => <NeedItem key={n.skillId} slug={slug} need={n} />)}
           </ul>
           <p className="mt-3 text-xs text-dark-slate/55">
-            <Link href={`/projects/${slug}/edit`} className="font-medium text-seagrass hover:underline">{t("changeSkills")}</Link>
+            <Link href={skills} className="font-medium text-seagrass hover:underline">{t("changeSkills")}</Link>
           </p>
         </>
       )}

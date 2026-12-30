@@ -6,6 +6,8 @@ import { Link } from "@/i18n/navigation";
 import { notFoundUnlessVisible } from "@/lib/projectDraftGate";
 import { hasProjectRole, isSiteAdmin, PROJECT_LEAD_ROLES } from "@/lib/authz";
 import { eraseOldContactData, parseQuestions, type FormAnswers } from "@/lib/projectForms";
+import { DISPLAY } from "@/components/resan/styles";
+import { isOnePlace } from "@/lib/featureFlags";
 import FormToolbar from "./FormToolbar";
 import FormEditor from "./FormEditor";
 import ResponseList, { type ResponseRow } from "./ResponseList";
@@ -75,16 +77,17 @@ export default async function FormPage({
     }),
   }));
 
+  const one = await isOnePlace(userId);
   const base = `/projects/${slug}/formular/${form.id}`;
   const tabClass = (active: boolean) =>
     `-mb-px border-b-2 px-3 py-2 text-sm ${active ? "border-coral font-semibold text-dark-slate" : "border-transparent text-dark-slate/60 hover:text-dark-slate"}`;
 
   return (
-    <div className="max-w-3xl">
+    <div data-plain={one ? "" : undefined} data-settings={one ? "" : undefined} data-form-room={one ? "" : undefined} className="max-w-3xl">
       <Link href={`/projects/${slug}/formular`} className="text-sm text-dark-slate/60 hover:text-dark-slate">
         ← {t("back")}
       </Link>
-      <h1 className="mt-2 text-2xl font-bold text-dark-slate">{form.title}</h1>
+      <h1 className={one ? `mt-1 ${DISPLAY}` : "mt-2 text-2xl font-bold text-dark-slate"}>{form.title}</h1>
       <FormToolbar formId={form.id} formSlug={form.slug} closed={form.closedAt !== null} projectSlug={slug} />
 
       <div className="mt-6 flex gap-1 border-b border-muted-teal/30">

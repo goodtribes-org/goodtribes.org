@@ -4,9 +4,9 @@ import { auth } from "@/auth";
 import { getProjectRole, isLeadRole, isSiteAdmin } from "@/lib/authz";
 import { isCommercialLegalType } from "@/lib/legalType";
 import { pageColor } from "@/lib/projectColor";
-import { countProjectInbox } from "@/lib/projectInbox";
 import { prisma } from "@/lib/prisma";
 import { toProxyUrl } from "@/lib/storageUrl";
+import { countWaiting } from "@/lib/waitingRoom";
 import { ONE_PLACE_CSS } from "@/components/workspace/onePlaceCss";
 import { WORKSPACE_CSS } from "@/components/workspace/workspaceCss";
 import OneShell from "./OneShell";
@@ -32,7 +32,7 @@ export default async function ProjectFrame({ slug, open = false, children }: { s
   const [role, admin] = userId ? await Promise.all([getProjectRole(project.id, userId), isSiteAdmin(userId)]) : [null, false];
   const lead = isLeadRole(role) || admin;
   const member = !!role && role !== "FOLLOWER";
-  const waiting = lead && userId ? await countProjectInbox({ id: project.id, slug }, userId) : 0;
+  const waiting = lead && userId ? await countWaiting({ project: { id: project.id, slug }, me: userId, realLead: isLeadRole(role) }) : 0;
   return (
     <>
       {/* As raw text: escaped, the > in them would break the rules. */}
