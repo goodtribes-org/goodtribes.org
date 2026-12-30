@@ -9,6 +9,8 @@ import { hasProjectRole, PROJECT_LEAD_ROLES } from "@/lib/authz";
 import LaunchPlanEditor from "./LaunchPlanEditor";
 import DocumentProposals from "@/components/DocumentProposals";
 import DocumentComments from "@/components/DocumentComments";
+import DocTop from "@/components/dokument/DocTop";
+import { isOnePlace } from "@/lib/featureFlags";
 
 export async function generateMetadata({
   params,
@@ -51,9 +53,10 @@ export default async function LaunchPlanPage({
 
   const plan = project.launchPlan;
 
+  const one = await isOnePlace(session?.user?.id);
   return (
     <>
-    <DocumentProposals slug={slug} entity="launchPlan" />
+    {one ? <DocTop slug={slug} entity="launchPlan" /> : <DocumentProposals slug={slug} entity="launchPlan" />}
     <LaunchPlanEditor
       projectSlug={slug}
       canEdit={canEdit}
@@ -66,7 +69,7 @@ export default async function LaunchPlanPage({
       channels={plan?.channels ?? []}
       milestones={plan?.milestones ?? []}
     />
-    <DocumentComments slug={slug} entity="launchPlan" />
+    {!one && <DocumentComments slug={slug} entity="launchPlan" />}
     </>
   );
 }

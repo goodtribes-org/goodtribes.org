@@ -5,6 +5,9 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { prisma } from "@/lib/prisma"
 import { auth } from "@/auth";
+import FileRoom from "@/components/dokument/FileRoom";
+import { LEAD, TITLE } from "@/components/resan/styles";
+import { isOnePlace } from "@/lib/featureFlags";
 import ResourceLibrary from "@/components/ResourceLibrary";
 import WorkspacePageHeader from "@/components/WorkspacePageHeader";
 import { getTranslations } from "next-intl/server";
@@ -43,6 +46,12 @@ export default async function ProjectFilesPage({ params }: { params: Promise<{ s
         orderBy: { createdAt: "desc" },
       })
     : [];
+
+  if (await isOnePlace(session?.user?.id)) {
+    if (isMember) return <FileRoom projectId={project.id} files={files.map((f) => ({ ...f, createdAt: f.createdAt.toISOString() }))} />;
+    const tDocs = await getTranslations("OnePlace.docs");
+    return <div className="pt-3 sm:px-2 sm:pt-5"><h1 className={TITLE}>{tDocs("files")}</h1><p className={LEAD}>{tDocs("filesTeam")}</p></div>;
+  }
 
   return (
     <div className="max-w-2xl">

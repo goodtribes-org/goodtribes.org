@@ -6,12 +6,15 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/auth";
 import { getTranslations } from "next-intl/server";
+import DocTop from "@/components/dokument/DocTop";
+import { getValuePropositionHistory } from "./actions";
+import { VALUE_PROPOSITION_BLOCKS } from "./fields";
 import { hasProjectRole, PROJECT_LEAD_ROLES } from "@/lib/authz";
 import ValuePropositionGrid from "./ValuePropositionGrid";
 import ValuePropositionHistory from "./ValuePropositionHistory";
 import WorkspacePageHeader from "@/components/WorkspacePageHeader";
 import type { Locale } from "next-intl";
-import { isFeatureEnabled } from "@/lib/featureFlags";
+import { isFeatureEnabled, isOnePlace } from "@/lib/featureFlags";
 import { getCanvasAiContext } from "@/lib/canvasAi";
 import CanvasAiBar from "@/components/ai/CanvasAiBar";
 import { CanvasIterateProvider } from "@/components/ai/BlockIterateMenu";
@@ -61,18 +64,27 @@ export default async function ValuePropositionPage({
   const ai = (await isFeatureEnabled("ai-project-start", session?.user?.id))
     ? await getCanvasAiContext(project.id, "valueProposition")
     : null;
+  const tDocs = (await isOnePlace(session?.user?.id)) ? await getTranslations({ locale, namespace: "OnePlace.docs" }) : null;
+  const tField = await getTranslations({ locale, namespace: "ValuePropositionHistory" });
 
 
   return (
-    <div>
-      <WorkspacePageHeader
-        title={t("heading")}
-        help={t("helpText")}
-        action={<ValuePropositionHistory projectSlug={slug} />}
-      />
-      <SectionIntro introKey="valuePropositionPage" />
+    <div data-doc data-plain>
+      {tDocs ? (
+        <DocTop slug={slug} entity="valueProposition" title={t("heading")} lead={tDocs("lead.value")} hideAgents={!!ai}
+          history={{ load: getValuePropositionHistory.bind(null, slug), fields: VALUE_PROPOSITION_BLOCKS.map((b) => ({ key: b.field, label: tField(`field${b.translationKey}` as Parameters<typeof tField>[0]) })) }} />
+      ) : (
+        <>
+          <WorkspacePageHeader
+            title={t("heading")}
+            help={t("helpText")}
+            action={<ValuePropositionHistory projectSlug={slug} />}
+          />
+          <SectionIntro introKey="valuePropositionPage" />
 
-      <DocumentProposals slug={slug} entity="valueProposition" hideAgents={!!ai} />
+          <DocumentProposals slug={slug} entity="valueProposition" hideAgents={!!ai} />
+        </>
+      )}
       {ai?.aiAvailable && <CanvasAiBar projectSlug={slug} entity="valueProposition" stepKey={ai.stepKey} mode={ai.mode} canEdit={canEdit} />}
       <CanvasIterateProvider enabled={!!ai?.aiAvailable && ai.mode !== "MANUAL" && canEdit}>
         <ValuePropositionGrid
@@ -83,7 +95,7 @@ export default async function ValuePropositionPage({
           suggestions={ai?.suggestions}
         />
       </CanvasIterateProvider>
-      <DocumentComments slug={slug} entity="valueProposition" />
+      {!tDocs && <DocumentComments slug={slug} entity="valueProposition" />}
     </div>
   );
 }

@@ -6,10 +6,13 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/auth";
 import { getTranslations } from "next-intl/server";
+import DocTop from "@/components/dokument/DocTop";
+import { getImpactModelHistory } from "./actions";
+import { IMPACT_MODEL_BLOCKS } from "./fields";
 import type { Locale } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { hasProjectRole, isRealMember, PROJECT_LEAD_ROLES } from "@/lib/authz";
-import { isFeatureEnabled } from "@/lib/featureFlags";
+import { isFeatureEnabled, isOnePlace } from "@/lib/featureFlags";
 import { getCanvasAiContext } from "@/lib/canvasAi";
 import WorkspacePageHeader from "@/components/WorkspacePageHeader";
 import ImpactModelChain from "./ImpactModelChain";
@@ -69,14 +72,22 @@ export default async function ImpactModelPage({
   const [ai, canvasAi] = aiOn
     ? await Promise.all([getCanvasAiContext(project.id, "impactModel"), getCanvasAiContext(project.id, "leanCanvas")])
     : [null, null];
+  const tDocs = (await isOnePlace(session?.user?.id)) ? await getTranslations({ locale, namespace: "OnePlace.docs" }) : null;
 
   return (
-    <div>
-      <WorkspacePageHeader title={t("pageHeading")} help={t("helpText")} action={<ImpactModelHistory projectSlug={slug} />} />
-      <SectionIntro introKey="impactModelPage" />
-      {review && session?.user?.id && <PageReviewRow slug={slug} review={review} userId={session.user.id} isLead={canEdit} className="mb-4" />}
+    <div data-doc data-plain>
+      {tDocs ? (
+        <DocTop slug={slug} entity="impactModel" title={t("pageHeading")} lead={tDocs("lead.impact")} review={review} hideAgents={!!ai}
+          history={{ load: getImpactModelHistory.bind(null, slug), fields: IMPACT_MODEL_BLOCKS.map((b) => ({ key: b.field, label: t(`field${b.translationKey}` as Parameters<typeof t>[0]) })) }} />
+      ) : (
+        <>
+          <WorkspacePageHeader title={t("pageHeading")} help={t("helpText")} action={<ImpactModelHistory projectSlug={slug} />} />
+          <SectionIntro introKey="impactModelPage" />
+          {review && session?.user?.id && <PageReviewRow slug={slug} review={review} userId={session.user.id} isLead={canEdit} className="mb-4" />}
 
-      <DocumentProposals slug={slug} entity="impactModel" hideAgents={!!ai} />
+          <DocumentProposals slug={slug} entity="impactModel" hideAgents={!!ai} />
+        </>
+      )}
       {ai?.aiAvailable && <ImpactModelAiBar projectSlug={slug} stepKey={ai.stepKey} mode={ai.mode} canEdit={canEdit} />}
       <CanvasIterateProvider enabled={!!ai?.aiAvailable && ai.mode !== "MANUAL" && canEdit}>
         <ImpactModelChain
@@ -89,7 +100,7 @@ export default async function ImpactModelPage({
           canvasAi={canvasAi ?? undefined}
         />
       </CanvasIterateProvider>
-      <DocumentComments slug={slug} entity="impactModel" />
+      {!tDocs && <DocumentComments slug={slug} entity="impactModel" />}
 
       <p className="mt-2 text-xs text-dark-slate/40">
         {t("impactShared")}{" "}

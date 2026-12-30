@@ -6,12 +6,15 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/auth";
 import { getTranslations } from "next-intl/server";
+import DocTop from "@/components/dokument/DocTop";
+import { isOnePlace } from "@/lib/featureFlags";
+import { getLeanCanvasHistory } from "./actions";
 import { hasProjectRole, isRealMember, PROJECT_LEAD_ROLES } from "@/lib/authz";
 import LeanCanvasGrid from "./LeanCanvasGrid";
 import LeanCanvasComments from "./LeanCanvasComments";
 import DocumentComments from "@/components/DocumentComments";
 import LeanCanvasHistory from "./LeanCanvasHistory";
-import { LEGACY_LEAN_CANVAS_BLOCKS } from "./fields";
+import { CUSTOMER_MODEL_EXTRA_BLOCKS, LEAN_CANVAS_BLOCKS, LEGACY_LEAN_CANVAS_BLOCKS } from "./fields";
 import { Link } from "@/i18n/navigation";
 import WorkspacePageHeader from "@/components/WorkspacePageHeader";
 import type { Locale } from "next-intl";
@@ -95,15 +98,27 @@ export default async function LeanCanvasPage({
     include: { author: { select: { id: true, name: true } } },
   });
 
+  // Ett projekt, en plats (#1073): what belongs to the document is by its heading.
+  const one = await isOnePlace(session?.user?.id);
+  const talk = <LeanCanvasComments projectSlug={slug} comments={comments} canComment={canComment} currentUserId={session?.user?.id ?? null} />;
+  const tDocs = one ? await getTranslations({ locale, namespace: "OnePlace.docs" }) : null;
+
   return (
-    <div>
-      <WorkspacePageHeader
-        title={t("pageHeading")}
-        help={t("helpText")}
-        action={<LeanCanvasHistory projectSlug={slug} />}
-      />
-      <SectionIntro introKey="leanCanvasPage" />
-      {review && session?.user?.id && <PageReviewRow slug={slug} review={review} userId={session.user.id} isLead={canEdit} className="mb-4" />}
+    <div data-doc data-plain>
+      {tDocs ? (
+        <DocTop slug={slug} entity="leanCanvas" title={t("pageHeading")} lead={tDocs("lead.canvas")} review={review} hideAgents={aiOn} talk={{ count: comments.length, body: talk }}
+          history={{ load: getLeanCanvasHistory.bind(null, slug), fields: [...LEAN_CANVAS_BLOCKS, ...CUSTOMER_MODEL_EXTRA_BLOCKS, ...LEGACY_LEAN_CANVAS_BLOCKS].map((b) => ({ key: b.field, label: tField(`field${b.translationKey}` as Parameters<typeof tField>[0]) })) }} />
+      ) : (
+        <>
+          <WorkspacePageHeader
+            title={t("pageHeading")}
+            help={t("helpText")}
+            action={<LeanCanvasHistory projectSlug={slug} />}
+          />
+          <SectionIntro introKey="leanCanvasPage" />
+          {review && session?.user?.id && <PageReviewRow slug={slug} review={review} userId={session.user.id} isLead={canEdit} className="mb-4" />}
+        </>
+      )}
 
       {ai?.aiAvailable && <CanvasAiBar projectSlug={slug} entity="leanCanvas" stepKey={ai.stepKey} mode={ai.mode} canEdit={canEdit} />}
       <CanvasIterateProvider enabled={!!ai?.aiAvailable && ai.mode !== "MANUAL" && canEdit}>
@@ -115,6 +130,7 @@ export default async function LeanCanvasPage({
           provenance={ai?.provenance}
           suggestions={ai?.suggestions}
           pendingRevisions={pendingRevisions}
+          proposalsHere={one}
         />
       </CanvasIterateProvider>
       <p className="mt-2 text-sm">
@@ -133,7 +149,7 @@ export default async function LeanCanvasPage({
       </p>
 
       {canvas && legacy.length > 0 && (
-        <section className="mt-6 rounded-lg border border-dashed border-dark-slate/20 p-4">
+        <section data-flat className="mt-6 rounded-lg border border-dashed border-dark-slate/20 p-4">
           <h2 className="text-sm font-bold text-dark-slate">{t("legacyHeading")}</h2>
           <p className="mt-1 text-xs text-dark-slate/50">{t("legacyNote")}</p>
           <div className="mt-3 space-y-3">
@@ -149,14 +165,12 @@ export default async function LeanCanvasPage({
         </section>
       )}
 
-      <DocumentComments slug={slug} entity="leanCanvas" />
-
-      <LeanCanvasComments
-        projectSlug={slug}
-        comments={comments}
-        canComment={canComment}
-        currentUserId={session?.user?.id ?? null}
-      />
+      {!one && (
+        <>
+          <DocumentComments slug={slug} entity="leanCanvas" />
+          {talk}
+        </>
+      )}
     </div>
   );
 }

@@ -22,6 +22,8 @@ interface Props {
   suggestions?: Record<string, { id: string; content: string }>;
   // Proposed changes waiting per field (#290/#592).
   pendingRevisions?: Record<string, PendingCount>;
+  // The proposals can be read beside the canvas (#1073), so the marker opens them there.
+  proposalsHere?: boolean;
   // The Dröm phase's canvas step in the three-column workspace (#840, Codex's
   // page table): one block at a time in the middle, chosen in the whole
   // canvas in the right column (?ruta=<field>), Syfte when none is chosen.
@@ -31,7 +33,7 @@ interface Props {
   stepLabels?: Record<string, string>;
 }
 
-export default function LeanCanvasGrid({ projectSlug, canvas, canEdit, canPropose, provenance, suggestions, pendingRevisions, singleInThreeColumns, stepLabels }: Props) {
+export default function LeanCanvasGrid({ projectSlug, canvas, canEdit, canPropose, provenance, suggestions, pendingRevisions, proposalsHere, singleInThreeColumns, stepLabels }: Props) {
   const tField = useTranslations("LeanCanvasHistory");
   const tHint = useTranslations("LeanCanvasFields");
   const tSingle = useTranslations("DreamCanvasAside");
@@ -51,6 +53,7 @@ export default function LeanCanvasGrid({ projectSlug, canvas, canEdit, canPropos
       provenance={provenance ? (provenance[b.field] ?? null) : undefined}
       suggestion={suggestions?.[b.field]}
       pendingRevision={pendingRevisions?.[b.field]}
+      proposalsHere={proposalsHere}
     />
   );
   if (singleInThreeColumns && threeColumns) {

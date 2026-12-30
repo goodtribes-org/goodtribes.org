@@ -3,6 +3,8 @@
 import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
+import { useOnePlace } from "@/components/workspace/WorkspaceMode";
+import { LIGHT } from "@/components/resan/styles";
 import { createWikiPage } from "./actions";
 
 export interface WikiSidebarPage {
@@ -42,6 +44,8 @@ export default function WikiSidebar({
 }) {
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
   const t = useTranslations("WikiSidebar");
+  const tPage = useTranslations("WikiPage");
+  const onePlace = useOnePlace();
   const tree = useMemo(() => buildTree(pages), [pages]);
 
   function toggle(id: string) {
@@ -73,7 +77,8 @@ export default function WikiSidebar({
           )}
           <Link
             href={`/projects/${projectSlug}/wiki/${node.slug}`}
-            className={`flex-1 min-w-0 block text-sm px-1.5 py-1 rounded transition-colors truncate ${
+            aria-current={node.slug === currentSlug ? "page" : undefined}
+            className={onePlace ? `flex min-h-11 min-w-0 flex-1 items-center rounded-lg px-2 py-1.5 text-[16px] leading-snug text-dark-slate ${node.slug === currentSlug ? "bg-[var(--t)] font-semibold" : "hover:bg-dark-slate/[.04]"}` : `flex-1 min-w-0 block text-sm px-1.5 py-1 rounded transition-colors truncate ${
               node.slug === currentSlug
                 ? "bg-coral/10 text-coral font-medium"
                 : "text-dark-slate/70 hover:text-dark-slate hover:bg-gray-50"
@@ -114,6 +119,7 @@ export default function WikiSidebar({
             ))}
           </select>
           <input type="hidden" name="content" value="" />
+          {onePlace && <button type="submit" className={LIGHT}>{tPage("createButton")}</button>}
         </form>
       )}
     </>

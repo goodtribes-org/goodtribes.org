@@ -12,6 +12,8 @@ import { updateScalingPlan } from "./actions";
 import type { Locale } from "next-intl";
 import DocumentProposals from "@/components/DocumentProposals";
 import DocumentComments from "@/components/DocumentComments";
+import DocTop from "@/components/dokument/DocTop";
+import { isOnePlace } from "@/lib/featureFlags";
 
 const TEXT_FIELDS = ["goals", "geographies", "capitalPlan", "teamOrLicenseModel"] as const;
 
@@ -56,13 +58,14 @@ export default async function ScalingPlanPage({
     teamOrLicenseModel: project.scalingPlan?.teamOrLicenseModel ?? null,
   };
 
+  const one = await isOnePlace(session?.user?.id);
   return (
     <div>
       <div className="mb-6">
         <h1 className="text-xl font-bold text-dark-slate">{t("title")}</h1>
       </div>
 
-      <DocumentProposals slug={slug} entity="scalingPlan" />
+      {one ? <DocTop slug={slug} entity="scalingPlan" /> : <DocumentProposals slug={slug} entity="scalingPlan" />}
       <PhaseWorksheetForm
         projectSlug={slug}
         namespace="ScalingPlanForm"
@@ -71,7 +74,7 @@ export default async function ScalingPlanPage({
         canEdit={canEdit}
         action={updateScalingPlan}
       />
-      <DocumentComments slug={slug} entity="scalingPlan" />
+      {!one && <DocumentComments slug={slug} entity="scalingPlan" />}
     </div>
   );
 }

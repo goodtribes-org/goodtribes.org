@@ -24,6 +24,7 @@ export default function LikeCommentBlock({
   initialLikeCount,
   initialLiked,
   initialComments,
+  open = false,
 }: {
   targetType: string;
   targetId: string;
@@ -39,6 +40,8 @@ export default function LikeCommentBlock({
   initialLikeCount: number;
   initialLiked: boolean;
   initialComments: LikeCommentEntry[];
+  /** The comments stand open, without the button that folds them (#1073). */
+  open?: boolean;
 }) {
   const t = useTranslations("LikeCommentBlock");
   const [, startTransition] = useTransition();
@@ -46,7 +49,7 @@ export default function LikeCommentBlock({
   const [likeCount, setLikeCount] = useState(initialLikeCount);
   const [liked, setLiked] = useState(initialLiked);
   const [comments, setComments] = useState(initialComments);
-  const [showComments, setShowComments] = useState(false);
+  const [showComments, setShowComments] = useState(open);
   const [error, setError] = useState<string | null>(null);
   const ref = useRef<HTMLTextAreaElement>(null);
 
@@ -88,7 +91,7 @@ export default function LikeCommentBlock({
   }
 
   return (
-    <div className="mt-2 pt-2 border-t border-muted-teal/20">
+    <div className={open ? "" : "mt-2 pt-2 border-t border-muted-teal/20"}>
       <div className="flex items-center gap-4">
         {!hideLike && (
           <button
@@ -111,7 +114,7 @@ export default function LikeCommentBlock({
             {likeCount > 0 ? t("likeButtonWithCount", { count: likeCount }) : t("likeButton")}
           </button>
         )}
-        <button
+        {!open && <button
           onClick={() => setShowComments((v) => !v)}
           className="flex items-center gap-1 text-xs font-medium text-dark-slate/50 hover:text-seagrass transition-colors cursor-pointer"
         >
@@ -119,7 +122,7 @@ export default function LikeCommentBlock({
           {comments.length > 0
             ? t("commentButtonWithCount", { count: comments.length })
             : t("commentButton")}
-        </button>
+        </button>}
         {isLoggedIn && flagTargetType && (
           <FlagContentButton targetType={flagTargetType} targetId={targetId} />
         )}

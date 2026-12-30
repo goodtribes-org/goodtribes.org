@@ -34,6 +34,7 @@ const TYPE_BADGE_CLASS: Record<MarketScanEntryType, string> = {
 
 export default function MarketScanList({ projectSlug, entries: initialEntries, canAdd, currentUserId }: Props) {
   const t = useTranslations("MarketScanPage");
+  const tDocs = useTranslations("OnePlace.docs");
   const [entries, setEntries] = useState(initialEntries);
   const [filter, setFilter] = useState<MarketScanEntryType | "ALL">("ALL");
   const [pending, startTransition] = useTransition();
@@ -78,10 +79,11 @@ export default function MarketScanList({ projectSlug, entries: initialEntries, c
   const visibleEntries = filter === "ALL" ? entries : entries.filter((e) => e.type === filter);
 
   return (
-    <div>
+    <div data-plain data-doc-list>
       <WorkspacePageHeader
         title={t("heading")}
         help={t("helpText")}
+        lead={tDocs("lead.scan")}
         action={
           canAdd && (
             <button
@@ -116,7 +118,7 @@ export default function MarketScanList({ projectSlug, entries: initialEntries, c
       </div>
 
       {showForm && canAdd && (
-        <form onSubmit={handleSubmit} className="border border-muted-teal/30 rounded-lg bg-white p-4 mb-4 flex flex-col gap-3">
+        <form data-flat onSubmit={handleSubmit} className="border border-muted-teal/30 rounded-lg bg-white p-4 mb-4 flex flex-col gap-3">
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-medium text-dark-slate mb-1">{t("typeLabel")}</label>
@@ -154,7 +156,7 @@ export default function MarketScanList({ projectSlug, entries: initialEntries, c
       {visibleEntries.length === 0 ? (
         <p className="text-sm text-dark-slate/40 italic">{t("emptyState")}</p>
       ) : (
-        <div className="flex flex-col gap-2">
+        <div data-rows className="flex flex-col gap-2">
           {visibleEntries.map((entry) => (
             <div key={entry.id} className="border border-muted-teal/30 rounded-lg bg-white p-3">
               <div className="flex items-start justify-between gap-2">

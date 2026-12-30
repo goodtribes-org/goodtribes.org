@@ -1,14 +1,16 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
-import { ChevronRight, Lock } from "lucide-react";
 import { auth } from "@/auth";
-import { Link } from "@/i18n/navigation";
+import DocRows, { type DocRow } from "@/components/dokument/DocRows";
+import { LEAD, TITLE } from "@/components/resan/styles";
 import { canSeeInterviewNotes } from "@/lib/interviewAccess";
 import { interviewCount } from "@/lib/interviews";
 import { prisma } from "@/lib/prisma";
 import { notFoundUnlessVisible } from "@/lib/projectDraftGate";
-import { DISPLAY } from "../../pageStyle";
+import { LEAN_CANVAS_BLOCKS, CUSTOMER_MODEL_BLOCKS } from "../lean-canvas/fields";
+import { VALUE_PROPOSITION_BLOCKS } from "../value-proposition/fields";
+import { IMPACT_MODEL_BLOCKS } from "../impact-model/fields";
 
 // Underlag (#1073): what the team has written about its idea, in one list, so
 // nobody has to remember in which phase it was made. When it changed and who
@@ -27,47 +29,49 @@ export default async function GroundworkPage({ params }: Props) {
   await notFoundUnlessVisible(slug);
   const [session, project, t, locale] = await Promise.all([auth(), prisma.project.findUnique({ where: { slug }, select: { id: true } }), getTranslations("OnePlace.groundwork"), getLocale()]);
   if (!project) notFound();
-  const at = { where: { projectSlug: slug }, select: { updatedAt: true } } as const;
-  const [canvas, value, impact, scan, inside, reviews] = await Promise.all([
+  const at = { where: { projectSlug: slug } } as const;
+  const [canvas, value, impact, scans, conclusion, inside, reviews, tCanvas, tValue, tImpact] = await Promise.all([
     prisma.leanCanvas.findUnique(at),
     prisma.valueProposition.findUnique(at),
     prisma.impactModel.findUnique(at),
-    prisma.marketScanEntry.findFirst({ where: { projectSlug: slug }, orderBy: { createdAt: "desc" }, select: { createdAt: true } }),
+    prisma.marketScanEntry.findMany({ ...at, orderBy: { createdAt: "desc" }, select: { id: true, name: true, description: true, createdAt: true } }),
+    prisma.marketScanConclusion.findUnique({ ...at, select: { strengths: true, gap: true } }),
     canSeeInterviewNotes(project.id, session?.user?.id),
     prisma.pageReview.findMany({ where: { projectId: project.id, target: { in: ["leanCanvas", "impactModel"] } }, select: { target: true, owner: { select: { name: true } } } }),
+    getTranslations("LeanCanvasHistory"),
+    getTranslations("ValuePropositionHistory"),
+    getTranslations("ImpactModelPage"),
   ]);
   const interviews = inside ? await interviewCount(project.id, slug) : null;
   const owner = (target: string) => reviews.find((r) => r.target === target)?.owner?.name ?? null;
   const day = (d: Date) => d.toLocaleDateString(locale === "sv" ? "sv-SE" : "en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Stockholm" });
   const state = (d: Date | null | undefined, who: string | null = null) => (d ? (who ? t("changedOwner", { date: day(d), name: who }) : t("changed", { date: day(d) })) : t("empty"));
+  // The first things written, a few lines of each: enough to know what it says.
+  const inShort = (parts: { label: string; text: string | null | undefined }[]) => {
+    const filled = parts.filter((x) => x.text?.trim());
+    if (filled.length === 0) return <p className="m-0 mt-3 text-[16px] text-dark-slate/85">{t("nothingYet")}</p>;
+    return <dl className="m-0 mt-3 grid gap-4">{filled.slice(0, 4).map((x) => <div key={x.label}><dt className="text-[16px] font-semibold text-dark-slate">{x.label}</dt><dd className="m-0 mt-0.5 line-clamp-3 whitespace-pre-line text-[16px] leading-relaxed text-dark-slate/90 [overflow-wrap:anywhere]">{x.text}</dd></div>)}</dl>;
+  };
+  const of = (field: string, label: string, row: object | null) => ({ label, text: (row as Record<string, string | null> | null)?.[field] });
+  const canvasLabel = (k: string) => tCanvas(`field${k}` as Parameters<typeof tCanvas>[0]);
+  const base = `/projects/${slug}/`;
+  const make = (key: "canvas" | "customer" | "value" | "impact" | "scan" | "interviews", path: string | null, note: string, brief: React.ReactNode): DocRow => ({ key, title: t(`doc.${key}`), what: t(`what.${key}`), note, href: path && base + path, brief });
   const rows = [
-    { key: "canvas", path: "lean-canvas", note: state(canvas?.updatedAt, owner("leanCanvas")) },
-    { key: "customer", path: "customer-model", note: state(canvas?.updatedAt, owner("leanCanvas")) },
-    { key: "value", path: "value-proposition", note: state(value?.updatedAt) },
-    { key: "impact", path: "impact-model", note: state(impact?.updatedAt, owner("impactModel")) },
-    { key: "scan", path: "market-scan", note: state(scan?.createdAt) },
+    make("canvas", "lean-canvas", state(canvas?.updatedAt, owner("leanCanvas")), inShort(LEAN_CANVAS_BLOCKS.map((b) => of(b.field, canvasLabel(b.translationKey), canvas)))),
+    make("customer", "customer-model", state(canvas?.updatedAt, owner("leanCanvas")), inShort(CUSTOMER_MODEL_BLOCKS.map((b) => of(b.field, canvasLabel(b.translationKey), canvas)))),
+    make("value", "value-proposition", state(value?.updatedAt), inShort(VALUE_PROPOSITION_BLOCKS.map((b) => of(b.field, tValue(`field${b.translationKey}` as Parameters<typeof tValue>[0]), value)))),
+    make("impact", "impact-model", state(impact?.updatedAt, owner("impactModel")), inShort(IMPACT_MODEL_BLOCKS.map((b) => of(b.field, tImpact(`field${b.translationKey}` as Parameters<typeof tImpact>[0]), impact)))),
+    make("scan", "market-scan", state(scans[0]?.createdAt), inShort([{ label: t("scanStrengths"), text: conclusion?.strengths }, { label: t("scanGap"), text: conclusion?.gap }, ...scans.map((x) => ({ label: x.name, text: x.description }))])),
     // Closed to others: said plainly, without how many there are.
-    { key: "interviews", path: "interviews", note: interviews === null ? t("teamOnly") : t("interviews", { count: interviews }), closed: interviews === null },
-  ] as const;
+    interviews === null
+      ? make("interviews", null, t("teamOnly"), null)
+      : make("interviews", "interviews", t("interviews", { count: interviews }), <p className="m-0 mt-3 text-[16px] text-dark-slate/85">{t("interviewsTeam")}</p>),
+  ];
   return (
-    <div className="mx-auto max-w-[760px] pb-4 pt-3">
-      <h1 className={`${DISPLAY} text-[30px] font-semibold leading-tight tracking-[-.01em] text-dark-slate`}>{t("title")}</h1>
-      <p className="mt-2 text-[17px] leading-relaxed text-dark-slate/80">{t("intro")}</p>
-      <ul className="mt-5 divide-y divide-dark-slate/10">
-        {rows.map((r) => {
-          const body = (
-            <>
-              <span className="min-w-0 flex-1">
-                <span className="block text-lg font-semibold text-dark-slate">{t(`doc.${r.key}`)}</span>
-                <span className="block text-base leading-snug text-dark-slate/80">{t(`what.${r.key}`)}</span>
-                <span className="mt-0.5 flex items-center gap-1.5 text-[15px] text-dark-slate/70">{"closed" in r && r.closed && <Lock className="h-4 w-4 shrink-0" aria-hidden />}{r.note}</span>
-              </span>
-              {!("closed" in r && r.closed) && <ChevronRight className="h-5 w-5 shrink-0 text-dark-slate/60" aria-hidden />}
-            </>
-          );
-          return <li key={r.key}>{"closed" in r && r.closed ? <div className="flex items-center gap-4 px-3 py-4">{body}</div> : <Link href={`/projects/${slug}/${r.path}`} className="-mx-1 flex items-center gap-4 rounded-2xl px-4 py-4 hover:bg-[#EEF4F0]">{body}</Link>}</li>;
-        })}
-      </ul>
+    <div className="pb-4 pt-3 sm:px-2 sm:pt-5">
+      <h1 className={TITLE}>{t("title")}</h1>
+      <p className={LEAD}>{t("intro")}</p>
+      <DocRows rows={rows} />
     </div>
   );
 }

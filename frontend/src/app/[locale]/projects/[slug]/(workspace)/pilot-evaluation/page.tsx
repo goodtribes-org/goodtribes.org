@@ -12,6 +12,8 @@ import { updatePilotEvaluation } from "./actions";
 import type { Locale } from "next-intl";
 import DocumentProposals from "@/components/DocumentProposals";
 import DocumentComments from "@/components/DocumentComments";
+import DocTop from "@/components/dokument/DocTop";
+import { isOnePlace } from "@/lib/featureFlags";
 
 const TEXT_FIELDS = ["successCriteria", "executionNotes", "resultsSummary"] as const;
 
@@ -55,13 +57,14 @@ export default async function PilotEvaluationPage({
     resultsSummary: project.pilotEvaluation?.resultsSummary ?? null,
   };
 
+  const one = await isOnePlace(session?.user?.id);
   return (
     <div>
       <div className="mb-6">
         <h1 className="text-xl font-bold text-dark-slate">{t("title")}</h1>
       </div>
 
-      <DocumentProposals slug={slug} entity="pilotEvaluation" />
+      {one ? <DocTop slug={slug} entity="pilotEvaluation" /> : <DocumentProposals slug={slug} entity="pilotEvaluation" />}
       <PhaseWorksheetForm
         projectSlug={slug}
         namespace="PilotEvaluationForm"
@@ -79,7 +82,7 @@ export default async function PilotEvaluationPage({
         canEdit={canEdit}
         action={updatePilotEvaluation}
       />
-      <DocumentComments slug={slug} entity="pilotEvaluation" />
+      {!one && <DocumentComments slug={slug} entity="pilotEvaluation" />}
     </div>
   );
 }
