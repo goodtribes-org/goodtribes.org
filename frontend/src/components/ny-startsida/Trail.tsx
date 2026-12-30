@@ -67,9 +67,9 @@ export default function Trail({ phase, title, body, to }: { phase: TrailPhase; t
   const first = phase === ORDER[0];
   const s = to === "left" ? -1 : 1;
   const [a, b] = to === "left" ? [992, 240] : [240, 992];
-  // The first prints come down from the hill in the picture.
+  // The first ones go on from the picture (FirstTrail).
   const arriving: Curve = first
-    ? [[880, -30], [850, 20], [690, -10], [640, 50]]
+    ? [[616, -4], [616, 14], [616, 32], [616, 52]]
     : [[a, 0], [a, 90], [a + s * 60, 100], [616 - s * 200, 100]];
   const leaving: Curve = [[616 + s * 200, 100], [b - s * 50, 100], [b, 110], [b, 200]];
   return (

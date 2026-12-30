@@ -19,7 +19,7 @@ export const FOUNDING_PROJECT_SLUG = "infos-datordonation";
 const OWN_PROJECT_SLUG = "goodtribes";
 const PROJECTS = 10;
 const TASKS = 10;
-const DREAMS = 5;
+const DREAMS = 4;
 const DREAM_PHASES = { in: ["IDEA", "SPRINT"] } satisfies Prisma.ProjectWhereInput["phase"];
 // Agents and deleted accounts aren't people.
 const PERSON = { NOT: { email: { endsWith: ".invalid" } } } satisfies Prisma.UserWhereInput;
@@ -119,7 +119,7 @@ export async function getStartPageData(locale: Locale) {
     dreams: seeking
       .filter((d) => !shown.slice(0, 6).some((p) => p.slug === d.slug))
       .slice(0, DREAMS)
-      .map((d) => { const c = resolveProjectContent(d, d.translations, locale); return { slug: d.slug, title: c.title, lang: c.lang, image: image(d.imageUrl) }; }),
+      .map((d) => { const c = resolveProjectContent(d, d.translations, locale); return { slug: d.slug, title: c.title, summary: c.summary, lang: c.lang, image: image(d.imageUrl) }; }),
     places,
     founding: founding && { ...founding, image: foundingProject?.imageUrl ?? null },
     hasCalls: calls > 0,

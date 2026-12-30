@@ -38,13 +38,14 @@ function Panel({ value, copy, href, wide, right }: { value: ValueKey; copy: Copy
       <div className={`flex flex-col p-7 sm:p-9 ${wide ? "flex-1" : ""}`}>
         <p className="flex items-center gap-2.5 text-lg font-semibold"><v.icon className="h-6 w-6" aria-hidden /> {copy.title}</p>
         <h2 className={`${H2} mt-5`}>{copy.heading}</h2>
-        <p className="mb-7 mt-4 max-w-[60ch] text-lg leading-relaxed">{copy.body}</p>
-        <Link href={href} className="inline-flex items-center gap-2 self-start rounded-full bg-white px-6 py-3 text-base font-bold text-[#1B1F1D] transition-colors hover:bg-[#1B1F1D] hover:text-white focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-current">{copy.cta}</Link>
+        <p className="mt-4 max-w-[60ch] text-lg leading-relaxed">{copy.body}</p>
       </div>
-      <div className={`relative flex min-h-[210px] flex-1 items-end justify-center px-6 pb-6 sm:min-h-[400px] ${wide ? "overflow-hidden lg:w-[420px] xl:w-[480px]" : ""}`}>
+      {/* The eye goes to the person, so the way on is right under their feet. */}
+      <div className={`relative flex min-h-[330px] flex-1 flex-col items-center justify-end px-6 pb-7 sm:min-h-[480px] ${wide ? "overflow-hidden lg:w-[420px] xl:w-[480px]" : ""}`}>
         <span aria-hidden className="absolute -inset-x-[18%] -bottom-0.5 top-[34%] rounded-t-[50%]" style={{ background: v.tint }} />
         <span aria-hidden className="absolute inset-x-0 -bottom-0.5 h-[34%]" style={{ background: v.tint }} />
-        <img src={v.person} alt="" loading="lazy" className="absolute inset-x-5 bottom-5 h-[calc(100%-20px)] max-h-[560px] w-[calc(100%-40px)] select-none object-contain object-bottom" />
+        <img src={v.person} alt="" loading="lazy" className="absolute inset-x-5 bottom-[100px] h-[calc(100%-100px)] max-h-[520px] w-[calc(100%-40px)] select-none object-contain object-bottom" />
+        <Link href={href} className={`group relative inline-flex min-h-[60px] w-full max-w-[340px] items-center justify-center gap-2.5 rounded-full px-6 py-3 text-center text-xl font-bold leading-tight text-white shadow-[0_8px_22px_rgba(27,31,29,.3)] transition-[transform,background-color] hover:-translate-y-0.5 hover:bg-[#1B1F1D] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-[#1B1F1D] motion-reduce:transition-none ${v.bg}`}>{copy.cta} <ArrowRight className="h-6 w-6 shrink-0 transition-transform group-hover:translate-x-1 motion-reduce:transition-none" aria-hidden /></Link>
       </div>
     </div>
   );
@@ -81,19 +82,6 @@ export default async function ValueSections({ locale, data }: { locale: Locale; 
   const logos = (founding?.supportReceived ?? [])
     .flatMap((r) => sponsorLogosFor(r.sourceName ?? ""))
     .filter((logo, i, all) => all.findIndex((l) => l.src === logo.src) === i);
-  const more = [
-    hasCalls && { href: "/utlysningar", label: t("valueSections.dream.calls") },
-    hasChallenges && { href: "/challenges", label: t("valueSections.dream.challenges") },
-  ].filter((l) => l !== false);
-  const moreLinks = more.length > 0 && (
-                <p className="mt-8 flex flex-wrap gap-x-8 gap-y-3 text-lg font-semibold">
-                  {more.map((l) => (
-                    <Link key={l.href} href={l.href} className={`inline-flex items-center gap-2 underline decoration-coral decoration-[3px] underline-offset-[6px] hover:decoration-[#1B1F1D] ${RING}`}>
-                      {l.label} <ArrowRight className="h-5 w-5" aria-hidden />
-                    </Link>
-                  ))}
-                </p>
-              );
 
   return (
     <div data-day className="relative z-[1]">
@@ -113,25 +101,28 @@ export default async function ValueSections({ locale, data }: { locale: Locale; 
           right
         >
           <div className="flex flex-col">
-            <Photos album={album} />
             {dreams.length > 0 && (
               <>
-                <h3 className={`${display} mt-6 text-[22px] font-extrabold sm:mt-8`}>{t("valueSections.dream.seeking")}</h3>
-                <ul className="mt-3 flex flex-wrap gap-2.5">
+                <h3 className={`${display} text-[26px] font-extrabold leading-tight sm:text-[32px]`}>{t("valueSections.dream.seeking")}</h3>
+                <ul className="mb-6 mt-4 grid flex-1 gap-4 sm:grid-cols-2 sm:gap-5">
                   {dreams.map((d, i) => (
-                    <li key={d.slug} className={i > 2 ? "hidden sm:block" : ""}>
-                      <Link href={`/projects/${d.slug}`} className="inline-flex items-center gap-2.5 rounded-full border-2 border-[#FF6500] bg-white py-1 pl-1 pr-4 text-base font-semibold leading-tight hover:bg-[#FFE6D3] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#1B1F1D]">
+                    <li key={d.slug} className={i > 2 ? "hidden sm:flex" : "flex"}>
+                      <Link href={`/projects/${d.slug}`} className="group flex w-full flex-col overflow-hidden rounded-[20px] bg-white shadow-[0_2px_14px_rgba(27,31,29,.12)] transition-[transform,box-shadow] hover:-translate-y-1 hover:shadow-[0_12px_30px_rgba(27,31,29,.2)] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-[#1B1F1D] motion-reduce:transition-none">
                         {d.image
-                          ? <img src={d.image} alt="" loading="lazy" className="h-10 w-10 shrink-0 rounded-full object-cover" />
-                          : <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#E25600] text-white"><Lightbulb className="h-5 w-5" aria-hidden /></span>}
-                        <span lang={d.lang}>{d.title}</span>
+                          ? <img src={d.image} alt="" loading="lazy" className="h-36 w-full bg-[#FFE5CC] object-cover sm:h-44" />
+                          : <span className="flex h-20 w-full items-center justify-center bg-[#FFE5CC] text-[#B84600] sm:h-44"><Lightbulb className="h-10 w-10 sm:h-14 sm:w-14" aria-hidden /></span>}
+                        <span className="flex flex-1 flex-col p-5">
+                          <span lang={d.lang} className={`${display} line-clamp-3 hyphens-auto break-words text-xl font-bold leading-tight`}>{d.title}</span>
+                          {d.summary && <span lang={d.lang} className={`mt-2 line-clamp-2 text-base leading-snug ${MUTED}`}>{d.summary}</span>}
+                          <span className="mt-auto inline-flex items-center gap-2 pt-4 text-base font-bold text-[#B84600]">{t("valueSections.dream.open")} <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1 motion-reduce:transition-none" aria-hidden /></span>
+                        </span>
                       </Link>
                     </li>
                   ))}
                 </ul>
               </>
             )}
-            {moreLinks}
+            <Photos album={album} row={dreams.length > 0} />
           </div>
         </ValueSection>
 
@@ -153,6 +144,7 @@ export default async function ValueSections({ locale, data }: { locale: Locale; 
             <p className="mt-3 text-lg leading-relaxed">{t("establish.body")}</p>
           </div>
           <Roads locale={locale} />
+          {hasCalls && <p className="relative mt-6 text-center"><Link href="/utlysningar" className={`inline-flex items-center gap-2 text-lg font-semibold underline decoration-[2px] underline-offset-[6px] outline-[#1B1F1D] ${RING}`}>{t("establish.calls")} <ArrowRight className="h-5 w-5" aria-hidden /></Link></p>}
         </section>
         <Trail {...phase("scale", "SCALE")} to="right" />
         <section id="organisationer" className="scroll-mt-20 rounded-[24px] bg-[#12384A] p-7 text-white sm:p-9">
