@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma"
-import { getProjectRole } from "@/lib/authz";
+import { isRealMember } from "@/lib/authz";
 import { getOrgRole } from "@/lib/org-authz";
 import { getRoomAccess } from "@/lib/roomAuth";
 import { PRIVATE_BUCKET, getObjectStream } from "@/lib/storage";
@@ -26,7 +26,7 @@ export async function GET(
 
   const userId = session.user.id;
   const isOwner = file.ownerId === userId;
-  const isProjectMember = file.projectId ? !!(await getProjectRole(file.projectId, userId)) : false;
+  const isProjectMember = file.projectId ? await isRealMember(file.projectId, userId) : false;
   const isOrgMember = file.organisationId ? !!(await getOrgRole(file.organisationId, userId)) : false;
   // Message attachments in a DM/GROUP have no project/org to check against —
   // access follows the room itself (RoomParticipant), same as reading the

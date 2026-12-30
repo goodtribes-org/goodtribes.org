@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma"
-import { getProjectRole } from "@/lib/authz";
+import { isRealMember } from "@/lib/authz";
 import { getOrgRole } from "@/lib/org-authz";
 import {
   ALLOWED_TYPES,
@@ -38,8 +38,7 @@ export async function POST(request: Request): Promise<Response> {
   }
 
   if (projectId) {
-    const role = await getProjectRole(projectId, session.user.id);
-    if (!role) {
+    if (!(await isRealMember(projectId, session.user.id))) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
     visibility = "private";

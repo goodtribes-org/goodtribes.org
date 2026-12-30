@@ -42,8 +42,8 @@ export async function endRecurringFundingSource(id: string, projectSlug: string)
   if (!project) throw new Error("Projektet hittades inte");
   if (!(await hasProjectRole(project.id, userId, PROJECT_LEAD_ROLES))) throw new Error("Forbidden");
 
-  await prisma.recurringFundingSource.update({
-    where: { id },
+  await prisma.recurringFundingSource.updateMany({
+    where: { id, projectId: project.id },
     data: { endedAt: new Date(), updatedById: userId },
   });
 

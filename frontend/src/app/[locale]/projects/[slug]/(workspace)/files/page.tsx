@@ -34,7 +34,7 @@ export default async function ProjectFilesPage({ params }: { params: Promise<{ s
   });
   if (!project) notFound();
 
-  const isMember = !!session?.user?.id && project.members.length > 0;
+  const isMember = !!session?.user?.id && project.members.some((m) => m.role !== "FOLLOWER");
 
   const files = isMember
     ? await prisma.file.findMany({

@@ -14,7 +14,8 @@ async function requireMember(projectSlug: string, userId: string) {
   const project = await prisma.project.findUnique({ where: { slug: projectSlug }, select: { id: true } });
   if (!project) return null;
   const role = await getProjectRole(project.id, userId);
-  return role ? { role, projectId: project.id } : null;
+  // Someone who follows the project reads its wiki; the team writes it.
+  return role && role !== "FOLLOWER" ? { role, projectId: project.id } : null;
 }
 
 // Walks the tree under rootId so a page can never be re-parented into one
@@ -98,6 +99,7 @@ export async function updateWikiPage(id: string, projectSlug: string, formData: 
   const title = (formData.get("title") as string).trim();
   const content = sanitizeHtml((formData.get("content") as string | null)?.trim() ?? "");
   if (!title) return;
+  if (!(await prisma.wikiPage.count({ where: { id, projectSlug } }))) return;
 
   const parentResult = await resolveParentId(projectSlug, formData, id);
 
@@ -121,7 +123,7 @@ export async function deleteWikiPage(id: string, projectSlug: string): Promise<v
   const member = await requireMember(projectSlug, session.user.id);
   if (!member || !PROJECT_LEAD_ROLES.includes(member.role)) return;
 
-  await prisma.wikiPage.delete({ where: { id } });
+  if (!(await prisma.wikiPage.deleteMany({ where: { id, projectSlug } })).count) return;
   revalidatePath(`/projects/${projectSlug}/wiki`);
   redirect(`/projects/${projectSlug}/wiki`);
 }

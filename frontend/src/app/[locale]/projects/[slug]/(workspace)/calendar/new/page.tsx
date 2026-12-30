@@ -5,6 +5,7 @@ import { notFound, redirect } from "next/navigation";
 import { Link } from "@/i18n/navigation";
 import { prisma } from "@/lib/prisma"
 import { auth } from "@/auth";
+import { isRealMember } from "@/lib/authz";
 import { getTranslations } from "next-intl/server";
 import { createCalendarEvent } from "../actions";
 import type { Metadata } from "next";
@@ -45,9 +46,10 @@ export default async function NewCalendarEventPage({
 
   const project = await prisma.project.findUnique({
     where: { slug },
-    select: { title: true },
+    select: { id: true, title: true },
   });
   if (!project) notFound();
+  if (!(await isRealMember(project.id, session.user.id))) redirect(`/${locale}/projects/${slug}/calendar`);
 
   const boundAction = createCalendarEvent.bind(null, slug);
 
