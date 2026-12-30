@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { auth } from "@/auth";
 import { Link } from "@/i18n/navigation";
 import { loadPendingWork } from "@/lib/pendingWork";
+import { isOnePlace } from "@/lib/featureFlags";
 import { groupByPhase } from "@/lib/pendingWorkRules";
 
 // Det som väntar per fas (#597), on a phase's overview page: how many
@@ -9,7 +10,8 @@ import { groupByPhase } from "@/lib/pendingWorkRules";
 // way to /changes. What the viewer may read, like there.
 export default async function PhasePendingNote({ projectId, slug, phase }: { projectId: string; slug: string; phase: string }) {
   const userId = (await auth())?.user?.id ?? null;
-  const { byField } = await loadPendingWork(projectId, userId);
+  const { byField, seeAll, seesComments } = await loadPendingWork(projectId, userId);
+  if (!seeAll && !seesComments && !(await isOnePlace(userId))) return null;
   const group = groupByPhase(byField).find((g) => g.phase === phase);
   if (!group) return null;
   const t = await getTranslations("ProjectRevisions");

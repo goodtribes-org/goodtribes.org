@@ -71,6 +71,8 @@ export default async function EtableraOverviewPage({
   // Outside the team a gate is its outcome and date (Niklas, 2026-12-26).
   const reader = await workReader(project.id, me);
   const inside = reader.inside;
+  // Whom the team has asked is the team's until they have said yes.
+  const asked = inside || !(await isOnePlace(me));
   // A restart (#313) reopens this phase's gate: only decisions since then count.
   const restartAt = await lastRestartAt(project.id);
 
@@ -102,7 +104,7 @@ export default async function EtableraOverviewPage({
         select: { id: true, status: true, fundingSource: { select: { name: true } } },
       }),
       prisma.partnership.findMany({
-        where: { projectId: project.id, status: { in: ["active", "pending"] } },
+        where: { projectId: project.id, status: { in: asked ? ["active", "pending"] : ["active"] } },
         select: { id: true, status: true, organisation: { select: { name: true } } },
       }),
       Promise.all([

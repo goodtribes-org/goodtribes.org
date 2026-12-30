@@ -73,7 +73,7 @@ export const FEATURE_FLAGS = {
   "projektet-pa-en-plats": {
     label: "Projektet på en plats",
     description:
-      "Projektets sida och arbetsytan är ett: samma meny till vänster för alla (Uppgifter, Resan, Samtal, Dokument, Beslut, Ekonomi, Teamet), arbetet i mitten och det som hjälper till höger. Vad var och en får läsa och göra är oförändrat. Av (standard): projektsidan och arbetsytan var för sig, som förut.",
+      "Projektets sida och arbetsytan är ett: samma meny till vänster för alla (Uppgifter, Resan, Samtal, Dokument, Beslut, Ekonomi, Teamet), arbetet i mitten och det som hjälper till höger. Alla ser samma rum, och rollen avgör vad man får göra. Nya beslut, kommentarer och förslag kan läsas av alla från dagen i lib/openWorkRules.ts. Av (standard): projektsidan och arbetsytan var för sig, som förut.",
   },
 } as const satisfies Record<string, { label: string; description: string; requiresAi?: boolean }>;
 

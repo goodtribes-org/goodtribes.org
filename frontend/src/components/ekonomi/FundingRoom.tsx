@@ -10,7 +10,6 @@ import { isOpenCampaignType } from "@/lib/campaignTypes";
 import { formatCurrency, suggestCurrencyForCountry } from "@/lib/currency";
 import { campaignOver } from "@/lib/fundingRoomRules";
 import { prisma } from "@/lib/prisma";
-import { canViewDraft } from "@/lib/projectVisibility";
 import { isStripeConfigured } from "@/lib/stripe";
 import Give, { ConnectCards, type Tier } from "./Give";
 import { HINT, INPUT, InlineTitle, LABEL, LINKED, Part, ROOM, RoomTop, SUMMARY } from "./parts";
@@ -39,7 +38,9 @@ export default async function FundingRoom({ slug }: { slug: string }) {
     },
   });
   if (!project) notFound();
-  const [role, inside] = await Promise.all([userId ? getProjectRole(project.id, userId) : null, canViewDraft(project.id, userId)]);
+  // Who gave is the team's to know, not the site's admins'.
+  const role = userId ? await getProjectRole(project.id, userId) : null;
+  const inside = !!role && role !== "FOLLOWER";
   const lead = isLeadRole(role);
   const c = project.fundingCampaign;
   const lang = locale === "en" ? "en-GB" : "sv-SE";
