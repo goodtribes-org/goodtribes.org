@@ -57,8 +57,8 @@ export async function dismissMatch(matchId: string, projectSlug: string) {
   if (!session?.user?.id) redirect("/login");
   await requireLead(projectSlug, session.user.id);
 
-  await prisma.fundingMatch.update({
-    where: { id: matchId },
+  await prisma.fundingMatch.updateMany({
+    where: { id: matchId, project: { slug: projectSlug } },
     data: { dismissedAt: new Date(), dismissedById: session.user.id },
   });
 

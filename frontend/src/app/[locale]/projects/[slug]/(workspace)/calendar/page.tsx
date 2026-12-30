@@ -307,7 +307,7 @@ export default async function CalendarPage({
   const milestonePct = totalMilestones > 0 ? Math.round((doneMilestones / totalMilestones) * 100) : 0;
 
   // ─── Render ────────────────────────────────────────────────────────────────
-  const newEventAction = session?.user?.id ? (
+  const newEventAction = isTeam ? (
     <Link
       href={`/projects/${slug}/calendar/new`}
       className="flex items-center gap-1.5 bg-coral text-white text-sm font-medium px-4 py-1.5 rounded-lg hover:bg-watermelon transition-colors shrink-0"

@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     prisma.project.findUnique({ where: { slug }, select: { title: true } }),
     getTranslations({ locale, namespace: "WikiPageDetail" }),
   ]);
-  if (!page || !project) return {};
+  if (!page || page.hiddenAt || !project) return {};
   return buildMetadata({
     locale,
     path: `/projects/${slug}/wiki/${pageSlug}`,
@@ -86,7 +86,7 @@ export default async function WikiPageView({ params }: { params: Promise<{ local
         where: { projectId_userId: { projectId: project.id, userId: session.user.id } },
       })
     : null;
-  const isMember = !!member;
+  const isMember = !!member && member.role !== "FOLLOWER";
   const isOwnerOrAdmin = isLeadRole(member?.role);
 
   // A moderation-hidden page (see ContentFlag/contentModeration.ts) stays

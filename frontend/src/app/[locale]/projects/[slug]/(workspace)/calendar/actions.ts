@@ -5,11 +5,14 @@ import { prisma } from "@/lib/prisma"
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { logActivity } from "@/lib/activity";
+import { isRealMember } from "@/lib/authz";
 
 
 export async function createCalendarEvent(projectSlug: string, formData: FormData): Promise<void> {
   const session = await auth();
   if (!session?.user?.id) redirect(`/login`);
+  const target = await prisma.project.findUnique({ where: { slug: projectSlug }, select: { id: true } });
+  if (!target || !(await isRealMember(target.id, session.user.id))) return;
 
   const title = (formData.get("title") as string | null)?.trim();
   if (!title) return;
