@@ -103,6 +103,9 @@ model User {
   fieldComments           FieldComment[]            @relation("FieldCommentAuthor")
   projectGuestships       ProjectGuest[]            @relation("ProjectGuests")
   decisionReactions       DecisionReaction[]        @relation("DecisionReactions")
+  rethinksWritten         Rethink[]                 @relation("RethinksWritten")
+  rethinksLearned         Rethink[]                 @relation("RethinksLearned")
+  rethinksRead            Rethink[]                 @relation("RethinksRead")
   sprintsCreated          Sprint[]                  @relation("SprintsCreated")
   sprintContributions     SprintContribution[]
   sprintVotes             SprintVote[]

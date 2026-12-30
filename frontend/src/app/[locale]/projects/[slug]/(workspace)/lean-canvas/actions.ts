@@ -8,12 +8,13 @@ import { redirect } from "next/navigation";
 import { canEditProjectContent, isRealMember } from "@/lib/authz";
 import { LEAN_CANVAS_FIELDS, type LeanCanvasField } from "./fields";
 import { saveLeanCanvasField } from "@/lib/projectTextSave";
+import { asksRethink, boxBefore } from "@/lib/rethinks";
 
 export async function updateLeanCanvasBlock(
   projectSlug: string,
   field: LeanCanvasField,
   formData: FormData
-): Promise<void> {
+): Promise<{ askRethink: boolean } | undefined> {
   const session = await auth();
   if (!session?.user?.id) redirect("/login");
   if (!LEAN_CANVAS_FIELDS.includes(field)) return;
@@ -23,11 +24,16 @@ export async function updateLeanCanvasBlock(
   if (!(await canEditProjectContent(project.id, session.user.id))) return;
 
   const value = (formData.get("value") as string | null)?.trim() || null;
+  const box = { id: project.id, slug: projectSlug };
+  const before = await boxBefore(box, field);
   await saveLeanCanvasField(projectSlug, project.id, field, value, session.user.id);
+  // "Har ni tänkt om?" (#1100), only after a real change of what the team stood behind.
+  const askRethink = await asksRethink(box, field, before, value, session.user.id);
 
   // The same fields also show in the customer model, the impact model and
   // the phase overviews.
   revalidatePath(`/projects/${projectSlug}`, "layout");
+  return { askRethink };
 }
 
 export async function getLeanCanvasHistory(projectSlug: string) {

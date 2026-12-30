@@ -36,6 +36,7 @@ model ProjectDecision {
   cards       KanbanCard[]  @relation("CardFromDecision")
   awaitingCards KanbanCard[] @relation("CardAwaitingDecision")
   meetingItems MeetingItem[]
+  rethink     Rethink?
 
   @@index([projectId, createdAt])
 }
@@ -81,4 +82,45 @@ model DecisionDate {
   updatedAt    DateTime  @updatedAt
 
   @@unique([projectId, key])
+}
+
+enum RethinkHow {
+  INTERVIEW
+  TEST
+  TOLD  // someone told us
+  OTHER
+}
+
+// "Vi har tänkt om" (#1100): the team learned that the idea didn't hold and
+// changed the texts that no longer fit. The decision it belongs to carries the
+// questions, answers and who may read it. Rules in lib/rethinkRules.ts.
+model Rethink {
+  id          String          @id @default(cuid())
+  projectId   String
+  project     Project         @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  decisionId  String          @unique
+  decision    ProjectDecision @relation(fields: [decisionId], references: [id], onDelete: Cascade)
+  phase       ProjectPhase
+  believed    String          @db.Text
+  learned     String          @db.Text
+  how         RethinkHow
+  // [{ field: "<entity>.<field>", before, after }]
+  changes     Json
+  writtenById String
+  writtenBy   User            @relation("RethinksWritten", fields: [writtenById], references: [id])
+  // Who came to the insight; the same person as writtenBy when they were one.
+  insightById String
+  insightBy   User            @relation("RethinksLearned", fields: [insightById], references: [id])
+  // What it pays when someone else in the team has read it; 0 when the phase
+  // already has one that pays this month. payKey ("<phase>:<YYYY-MM>") holds
+  // that place, so the database keeps it to one. CHECKs in the migration.
+  tokens      Int             @default(0)
+  payKey      String?
+  readAt      DateTime?
+  readById    String?
+  readBy      User?           @relation("RethinksRead", fields: [readById], references: [id])
+  createdAt   DateTime        @default(now())
+
+  @@unique([projectId, payKey])
+  @@index([projectId, createdAt])
 }

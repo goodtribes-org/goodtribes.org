@@ -255,6 +255,7 @@ model Project {
   phaseGateDecisions PhaseGateDecision[]
   phaseBonuses       PhaseBonus[]
   decisions          ProjectDecision[]
+  rethinks           Rethink[]
   forms              ProjectForm[]
   meetings           ProjectMeeting[]
   agentSuggestions   AgentSuggestion[]

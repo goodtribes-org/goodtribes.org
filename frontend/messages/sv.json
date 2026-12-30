@@ -2851,7 +2851,11 @@
     "save": "Spara",
     "cancel": "Avbryt",
     "emptyEditable": "Tomt — klicka här för att fylla i.",
-    "emptyReadOnly": "Inte ifyllt än."
+    "emptyReadOnly": "Inte ifyllt än.",
+    "askRethink": "Har ni tänkt om?",
+    "askRethinkWhy": "Då berättar du vad ni lärt er. Texten du skrev följer med.",
+    "askRethinkYes": "Ja, vi har tänkt om",
+    "askRethinkNo": "Nej, bara putsat"
   },
   "LeanCanvasFields": {
     "hintProblem": "Topp 3 problem värda att lösa",
@@ -7138,7 +7142,8 @@
       "WHILE_MAJORITY_holds": "Grundaren har veto så länge hen gjort mest av arbetet, och det gäller just nu.",
       "WHILE_MAJORITY_off": "Grundaren har veto bara så länge hen gjort mest av arbetet. Andra har bidragit mer nu, så röstningen avgör.",
       "ALWAYS": "Grundaren har alltid veto i det här projektet."
-    }
+    },
+    "rethink": "Läs vad som ändrades"
   },
   "FounderVeto": {
     "heading": "Grundarens veto",
@@ -9307,7 +9312,16 @@
     "forOthers": "För en annan läsare · frivillig",
     "error_own_dream": "den är till för någon annan än den som skrev drömmen.",
     "error_blocked": "den väntar på en annan uppgift.",
-    "forTeam": "För teamet, ingen har den än"
+    "forTeam": "För teamet, ingen har den än",
+    "rethought": "Vi tänkte om",
+    "rethinkQ": "Har ni lärt er något nytt?",
+    "rethinkWhy": "Då kan drömmen behöva en ny väg. Att tänka om är också arbete, och det ger tokens.",
+    "rethinkGo": "Vi har tänkt om",
+    "rethinkToRead": "{names} har tänkt om",
+    "rethinkToReadWhy": "Läs och säg om du känner igen det. Då delas tokens ut.",
+    "rethinkRead": "Läs",
+    "rethinkBefore": "Visa hur texterna var förut",
+    "rethinkBeforeAria": "Visa hur texterna var förut, {day}"
   },
   "MyDay": {
     "onlyYou": "Bara du ser det här",
@@ -11112,6 +11126,113 @@
     "open": {
       "all": "Alla kan läsa det du skriver.",
       "later": "När projektet är publicerat kan alla läsa det du skriver."
+    }
+  },
+  "Rethink": {
+    "title": "Vi har tänkt om",
+    "weRethought": "Vi tänkte om",
+    "decisionTitle": "Vi tänkte om: {texts}",
+    "questionOf": "Fråga {n} av 3",
+    "next": "Nästa",
+    "back": "Tillbaka",
+    "cancel": "Avbryt",
+    "you": "Du",
+    "open": "Det ni skriver syns för alla. Skriv inga namn på dem ni har pratat med.",
+    "believedQ": "Vad trodde vi?",
+    "believedHint": "En mening räcker.",
+    "learnedQ": "Vad har vi lärt oss?",
+    "howQ": "Hur fick vi veta det?",
+    "how": {
+      "INTERVIEW": "En intervju",
+      "TEST": "Ett prov",
+      "TOLD": "Någon berättade",
+      "OTHER": "Något annat"
+    },
+    "howShort": {
+      "INTERVIEW": "en intervju",
+      "TEST": "ett prov",
+      "TOLD": "någon berättade",
+      "OTHER": "något annat"
+    },
+    "learnedHint": "Berätta kort vad ni fick veta.",
+    "whoQ": "Vem kom på det?",
+    "myself": "Jag själv",
+    "textsQ": "Vad ändrar vi?",
+    "textsHint": "Välj texterna som inte stämmer längre. De ligger i canvasen och ändras där samtidigt.",
+    "alreadyIn": "Din ändring av {text} i canvasen är redan med.",
+    "notYet": "Skriv vad som gäller nu för: {texts}.",
+    "before": "Förut",
+    "now": "Nu",
+    "nowFor": "Nu: {text}",
+    "ofMany": "{n} av {total}",
+    "stillQ": "Stämmer det här fortfarande?",
+    "because": "{text} har ändrats. Då kan mer behöva följa med.",
+    "stillYes": "Ja, den stämmer",
+    "stillNo": "Nej, ändra",
+    "keepNew": "Spara och gå vidare",
+    "stillAfterAll": "Den stämde ändå",
+    "lookQ": "Känns det rätt?",
+    "webelieved": "Vi trodde",
+    "welearned": "Vi lärde oss ({how})",
+    "wechanged": "Vi ändrade",
+    "tokens": "Tribe Tokens",
+    "tokensHeading": "{n} Tribe Tokens för hela omtänket",
+    "tokensSame": "Lika mycket om ni ändrar en text eller fem.",
+    "part": {
+      "insight": "kom med insikten",
+      "texts": "skrev om texterna",
+      "both": "kom med insikten och skrev om texterna"
+    },
+    "atOnce": "De nya texterna gäller direkt, som antaganden att pröva.",
+    "paidWhenRead": "Tokens delas ut när någon annan i teamet har läst.",
+    "paidWhenMore": "Tokens delas ut när någon mer är med i teamet och har läst.",
+    "oneAMonth": "Ett omtänk per fas och månad ger tokens.",
+    "save": "Spara den nya vägen",
+    "saving": "Sparar …",
+    "know": "Bra att veta",
+    "knowOld": "Den som gjorde det gamla behåller sina tokens.",
+    "knowDream": "Drömmen kan vara densamma. Ofta är det bara vägen dit som ändras.",
+    "knowPolish": "Stavfel och putsning ändrar ni direkt i texten. Det ger inga tokens.",
+    "newPath": "Nu går vi en ny väg",
+    "newPathLead": "Texterna är uppdaterade. De gamla finns kvar, så att alla kan se hur ni kom hit.",
+    "asked": "{names} har fått en fråga om att läsa. Tokens delas ut när {or} har svarat. Ni behöver inte vänta på det för att fortsätta.",
+    "inviteToRead": "Bjud in någon att läsa. Då delas era tokens ut, och ni får någon att tänka tillsammans med.",
+    "noTokens": "Den här fasen har redan ett omtänk som ger tokens den här månaden. Det här räknas in i er resa, men ger inga tokens.",
+    "invite": "Bjud in någon",
+    "tryFirst": "Vad prövar vi först?",
+    "try": {
+      "ask": "Fråga tre som det gäller om den nya vägen stämmer",
+      "small": "Prova den nya vägen i liten skala",
+      "measure": "Ta reda på hur det är i dag, så att vi kan jämföra",
+      "cost": "Räkna på vad den nya vägen kostar",
+      "reach": "Prova ett nytt sätt att nå dem det gäller",
+      "story": "Berätta den nya idén för någon och be dem säga den med egna ord"
+    },
+    "add": "Lägg till",
+    "addAria": "Lägg till: {title}",
+    "inTasks": "Ligger i Uppgifter",
+    "seeJourney": "Visa Resan",
+    "toJourney": "Till Resan",
+    "haveRethought": "{names} har tänkt om",
+    "readLead": "Läs och säg om du känner igen det.",
+    "oldCounts": "Det vi gjorde för den första idén räknas fortfarande. Utan det hade vi inte vetat det här.",
+    "paid": "Tokens är utdelade.",
+    "waitsFor": "Tokens delas ut när {or} har läst.",
+    "waitsForMore": "Tokens väntar tills någon mer i teamet har läst.",
+    "itIsTrue": "Det stämmer, dela ut {n} TT",
+    "iWonder": "Jag undrar något",
+    "wonderQ": "Vad undrar du?",
+    "sendQuestion": "Skicka frågan",
+    "questionSent": "Frågan är skickad. Tokens väntar tills du eller någon annan har sagt att det stämmer.",
+    "questions": "{n, plural, one {En fråga väntar på svar.} other {# frågor väntar på svar.}}",
+    "answer": "Svara",
+    "seeQuestions": "Se frågan",
+    "error": {
+      "changed": "Någon har ändrat en av texterna sedan du öppnade sidan. Den nya texten visas under Förut. Titta igenom och spara igen.",
+      "invalid": "Något saknas. Gå tillbaka och kontrollera att alla texter är ifyllda och ändrade.",
+      "not_allowed": "Du kan inte göra det här just nu.",
+      "failed": "Det gick inte att spara. Försök igen.",
+      "gone": "Någon annan har redan läst och delat ut tokens."
     }
   }
 }

@@ -150,6 +150,7 @@ export default function DecisionDialog({ slug, target, onClose, slot = null, nam
                 <>
                   <h2 className="m-0 mt-2 text-xl font-bold" style={onePlace ? { fontFamily: newHomeDisplayFont.style.fontFamily, fontWeight: 600 } : undefined}>{name ?? view.title}</h2>
                   {view.why && <p className="m-0 mt-1 whitespace-pre-wrap text-sm text-dark-slate/70">{view.why}</p>}
+                  {view.rethinkId && <Link href={`/projects/${slug}/tankt-om/${view.rethinkId}`} className="mt-1 inline-flex min-h-11 items-center text-[15px] font-semibold text-dark-slate underline underline-offset-4">{t("rethink")}</Link>}
                 </>
               )}
               <p className="m-0 mt-2 text-xs text-dark-slate/60">

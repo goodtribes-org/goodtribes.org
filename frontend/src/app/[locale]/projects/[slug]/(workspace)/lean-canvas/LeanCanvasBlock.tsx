@@ -15,6 +15,7 @@ import { updateLeanCanvasBlock } from "./actions";
 import type { LeanCanvasField } from "./fields";
 import InlineBlockText from "@/components/canvas/InlineBlockText";
 import ProposeChange from "@/components/ProposeChange";
+import { Link } from "@/i18n/navigation";
 
 interface Props {
   projectSlug: string;
@@ -51,11 +52,13 @@ export default function LeanCanvasBlock({ projectSlug, field, area, label, hint,
   // Konsekvenskontroll: after a save that actually changed the text, hint
   // which other fields build on this one (lib/fieldDependencies.ts).
   const [changed, setChanged] = useState(false);
+  const [ask, setAsk] = useState(false);
 
   function handleSave(formData: FormData) {
     startTransition(async () => {
       const changedText = String(formData.get("value") ?? "").trim() !== (value ?? "").trim();
-      await updateLeanCanvasBlock(projectSlug, field, formData);
+      const res = await updateLeanCanvasBlock(projectSlug, field, formData);
+      setAsk(!!res?.askRethink);
       setChanged(changedText);
       if (draftFromSuggestion !== null && suggestion) await markAiSuggestionPartlyUsed(suggestion.id);
       setDraftFromSuggestion(null);
@@ -111,7 +114,17 @@ export default function LeanCanvasBlock({ projectSlug, field, area, label, hint,
       />
       {canPropose && !canEdit && <ProposeChange slug={projectSlug} fields={[{ field: `leanCanvas.${field}`, label, current: value }]} />}
       {!editing && <BlockIterateMenu projectSlug={projectSlug} entity="leanCanvas" field={field} hasContent={!!value?.trim()} />}
-      {changed && !editing && <ChangeImpactHint projectSlug={projectSlug} fieldKey={`leanCanvas.${field}`} onClose={() => setChanged(false)} />}
+      {ask && !editing && (
+        <div role="status" className="mt-3 rounded-xl bg-[#FFF1D6] p-3 text-dark-slate">
+          <p className="m-0 text-[16px] font-bold">{t("askRethink")}</p>
+          <p className="m-0 mt-1 text-[14px] leading-snug">{t("askRethinkWhy")}</p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            <Link href={`/projects/${projectSlug}/tankt-om?ruta=leanCanvas.${field}`} className="inline-flex min-h-11 items-center rounded-full bg-[#D14F00] px-4 text-[15px] font-bold text-white hover:bg-[#B84500]">{t("askRethinkYes")}</Link>
+            <button type="button" onClick={() => setAsk(false)} className="inline-flex min-h-11 items-center rounded-full bg-white px-4 text-[15px] font-semibold ring-1 ring-dark-slate/25">{t("askRethinkNo")}</button>
+          </div>
+        </div>
+      )}
+      {changed && !ask && !editing && <ChangeImpactHint projectSlug={projectSlug} fieldKey={`leanCanvas.${field}`} onClose={() => setChanged(false)} />}
       {suggestion && !editing && (
         <AiSuggestionBox
           suggestion={suggestion}
