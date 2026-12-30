@@ -8,7 +8,7 @@ import { pageAsideMounted } from "@/components/workspace/columns";
 import { useWideAsideSlot } from "@/components/workspace/WorkspaceAside";
 import { DISPLAY } from "@/components/resan/styles";
 
-export type SideRow = { id: string; title: string; text: string; meta?: string; body: ReactNode };
+export type SideRow = { id: string; title: string; text: string; meta?: string; /** A face, for a row about a person. */ image?: ReactNode; body: ReactNode };
 export type SideGroup = { title?: string; lead?: string; rows: SideRow[]; empty?: string };
 
 /** Rows where the one opened stands to the right, or under its row (#1073). One at a time over all the groups. */
@@ -33,7 +33,7 @@ export default function SideRows({ groups }: { groups: SideGroup[] }) {
               {g.rows.map((r) => (
                 <li key={r.id}>
                   <button id={`rad-${r.id}`} type="button" aria-expanded={open === r.id} onClick={() => setOpen(open === r.id ? null : r.id)} className={`flex w-full items-center gap-4 rounded-lg px-1 py-4 text-left sm:px-2 ${open === r.id ? "bg-[var(--t)]" : "hover:bg-dark-slate/[.03]"}`}>
-                    <span className="min-w-0 flex-1"><span className={`${DISPLAY} block text-[21px] leading-tight [overflow-wrap:anywhere]`}>{r.title}</span><span className="mt-1 block text-[17px]">{r.text}</span>{r.meta && <span className="block text-[15px] text-dark-slate/85">{r.meta}</span>}</span>
+                    {r.image}<span className="min-w-0 flex-1"><span className={`${DISPLAY} block text-[21px] leading-tight [overflow-wrap:anywhere]`}>{r.title}</span><span className="mt-1 block text-[17px]">{r.text}</span>{r.meta && <span className="block text-[15px] text-dark-slate/85">{r.meta}</span>}</span>
                     <ChevronRight aria-hidden className={`h-6 w-6 shrink-0 text-[var(--c)] ${open === r.id && !beside ? "rotate-90" : ""}`} />
                   </button>
                   {open === r.id && !beside && <div className="px-1 pb-6 sm:px-2">{r.body}</div>}
