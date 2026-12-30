@@ -7,6 +7,7 @@ import { loadProposableValues } from "@/lib/proposableFieldStore";
 import { revisionFieldLabels } from "@/lib/projectRevisionLabels";
 import ProposeChange from "@/components/ProposeChange";
 import { loadPendingWork } from "@/lib/pendingWork";
+import { isTeamOnlyField } from "@/lib/outsideTeam";
 import PendingMarker from "@/components/PendingMarker";
 
 // Förslag på ett av projektets dokument (#594): which fields have proposed
@@ -35,7 +36,7 @@ export default async function DocumentProposals({ slug, entity, hideAgents = fal
   // The field's own name, without the document's ("Lanseringsplan · Målgrupp" → "Målgrupp").
   const shortLabel = (field: string) => labelOf(field).split(" · ").pop() ?? field;
   const fields = current
-    ? (PROPOSABLE_DOCUMENTS[entity].fields as readonly string[]).map((f) => ({ field: `${entity}.${f}`, label: shortLabel(`${entity}.${f}`), current: current(`${entity}.${f}`) }))
+    ? (PROPOSABLE_DOCUMENTS[entity].fields as readonly string[]).filter((f) => !isTeamOnlyField(`${entity}.${f}`) || seesComments).map((f) => ({ field: `${entity}.${f}`, label: shortLabel(`${entity}.${f}`), current: current(`${entity}.${f}`) }))
     : [];
 
   return (

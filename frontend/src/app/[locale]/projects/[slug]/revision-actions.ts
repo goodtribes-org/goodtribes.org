@@ -12,6 +12,8 @@ import { toDisplayPhase, type ProjectPhaseValue } from "@/lib/projectPhase";
 import { revisionFieldLabels } from "@/lib/projectRevisionLabels";
 import { checkProposal, MAX_PENDING_PER_PROJECT, parseRevisionField } from "@/lib/projectRevisions";
 import { loadProposableValues, writeProposableField } from "@/lib/proposableFieldStore";
+import { isTeamOnlyField } from "@/lib/outsideTeam";
+import { canViewDraft } from "@/lib/projectVisibility";
 import { isAgentRevision, writeAgentRevision } from "@/lib/agentRevisions";
 
 // Föreslå en ändring (#290). Anyone logged in who isn't a lead proposes; a
@@ -53,6 +55,7 @@ export async function proposeRevision(slug: string, field: string, value: unknow
   // Leads edit directly; someone banned from the project doesn't propose.
   if (await hasProjectRole(project.id, user.id, PROJECT_LEAD_ROLES)) return { error: "is_lead" };
   if (await isExcludedFromProject(user.id, project.id)) return { error: "not_allowed" };
+  if (isTeamOnlyField(field) && !(await canViewDraft(project.id, user.id))) return { error: "not_allowed" };
   const pending = await prisma.projectRevision.count({ where: { projectId: project.id, authorId: user.id, status: "PENDING" } });
   if (pending >= MAX_PENDING_PER_PROJECT) return { error: "too_many" };
 
