@@ -390,9 +390,9 @@ function Reactions({ support, objections, open }: { support: number; objections:
   );
 }
 
-type AwaitingCard = { id: string; title: string; note: string | null; since: string };
+export type AwaitingCard = { id: string; title: string; note: string | null; since: string };
 
-function NewDecision({
+export function NewDecision({
   slug,
   steps,
   awaitingCards,
@@ -428,6 +428,7 @@ function NewDecision({
         role="dialog"
         aria-modal="true"
         aria-label={t("newDecision")}
+        data-decision=""
         onClick={(e) => e.stopPropagation()}
         onSubmit={(e) => {
           e.preventDefault();

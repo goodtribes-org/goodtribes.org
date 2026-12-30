@@ -34,7 +34,10 @@ function validTarget(t: unknown): DecisionTarget | null {
   return null;
 }
 
-const refresh = (slug: string) => revalidatePath(`/projects/${slug}/tidslinje`);
+const refresh = (slug: string) => {
+  revalidatePath(`/projects/${slug}/tidslinje`);
+  revalidatePath(`/projects/${slug}/beslut`);
+};
 
 export async function loadDecision(target: DecisionTarget): Promise<DecisionView | null> {
   const t = validTarget(target);

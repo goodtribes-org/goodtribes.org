@@ -1,6 +1,7 @@
 import type { DecisionReactionKind, ProjectPhase } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { canViewDraft } from "@/lib/projectVisibility";
+import { swedishDay } from "@/lib/timelineRules";
 import { votingHolders } from "@/lib/tokens";
 import { getProjectRole, isLeadRole } from "@/lib/authz";
 import { createNotification } from "@/lib/notify";
@@ -113,11 +114,11 @@ export async function getDecisionView(target: DecisionTarget, userId: string | n
     title: "title" in base ? base.title : owner.title,
     why: "why" in base ? base.why : base.note,
     outcome: "outcome" in base ? base.outcome : null,
-    date: base.createdAt.toISOString().slice(0, 10),
+    date: swedishDay(base.createdAt),
     decidedBy,
     reactions: reactions
       .filter((r) => r.kind !== "SUPPORT")
-      .map((r) => ({ id: r.id, kind: r.kind, text: r.text, answered: !!r.answeredAt, date: r.createdAt.toISOString().slice(0, 10), user: r.user })),
+      .map((r) => ({ id: r.id, kind: r.kind, text: r.text, answered: !!r.answeredAt, date: swedishDay(r.createdAt), user: r.user })),
     support: reactions.filter((r) => r.kind === "SUPPORT").length,
     mySupport: !!userId && reactions.some((r) => r.kind === "SUPPORT" && r.user.id === userId),
     openObjections: reactions.filter((r) => (r.kind === "OBJECTION" || r.kind === "QUESTION") && !r.answeredAt).length,

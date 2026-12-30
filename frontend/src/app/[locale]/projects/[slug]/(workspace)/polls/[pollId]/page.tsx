@@ -6,6 +6,8 @@ import { prisma } from "@/lib/prisma"
 import { canViewDraft } from "@/lib/projectVisibility";
 import { notFound } from "next/navigation";
 import { Link } from "@/i18n/navigation";
+import PollsRoom from "@/components/beslut/PollsRoom";
+import { isOnePlace } from "@/lib/featureFlags";
 import VotingForm from "./VotingForm";
 import CloseButton from "./CloseButton";
 import { isLeadRole } from "@/lib/authz";
@@ -45,6 +47,7 @@ export default async function PollDetailPage({
   await notFoundUnlessVisible(slug);
   const session = await auth();
   const userId = session?.user?.id ?? null;
+  if (await isOnePlace(userId)) return <PollsRoom slug={slug} pollId={pollId} />;
   const t = await getTranslations("PollDetailPage");
 
   const TYPE_LABELS: Record<string, string> = {

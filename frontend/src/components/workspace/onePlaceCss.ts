@@ -111,6 +111,25 @@ ${["purpose", "impact", "jobs", "solution", "metrics", "uvp", "advantage", "chan
 [data-one] [data-doc-panel] :is(li[id^="c-"], li[id^="r-"]) { border-width: 1px 0 0; border-radius: 0; background: transparent; padding: 16px 0; margin: 0; }
 [data-one] [data-doc-panel] .text-\\[11px\\] { font-size: 14.5px; text-transform: none; letter-spacing: 0; }
 [data-one] :is([data-doc-panel], [data-plain]) :is(textarea, select, input:not([type="checkbox"])) { font-size: 16px; min-height: 44px; }
+/* Beslut (#1073): the decision one opened stands in the right column on its one white surface. */
+[data-one] [data-decision-beside] { max-height: none; overflow: visible; border-radius: 24px; background: #fff; padding: 20px 20px 56px; }
+[data-one] [data-decision-beside] > div { padding-inline: 0; overflow: visible; flex: none; border-color: rgb(37 68 65 / .15); }
+[data-one] [data-decision-beside] > div:first-child { padding-top: 0; }
+[data-one] [data-decision] :is(.text-xs, .text-\\[11px\\], .text-\\[10px\\]) { font-size: 14.5px; line-height: 1.45; text-transform: none; letter-spacing: 0; }
+[data-one] [data-decision] .text-sm { font-size: 16px; line-height: 1.5; }
+[data-one] [data-decision] h2 { font-size: 26px; line-height: 1.15; }
+[data-one] [data-decision] [class*="text-dark-slate/"] { color: rgb(37 68 65 / .85); }
+[data-one] [data-decision-beside] [class*="bg-[#F6F6F3]"] { background: transparent; border-radius: 0; border-block: 1px solid rgb(37 68 65 / .15); padding: 12px 0; }
+[data-one] [data-decision-beside] [class*="bg-[#F6F6F3]"] > .flex { flex-wrap: wrap; column-gap: 12px; }
+[data-one] [data-decision-beside] [class*="bg-[#F6F6F3]"] > .h-1\\.5 { background: var(--t); height: 8px; }
+[data-one] [data-decision] :is(button.rounded-full, textarea, input) { min-height: 44px; }
+[data-one] [data-decision] :is(textarea, input) { font-size: 16px; }
+[data-one] [data-decision] [class*="text-[#C2410C]"] { color: var(--c); }
+[data-one] [data-decision-beside] button[aria-label] { width: 44px; height: 44px; margin: -10px -8px -10px auto; font-size: 26px; }
+[data-one] [data-poll-form] :is(input:not([type="checkbox"]), select, textarea) { font-size: 16px; min-height: 48px; border-radius: 10px; }
+[data-one] [data-poll-form] :is(.text-sm, .text-xs) { font-size: 16px; }
+[data-one] [data-poll-form] [class*="text-dark-slate/"] { color: rgb(37 68 65 / .85); }
+[data-one] [data-poll-form] button[type="submit"] { min-height: 48px; border-radius: 99px; background: #D14F00; padding-inline: 24px; font-weight: 700; }
 [data-one] [data-rows] { gap: 0; border-top: 1px solid rgb(37 68 65 / .15); }
 [data-one] [data-rows] > * { border-width: 0 0 1px; border-radius: 0; background: transparent; padding: 16px 0; }
 [data-one] [data-doc-list] { padding: 8px 8px 0; }

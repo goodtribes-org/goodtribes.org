@@ -9,6 +9,8 @@ import { swedishDay } from "@/lib/timelineRules";
 import { Link } from "@/i18n/navigation";
 import WorkspacePageHeader from "@/components/WorkspacePageHeader";
 import BeslutSearch from "./BeslutSearch";
+import DecisionsPage from "@/components/beslut/DecisionsPage";
+import { isOnePlace } from "@/lib/featureFlags";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string; locale: string }> }): Promise<Metadata> {
   const { slug, locale } = await params;
@@ -27,9 +29,10 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 // phase overview (/tidslinje?beslut=… or ?grind=…), where people react and
 // the decider answers. Outside the team (Niklas, 2026-12-26) a row is what was
 // decided and when, and leads to that week.
-export default async function DecisionRegisterPage({ params }: { params: Promise<{ slug: string; locale: string }> }) {
+export default async function DecisionRegisterPage({ params, searchParams }: { params: Promise<{ slug: string; locale: string }>; searchParams: Promise<{ beslut?: string; grind?: string }> }) {
   const { slug, locale } = await params;
   await notFoundUnlessVisible(slug);
+  if (await isOnePlace((await auth())?.user?.id)) return <DecisionsPage slug={slug} locale={locale} open={await searchParams} />;
   const [project, t, tPhase, tStep] = await Promise.all([
     prisma.project.findUnique({ where: { slug }, select: { id: true } }),
     getTranslations({ locale, namespace: "DecisionRegister" }),
