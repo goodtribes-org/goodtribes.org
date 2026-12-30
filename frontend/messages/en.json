@@ -5026,7 +5026,11 @@
     "aiIntro_playbook": "Get a draft of How we do it from the pilot.",
     "aiIntro_finansieringsplan": "Get suggestions for what kinds of funding fit and how it becomes recurring.",
     "aiIntro_partnerskap": "Get suggestions for who you could work with and what a partnership should cover.",
-    "aiIntro_supporters": "Get suggestions for how to look after the people around the project."
+    "aiIntro_supporters": "Get suggestions for how to look after the people around the project.",
+    "application_in_review": "being reviewed by GoodTribes",
+    "application_changes_requested": "needs changes",
+    "application_approved": "approved by GoodTribes, not sent yet",
+    "application_review_rejected": "turned down in GoodTribes' review"
   },
   "SkalaOverview": {
     "heading": "Scale",

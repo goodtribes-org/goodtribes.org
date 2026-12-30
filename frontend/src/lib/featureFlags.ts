@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { unstable_cache, revalidateTag } from "next/cache";
 import type { FeatureFlagState } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
@@ -96,14 +97,17 @@ export function evaluateFeatureFlag(state: FeatureFlagState, userIsSiteAdmin: bo
 // renders), change rarely, and are invalidated explicitly by setFeatureFlag.
 // The 30s revalidate is only a safety net for multiple pods, where a tag
 // invalidation on one pod doesn't reach the others' in-memory cache.
-export const getFeatureFlagStates = unstable_cache(
+// Read once per request: right after a change the first read still gives the
+// old state while it is fetched anew, and a page that reads twice would be
+// half old and half new.
+export const getFeatureFlagStates = cache(unstable_cache(
   async (): Promise<Record<string, FeatureFlagState>> => {
     const rows = await prisma.featureFlag.findMany({ select: { key: true, state: true } });
     return Object.fromEntries(rows.map((r) => [r.key, r.state]));
   },
   ["feature-flag-states"],
   { revalidate: 30, tags: [FEATURE_FLAGS_TAG] },
-);
+));
 
 export async function getFeatureFlagState(key: FeatureFlagKey): Promise<FeatureFlagState> {
   const states = await getFeatureFlagStates();

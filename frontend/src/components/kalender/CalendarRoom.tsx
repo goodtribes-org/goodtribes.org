@@ -6,7 +6,7 @@ import { deleteMilestone, toggleMilestone } from "@/app/[locale]/projects/[slug]
 import { Link } from "@/i18n/navigation";
 import { LINKED, Part, ROOM, RoomTop } from "@/components/ekonomi/parts";
 import { getProjectRole, isLeadRole } from "@/lib/authz";
-import { comingUp, inOrder, monthWeeks, readMonth, timeOf, type CalendarEntry } from "@/lib/calendarRoomRules";
+import { asWritten, comingUp, inOrder, monthWeeks, readMonth, timeOf, type CalendarEntry } from "@/lib/calendarRoomRules";
 import { prisma } from "@/lib/prisma";
 import { isOverdue } from "@/lib/roadmap";
 import { swedishDay } from "@/lib/timelineRules";
@@ -42,7 +42,7 @@ export default async function CalendarRoom({ slug, year, month, adding }: { slug
   const [milestones, cards, events, todos, applications, meetings, targets] = await Promise.all([
     prisma.milestone.findMany({ where: { projectId: project.id }, orderBy: [{ status: "asc" }, { dueDate: "asc" }, { createdAt: "asc" }], select: { id: true, title: true, description: true, dueDate: true, status: true } }),
     prisma.kanbanCard.findMany({ where: { projectSlug: slug, dueDate: since }, select: { id: true, title: true, dueDate: true, column: true, assignee: { select: { name: true } } } }),
-    prisma.calendarEvent.findMany({ where: { projectSlug: slug, startsAt: since }, select: { id: true, title: true, type: true, startsAt: true, endsAt: true, description: true, createdById: true } }),
+    prisma.calendarEvent.findMany({ where: { projectSlug: slug, startsAt: since }, select: { id: true, title: true, type: true, startsAt: true, endsAt: true, description: true, createdById: true, createdAt: true } }),
     team ? prisma.todoItem.findMany({ where: { list: { projectSlug: slug }, dueDate: since }, select: { id: true, title: true, dueDate: true, done: true } }) : [],
     prisma.fundingApplication.findMany({ where: { projectId: project.id, deadline: since, status: { notIn: ["submitted", "awarded", "rejected", "withdrawn"] } }, select: { id: true, deadline: true, fundingSource: { select: { name: true } } } }),
     // Meetings and their notes are the team's only, like their page (#483).
@@ -57,8 +57,9 @@ export default async function CalendarRoom({ slug, year, month, adding }: { slug
     ...todos.map((c) => ({ ...plain, id: c.id, kind: "task" as const, day: swedishDay(c.dueDate!), title: c.title, href: `${base}/tasks`, done: c.done })),
     ...applications.map((f) => ({ ...plain, id: f.id, kind: "last" as const, day: swedishDay(f.deadline!), title: f.fundingSource.name, href: `${base}/funding-applications` })),
     ...events.map((x) => {
-      const start = timeOf(x.startsAt), end = x.endsAt && swedishDay(x.endsAt) === swedishDay(x.startsAt) ? timeOf(x.endsAt) : null;
-      return { ...plain, id: x.id, kind: x.type === "meeting" ? ("meeting" as const) : x.type === "deadline" ? ("last" as const) : ("event" as const), day: swedishDay(x.startsAt), time: start && end ? `${start}–${end}` : start, title: x.title, text: x.description, removable: team && (lead || x.createdById === me) };
+      const from = asWritten(x.startsAt, x.createdAt), to = x.endsAt && asWritten(x.endsAt, x.createdAt);
+      const start = timeOf(from), end = to && swedishDay(to) === swedishDay(from) ? timeOf(to) : null;
+      return { ...plain, id: x.id, kind: x.type === "meeting" ? ("meeting" as const) : x.type === "deadline" ? ("last" as const) : ("event" as const), day: swedishDay(from), time: start && end ? `${start}–${end}` : start, title: x.title, text: x.description, removable: team && (lead || x.createdById === me) };
     }),
     ...meetings.map((m) => ({ ...plain, id: m.id, kind: "meeting" as const, day: m.heldOn.toISOString().slice(0, 10), title: m.title, href: `${base}/moten/${m.id}` })),
   ];
