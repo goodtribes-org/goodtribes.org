@@ -1,5 +1,6 @@
 "use server";
 
+import { notFoundUnlessVisible } from "@/lib/projectDraftGate";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
@@ -52,6 +53,7 @@ export async function updateValuePropositionBlock(
 }
 
 export async function getValuePropositionHistory(projectSlug: string) {
+  await notFoundUnlessVisible(projectSlug);
   return prisma.valuePropositionVersion.findMany({
     where: { projectSlug },
     orderBy: { createdAt: "desc" },

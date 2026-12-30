@@ -1,5 +1,6 @@
 "use server";
 
+import { notFoundUnlessVisible } from "@/lib/projectDraftGate";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
@@ -40,6 +41,7 @@ export async function updateImpactModelBlock(
 }
 
 export async function getImpactModelHistory(projectSlug: string) {
+  await notFoundUnlessVisible(projectSlug);
   return prisma.impactModelVersion.findMany({
     where: { projectSlug },
     orderBy: { createdAt: "desc" },
