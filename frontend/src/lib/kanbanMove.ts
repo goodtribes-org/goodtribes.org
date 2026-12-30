@@ -3,8 +3,9 @@ import { prisma } from "@/lib/prisma";
 import { markStepDoneIfCardsDone } from "@/lib/ideaStepCards";
 import { revalidatePath } from "next/cache";
 import { logActivity } from "@/lib/activity";
+import { invalidateListCache, PROJECTS_LIST_TAG } from "@/lib/listCache";
 import { publishToKanban } from "@/lib/redis";
-import { hasProjectRole, isCardClaimant, isRealMember, PROJECT_LEAD_ROLES } from "@/lib/authz";
+import { hasProjectRole, isCardClaimant, isExcludedFromProject, isRealMember, PROJECT_LEAD_ROLES } from "@/lib/authz";
 import { getPriorityTokenValue } from "@/lib/priorityTokens";
 import { mintCardCompletion, reverseCardTokens } from "@/lib/tokens";
 import { createNotification } from "@/lib/notify";
@@ -298,7 +299,7 @@ export async function moveKanbanCard(cardId: string, newColumn: string, userId: 
         url: `/projects/${card.projectSlug}/tokens`,
       });
     }
-    if (card.openToPublic) await suggestInvite(project.id, card.id);
+    if (card.openToPublic) await joinAfterFirstTask(project.id, card.id);
   }
 
   for (const revokedUserId of revokedUserIds) {
@@ -365,33 +366,47 @@ async function notifyHandedIn(projectId: string, card: { id: string; title: stri
   }
 }
 
-// A helper's first task landed in Done (#284): ask the leads whether to
-// invite them to the team. Only for someone who isn't a real member yet, and
-// only once per card. Best-effort — never undoes the move.
-async function suggestInvite(projectId: string, cardId: string) {
+// A helper's first task landed in Done: they are in the team from then on
+// (Niklas, 2026-12-30). A lead approved it, which is the yes. Someone who has
+// been in the team before, or was told no, isn't let in again by a task: then
+// the leads are asked (#284). Best-effort, never undoes the move.
+async function joinAfterFirstTask(projectId: string, cardId: string) {
   try {
     const card = await prisma.kanbanCard.findUnique({ where: { id: cardId }, select: { assigneeId: true, projectSlug: true } });
-    if (!card?.assigneeId || (await isRealMember(projectId, card.assigneeId))) return;
-    const url = `/projects/${card.projectSlug}/members?helper=${card.assigneeId}`;
-    if (await prisma.notification.findFirst({ where: { type: "first_task_invite", url }, select: { id: true } })) return;
-    const [helper, project, leads] = await Promise.all([
-      prisma.user.findUnique({ where: { id: card.assigneeId }, select: { name: true } }),
-      prisma.project.findUnique({ where: { id: projectId }, select: { title: true } }),
-      prisma.projectMember.findMany({ where: { projectId, role: { in: [...PROJECT_LEAD_ROLES] } }, select: { userId: true } }),
+    const helperId = card?.assigneeId;
+    if (!helperId || (await isRealMember(projectId, helperId)) || (await isExcludedFromProject(helperId, projectId))) return;
+    const [before, refused] = await Promise.all([
+      prisma.activityEvent.findFirst({ where: { projectId, userId: helperId, type: "member_joined" }, select: { id: true } }),
+      prisma.projectJoinRequest.findFirst({ where: { projectId, userId: helperId, status: "rejected" }, select: { id: true } }),
     ]);
+    if (before || refused) return await suggestInvite(projectId, card.projectSlug, helperId);
+
+    const followed = await prisma.projectMember.updateMany({ where: { projectId, userId: helperId, role: "FOLLOWER" }, data: { role: "MEMBER" } });
+    if (!followed.count && !(await prisma.projectMember.createMany({ data: { projectId, userId: helperId, role: "MEMBER" }, skipDuplicates: true })).count) return;
+    // A request to join that was waiting has got its answer.
+    await prisma.projectJoinRequest.updateMany({ where: { projectId, userId: helperId, status: "pending" }, data: { status: "approved" } });
+    invalidateListCache(PROJECTS_LIST_TAG);
+    await logActivity(projectId, helperId, "member_joined");
+    const project = await prisma.project.findUnique({ where: { id: projectId }, select: { title: true } });
     const { getTranslations } = await import("next-intl/server");
     const t = await getTranslations("FirstTasks");
-    await Promise.all(
-      leads.map((l) =>
-        createNotification({
-          userId: l.userId,
-          type: "first_task_invite",
-          title: t("notifyInvite", { name: helper?.name ?? t("someone"), project: project?.title ?? "" }),
-          url,
-        }),
-      ),
-    );
-  } catch {
-    // best-effort
+    await createNotification({ userId: helperId, type: "added_to_project", title: t("notifyJoinedByTask", { project: project?.title ?? "" }), url: `/projects/${card.projectSlug}` });
+  } catch (e) {
+    logger.error("first task: helper not added to the team", { cardId, error: String(e) });
   }
+}
+
+// Once per helper and project.
+async function suggestInvite(projectId: string, projectSlug: string, helperId: string) {
+  const url = `/projects/${projectSlug}/members?helper=${helperId}`;
+  if (await prisma.notification.findFirst({ where: { type: "first_task_invite", url }, select: { id: true } })) return;
+  const [helper, project, leads] = await Promise.all([
+    prisma.user.findUnique({ where: { id: helperId }, select: { name: true } }),
+    prisma.project.findUnique({ where: { id: projectId }, select: { title: true } }),
+    prisma.projectMember.findMany({ where: { projectId, role: { in: [...PROJECT_LEAD_ROLES] } }, select: { userId: true } }),
+  ]);
+  const { getTranslations } = await import("next-intl/server");
+  const t = await getTranslations("FirstTasks");
+  const title = t("notifyInvite", { name: helper?.name ?? t("someone"), project: project?.title ?? "" });
+  await Promise.all(leads.map((l) => createNotification({ userId: l.userId, type: "first_task_invite", title, url })));
 }

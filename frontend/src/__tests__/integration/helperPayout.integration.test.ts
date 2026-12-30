@@ -1,5 +1,6 @@
 // #980: a helper from outside the team who took an open first task gets
 // their tokens when a lead approves it, and a refused approval changes nothing.
+// The first one also lets them into the team (Niklas, 2026-12-30).
 import { prisma } from "@/lib/prisma";
 
 jest.mock("next/cache", () => ({ revalidatePath: jest.fn(), revalidateTag: jest.fn(), unstable_cache: (fn: unknown) => fn }));
@@ -59,5 +60,61 @@ describe("approving a first task done by someone outside the team", () => {
     }
     expect((await prisma.kanbanCard.findUniqueOrThrow({ where: { id: c.id } })).column).toBe("REVIEW");
     expect(await prisma.tokenLedger.count({ where: { kanbanCardId: c.id } })).toBe(0);
+  });
+
+  describe("and joins the team", () => {
+    const roleOf = async (userId: string) => (await prisma.projectMember.findUnique({ where: { projectId_userId: { projectId, userId } } }))?.role ?? null;
+    const joined = () => prisma.activityEvent.count({ where: { projectId, userId: helper, type: "member_joined" } });
+    const reset = async (role: "FOLLOWER" | null) => {
+      await prisma.projectMember.deleteMany({ where: { projectId, userId: helper } });
+      await prisma.activityEvent.deleteMany({ where: { projectId, userId: helper } });
+      await prisma.projectJoinRequest.deleteMany({ where: { projectId, userId: helper } });
+      if (role) await prisma.projectMember.create({ data: { projectId, userId: helper, role } });
+    };
+    const approve = async (data = {}) => {
+      const c = await card();
+      await prisma.kanbanCard.update({ where: { id: c.id }, data });
+      expect(await moveKanbanCard(c.id, "DONE", lead)).toMatchObject({ ok: true });
+    };
+
+    it.each(["FOLLOWER", null] as const)("when the first task is approved (was %s)", async (was) => {
+      await reset(was);
+      await prisma.projectJoinRequest.create({ data: { projectId, userId: helper } });
+      await approve();
+      expect([await roleOf(helper), await joined()]).toEqual(["MEMBER", 1]);
+      expect(await prisma.projectJoinRequest.count({ where: { projectId, userId: helper, status: "pending" } })).toBe(0);
+      await approve();
+      expect(await joined()).toBe(1);
+    });
+
+    it("not by handing it in, nor by a task that wasn't open", async () => {
+      await reset("FOLLOWER");
+      const c = await card();
+      await prisma.kanbanCard.update({ where: { id: c.id }, data: { column: "DOING" } });
+      expect(await moveKanbanCard(c.id, "DONE", helper)).toMatchObject({ card: { column: "REVIEW" } });
+      expect(await roleOf(helper)).toBe("FOLLOWER");
+      await approve({ openToPublic: false });
+      expect(await roleOf(helper)).toBe("FOLLOWER");
+    });
+
+    it("not again after leaving, nor after a no: then the leads are asked", async () => {
+      await reset(null);
+      await prisma.activityEvent.create({ data: { projectId, userId: helper, type: "member_joined" } });
+      await approve();
+      expect(await roleOf(helper)).toBeNull();
+      expect(await prisma.notification.count({ where: { userId: lead, type: "first_task_invite" } })).toBe(1);
+      await reset(null);
+      await prisma.projectJoinRequest.create({ data: { projectId, userId: helper, status: "rejected" } });
+      await approve();
+      expect(await roleOf(helper)).toBeNull();
+    });
+
+    it("never someone excluded from the project", async () => {
+      await reset("FOLLOWER");
+      const ban = await prisma.exclusionCase.create({ data: { reportedUserId: helper, reportedById: lead, projectId, reason: "x", status: "resolved", decision: "project_ban" } });
+      await approve();
+      expect(await roleOf(helper)).toBe("FOLLOWER");
+      await prisma.exclusionCase.delete({ where: { id: ban.id } });
+    });
   });
 });

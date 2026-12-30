@@ -14,7 +14,7 @@ const SOLID = "inline-flex min-h-12 items-center justify-center rounded-full bg-
 const LINK = "inline-flex min-h-11 items-center text-[15px] font-bold text-[var(--c)] underline underline-offset-4";
 
 /** What a lead sees of a card waiting for approval: what the person wrote, and who gets what when it is one person. */
-export type PathReview = { by: PathPerson | null; text: string | null; pays: number | null; seen: string };
+export type PathReview = { by: PathPerson | null; text: string | null; pays: number | null; seen: string; /** From outside the team: a first task approved lets them in. */ joins: boolean };
 
 // "Visa vad som gjorts" (#1000): the person's own words right above Godkänn.
 // Without words, or when several share the pay, the card itself is where to
@@ -35,7 +35,7 @@ export default function ReviewBox({ card, href, heading: H = "h2", onApproved, o
   const [error, setError] = useState<"failed" | "changed">();
   const missing = useRef<HTMLButtonElement>(null);
   const [busy, start] = useTransition();
-  const { by, text: said, pays, seen } = card.review;
+  const { by, text: said, pays, seen, joins } = card.review;
   const name = by?.name?.split(" ")[0] ?? tCard("someone");
   const act = (fn: () => Promise<object>, then: () => void) => {
     setError(undefined);
@@ -80,6 +80,7 @@ export default function ReviewBox({ card, href, heading: H = "h2", onApproved, o
               <Link href={href} className={LINK}>{t("goCard")}</Link>
             </>
           ) : <Link href={href} className={SOLID}>{t("reviewOpen")}</Link>}
+          {joins && <p className={`m-0 basis-full text-[15px] ${INK}`}>{tCard("approveJoins", { name })}</p>}
         </div>
       )}
     </div>
