@@ -14,6 +14,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
 import { usePanelFocus } from "@/lib/usePanelFocus";
 import { renderBody } from "@/lib/renderBody";
+import { sanitizeMessage } from "@/lib/sanitizeHtml";
 import { MessageComposer } from "@/app/[locale]/messages/[roomId]/MessageComposer";
 import type { ConversationItem } from "@/lib/conversations";
 
@@ -206,7 +207,7 @@ export default function ConversationsPanel() {
                   m.mine ? (
                     <div key={m.id} className="flex justify-end">
                       <div className="max-w-[85%]">
-                        <div className="rounded-2xl rounded-br-sm bg-[#12486C] px-3 py-2 text-white [&_a]:text-white [&_a]:underline [&_p]:m-0">{isBlank(m.body) ? t("attachment") : renderBody(m.body)}</div>
+                        <div className="rounded-2xl rounded-br-sm bg-[#12486C] px-3 py-2 text-white [&_a]:text-white [&_a]:underline [&_p]:m-0">{isBlank(m.body) ? t("attachment") : renderBody(sanitizeMessage(m.body))}</div>
                         <p className="mt-1 text-right text-[11px] text-dark-slate/50">{timeFmt.format(new Date(m.createdAt))}</p>
                       </div>
                     </div>
@@ -214,7 +215,7 @@ export default function ConversationsPanel() {
                     <div key={m.id} className="flex items-end gap-2">
                       <Avatar name={m.author?.name ?? null} image={m.author?.image} size={28} />
                       <div className="max-w-[85%]">
-                        <div className="rounded-2xl rounded-bl-sm bg-[#F3F1EC] px-3 py-2 [&_p]:m-0">{isBlank(m.body) ? t("attachment") : renderBody(m.body)}</div>
+                        <div className="rounded-2xl rounded-bl-sm bg-[#F3F1EC] px-3 py-2 [&_p]:m-0">{isBlank(m.body) ? t("attachment") : renderBody(sanitizeMessage(m.body))}</div>
                         <p className="mt-1 text-[11px] text-dark-slate/50">{m.author?.name ?? "?"} · {timeFmt.format(new Date(m.createdAt))}</p>
                       </div>
                     </div>

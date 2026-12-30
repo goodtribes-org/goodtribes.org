@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { Heart, Paperclip } from "lucide-react";
 import { FEED_LIKE_EMOJI } from "@/lib/feedLikeEmoji";
 import { renderBody } from "@/lib/renderBody";
+import { sanitizeMessage } from "@/lib/sanitizeHtml";
 import { act, BODY, field, muted, primary, quiet } from "../style";
 import type { MessageRow } from "./types";
 
@@ -58,7 +59,7 @@ export function MessageBody({ message, className = "" }: { message: MessageRow; 
   const blank = !message.body.replace(/<[^>]*>/g, "").trim();
   return (
     <div className={className}>
-      {!blank && <div className={BODY}>{renderBody(message.body)}</div>}
+      {!blank && <div className={BODY}>{renderBody(sanitizeMessage(message.body))}</div>}
       {!!message.attachments?.length && (
         <div className={`flex flex-wrap gap-2 ${blank ? "" : "mt-2"}`}>
           {message.attachments.map((a) => (

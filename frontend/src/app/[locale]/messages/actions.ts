@@ -23,6 +23,7 @@ import {
 import { areaName, cleanTitle, topicLines, withTitle } from "@/lib/forumRules";
 import { MESSAGE_INCLUDE } from "@/lib/forum";
 import { htmlToPreviewText } from "@/lib/renderBody";
+import { sanitizeMessage } from "@/lib/sanitizeHtml";
 import { FALLBACK_CARD_CATEGORY } from "@/lib/projectAgentRules";
 import { createCard } from "../projects/[slug]/(workspace)/kanban/actions";
 import type { Room, RoomPostingPolicy } from "@prisma/client";
@@ -74,7 +75,7 @@ function buildNotificationCopy(room: Room, senderName: string, body: string, isT
 
 export async function sendRoomMessage(
   roomId: string,
-  body: string,
+  rawBody: string,
   threadParentId?: string,
   attachmentFileIds?: string[],
   // A topic's heading in the forum (#970); ignored anywhere else.
@@ -83,6 +84,7 @@ export async function sendRoomMessage(
   const session = await auth();
   if (!session?.user?.id) throw new Error("Unauthorized");
   const userId = session.user.id;
+  const body = sanitizeMessage(rawBody);
 
   const access = await getRoomAccess(roomId, userId);
   if (!access?.canPost) throw new Error("Forbidden");
@@ -404,9 +406,10 @@ export async function toggleReaction(messageId: string, roomId: string, emoji: s
 // hasn't been soft-deleted. Deletion is modeled as an "update" too (deletedAt
 // set, body cleared) so the client can reuse the same SSE event type — see
 // publishToRoom below.
-export async function editRoomMessage(roomId: string, messageId: string, body: string, topicTitle?: string) {
+export async function editRoomMessage(roomId: string, messageId: string, rawBody: string, topicTitle?: string) {
   const session = await auth();
   if (!session?.user?.id) throw new Error("Unauthorized");
+  const body = sanitizeMessage(rawBody);
   const existing = await prisma.message.findUnique({ where: { id: messageId } });
   if (!existing || existing.roomId !== roomId) throw new Error("Not found");
   if (existing.authorId !== session.user.id) throw new Error("Forbidden");

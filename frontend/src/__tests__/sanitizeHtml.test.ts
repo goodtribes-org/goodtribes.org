@@ -1,4 +1,4 @@
-import { sanitizeHtml } from "../lib/sanitizeHtml";
+import { sanitizeHtml, sanitizeMessage } from "../lib/sanitizeHtml";
 
 // sanitizeHtml wraps isomorphic-dompurify's DOMPurify.sanitize() with its
 // default config (no custom ALLOWED_TAGS/ALLOWED_ATTR) — this is the central
@@ -86,5 +86,19 @@ describe("sanitizeHtml", () => {
     expect(() => sanitizeHtml("<p>unclosed")).not.toThrow();
     expect(sanitizeHtml("<p>unclosed")).toBe("<p>unclosed</p>");
     expect(() => sanitizeHtml("<div><span>nested unclosed")).not.toThrow();
+  });
+});
+
+describe("sanitizeMessage", () => {
+  it("cleans a message written as HTML, and keeps its mentions", () => {
+    expect(sanitizeMessage('<p>Hej<img src="x" onerror="alert(1)"></p>')).toBe('<p>Hej<img src="x"></p>');
+    expect(sanitizeMessage('  <script>alert(1)</script>')).not.toContain("script");
+    expect(sanitizeMessage('<a href="javascript:alert(1)">x</a>')).not.toContain("javascript");
+    const mention = '<p><span data-type="mention" data-id="u1">@Maja</span></p>';
+    expect(sanitizeMessage(mention)).toBe(mention);
+  });
+
+  it("leaves plain text as it was written", () => {
+    expect(sanitizeMessage("3 < 5 & <b>inte fet</b>")).toBe("3 < 5 & <b>inte fet</b>");
   });
 });
