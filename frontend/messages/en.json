@@ -11169,7 +11169,7 @@
     "because": "{text} has changed, so more may need to follow.",
     "stillYes": "Yes, it is",
     "stillNo": "No, change it",
-    "keepNew": "Keep and go on",
+    "keepNew": "Include this change",
     "stillAfterAll": "It was true after all",
     "lookQ": "Does this feel right?",
     "webelieved": "We believed",
@@ -11184,8 +11184,8 @@
       "both": "came to the insight and rewrote the texts"
     },
     "atOnce": "The new texts apply at once, as assumptions to try.",
-    "paidWhenRead": "The tokens are paid when someone else in the team has read it.",
-    "paidWhenMore": "The tokens are paid when someone more has joined the team and read it.",
+    "paidWhenRead": "The tokens are paid when someone else in the team has read it and said it’s true.",
+    "paidWhenMore": "The tokens are paid when someone more has joined the team, read it and said it’s true.",
     "oneAMonth": "One rethink per phase and month earns tokens.",
     "save": "Save the new path",
     "saving": "Saving …",
@@ -11195,8 +11195,8 @@
     "knowPolish": "Fix spelling and wording directly in the text. That earns no tokens.",
     "newPath": "Now we take a new path",
     "newPathLead": "The texts are updated. The old ones are kept, so everyone can see how you got here.",
-    "asked": "{names} have been asked to read it. The tokens are paid when {or} has answered. You don’t have to wait to go on.",
-    "inviteToRead": "Invite someone to read it. Then your tokens are paid, and you have someone to think with.",
+    "asked": "{names} have been asked to read it. The tokens are paid when {or} has said it’s true. You don’t have to wait to go on.",
+    "inviteToRead": "Invite someone to read it. When someone has said it’s true your tokens are paid, and you have someone to think with.",
     "noTokens": "This phase already has a rethink that earns tokens this month. This one is part of your journey but earns no tokens.",
     "invite": "Invite someone",
     "tryFirst": "What do we try first?",
@@ -11228,11 +11228,25 @@
     "answer": "Answer",
     "seeQuestions": "See the question",
     "error": {
-      "changed": "Someone changed one of the texts after you opened this page. The new text is shown under Before. Have a look and save again.",
+      "changed": "One of the texts has changed since you opened this page. Have a look and choose what should apply.",
       "invalid": "Something is missing. Go back and check that every text is filled in and changed.",
       "not_allowed": "You can’t do this right now.",
       "failed": "It couldn’t be saved. Try again.",
-      "gone": "Someone else has already read it and paid the tokens."
+      "gone": "Someone else has already read it and paid the tokens.",
+      "account": "You are signed in with a different account than when this page was opened. Reload the page.",
+      "opened": "The project has become open to everyone since you opened this page. Read it through once more before you save."
+    },
+    "openAll": "Everyone can read this and see your names and tokens.",
+    "questionOpen": "Everyone can read your question and see your name.",
+    "newer": "{text} was changed while you were writing",
+    "yourWords": "What you wrote",
+    "useMine": "Use my text",
+    "keepTheirs": "Keep the new one",
+    "where": {
+      "canvas": "The text is in the canvas.",
+      "customer": "The text is in the customer model.",
+      "vp": "The text is in the value proposition.",
+      "impact": "The text is in the impact model."
     }
   }
 }

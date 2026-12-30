@@ -7,7 +7,7 @@ import { auth } from "@/auth";
 import { getCanvasFieldLabels } from "@/lib/canvasFieldLabels";
 import { prisma } from "@/lib/prisma";
 import { notFoundUnlessVisible } from "@/lib/projectDraftGate";
-import { mayRethink, rethinkTexts, teamOf, textBefore } from "@/lib/rethinks";
+import { mayRethink, paidThisMonth, rethinkTexts, teamOf, textBefore } from "@/lib/rethinks";
 import RethinkForm from "./RethinkForm";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string; locale: string }> }): Promise<Metadata> {
@@ -23,11 +23,11 @@ export default async function RethinkPage({ params, searchParams }: { params: Pr
   const [{ slug, locale }, { ruta }] = await Promise.all([params, searchParams]);
   await notFoundUnlessVisible(slug);
   const userId = (await auth())?.user?.id;
-  const project = await prisma.project.findUnique({ where: { slug }, select: { id: true, slug: true, publishedAt: true, removedAt: true } });
+  const project = await prisma.project.findUnique({ where: { slug }, select: { id: true, slug: true, phase: true, publishedAt: true, removedAt: true } });
   if (!project) notFound();
   if (!userId || project.removedAt || !(await mayRethink(project.id, userId))) redirect(`/${locale}/projects/${slug}/arbetsyta`);
   const labels = await getCanvasFieldLabels(locale);
-  const [values, team] = await Promise.all([rethinkTexts(project.id, Object.keys(labels)), teamOf(project.id)]);
+  const [values, team, taken] = await Promise.all([rethinkTexts(project.id, Object.keys(labels)), teamOf(project.id), paidThisMonth(project.id, project.phase)]);
   const choices = Object.keys(labels).filter((k) => k.startsWith("leanCanvas.") && values[k]);
   if (!choices.length) redirect(`/${locale}/projects/${slug}/lean-canvas`);
   const before = ruta && values[ruta] ? await textBefore(project, ruta, userId) : null;
@@ -41,6 +41,7 @@ export default async function RethinkPage({ params, searchParams }: { params: Pr
       choices={choices}
       saved={ruta && before ? { field: ruta, before } : null}
       open={!!project.publishedAt}
+      taken={taken}
     />
   );
 }

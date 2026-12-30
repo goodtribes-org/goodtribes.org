@@ -11169,7 +11169,7 @@
     "because": "{text} har ändrats. Då kan mer behöva följa med.",
     "stillYes": "Ja, den stämmer",
     "stillNo": "Nej, ändra",
-    "keepNew": "Spara och gå vidare",
+    "keepNew": "Ta med ändringen",
     "stillAfterAll": "Den stämde ändå",
     "lookQ": "Känns det rätt?",
     "webelieved": "Vi trodde",
@@ -11184,8 +11184,8 @@
       "both": "kom med insikten och skrev om texterna"
     },
     "atOnce": "De nya texterna gäller direkt, som antaganden att pröva.",
-    "paidWhenRead": "Tokens delas ut när någon annan i teamet har läst.",
-    "paidWhenMore": "Tokens delas ut när någon mer är med i teamet och har läst.",
+    "paidWhenRead": "Tokens delas ut när någon annan i teamet har läst och sagt att det stämmer.",
+    "paidWhenMore": "Tokens delas ut när någon mer är med i teamet, har läst och sagt att det stämmer.",
     "oneAMonth": "Ett omtänk per fas och månad ger tokens.",
     "save": "Spara den nya vägen",
     "saving": "Sparar …",
@@ -11195,8 +11195,8 @@
     "knowPolish": "Stavfel och putsning ändrar ni direkt i texten. Det ger inga tokens.",
     "newPath": "Nu går vi en ny väg",
     "newPathLead": "Texterna är uppdaterade. De gamla finns kvar, så att alla kan se hur ni kom hit.",
-    "asked": "{names} har fått en fråga om att läsa. Tokens delas ut när {or} har svarat. Ni behöver inte vänta på det för att fortsätta.",
-    "inviteToRead": "Bjud in någon att läsa. Då delas era tokens ut, och ni får någon att tänka tillsammans med.",
+    "asked": "{names} har fått en fråga om att läsa. Tokens delas ut när {or} har sagt att det stämmer. Ni behöver inte vänta på det för att fortsätta.",
+    "inviteToRead": "Bjud in någon att läsa. När någon har sagt att det stämmer delas era tokens ut, och ni får någon att tänka tillsammans med.",
     "noTokens": "Den här fasen har redan ett omtänk som ger tokens den här månaden. Det här räknas in i er resa, men ger inga tokens.",
     "invite": "Bjud in någon",
     "tryFirst": "Vad prövar vi först?",
@@ -11228,11 +11228,25 @@
     "answer": "Svara",
     "seeQuestions": "Se frågan",
     "error": {
-      "changed": "Någon har ändrat en av texterna sedan du öppnade sidan. Den nya texten visas under Förut. Titta igenom och spara igen.",
+      "changed": "En av texterna har ändrats sedan du öppnade sidan. Titta igenom och välj vad som ska gälla.",
       "invalid": "Något saknas. Gå tillbaka och kontrollera att alla texter är ifyllda och ändrade.",
       "not_allowed": "Du kan inte göra det här just nu.",
       "failed": "Det gick inte att spara. Försök igen.",
-      "gone": "Någon annan har redan läst och delat ut tokens."
+      "gone": "Någon annan har redan läst och delat ut tokens.",
+      "account": "Du är inloggad med ett annat konto än när sidan öppnades. Ladda om sidan.",
+      "opened": "Projektet har blivit öppet för alla sedan du öppnade sidan. Läs igenom en gång till innan du sparar."
+    },
+    "openAll": "Alla kan läsa det här och se era namn och tokens.",
+    "questionOpen": "Alla kan läsa din fråga och se ditt namn.",
+    "newer": "{text} har ändrats medan du skrev",
+    "yourWords": "Det du har skrivit",
+    "useMine": "Använd min text",
+    "keepTheirs": "Behåll den nya",
+    "where": {
+      "canvas": "Texten finns i canvasen.",
+      "customer": "Texten finns i kundmodellen.",
+      "vp": "Texten finns i värdeerbjudandet.",
+      "impact": "Texten finns i impactmodellen."
     }
   }
 }

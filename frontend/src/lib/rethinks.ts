@@ -29,9 +29,12 @@ export type RethinkInput = {
   learned: string;
   how: string;
   insightById: string;
+  /** Whose page it was, and whether it said that everyone can read it. */
+  me: string;
+  open: boolean;
   changes: { field: string; seen: string; after: string; saved?: boolean }[];
 };
-export type RethinkResult = { ok: true; id: string } | { ok: false; error: "not_allowed" | "invalid" | "changed" };
+export type RethinkResult = { ok: true; id: string } | { ok: false; error: "not_allowed" | "invalid" | "changed" | "account" | "opened" };
 
 class Changed extends Error {}
 
@@ -54,15 +57,15 @@ export async function mayRethink(projectId: string, userId: string | null | unde
  * under a week old and no rethink has been written since. Read from the
  * canvas's own history, never from the browser.
  */
-export async function textBefore(project: { id: string; slug: string }, field: string, userId: string): Promise<string | null> {
+export async function textBefore(project: { id: string; slug: string }, field: string, userId: string, db: Prisma.TransactionClient = prisma): Promise<string | null> {
   const target = parseProposableField(field);
   if (target?.entity !== "leanCanvas") return null;
   const key = target.key as (typeof LEAN_CANVAS_STORED_FIELDS)[number];
   const since = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
   const [canvas, versions, last] = await Promise.all([
-    prisma.leanCanvas.findUnique({ where: { projectSlug: project.slug } }),
-    prisma.leanCanvasVersion.findMany({ where: { projectSlug: project.slug }, orderBy: { createdAt: "desc" }, take: 60 }),
-    prisma.rethink.findFirst({ where: { projectId: project.id }, orderBy: { createdAt: "desc" }, select: { createdAt: true } }),
+    db.leanCanvas.findUnique({ where: { projectSlug: project.slug } }),
+    db.leanCanvasVersion.findMany({ where: { projectSlug: project.slug }, orderBy: { createdAt: "desc" }, take: 60 }),
+    db.rethink.findFirst({ where: { projectId: project.id }, orderBy: { createdAt: "desc" }, select: { createdAt: true } }),
   ]);
   const at = versions.findIndex((v) => v[key] !== canvas?.[key]);
   const change = versions[at - 1];
@@ -84,8 +87,11 @@ export async function boxBefore(project: { id: string; slug: string }, field: st
 }
 
 export async function saveRethink(userId: string, slug: string, input: RethinkInput, texts: { title: (fields: string[]) => string }): Promise<RethinkResult> {
-  const project = await prisma.project.findUnique({ where: { slug }, select: { id: true, slug: true, title: true, phase: true, removedAt: true } });
+  const project = await prisma.project.findUnique({ where: { slug }, select: { id: true, slug: true, title: true, phase: true, removedAt: true, publishedAt: true } });
+  if (input.me !== userId) return { ok: false, error: "account" };
   if (!project || project.removedAt || !(await mayRethink(project.id, userId))) return { ok: false, error: "not_allowed" };
+  // Published since the page was opened: the person is told before it is read by everyone.
+  if (project.publishedAt && input.open !== true) return { ok: false, error: "opened" };
   const believed = typeof input.believed === "string" ? input.believed.trim() : "";
   const learned = typeof input.learned === "string" ? input.learned.trim() : "";
   const how = RETHINK_HOW.find((h) => h === input.how) as RethinkHow | undefined;
@@ -94,7 +100,7 @@ export async function saveRethink(userId: string, slug: string, input: RethinkIn
   const team = await teamOf(project.id);
   if (!team.some((m) => m.id === userId) || !team.some((m) => m.id === input.insightById)) return { ok: false, error: "invalid" };
 
-  const changes: (RethinkChange & { seen: string; entity: Entity; key: string })[] = [];
+  const changes: (RethinkChange & { seen: string; saved: boolean; entity: Entity; key: string })[] = [];
   for (const c of input.changes) {
     const target = typeof c?.field === "string" ? parseProposableField(c.field) : null;
     if (!target || !isEntity(target.entity) || typeof c.seen !== "string" || typeof c.after !== "string") return { ok: false, error: "invalid" };
@@ -103,13 +109,16 @@ export async function saveRethink(userId: string, slug: string, input: RethinkIn
     const before = c.saved ? await textBefore(project, c.field, userId) : c.seen;
     if (before === null) return { ok: false, error: "changed" };
     if (before.trim() === after) return { ok: false, error: "invalid" };
-    changes.push({ field: c.field, before, after, seen: c.seen, entity: target.entity, key: target.key });
+    changes.push({ field: c.field, before, after, seen: c.seen, saved: !!c.saved, entity: target.entity, key: target.key });
   }
 
-  const now = new Date();
-  const phase = cardPhaseFor(project.phase) as ProjectPhase;
-  const payKey = payKeyFor(phase, now);
   const save = () => prisma.$transaction(async (tx) => {
+    // One rethink at a time in a project, so that a change is told, and paid, once.
+    const [{ phase: at }] = await tx.$queryRaw<{ phase: ProjectPhase }[]>`SELECT "phase" FROM "Project" WHERE "id" = ${project.id} FOR NO KEY UPDATE`;
+    const now = new Date();
+    const phase = cardPhaseFor(at) as ProjectPhase;
+    const payKey = payKeyFor(phase, now);
+    for (const c of changes) if (c.saved && (await textBefore(project, c.field, userId, tx)) !== c.before) throw new Changed();
     for (const entity of ENTITIES) {
       const mine = changes.filter((c) => c.entity === entity);
       if (!mine.length) continue;
@@ -123,7 +132,7 @@ export async function saveRethink(userId: string, slug: string, input: RethinkIn
       if (mine.every((c) => c.seen === c.after)) continue;
       if (entity === "leanCanvas") {
         const row = await tx.leanCanvas.findUniqueOrThrow({ where: { projectSlug: slug } });
-        await tx.leanCanvasVersion.create({ data: { projectSlug: slug, savedById: userId, ...Object.fromEntries(LEAN_CANVAS_STORED_FIELDS.map((f) => [f, row[f]])) } });
+        await tx.leanCanvasVersion.create({ data: { projectSlug: slug, savedById: userId, createdAt: now, ...Object.fromEntries(LEAN_CANVAS_STORED_FIELDS.map((f) => [f, row[f]])) } });
       } else if (entity === "valueProposition") {
         const row = await tx.valueProposition.findUniqueOrThrow({ where: { projectSlug: slug } });
         await tx.valuePropositionVersion.create({ data: { projectSlug: slug, savedById: userId, ...Object.fromEntries(VALUE_PROPOSITION_FIELDS.map((f) => [f, row[f]])) } });
@@ -143,8 +152,7 @@ export async function saveRethink(userId: string, slug: string, input: RethinkIn
 
   let saved: Awaited<ReturnType<typeof save>>;
   try {
-    // Two at once for the same month: the slower one is saved without tokens.
-    saved = await save().catch((e: Prisma.PrismaClientKnownRequestError) => (e?.code === "P2002" ? save() : Promise.reject(e)));
+    saved = await save();
   } catch (e) {
     if (e instanceof Changed) return { ok: false, error: "changed" };
     throw e;
@@ -170,6 +178,11 @@ export async function saveRethink(userId: string, slug: string, input: RethinkIn
     logger.error("rethink: follow-up failed", { rethinkId: saved.id, error: String(e) });
   }
   return { ok: true, id: saved.id };
+}
+
+/** Has this phase already had the rethink that pays this month? */
+export async function paidThisMonth(projectId: string, phase: ProjectPhase): Promise<boolean> {
+  return (await prisma.rethink.count({ where: { projectId, payKey: payKeyFor(cardPhaseFor(phase) as ProjectPhase, new Date()) } })) > 0;
 }
 
 export const rethinkHref = (slug: string, id: string) => `/projects/${slug}/tankt-om/${id}`;
