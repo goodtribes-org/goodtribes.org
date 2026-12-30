@@ -1,4 +1,6 @@
 // "Vi har tänkt om" (#1100): the texts, one paid rethink per phase and month, and paid once by someone else.
+import { readFileSync } from "fs";
+import { join } from "path";
 import { prisma } from "@/lib/prisma";
 
 jest.mock("next/cache", () => ({ revalidatePath: jest.fn(), revalidateTag: jest.fn(), unstable_cache: (f: unknown) => f }));
@@ -22,6 +24,14 @@ const canvas = () => prisma.leanCanvas.findUniqueOrThrow({ where: { projectSlug:
 const ledger = () => prisma.tokenLedger.findMany({ where: { projectSlug: slug }, select: { userId: true, tokens: true }, orderBy: { tokens: "asc" } });
 
 beforeAll(async () => {
+  // CI builds its database from the schema, which can't say a CHECK: add the migration's own.
+  const sql = readFileSync(join(process.cwd(), "prisma/migrations/20261230230000_rethinks/migration.sql"), "utf8");
+  const checks = [...sql.matchAll(/ALTER TABLE "Rethink" ADD CONSTRAINT "(\w+)" CHECK[^;]+;/g)];
+  if (checks.length !== 2) throw new Error("the migration's checks are missing");
+  for (const [add, name] of checks) {
+    await prisma.$executeRawUnsafe(`ALTER TABLE "Rethink" DROP CONSTRAINT IF EXISTS "${name}"`);
+    await prisma.$executeRawUnsafe(add);
+  }
   for (const k of ["Leila", "Amir", "Sara", "Ute"]) ids[k] = (await prisma.user.create({ data: { email: `${k}-${s}@test.goodtribes.org`, name: k } })).id;
   project = { id: (await prisma.project.create({ data: { slug, title: "Lunchresterna", ownerId: ids.Leila, tags: [], sdgGoals: [], publishedAt: new Date() } })).id, slug };
 });
