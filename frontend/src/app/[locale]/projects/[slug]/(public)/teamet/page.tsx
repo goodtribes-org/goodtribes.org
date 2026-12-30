@@ -9,6 +9,8 @@ import { getTranslations } from "next-intl/server";
 import { STEWARD } from "@/lib/aiAgents";
 import { githubWorkCounts } from "@/lib/githubWork";
 import { auth } from "@/auth";
+import TeamRoom from "@/components/teamet/TeamRoom";
+import { isOnePlace } from "@/lib/featureFlags";
 import { prisma } from "@/lib/prisma";
 import { notFoundUnlessVisible } from "@/lib/projectDraftGate";
 import { getProjectRole, isLeadRole, isSiteAdmin } from "@/lib/authz";
@@ -33,6 +35,7 @@ const ORDER: Record<string, number> = { FOUNDER: 0, ADMIN: 1, MEMBER: 2 };
 export default async function TeamPage({ params }: { params: Promise<{ slug: string; locale: string }> }) {
   const { slug, locale } = await params;
   await notFoundUnlessVisible(slug);
+  if (await isOnePlace((await auth())?.user?.id)) return <TeamRoom slug={slug} />;
   const [session, t, tVeto] = await Promise.all([auth(), getTranslations({ locale, namespace: "ProjectPublic" }), getTranslations({ locale, namespace: "FounderVeto" })]);
   const project = await prisma.project.findUnique({
     where: { slug },

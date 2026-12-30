@@ -7,6 +7,8 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma"
 import { auth } from "@/auth";
+import EarlierRoom from "@/components/teamet/EarlierRoom";
+import { isOnePlace } from "@/lib/featureFlags";
 import { getTranslations } from "next-intl/server";
 import { PROJECT_LEAD_ROLES } from "@/lib/authz";
 import { archiveProject } from "./actions";
@@ -27,6 +29,7 @@ export default async function AlumniPage({ params }: { params: Promise<{ slug: s
   await notFoundUnlessVisible(slug);
   const t = await getTranslations("AlumniPage");
   const session = await auth();
+  if (await isOnePlace(session?.user?.id)) return <EarlierRoom slug={slug} />;
 
   const [project, alumni, maturity] = await Promise.all([
     prisma.project.findUnique({

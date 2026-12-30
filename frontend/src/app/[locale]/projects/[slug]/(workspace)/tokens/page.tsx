@@ -1,5 +1,8 @@
 export const dynamic = "force-dynamic";
 
+import { auth } from "@/auth";
+import TokensRoom from "@/components/teamet/TokensRoom";
+import { isOnePlace } from "@/lib/featureFlags";
 import { notFoundUnlessVisible } from "@/lib/projectDraftGate";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -28,6 +31,7 @@ export default async function TokensPage({
 }) {
   const { slug } = await params;
   await notFoundUnlessVisible(slug);
+  if (await isOnePlace((await auth())?.user?.id)) return <TokensRoom slug={slug} />;
   const t = await getTranslations("TokensPage");
 
   const project = await prisma.project.findUnique({
