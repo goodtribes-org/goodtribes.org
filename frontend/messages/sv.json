@@ -10205,7 +10205,6 @@
       "results": "Resultat",
       "forum": "Forum",
       "faq": "Frågor och svar",
-      "comments": "Kommentarer",
       "groundwork": "Underlag",
       "wiki": "Wiki",
       "files": "Filer",
@@ -10277,7 +10276,11 @@
         "impact": "Hur det vi gör leder till förändring",
         "scan": "Vad andra redan gör",
         "interviews": "Vad människor har berättat för oss"
-      }
+      },
+      "nothingYet": "Här har vi inte skrivit något än.",
+      "scanStrengths": "Det vi är bra på",
+      "scanGap": "Det som saknas i dag",
+      "interviewsTeam": "Bara teamet kan läsa vad människor har berättat."
     },
     "first": {
       "follow": "Få nyheter",
@@ -10380,12 +10383,21 @@
     },
     "talk": {
       "title": "Samtal",
-      "introOpen": "Här pratar vi om projektet. Alla kan läsa.",
+      "introOpen": "Säg vad du tycker, berätta något eller ställ en fråga. Alla kan läsa.",
       "introTeam": "Här pratar vi om projektet. Bara teamet kan läsa, eftersom projektet inte är publicerat.",
-      "teamWrites": "Det är teamet som skriver här.",
+      "teamWrites": "Här är det teamet som skriver.",
       "askInstead": "Undrar du något? Fråga oss",
       "allTopics": "Alla ämnen",
-      "close": "Stäng samtalet"
+      "close": "Stäng samtalet",
+      "writeInstead": "Skriv i forumet",
+      "loginFirst": "Vill du svara?",
+      "loginWrite": "Logga in och skriv",
+      "team": "Teamet",
+      "guestHint": "Säg hej, tyck till eller fråga något. Teamet får veta att du har skrivit.",
+      "guestPlaceholder": "En tanke, en fråga eller något du kan hjälpa till med",
+      "earlier": "{count, plural, one {Läs # tidigare kommentar} other {Läs # tidigare kommentarer}}",
+      "earlierTitle": "Tidigare kommentarer",
+      "earlierIntro": "Det här skrev vi innan samtalen samlades i forumet. Allt nytt skriver vi där."
     },
     "faq": {
       "title": "Frågor och svar",
@@ -10403,6 +10415,42 @@
       "removeYes": "Ja, ta bort",
       "failed": "Det gick inte. Försök igen.",
       "talkNow": "Det vi pratar om"
+    },
+    "docs": {
+      "comments": "Kommentarer",
+      "proposals": "Förslag",
+      "history": "Tidigare versioner",
+      "close": "Stäng",
+      "someone": "Någon",
+      "failed": "Det gick inte att hämta. Försök igen om en stund.",
+      "loading": "Hämtar …",
+      "noVersions": "Det finns inga tidigare versioner än.",
+      "allVersions": "Alla versioner",
+      "savedBy": "Så här stod det {date}. {name} sparade.",
+      "emptyVersion": "Då var allt tomt.",
+      "proposalsLead": "Så här vill andra ändra texten. Du bestämmer vad som används.",
+      "proposalsOwn": "Vill du ändra något? Skriv hur du tycker att det ska stå, så tar teamet ställning.",
+      "noProposals": "Inga förslag väntar just nu.",
+      "open": "Öppna {title}",
+      "inShort": "{title} i korthet",
+      "wikiWhat": "Wiki: sidor vi skriver tillsammans.",
+      "wikiSwitch": "Byt sida",
+      "wikiPages": "Alla sidor",
+      "wikiComments": "Kommentarer",
+      "files": "Filer",
+      "filesWhat": "Bilder, dokument och annat vi behöver ha till hands. Bara vi i teamet ser dem.",
+      "filesTeam": "Bara teamet kan se filerna.",
+      "noFiles": "Här finns inga filer än. Ladda upp den första.",
+      "noPreview": "Den här filen kan inte visas här. Ladda ner den för att öppna den.",
+      "lead": {
+        "canvas": "Hela idén på en sida: vad vi vill, vilka vi finns till för och hur det går ihop.",
+        "customer": "Vilka vi finns till för, vad de behöver och hur de klarar sig i dag.",
+        "value": "Vad människor behöver, och hur det vi gör svarar mot det.",
+        "impact": "Steg för steg från problemet, genom det vi gör, till den förändring vi vill se.",
+        "scan": "Vad andra redan gör, vad som händer runt omkring oss och vilka vi kan samarbeta med.",
+        "interviews": "Vad människor har berättat för oss. Bara teamet läser det här."
+      },
+      "whole": "Om hela dokumentet"
     }
   }
 }

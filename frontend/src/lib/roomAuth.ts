@@ -1,5 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { getProjectRole, isLeadRole, isSiteAdmin } from "@/lib/authz";
+import { isOnePlace } from "@/lib/featureFlags";
+import { areaKey } from "@/lib/forumRules";
 import { PUBLIC_PROJECT_WHERE } from "@/lib/projectVisibility";
 import type { Room } from "@prisma/client";
 
@@ -7,6 +9,8 @@ export type RoomAccess = {
   room: Room;
   canRead: boolean;
   canPost: boolean;
+  /** Writes here without being in the project (its general room, #1073). */
+  asGuest?: boolean;
 };
 
 // PROJECT_CHANNEL/ORG_CHANNEL access is always re-checked live against
@@ -18,9 +22,10 @@ export type RoomAccess = {
 // A project's rooms are as open as the project: a published one's are readable
 // by anyone, a draft's, a removed one's or a hidden one's only by its real
 // members and site admins (#970; a draft's rooms used to be readable by link).
+const isOpenProject = async (projectId: string) => (await prisma.project.count({ where: { id: projectId, ...PUBLIC_PROJECT_WHERE } })) > 0;
 async function canReadProjectRooms(projectId: string, role: string | null, userId: string | null): Promise<boolean> {
   if (role && role !== "FOLLOWER") return true;
-  if ((await prisma.project.count({ where: { id: projectId, ...PUBLIC_PROJECT_WHERE } })) > 0) return true;
+  if (await isOpenProject(projectId)) return true;
   return !!userId && isSiteAdmin(userId);
 }
 
@@ -28,7 +33,8 @@ async function canReadProjectRooms(projectId: string, role: string | null, userI
 // PROJECT_CHANNEL on a public project is readable by anyone (matching every
 // other project workspace surface — updates, wiki, tasks, etc. — which are
 // already public-viewable), but posting/reacting always requires an actual
-// membership role, which in turn requires being logged in.
+// membership role, which in turn requires being logged in (one exception: the
+// general room, see below).
 export async function getRoomAccess(roomId: string, userId: string | null): Promise<RoomAccess | null> {
   const room = await prisma.room.findUnique({ where: { id: roomId } });
   if (!room) return null;
@@ -49,9 +55,13 @@ export async function getRoomAccess(roomId: string, userId: string | null): Prom
   if (room.type === "PROJECT_CHANNEL") {
     if (!room.projectId) return { room, canRead: false, canPost: false };
     const role = userId ? await getProjectRole(room.projectId, userId) : null;
-    // Not a member (or not logged in at all): readable when the project is, but never postable.
+    // Not a member (or not logged in at all): readable when the project is.
+    // What used to be a comment on a project is a topic in its general room
+    // (#1073, Niklas 2026-12-30), so there anyone logged in may write too.
     if (!role || role === "FOLLOWER") {
-      return { room, canRead: await canReadProjectRooms(room.projectId, role, userId), canPost: false };
+      if (!(await isOpenProject(room.projectId))) return { room, canRead: !!userId && (await isSiteAdmin(userId)), canPost: false };
+      const asGuest = !!userId && room.postingPolicy === "ALL_MEMBERS" && areaKey(room.name) === "general" && (await isOnePlace(userId));
+      return { room, canRead: true, canPost: asGuest, asGuest };
     }
     const isLead = isLeadRole(role);
     const canPost = room.postingPolicy === "LEADS_ONLY" ? isLead : true;

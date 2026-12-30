@@ -50,9 +50,8 @@ export const ROOMS: Room[] = [
     key: "talk",
     icon: MessagesSquare,
     pages: [
-      { path: "/samtal", label: "forum", also: ["/kanaler"] },
+      { path: "/samtal", label: "forum", also: ["/kanaler", "/kommentarer"] },
       { path: "/faq", label: "faq" },
-      { path: "/kommentarer", label: "comments" },
     ],
   },
   {

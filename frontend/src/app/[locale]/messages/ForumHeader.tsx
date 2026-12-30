@@ -6,6 +6,7 @@ import LoginLink from "./LoginLink";
 import { ArrowLeft, Globe, Lock } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import type { ForumPlace } from "@/lib/forum";
+import { areaKey, loginToWrite } from "@/lib/forumRules";
 import { DISPLAY } from "../projects/[slug]/pageStyle";
 import { useForumLinks, useFrame } from "./ConversationsFrame";
 import { backButton, Faces, headRow, Mark, muted, quiet } from "./style";
@@ -41,8 +42,14 @@ export function WhyNotWrite({ place, me, room }: { place: ForumPlace; me: string
   const t = useTranslations("Forum");
   const tRoom = useTranslations("OnePlace.talk");
   const { inside } = useForumLinks(place);
-  // In the project (#1073) it is said as it is: a login alone isn't enough to write, but anyone may ask.
-  if (inside && !place.isMember) return <p className="m-0 shrink-0 py-3 text-[16px] text-dark-slate/85">{tRoom("teamWrites")} <Link href={`/projects/${place.slug}/faq`} className="font-semibold text-[var(--c)] underline underline-offset-4">{tRoom("askInstead")}</Link></p>;
+  // In the project (#1073) anyone logged in writes in the general room; the other rooms are the team's.
+  if (inside && !place.isMember) {
+    const open = place.rooms.some((r) => areaKey(r.name) === "general");
+    const [text, href, label] = !me ? [tRoom("loginFirst"), loginToWrite(place.slug), tRoom("loginWrite")]
+      : open && place.rooms.some((r) => r.canPost) ? [tRoom("teamWrites"), `/projects/${place.slug}/samtal?nytt=1`, tRoom("writeInstead")]
+      : [tRoom("teamWrites"), `/projects/${place.slug}/faq`, tRoom("askInstead")];
+    return <p className="m-0 shrink-0 py-3 text-[16px] text-dark-slate/85">{text} <Link href={href} className="font-semibold text-[var(--c)] underline underline-offset-4">{label}</Link></p>;
+  }
   const link = "font-semibold text-seagrass underline";
   return (
     <p className={`mx-4 my-3 shrink-0 rounded-2xl bg-[#EEF4F0] px-4 py-3 text-base text-dark-slate sm:mx-6`}>

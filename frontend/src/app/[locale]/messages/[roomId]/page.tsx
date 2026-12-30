@@ -4,6 +4,7 @@ import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { redirect, notFound } from "next/navigation";
 import { getForumList, getForumPlace, getTopic, MESSAGE_INCLUDE } from "@/lib/forum";
+import { isOnePlace } from "@/lib/featureFlags";
 import { getRoomAccess } from "@/lib/roomAuth";
 import { getRoomMentionables } from "@/lib/rooms";
 import ForumPage, { forumMentionables } from "../ForumPage";
@@ -30,6 +31,8 @@ export default async function RoomPage({ params, searchParams }: { params: Promi
   if (access.room.type === "PROJECT_CHANNEL" || access.room.type === "ORG_CHANNEL") {
     const place = await getForumPlace({ roomId }, userId);
     if (!place) notFound();
+    // Someone who writes from outside has the project's own page for it (#1073).
+    if (place.kind === "project" && !place.isMember && (await isOnePlace(userId))) redirect(`/projects/${place.slug}/samtal?rum=${roomId}${one("m") ?? one("thread") ? `&m=${one("m") ?? one("thread")}` : ""}`);
     const wanted = one("m") ?? one("thread");
     const found = wanted ? await getTopic(roomId, wanted) : null;
     if (!found) return <ForumPage place={place} userId={userId} roomId={roomId} writing={one("nytt") !== null} show={Number(one("visa")) || 0} />;

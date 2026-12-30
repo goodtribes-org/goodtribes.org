@@ -21,7 +21,7 @@ import { MessageComposer } from "./MessageComposer";
 import type { MessageRow } from "./types";
 
 // One topic: the heading, what was written, and the answers under it.
-export default function TopicView({ place, roomId, topic: first, answers: initial, focusId, me, mentionables }: { place: ForumPlace; roomId: string; topic: MessageRow; answers: MessageRow[]; focusId: string | null; me: string | null; mentionables: MentionItem[] }) {
+export default function TopicView({ place, roomId, topic: first, answers: initial, focusId, me, mentionables, team = [] }: { place: ForumPlace; roomId: string; topic: MessageRow; answers: MessageRow[]; focusId: string | null; me: string | null; mentionables: MentionItem[]; /** Which of the writers are in the project, when others write too (#1073). */ team?: string[] }) {
   const t = useTranslations("Forum");
   const tRoom = useTranslations("OnePlace.talk");
   const router = useRouter();
@@ -99,6 +99,7 @@ export default function TopicView({ place, roomId, topic: first, answers: initia
     </div>
   );
   const lines = topicLines(topic);
+  const badge = (id: string) => team.includes(id) && <span className="ml-2 rounded-full bg-[var(--t)] px-2 py-0.5 text-[13px] font-semibold text-[var(--c)]">{tRoom("team")}</span>;
   // Inside the project (#1073): beside the topics where there is room, otherwise in their place.
   const beside = !!useWideAsideSlot() && links.inside;
   const Heading = !links.inside ? "h3" : beside ? "h2" : "h1";
@@ -117,7 +118,7 @@ export default function TopicView({ place, roomId, topic: first, answers: initia
         <article id={`msg-${topicId}`}>
           <div className={`flex items-center gap-3 ${beside ? "pr-12" : ""}`}>
             <Face name={topic.author.name} image={topic.author.image} size={44} />
-            <p className={`text-base ${muted}`} suppressHydrationWarning><b className="block font-semibold text-dark-slate">{topic.author.name ?? "?"}{topic.isAi && <span className={`font-normal ${muted}`}>, {t("helper")}</span>}</b>{whenLabel(topic.createdAt, locale)} · {area}</p>
+            <p className={`text-base ${muted}`} suppressHydrationWarning><b className="block font-semibold text-dark-slate">{topic.author.name ?? "?"}{badge(topic.authorId)}{topic.isAi && <span className={`font-normal ${muted}`}>, {t("helper")}</span>}</b>{whenLabel(topic.createdAt, locale)} · {area}</p>
           </div>
           {editing === topicId ? <EditMessage message={topic} onSave={save(topic)} onCancel={() => setEditing(null)} /> : (
             <>
@@ -135,7 +136,7 @@ export default function TopicView({ place, roomId, topic: first, answers: initia
             <li key={a.id} id={`msg-${a.id}`} className={`flex gap-3 rounded-2xl transition-shadow ${lit === a.id ? "ring-2 ring-seagrass ring-offset-4" : ""}`}>
               <Face name={a.author.name} image={a.author.image} />
               <div className={`min-w-0 flex-1 ${a.isAi ? "rounded-2xl border border-[#F2C9C1] bg-[#FFF6F4] px-4 py-3" : ""}`}>
-                <p className={`text-[15px] ${muted}`} suppressHydrationWarning><b className="mr-1.5 font-semibold text-dark-slate">{a.author.name ?? "?"}</b>{a.isAi && `${t("helper")} · `}{whenLabel(a.createdAt, locale)}</p>
+                <p className={`text-[15px] ${muted}`} suppressHydrationWarning><b className="mr-1.5 font-semibold text-dark-slate">{a.author.name ?? "?"}{badge(a.authorId)}</b>{a.isAi && `${t("helper")} · `}{whenLabel(a.createdAt, locale)}</p>
                 {editing === a.id ? <EditMessage message={a} onSave={save(a)} onCancel={() => setEditing(null)} /> : <MessageBody message={a} className="mt-0.5 max-w-[68ch]" />}
                 {actions(a)}
               </div>
@@ -149,11 +150,11 @@ export default function TopicView({ place, roomId, topic: first, answers: initia
       </div>
       {canPost && !topic.deletedAt ? (
         <div className={links.inside ? "shrink-0 px-1 pt-2" : "shrink-0 p-3 pt-1 sm:px-6 sm:pb-5"}>
-          <MessageComposer roomId={roomId} threadParentId={topicId} mentionables={mentionables} projectId={place.projectId} organisationId={place.organisationId}
+          <MessageComposer textOnly={!place.isMember} roomId={roomId} threadParentId={topicId} mentionables={mentionables} projectId={place.projectId} organisationId={place.organisationId}
             placeholder={topic.authorId === me ? t("writeMore") : t("answerTo", { name: topic.author.name?.split(" ")[0] ?? "" })}
             onSent={(m) => { setAnswers((all) => (all.some((a) => a.id === m.id) ? all : [...all, m])); requestAnimationFrame(() => list.current?.scrollTo(0, list.current.scrollHeight)); }} />
         </div>
-      ) : !canPost && !(beside && !place.isMember) && <WhyNotWrite place={place} me={me} room={area} />}
+      ) : !canPost && <WhyNotWrite place={place} me={me} room={area} />}
     </section>
   );
 }

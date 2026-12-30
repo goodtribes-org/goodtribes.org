@@ -10205,7 +10205,6 @@
       "results": "Results",
       "forum": "Forum",
       "faq": "Questions and answers",
-      "comments": "Comments",
       "groundwork": "Groundwork",
       "wiki": "Wiki",
       "files": "Files",
@@ -10277,7 +10276,11 @@
         "impact": "How what we do leads to change",
         "scan": "What others already do",
         "interviews": "What people have told us"
-      }
+      },
+      "nothingYet": "We have not written anything here yet.",
+      "scanStrengths": "What we are good at",
+      "scanGap": "What is missing today",
+      "interviewsTeam": "Only the team can read what people have told us."
     },
     "first": {
       "follow": "Get news",
@@ -10380,12 +10383,21 @@
     },
     "talk": {
       "title": "Conversations",
-      "introOpen": "This is where we talk about the project. Anyone can read.",
+      "introOpen": "Say what you think, tell us something or ask a question. Anyone can read.",
       "introTeam": "This is where we talk about the project. Only the team can read, because the project is not published.",
       "teamWrites": "The team writes here.",
       "askInstead": "Wondering about something? Ask us",
       "allTopics": "All topics",
-      "close": "Close the conversation"
+      "close": "Close the conversation",
+      "writeInstead": "Write in the forum",
+      "loginFirst": "Want to answer?",
+      "loginWrite": "Log in and write",
+      "team": "Team",
+      "guestHint": "Say hello, share a thought or ask something. The team is told that you have written.",
+      "guestPlaceholder": "A thought, a question or something you can help with",
+      "earlier": "{count, plural, one {Read # earlier comment} other {Read # earlier comments}}",
+      "earlierTitle": "Earlier comments",
+      "earlierIntro": "We wrote this before the conversations were gathered in the forum. Everything new is written there."
     },
     "faq": {
       "title": "Questions and answers",
@@ -10403,6 +10415,42 @@
       "removeYes": "Yes, remove",
       "failed": "That did not work. Please try again.",
       "talkNow": "What we are talking about"
+    },
+    "docs": {
+      "comments": "Comments",
+      "proposals": "Suggestions",
+      "history": "Earlier versions",
+      "close": "Close",
+      "someone": "Someone",
+      "failed": "It could not be fetched. Try again in a while.",
+      "loading": "Fetching …",
+      "noVersions": "There are no earlier versions yet.",
+      "allVersions": "All versions",
+      "savedBy": "This is what it said {date}. Saved by {name}.",
+      "emptyVersion": "Everything was empty then.",
+      "proposalsLead": "How others would like to change the text. You decide what is used.",
+      "proposalsOwn": "Would you like to change something? Write how you think it should read, and the team will decide.",
+      "noProposals": "No suggestions are waiting right now.",
+      "open": "Open {title}",
+      "inShort": "{title} in short",
+      "wikiWhat": "Wiki: pages we write together.",
+      "wikiSwitch": "Change page",
+      "wikiPages": "All pages",
+      "wikiComments": "Comments",
+      "files": "Files",
+      "filesWhat": "Pictures, documents and other things we need at hand. Only we in the team can see them.",
+      "filesTeam": "Only the team can see the files.",
+      "noFiles": "There are no files here yet. Upload the first one.",
+      "noPreview": "This file cannot be shown here. Download it to open it.",
+      "lead": {
+        "canvas": "The whole idea on one page: what we want, who we are here for and how it adds up.",
+        "customer": "Who we are here for, what they need and how they manage today.",
+        "value": "What people need, and how what we do answers it.",
+        "impact": "Step by step from the problem, through what we do, to the change we want to see.",
+        "scan": "What others already do, what is happening around us and who we could work with.",
+        "interviews": "What people have told us. Only the team reads this."
+      },
+      "whole": "About the whole document"
     }
   }
 }

@@ -7,7 +7,7 @@ import { isRealMember } from "@/lib/authz";
 import { PUBLIC_PROJECT_WHERE } from "@/lib/projectVisibility";
 import { pageColor } from "@/lib/projectColor";
 import { toProxyUrl } from "@/lib/storageUrl";
-import { TOPICS_PER_PAGE, topicLines } from "@/lib/forumRules";
+import { areaKey, TOPICS_PER_PAGE, topicLines } from "@/lib/forumRules";
 
 // The forum (#970, Niklas: "tanken är att allt ska vara öppet"): a project's
 // channels read as one list of topics with answers. Reading follows the
@@ -149,6 +149,24 @@ export type TopicRow = {
   lastAt: string;
   lastById: string;
 };
+
+/** Someone may start this project's forum: it has no general room yet, and they could write in one. */
+export async function mayOpenForum(projectId: string, userId: string | null): Promise<boolean> {
+  if (!userId) return false;
+  const rooms = await prisma.room.findMany({ where: { projectId, type: "PROJECT_CHANNEL" }, select: { name: true } });
+  if (rooms.some((r) => areaKey(r.name) === "general")) return false;
+  if (await isRealMember(projectId, userId)) return true;
+  return (await prisma.project.count({ where: { id: projectId, ...PUBLIC_PROJECT_WHERE } })) > 0;
+}
+
+/** The room anyone may write in, as every project has had from its start since lib/createProject.ts. */
+export async function generalRoomId(projectId: string): Promise<string> {
+  const rooms = await prisma.room.findMany({ where: { projectId, type: "PROJECT_CHANNEL" }, orderBy: { order: "asc" }, select: { id: true, name: true } });
+  const found = rooms.find((r) => areaKey(r.name) === "general");
+  if (found) return found.id;
+  const name = "allmänt";
+  return (await prisma.room.upsert({ where: { projectId_name: { projectId, name } }, create: { type: "PROJECT_CHANNEL", projectId, name, postingPolicy: "ALL_MEMBERS", order: 0 }, update: {}, select: { id: true } })).id;
+}
 
 /** The topics of some rooms, the one with the newest message first. */
 export async function listTopics(roomIds: string[], take = TOPICS_PER_PAGE): Promise<{ topics: TopicRow[]; more: boolean }> {

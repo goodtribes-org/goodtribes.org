@@ -4,13 +4,13 @@ import { useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { ChevronDown, HandHelping, Plus, Search, SlidersHorizontal, X } from "lucide-react";
 import { newHomeDisplayFont } from "@/components/ny-startsida/fonts";
+import { LIGHT, MAIN } from "@/components/resan/styles";
 import { CATEGORY_META, PRIORITY_LABEL_KEYS, PRIORITY_META, type Member } from "@/components/kanbanShared";
 import { CATEGORY_LABEL_KEYS } from "@/lib/kanbanCategories";
 import type { TaskScope } from "@/lib/taskScope";
 
+export { LIGHT, MAIN };
 export const DISPLAY = `${newHomeDisplayFont.className} font-semibold tracking-[-.01em] text-dark-slate`;
-export const MAIN = "inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#D14F00] px-5 text-[16px] font-bold text-white hover:bg-[#B84500]";
-export const LIGHT = "inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-white px-4 text-[15px] font-semibold text-dark-slate ring-1 ring-dark-slate/20 hover:bg-[var(--t)]";
 const FIELD = "min-h-11 w-full min-w-0 rounded-full border border-[#8B9891] bg-white px-4 text-[15px] text-dark-slate";
 
 /** Lista | Tavla. */

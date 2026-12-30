@@ -38,7 +38,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ roomId:
 
   // Only rooms you belong to get a read marker (a public channel you merely
   // read keeps no roster row, same as before).
-  const belongs = access.canPost || access.room.type === "DM" || access.room.type === "GROUP";
+  const belongs = (access.canPost && !access.asGuest) || access.room.type === "DM" || access.room.type === "GROUP";
   if (belongs) {
     const lastReadAt = await markRoomRead(roomId, userId);
     publishToRoom(roomId, { type: "read", userId, lastReadAt: lastReadAt.toISOString() });
