@@ -157,7 +157,7 @@ export const DEFAULT_SITE_PAGES: Record<SitePageSlug, Record<Locale, { title: st
     sv: {
       title: "Användarvillkor",
       body: `
-        <p><em>Senast uppdaterad: juni 2026</em></p>
+        <p><em>Senast uppdaterad: december 2026</em></p>
         <p>Genom att använda GoodTribes.org godkänner du dessa villkor. GoodTribes drivs av GoodTribes Foundation (Stiftelsen GoodTribes), en ideell organisation.</p>
         <h2>1. Ditt konto</h2>
         <p>Du ansvarar för att hålla ditt konto säkert och för all aktivitet under det. Du måste vara minst 13 år för att använda plattformen. Du får endast ha ett konto.</p>
@@ -175,7 +175,7 @@ export const DEFAULT_SITE_PAGES: Record<SitePageSlug, Record<Locale, { title: st
           <li>Använda plattformen för annat än genuint samhällsengagerat samarbete.</li>
         </ul>
         <h2>4. Innehåll och immateriella rättigheter</h2>
-        <p>Du behåller äganderätten till innehåll du skapar. Genom att publicera innehåll ger du GoodTribes en licens att visa och distribuera det till andra användare som en del av tjänsten. Du får inte publicera innehåll du inte har rätt att dela.</p>
+        <p>Det du lägger upp på GoodTribes tillhör Stiftelsen GoodTribes, som är gemensam för alla som bidrar. Äganderätten går över till Stiftelsen när du publicerar, så långt lagen tillåter. Alla, även du, får använda det och bygga vidare på det, men inte kommersiellt, enligt licensen <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.sv">CC BY-NC-SA 4.0</a>. Den som vill använda något kommersiellt behöver Stiftelsens tillstånd. Du har kvar rätten att bli namngiven som upphovsperson. Läs mer i <a href="/participant-agreement">Deltagaravtalet</a>, punkt 3. Du får inte publicera innehåll du inte har rätt att dela.</p>
         <h2>5. Volontärarbete</h2>
         <p>GoodTribes underlättar volontärsamarbete. Plattformen skapar inga anställningsförhållanden. Eventuella överenskommelser mellan projektägare och bidragsgivare är enbart mellan dessa parter — GoodTribes Foundation är inte part i dem.</p>
         <h2>6. Uppsägning</h2>
@@ -191,7 +191,7 @@ export const DEFAULT_SITE_PAGES: Record<SitePageSlug, Record<Locale, { title: st
     en: {
       title: "Terms of Service",
       body: `
-        <p><em>Last updated: June 2026</em></p>
+        <p><em>Last updated: December 2026</em></p>
         <p>By using GoodTribes.org you agree to these terms. GoodTribes is operated by GoodTribes Foundation, a nonprofit organisation.</p>
         <h2>1. Your account</h2>
         <p>You are responsible for keeping your account secure and for all activity under it. You must be 13 years or older to use this platform. You may only have one account.</p>
@@ -209,7 +209,7 @@ export const DEFAULT_SITE_PAGES: Record<SitePageSlug, Record<Locale, { title: st
           <li>Use the platform for anything other than genuine social-impact collaboration.</li>
         </ul>
         <h2>4. Content and intellectual property</h2>
-        <p>You retain ownership of content you create. By posting content you grant GoodTribes a licence to display and distribute it to other users as part of the service. You may not post content you do not have the right to share.</p>
+        <p>What you post on GoodTribes belongs to the GoodTribes Foundation, which is shared by everyone who contributes. Ownership passes to the Foundation when you publish, as far as the law allows. Everyone, including you, may use it and build on it, but not commercially, under the <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a> licence. Commercial use needs the Foundation's permission. You keep the right to be named as the author. Read more in the <a href="/en/participant-agreement">Participant Agreement</a>, section 3. You may not post content you do not have the right to share.</p>
         <h2>5. Volunteer work</h2>
         <p>GoodTribes facilitates volunteer collaboration. The platform does not create employment relationships. Any agreements between project owners and contributors are entirely between those parties — GoodTribes Foundation is not a party to them.</p>
         <h2>6. Termination</h2>
@@ -340,6 +340,7 @@ export const DEFAULT_SITE_PAGES: Record<SitePageSlug, Record<Locale, { title: st
         <p>3.2. Projekt (från dröm till färdig verksamhet) som skapas på plattformen tillhör på samma sätt Stiftelsen. Stiftelsen förvaltar detta ägande för det allmännyttiga syfte som projektet drivs för, inte för egen kommersiell vinning.</p>
         <p>3.3. Din ideella rätt (rätten att bli namngiven som upphovsperson, och rätten att invända mot kränkande ändringar av ditt verk) enligt 3 § upphovsrättslagen kvarstår hos dig i den mån den inte kan överlåtas enligt svensk lag. Genom att gå med i communityn samtycker du dock till sådan bearbetning, redigering och användning av ditt Innehåll som rimligen krävs för att driva och utveckla plattformen och det projekt du bidragit till.</p>
         <p>3.4. Om du tar bort ditt konto påverkar det inte Stiftelsens äganderätt till Innehåll eller projekt som redan publicerats – de finns kvar och kan fortsätta förvaltas och vidareutvecklas av communityn.</p>
+        <p>3.5. Alla får använda och bygga vidare på publicerat Innehåll, men inte kommersiellt, enligt licensen <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.sv">CC BY-NC-SA 4.0</a>. Stiftelsen kan ge projekt på GoodTribes och andra rätt att använda det kommersiellt. Licensen gäller inte privata samtal, personuppgifter, namnet GoodTribes, logotypen eller material som har en egen licens.</p>
         <h2>4. Styrning av projekt i förhållande till bidrag</h2>
         <p>4.1. Även om ett projekt ägs av Stiftelsen, styrs den löpande riktningen för projektet av de som bidrar till det – i proportion till deras bidrag, mätt genom det tokensystem (GT-tokens och Tribe Tokens) som beskrivs på plattformen.</p>
         <p>4.2. Det innebär att din rätt att påverka ett projekts riktning, prioriteringar och beslut ökar i takt med ditt bidrag till just det projektet. Det ger dig inte äganderätt till projektet och inte heller rösträtt i Stiftelsens egna angelägenheter (val av styrelse, ändring av stadgar och liknande).</p>
@@ -382,6 +383,7 @@ export const DEFAULT_SITE_PAGES: Record<SitePageSlug, Record<Locale, { title: st
         <p>3.2. Projects (from dream to finished venture) created on the platform likewise belong to the Foundation. The Foundation holds this ownership for the charitable purpose the project serves, not for its own commercial gain.</p>
         <p>3.3. Your moral rights (the right to be credited as the author, and the right to object to derogatory treatment of your work) under Swedish copyright law remain with you to the extent they cannot be transferred under Swedish law. By joining the community, however, you consent to such editing, adaptation, and use of your Content as is reasonably necessary to operate and develop the platform and the project you contributed to.</p>
         <p>3.4. Deleting your account does not affect the Foundation's ownership of Content or projects already published – they remain and may continue to be maintained and developed by the community.</p>
+        <p>3.5. Everyone may use and build on published Content, but not commercially, under the <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a> licence. The Foundation may allow projects on GoodTribes and others to use it commercially. The licence does not cover private conversations, personal data, the GoodTribes name, the logo, or material with a licence of its own.</p>
         <h2>4. Governance of projects in proportion to contribution</h2>
         <p>4.1. Although a project is owned by the Foundation, its day-to-day direction is governed by those who contribute to it – in proportion to their contribution, as measured by the token system (GT and Tribe Tokens) described on the platform.</p>
         <p>4.2. This means your ability to influence a project's direction, priorities, and decisions grows with your contribution to that specific project. It does not give you ownership of the project, nor voting rights over the Foundation's own affairs (such as electing the board or amending its bylaws).</p>
