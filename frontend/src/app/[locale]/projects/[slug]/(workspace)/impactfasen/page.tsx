@@ -1,5 +1,5 @@
 import { notFoundUnlessVisible } from "@/lib/projectDraftGate";
-import { canViewDraft } from "@/lib/projectVisibility";
+import { workReader } from "@/lib/openWork";
 import PhasePendingNote from "@/components/PhasePendingNote";
 import { resolveAiMode } from "@/lib/aiMode";
 import { notFound, redirect } from "next/navigation";
@@ -22,7 +22,7 @@ import PhaseSteps, { type PhaseStep } from "../ide/PhaseSteps";
 import { isRealMember } from "@/lib/authz";
 import PhaseStepAside from "../_overview/PhaseStepAside";
 import type { StepCard } from "../ide/StepCards";
-import { hasThreeColumns } from "@/lib/featureFlags";
+import { hasThreeColumns, isOnePlace } from "@/lib/featureFlags";
 import FillJobBar from "../_overview/FillJobBar";
 import { fillJobState } from "@/lib/aiJobs";
 import DraftButton from "../uppstart/DraftButton";
@@ -67,12 +67,15 @@ export default async function ImpactOverviewPage({
   const { view } = await searchParams;
   await notFoundUnlessVisible(slug);
   const session = await auth();
-  if (!session?.user?.id) redirect("/login");
+  // Open to read for everyone in the project's one place (#1073); "" is nobody, who may do nothing.
+  const me = session?.user?.id ?? "";
+  if (!me && !(await isOnePlace())) redirect("/login");
   // The phase page for every project (#309); only its AI parts need AI.
   const project = await prisma.project.findUnique({ where: { slug }, select: { id: true, phase: true } });
   if (!project) notFound();
   // Outside the team a gate is its outcome and date (Niklas, 2026-12-26).
-  const inside = await canViewDraft(project.id, session.user.id);
+  const reader = await workReader(project.id, me);
+  const inside = reader.inside;
 
   const [t, tCheck, tUpp, fieldLabels, canEdit, isFounder, aiConfigured, fillRow, focusBrief, focusDecision, checked, metrics, reports, followup, impactModel, nextBrief, cards, members, helpers, givers, agents, pulses, confirmations] =
     await Promise.all([
@@ -80,9 +83,9 @@ export default async function ImpactOverviewPage({
       getTranslations({ locale, namespace: "ProjectPhaseChecklist" }),
       getTranslations({ locale, namespace: "UppstartOverview" }),
       getCanvasFieldLabels(locale),
-      hasProjectRole(project.id, session.user.id, PROJECT_LEAD_ROLES),
-      hasProjectRole(project.id, session.user.id, ["FOUNDER"]),
-      isAiProjectStartAvailable(session.user.id),
+      hasProjectRole(project.id, me, PROJECT_LEAD_ROLES),
+      hasProjectRole(project.id, me, ["FOUNDER"]),
+      isAiProjectStartAvailable(me),
       prisma.phaseFill.findUnique({ where: { projectId_phase: { projectId: project.id, phase: "IMPACT" } } }),
       latestInsight<GateBrief>(project.id, "SKALA_GATE"),
       prisma.phaseGateDecision.findFirst({ where: { projectId: project.id, fromPhase: "SCALE", outcome: "CONTINUE" }, orderBy: { createdAt: "desc" } }),
@@ -126,7 +129,7 @@ export default async function ImpactOverviewPage({
     : [];
   const stepAi = (key: ImpactStep) => canEdit && aiConfigured && stepModes[IMPACT_STEPS.indexOf(key)]?.mode !== "MANUAL";
   // A live job keeps the page waiting; the 5-minute guess only applies without one (steg 9).
-  const [fillJob, siteAdmin] = await Promise.all([fillJobState(project.id, "impact"), isSiteAdmin(session.user.id)]);
+  const [fillJob, siteAdmin] = await Promise.all([fillJobState(project.id, "impact"), isSiteAdmin(me)]);
   const fill: ImpactFillStatus = fillRow ? parseImpactStatus(fillRow.status, fillJob.active ? undefined : fillRow.updatedAt) : {};
   const notYet = project.phase !== "IMPACT";
   const writing = t("writing");
@@ -150,7 +153,7 @@ export default async function ImpactOverviewPage({
   const level = trustLevel(data);
   const doneKeys = new Set(checked.map((c) => c.itemKey));
   const contributors = new Set([...members.map((m) => m.userId), ...helpers.map((h) => h.assigneeId!), ...givers.map((g) => g.userId)]);
-  contributors.delete(session.user.id);
+  contributors.delete(me);
   for (const id of agents) contributors.delete(id);
   const steps: PhaseStep[] = IMPACT_STEPS.map((key) => {
     const hasContent =
@@ -172,13 +175,13 @@ export default async function ImpactOverviewPage({
     };
   });
   const voice = voiceFor(inside, followup);
-  const stepIntro = (text: string) => <p className="mb-4 text-center text-sm text-dark-slate/70">{text}</p>;
+  const stepIntro = (text: string) => <p className="mb-4 text-center text-sm text-dark-slate/70 in-[[data-one]]:text-left in-[[data-one]]:text-[16px]">{text}</p>;
   const sub = (title: string) => <h3 className="mb-2 mt-6 border-t border-muted-teal/20 pt-4 text-base font-semibold text-dark-slate">{title}</h3>;
   const keyOf = (...v: (string | null | undefined)[]) => v.map((x) => x ?? "").join("|");
   const fmt = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1).replace(".", ","));
   // #840: in the three-column workspace the step's tasks are in the right column (PhaseStepAside).
-  const threeColumns = await hasThreeColumns(session.user.id);
-  const asideMe = threeColumns && (await isRealMember(project.id, session.user.id)) ? session.user.id : null;
+  const threeColumns = await hasThreeColumns(me);
+  const asideMe = threeColumns && (await isRealMember(project.id, me)) ? me : null;
   const asideAssigneeIds = [...new Set(cards.map((c) => c.assigneeId).filter((id): id is string => !!id))];
   const asideAssignees = threeColumns && asideAssigneeIds.length ? await prisma.user.findMany({ where: { id: { in: asideAssigneeIds } }, select: { id: true, name: true, image: true } }) : [];
   const cardsByStep: Record<string, StepCard[]> = {};
@@ -266,7 +269,7 @@ export default async function ImpactOverviewPage({
       </div>
 
       <div data-step="sdg_impact_measured" className="flex flex-col gap-5">
-        <FocusBox heading={t("focusHeading")} items={focusBrief?.content.nextFocus ?? []} note={inside ? focusDecision?.note : null} />
+        <FocusBox heading={t("focusHeading")} items={focusBrief?.content.nextFocus ?? []} note={focusDecision && reader.reads(focusDecision.createdAt) ? focusDecision.note : null} />
         <OverviewSection id="berattelse" introKey="yourStory" title={criterionLabel("sdg_impact_measured")} fill={fill.story} writingLabel={writing} failedNote={<>{t("failed")}{retry("story")}</>}>
           {stepIntro(t("storyIntro"))}
           {!followup?.story?.trim() && canEdit ? (

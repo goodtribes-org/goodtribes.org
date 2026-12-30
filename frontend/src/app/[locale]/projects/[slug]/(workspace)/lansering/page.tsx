@@ -1,5 +1,5 @@
 import { notFoundUnlessVisible } from "@/lib/projectDraftGate";
-import { canViewDraft } from "@/lib/projectVisibility";
+import { workReader } from "@/lib/openWork";
 import PhasePendingNote from "@/components/PhasePendingNote";
 import { decidedSince, lastRestartAt } from "@/lib/phaseRestart";
 import { resolveAiMode } from "@/lib/aiMode";
@@ -20,7 +20,7 @@ import OverviewSection from "../ide/OverviewSection";
 import PhaseSteps, { type PhaseStep } from "../ide/PhaseSteps";
 import PhaseStepAside from "../_overview/PhaseStepAside";
 import type { StepCard } from "../ide/StepCards";
-import { hasThreeColumns } from "@/lib/featureFlags";
+import { hasThreeColumns, isOnePlace } from "@/lib/featureFlags";
 import FillJobBar from "../_overview/FillJobBar";
 import { fillJobState } from "@/lib/aiJobs";
 import { DraftCta, FieldGrid, FocusBox, GateClosed } from "../_overview/parts";
@@ -58,12 +58,15 @@ export default async function LanseringOverviewPage({
   const { view } = await searchParams;
   await notFoundUnlessVisible(slug);
   const session = await auth();
-  if (!session?.user?.id) redirect("/login");
+  // Open to read for everyone in the project's one place (#1073); "" is nobody, who may do nothing.
+  const me = session?.user?.id ?? "";
+  if (!me && !(await isOnePlace())) redirect("/login");
   // The phase page for every project (#309); only its AI parts need AI.
   const project = await prisma.project.findUnique({ where: { slug }, select: { id: true, phase: true } });
   if (!project) notFound();
   // Outside the team a gate is its outcome and date (Niklas, 2026-12-26).
-  const inside = await canViewDraft(project.id, session.user.id);
+  const reader = await workReader(project.id, me);
+  const inside = reader.inside;
   // A restart (#313) reopens this phase's gate: only decisions since then count.
   const restartAt = await lastRestartAt(project.id);
 
@@ -72,9 +75,9 @@ export default async function LanseringOverviewPage({
       getTranslations({ locale, namespace: "LanseringOverview" }),
       getTranslations({ locale, namespace: "ProjectPhaseChecklist" }),
       getTranslations({ locale, namespace: "UppstartOverview" }),
-      hasProjectRole(project.id, session.user.id, PROJECT_LEAD_ROLES),
-      isRealMember(project.id, session.user.id),
-      isAiProjectStartAvailable(session.user.id),
+      hasProjectRole(project.id, me, PROJECT_LEAD_ROLES),
+      isRealMember(project.id, me),
+      isAiProjectStartAvailable(me),
       prisma.phaseFill.findUnique({ where: { projectId_phase: { projectId: project.id, phase: "PRODUCTION" } } }),
       latestInsight<GateBrief>(project.id, "UPPSTART_GATE"),
       prisma.phaseGateDecision.findFirst({ where: { projectId: project.id, fromPhase: "PILOT", outcome: "CONTINUE" }, orderBy: { createdAt: "desc" } }),
@@ -94,7 +97,7 @@ export default async function LanseringOverviewPage({
         select: { id: true, title: true, column: true, stepKey: true, createdByAi: true, assigneeId: true },
       }),
       getTranslations({ locale, namespace: "PhaseGate" }),
-      hasProjectRole(project.id, session.user.id, ["FOUNDER"]),
+      hasProjectRole(project.id, me, ["FOUNDER"]),
       lanseringGateCriteria(project.id, slug),
       latestInsight<GateBrief>(project.id, "LANSERING_GATE"),
       prisma.phaseGateDecision.findFirst({ where: { projectId: project.id, ...decidedSince(restartAt), fromPhase: "PRODUCTION" }, orderBy: { createdAt: "desc" } }),
@@ -110,7 +113,7 @@ export default async function LanseringOverviewPage({
   const decisionDate = (d: Date) => d.toLocaleDateString(locale === "sv" ? "sv-SE" : "en-GB", { day: "numeric", month: "short", year: "numeric" });
 
   // A live job keeps the page waiting; the 5-minute guess only applies without one (steg 9).
-  const [fillJob, siteAdmin] = await Promise.all([fillJobState(project.id, "lansering"), isSiteAdmin(session.user.id)]);
+  const [fillJob, siteAdmin] = await Promise.all([fillJobState(project.id, "lansering"), isSiteAdmin(me)]);
   const fill: LanseringFillStatus = fillRow ? parseLanseringStatus(fillRow.status, fillJob.active ? undefined : fillRow.updatedAt) : {};
   const doneKeys = new Set(done.map((d) => d.itemKey));
   const shown = lanseringStepsDone({ evaluation, launch });
@@ -155,8 +158,8 @@ export default async function LanseringOverviewPage({
   if (inLansering) steps.push({ key: "gate", anchor: "fasgrind", status: gateDecision ? "done" : "empty", label: t("gateHeading") });
 
   // #840: in the three-column workspace the step's tasks are in the right column (PhaseStepAside).
-  const threeColumns = await hasThreeColumns(session.user.id);
-  const asideMe = threeColumns && (await isRealMember(project.id, session.user.id)) ? session.user.id : null;
+  const threeColumns = await hasThreeColumns(me);
+  const asideMe = threeColumns && (await isRealMember(project.id, me)) ? me : null;
   const asideAssigneeIds = [...new Set(cards.map((c) => c.assigneeId).filter((id): id is string => !!id))];
   const asideAssignees = threeColumns && asideAssigneeIds.length ? await prisma.user.findMany({ where: { id: { in: asideAssigneeIds } }, select: { id: true, name: true, image: true } }) : [];
   const cardsByStep: Record<string, StepCard[]> = {};
@@ -193,7 +196,7 @@ export default async function LanseringOverviewPage({
       </div>
     );
   };
-  const stepIntro = (text: string) => <p className="mb-4 text-center text-sm text-dark-slate/70">{text}</p>;
+  const stepIntro = (text: string) => <p className="mb-4 text-center text-sm text-dark-slate/70 in-[[data-one]]:text-left in-[[data-one]]:text-[16px]">{text}</p>;
   const sub = (title: string) => <h3 className="mb-2 mt-6 border-t border-muted-teal/20 pt-4 text-base font-semibold text-dark-slate">{title}</h3>;
   const keyOf = (...v: (string | null | undefined)[]) => v.map((x) => x ?? "").join("|");
   const startDate = evaluation?.startedAt ? evaluation.startedAt.toISOString().slice(0, 10) : null;
@@ -248,7 +251,7 @@ export default async function LanseringOverviewPage({
       </div>
 
       <div data-step="pilot_success_criteria" className="flex flex-col gap-5">
-        <FocusBox heading={t("focusHeading")} items={brief?.content.nextFocus ?? []} note={inside ? decision?.note : null} />
+        <FocusBox heading={t("focusHeading")} items={brief?.content.nextFocus ?? []} note={decision && reader.reads(decision.createdAt) ? decision.note : null} />
         <OverviewSection id="starta" introKey="pilotStart" title={criterionLabel("pilot_success_criteria")} fill={fill.metrics} writingLabel={writing} failedNote={<>{t("failedMetrics")}{retry("metrics")}</>}>
           {stepIntro(t("startIntro"))}
           <h3 className="mb-2 text-base font-semibold text-dark-slate">{t("planHeading")}</h3>

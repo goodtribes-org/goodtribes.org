@@ -72,13 +72,13 @@ export default async function LeanCanvasPage({
   const canPropose = !!session?.user?.id && !canEdit && !!project.publishedAt && !project.hiddenAt;
   const canvas = project.leanCanvas;
   // Proposed changes waiting per block (#290/#592): leads see them all and
-  // decide on /changes, other members see their own.
+  // decide on /changes, others their own and the ones written in the open.
   // GoodTribes' own suggestions (#596) show in the box next to the block when
   // the AI marking is on, so they aren't counted twice.
   const aiOn = await isFeatureEnabled("ai-project-start", session?.user?.id);
   const pendingRevisions: Record<string, PendingCount> = {};
-  if (session?.user?.id && (canEdit || canComment || canPropose)) {
-    const { byField } = await loadPendingWork(project.id, session.user.id, { entity: "leanCanvas", hideAgents: aiOn });
+  {
+    const { byField } = await loadPendingWork(project.id, session?.user?.id ?? null, { entity: "leanCanvas", hideAgents: aiOn });
     for (const [field, c] of byField) pendingRevisions[field.slice("leanCanvas.".length)] = c;
   }
   // Sidor som hålls aktuella (#487).

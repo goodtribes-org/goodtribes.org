@@ -14,6 +14,8 @@ export const TARGET_TYPES = [
   "LeanCanvasComment",
   "GivenDreamThought",
   "MoneyQuestion",
+  "FieldComment",
+  "ProjectRevision",
   "Project",
   "Organisation",
   "WikiPage",
@@ -54,6 +56,10 @@ export async function targetExists(targetType: ContentTargetType, targetId: stri
       return (await prisma.givenDreamThought.findUnique({ where: { id: targetId }, select: { id: true } })) !== null;
     case "MoneyQuestion":
       return (await prisma.moneyQuestion.findUnique({ where: { id: targetId }, select: { id: true } })) !== null;
+    case "ProjectRevision":
+      return (await prisma.projectRevision.findUnique({ where: { id: targetId }, select: { id: true } })) !== null;
+    case "FieldComment":
+      return (await prisma.fieldComment.findUnique({ where: { id: targetId }, select: { id: true } })) !== null;
     case "Project":
       return (await prisma.project.findUnique({ where: { id: targetId }, select: { id: true } })) !== null;
     case "Organisation":
@@ -123,6 +129,12 @@ export async function hideTarget(
     case "MoneyQuestion":
       await prisma.moneyQuestion.update({ where: { id: targetId }, data });
       return;
+    case "ProjectRevision":
+      await prisma.projectRevision.update({ where: { id: targetId }, data });
+      return;
+    case "FieldComment":
+      await prisma.fieldComment.update({ where: { id: targetId }, data });
+      return;
     case "Project":
       await prisma.project.update({ where: { id: targetId }, data });
       invalidateListCache(PROJECTS_LIST_TAG);
@@ -181,6 +193,12 @@ export async function unhideTarget(targetType: ContentTargetType, targetId: stri
     case "MoneyQuestion":
       await prisma.moneyQuestion.update({ where: { id: targetId }, data });
       return;
+    case "ProjectRevision":
+      await prisma.projectRevision.update({ where: { id: targetId }, data });
+      return;
+    case "FieldComment":
+      await prisma.fieldComment.update({ where: { id: targetId }, data });
+      return;
     case "Project":
       await prisma.project.update({ where: { id: targetId }, data });
       invalidateListCache(PROJECTS_LIST_TAG);
@@ -229,6 +247,14 @@ export async function getTargetPreview(targetType: ContentTargetType, targetId: 
       const row = await prisma.moneyQuestion.findUnique({ where: { id: targetId }, select: { text: true } });
       return row?.text ?? null;
     }
+    case "ProjectRevision": {
+      const row = await prisma.projectRevision.findUnique({ where: { id: targetId }, select: { proposedValue: true } });
+      return row?.proposedValue ?? null;
+    }
+    case "FieldComment": {
+      const row = await prisma.fieldComment.findUnique({ where: { id: targetId }, select: { body: true } });
+      return row?.body ?? null;
+    }
     case "Project": {
       const row = await prisma.project.findUnique({ where: { id: targetId }, select: { title: true, summary: true } });
       return row ? `${row.title}${row.summary ? ` — ${row.summary}` : ""}` : null;
@@ -274,6 +300,10 @@ export async function isTargetHidden(targetType: ContentTargetType, targetId: st
       return (await prisma.givenDreamThought.findUnique({ where: { id: targetId }, select: { hiddenAt: true } }))?.hiddenAt != null;
     case "MoneyQuestion":
       return (await prisma.moneyQuestion.findUnique({ where: { id: targetId }, select: { hiddenAt: true } }))?.hiddenAt != null;
+    case "ProjectRevision":
+      return (await prisma.projectRevision.findUnique({ where: { id: targetId }, select: { hiddenAt: true } }))?.hiddenAt != null;
+    case "FieldComment":
+      return (await prisma.fieldComment.findUnique({ where: { id: targetId }, select: { hiddenAt: true } }))?.hiddenAt != null;
     case "Project":
       return (await prisma.project.findUnique({ where: { id: targetId }, select: { hiddenAt: true } }))?.hiddenAt != null;
     case "WikiPage":

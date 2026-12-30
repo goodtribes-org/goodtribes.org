@@ -1,5 +1,7 @@
 import { getTranslations } from "next-intl/server";
+import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
+import { runProactiveModeration } from "@/lib/proactiveModeration";
 import { createNotification } from "@/lib/notify";
 import { isRealMember, isSiteAdmin, PROJECT_LEAD_ROLES } from "@/lib/authz";
 import { documentPage, fieldKey, parseProposableField, type ProposableEntity } from "@/lib/proposableFields";
@@ -44,17 +46,18 @@ const authorSelect = { author: { select: { id: true, name: true, image: true } }
 
 export type FieldThread = Thread<Awaited<ReturnType<typeof loadRows>>[number]>;
 
-function loadRows(projectId: string, prefix?: string) {
+function loadRows(projectId: string, prefix?: string, where: Prisma.FieldCommentWhereInput = {}) {
   return prisma.fieldComment.findMany({
-    where: { projectId, ...(prefix ? { field: { startsWith: prefix } } : {}) },
+    where: { AND: [{ projectId, hiddenAt: null, ...(prefix ? { field: { startsWith: prefix } } : {}) }, where] },
     orderBy: { createdAt: "asc" },
     include: authorSelect,
   });
 }
 
-// A document's threads (entity given) or the whole project's.
-export async function loadFieldThreads(projectId: string, entity?: string): Promise<FieldThread[]> {
-  return buildThreads(await loadRows(projectId, entity ? `${entity}.` : undefined));
+// A document's threads (entity given) or the whole project's. where: what the
+// reader may see (threadsFor); a reply without its first comment is left out.
+export async function loadFieldThreads(projectId: string, entity?: string, where?: Prisma.FieldCommentWhereInput): Promise<FieldThread[]> {
+  return buildThreads(await loadRows(projectId, entity ? `${entity}.` : undefined, where));
 }
 
 type Project = { id: string; slug: string; title: string; contentLocale?: string | null };
@@ -83,6 +86,9 @@ export async function addFieldComment(input: { project: Project; field: string; 
     data: { projectId: project.id, field, parentId, authorId, body: check.value, viaAssistant: !!input.viaAssistant },
     include: authorSelect,
   });
+
+  // Everyone may read it (#1073), so it is looked at like other open words.
+  await runProactiveModeration({ targetType: "FieldComment", targetId: comment.id, authorId, text: check.value });
 
   // Who hears about it: leads, whoever is responsible for the document, and
   // everyone already in the thread.

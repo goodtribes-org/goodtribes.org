@@ -6,12 +6,10 @@ import { groupByPhase } from "@/lib/pendingWorkRules";
 
 // Det som väntar per fas (#597), on a phase's overview page: how many
 // proposed changes and open comments wait in the phase's documents, with a
-// way to /changes. Members and the viewer's own proposals only, like there.
+// way to /changes. What the viewer may read, like there.
 export default async function PhasePendingNote({ projectId, slug, phase }: { projectId: string; slug: string; phase: string }) {
-  const userId = (await auth())?.user?.id;
-  if (!userId) return null;
-  const { byField, seeAll, seesComments } = await loadPendingWork(projectId, userId);
-  if (!seeAll && !seesComments) return null;
+  const userId = (await auth())?.user?.id ?? null;
+  const { byField } = await loadPendingWork(projectId, userId);
   const group = groupByPhase(byField).find((g) => g.phase === phase);
   if (!group) return null;
   const t = await getTranslations("ProjectRevisions");

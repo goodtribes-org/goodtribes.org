@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { proposeRevision } from "@/app/[locale]/projects/[slug]/revision-actions";
+import OpenNote from "@/components/OpenNote";
 import RichTextEditor from "@/components/RichTextEditor";
 
 export type ProposableField = { field: string; label: string; current: string | null; rich?: boolean };
@@ -98,6 +99,7 @@ export default function ProposeChange({ slug, fields, variant = "link" }: { slug
                   <textarea value={reason} onChange={(e) => setReason(e.target.value)} rows={2} maxLength={1000} placeholder={t("reasonPlaceholder")} className="mt-1 w-full rounded-lg border border-muted-teal/50 px-3 py-2 text-sm font-normal" />
                 </label>
 
+                <OpenNote className="mt-3" />
                 {error && <p className="mt-2 text-sm text-watermelon">{error}</p>}
                 <div className="mt-5 flex items-center justify-end gap-3">
                   <button type="button" onClick={() => setOpen(false)} className="text-sm text-dark-slate/60 hover:text-dark-slate">{t("cancel")}</button>

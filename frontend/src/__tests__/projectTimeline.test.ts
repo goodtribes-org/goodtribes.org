@@ -89,14 +89,14 @@ describe("project timeline (#379)", () => {
       currentPhase: "PILOT",
       doneKeys: new Set(),
       cards: [],
-      gates: [{ id: "g1", outcome: "CONTINUE", note: "Klart", by: "Niklas", openTaskCount: 2, support: 1, objections: 0, open: 0, fromPhase: "IDEA", createdAt: new Date("2026-11-20T10:00:00Z") }],
+      gates: [{ id: "g1", outcome: "CONTINUE", note: "Klart", by: "Niklas", openTaskCount: 2, support: 1, objections: 0, open: 0, readable: true, fromPhase: "IDEA", createdAt: new Date("2026-11-20T10:00:00Z") }],
     });
-    expect(tl.phases.find((p) => p.phase === "IDEA")!.gates).toEqual([{ id: "g1", outcome: "CONTINUE", note: "Klart", by: "Niklas", openTaskCount: 2, support: 1, objections: 0, open: 0, date: "2026-11-20" }]);
+    expect(tl.phases.find((p) => p.phase === "IDEA")!.gates).toEqual([{ id: "g1", outcome: "CONTINUE", note: "Klart", by: "Niklas", openTaskCount: 2, support: 1, objections: 0, open: 0, readable: true, date: "2026-11-20" }]);
     expect(tl.phases.find((p) => p.phase === "IDEA")!.status).toBe("done");
   });
 
   it("decisions go under their step; without a step, loose in their phase", () => {
-    const d = (over: object) => ({ id: "d", title: "Beslut", why: null, date: "2026-11-29", by: "Niklas", support: 0, objections: 0, open: 0, phase: "IDEA" as const, stepKey: null, ...over });
+    const d = (over: object) => ({ id: "d", title: "Beslut", why: null, date: "2026-11-29", by: "Niklas", support: 0, objections: 0, open: 0, readable: true, phase: "IDEA" as const, stepKey: null, ...over });
     const tl = buildTimeline({
       currentPhase: "IDEA",
       doneKeys: new Set(),

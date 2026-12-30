@@ -58,7 +58,7 @@ import { AGENT_ROLES, type AgentRole } from "@/lib/aiAgents";
 import AgentSuggestions, { type AgentSuggestionItem } from "./AgentSuggestions";
 import DreamConfirm from "./DreamConfirm";
 import StoryQuestion from "./StoryQuestion";
-import { canViewDraft } from "@/lib/projectVisibility";
+import { pollsFor, readerFor, workReader } from "@/lib/openWork";
 import Latest from "@/components/resan/Latest";
 import { DISPLAY } from "@/components/resan/styles";
 import { storyQuestionFor } from "@/lib/projectStory";
@@ -213,10 +213,11 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
   const monthEnd = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59);
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
 
+  const reader = await workReader(project.id, userId);
   const [timeline, ticked, openPolls, coach, todoCards, forum, monthEvents, upcomingEvents, upcomingMilestones, columns, wikiPages, githubOpen, files] = await Promise.all([
     getProjectTimeline(project, userId),
     prisma.initiativeChecklistItem.findMany({ where: { projectId: project.id, completedAt: { not: null } }, select: { itemKey: true } }),
-    prisma.poll.findMany({ where: { projectSlug: slug, status: "open", ...(isRealMember ? {} : { decision: null, gateDecision: null }) }, orderBy: { createdAt: "desc" }, take: 4, select: { id: true, title: true } }),
+    prisma.poll.findMany({ where: { projectSlug: slug, status: "open", ...pollsFor(reader) }, orderBy: { createdAt: "desc" }, take: 4, select: { id: true, title: true } }),
     // The coach's one sentence for the box at the top: rules over your own data, no model call.
     isRealMember ? loadCoachCorner(locale) : Promise.resolve(null),
     // Todo: my open cards; a visitor (or a member with none) sees the free ones
@@ -556,7 +557,7 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
   let news: string | null = null;
   const visit = threeColumns && isRealMember && userId ? await lastVisitBefore(project.id, userId) : null;
   if (visit?.since && visit.unread && userId) {
-    const [tWeeks, { events }] = await Promise.all([getTranslations({ locale, namespace: "TimelineWeeks" }), getTimelineEvents(project, locale, true)]);
+    const [tWeeks, { events }] = await Promise.all([getTranslations({ locale, namespace: "TimelineWeeks" }), getTimelineEvents(project, locale, readerFor(true, null))]);
     const counts = countKinds(newsSince(events, visit.since.toISOString(), userId));
     if (counts.length) news = tWeeks("onHome", { list: new Intl.ListFormat(locale).format(counts.map(({ kind, n }) => tWeeks(`count.${kind}`, { n }))) });
   }
@@ -589,7 +590,7 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
         tail={
           <>
             {extras}
-            {onePlace && <Latest slug={slug} events={(await getTimelineEvents(project, locale, await canViewDraft(project.id, userId))).events} />}
+            {onePlace && <Latest slug={slug} events={(await getTimelineEvents(project, locale, reader)).events} />}
             {!onePlace && <nav aria-label={tMap("moreHere")} className="mt-6 flex flex-wrap gap-x-5 border-t border-[#E1E6E3] pt-2">
               {visibleTabs(hubsFor(true)[0], isCommercialLegalType(project.legalType), isLead).filter((tab) => tab.key !== "overview").map((tab) => (
                 <Link key={tab.key} href={tabHref(tab, slug)} className="inline-flex min-h-11 items-center text-[15px] font-semibold text-[var(--c)] hover:underline">

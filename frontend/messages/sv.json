@@ -6719,7 +6719,9 @@
     "projectTexts": "Projektets texter",
     "phasePending": "I fasens dokument väntar {proposals, plural, =0 {} one {# förslag} other {# förslag}}{proposals, plural, =0 {} other {{comments, plural, =0 {} other { och }}}}{comments, plural, =0 {} one {# kommentar} other {# kommentarer}}.",
     "phasePendingLink": "Se vad som väntar",
-    "blockPendingHelp": "Förslag på ny text för blocket. Öppna för att jämföra och bestämma."
+    "blockPendingHelp": "Förslag på ny text för blocket. Öppna för att jämföra och bestämma.",
+    "pageBodyOpen": "Ändringar som är föreslagna i projektets texter, och vad ledarna svarade.",
+    "changedSinceReader": "Texten har ändrats sedan förslaget skrevs."
   },
   "RestartPhase": {
     "heading": "Starta om från en tidigare fas",
@@ -10450,12 +10452,13 @@
         "scan": "Vad andra redan gör, vad som händer runt omkring oss och vilka vi kan samarbeta med.",
         "interviews": "Vad människor har berättat för oss. Bara teamet läser det här."
       },
-      "whole": "Om hela dokumentet"
+      "whole": "Om hela dokumentet",
+      "proposalsOpen": "Ändringar som är föreslagna och väntar på svar från en ledare."
     },
     "decisions": {
       "title": "Beslut",
       "lead": "Det vi har bestämt, det senaste först.",
-      "leadOutside": "Det teamet har bestämt, det senaste först. Varför och vem som bestämde läser bara teamet.",
+      "leadOutside": "Det teamet har bestämt, det senaste först. Nya beslut går att öppna och läsa i sin helhet. Äldre visar vad som bestämdes och när.",
       "new": "Nytt beslut",
       "empty": "Vi har inte bestämt något än.",
       "emptyTeam": "Ett beslut gäller direkt. De andra kan fråga eller invända efteråt.",
@@ -11094,6 +11097,10 @@
       "send": "Skicka frågan",
       "sent": "Frågan är skickad.",
       "failed": "Det gick inte. Försök igen om en stund."
+    },
+    "open": {
+      "all": "Alla kan läsa det du skriver.",
+      "later": "När projektet är publicerat kan alla läsa det du skriver."
     }
   }
 }

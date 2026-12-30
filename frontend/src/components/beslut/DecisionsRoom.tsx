@@ -10,7 +10,7 @@ import { useWideAsideSlot } from "@/components/workspace/WorkspaceAside";
 import DecisionDialog from "@/app/[locale]/projects/[slug]/(workspace)/tidslinje/DecisionDialog";
 import { NewDecision, type AwaitingCard } from "@/app/[locale]/projects/[slug]/(workspace)/tidslinje/TimelineView";
 
-export type DecisionItem = { key: string; title: string; where: string; date: string; week: string; text: string | null; by: string | null; waits: boolean };
+export type DecisionItem = { key: string; title: string; where: string; date: string; week: string; text: string | null; by: string | null; waits: boolean; /** May be opened by this person: why, and what people answered. */ opens: boolean };
 
 const SEARCH_FROM = 8;
 
@@ -79,7 +79,7 @@ export default function DecisionsRoom({ slug, items, inside, member, polls, step
             const row = `flex w-full items-center gap-4 rounded-lg px-1 py-4 text-left sm:px-2 ${open === i.key ? "bg-[var(--t)]" : "hover:bg-dark-slate/[.03]"}`;
             return (
               <li key={i.key}>
-                {inside
+                {i.opens
                   ? <button type="button" data-decision-target={i.key} aria-expanded={open === i.key} onClick={() => show(open === i.key ? null : i.key)} className={row}>{body}</button>
                   : <Link href={i.week} className={row}>{body}<span className="sr-only">{t("week")}</span></Link>}
               </li>

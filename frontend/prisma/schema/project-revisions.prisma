@@ -34,6 +34,10 @@ model ProjectRevision {
   cardId        String?
   card          KanbanCard?           @relation("ProjectRevisionCards", fields: [cardId], references: [id], onDelete: SetNull)
   createdAt     DateTime              @default(now())
+  // Everyone may read it (#1073): hidden by a flag or a site admin, like other open words.
+  hiddenAt     DateTime?
+  hiddenById   String?
+  hiddenReason ContentHideReason?
 
   @@index([projectId, status])
   @@index([authorId])

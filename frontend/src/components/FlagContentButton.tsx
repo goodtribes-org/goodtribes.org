@@ -14,6 +14,8 @@ export type FlagContentTargetType =
   | "LeanCanvasComment"
   | "GivenDreamThought"
   | "MoneyQuestion"
+  | "FieldComment"
+  | "ProjectRevision"
   | "Project"
   | "Organisation"
   | "WikiPage"

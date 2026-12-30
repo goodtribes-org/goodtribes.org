@@ -1,5 +1,5 @@
 import { notFoundUnlessVisible } from "@/lib/projectDraftGate";
-import { canViewDraft } from "@/lib/projectVisibility";
+import { workReader } from "@/lib/openWork";
 import PhasePendingNote from "@/components/PhasePendingNote";
 import { decidedSince, lastRestartAt } from "@/lib/phaseRestart";
 import { startPhaseWikiPage } from "../phase-wiki-actions";
@@ -23,7 +23,7 @@ import PhaseSteps, { type PhaseStep } from "../ide/PhaseSteps";
 import { isRealMember } from "@/lib/authz";
 import PhaseStepAside from "../_overview/PhaseStepAside";
 import type { StepCard } from "../ide/StepCards";
-import { hasThreeColumns } from "@/lib/featureFlags";
+import { hasThreeColumns, isOnePlace } from "@/lib/featureFlags";
 import FillJobBar from "../_overview/FillJobBar";
 import { fillJobState } from "@/lib/aiJobs";
 import PhaseGateSection from "../ide/PhaseGateSection";
@@ -62,12 +62,15 @@ export default async function EtableraOverviewPage({
   const { view } = await searchParams;
   await notFoundUnlessVisible(slug);
   const session = await auth();
-  if (!session?.user?.id) redirect("/login");
+  // Open to read for everyone in the project's one place (#1073); "" is nobody, who may do nothing.
+  const me = session?.user?.id ?? "";
+  if (!me && !(await isOnePlace())) redirect("/login");
   // The phase page for every project (#309); only its AI parts need AI.
   const project = await prisma.project.findUnique({ where: { slug }, select: { id: true, phase: true } });
   if (!project) notFound();
   // Outside the team a gate is its outcome and date (Niklas, 2026-12-26).
-  const inside = await canViewDraft(project.id, session.user.id);
+  const reader = await workReader(project.id, me);
+  const inside = reader.inside;
   // A restart (#313) reopens this phase's gate: only decisions since then count.
   const restartAt = await lastRestartAt(project.id);
 
@@ -78,9 +81,9 @@ export default async function EtableraOverviewPage({
       getTranslations({ locale, namespace: "PhaseGate" }),
       getTranslations({ locale, namespace: "LanseringOverview" }),
       getTranslations({ locale, namespace: "UppstartOverview" }),
-      hasProjectRole(project.id, session.user.id, PROJECT_LEAD_ROLES),
-      hasProjectRole(project.id, session.user.id, ["FOUNDER"]),
-      isAiProjectStartAvailable(session.user.id),
+      hasProjectRole(project.id, me, PROJECT_LEAD_ROLES),
+      hasProjectRole(project.id, me, ["FOUNDER"]),
+      isAiProjectStartAvailable(me),
       prisma.phaseFill.findUnique({ where: { projectId_phase: { projectId: project.id, phase: "ESTABLISH" } } }),
       latestInsight<GateBrief>(project.id, "LANSERING_GATE"),
       prisma.phaseGateDecision.findFirst({ where: { projectId: project.id, fromPhase: "PRODUCTION", outcome: "CONTINUE" }, orderBy: { createdAt: "desc" } }),
@@ -123,7 +126,7 @@ export default async function EtableraOverviewPage({
     : [];
   const stepAi = (key: EtableraStep) => canEdit && aiConfigured && stepModes[ETABLERA_STEPS.indexOf(key)]?.mode !== "MANUAL";
   // A live job keeps the page waiting; the 5-minute guess only applies without one (steg 9).
-  const [fillJob, siteAdmin] = await Promise.all([fillJobState(project.id, "etablera"), isSiteAdmin(session.user.id)]);
+  const [fillJob, siteAdmin] = await Promise.all([fillJobState(project.id, "etablera"), isSiteAdmin(me)]);
   const fill: EtableraFillStatus = fillRow ? parseEtableraStatus(fillRow.status, fillJob.active ? undefined : fillRow.updatedAt) : {};
   const doneKeys = new Set(done.map((d) => d.itemKey));
   const notYet = ["IDEA", "SPRINT", "PILOT", "PRODUCTION"].includes(project.phase);
@@ -165,12 +168,12 @@ export default async function EtableraOverviewPage({
   const inEtablera = project.phase === "ESTABLISH";
   if (inEtablera) steps.push({ key: "gate", anchor: "fasgrind", status: gateDecision ? "done" : "empty", label: t("gateHeading") });
 
-  const stepIntro = (text: string) => <p className="mb-4 text-center text-sm text-dark-slate/70">{text}</p>;
+  const stepIntro = (text: string) => <p className="mb-4 text-center text-sm text-dark-slate/70 in-[[data-one]]:text-left in-[[data-one]]:text-[16px]">{text}</p>;
   const sub = (title: string) => <h3 className="mb-2 mt-6 border-t border-muted-teal/20 pt-4 text-base font-semibold text-dark-slate">{title}</h3>;
   const keyOf = (...v: (string | null | undefined)[]) => v.map((x) => x ?? "").join("|");
   // #840: in the three-column workspace the step's tasks are in the right column (PhaseStepAside).
-  const threeColumns = await hasThreeColumns(session.user.id);
-  const asideMe = threeColumns && (await isRealMember(project.id, session.user.id)) ? session.user.id : null;
+  const threeColumns = await hasThreeColumns(me);
+  const asideMe = threeColumns && (await isRealMember(project.id, me)) ? me : null;
   const asideAssigneeIds = [...new Set(cards.map((c) => c.assigneeId).filter((id): id is string => !!id))];
   const asideAssignees = threeColumns && asideAssigneeIds.length ? await prisma.user.findMany({ where: { id: { in: asideAssigneeIds } }, select: { id: true, name: true, image: true } }) : [];
   const cardsByStep: Record<string, StepCard[]> = {};
@@ -261,7 +264,7 @@ export default async function EtableraOverviewPage({
       </div>
 
       <div data-step="playbook_documented" className="flex flex-col gap-5">
-        <FocusBox heading={t("focusHeading")} items={focusBrief?.content.nextFocus ?? []} note={inside ? focusDecision?.note : null} />
+        <FocusBox heading={t("focusHeading")} items={focusBrief?.content.nextFocus ?? []} note={focusDecision && reader.reads(focusDecision.createdAt) ? focusDecision.note : null} />
         <OverviewSection
           id="sa-har-gor-vi"
           introKey="howWeDoIt"

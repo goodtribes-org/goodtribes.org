@@ -5,14 +5,14 @@ import { isRealMember } from "@/lib/authz";
 import { awaitingCardsIn } from "@/lib/cardAwaiting";
 import { stepKeysFor } from "@/lib/phaseWork";
 import { settlePhaseBonuses } from "@/lib/phaseBonus";
+import { pollsFor, workReader } from "@/lib/openWork";
 import { prisma } from "@/lib/prisma";
-import { canViewDraft } from "@/lib/projectVisibility";
 import { swedishDay } from "@/lib/timelineRules";
 import DecisionsRoom, { type DecisionItem } from "./DecisionsRoom";
 
 // Beslut in one place (#1073): every decision, latest first, and the one opened
-// in the right column. Outside the team it is what was decided and when: the
-// reasons and names never leave the server (Niklas, 2026-12-26).
+// in the right column. Outside the team a decision from before the work was in
+// the open is what was decided and when: why and who never leave the server.
 export default async function DecisionsPage({ slug, locale, open }: { slug: string; locale: string; open: { beslut?: string; grind?: string } }) {
   const [session, project, t, tPhase, tStep] = await Promise.all([
     auth(),
@@ -24,13 +24,13 @@ export default async function DecisionsPage({ slug, locale, open }: { slug: stri
   if (!project) notFound();
   const userId = session?.user?.id ?? null;
   await settlePhaseBonuses(project.id);
-  const [inside, member] = await Promise.all([canViewDraft(project.id, userId), userId ? isRealMember(project.id, userId) : false]);
+  const [reader, member] = await Promise.all([workReader(project.id, userId), userId ? isRealMember(project.id, userId) : false]);
   const waiting = { where: { kind: { in: ["OBJECTION", "QUESTION"] as ("OBJECTION" | "QUESTION")[] }, answeredAt: null }, select: { id: true }, take: 1 };
   const [decisions, gates, polls, awaiting] = await Promise.all([
     prisma.projectDecision.findMany({ where: { projectId: project.id }, orderBy: { createdAt: "desc" }, select: { id: true, title: true, why: true, phase: true, stepKey: true, createdAt: true, decidedBy: { select: { name: true } }, reactions: waiting } }),
     prisma.phaseGateDecision.findMany({ where: { projectId: project.id }, orderBy: { createdAt: "desc" }, select: { id: true, fromPhase: true, outcome: true, note: true, createdAt: true, reactions: waiting } }),
     prisma.poll.findMany({
-      where: { projectSlug: slug, status: "open", AND: [{ OR: [{ deadline: null }, { deadline: { gt: new Date() } }] }], ...(inside ? {} : { decision: null, gateDecision: null }) },
+      where: { projectSlug: slug, status: "open", AND: [{ OR: [{ deadline: null }, { deadline: { gt: new Date() } }] }, pollsFor(reader)] },
       orderBy: { createdAt: "desc" },
       select: { id: true, title: true },
     }),
@@ -40,7 +40,7 @@ export default async function DecisionsPage({ slug, locale, open }: { slug: stri
   const row = (key: string, at: Date, title: string, where: string, team: { text: string | null; by: string | null; waits: boolean }): DecisionItem & { at: number } => ({
     key, title, where, date: day(at), at: at.getTime(),
     week: `/projects/${slug}/tidslinje?vecka=${swedishDay(at)}`,
-    ...(inside ? team : { text: null, by: null, waits: false }),
+    ...(reader.reads(at) ? { ...team, opens: true } : { text: null, by: null, waits: false, opens: false }),
   });
   const items = [
     ...decisions.map((d) =>
@@ -55,12 +55,12 @@ export default async function DecisionsPage({ slug, locale, open }: { slug: stri
     <DecisionsRoom
       slug={slug}
       items={items}
-      inside={inside}
+      inside={reader.inside}
       member={member}
       polls={polls}
       steps={stepKeysFor(project.phase)}
       awaiting={awaiting}
-      start={inside && items.some((i) => i.key === start) ? start : null}
+      start={items.some((i) => i.key === start && i.opens) ? start : null}
     />
   );
 }

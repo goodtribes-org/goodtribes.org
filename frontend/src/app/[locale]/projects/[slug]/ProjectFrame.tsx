@@ -24,7 +24,7 @@ import VisitMark from "./VisitMark";
 export default async function ProjectFrame({ slug, open = false, children }: { slug: string; open?: boolean; children: React.ReactNode }) {
   const [session, project, t] = await Promise.all([
     auth(),
-    prisma.project.findUnique({ where: { slug }, select: { id: true, slug: true, title: true, legalType: true, phase: true, logoUrl: true, coverImageUrl: true, sdgGoals: true, storyColor: true } }),
+    prisma.project.findUnique({ where: { slug }, select: { id: true, slug: true, title: true, legalType: true, phase: true, logoUrl: true, coverImageUrl: true, sdgGoals: true, storyColor: true, publishedAt: true, removedAt: true, hiddenAt: true } }),
     getTranslations("OnePlace"),
   ]);
   if (!project) notFound();
@@ -41,6 +41,7 @@ export default async function ProjectFrame({ slug, open = false, children }: { s
       {member && <VisitMark slug={slug} />}
       <OneShell
         open={open}
+        publishedAt={project.publishedAt && !project.removedAt && !project.hiddenAt ? project.publishedAt.toISOString() : null}
         color={pageColor(project)}
         menu={{ slug, title: project.title, logoUrl: project.logoUrl, phase: project.phase, viewer: { lead, loggedIn: !!userId, commercial: isCommercialLegalType(project.legalType) }, canJoin: !member && !lead, waiting }}
         phaseLine={<PhaseProgressStrip projectId={project.id} slug={slug} viewing={project.phase} line />}

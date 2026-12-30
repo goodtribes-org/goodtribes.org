@@ -8,8 +8,8 @@ import SideRows from "@/components/workspace/SideRows";
 import WorkspaceAside from "@/components/workspace/WorkspaceAside";
 import { getProjectRole, isLeadRole } from "@/lib/authz";
 import { takesVotes, tally, winner } from "@/lib/pollRules";
+import { pollsFor, workReader } from "@/lib/openWork";
 import { prisma } from "@/lib/prisma";
-import { canViewDraft } from "@/lib/projectVisibility";
 import { votingHolders } from "@/lib/tokens";
 import { InlineTitle } from "@/components/ekonomi/parts";
 import PollFrame from "./PollFrame";
@@ -28,17 +28,16 @@ export default async function PollsRoom({ slug, pollId }: { slug: string; pollId
   const [session, project, locale] = await Promise.all([auth(), prisma.project.findUnique({ where: { slug }, select: { id: true } }), getLocale()]);
   if (!project) notFound();
   const userId = session?.user?.id ?? null;
-  const [t, tPhase, role, inside, holders] = await Promise.all([
+  const [t, tPhase, role, reader, holders] = await Promise.all([
     getTranslations("OnePlace.decisions"),
     getTranslations("ProjectPhase"),
     userId ? getProjectRole(project.id, userId) : null,
-    canViewDraft(project.id, userId),
+    workReader(project.id, userId),
     votingHolders(slug),
   ]);
   const member = !!role && role !== "FOLLOWER";
   const all = await prisma.poll.findMany({
-    // A vote that objections to a decision started stays in the team.
-    where: { projectSlug: slug, ...(inside ? {} : { decision: null, gateDecision: null }) },
+    where: { projectSlug: slug, ...pollsFor(reader) },
     orderBy: { createdAt: "desc" },
     include: {
       options: { orderBy: { sortOrder: "asc" }, select: { id: true, label: true, description: true } },

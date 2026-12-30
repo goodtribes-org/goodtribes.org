@@ -1,10 +1,13 @@
-// Outside the team a decision is what was decided and when (Niklas,
-// 2026-12-26): why, by whom and what people answered never leave the server.
+// Outside the team a decision from before the work was in the open is what was
+// decided and when: why, by whom and what people answered never leave the
+// server. What is written in the open is read by everyone (#1073).
 // And "since last time" (#996) keeps its place until the news has been read.
 import { prisma } from "@/lib/prisma";
 
 jest.mock("../../auth", () => ({ auth: async () => null }));
 jest.mock("../../lib/redis", () => ({ publishToKanban: jest.fn(), publishToUser: jest.fn(), publishToRoom: jest.fn() }));
+let mockOnePlace = true;
+jest.mock("../../lib/featureFlags", () => ({ ...jest.requireActual("../../lib/featureFlags"), isOnePlace: async () => mockOnePlace }));
 jest.mock("next-intl/server", () => ({
   getTranslations: async () => (key: string, values?: Record<string, unknown>) => [key, ...Object.values(values ?? {})].join(" "),
   getFormatter: async () => ({ number: String }),
@@ -13,6 +16,10 @@ jest.mock("next-intl/server", () => ({
 import { getAwaitingView, linkCandidates } from "@/lib/cardAwaiting";
 import { changeFor, mayReadBoard } from "@/lib/boardReader";
 import { getDecisionView } from "@/lib/decisions";
+import { loadFieldThreads } from "@/lib/fieldComments";
+import { pollsFor, readerFor, threadsFor, workReader } from "@/lib/openWork";
+import { OPEN_FROM } from "@/lib/openWorkRules";
+import { loadPendingWork } from "@/lib/pendingWork";
 import { getProjectTimeline } from "@/lib/projectTimeline";
 import { getTimelineEvents, lastVisitBefore, recordVisit } from "@/lib/timelineEvents";
 
@@ -42,7 +49,7 @@ it.each([["a guest", null], ["a follower", "Folke"], ["a stranger", "Gunnel"]])(
   expect(await getDecisionView({ decisionId }, userId)).toBeNull();
   expect(await getDecisionView({ gateDecisionId: gateId }, userId)).toBeNull();
   const timeline = await getProjectTimeline(project, userId);
-  const weeks = await getTimelineEvents(project, "sv", false);
+  const weeks = await getTimelineEvents(project, "sv", readerFor(false, null));
   for (const json of [JSON.stringify(timeline), JSON.stringify(weeks)]) {
     expect(json).toContain("Vi går på förmiddagen");
     expect(json).not.toContain("Hemlig");
@@ -53,7 +60,64 @@ it.each([["a guest", null], ["a follower", "Folke"], ["a stranger", "Gunnel"]])(
 it("the team sees it all", async () => {
   expect(await getDecisionView({ decisionId }, ids.Anna)).toMatchObject({ why: "Hemligt motiv" });
   expect(JSON.stringify(await getProjectTimeline(project, ids.Anna))).toContain("Hemligt motiv");
-  expect(JSON.stringify(await getTimelineEvents(project, "sv", true))).toContain("Hemlig anteckning");
+  expect(JSON.stringify(await getTimelineEvents(project, "sv", readerFor(true, null)))).toContain("Hemlig anteckning");
+});
+
+describe("written in the open", () => {
+  const later = new Date(OPEN_FROM.getTime() + 86_400_000);
+  const guests = () => [null, ids.Folke, ids.Gunnel];
+  let openId = "", votes: string[] = [];
+  beforeAll(async () => {
+    const at = { createdAt: later };
+    const poll = (title: string) => prisma.poll.create({ data: { projectSlug: project.slug, createdById: ids.Anna, title } });
+    const [oldVote, newVote] = [await poll("Om det gamla"), await poll("Om det nya")];
+    votes = [oldVote.id, newVote.id];
+    await prisma.projectDecision.update({ where: { id: decisionId }, data: { pollId: oldVote.id } });
+    openId = (await prisma.projectDecision.create({ data: { ...at, projectId: project.id, title: "Vi går varje vecka", why: "Fler hinner", phase: "PILOT", decidedById: ids.Anna, pollId: newVote.id } })).id;
+    await prisma.decisionReaction.create({ data: { ...at, decisionId: openId, userId: ids.Anna, kind: "OBJECTION", text: "Vintern är mörk" } });
+    // An answer given now to a decision from before opens nothing.
+    await prisma.decisionReaction.create({ data: { ...at, decisionId, userId: ids.Anna, kind: "COMMENT", text: "Hemligt svar" } });
+    const c = { projectId: project.id, authorId: ids.Anna, field: "leanCanvas.solution" };
+    const old = await prisma.fieldComment.create({ data: { ...c, body: "Hemlig fråga" } });
+    await prisma.fieldComment.createMany({ data: [{ ...c, ...at, parentId: old.id, body: "Hemligt svar" }, { ...c, ...at, body: "Räcker en timme?" }, { ...c, ...at, body: "Spam", hiddenAt: later }, { ...c, ...at, field: "impactFollowup.voiceWho", body: "Hemligt namn" }] });
+    const r = { projectId: project.id, authorId: ids.Anna, proposedValue: "x" };
+    await prisma.projectRevision.createMany({ data: [{ ...r, field: "leanCanvas.solution" }, { ...r, ...at, field: "leanCanvas.solution" }, { ...r, ...at, field: "leanCanvas.solution", hiddenAt: later }, { ...r, ...at, field: "impactFollowup.voiceQuote" }] });
+  });
+  afterEach(async () => {
+    mockOnePlace = true;
+    await prisma.project.update({ where: { id: project.id }, data: { publishedAt: new Date(), hiddenAt: null } });
+  });
+  const visible = async (userId: string | null) => {
+    const reader = await workReader(project.id, userId);
+    const where = threadsFor(reader, false);
+    return {
+      decision: (await getDecisionView({ decisionId: openId }, userId))?.why ?? null,
+      old: await getDecisionView({ decisionId }, userId),
+      threads: where ? (await loadFieldThreads(project.id, undefined, where)).map((t) => t.root.body) : [],
+      proposals: [...(await loadPendingWork(project.id, userId)).byField.values()].reduce((n, c) => n + c.proposals, 0),
+      votes: (await prisma.poll.findMany({ where: { AND: [{ id: { in: votes } }, pollsFor(reader)] } })).map((p) => p.title),
+    };
+  };
+
+  it("is read by everyone, and only that", async () => {
+    for (const who of guests()) {
+      expect(await visible(who)).toEqual({ decision: "Fler hinner", old: null, threads: ["Räcker en timme?"], proposals: 1, votes: ["Om det nya"] });
+      const json = JSON.stringify([await getProjectTimeline(project, who), await getTimelineEvents(project, "sv", await workReader(project.id, who))]);
+      expect(json).toContain("Fler hinner");
+      expect(json).not.toMatch(/Hemlig(t|a)? (motiv|anteckning|invändning|svar)/);
+    }
+  });
+
+  it("stays in the team without the one place, in a hidden project, and when it was written in a draft", async () => {
+    const closed = { decision: null, old: null, threads: [], proposals: 0, votes: [] };
+    mockOnePlace = false;
+    for (const who of guests()) expect(await visible(who)).toEqual(closed);
+    mockOnePlace = true;
+    await prisma.project.update({ where: { id: project.id }, data: { hiddenAt: new Date() } });
+    for (const who of guests()) expect(await visible(who)).toEqual(closed);
+    await prisma.project.update({ where: { id: project.id }, data: { hiddenAt: null, publishedAt: new Date(later.getTime() + 1) } });
+    for (const who of guests()) expect(await visible(who)).toEqual(closed);
+  });
 });
 
 it("a card's question, who it went to and the vote objections started stay in the team", async () => {

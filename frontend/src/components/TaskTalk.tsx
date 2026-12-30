@@ -1,5 +1,6 @@
 "use client";
 
+import OpenNote from "@/components/OpenNote";
 import { useState, type ReactNode, type RefObject } from "react";
 import { useTranslations } from "next-intl";
 import { Heart } from "lucide-react";
@@ -96,6 +97,7 @@ export default function TaskTalk({ card, hideId, faces, currentUserId, canTalk, 
         <form className="mt-3 flex flex-wrap items-end gap-2" onSubmit={(e) => { e.preventDefault(); void send(); }}>
           <textarea ref={inputRef} value={text} onChange={(e) => setText(e.target.value)} rows={1} aria-label={t("talkLabel")} placeholder={t("talkPlaceholder")} className="min-h-12 min-w-0 flex-1 resize-none rounded-[24px] border border-[#8B9891] bg-white px-4 py-3 text-[16px] leading-snug text-[#1D2B26] [field-sizing:content]" />
           {text.trim() && <button disabled={busy} className="min-h-12 rounded-full bg-[var(--c)] px-5 text-[16px] font-bold text-white hover:opacity-90 disabled:opacity-50">{t("send")}</button>}
+          <OpenNote always className="w-full" />
           {error && <p role="alert" className="m-0 w-full text-[15px] text-[#A12B1B]">{t("failed")}</p>}
         </form>
       )}

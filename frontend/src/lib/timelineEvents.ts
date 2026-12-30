@@ -4,21 +4,24 @@ import { prisma } from "@/lib/prisma";
 import { agentUserIds } from "@/lib/aiAgents";
 import { cardPhaseFor } from "@/lib/phaseWork";
 import { DISPLAY_PHASES, phaseIndex } from "@/lib/projectPhase";
+import type { WorkReader } from "@/lib/openWork";
 import { nextVisit, swedishDay, unread, type TimelineEvent, type TimelinePhaseMark, type TimelineWho } from "@/lib/timelineRules";
 
 // The timeline week by week (#996): what has happened and what is planned,
 // read from what the project already keeps. Nothing of its own is stored. A
 // finished task without a known day is left out here; it is in "Fas och steg".
-// Someone outside the team gets what happened, never why, who or when a person
-// joined: that is left out here, so it isn't in the page's data either.
+// Someone outside the team gets what happened, and why and who only for a
+// decision made in the open: the rest is left out here, so it isn't in the
+// page's data either.
 
 const person = { select: { id: true, name: true, image: true } } as const;
 
 export async function getTimelineEvents(
   project: { id: string; slug: string; phase: ProjectPhase },
   locale: string,
-  forTeam: boolean,
+  reader: WorkReader,
 ): Promise<{ events: TimelineEvent[]; phases: TimelinePhaseMark[]; start: string; today: string }> {
+  const forTeam = reader.inside;
   const [t, tPhase, tGate, format] = await Promise.all([
     getTranslations({ locale, namespace: "TimelineWeeks" }),
     getTranslations({ locale, namespace: "ProjectPhase" }),
@@ -122,7 +125,8 @@ export async function getTimelineEvents(
   if (end && after && swedishDay(end) >= today) events.push({ id: "gate", kind: "decision", day: swedishDay(end), at: null, title: t("ready", { phase: phaseName(after) }), note: t("readyNote"), who: [] });
 
   const shown = events.filter((e) => e.day >= start && (forTeam || e.kind !== "person"));
-  return { events: forTeam ? shown : shown.map((e) => ({ ...e, note: null, who: [], target: undefined })), phases: marks, start, today };
+  const open = (e: TimelineEvent) => !!e.target && !!e.at && reader.reads(new Date(e.at));
+  return { events: forTeam ? shown : shown.map((e) => (open(e) ? e : { ...e, note: null, who: [], target: undefined })), phases: marks, start, today };
 }
 
 /** From when things are new to the person, or null the first time. Unread: not yet seen on the timeline. */

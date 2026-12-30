@@ -9,6 +9,7 @@ import { revisionFieldLabels } from "@/lib/projectRevisionLabels";
 import { loadProposableValues } from "@/lib/proposableFieldStore";
 import { agentUserIds } from "@/lib/aiAgents";
 import { loadPendingWork } from "@/lib/pendingWork";
+import { proposalsFor, workReader } from "@/lib/openWork";
 import { groupByPhase, phaseOfEntity } from "@/lib/pendingWorkRules";
 import { documentPage, type ProposableEntity } from "@/lib/proposableFields";
 import PendingMarker from "@/components/PendingMarker";
@@ -22,26 +23,27 @@ const RECENT_DECIDED = 20;
 
 // Föreslå en ändring (#290): the leads review proposed changes here — a
 // word diff against the text as it was when the proposal was written, and a
-// warning if it has changed since. Anyone else sees only their own.
+// warning if it has changed since. Everyone else sees their own and the
+// ones written in the open (#1073).
 export default async function ChangesPage({ params }: { params: Promise<{ locale: string; slug: string }> }) {
   const { locale, slug } = await params;
   await notFoundUnlessVisible(slug);
   const session = await auth();
-  const userId = session?.user?.id;
-  if (!userId) notFound();
+  const userId = session?.user?.id ?? null;
   const project = await prisma.project.findUnique({ where: { slug }, select: { id: true } });
   if (!project) notFound();
 
-  const isLead = (await hasProjectRole(project.id, userId, PROJECT_LEAD_ROLES)) || (await isSiteAdmin(userId));
-  const mine = isLead ? {} : { authorId: userId };
+  const [isLead, reader] = await Promise.all([userId ? hasProjectRole(project.id, userId, PROJECT_LEAD_ROLES).then(async (lead) => lead || (await isSiteAdmin(userId))) : false, workReader(project.id, userId)]);
+  if (!userId && !reader.openFrom) notFound();
+  const readable = { AND: [proposalsFor(reader, userId, isLead)] };
   const [pending, decided, t, label, current, agents, work, tPhase, tDoc] = await Promise.all([
     prisma.projectRevision.findMany({
-      where: { projectId: project.id, status: "PENDING", ...mine },
+      where: { projectId: project.id, status: "PENDING", ...readable },
       orderBy: { createdAt: "asc" },
       include: { author: { select: { id: true, name: true } } },
     }),
     prisma.projectRevision.findMany({
-      where: { projectId: project.id, status: { not: "PENDING" }, ...mine },
+      where: { projectId: project.id, status: { not: "PENDING" }, ...readable },
       orderBy: { decidedAt: "desc" },
       take: RECENT_DECIDED,
       include: { author: { select: { id: true, name: true } }, decidedBy: { select: { name: true } } },
@@ -66,7 +68,7 @@ export default async function ChangesPage({ params }: { params: Promise<{ locale
 
   return (
     <div data-plain className="max-w-3xl sm:in-[[data-one]]:px-2">
-      <WorkspacePageHeader title={t("pageHeading")} description={isLead ? t("pageBodyLead") : t("pageBodyMine")} />
+      <WorkspacePageHeader title={t("pageHeading")} description={isLead ? t("pageBodyLead") : t(reader.openFrom ? "pageBodyOpen" : "pageBodyMine")} />
 
       {groups.length === 0 && decided.length === 0 && <p className="text-sm text-dark-slate/60">{t("empty")}</p>}
 
