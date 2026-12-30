@@ -25,10 +25,12 @@ export default async function ProjectOverview({ project, userId }: { project: { 
   return (
     <div data-aside-flow className="[&>section]:mb-6">
       <div className="mb-6"><NowLine slug={project.slug} userId={userId} small /></div>
-      <section>
-        <h3 className={ASIDE_HEADING}>{t("who")}</h3>
-        <div className="mt-2 flex items-center gap-3"><Faces who={people.slice(0, 6)} size={40} /><Link href={`${base}/teamet`} className={more}>{t("whoAll", { count: people.length })}</Link></div>
-      </section>
+      {people.length > 0 && (
+        <section>
+          <h3 className={ASIDE_HEADING}>{t("who")}</h3>
+          <div className="mt-2 flex items-center gap-3"><Faces who={people.slice(0, 6)} size={40} /><Link href={`${base}/teamet`} className={more}>{t("whoAll", { count: people.length })}</Link></div>
+        </section>
+      )}
       <section>
         <h3 className={ASIDE_HEADING}>{t("coming")}</h3>
         {events.length === 0 ? <p className="mt-1 text-base text-dark-slate/75">{t("comingNone")}</p> : (

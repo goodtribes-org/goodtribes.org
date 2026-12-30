@@ -10318,7 +10318,8 @@
       "steps": "What we're doing now",
       "stepDone": "Done",
       "stepNow": "We're here now",
-      "stepLater": "After that"
+      "stepLater": "After that",
+      "summaryMore": "Read more"
     },
     "tasks": {
       "title": "Tasks",
