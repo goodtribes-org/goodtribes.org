@@ -136,6 +136,23 @@ ${["purpose", "impact", "jobs", "solution", "metrics", "uvp", "advantage", "chan
 [data-one] [data-money] :is([class*="bg-[#EAF5EF]"], [class*="bg-[#F3F6F4]"]):not(button) { background: transparent; border-radius: 0; padding-inline: 0; }
 [data-one] [data-end-source] button { min-height: 44px; font-size: 16px; font-weight: 600; color: var(--c); text-decoration: underline; text-underline-offset: 4px; }
 [data-one] [data-poll-form] > form.border { border: 0; padding-inline: 0; background: transparent; }
+/* Möten (#1073): the notes in the middle and what came of them beside, both without boxes. */
+[data-one] [data-meeting] { padding: 12px 8px 0; max-width: none; }
+#workspace-aside [data-meeting], [data-one] [data-meeting] [data-meeting] { padding: 0; }
+#workspace-aside [data-meeting] > section:first-child > h2 { display: none; }
+[data-one] [data-meeting] :is(input, select, textarea) { min-height: 48px; border-radius: 12px; border-color: #7F958B; font-size: 16px; line-height: 1.6; }
+[data-one] [data-meeting] input.text-xl { font-size: 24px; }
+@media (max-width: 639px) { [data-one] [data-meeting] input.text-xl { flex-basis: 100%; font-size: 21px; } }
+[data-one] [data-meeting] textarea { field-sizing: content; min-height: 96px; }
+[data-one] [data-meeting] label textarea { min-height: 320px; }
+[data-one] [data-meeting] :is(.text-sm, .text-xs) { font-size: 16px; line-height: 1.5; }
+[data-one] [data-meeting] :is(p, span).uppercase { letter-spacing: 0; text-transform: none; color: var(--c); }
+[data-one] [data-meeting] [class*="text-dark-slate/"] { color: rgb(37 68 65 / .85); }
+[data-one] [data-meeting] button { min-height: 44px; font-size: 16px; }
+[data-one] [data-meeting] button.bg-coral { background: #D14F00; padding-inline: 20px; font-weight: 700; }
+[data-one] [data-meeting] button.text-coral { color: var(--c); border-color: currentColor; }
+[data-one] [data-meeting] :is(li[data-suggestion], form.border) { border-width: 1px 0 0; border-radius: 0; background: transparent; padding: 16px 0; }
+[data-one] [data-meeting] li:not([data-suggestion]) { font-size: 16px; padding-inline: 0; background: transparent; }
 [data-one] [data-rows] { gap: 0; border-top: 1px solid rgb(37 68 65 / .15); }
 [data-one] [data-rows] > * { border-width: 0 0 1px; border-radius: 0; background: transparent; padding: 16px 0; }
 [data-one] [data-doc-list] { padding: 8px 8px 0; }

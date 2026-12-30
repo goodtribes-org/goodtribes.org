@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { useSearchParams } from "next/navigation";
 import { usePathname } from "@/i18n/navigation";
 import FrameEdge from "@/components/workspace/FrameEdge";
 import WorkspaceAside, { WORKSPACE_ASIDE_ID, WORKSPACE_ASIDE_OPENER_ID } from "@/components/workspace/WorkspaceAside";
@@ -20,7 +21,9 @@ export default function OneShell({ menu, color, open, phaseLine, overview, overv
   // The visitor's pages that have become one surface stand on the frame's own.
   const oneSurface = path === "/faq" || path === "/ekonomi" || path === "/kommentarer" || path === "/teamet";
   const reading = useReadingRoom();
-  const wide = !!page?.wide && !reading;
+  // The plan over time (Gantt) needs the width; the month beside its day doesn't.
+  const plan = useSearchParams().get("view") === "gantt" && path === "/calendar";
+  const wide = (!!page?.wide && !reading) || plan;
   const narrow = useMenuNarrow();
   // The ☰ menu then holds only the site's own sections.
   useEffect(() => {
