@@ -6440,7 +6440,7 @@
     "notifyOffer": "{name} vill göra ”{task}”",
     "notifyChosen": "Du blev vald till ”{task}” i {project}! 🤝",
     "notifyThanks": "Tack för att du ville hjälpa {project} med ”{task}”. Den här gången gick den till någon annan – det finns fler som behöver en hand.",
-    "panelIntro": "Börja med en första uppgift. Den gör dig till medskapare, och Tribe Tokens ger dig en röst i projektets beslut.",
+    "panelIntro": "Börja med en första uppgift. När den är godkänd är du med i teamet, och Tribe Tokens ger dig en röst i projektets beslut.",
     "take": "Jag tar den",
     "signUp": "Anmäl mig",
     "full": "Fullt med anmälningar",
@@ -6457,7 +6457,7 @@
     "remote": "På distans",
     "tokens": "+{count} tokens",
     "sheetEyebrow": "Din första uppgift i {project}",
-    "sheetInfo": "Det här är första steget mot att bli medskapare. När uppgiften är godkänd får du Tribe Tokens, och därmed en röst i projektets beslut.",
+    "sheetInfo": "När en ledare har godkänt din första uppgift är du med i teamet och får Tribe Tokens. Då får du också rösta i projektets beslut. Du kan lämna teamet när du vill.",
     "sheetInfoChoose": "Projektet väljer bland dem som anmäler sig. Du får svar oavsett.",
     "sheetWhoSeesTake": "Du blir ansvarig för uppgiften direkt när du skickar, och ditt namn syns som ansvarig på projektets uppgiftstavla, som alla besökare kan se. Projektets ledare får en notis med ditt namn och det du skriver här. Du börjar också följa projektet.",
     "sheetWhoSeesChoose": "När du skickar får projektets ledare en notis med ditt namn och det du skriver här, och du börjar följa projektet. Väljer de dig blir du ansvarig, och då syns ditt namn på projektets uppgiftstavla, som alla besökare kan se. Du kan ångra anmälan medan den väntar.",
@@ -6555,7 +6555,8 @@
     "help_HOURS2_4": "Hjälp till några timmar",
     "help_RECURRING": "Hjälp till då och då",
     "help_ANY": "Hjälp till med en uppgift",
-    "submitManyLogin": "Logga in och fortsätt"
+    "submitManyLogin": "Logga in och fortsätt",
+    "notifyJoinedByTask": "Din uppgift är godkänd, så nu är du med i teamet för {project}. Välkommen!"
   },
   "FirstTasksDiscover": {
     "readTask": "Läs om uppgiften",
@@ -9504,7 +9505,8 @@
     "inviteSomeone": "Bjud in någon",
     "statusMany": "Öppen för flera",
     "for_many": "Uppgiften är öppen för flera, så ingen får själva uppgiften. Den som tar den får ett eget kort.",
-    "blocked": "Uppgiften väntar på en annan uppgift. Prova igen när den är klar."
+    "blocked": "Uppgiften väntar på en annan uppgift. Prova igen när den är klar.",
+    "approveJoins": "Godkänner du {name}s första uppgift är {name} med i teamet och får rösta i era beslut."
   },
   "NewTask": {
     "question": "Vad behöver bli gjort?",

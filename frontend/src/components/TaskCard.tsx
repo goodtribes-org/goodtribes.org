@@ -444,6 +444,7 @@ function TaskCardImpl({ card, project, members, currentUserId, isMember, isLead,
               <div className="flex flex-wrap items-center gap-2">
                 <button type="button" disabled={busy} onClick={() => approve()} className={SOLID}><Check aria-hidden className="h-5 w-5" />{payee ? (mine ? t("approveYou", { count: payee.tokens }) : t("approveOne", { name: who, count: payee.tokens })) : t("approve")}</button>
                 <button type="button" onClick={() => open("back")} className={LINE}>{t("missing")}</button>
+                {c.openToPublic && c.assigneeId && !members.some((m) => m.id === c.assigneeId) && <p className={`m-0 basis-full text-[15px] ${INK}`}>{t("approveJoins", { name: who })}</p>}
               </div>
             )}
             {view === "approve" && ask === "back" && (

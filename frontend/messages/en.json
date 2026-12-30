@@ -6440,7 +6440,7 @@
     "notifyOffer": "{name} wants to do “{task}”",
     "notifyChosen": "You were chosen for “{task}” in {project}! 🤝",
     "notifyThanks": "Thanks for wanting to help {project} with “{task}”. This time it went to someone else – there are more who need a hand.",
-    "panelIntro": "Start with a first task. It makes you a co-creator, and Tribe Tokens give you a voice in the project's decisions.",
+    "panelIntro": "Start with a first task. Once it's approved you're on the team, and Tribe Tokens give you a voice in the project's decisions.",
     "take": "I'll take it",
     "signUp": "Sign me up",
     "full": "Enough sign-ups",
@@ -6457,7 +6457,7 @@
     "remote": "Remote",
     "tokens": "+{count} tokens",
     "sheetEyebrow": "Your first task in {project}",
-    "sheetInfo": "This is the first step to becoming a co-creator. When the task is approved you get Tribe Tokens, and with them a voice in the project's decisions.",
+    "sheetInfo": "Once a lead has approved your first task, you're on the team and get Tribe Tokens. You can then vote in the project's decisions too. You can leave the team whenever you like.",
     "sheetInfoChoose": "The project chooses among those who sign up. You'll hear back either way.",
     "sheetWhoSeesTake": "You become responsible for the task as soon as you send, and your name shows as responsible on the project's task board, which every visitor can see. The project's leads get a notification with your name and what you write here. You also start following the project.",
     "sheetWhoSeesChoose": "When you send, the project's leads get a notification with your name and what you write here, and you start following the project. If they choose you, you become responsible and your name shows on the project's task board, which every visitor can see. You can withdraw while you wait.",
@@ -6555,7 +6555,8 @@
     "help_HOURS2_4": "Help out for a few hours",
     "help_RECURRING": "Help out now and then",
     "help_ANY": "Help out with a task",
-    "submitManyLogin": "Log in to continue"
+    "submitManyLogin": "Log in to continue",
+    "notifyJoinedByTask": "Your task has been approved, so you're now on the team for {project}. Welcome!"
   },
   "FirstTasksDiscover": {
     "readTask": "Read about the task",
@@ -9504,7 +9505,8 @@
     "inviteSomeone": "Invite someone",
     "statusMany": "Open to several",
     "for_many": "This task is open to several people, so nobody is given the task itself. Whoever takes it gets a card of their own.",
-    "blocked": "This task is waiting for another task. Try again when that one is done."
+    "blocked": "This task is waiting for another task. Try again when that one is done.",
+    "approveJoins": "When you approve {name}'s first task, {name} joins the team and can vote in your decisions."
   },
   "NewTask": {
     "question": "What needs doing?",
