@@ -57,7 +57,7 @@ function Part({ part, html, on, set, busy }: { part: "agreement" | "code"; html:
     <section className={`mt-4 rounded-[22px] border-2 p-4 sm:p-5 ${on ? "border-[#12486C] bg-[#EEF4F8]" : "border-[#DDE4E0] bg-white"}`}>
       <h2 className={`${display} m-0 text-[21px] font-bold ${INK}`}>{t(`${part}Title`)}</h2>
       <ul className="m-0 mt-2 list-none space-y-2 p-0">
-        {([1, 2, 3] as const).map((n) => <li key={n} className={`flex gap-2.5 text-[16px] leading-snug ${INK}`}><span aria-hidden className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#12486C]" />{t(`${part}${n}`)}</li>)}
+        {(part === "agreement" ? ([1, 2, 3, 4] as const) : ([1, 2, 3] as const)).map((n) => <li key={n} className={`flex gap-2.5 text-[16px] leading-snug ${INK}`}><span aria-hidden className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#12486C]" />{t(`${part}${n}` as "agreement1")}</li>)}
       </ul>
       <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="mt-2 inline-flex min-h-11 items-center gap-1 text-left text-[15px] font-bold text-[#12486C] underline underline-offset-4">
         {open ? t("hide") : t(`${part}Read`)}<ChevronDown aria-hidden className={`h-4 w-4 shrink-0 ${open ? "rotate-180" : ""}`} />

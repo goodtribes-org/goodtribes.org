@@ -159,6 +159,7 @@ export const DEFAULT_SITE_PAGES: Record<SitePageSlug, Record<Locale, { title: st
       body: `
         <p><em>Senast uppdaterad: december 2026</em></p>
         <p>Genom att använda GoodTribes.org godkänner du dessa villkor. GoodTribes drivs av GoodTribes Foundation (Stiftelsen GoodTribes), en ideell organisation.</p>
+        <p><strong>GoodTribes är i beta.</strong> Vi bygger och lär oss medan vi går. Därför kan allt ändras: funktioner, regler, tokens och de här villkoren. En sak ändras inte: Stiftelsens syfte att göra världen bättre. Det står i våra stadgar, och där får det inte ändras.</p>
         <h2>1. Ditt konto</h2>
         <p>Du ansvarar för att hålla ditt konto säkert och för all aktivitet under det. Du måste vara minst 13 år för att använda plattformen. Du får endast ha ett konto.</p>
         <h2>2. Vad du får göra</h2>
@@ -193,6 +194,7 @@ export const DEFAULT_SITE_PAGES: Record<SitePageSlug, Record<Locale, { title: st
       body: `
         <p><em>Last updated: December 2026</em></p>
         <p>By using GoodTribes.org you agree to these terms. GoodTribes is operated by GoodTribes Foundation, a nonprofit organisation.</p>
+        <p><strong>GoodTribes is in beta.</strong> We build and learn as we go. That means everything can change: features, rules, tokens and these terms. One thing will not change: the Foundation's purpose of making the world better. It is written into our statutes, which do not allow it to be changed.</p>
         <h2>1. Your account</h2>
         <p>You are responsible for keeping your account secure and for all activity under it. You must be 13 years or older to use this platform. You may only have one account.</p>
         <h2>2. What you may do</h2>
@@ -330,6 +332,7 @@ export const DEFAULT_SITE_PAGES: Record<SitePageSlug, Record<Locale, { title: st
         <h2>Bakgrund</h2>
         <p>Stiftelsen GoodTribes (org.nr 802481-8497), nedan "Stiftelsen", driver plattformen goodtribes.org. Stiftelsen är en självständig juridisk person enligt svensk stiftelselag – den ägs inte av någon fysisk eller juridisk person, utan förvaltar sin egen förmögenhet och verksamhet i enlighet med sina stadgar och sitt ändamål: att bidra till en långsiktigt hållbar miljö- och samhällsutveckling.</p>
         <p>Det här avtalet ("Avtalet") beskriver vad det innebär att delta i GoodTribes-communityn: att skapa ett konto, dela drömmar, starta projekt, hjälpa till i andra projekt, och i övrigt använda plattformen.</p>
+        <p><strong>GoodTribes är i beta.</strong> Vi bygger och lär oss medan vi går. Därför kan allt ändras: funktioner, regler, tokens och det här avtalet. En sak ändras inte: Stiftelsens syfte att göra världen bättre. Det står i våra stadgar, och där får det inte ändras.</p>
         <p><strong>Viktigt om ordet "medlem".</strong> När vi i vardagligt tal och på plattformen använder ordet "medlem" syftar vi på en deltagare i communityn – inte en formell medlem eller stiftare av Stiftelsen GoodTribes i juridisk mening. En stiftelse har inga medlemmar med rösträtt i stiftelsens egna angelägenheter; den styrs av sin styrelse enligt sina stadgar. Ditt deltagande i communityn ger dig inflytande över enskilda projekt enligt punkt 4 nedan, men gör dig inte till stiftare, styrelseledamot eller ägare av Stiftelsen.</p>
         <h2>1. Vad du godkänner genom att gå med</h2>
         <p>Genom att skapa ett konto på goodtribes.org och bekräfta att du läst detta Avtal godkänner du villkoren nedan. Om du inte godkänner villkoren kan du inte skapa ett konto eller delta i communityn.</p>
@@ -373,6 +376,7 @@ export const DEFAULT_SITE_PAGES: Record<SitePageSlug, Record<Locale, { title: st
         <h2>Background</h2>
         <p>Stiftelsen GoodTribes (org. no. 802481-8497), hereinafter "the Foundation," operates the platform goodtribes.org. The Foundation is an independent legal entity under Swedish foundation law – it is not owned by any natural or legal person, but manages its own assets and operations in accordance with its bylaws and its purpose: to contribute to long-term sustainable environmental and social development.</p>
         <p>This agreement ("the Agreement") describes what it means to take part in the GoodTribes community: creating an account, sharing dreams, starting projects, helping out in other projects, and otherwise using the platform.</p>
+        <p><strong>GoodTribes is in beta.</strong> We build and learn as we go. That means everything can change: features, rules, tokens and this agreement. One thing will not change: the Foundation's purpose of making the world better. It is written into our statutes, which do not allow it to be changed.</p>
         <p><strong>A note on the word "member."</strong> In everyday language and on the platform, we use the word "member" to mean a participant in the community – not a formal member or founder of Stiftelsen GoodTribes in the legal sense. A Swedish foundation has no members with voting rights over the foundation's own affairs; it is governed by its board in accordance with its bylaws. Your participation in the community gives you influence over individual projects as described in section 4 below, but does not make you a founder, board member, or owner of the Foundation.</p>
         <h2>1. What you agree to by joining</h2>
         <p>By creating an account on goodtribes.org and confirming that you have read this Agreement, you agree to the terms below. If you do not agree to these terms, you may not create an account or take part in the community.</p>
