@@ -8,6 +8,7 @@ import { redirect } from "next/navigation";
 import { hasProjectRole, PROJECT_LEAD_ROLES } from "@/lib/authz";
 import { IMPACT_MODEL_FIELDS, type ImpactModelField } from "./fields";
 import { recordHumanEdits } from "@/lib/fieldProvenance";
+import { newerText } from "@/lib/seenText";
 import { snapshotImpactModel } from "@/lib/impactModelVersions";
 import { aiGateMessage, getAiClientFor } from "@/lib/aiMode";
 import { buildTranscript, fillImpactModel } from "@/lib/ideaFill";
@@ -17,7 +18,7 @@ export async function updateImpactModelBlock(
   projectSlug: string,
   field: ImpactModelField,
   formData: FormData
-): Promise<void> {
+): Promise<{ newer: string } | undefined> {
   const session = await auth();
   if (!session?.user?.id) redirect("/login");
   if (!IMPACT_MODEL_FIELDS.includes(field)) return;
@@ -27,7 +28,16 @@ export async function updateImpactModelBlock(
   if (!(await hasProjectRole(project.id, session.user.id, PROJECT_LEAD_ROLES))) return;
 
   const value = (formData.get("value") as string | null)?.trim() || null;
-  const before = await prisma.impactModel.findUnique({ where: { projectSlug }, select: { [field]: true } });
+  const read = async () => (await prisma.impactModel.findUnique({ where: { projectSlug }, select: { [field]: true } })) as Record<string, string | null> | null;
+  const before = await read();
+  // A colleague's newer words are shown before they are replaced.
+  const seen = formData.get("seen");
+  const newer = newerText(seen, before?.[field], value);
+  if (newer) return newer;
+  if (seen !== null && before) {
+    const { count } = await prisma.impactModel.updateMany({ where: { projectSlug, [field]: before[field] }, data: { [field]: value, updatedById: session.user.id } });
+    if (!count) return newerText(seen, (await read())?.[field], value) ?? undefined;
+  }
   await prisma.impactModel.upsert({
     where: { projectSlug },
     create: { projectSlug, [field]: value, updatedById: session.user.id },

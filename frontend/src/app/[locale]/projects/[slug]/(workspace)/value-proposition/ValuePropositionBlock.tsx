@@ -40,14 +40,19 @@ export default function ValuePropositionBlock({ projectSlug, field, side, label,
   const [changed, setChanged] = useState(false);
 
   function handleSave(formData: FormData) {
-    startTransition(async () => {
-      const changedText = String(formData.get("value") ?? "").trim() !== (value ?? "").trim();
-      await updateValuePropositionBlock(projectSlug, field, formData);
-      setChanged(changedText);
-      if (draftFromSuggestion !== null && suggestion) await markAiSuggestionPartlyUsed(suggestion.id);
-      setDraftFromSuggestion(null);
-      setEditing(false);
-    });
+    return new Promise<{ newer?: string } | undefined>((resolve) => startTransition(async () => {
+      try {
+        const changedText = String(formData.get("value") ?? "").trim() !== (value ?? "").trim();
+        const res = await updateValuePropositionBlock(projectSlug, field, formData);
+        // Someone else changed it meanwhile: the box shows both and stays open.
+        if (res?.newer !== undefined) return resolve(res);
+        setChanged(changedText);
+        if (draftFromSuggestion !== null && suggestion) await markAiSuggestionPartlyUsed(suggestion.id);
+        setDraftFromSuggestion(null);
+        setEditing(false);
+        resolve(undefined);
+      } catch (e) { resolve(undefined); throw e; }
+    }));
   }
 
   const labelColor = side === "value" ? "text-coral" : "text-seagrass";

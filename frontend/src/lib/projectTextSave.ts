@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { LEAN_CANVAS_STORED_FIELDS, type LeanCanvasField } from "@/app/[locale]/projects/[slug]/(workspace)/lean-canvas/fields";
+import { newerText } from "@/lib/seenText";
 import { recordHumanEdits } from "@/lib/fieldProvenance";
 import { deleteDocument, indexDocuments } from "@/lib/meili";
 import { PROJECTS_LIST_TAG, invalidateListCache } from "@/lib/listCache";
@@ -8,8 +9,15 @@ import { PROJECTS_LIST_TAG, invalidateListCache } from "@/lib/listCache";
 // and an accepted proposal (#290), so both leave the same trail: a canvas
 // version, field provenance, search and list cache.
 
-export async function saveLeanCanvasField(projectSlug: string, projectId: string, field: LeanCanvasField, value: string | null, userId: string) {
-  const before = await prisma.leanCanvas.findUnique({ where: { projectSlug }, select: { [field]: true } });
+export async function saveLeanCanvasField(projectSlug: string, projectId: string, field: LeanCanvasField, value: string | null, userId: string, seen: FormDataEntryValue | null = null): Promise<{ newer: string } | null> {
+  const before = (await prisma.leanCanvas.findUnique({ where: { projectSlug }, select: { [field]: true } })) as Record<string, string | null> | null;
+  const newer = newerText(seen, before?.[field], value);
+  if (newer) return newer;
+  // Two at the same moment: only the first is written.
+  if (seen !== null && before) {
+    const { count } = await prisma.leanCanvas.updateMany({ where: { projectSlug, [field]: before[field] }, data: { [field]: value, updatedById: userId } });
+    if (!count) return newerText(seen, ((await prisma.leanCanvas.findUnique({ where: { projectSlug }, select: { [field]: true } })) as Record<string, string | null> | null)?.[field], value);
+  }
   const canvas = await prisma.leanCanvas.upsert({
     where: { projectSlug },
     create: { projectSlug, [field]: value, updatedById: userId },
@@ -25,6 +33,7 @@ export async function saveLeanCanvasField(projectSlug: string, projectId: string
     },
   });
   await recordHumanEdits(projectId, "leanCanvas", before, { [field]: value }, userId);
+  return null;
 }
 
 // Search follows the project's public text; a draft (#226) or hidden

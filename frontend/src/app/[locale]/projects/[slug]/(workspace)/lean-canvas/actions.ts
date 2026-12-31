@@ -14,7 +14,7 @@ export async function updateLeanCanvasBlock(
   projectSlug: string,
   field: LeanCanvasField,
   formData: FormData
-): Promise<{ askRethink: boolean } | undefined> {
+): Promise<{ askRethink?: boolean; newer?: string } | undefined> {
   const session = await auth();
   if (!session?.user?.id) redirect("/login");
   if (!LEAN_CANVAS_FIELDS.includes(field)) return;
@@ -26,7 +26,8 @@ export async function updateLeanCanvasBlock(
   const value = (formData.get("value") as string | null)?.trim() || null;
   const box = { id: project.id, slug: projectSlug };
   const before = await boxBefore(box, field);
-  await saveLeanCanvasField(projectSlug, project.id, field, value, session.user.id);
+  const newer = await saveLeanCanvasField(projectSlug, project.id, field, value, session.user.id, formData.get("seen"));
+  if (newer) return newer;
   // "Har ni tänkt om?" (#1100), only after a real change of what the team stood behind.
   const askRethink = await asksRethink(box, field, before, value, session.user.id);
 

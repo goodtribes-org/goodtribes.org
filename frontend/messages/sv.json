@@ -6141,7 +6141,12 @@
     "clickToEdit": "Klicka för att skriva",
     "howToSave": "Sparas när du klickar utanför · Esc ångrar",
     "saving": "Sparar …",
-    "saved": "Sparat ✓"
+    "saved": "Sparat ✓",
+    "clashTitle": "Texten har ändrats medan du skrev",
+    "clashEmpty": "Rutan är tom.",
+    "clashMine": "Det du har skrivit",
+    "clashUseMine": "Använd min text",
+    "clashKeep": "Behåll den nya"
   },
   "StepCards": {
     "noneShort": "inga än",
@@ -7527,10 +7532,10 @@
     "laterGate": "Vidare till {phase}, eller testa mer först?",
     "theGate": "beslutspunkten",
     "takenAt": "Tas vid {when}",
-    "pendingTitle": "Väntande beslut",
+    "pendingTitle": "Frågor att ta ställning till",
     "timeline": "Tidslinjen",
     "canNow": "Kan tas nu",
-    "noPending": "Inga beslut väntar.",
+    "noPending": "Inga frågor väntar på beslut.",
     "coachTitle": "Coachen",
     "hello": "Hej {name}!",
     "decisionsCount": "{count} beslut",
@@ -7596,7 +7601,7 @@
     "error_nothing_to_plan": "Alla beslut har redan datum.",
     "error_failed": "Det gick inte. Försök igen.",
     "undo_edited": "Någon har ändrat dokumentet sedan dess. Ta bort det i Dokument om ni inte vill ha det.",
-    "undo_approved": "Datumen är redan godkända. Ändra dem i Väntande beslut.",
+    "undo_approved": "Datumen är redan godkända. Ändra dem i Frågor att ta ställning till.",
     "undo_not_found": "Det är redan ångrat.",
     "undo_not_allowed": "Bara den som bad om det, eller en ledare, kan ångra.",
     "docTitle_STEP_DRAFT": "Utkast: {subject}",
@@ -9250,7 +9255,7 @@
     "viewBoard": "Tavla",
     "viewTimeline": "Tidslinje",
     "stepOf": "steg {step} av {total}",
-    "allSteps": "alla steg är klara",
+    "allSteps": "Alla steg är klara",
     "phasePast": "det här har vi gjort",
     "phaseAhead": "hit kommer vi längre fram",
     "progress": "{steps} av {allSteps} steg och {cards} av {allCards} uppgifter klara",
@@ -9333,7 +9338,9 @@
     "rethinkToReadWhy": "Läs och säg om du känner igen det. Då delas tokens ut.",
     "rethinkRead": "Läs",
     "rethinkBefore": "Visa hur texterna var förut",
-    "rethinkBeforeAria": "Visa hur texterna var förut, {day}"
+    "rethinkBeforeAria": "Visa hur texterna var förut, {day}",
+    "phaseOf": "Fas {n} av {total} · {phase}",
+    "stepNow": "Steg {step} av {total} · {name}"
   },
   "MyDay": {
     "onlyYou": "Bara du ser det här",
@@ -10332,7 +10339,7 @@
       "moreWaysText": "Ta en uppgift när det passar dig. Du behöver inte vara med i teamet först.",
       "things": "Saker vi behöver",
       "where": "Här är vi på resan",
-      "whereText": "<b>{phase}</b>, steg {at} av {of}.",
+      "whereText": "Fas {at} av {of} · <b>{phase}</b>.",
       "whole": "Se hela resan",
       "nextPhase": "Nästa steg: {phase}",
       "ahead": "Dit vill vi",
@@ -10495,7 +10502,7 @@
     "decisions": {
       "title": "Beslut",
       "lead": "Det vi har bestämt, det senaste först.",
-      "leadOutside": "Det teamet har bestämt, det senaste först. Nya beslut går att öppna och läsa i sin helhet. Äldre visar vad som bestämdes och när.",
+      "leadOutside": "Det teamet har bestämt, det senaste först. För beslut före 31 december 2026 ser du vad som bestämdes och när.",
       "new": "Nytt beslut",
       "empty": "Vi har inte bestämt något än.",
       "emptyTeam": "Ett beslut gäller direkt. De andra kan fråga eller invända efteråt.",
@@ -10506,7 +10513,7 @@
       "voting": "Vi röstar just nu",
       "toVote": "Rösta",
       "toSee": "Se omröstningen",
-      "week": "Se vad mer som hände den veckan",
+      "week": "Visa veckan",
       "polls": "Omröstningar",
       "pollsLead": "Här röstar vi i teamet. Alla kan följa hur det går.",
       "newPoll": "Ny omröstning",
@@ -10566,7 +10573,8 @@
         "ADJUST": "{phase}: vi justerar innan vi går vidare",
         "PIVOT": "{phase}: vi byter spår",
         "PAUSE": "{phase}: vi pausar"
-      }
+      },
+      "made": "Fattade beslut"
     },
     "money": {
       "promisedIn": "{sum} av pengarna in är löften eller har skrivits in för hand i insamlingen.",

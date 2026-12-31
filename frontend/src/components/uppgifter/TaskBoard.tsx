@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { useDroppable } from "@dnd-kit/core";
 import { SortableContext, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
@@ -26,9 +26,23 @@ type Shared = {
 // Uppgifter as a board when the project is one place (#1073): the columns
 // stand on the room's own surface with a thin line between them. Moving cards
 // is KanbanBoard's, which holds the drag and its rules.
-export default function TaskBoard({ columns, lane = "", heading, ...shared }: { columns: Columns; lane?: string; heading?: ReactNode } & Shared) {
+export default function TaskBoard({ columns, lane = "", heading, view, ...shared }: { columns: Columns; lane?: string; heading?: ReactNode; /** What is shown (scope, filter): a new view opens where its cards are. */ view: string } & Shared) {
+  const board = useRef<HTMLElement>(null);
+  const first = COLUMNS.find((c) => columns[c.key as keyof Columns].length > 0)?.key;
+  const start = useRef(first);
+  useLayoutEffect(() => { start.current = first; });
+  // On a phone the first columns are often empty: begin at the first with cards.
+  // Only when the view changes, so the board never moves while someone works on it.
+  useLayoutEffect(() => {
+    const box = board.current?.closest<HTMLElement>("[data-board-scroll]");
+    if (!box || lane) return;
+    const col = board.current!.querySelector<HTMLElement>(`[data-column="${start.current}"]`);
+    if (!col) return;
+    const [b, c] = [box.getBoundingClientRect(), col.getBoundingClientRect()];
+    if (c.left < b.left || c.right > b.right) box.scrollLeft += c.left - b.left;
+  }, [view, lane]);
   return (
-    <section className="min-w-fit">
+    <section ref={board} className="min-w-fit">
       {heading && <h2 className={`${DISPLAY} px-2 pt-5 text-[23px]`}>{heading}</h2>}
       <div className="flex min-w-fit divide-x divide-dark-slate/15 pt-4">
         {COLUMNS.map((col) => <Column key={col.key} name={col.key} dot={col.color} dropId={lane ? `${lane}:${col.key}` : col.key} cards={columns[col.key as keyof Columns]} low={!!lane} {...shared} />)}
@@ -47,7 +61,7 @@ function Column({ name, dot, dropId, cards, low, folded, onFold, canDrag, isFree
 
   if (folded(name)) {
     return (
-      <div ref={setNodeRef} data-testid={`kanban-drop-${dropId}`} className={`w-14 shrink-0 px-1 ${over}`}>
+      <div ref={setNodeRef} data-column={name} data-testid={`kanban-drop-${dropId}`} className={`w-14 shrink-0 px-1 ${over}`}>
         <button type="button" onClick={() => onFold(name, false)} aria-label={t("unfold", { column: label, count: cards.length })} title={t("unfold", { column: label, count: cards.length })} className="flex w-full flex-col items-center gap-3 rounded-2xl py-2.5 text-dark-slate hover:bg-[var(--t)]">
           <ChevronsLeftRight aria-hidden className="h-4 w-4" />{mark}
           <span className="text-[16px] font-semibold [writing-mode:vertical-rl]">{label} <span className="font-normal">{cards.length}</span></span>
@@ -56,7 +70,7 @@ function Column({ name, dot, dropId, cards, low, folded, onFold, canDrag, isFree
     );
   }
   return (
-    <div className="flex w-[236px] min-w-[212px] flex-1 flex-col px-3 first:pl-2 last:pr-2">
+    <div data-column={name} className="flex w-[236px] min-w-[212px] flex-1 flex-col px-3 first:pl-2 last:pr-2">
       <div className="flex min-h-11 items-center gap-2">
         {mark}
         <h3 className={`${DISPLAY} min-w-0 text-[19px] leading-tight`}>{label}</h3>

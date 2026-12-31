@@ -492,8 +492,9 @@ export default function ProjectMap({ data, now, news, tail }: { data: MapData; n
         <section aria-labelledby="fas-rubrik" className="mt-9">
           <div className="flex flex-wrap items-end gap-x-6 gap-y-2">
             <div className="min-w-0 flex-1">
-              <p className="m-0 text-[15px] font-semibold text-dark-slate/80">{phase.label}, {isNow ? (hereIdx >= 0 ? t("stepOf", { step: hereIdx + 1, total: steps.length }) : t("allSteps")) : shown < at ? t("phasePast") : t("phaseAhead")}</p>
+              <p className="m-0 text-[15px] font-semibold text-dark-slate/80">{t("phaseOf", { n: shown + 1, total: data.phases.length, phase: phase.label })}{!isNow && `, ${t(shown < at ? "phasePast" : "phaseAhead")}`}</p>
               <h2 id="fas-rubrik" className={`${DISPLAY} text-[26px] leading-tight`}>{tPath(`q_${phase.key}` as "q_IDEA")}</h2>
+              {isNow && <p className="m-0 mt-1.5 text-[16px] font-semibold text-dark-slate">{hereIdx >= 0 ? t("stepNow", { step: hereIdx + 1, total: steps.length, name: steps[hereIdx].label }) : t("allSteps")}</p>}
               <p className="m-0 mt-1 text-[15px] text-dark-slate/80">{counted.length ? t("progress", { steps: doneSteps, allSteps: steps.length, cards: doneCards, allCards: counted.length }) : t("progressSteps", { steps: doneSteps, allSteps: steps.length })}</p>
             </div>
             {!isNow && <button type="button" onClick={() => setShown(at)} className={`${open} text-dark-slate ring-1 ring-dark-slate/20 hover:bg-[var(--t)]`}>{t("backToNow")}</button>}
