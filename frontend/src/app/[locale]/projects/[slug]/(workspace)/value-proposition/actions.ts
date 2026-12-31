@@ -8,12 +8,13 @@ import { redirect } from "next/navigation";
 import { hasProjectRole, PROJECT_LEAD_ROLES } from "@/lib/authz";
 import { VALUE_PROPOSITION_FIELDS, type ValuePropositionField } from "./fields";
 import { recordHumanEdits } from "@/lib/fieldProvenance";
+import { newerText } from "@/lib/seenText";
 
 export async function updateValuePropositionBlock(
   projectSlug: string,
   field: ValuePropositionField,
   formData: FormData
-): Promise<void> {
+): Promise<{ newer: string } | undefined> {
   const session = await auth();
   if (!session?.user?.id) redirect("/login");
   if (!VALUE_PROPOSITION_FIELDS.includes(field)) return;
@@ -23,7 +24,16 @@ export async function updateValuePropositionBlock(
   if (!(await hasProjectRole(project.id, session.user.id, PROJECT_LEAD_ROLES))) return;
 
   const value = (formData.get("value") as string | null)?.trim() || null;
-  const before = await prisma.valueProposition.findUnique({ where: { projectSlug }, select: { [field]: true } });
+  const read = async () => (await prisma.valueProposition.findUnique({ where: { projectSlug }, select: { [field]: true } })) as Record<string, string | null> | null;
+  const before = await read();
+  // A colleague's newer words are shown before they are replaced.
+  const seen = formData.get("seen");
+  const newer = newerText(seen, before?.[field], value);
+  if (newer) return newer;
+  if (seen !== null && before) {
+    const { count } = await prisma.valueProposition.updateMany({ where: { projectSlug, [field]: before[field] }, data: { [field]: value, updatedById: session.user.id } });
+    if (!count) return newerText(seen, (await read())?.[field], value) ?? undefined;
+  }
 
   const canvas = await prisma.valueProposition.upsert({
     where: { projectSlug },

@@ -651,6 +651,7 @@ export default function KanbanBoard({
   const board = (cols: Columns, lane?: string) => (
     <TaskBoard
       key={lane ?? "all"}
+      view={[scope, filterQuery, filterCategory, filterPriority, filterAssignee, filterHelp, filterStep].join("|")}
       columns={cols}
       lane={lane}
       heading={lane && (lane === "none" ? t("uncategorized") : tShared(CATEGORY_LABEL_KEYS[lane]))}
@@ -689,7 +690,7 @@ export default function KanbanBoard({
       ) : (
         <DndContext sensors={sensors} onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
           {Object.values(filteredColumns).every((c) => c.length === 0) && !filtersEmpty ? nothing : (
-            <div className="relative overflow-x-auto pb-4">
+            <div data-board-scroll className="relative overflow-x-auto pb-4">
               {swimlanes && Object.keys(swimlanes).length > 0 ? Object.entries(swimlanes).map(([lane, cols]) => board(cols, lane)) : board(filteredColumns)}
             </div>
           )}

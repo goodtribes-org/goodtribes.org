@@ -61,7 +61,9 @@ export default function DecisionsRoom({ slug, items, inside, member, polls, step
       {items.length === 0 ? (
         <div className="mt-6 border-t border-dark-slate/15 pt-6"><p className="m-0 text-[17px]">{t("empty")}</p>{member && <p className="m-0 mt-1 text-[17px] text-dark-slate/85">{t("emptyTeam")}</p>}</div>
       ) : (
-        <ul className="m-0 mt-6 list-none divide-y divide-dark-slate/15 border-y border-dark-slate/15 p-0">
+        <>
+        <h2 className={`${DISPLAY} m-0 mt-7 text-[23px] leading-tight`}>{t("made")}</h2>
+        <ul className="m-0 mt-3 list-none divide-y divide-dark-slate/15 border-y border-dark-slate/15 p-0">
           {shown.map((i) => {
             const body = (
               <>
@@ -72,6 +74,7 @@ export default function DecisionsRoom({ slug, items, inside, member, polls, step
                     {[i.date, i.where, i.by && t("by", { name: i.by })].filter(Boolean).join(" · ")}
                     {i.waits && <span className="rounded-full bg-[#FBE0C2] px-2.5 py-0.5 text-[14px] font-semibold text-[#6B3A00]">{t("waits")}</span>}
                   </span>
+                  {!i.opens && <span className="mt-1 block text-[15px] font-semibold text-[var(--c)] underline underline-offset-4">{t("week")}</span>}
                 </span>
                 <ChevronRight aria-hidden className="h-6 w-6 shrink-0 text-[var(--c)]" />
               </>
@@ -81,11 +84,12 @@ export default function DecisionsRoom({ slug, items, inside, member, polls, step
               <li key={i.key}>
                 {i.opens
                   ? <button type="button" data-decision-target={i.key} aria-expanded={open === i.key} onClick={() => show(open === i.key ? null : i.key)} className={row}>{body}</button>
-                  : <Link href={i.week} className={row}>{body}<span className="sr-only">{t("week")}</span></Link>}
+                  : <Link href={i.week} className={row}>{body}</Link>}
               </li>
             );
           })}
         </ul>
+        </>
       )}
       {open && id && <DecisionDialog name={kind === "grind" ? items.find((i) => i.key === open)?.title : undefined} key={`${open}-${!!slot}`} slug={slug} target={kind === "grind" ? { gateDecisionId: id } : { decisionId: id }} onClose={() => show(null)} slot={slot} />}
       {creating && <NewDecision slug={slug} steps={steps} awaitingCards={awaiting} answerCard={null} onClose={() => setCreating(false)} onCreated={(made, left) => { setCreating(false); setNotLinked(left); show(`beslut:${made}`); }} />}

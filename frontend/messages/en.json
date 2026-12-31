@@ -6141,7 +6141,12 @@
     "clickToEdit": "Click to write",
     "howToSave": "Saves when you click outside · Esc undoes",
     "saving": "Saving …",
-    "saved": "Saved ✓"
+    "saved": "Saved ✓",
+    "clashTitle": "The text was changed while you were writing",
+    "clashEmpty": "The box is empty.",
+    "clashMine": "What you wrote",
+    "clashUseMine": "Use my text",
+    "clashKeep": "Keep the new one"
   },
   "StepCards": {
     "noneShort": "none yet",
@@ -7527,10 +7532,10 @@
     "laterGate": "On to {phase}, or test more first?",
     "theGate": "the decision point",
     "takenAt": "Taken at {when}",
-    "pendingTitle": "Pending decisions",
+    "pendingTitle": "Questions to decide on",
     "timeline": "Timeline",
     "canNow": "Can be taken now",
-    "noPending": "No decisions are waiting.",
+    "noPending": "No questions are waiting for a decision.",
     "coachTitle": "The coach",
     "hello": "Hi {name}!",
     "decisionsCount": "{count, plural, one {# decision} other {# decisions}}",
@@ -7596,7 +7601,7 @@
     "error_nothing_to_plan": "Every decision already has a date.",
     "error_failed": "That didn't work. Try again.",
     "undo_edited": "Someone has edited the document since. Delete it in Documents if you don't want it.",
-    "undo_approved": "The dates are already approved. Change them under Pending decisions.",
+    "undo_approved": "The dates are already approved. Change them under Questions to decide on.",
     "undo_not_found": "It's already undone.",
     "undo_not_allowed": "Only the person who asked, or a lead, can undo this.",
     "docTitle_STEP_DRAFT": "Draft: {subject}",
@@ -9250,7 +9255,7 @@
     "viewBoard": "Board",
     "viewTimeline": "Timeline",
     "stepOf": "step {step} of {total}",
-    "allSteps": "every step is done",
+    "allSteps": "All steps are done",
     "phasePast": "we have done this",
     "phaseAhead": "we get here later",
     "progress": "{steps} of {allSteps} steps and {cards} of {allCards} tasks done",
@@ -9333,7 +9338,9 @@
     "rethinkToReadWhy": "Read it and say if it rings true. Then the tokens are paid.",
     "rethinkRead": "Read",
     "rethinkBefore": "See what the texts said before",
-    "rethinkBeforeAria": "See what the texts said before, {day}"
+    "rethinkBeforeAria": "See what the texts said before, {day}",
+    "phaseOf": "Phase {n} of {total} · {phase}",
+    "stepNow": "Step {step} of {total} · {name}"
   },
   "MyDay": {
     "onlyYou": "Only you see this",
@@ -10332,7 +10339,7 @@
       "moreWaysText": "Take a task when it suits you. You don't have to be in the team first.",
       "things": "Things we need",
       "where": "Where we are on the journey",
-      "whereText": "<b>{phase}</b>, step {at} of {of}.",
+      "whereText": "Phase {at} of {of} · <b>{phase}</b>.",
       "whole": "See the whole journey",
       "nextPhase": "Next step: {phase}",
       "ahead": "Where we're going",
@@ -10495,7 +10502,7 @@
     "decisions": {
       "title": "Decisions",
       "lead": "What we have decided, latest first.",
-      "leadOutside": "What the team has decided, latest first. New decisions can be opened and read in full. Older ones show what was decided and when.",
+      "leadOutside": "What the team has decided, latest first. For decisions before 31 December 2026 you see what was decided and when.",
       "new": "New decision",
       "empty": "We haven’t decided anything yet.",
       "emptyTeam": "A decision applies straight away. The others can ask or object afterwards.",
@@ -10506,7 +10513,7 @@
       "voting": "We are voting right now",
       "toVote": "Vote",
       "toSee": "See the vote",
-      "week": "See what else happened that week",
+      "week": "Show the week",
       "polls": "Votes",
       "pollsLead": "This is where the team votes. Everyone can follow how it goes.",
       "newPoll": "New vote",
@@ -10566,7 +10573,8 @@
         "ADJUST": "{phase}: we adjust before moving on",
         "PIVOT": "{phase}: we change direction",
         "PAUSE": "{phase}: we pause"
-      }
+      },
+      "made": "Decisions made"
     },
     "money": {
       "promisedIn": "{sum} of the money in is promised or was written in by hand in the fundraiser.",

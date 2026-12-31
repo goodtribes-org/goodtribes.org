@@ -37,7 +37,8 @@ export default function InlineBlockText({
   ringClass?: string;
   onStart: () => void;
   onCancel: () => void;
-  onSave: (formData: FormData) => void;
+  /** Resolves with the text someone else wrote meanwhile, if that stopped the save. */
+  onSave: (formData: FormData) => Promise<{ newer?: string } | undefined>;
 }) {
   const t = useTranslations("CanvasInlineEdit");
   const router = useRouter();
@@ -45,6 +46,11 @@ export default function InlineBlockText({
   const cancelled = useRef(false);
   const saving = useRef(false);
   const [saved, setSaved] = useState(false);
+  // What the person had in front of them when they began to write.
+  const seen = useRef("");
+  const [clash, setClash] = useState<{ mine: string; newer: string } | null>(null);
+  const clashBox = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (clash) clashBox.current?.focus(); }, [clash]);
   // What was just saved, shown at once: the server render that follows may
   // be for another path (the phase page isn't revalidated by every action),
   // so don't wait for it. A new value from the server replaces it.
@@ -68,9 +74,12 @@ export default function InlineBlockText({
   useEffect(() => {
     if (!editing || !ref.current) return;
     cancelled.current = false;
+    seen.current = shown ?? "";
     const el = ref.current;
     el.focus();
     el.setSelectionRange(el.value.length, el.value.length);
+    // Only when the person begins: a page that reloads meanwhile isn't what they have seen.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [editing]);
 
   function finish() {
@@ -81,11 +90,37 @@ export default function InlineBlockText({
       onCancel();
       return;
     }
+    void save(text);
+  }
+
+  async function save(text: string) {
     const fd = new FormData();
     fd.set("value", text);
+    fd.set("seen", seen.current);
     saving.current = true;
+    setClash(null);
     setLocal(text);
-    onSave(fd);
+    const res = await onSave(fd);
+    if (res?.newer === undefined) return;
+    saving.current = false;
+    setLocal(null);
+    setClash({ mine: text, newer: res.newer });
+  }
+
+  if (editing && clash) {
+    const button = "inline-flex min-h-11 items-center rounded-full bg-white px-4 text-[15px] font-semibold ring-1 ring-dark-slate/30 hover:bg-dry-sage/20 disabled:opacity-50";
+    return (
+      <div ref={clashBox} tabIndex={-1} role="group" aria-label={t("clashTitle")} className="mt-2 rounded-xl bg-[#FFF1D6] p-3 text-[15px] leading-relaxed text-dark-slate outline-none [overflow-wrap:anywhere]">
+        <p className="m-0 text-[16px] font-bold">{t("clashTitle")}</p>
+        <p className="m-0 mt-1 whitespace-pre-line">{clash.newer.trim() || t("clashEmpty")}</p>
+        <p className="m-0 mt-3 text-[14px] font-semibold">{t("clashMine")}</p>
+        <p className="m-0 mt-1 whitespace-pre-line">{clash.mine.trim() || t("clashEmpty")}</p>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <button type="button" disabled={pending} onClick={() => { seen.current = clash.newer; void save(clash.mine); }} className={button}>{t("clashUseMine")}</button>
+          <button type="button" disabled={pending} onClick={() => { setLocal(clash.newer); setClash(null); onCancel(); router.refresh(); }} className={button}>{t("clashKeep")}</button>
+        </div>
+      </div>
+    );
   }
 
   if (editing) {

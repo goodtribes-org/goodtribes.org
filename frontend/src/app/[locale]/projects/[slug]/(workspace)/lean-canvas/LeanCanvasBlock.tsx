@@ -55,15 +55,20 @@ export default function LeanCanvasBlock({ projectSlug, field, area, label, hint,
   const [ask, setAsk] = useState(false);
 
   function handleSave(formData: FormData) {
-    startTransition(async () => {
-      const changedText = String(formData.get("value") ?? "").trim() !== (value ?? "").trim();
-      const res = await updateLeanCanvasBlock(projectSlug, field, formData);
-      setAsk(!!res?.askRethink);
-      setChanged(changedText);
-      if (draftFromSuggestion !== null && suggestion) await markAiSuggestionPartlyUsed(suggestion.id);
-      setDraftFromSuggestion(null);
-      setEditing(false);
-    });
+    return new Promise<{ newer?: string } | undefined>((resolve) => startTransition(async () => {
+      try {
+        const changedText = String(formData.get("value") ?? "").trim() !== (value ?? "").trim();
+        const res = await updateLeanCanvasBlock(projectSlug, field, formData);
+        // Someone else changed it meanwhile: the box shows both and stays open.
+        if (res?.newer !== undefined) return resolve(res);
+        setAsk(!!res?.askRethink);
+        setChanged(changedText);
+        if (draftFromSuggestion !== null && suggestion) await markAiSuggestionPartlyUsed(suggestion.id);
+        setDraftFromSuggestion(null);
+        setEditing(false);
+        resolve(undefined);
+      } catch (e) { resolve(undefined); throw e; }
+    }));
   }
 
   return (
