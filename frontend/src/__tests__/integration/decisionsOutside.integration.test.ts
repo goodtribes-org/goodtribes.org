@@ -28,15 +28,18 @@ const ids: Record<string, string> = {};
 let project: { id: string; slug: string; phase: "PILOT" };
 let decisionId = "";
 let gateId = "";
+// Said outright: what is written "now" has been in the open since OPEN_FROM.
+const before = { createdAt: new Date(OPEN_FROM.getTime() - 86_400_000) };
+const publishedAt = new Date(OPEN_FROM.getTime() - 2 * 86_400_000);
 
 beforeAll(async () => {
   for (const k of ["Anna", "Folke", "Gunnel"]) ids[k] = (await prisma.user.create({ data: { email: `${k}-${s}@test.goodtribes.org`, name: `${k} Hemlig` } })).id;
-  const p = await prisma.project.create({ data: { slug: `p-${s}`, title: "Promenad", phase: "PILOT", ownerId: ids.Anna, tags: [], sdgGoals: [], publishedAt: new Date() } });
+  const p = await prisma.project.create({ data: { slug: `p-${s}`, title: "Promenad", phase: "PILOT", ownerId: ids.Anna, tags: [], sdgGoals: [], createdAt: publishedAt, publishedAt } });
   project = { id: p.id, slug: p.slug, phase: "PILOT" };
   await prisma.projectMember.createMany({ data: [{ projectId: p.id, userId: ids.Anna, role: "FOUNDER" }, { projectId: p.id, userId: ids.Folke, role: "FOLLOWER" }] });
-  decisionId = (await prisma.projectDecision.create({ data: { projectId: p.id, title: "Vi går på förmiddagen", why: "Hemligt motiv", phase: "PILOT", decidedById: ids.Anna } })).id;
-  gateId = (await prisma.phaseGateDecision.create({ data: { projectId: p.id, fromPhase: "IDEA", outcome: "CONTINUE", note: "Hemlig anteckning", decidedById: ids.Anna } })).id;
-  await prisma.decisionReaction.create({ data: { decisionId, userId: ids.Anna, kind: "OBJECTION", text: "Hemlig invändning" } });
+  decisionId = (await prisma.projectDecision.create({ data: { ...before, projectId: p.id, title: "Vi går på förmiddagen", why: "Hemligt motiv", phase: "PILOT", decidedById: ids.Anna } })).id;
+  gateId = (await prisma.phaseGateDecision.create({ data: { ...before, projectId: p.id, fromPhase: "IDEA", outcome: "CONTINUE", note: "Hemlig anteckning", decidedById: ids.Anna } })).id;
+  await prisma.decisionReaction.create({ data: { ...before, decisionId, userId: ids.Anna, kind: "OBJECTION", text: "Hemlig invändning" } });
 });
 
 afterAll(async () => {
@@ -78,14 +81,14 @@ describe("written in the open", () => {
     // An answer given now to a decision from before opens nothing.
     await prisma.decisionReaction.create({ data: { ...at, decisionId, userId: ids.Anna, kind: "COMMENT", text: "Hemligt svar" } });
     const c = { projectId: project.id, authorId: ids.Anna, field: "leanCanvas.solution" };
-    const old = await prisma.fieldComment.create({ data: { ...c, body: "Hemlig fråga" } });
+    const old = await prisma.fieldComment.create({ data: { ...c, ...before, body: "Hemlig fråga" } });
     await prisma.fieldComment.createMany({ data: [{ ...c, ...at, parentId: old.id, body: "Hemligt svar" }, { ...c, ...at, body: "Räcker en timme?" }, { ...c, ...at, body: "Spam", hiddenAt: later }, { ...c, ...at, field: "impactFollowup.voiceWho", body: "Hemligt namn" }] });
     const r = { projectId: project.id, authorId: ids.Anna, proposedValue: "x" };
-    await prisma.projectRevision.createMany({ data: [{ ...r, field: "leanCanvas.solution" }, { ...r, ...at, field: "leanCanvas.solution" }, { ...r, ...at, field: "leanCanvas.solution", hiddenAt: later }, { ...r, ...at, field: "impactFollowup.voiceQuote" }] });
+    await prisma.projectRevision.createMany({ data: [{ ...r, ...before, field: "leanCanvas.solution" }, { ...r, ...at, field: "leanCanvas.solution" }, { ...r, ...at, field: "leanCanvas.solution", hiddenAt: later }, { ...r, ...at, field: "impactFollowup.voiceQuote" }] });
   });
   afterEach(async () => {
     mockOnePlace = true;
-    await prisma.project.update({ where: { id: project.id }, data: { publishedAt: new Date(), hiddenAt: null } });
+    await prisma.project.update({ where: { id: project.id }, data: { publishedAt, hiddenAt: null } });
   });
   const visible = async (userId: string | null) => {
     const reader = await workReader(project.id, userId);
