@@ -136,7 +136,7 @@ export default async function ValueSections({ locale, data }: { locale: Locale; 
           {tasks.length > 0 && <Deck tasks={tasks} album={album} />}
         </ValueSection>
 
-        <Trail {...phase("establish", "ESTABLISH")} to="left" />
+        <Trail {...phase("establish", "ESTABLISH")} to="left" down />
         <section className="relative overflow-hidden rounded-[24px] bg-[#E6F2E4] p-7 sm:p-9 lg:px-14 lg:py-12">
           <div aria-hidden className="absolute inset-x-0 bottom-0 h-[260px] bg-repeat-x opacity-45 [background-position:center_bottom] [background-size:auto_100%] [mask-image:linear-gradient(to_bottom,transparent,black_60%)]" style={{ backgroundImage: "url(/img/arbetsyta/kullar.webp)" }} />
           <div className="relative mb-4 lg:text-center">

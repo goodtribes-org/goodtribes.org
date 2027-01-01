@@ -23,6 +23,8 @@ const ANCHOR: Record<TrailPhase, string> = { dream: "idea", startup: "startup", 
 
 // The hikers' own colours (values.ts), in the order they join.
 const WALKERS = ["#FF6500", "#12486C", "#0A7A0A", "#D30505"];
+// The order down to the two ways, where the blue one turns off to the left.
+const PARTING = ["#FF6500", "#0A7A0A", "#12486C"];
 const WALKING: Record<TrailPhase, number> = { dream: 1, startup: 1, launch: 2, establish: 3, scale: 3, impact: 3 };
 
 const PRINT = "gt-fotspar";
@@ -45,8 +47,8 @@ export function TrailDefs() {
 }
 
 /** `from`–`to`: when on its way through the window the leg appears, in percent. */
-function Leg({ curve, walkers, scale, from, to }: { curve: Curve; walkers: number; scale: number; from: number; to: number }) {
-  return WALKERS.slice(0, walkers).map((color, w) => {
+function Leg({ curve, walkers, scale, from, to, colors = WALKERS }: { curve: Curve; walkers: number; colors?: string[]; scale: number; from: number; to: number }) {
+  return colors.slice(0, walkers).map((color, w) => {
     const steps = stepsAlong(curve, { walker: w, walkers, scale });
     return (
       <g key={color} fill={color}>
@@ -60,8 +62,9 @@ function Leg({ curve, walkers, scale, from, to }: { curve: Curve; walkers: numbe
 }
 
 /** One phase, with the footprints to it and on to the panel below. `to` is the
- *  side that panel is on; on a phone the prints cross the other way each time. */
-export default function Trail({ phase, title, body, to }: { phase: TrailPhase; title: string; body: string; to: "left" | "right" }) {
+ *  side that panel is on; on a phone the prints cross the other way each time.
+ *  `down`: they go on straight down instead, to what stands in the middle. */
+export default function Trail({ phase, title, body, to, down = false }: { phase: TrailPhase; title: string; body: string; to: "left" | "right"; down?: boolean }) {
   const p = PHASES[phase];
   const walkers = WALKING[phase];
   const first = phase === ORDER[0];
@@ -71,18 +74,18 @@ export default function Trail({ phase, title, body, to }: { phase: TrailPhase; t
   const arriving: Curve = first
     ? [[616, -4], [616, 14], [616, 32], [616, 52]]
     : [[a, 0], [a, 90], [a + s * 60, 100], [616 - s * 200, 100]];
-  const leaving: Curve = [[616 + s * 200, 100], [b - s * 50, 100], [b, 110], [b, 200]];
+  const leaving: Curve = down ? [[616, 158], [616, 190], [616, 230], [616, 268]] : [[616 + s * 200, 100], [b - s * 50, 100], [b, 110], [b, 200]];
   return (
-    <div data-trail className="relative h-[150px] lg:aspect-[1232/200] lg:h-auto">
-      <svg viewBox="0 0 1232 200" className="absolute inset-0 hidden h-full w-full overflow-visible lg:block" aria-hidden>
+    <div data-trail className={`relative lg:h-auto ${down ? "h-[180px] lg:aspect-[1232/270]" : "h-[150px] lg:aspect-[1232/200]"}`}>
+      <svg viewBox="0 0 1232 200" className="absolute inset-x-0 top-0 hidden w-full overflow-visible lg:block" aria-hidden>
         <Leg curve={arriving} walkers={walkers} scale={1} from={10} to={22} />
-        <Leg curve={leaving} walkers={walkers} scale={1} from={24} to={38} />
+        <Leg curve={leaving} walkers={walkers} scale={1} from={24} to={38} colors={down ? PARTING : WALKERS} />
       </svg>
-      <svg viewBox="0 0 350 150" className="absolute left-1/2 top-0 h-[150px] w-[350px] -translate-x-1/2 lg:hidden" aria-hidden>
+      <svg viewBox="0 0 350 150" className="absolute left-1/2 top-0 h-[150px] w-[350px] -translate-x-1/2 overflow-visible lg:hidden" aria-hidden>
         <Leg curve={[[175 - 90 * s, 2], [175 - 90 * s, 22], [175 - 50 * s, 16], [175 - 44 * s, 42]]} walkers={walkers} scale={0.62} from={10} to={20} />
-        <Leg curve={[[175 + 44 * s, 108], [175 + 50 * s, 134], [175 + 90 * s, 128], [175 + 90 * s, 149]]} walkers={walkers} scale={0.62} from={22} to={34} />
+        <Leg curve={down ? [[175, 110], [175, 130], [175, 155], [175, 180]] : [[175 + 44 * s, 108], [175 + 50 * s, 134], [175 + 90 * s, 128], [175 + 90 * s, 149]]} walkers={walkers} scale={0.62} from={22} to={34} colors={down ? PARTING : WALKERS} />
       </svg>
-      <Link href={`/how-it-works#${ANCHOR[phase]}`} className="group absolute left-1/2 top-1/2 flex w-max max-w-[calc(100vw-24px)] -translate-x-1/2 -translate-y-1/2 items-center gap-3 rounded-full border-[3px] bg-white py-1.5 pl-1.5 pr-6 shadow-[0_6px_0_rgba(27,31,29,.10)] transition-transform hover:-translate-y-[calc(50%+3px)] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-[#1B1F1D] motion-reduce:transition-none xl:gap-4 xl:border-4 xl:py-2 xl:pl-2 xl:pr-8" style={{ borderColor: p.bg }}>
+      <Link href={`/how-it-works#${ANCHOR[phase]}`} className={`group absolute left-1/2 flex w-max max-w-[calc(100vw-24px)] -translate-x-1/2 -translate-y-1/2 items-center gap-3 rounded-full border-[3px] bg-white py-1.5 pl-1.5 pr-6 shadow-[0_6px_0_rgba(27,31,29,.10)] transition-transform hover:-translate-y-[calc(50%+3px)] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-[#1B1F1D] motion-reduce:transition-none xl:gap-4 xl:border-4 xl:py-2 xl:pl-2 xl:pr-8 ${down ? "top-[75px] lg:top-[37%]" : "top-1/2"}`} style={{ borderColor: p.bg }}>
         <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full xl:h-16 xl:w-16" style={{ background: p.bg, color: p.ink }}>
           <p.icon className="h-7 w-7 xl:h-9 xl:w-9" strokeWidth={2.2} aria-hidden />
         </span>
