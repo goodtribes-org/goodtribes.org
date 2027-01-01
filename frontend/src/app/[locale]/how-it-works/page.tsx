@@ -1,3 +1,4 @@
+import DiscoverTabs from "@/components/DiscoverTabs";
 import type { Metadata } from "next";
 import type { Locale } from "next-intl";
 import { getTranslations } from "next-intl/server";
@@ -39,12 +40,13 @@ export default async function HowItWorksPage({ params }: { params: Promise<{ loc
     getTranslations({ locale, namespace: "NewHomePage.journey" }),
   ]);
   return (
-    <div data-day className="text-[#1B1F1D]">
+    <div data-day className="overflow-x-clip text-[#1B1F1D]">
       <style>{`main:has([data-day]){max-width:none;padding:0}[data-day]{background:linear-gradient(#FCFCFB calc(100% - 900px),#EDF6FE calc(100% - 450px),#E3F1FD)}[data-site-footer]{background:#E3F1FD}[data-site-footer] :is(p,a,li){color:#3D4540}@media(min-width:2200px){[data-under]{zoom:1.3}}`}</style>
       <TrailDefs />
       <div className="relative">
         <div aria-hidden className="pointer-events-none absolute inset-0 opacity-60 [mask-image:linear-gradient(black_calc(100%-260px),transparent)]" style={{ background: "url(/img/home/kartlinjer.webp) 50% 0 / 1000px" }} />
         <div data-under className="relative mx-auto max-w-7xl px-5 pb-20 sm:px-6">
+          <div className="pt-6"><DiscoverTabs large /></div>
           <header className="grid items-center gap-8 pt-10 lg:grid-cols-[1.05fr_1fr] lg:gap-14 lg:pt-16">
             <div>
               <h1 className={`${display} text-balance text-[42px] font-extrabold leading-[1.02] tracking-tight sm:text-[64px]`}>{t("title")}</h1>

@@ -1,11 +1,14 @@
 export interface AccountNavItem {
   href: string;
-  labelKey: "profile" | "settings";
+  labelKey: "myDay" | "myOverview" | "myNotifications" | "myProfile" | "mySettings";
 }
 
+// Behind the picture in the header (#1115): what the ☰ menu had under Mitt
+// GoodTribes, in the same words (Nav in messages).
 export const ACCOUNT_NAV_ITEMS: AccountNavItem[] = [
-  // Just the account (#366). Mitt GoodTribes and "Hitta ett projekt" moved to
-  // the header's own ⌂ icon, so nobody has to dig into this menu for them.
-  { href: "/profile", labelKey: "profile" },
-  { href: "/settings", labelKey: "settings" },
+  { href: "/my-goodtribes", labelKey: "myDay" },
+  { href: "/my-goodtribes?tab=overview", labelKey: "myOverview" },
+  { href: "/notifications", labelKey: "myNotifications" },
+  { href: "/profile", labelKey: "myProfile" },
+  { href: "/settings", labelKey: "mySettings" },
 ];

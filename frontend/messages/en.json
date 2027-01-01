@@ -34,7 +34,7 @@
     "realize": "Make it happen",
     "orgs": "Organisations",
     "orgsAll": "All organisations",
-    "orgsNew": "Start an organisation",
+    "orgsNew": "Add organisation",
     "myGoodTribes": "My GT",
     "pinMenu": "Pin the menu",
     "unpinMenu": "Unpin the menu",
@@ -44,7 +44,8 @@
     "myNotifications": "Notifications",
     "myProfile": "My profile",
     "mySettings": "Settings",
-    "myDay": "My day"
+    "myDay": "My day",
+    "waiting": "{count, plural, one {# thing is waiting for you} other {# things are waiting for you}}"
   },
   "Account": {
     "language": "Language",
@@ -3746,8 +3747,11 @@
     "heading": "New event"
   },
   "NewOrgPage": {
-    "heading": "New organisation",
-    "intro": "Fill in the details for your organisation."
+    "heading": "Add organisation",
+    "intro": "Tell us who you are, so people and projects can find you.",
+    "namePlaceholder": "The name of your organisation",
+    "descriptionPlaceholder": "What do you do, and what would you like help with?",
+    "submit": "Add the organisation"
   },
   "NewProjectPage": {
     "pageTitle": "New Project",
@@ -8607,7 +8611,11 @@
     "challenges": "Challenges",
     "borrow": "Borrow an idea",
     "calls": "Funding calls",
-    "finished": "Results"
+    "finished": "Results",
+    "orgs": "Organisations",
+    "tell": "Tell your dream",
+    "how": "How it works",
+    "addOrg": "Add organisation"
   },
   "AgentActionsAdminPage": {
     "heading": "The agents' log",
@@ -8669,8 +8677,8 @@
   },
   "VolunteerTour": {
     "menu": {
-      "title": "The menu",
-      "body": "Here you find projects, tasks, open dreams and organisations."
+      "title": "Discover and Create",
+      "body": "Under Discover you find tasks, projects and open dreams. Under Create you tell us about a dream of your own."
     },
     "messages": {
       "title": "Conversations",

@@ -34,7 +34,7 @@
     "realize": "Förverkliga",
     "orgs": "Organisationer",
     "orgsAll": "Alla organisationer",
-    "orgsNew": "Starta en organisation",
+    "orgsNew": "Lägg till organisation",
     "myGoodTribes": "Mitt GT",
     "pinMenu": "Fäst menyn",
     "unpinMenu": "Lossa menyn",
@@ -44,7 +44,8 @@
     "myNotifications": "Notiser",
     "myProfile": "Min profil",
     "mySettings": "Inställningar",
-    "myDay": "Min dag"
+    "myDay": "Min dag",
+    "waiting": "{count, plural, one {# sak väntar på dig} other {# saker väntar på dig}}"
   },
   "Account": {
     "language": "Språk",
@@ -3746,8 +3747,11 @@
     "heading": "Ny händelse"
   },
   "NewOrgPage": {
-    "heading": "Ny organisation",
-    "intro": "Fyll i uppgifterna för din organisation."
+    "heading": "Lägg till organisation",
+    "intro": "Berätta vilka ni är, så hittar människor och projekt er.",
+    "namePlaceholder": "Organisationens namn",
+    "descriptionPlaceholder": "Vad gör ni, och vad vill ni ha hjälp med?",
+    "submit": "Lägg till organisationen"
   },
   "NewProjectPage": {
     "pageTitle": "Nytt projekt",
@@ -8607,7 +8611,11 @@
     "challenges": "Utmaningar",
     "borrow": "Låna en idé",
     "calls": "Utlysningar",
-    "finished": "Resultat"
+    "finished": "Resultat",
+    "orgs": "Organisationer",
+    "tell": "Berätta din dröm",
+    "how": "Så fungerar det",
+    "addOrg": "Lägg till organisation"
   },
   "AgentActionsAdminPage": {
     "heading": "Agenternas logg",
@@ -8669,8 +8677,8 @@
   },
   "VolunteerTour": {
     "menu": {
-      "title": "Menyn",
-      "body": "Här hittar du projekt, uppgifter, öppna drömmar och organisationer."
+      "title": "Upptäck och Skapa",
+      "body": "Under Upptäck hittar du uppgifter, projekt och öppna drömmar. Under Skapa berättar du om din egen dröm."
     },
     "messages": {
       "title": "Samtal",

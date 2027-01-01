@@ -81,7 +81,7 @@ export default async function OrgListPage({ searchParams }: { searchParams: Prom
   const countryCounts = countByCountry(ownerCountries.map((o) => o.owner.country));
 
   return (
-    <ListPage tabs={false} value="feel" base={BASE} params={params} heading={t("hero")} body={t("heroBody")} searchLabel={t("searchLabel")}>
+    <ListPage value="feel" base={BASE} params={params} heading={t("hero")} body={t("heroBody")} searchLabel={t("searchLabel")}>
       <nav aria-label={t("categoriesLabel")} className={CHIP_ROW}>
         <Link href={listUrl(BASE, params, { category: undefined })} aria-current={!category ? "true" : undefined} className={chip("feel", !category)}>{t("allCategories")}</Link>
         {CATEGORIES.map((c) => (

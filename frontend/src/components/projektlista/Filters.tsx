@@ -20,7 +20,7 @@ export function MoreChoices({ params }: { params: ProjectListParams }) {
   const go = (change: ProjectListParams) => router.push(projectListUrl(params, change));
   return (
     <>
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <select aria-label={t("sortLabel")} value={params.sort ?? "new"} onChange={(e) => go({ sort: e.target.value === "new" ? undefined : e.target.value })} className={CONTROL}>
           <option value="new">{t("sortNew")}</option>
           <option value="top">{t("sortTop")}</option>

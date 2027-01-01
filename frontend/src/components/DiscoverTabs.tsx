@@ -5,46 +5,32 @@ import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { useState } from "react";
 import { Search } from "lucide-react";
 import TabRow from "@/components/TabRow";
-import { borrowPageOpen } from "@/lib/borrowOpen";
+import { activeTab, sectionFor, SITE_SECTIONS } from "@/lib/siteSections";
 
-// Upptäck (målbilden, steg B, #685): one page with tabs. The lists stay where
-// they are (their filters, sorting and addresses unchanged); this bar on top
-// of each makes them one place, with the site search first.
-export const DISCOVER_TABS = [
-  { key: "projects", href: "/projects", labelKey: "projects" },
-  { key: "tasks", href: "/micro-tasks", labelKey: "tasks" },
-  { key: "dreams", href: "/ideas", labelKey: "dreams" },
-  { key: "challenges", href: "/challenges", labelKey: "challenges" },
-  // Only once someone else can open it (#1028).
-  ...(borrowPageOpen() ? [{ key: "borrow", href: "/lana-en-ide", labelKey: "borrow" } as const] : []),
-  { key: "calls", href: "/utlysningar", labelKey: "calls" },
-  { key: "finished", href: "/hall-of-impact", labelKey: "finished" },
-] as const;
-
-export function activeDiscoverTab(pathname: string): string | null {
-  return DISCOVER_TABS.find((tab) => pathname === tab.href)?.key ?? null;
-}
-
-// The line under the tab is in the list's colour (components/listsida).
-const LINE: Record<string, string> = { projects: "navy", tasks: "seagrass", dreams: "coral", challenges: "watermelon", borrow: "seagrass", calls: "seagrass", finished: "watermelon" };
-
+// The row of pages under Upptäck or Skapa (#1115, lib/siteSections.ts): the
+// pages stay where they are (their filters, sorting and addresses unchanged),
+// this bar on top of each makes them one place.
 // search: false on /search itself, which has its own box. large: the start
 // page's look, on the lists that have it (/projects), which bring their own search.
 export default function DiscoverTabs({ query = "", search = true, large = false }: { query?: string; search?: boolean; large?: boolean }) {
   const t = useTranslations("DiscoverTabs");
+  const tNav = useTranslations("Nav");
   const pathname = usePathname();
   const router = useRouter();
   const [q, setQ] = useState(query);
-  const active = activeDiscoverTab(pathname);
+  const section = SITE_SECTIONS.find((x) => x.key === sectionFor(pathname)) ?? SITE_SECTIONS[0];
+  const tab = activeTab(pathname);
+  const active = tab?.key ?? null;
+  const heading = tNav(section.key);
 
   if (large) {
-    return <TabRow entries={DISCOVER_TABS.map((tab) => ({ key: tab.key, label: t(tab.labelKey), href: tab.href }))} active={active} label={t("heading")} color={`var(--color-${LINE[active ?? ""] ?? "dark-slate"})`} />;
+    return <TabRow entries={section.tabs.map((x) => ({ key: x.key, label: t(x.labelKey), href: x.href }))} active={active} label={heading} color={`var(--color-${tab?.color ?? "dark-slate"})`} />;
   }
 
   return (
     <div className="mb-6 w-full">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm font-bold uppercase tracking-[.12em] text-dark-slate/50">{t("heading")}</p>
+        <p className="text-sm font-bold uppercase tracking-[.12em] text-dark-slate/50">{heading}</p>
         {search && (
         <form
           role="search"
@@ -68,8 +54,8 @@ export default function DiscoverTabs({ query = "", search = true, large = false 
         </form>
         )}
       </div>
-      <nav aria-label={t("heading")} className="mt-3 flex gap-1 overflow-x-auto border-b border-muted-teal/30">
-        {DISCOVER_TABS.map((tab) => {
+      <nav aria-label={heading} className="mt-3 flex gap-1 overflow-x-auto border-b border-muted-teal/30">
+        {section.tabs.map((tab) => {
           const on = tab.key === active;
           return (
             <Link

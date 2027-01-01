@@ -10,7 +10,7 @@
 // The last tab opens the coach (or Hjälp, when there's no coach) — the same
 // dialog as the corner button on a computer (CoachDock, #377).
 // Since #366 the bar is the phone's way in only: on a computer (md and up) the
-// header's ⌂ icon leads to the same things, so the bar hides.
+// header's Min dag leads to the same things, so the bar hides.
 
 import AgentFace from "@/components/ai/AgentFace";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -19,6 +19,9 @@ import { Link, usePathname } from "@/i18n/navigation";
 import type { PanelItem, PanelPulse } from "@/app/api/me/panel/route";
 import { COACH_CORNER_EVENT, COACH_NUDGE_EVENT, openCoachDock, rememberedCoach } from "./CoachDock";
 import RemindLaterButton, { REMINDED_EVENT } from "./RemindLaterButton";
+
+// The counts, for Min dag in the header on a computer (HeaderMine).
+export const ME_COUNTS_EVENT = "gt:me:counts";
 
 const ITEMS = [
   { key: "todo", tab: "tasks", icon: <path d="M9 11l3 3L22 4M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11" /> },
@@ -54,7 +57,11 @@ export default function PersonalBar() {
   const refreshCounts = useCallback(() => {
     fetch("/api/me/panel?panel=counts")
       .then((r) => (r.ok ? r.json() : null))
-      .then((d) => d && setCounts({ todo: d.todo ?? 0, moving: d.moving ?? 0 }))
+      .then((d) => {
+        if (!d) return;
+        setCounts({ todo: d.todo ?? 0, moving: d.moving ?? 0 });
+        window.dispatchEvent(new CustomEvent(ME_COUNTS_EVENT, { detail: { todo: d.todo ?? 0 } }));
+      })
       .catch(() => {});
   }, []);
   useEffect(() => {

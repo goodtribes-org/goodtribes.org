@@ -19,7 +19,8 @@ import CoachDock from "@/components/CoachDock";
 import PresenceHeartbeat from "@/components/PresenceHeartbeat";
 import PageVisitBeacon from "@/components/PageVisitBeacon";
 import UserEventsProvider from "@/components/UserEventsProvider";
-import SideMenu from "@/components/SideMenu";
+import ProjectDrawer from "@/components/ProjectDrawer";
+import TopLinks from "@/components/TopLinks";
 import FooterPageManager from "@/components/FooterPageManager";
 import LocaleSwitcher from "@/components/LocaleSwitcher";
 import ConsentGate from "@/components/ConsentGate";
@@ -107,7 +108,7 @@ export default async function LocaleLayout({
   setRequestLocale(locale as Locale);
 
   const [session, t, rawFooterPages] = await Promise.all([auth(), getTranslations("Footer"), getFooterPages(locale as Locale)]);
-  const [showMoney, tMoney] = await Promise.all([hasMoney(null), getTranslations("Money")]);
+  const [showMoney, tMoney, tNav, tAccount] = await Promise.all([hasMoney(null), getTranslations("Money"), getTranslations("Nav"), getTranslations("Account")]);
   const canEditFooter = session?.user?.id ? await isSiteAdmin(session.user.id) : false;
   // Only read for someone who hasn't accepted them yet.
   const agreementTexts = session?.user?.needsAgreementConsent ? await getAgreementTexts(locale as Locale) : null;
@@ -164,8 +165,8 @@ export default async function LocaleLayout({
             {/* Besök per sida och dag (#683): the page pattern only, no cookie. */}
           <UserEventsProvider enabled={!!session?.user}>
             <SiteHeader>
-              <nav className="relative w-full h-[calc(var(--header-h)-1px)] pl-3 pr-6 flex items-center gap-4 max-[359px]:gap-2 max-[359px]:pr-3">
-                <SideMenu />
+              <nav className="relative w-full h-[calc(var(--header-h)-1px)] pl-4 pr-4 flex items-center gap-2.5 sm:pl-6 sm:pr-6 min-[900px]:gap-4 max-[359px]:gap-1.5 max-[359px]:pl-3 max-[359px]:pr-3">
+                <ProjectDrawer />
                 {/* Project pages portal their name into #project-title-slot and set
                     data-project on this wrapper (ProjectTopNav), which swaps
                     "GoodTribes BETA" for just the project name. */}
@@ -179,6 +180,7 @@ export default async function LocaleLayout({
                     Beta
                   </span>
                 </div>
+                <TopLinks />
                 {/* Spacer between logo and icons. Project pages portal their tab bar in
                     here (ProjectTopNav), centred; "safe center" so it scrolls from the
                     start instead of clipping both ends when it doesn't fit. */}
@@ -187,12 +189,11 @@ export default async function LocaleLayout({
                   className="flex-1 min-w-0 self-stretch flex [justify-content:safe_center] overflow-x-auto"
                   style={{ scrollbarWidth: "none" }}
                 />
-                {/* Members: Search · 💬 conversations · ⌂ your page · your picture
-                    (#366). Language lives in the profile menu and settings, sharing on what you share,
-                    the tools inside each project. Visitors keep SV/EN up here —
-                    their header has room, and it's how an English visitor finds it. */}
-                {!session?.user && <LocaleSwitcher />}
-                <SearchButton />
+                {/* Members: Search · 💬 conversations · Min dag · your picture (#366, #1115).
+                    Language lives in the profile menu and settings. Visitors have SV/EN up
+                    here, and in the footer where the header has no room for it. */}
+                {!session?.user && <div className="hidden min-[900px]:block"><LocaleSwitcher /></div>}
+                <div className="flex max-[359px]:hidden"><SearchButton /></div>
                 {session?.user && <HeaderMine />}
                 {session?.user && <PresenceHeartbeat />}
                 <AuthNav />
@@ -263,7 +264,7 @@ export default async function LocaleLayout({
                       {canEditFooter && (
                         <FooterPageManager
                           pages={footerPages}
-                          lockedLabels={[t("hallOfImpact"), t("suggestions")]}
+                          lockedLabels={[t("hallOfImpact"), tNav("orgs"), tNav("discoverMentors"), tNav("discoverSkills"), t("suggestions")]}
                           locale={locale as Locale}
                         />
                       )}
@@ -273,9 +274,17 @@ export default async function LocaleLayout({
                     {customFooterPages.map((p) => (
                       <Link key={p.slug} href={p.href} className="py-2 sm:py-0.5 hover:text-seagrass transition-colors">{p.title}</Link>
                     ))}
+                    <Link href="/org" className="py-2 sm:py-0.5 hover:text-seagrass transition-colors">{tNav("orgs")}</Link>
+                    <Link href="/mentors" className="py-2 sm:py-0.5 hover:text-seagrass transition-colors">{tNav("discoverMentors")}</Link>
+                    <Link href="/skill" className="py-2 sm:py-0.5 hover:text-seagrass transition-colors">{tNav("discoverSkills")}</Link>
                     <Link href="/suggestions" className="py-2 sm:py-0.5 hover:text-seagrass transition-colors">{t("suggestions")}</Link>
                   </nav>
                 </div>
+                {!session?.user && (
+                  <div className="mt-6 flex items-center justify-center gap-3 text-[13px] text-dark-slate/75 min-[900px]:hidden">
+                    {tAccount("language")} <LocaleSwitcher />
+                  </div>
+                )}
               </div>
             </SiteFooter>
             {/* Personal bar along the bottom of every page on a phone: Att göra · Mina projekt · Kalender · Hjälp */}
