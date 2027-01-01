@@ -8,11 +8,14 @@ import { Link } from "@/i18n/navigation";
 import { toProxyUrl } from "@/lib/storageUrl";
 import LocaleSwitcher from "@/components/LocaleSwitcher";
 import { ACCOUNT_NAV_ITEMS } from "@/lib/accountNav";
+import { useNewNotifications } from "@/lib/useNewNotifications";
 
 export default function AuthNav() {
   const { data: session } = useSession();
   const t = useTranslations("Nav");
   const tAccount = useTranslations("Account");
+  const tConversations = useTranslations("Conversations");
+  const news = useNewNotifications(!!session?.user);
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -40,15 +43,15 @@ export default function AuthNav() {
     const initials = name.split(" ").map((w: string) => w[0]).join("").slice(0, 2).toUpperCase();
 
     return (
-      <div ref={ref} className="hidden md:flex items-center gap-3 relative shrink-0">
-        {/* The picture is just the account (#366): your own page has its own ⌂ icon */}
+      <div ref={ref} className="flex items-center gap-3 relative shrink-0">
+        {/* Everything that is yours (#1115): your page, what's new, the account. On every screen. */}
         <button
           onClick={() => setOpen((v) => !v)}
           title={name}
           data-tour="nav-account"
-          aria-label={`${tAccount("profileMenu")}: ${name}`}
+          aria-label={`${tAccount("profileMenu")}: ${name}${news > 0 ? `, ${tConversations("newCount", { count: news })}` : ""}`}
           aria-expanded={open}
-          className="block"
+          className="relative block"
         >
           <div className="shrink-0 h-8 w-8 text-xs rounded-full bg-dry-sage flex items-center justify-center font-semibold text-dark-slate overflow-hidden relative ring-2 ring-transparent hover:ring-seagrass transition-all">
             {session.user.image ? (
@@ -57,10 +60,11 @@ export default function AuthNav() {
               initials
             )}
           </div>
+          {news > 0 && <span aria-hidden className="absolute -right-1.5 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#C94C00] px-1 text-[10px] font-bold leading-none text-white">{news > 9 ? "9+" : news}</span>}
         </button>
 
         {open && (
-          <div className="absolute right-0 top-full mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-100 py-1 z-50">
+          <div className="absolute right-0 top-full mt-2 w-60 bg-white rounded-lg shadow-lg border border-gray-100 py-1 z-50">
             <div className="px-4 py-2 border-b border-gray-100">
               <p className="text-xs font-semibold text-dark-slate truncate">{name}</p>
             </div>
@@ -69,28 +73,29 @@ export default function AuthNav() {
                 key={item.href}
                 href={item.href}
                 onClick={() => setOpen(false)}
-                className="block px-4 py-2 text-sm text-dark-slate/70 hover:bg-dry-sage/30 hover:text-seagrass"
+                className="flex min-h-11 items-center justify-between px-4 text-[15px] text-dark-slate/80 hover:bg-dry-sage/30 hover:text-seagrass"
               >
-                {tAccount(item.labelKey)}
+                {t(item.labelKey)}
+                {item.href === "/notifications" && news > 0 && <span className="rounded-full bg-[#C94C00] px-1.5 text-xs font-bold text-white">{news > 99 ? "99+" : news}</span>}
               </Link>
             ))}
             {session.user.siteRole !== "USER" && (
               <Link
                 href="/site-admin"
                 onClick={() => setOpen(false)}
-                className="block px-4 py-2 text-sm text-dark-slate/70 hover:bg-dry-sage/30 hover:text-seagrass"
+                className="flex min-h-11 items-center justify-between px-4 text-[15px] text-dark-slate/80 hover:bg-dry-sage/30 hover:text-seagrass"
               >
                 {tAccount("admin")}
               </Link>
             )}
-            <div className="mt-1 flex items-center justify-between border-t border-gray-100 px-4 py-2 text-sm text-dark-slate/70">
+            <div className="mt-1 flex items-center justify-between border-t border-gray-100 px-4 py-2 text-[15px] text-dark-slate/80">
               {tAccount("language")}
               <LocaleSwitcher />
             </div>
             <div className="border-t border-gray-100">
               <button
                 onClick={() => signOut({ callbackUrl: "/" })}
-                className="w-full text-left px-4 py-2 text-sm text-dark-slate/70 hover:bg-dry-sage/30 hover:text-seagrass"
+                className="min-h-11 w-full px-4 text-left text-[15px] text-dark-slate/80 hover:bg-dry-sage/30 hover:text-seagrass"
               >
                 {t("logOut")}
               </button>

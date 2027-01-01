@@ -8,7 +8,7 @@ import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { openConversations } from "@/components/ConversationsPanel";
-import { NOTIFICATIONS_SEEN_EVENT } from "@/components/HeaderMine";
+import { NOTIFICATIONS_SEEN_EVENT } from "@/lib/useNewNotifications";
 import type { ConversationItem } from "@/lib/conversations";
 import RemindLaterButton from "@/components/RemindLaterButton";
 
@@ -40,7 +40,7 @@ export function SinceLastVisit() {
       .then((r) => (r.ok ? r.json() : []))
       .then((d: Notification[]) => {
         setItems(Array.isArray(d) ? d.slice(0, SHOW) : []);
-        // Seen here = read: the ⌂ badge clears. They stay highlighted on this
+        // Seen here = read: the number on the picture clears. They stay highlighted on this
         // visit so you can still tell which ones were new.
         if (Array.isArray(d) && d.some((n) => !n.read)) {
           fetch("/api/notifications/mark-read", { method: "POST" })

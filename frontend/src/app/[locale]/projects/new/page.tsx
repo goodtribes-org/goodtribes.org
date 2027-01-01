@@ -5,6 +5,7 @@ import { htmlToPreviewText } from "@/lib/renderBody";
 import { getTranslations } from "next-intl/server";
 import { buildMetadata } from "@/lib/metadata";
 import NewProjectGuide from "./NewProjectGuide";
+import DiscoverTabs from "@/components/DiscoverTabs";
 import DreamGuide from "./DreamGuide";
 import ProjectSky from "../[slug]/ProjectSky";
 import { isStashId, readStashedGuideInput } from "@/lib/dreamGuideStash";
@@ -74,6 +75,7 @@ export default async function NewProjectPage({
     return (
       <div>
         <ProjectSky picture={null} />
+        <div className="relative px-5 sm:px-6"><DiscoverTabs large /></div>
         {inProgress && (
           <p className="mx-auto mt-4 max-w-2xl rounded-xl bg-white px-4 py-2 text-sm text-dark-slate/75">
             {tg.rich("resume", {

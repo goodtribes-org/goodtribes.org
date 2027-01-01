@@ -66,7 +66,7 @@ export default async function SearchPage({
           defaultValue={query}
           autoFocus
           placeholder={t("searchPlaceholder")}
-          className="flex-1 border border-muted-teal/60 rounded-md px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-seagrass"
+          className="min-w-0 flex-1 border border-muted-teal/60 rounded-md px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-seagrass"
         />
         <button
           type="submit"
