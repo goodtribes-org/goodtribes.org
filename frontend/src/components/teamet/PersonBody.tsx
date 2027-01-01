@@ -9,7 +9,7 @@ const H = "m-0 mt-6 text-[17px] font-semibold";
 
 // One person, opened: what they know and what they have done here (#1073).
 // Bio, skills and the link are only for someone who shows their profile.
-export default async function PersonBody({ slug, person, line, work, me, write, role }: { slug: string; person: TeamPerson; line: string; work: ReturnType<TeamRoomData["work"]>; me: boolean; write: boolean; role: boolean }) {
+export default async function PersonBody({ slug, person, line, work, me, write, role, own }: { slug: string; person: TeamPerson; line: string; work: ReturnType<TeamRoomData["work"]>; me: boolean; write: boolean; role: boolean; /** Approves their own tasks (#1113); said to the team. */ own?: boolean }) {
   const [t, locale] = await Promise.all([getTranslations("OnePlace.people"), getLocale()]);
   const open = person.showProfile, name = person.name ?? t("someone"), shown = work.cards.slice(0, 6);
   return (
@@ -20,6 +20,7 @@ export default async function PersonBody({ slug, person, line, work, me, write, 
       {open && person.skills.length > 0 && <><h3 className={H}>{t("knows")}</h3><p className="m-0 mt-1 max-w-[62ch]">{person.skills.map((s) => skillName(s.skill.name, locale)).join(", ")}</p></>}
       <h3 className={H}>{t("didHere")}</h3>
       <p className="m-0 mt-1">{t("doneCount", { count: work.done })}{work.tokens > 0 && ` ${t("hasTokens", { count: Number(work.tokens.toFixed(1)) })}`}</p>
+      {own && <p className="m-0 mt-1" data-own-approval>{t("ownApproval")}</p>}
       {shown.length > 0 && (
         <ul className="m-0 mt-2 list-none divide-y divide-dark-slate/15 border-y border-dark-slate/15 p-0">
           {shown.map((c) => <li key={c.id}><Link href={`/projects/${slug}/tasks?card=${c.id}`} className="flex min-h-11 items-center py-2 leading-snug text-dark-slate [overflow-wrap:anywhere] hover:underline">{c.title}</Link></li>)}

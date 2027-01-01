@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { PROJECT_LEAD_ROLES } from "@/lib/authz";
+import { isLeadRole } from "@/lib/authz";
 import { pageColor } from "@/lib/projectColor";
 import { toDisplayPhase, type ProjectPhaseValue } from "@/lib/projectPhase";
 import { cardWorth } from "@/lib/projectTimeline";
@@ -9,6 +9,7 @@ import { stockholmTime } from "@/lib/fundingCalls/types";
 import { dayColors } from "@/lib/dayColors";
 import { buildDay, dayKey, dayOf, place, withFirst, type DayBox, type DayItem } from "@/lib/myDayRules";
 import type { WaitingKind } from "@/lib/waitingOnMeRules";
+import { mayFinish } from "@/lib/ownApprovalRules";
 
 // Min dag (#988): every open card of mine in every project, the points I put
 // on projects' lists, my own private notes and what waits for my answer. Only
@@ -26,7 +27,8 @@ export type MyDayItem = DayItem & {
   /** A mirrored GitHub card is read-only here. */
   locked: boolean;
   /** A lead's own card is done at once; everyone else's waits for approval (#1000). */
-  isLead: boolean;
+  /** Done at once when I finish it; otherwise someone else approves it (#1113). */
+  alone: boolean;
   /** For an answer: what kind of question it is, and how many it stands for. */
   answer?: { kind: WaitingKind; count: number };
   /** Finishing is asked on the card itself (finishOnCard). */
@@ -39,7 +41,7 @@ export async function getMyDay(userId: string, email: string | null | undefined,
   const [cards, points, notes, putOff, waiting, choiceRows, plan, memberships, doneCards, doneNotes] = await Promise.all([
     prisma.kanbanCard.findMany({
       where: { assigneeId: userId, column: { not: "DONE" }, project: live },
-      select: { id: true, title: true, dueDate: true, column: true, phase: true, stepKey: true, priority: true, lockedTokenValue: true, handedInAt: true, needsHelpAt: true, awaitingDecisionAt: true, source: true, subtasks: { select: { done: true, completedById: true } }, project: { select: { ...projectSelect, members: { where: { userId, role: { in: [...PROJECT_LEAD_ROLES] } }, select: { id: true } } } } },
+      select: { id: true, title: true, dueDate: true, column: true, phase: true, stepKey: true, priority: true, lockedTokenValue: true, handedInAt: true, needsHelpAt: true, awaitingDecisionAt: true, source: true, assigneeId: true, createdById: true, forManyFromId: true, subtasks: { select: { done: true, completedById: true } }, project: { select: { ...projectSelect, ownerId: true, members: { where: { userId, role: { not: "FOLLOWER" } }, select: { role: true, mayApproveOwn: true } } } } },
       orderBy: { updatedAt: "desc" },
       take: 1000,
     }),
@@ -86,9 +88,13 @@ export async function getMyDay(userId: string, email: string | null | undefined,
   const all = new Map<string, P>([...mine, ...[...cards, ...points, ...notes, ...doneCards, ...doneNotes].map((x) => x.project)].map((p) => [p.slug, p]));
   const colors = dayColors([...all.values()].map((p) => ({ slug: p.slug, color: pageColor(p) })));
   const project = (p: P) => ({ slug: p.slug, title: p.title, color: colors.get(p.slug)! });
-  const plain = { column: null, priority: null, needsHelp: false, awaiting: false, phaseNow: false, phase: null, stepKey: null, worth: 0, locked: false, isLead: false, onCard: false };
+  const plain = { column: null, priority: null, needsHelp: false, awaiting: false, phaseNow: false, phase: null, stepKey: null, worth: 0, locked: false, alone: false, onCard: false };
   // Handed in today is done for me, even while it waits for someone else.
   const handedIn = cards.filter((c) => c.column === "REVIEW" && c.handedInAt && c.handedInAt >= midnight);
+  const alone = (c: (typeof cards)[number]) => {
+    const m = c.project.members[0];
+    return !!m && mayFinish(c, { userId, isLead: isLeadRole(m.role), mayOwn: m.mayApproveOwn || c.project.ownerId === userId });
+  };
   const items: MyDayItem[] = [
     ...decide.map((r) => {
       const slug = r.href.split("/")[2]?.split(/[?#]/)[0] ?? "";
@@ -99,7 +105,7 @@ export async function getMyDay(userId: string, email: string | null | undefined,
       kind: "task" as const, id: c.id, title: c.title, due: c.dueDate, column: c.column, priority: c.priority,
       needsHelp: !!c.needsHelpAt, awaiting: !!c.awaitingDecisionAt,
       phaseNow: !!c.phase && toDisplayPhase(c.phase as ProjectPhaseValue) === toDisplayPhase(c.project.phase as ProjectPhaseValue),
-      phase: c.phase, stepKey: c.stepKey, worth: c.source === "github" ? 0 : cardWorth(c), locked: c.source === "github", isLead: c.project.members.length > 0, onCard: finishOnCard(c.subtasks, userId, c.project.members.length > 0),
+      phase: c.phase, stepKey: c.stepKey, worth: c.source === "github" ? 0 : cardWorth(c), locked: c.source === "github", alone: alone(c), onCard: finishOnCard(c.subtasks, userId, alone(c)),
       project: project(c.project), href: `/projects/${c.project.slug}/tasks?card=${c.id}&fran=mitt`,
     })),
     ...points.map((x) => ({ ...plain, kind: "item" as const, id: x.id, title: x.title, due: x.dueDate, project: project(x.project), href: `/projects/${x.project.slug}/calendar` })),

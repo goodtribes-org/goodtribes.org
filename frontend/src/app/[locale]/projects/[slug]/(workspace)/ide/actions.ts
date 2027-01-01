@@ -29,6 +29,8 @@ import { VALUE_PROPOSITION_FIELDS } from "../value-proposition/fields";
 import { advanceProjectPhase } from "../edit/actions";
 import { draftText, normalizeContentLocale } from "@/lib/aiLanguage";
 import { TASK_MODEL } from "@/lib/aiModels";
+import { mayFinish } from "@/lib/ownApprovalRules";
+import { approverIn } from "@/lib/ownApproval";
 
 const RETRYABLE: readonly FillSection[] = ["leanCanvas", "impactModel", "valueProposition", "marketScan", "interviewGuide", "critique"];
 
@@ -562,17 +564,19 @@ async function buildStepDonePreview(projectSlug: string, projectId: string, step
     },
     orderBy: { createdAt: "asc" },
   });
-  // Another lead must approve one's own assistant's work, unless one leads alone.
+  // Another lead must approve one's own work, unless one may (#1113), and one's
+  // own assistant's work, unless one leads alone.
   const [otherLeads, agents] = await Promise.all([
     prisma.projectMember.findMany({ where: { projectId, role: { in: [...PROJECT_LEAD_ROLES] }, userId: { not: userId } }, select: { userId: true } }),
     agentUserIds(),
   ]);
+  const me = await approverIn(projectId, userId);
   const selfApprovalBlocked = anotherLeadMustApprove(otherLeads.map((m) => m.userId), agents);
 
   const rows = open.map((c) => {
     const outcome: StepDoneOutcome = c.subtasks.some((st) => !st.done)
       ? "subtasks"
-      : c.viaAssistantUserId === userId && selfApprovalBlocked
+      : !mayFinish(c, me) || (c.viaAssistantUserId === userId && selfApprovalBlocked)
         ? c.column === "REVIEW" ? "otherLead" : "review"
         : "done";
     // The same payouts the move mints: no bonus for one's own work (#918).

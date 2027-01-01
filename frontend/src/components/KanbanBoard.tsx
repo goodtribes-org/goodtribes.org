@@ -56,6 +56,7 @@ import { KanbanColumn } from "./KanbanColumn";
 import { TokenPayoutDialog } from "./TokenPayoutDialog";
 import { HiddenColumnsMenu } from "./HiddenColumnsMenu";
 import type { MoveOverrides } from "@/lib/kanbanMove";
+import { mayFinish } from "@/lib/ownApprovalRules";
 
 export type { Member };
 
@@ -80,6 +81,7 @@ export default function KanbanBoard({
   currentUserId,
   isMember,
   isLead,
+  mayOwn,
   members,
   requestAddColumn,
   onRequestAddDone,
@@ -103,6 +105,8 @@ export default function KanbanBoard({
   currentUserId: string | null;
   isMember: boolean;
   isLead: boolean;
+  /** May approve their own tasks (#1113). */
+  mayOwn: boolean;
   members: Member[];
   requestAddColumn?: string | null;
   onRequestAddDone?: () => void;
@@ -505,17 +509,27 @@ export default function KanbanBoard({
     });
   }, []);
 
+  const finishes = (card: Card) => !!currentUserId && mayFinish(card, { userId: currentUserId, isLead, mayOwn });
+
   // The list's box (#840): the same rules as dragging. A member sends a card
-  // to Granskning, a lead's tick goes through the payout dialog to Klar, and
+  // to Granskning, a lead's tick goes through the payout dialog to Klar
+  // (not for their own work, unless they may approve it, #1113), and
   // ticking a done card opens it again.
   function checkFromList(card: Card) {
     const source = card.column;
     if (source === "DONE") return performMove(card, source, "TODO");
-    const target = isLead ? "DONE" : "REVIEW";
+    const target = finishes(card) ? "DONE" : "REVIEW";
     if (source === target) return;
     if (staysPut(card)) return setMoveError(tCard("for_many"));
-    if (target === "DONE") return askPayout(card, source);
+    if (target === "DONE") return toDone(card, source);
     performMove(card, source, target);
+  }
+
+  // Who gets what is a lead's to see and change first. Someone who may only
+  // approve their own work is the only one paid, so there is nothing to choose.
+  function toDone(card: Card, source: string) {
+    if (isLead) return askPayout(card, source);
+    performMove(card, source, "DONE", undefined, cardSeen(card));
   }
 
   function askPayout(card: Card, sourceCol: string) {
@@ -564,19 +578,18 @@ export default function KanbanBoard({
     const sourceCol = findCardColumn(cardId);
     const rawTargetCol = resolveColumnKey(overId) ?? findCardColumn(overId);
     if (!sourceCol || !rawTargetCol || sourceCol === rawTargetCol) return;
-    // Regular members can't move cards straight to Done — they land in Review for a lead to approve.
-    const targetCol = (rawTargetCol === "DONE" && !isLead) ? "REVIEW" : rawTargetCol;
-    if (sourceCol === targetCol) return;
-
-    // Only a lead's move can actually reach Done (see redirect above) — that's
-    // the approval act that mints tokens, so preview/confirm who gets paid
-    // before the card actually moves, instead of moving it right away.
     // The card as it was when it was picked up, not as it became meanwhile.
     const card = activeCard ?? (columns[sourceCol as keyof Columns] as Card[]).find((c) => c.id === cardId);
     if (!card) return;
+    // What someone else must approve lands in Review (ownApprovalRules.ts).
+    const targetCol = (rawTargetCol === "DONE" && !finishes(card)) ? "REVIEW" : rawTargetCol;
+    if (sourceCol === targetCol) return;
+
+    // Done is the approval that mints tokens, so a lead sees and confirms who
+    // gets paid before the card actually moves.
     // Open to several (#1010): it stays where it can be taken, and never pays.
     if (staysPut(card) && (!card.forMany || (targetCol !== "BACKLOG" && targetCol !== "TODO"))) return setMoveError(tCard("for_many"));
-    if (targetCol === "DONE") return askPayout(card, sourceCol);
+    if (targetCol === "DONE") return toDone(card, sourceCol);
     performMove(card, sourceCol, targetCol);
   }
 
@@ -686,7 +699,7 @@ export default function KanbanBoard({
         lanes={layout === "board" ? { on: swimlanesOn, toggle: () => setSwimlanesOn((v) => !v) } : null}
       />
       {layout === "list" ? (
-        <TaskList columns={filteredColumns} isLead={isLead} roomForCheck={isMember} canCheck={mayMove} isFree={freeForMe} onOpen={setEditingCard} onCheck={checkFromList} empty={nothing} />
+        <TaskList columns={filteredColumns} finishes={finishes} roomForCheck={isMember} canCheck={mayMove} isFree={freeForMe} onOpen={setEditingCard} onCheck={checkFromList} empty={nothing} />
       ) : (
         <DndContext sensors={sensors} onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
           {Object.values(filteredColumns).every((c) => c.length === 0) && !filtersEmpty ? nothing : (
@@ -865,7 +878,7 @@ export default function KanbanBoard({
       {layout === "list" ? (
         <KanbanListBody
           columns={filteredColumns}
-          isLead={isLead}
+          finishes={finishes}
           locale={locale}
           canCheck={(c) => isLoggedIn && c.source !== "github" && (isMember || c.assigneeId === currentUserId)}
           onOpenCard={setEditingCard}
@@ -970,6 +983,7 @@ export default function KanbanBoard({
               currentUserId={currentUserId}
               isMember={isMember}
               isLead={isLead}
+              mayOwn={mayOwn}
               onClose={closeCard}
               onSaved={handleCardSaved}
               onMoved={handleCardMoved}

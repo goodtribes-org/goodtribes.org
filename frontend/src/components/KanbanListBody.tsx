@@ -21,7 +21,7 @@ function shortDate(d: Date | string | null | undefined, locale: string) {
 
 export default function KanbanListBody({
   columns,
-  isLead,
+  finishes,
   canCheck,
   onOpenCard,
   onCheck,
@@ -29,7 +29,7 @@ export default function KanbanListBody({
   emptyNote,
 }: {
   columns: Columns;
-  isLead: boolean;
+  finishes: (card: Card) => boolean;
   canCheck: (card: Card) => boolean;
   onOpenCard: (card: Card) => void;
   onCheck: (card: Card) => void;
@@ -74,7 +74,7 @@ export default function KanbanListBody({
               <ul id={listId} className="m-0 mt-1 flex list-none flex-col divide-y divide-[#E2E2E0] overflow-hidden rounded-xl border border-[#E2E2E0] bg-white p-0">
                 {cards.map((c) => {
                   const done = c.column === "DONE";
-                  const checkLabel = done ? t("reopen", { title: c.title }) : isLead ? t("markDone", { title: c.title }) : t("sendToReview", { title: c.title });
+                  const checkLabel = done ? t("reopen", { title: c.title }) : finishes(c) ? t("markDone", { title: c.title }) : t("sendToReview", { title: c.title });
                   const due = shortDate(c.dueDate, locale);
                   return (
                     <li key={c.id} className="flex items-center gap-3 px-3 py-2.5">

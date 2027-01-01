@@ -11,6 +11,7 @@ import { isRealMember, isCardClaimant, hasProjectRole, PROJECT_LEAD_ROLES } from
 import { createNotification } from "@/lib/notify";
 import { isValidCategory } from "@/lib/kanbanCategories";
 import { publishToKanban } from "@/lib/redis";
+import { approverIn } from "@/lib/ownApproval";
 import { handInCard } from "@/lib/handIn";
 import { withoutQuestion } from "@/lib/cardAwaitingRules";
 import { isForOthers, OWN_DREAM } from "@/lib/microTask";
@@ -389,8 +390,10 @@ export async function deleteComment(commentId: string) {
 export async function approveHandIn(cardId: string, seen: string) {
   const session = await auth();
   if (!session?.user?.id) return { error: "Not logged in" };
-  const card = await prisma.kanbanCard.findUnique({ where: { id: cardId }, select: { projectSlug: true } });
-  if (!card || !(await isProjectLead(card.projectSlug, session.user.id))) return { error: "Not authorized" };
+  const card = await prisma.kanbanCard.findUnique({ where: { id: cardId }, select: { project: { select: { id: true } } } });
+  const me = card && (await approverIn(card.project.id, session.user.id));
+  // Whether they may approve this very card, the board's own move decides (#1113).
+  if (!me || !(me.isLead || me.mayOwn)) return { error: "Not authorized" };
   return moveKanbanCard(cardId, "DONE", session.user.id, undefined, { from: "REVIEW", seen: String(seen) });
 }
 

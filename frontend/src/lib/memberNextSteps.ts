@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { prisma } from "@/lib/prisma";
 import { getProjectJourney } from "@/lib/projectJourney";
 import type { StartNow } from "@/lib/startNowRules";
+import { approverIn, ownWorkWhere } from "@/lib/ownApproval";
 
 // The 1–3 things waiting for a member (#275), most urgent first: offers and
 // reviews a lead must answer, the phase's next step, join requests, your own
@@ -28,7 +29,7 @@ export async function getMemberNextSteps({
     isLead
       ? prisma.taskOffer.findMany({ where: { status: "PENDING", card: { projectSlug: slug } }, select: { cardId: true }, orderBy: { createdAt: "asc" } })
       : Promise.resolve([]),
-    isLead ? prisma.kanbanCard.count({ where: { projectSlug: slug, column: "REVIEW" } }) : Promise.resolve(0),
+    isLead ? prisma.kanbanCard.count({ where: { projectSlug: slug, column: "REVIEW", ...((await approverIn(project.id, userId)).mayOwn ? {} : { NOT: ownWorkWhere(userId) }) } }) : Promise.resolve(0),
     prisma.kanbanCard.count({ where: { projectSlug: slug, assigneeId: userId, column: { not: "DONE" } } }),
     getProjectJourney({ id: project.id, slug, phase: project.phase }),
   ]);

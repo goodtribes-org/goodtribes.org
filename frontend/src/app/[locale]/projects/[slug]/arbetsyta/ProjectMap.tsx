@@ -353,7 +353,7 @@ export default function ProjectMap({ data, now, news, tail }: { data: MapData; n
           cardId={finishing.id}
           href={cardHref(finishing.id)}
           title={finishing.title}
-          isLead={data.isLead}
+          alone={!!finishing.alone}
           onClose={() => setFinishing(null)}
           send={async (text) => {
             const c = finishing;

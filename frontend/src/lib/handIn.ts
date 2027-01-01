@@ -1,15 +1,17 @@
 import { prisma } from "@/lib/prisma";
-import { hasProjectRole, isCardClaimant, isRealMember, PROJECT_LEAD_ROLES } from "@/lib/authz";
+import { isCardClaimant, isRealMember } from "@/lib/authz";
 import { clearCardNeedsHelp } from "@/lib/cardHelp";
 import { moveKanbanCard, type MoveOverrides } from "@/lib/kanbanMove";
+import { approverIn } from "@/lib/ownApproval";
+import { mayFinish } from "@/lib/ownApprovalRules";
 import { getPriorityTokenValue } from "@/lib/priorityTokens";
 import { finishOnCard, handInSeen } from "@/lib/taskCardRules";
 
 // "Jag är klar" on the card, the map and Min dag (#1000): how it went is
 // written on the card and it goes through the board's own move (Review for a
-// lead to approve, or Done for a lead). Whoever approves must have something
-// to read, so words are needed from everyone but a lead, whose card nobody
-// waits to approve. Steps still open are ticked only from the card, which
+// lead to approve, or Done for whoever may approve their own, #1113). Whoever
+// approves must have something to read, so words are needed from everyone
+// whose card waits for someone else. Steps still open are ticked only from the card, which
 // shows them first. What the person had in front of them (`seen`) must still
 // hold when it is saved: a new responsible person or a new step stops it.
 
@@ -22,7 +24,7 @@ export async function handInCard(cardId: string, userId: string, raw: unknown, o
   const card = await prisma.kanbanCard.findUnique({
     where: { id: cardId },
     select: {
-      assigneeId: true, openToPublic: true, column: true, priority: true, lockedTokenValue: true, handedInAt: true, handInCommentId: true,
+      assigneeId: true, createdById: true, forManyFromId: true, openToPublic: true, column: true, priority: true, lockedTokenValue: true, handedInAt: true, handInCommentId: true,
       project: { select: { id: true } },
       subtasks: { select: { id: true, done: true, completedById: true } },
       comments: { where: { hiddenAt: null }, select: { id: true } },
@@ -32,12 +34,13 @@ export async function handInCard(cardId: string, userId: string, raw: unknown, o
   if (card.assigneeId !== userId) return { ok: false, error: "not_yours" };
   // Already handed in or done: a second press never approves anything.
   if (card.column === "REVIEW" || card.column === "DONE") return { ok: false, error: "gone" };
-  const isLead = await hasProjectRole(card.project.id, userId, PROJECT_LEAD_ROLES);
-  if (!isLead && !text) return { ok: false, error: "words" };
-  const steps = opts.tickSteps ? card.subtasks.map((s) => (s.done ? s : { done: true, completedById: userId })) : card.subtasks;
+  const ticked = card.subtasks.map((s) => (s.done ? s : { ...s, done: true, completedById: userId }));
+  const alone = mayFinish({ ...card, subtasks: ticked }, await approverIn(card.project.id, userId));
+  if (!alone && !text) return { ok: false, error: "words" };
+  const steps = opts.tickSteps ? ticked : card.subtasks;
   // A lead who has seen who gets what (the payout dialog) sends their choices along.
-  const overrides = isLead ? opts.overrides : undefined;
-  if (!overrides && finishOnCard(steps, userId, isLead)) return { ok: false, error: "onCard" };
+  const overrides = alone ? opts.overrides : undefined;
+  if (!overrides && finishOnCard(steps, userId, alone)) return { ok: false, error: "onCard" };
 
   const words = card.comments.some((c) => c.id === card.handInCommentId) ? card.handInCommentId : null;
   const seen = opts.seen ?? handInSeen({ ...card, handInCommentId: words, tokens: card.lockedTokenValue ?? getPriorityTokenValue(card.priority), steps: card.subtasks });

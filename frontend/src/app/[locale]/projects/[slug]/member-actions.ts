@@ -9,6 +9,7 @@ import { sendEmail } from "@/lib/email";
 import { escapeHtml } from "@/lib/renderBody";
 import { hasProjectRole, isLastFounder, isSiteAdmin, isExcludedFromProject, PROJECT_LEAD_ROLES, type ProjectRole } from "@/lib/authz";
 import { PROJECTS_LIST_TAG, invalidateListCache } from "@/lib/listCache";
+import { setOwnApproval, type GiveResult } from "@/lib/ownApproval";
 
 // Project leads (founder/admin) and site admins can search any user not
 // already on the project and add them directly, bypassing the
@@ -259,7 +260,17 @@ export async function changeMemberRole(
 
   await prisma.projectMember.update({
     where: { projectId_userId: { projectId, userId: targetUserId } },
-    data: { role },
+    // Someone who only follows has no tasks of their own to approve (#1113).
+    data: { role, ...(role === "FOLLOWER" ? { mayApproveOwn: false } : {}) },
   });
   revalidatePath(`/projects/${slug}`);
+}
+
+/** The founder gives or takes back the right to approve one's own tasks (#1113). */
+export async function changeOwnApproval(projectId: string, targetUserId: string, give: boolean, slug: string): Promise<GiveResult> {
+  const session = await auth();
+  if (!session?.user?.id) return { ok: false, error: "not_allowed" };
+  const res = await setOwnApproval(projectId, session.user.id, targetUserId, give === true);
+  revalidatePath(`/projects/${slug}`, "layout");
+  return res;
 }

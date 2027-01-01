@@ -5,13 +5,15 @@ import { revalidatePath } from "next/cache";
 import { logActivity } from "@/lib/activity";
 import { invalidateListCache, PROJECTS_LIST_TAG } from "@/lib/listCache";
 import { publishToKanban } from "@/lib/redis";
-import { hasProjectRole, isCardClaimant, isExcludedFromProject, isRealMember, PROJECT_LEAD_ROLES } from "@/lib/authz";
+import { isCardClaimant, isExcludedFromProject, isRealMember, PROJECT_LEAD_ROLES } from "@/lib/authz";
 import { getPriorityTokenValue } from "@/lib/priorityTokens";
 import { mintCardCompletion, reverseCardTokens } from "@/lib/tokens";
 import { createNotification } from "@/lib/notify";
 import { GITHUB_CARD_LOCKED_MESSAGE } from "@/lib/githubSync";
 import { agentUserIds } from "@/lib/aiAgents";
 import { anotherLeadMustApprove } from "@/lib/assistantApprovalRules";
+import { approverIn } from "@/lib/ownApproval";
+import { mayFinish } from "@/lib/ownApprovalRules";
 import { isMicroTask, OWN_DREAM_MESSAGE } from "@/lib/microTask";
 import { closeFinishedAiHelp } from "@/lib/aiHelp";
 import { logger } from "@/lib/logger";
@@ -88,6 +90,8 @@ export async function moveFromBoard(cardId: string, newColumn: string, userId: s
 
 export const SELF_APPROVAL_MESSAGE = "Din assistent har arbetat på kortet, så en annan ledare godkänner det.";
 
+export const OWN_WORK_MESSAGE = "Du har gjort uppgiften själv, så en annan ledare godkänner den.";
+
 export async function moveKanbanCard(cardId: string, newColumn: string, userId: string, overrides?: MoveOverrides, opts: MoveOpts = {}) {
   const card = await prisma.kanbanCard.findUnique({ where: { id: cardId } });
   if (!card) return { error: "Card not found" };
@@ -130,10 +134,21 @@ export async function moveKanbanCard(cardId: string, newColumn: string, userId: 
     return { error: "Alla deluppgifter måste vara klara innan kortet kan flyttas dit" };
   }
 
-  // Regular members can't move cards straight to Done — they land in Review for a lead to approve.
+  // Regular members can't move cards straight to Done — they land in Review for
+  // a lead to approve. So does a lead's own work, unless they are the founder
+  // or the founder lets them approve it themselves (#1113).
   let targetColumn = newColumn;
-  if (newColumn === "DONE" && project && !(await hasProjectRole(project.id, userId, PROJECT_LEAD_ROLES))) {
-    targetColumn = "REVIEW";
+  if (newColumn === "DONE") {
+    const me = await approverIn(project.id, userId);
+    // Who gets paid is a lead's to change, never someone's who may only approve their own.
+    if (!me.isLead) overrides = undefined;
+    const may = (o?: MoveOverrides) =>
+      mayFinish({ ...card, assigneeId: o?.assigneeId !== undefined ? o.assigneeId : card.assigneeId, subtasks: subtasks.map((s) => ({ completedById: o?.subtaskCompletedBy?.[s.id] !== undefined ? o.subtaskCompletedBy[s.id] : s.completedById })) }, me);
+    if (card.column === "DONE" ? !me.isLead : !may(overrides)) {
+      // Theirs already waits for someone else, or became theirs in the payout dialog.
+      if (me.isLead && (card.column === "REVIEW" || may())) return { error: OWN_WORK_MESSAGE };
+      targetColumn = "REVIEW";
+    }
   }
   // Work a member's own assistant did (#590) counts only once another
   // person approves it: the member can't take it to Done themselves, even
