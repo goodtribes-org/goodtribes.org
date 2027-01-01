@@ -28,7 +28,7 @@ export default async function TeamRoom({ slug }: { slug: string }) {
   const since = (x: Date) => x.toLocaleDateString(locale === "sv" ? "sv-SE" : "en-GB", { month: "long", year: "numeric", timeZone: "Europe/Stockholm" });
   const team = teamOrder(project.members);
   const base = `/projects/${slug}`;
-  const rows = team.map(({ user: u, role, joinedAt }) => {
+  const rows = team.map(({ user: u, role, joinedAt, mayApproveOwn }) => {
     const line = `${t(ROLE[role] ?? "member")} · ${t("since", { date: since(joinedAt) })}`;
     const name = u.name ?? t("someone"), mine = u.id === me;
     return {
@@ -37,7 +37,7 @@ export default async function TeamRoom({ slug }: { slug: string }) {
       text: line,
       meta: u.showProfile && u.skills.length > 0 ? u.skills.slice(0, 3).map((s) => skillName(s.skill.name, locale)).join(", ") : undefined,
       image: <Face name={name} image={u.image} />,
-      body: <PersonBody slug={slug} person={u} line={line} work={d.work(u.id)} me={mine} write={member && !mine && !d.agents.has(u.id)} role={lead && !mine} />,
+      body: <PersonBody slug={slug} person={u} line={line} work={d.work(u.id)} me={mine} write={member && !mine && !d.agents.has(u.id)} role={lead && !mine} own={(member || lead) && !d.agents.has(u.id) && (mayApproveOwn || u.id === project.ownerId)} />,
     };
   });
   return (

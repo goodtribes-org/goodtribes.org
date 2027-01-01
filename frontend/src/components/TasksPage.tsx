@@ -62,6 +62,7 @@ export default function TasksPage({
   currentUserId,
   isMember,
   isLead,
+  mayOwn,
   members,
   milestones,
   openCardId,
@@ -75,6 +76,8 @@ export default function TasksPage({
   currentUserId: string | null;
   isMember: boolean;
   isLead: boolean;
+  /** May approve their own tasks (#1113). */
+  mayOwn: boolean;
   members: Member[];
   milestones: Milestone[];
   openCardId?: string | null;
@@ -182,6 +185,7 @@ export default function TasksPage({
         currentUserId={currentUserId}
         isMember={isMember}
         isLead={isLead}
+        mayOwn={mayOwn}
         members={members}
         requestAddColumn={addColKey}
         onRequestAddDone={() => setAddColKey(null)}
@@ -217,6 +221,7 @@ export default function TasksPage({
           currentUserId={currentUserId}
           isMember={isMember}
           isLead={isLead}
+          mayOwn={mayOwn}
           members={members}
           requestAddColumn={addColKey}
           onRequestAddDone={() => setAddColKey(null)}
@@ -236,6 +241,7 @@ export default function TasksPage({
             isMember={isMember}
             currentUserId={currentUserId}
             isLead={isLead}
+            mayOwn={mayOwn}
             members={members}
             stepFilter={stepFilter ?? null}
           />

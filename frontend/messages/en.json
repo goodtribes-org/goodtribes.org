@@ -6199,7 +6199,7 @@
     },
     "outcome": {
       "review": "Goes to review by another lead, since your assistant worked on the card. No tokens now.",
-      "otherLead": "Already waits for another lead, since your assistant worked on the card. Stays.",
+      "otherLead": "Already waiting for another lead, because you or your assistant did the work. It stays there.",
       "subtasks": "Has unfinished subtasks. Stays, no tokens."
     },
     "approveAndMove": "{count, plural, one {Approve and move one card} other {Approve and move # cards}}",
@@ -8155,7 +8155,9 @@
       "DELETED": "{actor} deleted the project.",
       "ABANDONED": "{actor} marked the project as looking for a new owner.",
       "UNABANDONED": "{actor} withdrew the request for a new owner.",
-      "VETO_CHANGED": "{actor} changed the founder's veto."
+      "VETO_CHANGED": "{actor} changed the founder's veto.",
+      "OWN_APPROVAL_GIVEN": "{actor} let {to} approve their own tasks.",
+      "OWN_APPROVAL_TAKEN": "{actor} took back {to}’s right to approve their own tasks."
     }
   },
   "ApiKeysAdminPage": {
@@ -9532,6 +9534,7 @@
     "thanks": "Well done!",
     "thanksText": "One of the project's leads is looking at it now. You get {count} TT once it's approved.",
     "thanksShared": "One of the project's leads is looking at it now. Those of you who did it get your TT once it's approved.",
+    "thanksLead": "Another lead is looking at it now. Tribe Tokens are given once it’s approved.",
     "approve": "Approve",
     "approveOne": "Approve, {name} gets {count} TT",
     "approveYou": "Approve, you get {count} TT",
@@ -10851,7 +10854,8 @@
       "reportBusy": "Writing …",
       "finish": "Finish the project",
       "finishText": "The project shows as finished on the Results page, and what you did can still be read. Decide it together first: it can’t be opened again from here.",
-      "finishYes": "Yes, finish the project"
+      "finishYes": "Yes, finish the project",
+      "ownApproval": "Can approve their own tasks."
     },
     "calendar": {
       "title": "Calendar",
@@ -11063,7 +11067,7 @@
       "follower": "Follows",
       "role": "What can {name} do?",
       "ADMIN": "Leads the project",
-      "ADMIN_what": "Can do all a co-creator can, and change settings, answer those who want to join and approve tasks.",
+      "ADMIN_what": "Can do all a co-creator can, and change settings, answer those who want to join and approve what others have done.",
       "MEMBER": "Co-creator",
       "MEMBER_what": "Does tasks, writes in the documents, suggests decisions and votes.",
       "FOLLOWER": "Follows",
@@ -11076,7 +11080,13 @@
       "remove": "Remove from the project",
       "removeAsk": "Remove {name} from the project? What {name} has done stays.",
       "self": "This is you.",
-      "selfAsk": "Change your own role? Then you can no longer change the settings."
+      "selfAsk": "Change your own role? Then you can no longer change the settings.",
+      "own": "Can approve their own tasks",
+      "ownWhat": "Tasks that {name} has done are finished without anyone else looking at them, and give Tribe Tokens right away. You can take it back whenever you like.",
+      "ownNow": "Approves their own tasks",
+      "ownFounder": "The founder can approve their own tasks.",
+      "ownHas": "Can approve their own tasks. The founder decides that.",
+      "ownNot": "What this person has done is approved by someone else. The founder can change that."
     },
     "legal": {
       "title": "Legal form",

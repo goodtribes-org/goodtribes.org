@@ -36,6 +36,7 @@ export default async function MembersPage({ params, searchParams }: { params: Pr
     select: {
       id: true,
       title: true,
+      ownerId: true,
       members: {
         include: { user: { select: { id: true, name: true, image: true, email: true } } },
         orderBy: { joinedAt: "asc" },
@@ -62,7 +63,7 @@ export default async function MembersPage({ params, searchParams }: { params: Pr
   const needs = project.neededSkills.map((n) => ({ skillId: n.skillId, name: n.skill.name, form: n.form, duration: n.duration, note: n.note }));
 
   if (await isOnePlace(session.user.id)) {
-    return <RolesRoom project={{ id: project.id, slug }} me={session.user.id} mayFound={membership?.role === "FOUNDER" || viewerIsSiteAdmin} asking={project.joinRequests.length} members={project.members} needs={needs} helpers={helpers} helper={helper ?? null} />;
+    return <RolesRoom project={{ id: project.id, slug, ownerId: project.ownerId }} siteAdmin={viewerIsSiteAdmin} me={session.user.id} mayFound={membership?.role === "FOUNDER" || viewerIsSiteAdmin} asking={project.joinRequests.length} members={project.members} needs={needs} helpers={helpers} helper={helper ?? null} />;
   }
 
   return (

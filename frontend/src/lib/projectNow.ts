@@ -6,6 +6,7 @@ import { countProjectInbox } from "@/lib/projectInbox";
 import { pickNow, type Now } from "@/lib/projectNowRules";
 import { prisma } from "@/lib/prisma";
 import { loadStartNow } from "@/lib/startNow";
+import { approverIn, ownWorkWhere } from "@/lib/ownApproval";
 
 export type NowHere = Exclude<Now, { kind: "free" }> | (Extract<Now, { kind: "free" }> & { member: boolean });
 
@@ -20,7 +21,7 @@ export const loadProjectNow = cache(async (slug: string, userId: string | null):
   const [review, waiting, doing, taken, handedIn, free] = await Promise.all([
     // Real leads only: a site admin passing through isn't the one people wait for.
     isLeadRole(role) && userId
-      ? prisma.kanbanCard.findFirst({ where: { projectSlug: slug, column: "REVIEW", handedInAt: { not: null }, assigneeId: { not: userId } }, orderBy: { handedInAt: "asc" }, select: { ...card, assignee: { select: { name: true } } } })
+      ? prisma.kanbanCard.findFirst({ where: { projectSlug: slug, column: "REVIEW", handedInAt: { not: null }, assigneeId: { not: userId }, ...((await approverIn(project.id, userId)).mayOwn ? {} : { NOT: ownWorkWhere(userId) }) }, orderBy: { handedInAt: "asc" }, select: { ...card, assignee: { select: { name: true } } } })
       : null,
     isLeadRole(role) && userId ? countProjectInbox({ id: project.id, slug }, userId) : 0,
     own && prisma.kanbanCard.findFirst({ where: { ...own, column: "DOING" }, orderBy: { updatedAt: "desc" }, select: card }),

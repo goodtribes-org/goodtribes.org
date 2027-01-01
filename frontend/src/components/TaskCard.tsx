@@ -35,6 +35,7 @@ import { DISPLAY_PHASES, getChecklistForPhase, type ProjectPhaseValue } from "@/
 import { htmlToPreviewText } from "@/lib/renderBody";
 import { sanitizeHtml } from "@/lib/sanitizeHtml";
 import { isLastStep, onePayee, resultComment, taskView } from "@/lib/taskCardRules";
+import { mayFinish } from "@/lib/ownApprovalRules";
 
 const RichTextEditor = dynamic(() => import("@/components/RichTextEditor"), { ssr: false });
 
@@ -48,13 +49,15 @@ const FIELD = "min-h-11 w-full min-w-0 rounded-xl border border-[#8B9891] bg-whi
 
 type Panel = "finish" | "help" | "back" | "delete";
 
-function TaskCardImpl({ card, project, members, currentUserId, isMember, isLead, panel = false, onClose, onSaved, onMoved, onPayout, onDelete, onAdd }: {
+function TaskCardImpl({ card, project, members, currentUserId, isMember, isLead, mayOwn, panel = false, onClose, onSaved, onMoved, onPayout, onDelete, onAdd }: {
   card: Card;
   project: { title: string; color: string };
   members: Member[];
   currentUserId: string | null;
   isMember: boolean;
   isLead: boolean;
+  /** May approve their own tasks (#1113). */
+  mayOwn: boolean;
   panel?: boolean;
   onClose: () => void;
   onSaved: (cardId: string, patch: Partial<Card>) => void;
@@ -88,7 +91,10 @@ function TaskCardImpl({ card, project, members, currentUserId, isMember, isLead,
   const talk = useRef<HTMLTextAreaElement>(null);
 
   const steps = useMemo(() => c.subtasks ?? [], [c.subtasks]);
-  const view = taskView(c, currentUserId, isLead);
+  const viewer = currentUserId ? { userId: currentUserId, isLead, mayOwn } : null;
+  const view = taskView(c, currentUserId, mayFinish(c, viewer));
+  // Finished now, with what is left ticked by me: done at once, or for someone else to approve?
+  const alone = mayFinish({ ...c, subtasks: steps.map((s) => (s.done ? s : { ...s, completedById: currentUserId })) }, viewer);
   const locked = view === "github";
   const forOthers = isForOthers(c, currentUserId);
   const mine = !!currentUserId && c.assigneeId === currentUserId;
@@ -184,7 +190,7 @@ function TaskCardImpl({ card, project, members, currentUserId, isMember, isLead,
 
   const finish = () => run(async () => {
     const all = steps.map((x) => (x.done ? x : { ...x, done: true, completedById: currentUserId }));
-    const shared = isLead && !onePayee({ forManyFromId: c.forManyFromId, assigneeId: c.assigneeId, tokens, steps: all });
+    const shared = alone && !onePayee({ forManyFromId: c.forManyFromId, assigneeId: c.assigneeId, tokens, steps: all });
     if (shared) {
       // Shared work done by a lead: show who gets what before anything is saved.
       const res = await onPayout({ ...c, subtasks: all }, seen, text);
@@ -444,9 +450,9 @@ function TaskCardImpl({ card, project, members, currentUserId, isMember, isLead,
               </div>
             )}
             {view === "mine" && ask === "finish" && (
-              <Ask title={t("howTitle")} text={`${steps.some((s) => !s.done) ? `${t("stepsLeft", { count: steps.filter((s) => !s.done).length })} ` : ""}${t(isLead ? "howTextLead" : "howText")} ${t("howSaved")}`}>
+              <Ask title={t("howTitle")} text={`${steps.some((s) => !s.done) ? `${t("stepsLeft", { count: steps.filter((s) => !s.done).length })} ` : ""}${t(alone ? "howTextLead" : "howText")} ${t("howSaved")}`}>
                 <textarea autoFocus aria-label={t("howTitle")} value={text} onChange={(e) => setText(e.target.value)} rows={3} className={`${FIELD} basis-full py-2.5`} />
-                <button type="button" disabled={busy || (!isLead && !text.trim())} onClick={finish} className={SOLID}>{t(isLead ? "finish" : "handIn")}</button>
+                <button type="button" disabled={busy || (!alone && !text.trim())} onClick={finish} className={SOLID}>{t(alone ? "finish" : "handIn")}</button>
                 <button type="button" onClick={() => open(undefined)} className={LINE}>{t("cancel")}</button>
               </Ask>
             )}
@@ -457,11 +463,11 @@ function TaskCardImpl({ card, project, members, currentUserId, isMember, isLead,
                 <button type="button" onClick={() => open(undefined)} className={LINE}>{t("cancel")}</button>
               </Ask>
             )}
-            {view === "handedIn" && mine && <div role="status"><p className={`m-0 text-[17px] font-bold ${INK}`}>{t("thanks")}</p><p className={`m-0 mt-0.5 text-[15px] ${INK}`}>{payee ? t("thanksText", { count: payee.tokens }) : t("thanksShared")}</p></div>}
+            {view === "handedIn" && mine && <div role="status"><p className={`m-0 text-[17px] font-bold ${INK}`}>{t("thanks")}</p><p className={`m-0 mt-0.5 text-[15px] ${INK}`}>{isLead ? t("thanksLead") : payee ? t("thanksText", { count: payee.tokens }) : t("thanksShared")}</p></div>}
             {view === "approve" && ask !== "back" && (
               <div className="flex flex-wrap items-center gap-2">
                 <button type="button" disabled={busy} onClick={() => approve()} className={SOLID}><Check aria-hidden className="h-5 w-5" />{payee ? (mine ? t("approveYou", { count: payee.tokens }) : t("approveOne", { name: who, count: payee.tokens })) : t("approve")}</button>
-                <button type="button" onClick={() => open("back")} className={LINE}>{t("missing")}</button>
+                {isLead && <button type="button" onClick={() => open("back")} className={LINE}>{t("missing")}</button>}
                 {c.openToPublic && c.assigneeId && !members.some((m) => m.id === c.assigneeId) && <p className={`m-0 basis-full text-[15px] ${INK}`}>{t("approveJoins", { name: who })}</p>}
               </div>
             )}

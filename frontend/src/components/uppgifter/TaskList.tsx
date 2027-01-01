@@ -12,9 +12,10 @@ const ORDER: (keyof Columns)[] = ["TODO", "DOING", "REVIEW", "BACKLOG", "DONE"];
 
 // Uppgifter as a list when the project is one place (#1073): one surface with
 // thin lines. The cards, filters and rules are the board's own.
-export default function TaskList({ columns, isLead, roomForCheck, canCheck, isFree, onOpen, onCheck, empty }: {
+export default function TaskList({ columns, finishes, roomForCheck, canCheck, isFree, onOpen, onCheck, empty }: {
   columns: Columns;
-  isLead: boolean;
+  /** Ticking it takes it to Done; otherwise it goes to Review. */
+  finishes: (card: Card) => boolean;
   /** Keeps the titles in line when some cards have no box to tick. */
   roomForCheck: boolean;
   canCheck: (c: Card) => boolean;
@@ -45,7 +46,7 @@ export default function TaskList({ columns, isLead, roomForCheck, canCheck, isFr
               <ul id={id} className="m-0 mt-1.5 list-none divide-y divide-dark-slate/15 border-y border-dark-slate/15 p-0">
                 {columns[key].map((c) => {
                   const done = c.column === "DONE";
-                  const label = t(done ? "reopen" : isLead ? "markDone" : "sendToReview", { title: c.title });
+                  const label = t(done ? "reopen" : finishes(c) ? "markDone" : "sendToReview", { title: c.title });
                   return (
                     <TaskRow key={c.id} card={c} free={isFree(c)} names step onOpen={onOpen}>
                       {canCheck(c) ? (

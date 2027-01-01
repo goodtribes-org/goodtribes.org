@@ -428,6 +428,8 @@ model ProjectMember {
   onBehalfOfOrgId String?
   // PRD 4i: what the member learned in this project, in their own words.
   lesson    String?
+  // The founder lets this member approve their own tasks (#1113).
+  mayApproveOwn Boolean @default(false)
 
   project       Project       @relation(fields: [projectId], references: [id], onDelete: Cascade)
   user          User          @relation("ProjectMemberships", fields: [userId], references: [id], onDelete: Cascade)
@@ -625,6 +627,8 @@ enum StewardshipEventKind {
   ABANDONED
   UNABANDONED
   VETO_CHANGED // the founder loosened (or, in a lone draft, changed) their veto (#917)
+  OWN_APPROVAL_GIVEN // may approve their own tasks (#1113)
+  OWN_APPROVAL_TAKEN
 }
 
 model ProjectStewardshipEvent {

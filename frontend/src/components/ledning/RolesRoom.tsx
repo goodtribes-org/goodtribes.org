@@ -9,25 +9,31 @@ import type { ProjectRole } from "@/lib/authz";
 import type { HelperToInvite } from "@/lib/firstTasks";
 import { toProxyUrl } from "@/lib/storageUrl";
 import { teamOrder } from "@/lib/teamRoomRules";
+import { mayGiveOwnApproval } from "@/lib/ownApprovalRules";
 import OneThing, { type Thing } from "./OneThing";
 import { Invite, PersonRole } from "./roles";
 
-type Member = { role: ProjectRole; joinedAt: Date; user: { id: string; name: string | null; image: string | null; email: string } };
+type Member = { role: ProjectRole; mayApproveOwn: boolean; joinedAt: Date; user: { id: string; name: string | null; image: string | null; email: string } };
 
 // Medlemmar och roller in one place (#1073). Those who ask to join are
 // answered in Väntar på mig, so there is one place for that.
-export default async function RolesRoom({ project, me, mayFound, asking, members, needs, helpers, helper }: { project: { id: string; slug: string }; me: string; mayFound: boolean; asking: number; members: Member[]; needs: NeedRow[]; helpers: HelperToInvite[]; helper: string | null }) {
+export default async function RolesRoom({ project, me, siteAdmin, mayFound, asking, members, needs, helpers, helper }: { project: { id: string; slug: string; ownerId: string }; me: string; siteAdmin: boolean; mayFound: boolean; asking: number; members: Member[]; needs: NeedRow[]; helpers: HelperToInvite[]; helper: string | null }) {
   const [t, tTeam, tSet, agents] = await Promise.all([getTranslations("OnePlace.roles"), getTranslations("OnePlace.people"), getTranslations("OnePlace.settings"), agentUserIds()]);
   const { id, slug } = project;
   const team = teamOrder(members), followers = members.filter((m) => m.role === "FOLLOWER");
+  const mayGive = mayGiveOwnApproval({ actorId: me, ownerId: project.ownerId, ownerIsAgent: agents.has(project.ownerId), actorIsSiteAdmin: siteAdmin });
   const person = (m: Member): Thing => {
     const name = m.user.name ?? tTeam("someone"), self = m.user.id === me;
+    // Who approves this person's own tasks (#1113): the founder decides.
+    const owner = m.user.id === project.ownerId, human = !agents.has(m.user.id);
+    const own = !human || m.role === "FOLLOWER" ? null : { owner, has: owner || m.mayApproveOwn, mayChange: !owner && mayGive };
+    const role = m.role === "FOUNDER" ? tTeam("founder") : t(m.role === "ADMIN" ? "ADMIN" : m.role === "FOLLOWER" ? "follower" : "MEMBER");
     return {
       id: `person-${m.user.id}`,
       title: self ? tTeam("you", { name }) : name,
-      now: m.role === "FOUNDER" ? tTeam("founder") : t(m.role === "ADMIN" ? "ADMIN" : m.role === "FOLLOWER" ? "follower" : "MEMBER"),
+      now: own?.has ? `${role}. ${t("ownNow")}` : role,
       image: <Face name={name} image={m.user.image ? toProxyUrl(m.user.image) : null} size={48} />,
-      body: <PersonRole projectId={id} slug={slug} userId={m.user.id} name={name} email={m.user.email} role={m.role} self={self} mayFound={mayFound} person={!agents.has(m.user.id)} />,
+      body: <PersonRole projectId={id} slug={slug} userId={m.user.id} name={name} email={m.user.email} role={m.role} self={self} mayFound={mayFound} person={human} own={own} />,
     };
   };
   const things: Thing[] = [

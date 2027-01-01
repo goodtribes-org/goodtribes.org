@@ -4,6 +4,7 @@ import { objectionsWaitingFor } from "@/lib/decisions";
 import { awaitingCardsForWaitingOnMe } from "@/lib/cardAwaiting";
 import { waitingRoleFor } from "@/lib/cardAwaitingRules";
 import { buildWaiting, type WaitingRow } from "@/lib/waitingOnMeRules";
+import { ownWorkWhere } from "@/lib/ownApproval";
 
 // Väntar på mig (#776): the rows behind Mitt GT's panel. Every row links to
 // the same object as before (the card, the request, the decision) and is gone
@@ -15,11 +16,14 @@ export async function getWaitingOnMe(userId: string, email: string | null | unde
   const live = { hiddenAt: null, archivedAt: null, removedAt: null };
   const memberships = await prisma.projectMember.findMany({
     where: { userId, role: { not: "FOLLOWER" }, project: live },
-    select: { role: true, project: { select: { id: true, slug: true, title: true } } },
+    select: { role: true, mayApproveOwn: true, project: { select: { id: true, slug: true, title: true, ownerId: true } } },
   });
   const lead = memberships.filter((m) => (PROJECT_LEAD_ROLES as string[]).includes(m.role)).map((m) => m.project);
   const leadIds = lead.map((p) => p.id);
   const leadSlugs = lead.map((p) => p.slug);
+  // Work waiting for me to approve: never what I can only hand in (#1113).
+  const ownForOthers = memberships.filter((m) => !m.mayApproveOwn && m.project.ownerId !== userId).map((m) => m.project.slug);
+  const toApprove = { projectSlug: { in: leadSlugs }, column: "REVIEW" as const, OR: [{ assigneeId: null }, { assigneeId: { not: userId } }], NOT: { AND: [{ projectSlug: { in: ownForOthers } }, ownWorkWhere(userId)] } };
   const memberSlugs = memberships.map((m) => m.project.slug);
   const titleOf = new Map(memberships.map((m) => [m.project.slug, m.project.title]));
   const titleById = new Map(memberships.map((m) => [m.project.id, m.project]));
@@ -28,7 +32,7 @@ export async function getWaitingOnMe(userId: string, email: string | null | unde
     // Work someone else did, waiting for a lead's approval.
     leadSlugs.length
       ? prisma.kanbanCard.findMany({
-          where: { projectSlug: { in: leadSlugs }, column: "REVIEW", OR: [{ assigneeId: null }, { assigneeId: { not: userId } }] },
+          where: toApprove,
           select: { id: true, title: true, projectSlug: true, updatedAt: true },
           orderBy: { updatedAt: "asc" },
           take: MAX_PER_KIND,
@@ -118,7 +122,7 @@ export async function getWaitingOnMe(userId: string, email: string | null | unde
   // The rows stop at MAX_PER_KIND; the number counts every one (Codex: 21 of 22).
   const full = (n: number) => n >= MAX_PER_KIND;
   const [reviewCount, offerCount, joinCount, pollCount] = await Promise.all([
-    full(reviews.length) ? prisma.kanbanCard.count({ where: { projectSlug: { in: leadSlugs }, column: "REVIEW", OR: [{ assigneeId: null }, { assigneeId: { not: userId } }] } }) : reviews.length,
+    full(reviews.length) ? prisma.kanbanCard.count({ where: toApprove }) : reviews.length,
     full(offers.length) ? prisma.taskOffer.count({ where: { status: "PENDING", card: { projectSlug: { in: leadSlugs } } } }) : offers.length,
     full(joins.length) ? prisma.projectJoinRequest.count({ where: { projectId: { in: leadIds }, status: "pending" } }) : joins.length,
     full(polls.length) ? prisma.poll.count({ where: { projectSlug: { in: memberSlugs }, status: "open", votes: { none: { userId } }, OR: [{ deadline: null }, { deadline: { gt: now } }] } }) : polls.length,

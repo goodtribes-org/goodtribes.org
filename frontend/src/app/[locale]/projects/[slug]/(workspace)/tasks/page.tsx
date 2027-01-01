@@ -43,6 +43,7 @@ export default async function TasksRoutePage({
       title: true,
       storyColor: true,
       sdgGoals: true,
+      ownerId: true,
       members: { include: { user: { select: { id: true, name: true, image: true } } } },
     },
   });
@@ -85,6 +86,9 @@ export default async function TasksRoutePage({
   const myRole = session?.user?.id ? project.members.find((m) => m.userId === session.user!.id)?.role : undefined;
   const isMember = !!myRole && myRole !== "FOLLOWER";
   const isLead = isLeadRole(project.members.find((m) => m.userId === session?.user?.id)?.role);
+
+  // The founder, or someone they let approve their own tasks (#1113).
+  const mayOwn = isMember && (project.ownerId === session?.user?.id || !!project.members.find((m) => m.userId === session?.user?.id)?.mayApproveOwn);
 
   const allCommentIds = cards.flatMap((c) => c.comments.map((cm) => cm.id));
   const likes = allCommentIds.length > 0
@@ -150,6 +154,7 @@ export default async function TasksRoutePage({
       currentUserId={session?.user?.id ?? null}
       isMember={isMember}
       isLead={isLead}
+      mayOwn={mayOwn}
       members={members}
       milestones={milestones}
       openCardId={openCardId ?? null}

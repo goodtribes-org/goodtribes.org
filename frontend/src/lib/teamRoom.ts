@@ -12,7 +12,7 @@ export async function loadTeamRoom(slug: string, userId: string | null) {
     where: { slug },
     select: {
       id: true, ownerId: true, founderVeto: true, legalType: true, archivedAt: true,
-      members: { select: { role: true, joinedAt: true, user: { select: PERSON } } },
+      members: { select: { role: true, mayApproveOwn: true, joinedAt: true, user: { select: PERSON } } },
       neededSkills: { orderBy: { addedAt: "asc" }, select: { form: true, duration: true, note: true, skill: { select: { id: true, name: true } } } },
     },
   });

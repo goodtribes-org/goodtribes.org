@@ -68,6 +68,8 @@ import { shouldAskDreamConfirm } from "@/lib/dreamConfirm";
 import { isFromGuide, isFounderConfirmed } from "@/lib/fieldProvenance";
 import { mainRecommendation } from "@/lib/homeRecommendation";
 import { endOfWeek, teamWeek } from "@/lib/teamWeek";
+import { mayFinish } from "@/lib/ownApprovalRules";
+import { approverIn } from "@/lib/ownApproval";
 
 // Arbetsyta (#384, the path since #435): the journey as a path down the page
 // (WorkspacePath — phases, steps, Impact moments, decision points, what to do
@@ -314,16 +316,19 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
   const stepName = (key: string) => (tStep.has(key) ? tStep(key) : key);
   const person = (p: { id: string; name: string | null; image: string | null } | null) => (p ? { id: p.id, name: p.name, image: p.image } : null);
   // What the person wrote when they handed it in, for the lead who approves it (#1000).
+  const approver = userId ? await approverIn(project.id, userId) : null;
   const handedIn = isLeadRole(role)
     ? await prisma.kanbanCard.findMany({
         where: { projectSlug: slug, column: "REVIEW" },
-        select: { id: true, assigneeId: true, openToPublic: true, column: true, handedInAt: true, handInCommentId: true, subtasks: { select: { id: true, completedById: true } }, comments: { where: { hiddenAt: null }, select: { id: true, body: true, author: { select: { id: true, name: true, image: true } } } } },
+        select: { id: true, assigneeId: true, createdById: true, forManyFromId: true, openToPublic: true, column: true, handedInAt: true, handInCommentId: true, subtasks: { select: { id: true, completedById: true } }, comments: { where: { hiddenAt: null }, select: { id: true, body: true, author: { select: { id: true, name: true, image: true } } } } },
       })
     : [];
   // Who of them is in the team already: the others join by it.
   const doers = handedIn.flatMap((c) => (c.openToPublic && c.assigneeId ? [c.assigneeId] : []));
   const inTeam = doers.length ? new Set((await prisma.projectMember.findMany({ where: { projectId: project.id, userId: { in: doers }, NOT: { role: "FOLLOWER" } }, select: { userId: true } })).map((m) => m.userId)) : new Set<string>();
-  const waitingCards = new Map(handedIn.map((c) => [c.id, c]));
+  // One's own work is for someone else to approve, unless one may (#1113).
+  const waitingCards = new Map(handedIn.filter((c) => mayFinish(c, approver)).map((c) => [c.id, c]));
+  const notForMe = new Set(handedIn.filter((c) => !waitingCards.has(c.id)).map((c) => c.id));
   const reviewOf = (c: TimelineCard): PathCard["review"] => {
     const w = waitingCards.get(c.id);
     if (!w) return undefined;
@@ -335,10 +340,11 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
   };
   // My cards that are finished on the card itself, where the steps show.
   const mineWithSteps = isRealMember && userId
-    ? await prisma.kanbanCard.findMany({ where: { projectSlug: slug, assigneeId: userId, column: { notIn: ["REVIEW", "DONE"] }, subtasks: { some: {} } }, select: { id: true, subtasks: { select: { done: true, completedById: true } } } })
+    ? await prisma.kanbanCard.findMany({ where: { projectSlug: slug, assigneeId: userId, column: { notIn: ["REVIEW", "DONE"] }, subtasks: { some: {} } }, select: { id: true, assigneeId: true, createdById: true, forManyFromId: true, subtasks: { select: { done: true, completedById: true } } } })
     : [];
-  const onCard = new Set(mineWithSteps.filter((c) => finishOnCard(c.subtasks, userId!, isLeadRole(role))).map((c) => c.id));
-  const toPathCard = (c: TimelineCard): PathCard => ({ id: c.id, title: c.title, column: c.column, done: c.done, worth: c.worth, assignee: person(c.assignee), earned: c.earned, review: reviewOf(c), onCard: onCard.has(c.id), extra: c.extra, open: c.open });
+  const onCard = new Set(mineWithSteps.filter((c) => finishOnCard(c.subtasks, userId!, mayFinish(c, approver))).map((c) => c.id));
+  const aloneWithSteps = new Map(mineWithSteps.map((c) => [c.id, mayFinish(c, approver)]));
+  const toPathCard = (c: TimelineCard): PathCard => ({ id: c.id, title: c.title, column: c.column, done: c.done, worth: c.worth, assignee: person(c.assignee), earned: c.earned, review: reviewOf(c), onCard: onCard.has(c.id), alone: aloneWithSteps.get(c.id) ?? !!approver?.mayOwn, extra: c.extra, open: c.open });
   const phases: PathData["phases"] = timeline.phases.map((p) => ({
     key: p.phase,
     label: tPhase(p.phase),
@@ -365,7 +371,7 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
       .map((d) => ({ id: `dec-${d.id}`, key: decisionKey.decision(d.id), kind: "decision" as const, title: d.title, why: t("pathDecisionWhy", { count: d.open }), href: `${base}/tidslinje?beslut=${d.id}` })),
     // For a lead: cards waiting in Review for approval.
     ...(isLead
-      ? allCards.filter(({ c }) => c.column === "REVIEW").slice(0, 4).map(({ c }) => ({ id: `rev-${c.id}`, kind: "review" as const, cardId: c.id, title: t("pathReviewTitle", { title: c.title }), why: t("pathReviewWhy", { name: firstName(c.assignee?.name) }), href: `${base}/tasks?card=${c.id}` }))
+      ? allCards.filter(({ c }) => c.column === "REVIEW" && !notForMe.has(c.id)).slice(0, 4).map(({ c }) => ({ id: `rev-${c.id}`, kind: "review" as const, cardId: c.id, title: t("pathReviewTitle", { title: c.title }), why: t("pathReviewWhy", { name: firstName(c.assignee?.name) }), href: `${base}/tasks?card=${c.id}` }))
       : []),
     // Every step done: the decision point itself is waiting.
     ...(currentPhase && !hereStep && nextPhase && currentPhase.gates.length === 0

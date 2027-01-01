@@ -6199,7 +6199,7 @@
     },
     "outcome": {
       "review": "Går till granskning hos en annan ledare, eftersom din assistent har arbetat på kortet. Inga tokens nu.",
-      "otherLead": "Väntar redan på en annan ledare, eftersom din assistent har arbetat på kortet. Står kvar.",
+      "otherLead": "Väntar redan på en annan ledare, eftersom du eller din assistent har gjort jobbet. Står kvar.",
       "subtasks": "Har ofärdiga deluppgifter. Står kvar, inga tokens."
     },
     "approveAndMove": "{count, plural, one {Godkänn och flytta ett kort} other {Godkänn och flytta # kort}}",
@@ -8155,7 +8155,9 @@
       "DELETED": "{actor} raderade projektet.",
       "ABANDONED": "{actor} markerade projektet som att det söker en ny ägare.",
       "UNABANDONED": "{actor} tog tillbaka att projektet söker en ny ägare.",
-      "VETO_CHANGED": "{actor} ändrade grundarens veto."
+      "VETO_CHANGED": "{actor} ändrade grundarens veto.",
+      "OWN_APPROVAL_GIVEN": "{actor} lät {to} godkänna sina egna uppgifter.",
+      "OWN_APPROVAL_TAKEN": "{actor} tog tillbaka att {to} får godkänna sina egna uppgifter."
     }
   },
   "ApiKeysAdminPage": {
@@ -9532,6 +9534,7 @@
     "thanks": "Bra jobbat!",
     "thanksText": "En av projektets ledare tittar på det nu. Du får {count} TT när det är godkänt.",
     "thanksShared": "En av projektets ledare tittar på det nu. Ni som gjorde den får era TT när det är godkänt.",
+    "thanksLead": "En annan ledare tittar på det nu. Tribe Tokens delas ut när det är godkänt.",
     "approve": "Godkänn",
     "approveOne": "Godkänn, {name} får {count} TT",
     "approveYou": "Godkänn, du får {count} TT",
@@ -10851,7 +10854,8 @@
       "reportBusy": "Skriver …",
       "finish": "Avsluta projektet",
       "finishText": "Projektet visas som avslutat på sidan Resultat, och det ni gjort finns kvar att läsa. Bestäm det tillsammans först: det går inte att öppna igen härifrån.",
-      "finishYes": "Ja, avsluta projektet"
+      "finishYes": "Ja, avsluta projektet",
+      "ownApproval": "Får godkänna sina egna uppgifter."
     },
     "calendar": {
       "title": "Kalender",
@@ -11063,7 +11067,7 @@
       "follower": "Följer",
       "role": "Vad får {name} göra?",
       "ADMIN": "Leder projektet",
-      "ADMIN_what": "Får allt en medskapare får, och kan ändra inställningar, svara dem som vill vara med och godkänna uppgifter.",
+      "ADMIN_what": "Får allt en medskapare får, och kan ändra inställningar, svara dem som vill vara med och godkänna det andra har gjort.",
       "MEMBER": "Medskapare",
       "MEMBER_what": "Gör uppgifter, skriver i dokumenten, föreslår beslut och röstar.",
       "FOLLOWER": "Följer",
@@ -11076,7 +11080,13 @@
       "remove": "Ta bort ur projektet",
       "removeAsk": "Ta bort {name} ur projektet? Det {name} har gjort finns kvar.",
       "self": "Det här är du.",
-      "selfAsk": "Byta din egen roll? Då kan du inte längre ändra inställningarna."
+      "selfAsk": "Byta din egen roll? Då kan du inte längre ändra inställningarna.",
+      "own": "Får godkänna sina egna uppgifter",
+      "ownWhat": "Uppgifter som {name} har gjort blir klara utan att någon annan tittar på dem, och ger Tribe Tokens direkt. Du kan ta tillbaka det när du vill.",
+      "ownNow": "Godkänner sina egna uppgifter",
+      "ownFounder": "Grundaren får godkänna sina egna uppgifter.",
+      "ownHas": "Får godkänna sina egna uppgifter. Det är grundaren som bestämmer det.",
+      "ownNot": "Det personen själv har gjort godkänns av någon annan. Grundaren kan ändra det."
     },
     "legal": {
       "title": "Juridisk form",

@@ -6,10 +6,10 @@ import { computeCardPayees } from "@/lib/payoutMath";
 export type TaskView = "github" | "free" | "mine" | "theirs" | "handedIn" | "approve" | "done";
 export type TaskCardFacts = { column: string; assigneeId: string | null; source?: string };
 
-export function taskView(c: TaskCardFacts, me: string | null, isLead: boolean): TaskView {
+export function taskView(c: TaskCardFacts, me: string | null, /** ownApprovalRules.mayFinish: a lead, but not for their own work unless they may. */ mayApprove: boolean): TaskView {
   if (c.source === "github") return "github";
   if (c.column === "DONE") return "done";
-  if (c.column === "REVIEW") return isLead ? "approve" : "handedIn";
+  if (c.column === "REVIEW") return mayApprove ? "approve" : "handedIn";
   if (!c.assigneeId) return "free";
   return c.assigneeId === me ? "mine" : "theirs";
 }
@@ -45,7 +45,7 @@ export function handInSeen(c: { handedInAt?: Date | string | null; handInComment
   return JSON.stringify([handInVersion(c), c.handInCommentId ?? null, c.assigneeId, c.tokens, c.steps.map((s) => [s.id, s.completedById ?? null]).sort((a, b) => (a[0]! < b[0]! ? -1 : 1))]);
 }
 
-/** Finishing needs the card itself: steps are still open there, or a lead's shared work shows who gets what first. */
-export function finishOnCard(steps: { done: boolean; completedById?: string | null }[], me: string, isLead: boolean): boolean {
-  return steps.some((s) => !s.done) || (isLead && steps.some((s) => s.completedById && s.completedById !== me));
+/** Finishing needs the card itself: steps are still open there, or shared work that is paid at once shows who gets what first. */
+export function finishOnCard(steps: { done: boolean; completedById?: string | null }[], me: string, /** It goes straight to Done (mayFinish). */ alone: boolean): boolean {
+  return steps.some((s) => !s.done) || (alone && steps.some((s) => s.completedById && s.completedById !== me));
 }

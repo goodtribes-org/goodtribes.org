@@ -1,6 +1,7 @@
-const cards = jest.fn(), partners = jest.fn(), comments = jest.fn(), cardCount = jest.fn(), partnerCount = jest.fn(), inbox = jest.fn();
+const cards = jest.fn(), partners = jest.fn(), comments = jest.fn(), cardCount = jest.fn(), partnerCount = jest.fn(), inbox = jest.fn(), membership = jest.fn();
 jest.mock("../lib/prisma", () => ({
   prisma: {
+    projectMember: { findUnique: () => membership() },
     kanbanCard: { findMany: (a: unknown) => cards(a), count: (a: unknown) => cardCount(a) },
     partnership: { findMany: (a: unknown) => partners(a), count: (a: unknown) => partnerCount(a) },
     kanbanCardComment: { findMany: (a: unknown) => comments(a) },
@@ -20,6 +21,7 @@ beforeEach(() => {
   partners.mockResolvedValue([{ id: "p1", createdAt: day(1), description: null, organisation: { id: "o", name: "Org", slug: "org", imageUrl: null } }]);
   cardCount.mockResolvedValue(2);
   partnerCount.mockResolvedValue(1);
+  membership.mockResolvedValue({ role: "ADMIN", mayApproveOwn: false, project: { ownerId: "f" } });
 });
 
 it("puts everything together, oldest first, with what was said when it was handed in", async () => {
@@ -31,6 +33,13 @@ it("puts everything together, oldest first, with what was said when it was hande
 it("leaves out one's own cards and the ones GitHub handles", async () => {
   await loadWaiting({ project, me: "me", realLead: true });
   expect(cards.mock.calls[0][0].where).toMatchObject({ column: "REVIEW", source: { not: "github" }, OR: [{ assigneeId: null }, { assigneeId: { not: "me" } }] });
+});
+it("leaves out work the lead did a part of, unless they may approve their own (#1113)", async () => {
+  await loadWaiting({ project, me: "me", realLead: true });
+  expect(JSON.stringify(cards.mock.calls[0][0].where.NOT)).toContain('"completedById":"me"');
+  membership.mockResolvedValue({ role: "FOUNDER", mayApproveOwn: false, project: { ownerId: "me" } });
+  await loadWaiting({ project, me: "me", realLead: true });
+  expect(cards.mock.calls[1][0].where.NOT).toBeUndefined();
 });
 it("gives a site admin passing through only the inbox", async () => {
   expect((await loadWaiting({ project, me: "me", realLead: false })).map((i) => i.id)).toEqual(["j1"]);

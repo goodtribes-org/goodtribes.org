@@ -221,7 +221,7 @@ export default function MyDay({ data, around, me, tabs }: { data: Data; around: 
       {sheet && <CardDialog label={t("beside")} panel={false} onClose={() => setSheet(false)}><div className="overflow-y-auto p-5 sm:p-7"><button type="button" onClick={() => setSheet(false)} aria-label={t("close")} className="mb-2 ml-auto grid h-11 w-11 place-items-center rounded-full bg-[#EEF1EF]"><X aria-hidden className="h-5 w-5" /></button>{right}</div></CardDialog>}
       {finishing && (
         <div className="contents" style={{ "--c": finishing.project.color, "--t": `color-mix(in oklab, ${finishing.project.color} 12%, white)` } as CSSProperties}>
-          <HowDidItGo cardId={finishing.id} href={finishing.href} title={finishing.name} isLead={finishing.isLead} onClose={() => setFinishing(undefined)} send={(text) => handIn(finishing, text)} />
+          <HowDidItGo cardId={finishing.id} href={finishing.href} title={finishing.name} alone={finishing.alone} onClose={() => setFinishing(undefined)} send={(text) => handIn(finishing, text)} />
         </div>
       )}
     </div>

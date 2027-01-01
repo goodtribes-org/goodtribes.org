@@ -19,6 +19,7 @@ import { handInVersion } from "@/lib/taskCardRules";
 import { cardSeen, mapCard, upsertCard, type Card as BoardCard, type Columns as BoardColumns } from "./kanbanShared";
 import { CATEGORY_LABEL_KEYS, CATEGORY_ORDER } from "@/lib/kanbanCategories";
 import { COLUMN_LABEL_KEYS } from "@/lib/kanbanColumns";
+import { mayFinish } from "@/lib/ownApprovalRules";
 
 type Subtask = {
   id: string;
@@ -96,6 +97,7 @@ export default function TaskListView({
   isMember,
   currentUserId,
   isLead,
+  mayOwn,
   members,
   stepFilter = null,
 }: {
@@ -105,6 +107,7 @@ export default function TaskListView({
   isMember: boolean;
   currentUserId: string | null;
   isLead: boolean;
+  mayOwn: boolean;
   members: Member[];
   // L3a (#762): the same ?steg= filter as the board, so the list shows the same cards.
   stepFilter?: string | null;
@@ -216,7 +219,7 @@ export default function TaskListView({
           isLoggedIn={isLoggedIn}
           isMember={isMember}
           currentUserId={currentUserId}
-          isLead={isLead}
+          finishes={(c) => !!currentUserId && mayFinish(c, { userId: currentUserId, isLead, mayOwn })}
           isCollapsed={!!collapsed[col.key]}
           onToggleCollapse={() =>
             setCollapsed((p) => ({ ...p, [col.key]: !p[col.key] }))
@@ -229,7 +232,7 @@ export default function TaskListView({
           onCardDeleted={handleCardDeleted}
           onSubtasksChanged={handleSubtasksChanged}
           onForMany={() => setMoveError(tCard("for_many"))}
-          onRequestDonePayout={(card) => { setMoveError(null); setPendingDonePayout({ card, seen: cardSeen(card as BoardCard) }); }}
+          onRequestDonePayout={(card) => { setMoveError(null); if (!isLead) return moveRow(card, "DONE", undefined, cardSeen(card as BoardCard)); setPendingDonePayout({ card, seen: cardSeen(card as BoardCard) }); }}
           projectSlug={projectSlug}
         />
       ))}
@@ -253,7 +256,7 @@ function SectionGroup({
   isLoggedIn,
   isMember,
   currentUserId,
-  isLead,
+  finishes,
   isCollapsed,
   onToggleCollapse,
   isAddingHere,
@@ -272,7 +275,7 @@ function SectionGroup({
   isLoggedIn: boolean;
   isMember: boolean;
   currentUserId: string | null;
-  isLead: boolean;
+  finishes: (card: Card) => boolean;
   isCollapsed: boolean;
   onToggleCollapse: () => void;
   isAddingHere: boolean;
@@ -326,8 +329,8 @@ function SectionGroup({
                 if (card.column === "DONE") {
                   onMoveRow(card, "TODO");
                 } else {
-                  // Regular members can't mark a card done directly — it goes to Review for a lead to approve.
-                  const target: keyof Columns = isLead ? "DONE" : "REVIEW";
+                  // What someone else must approve goes to Review (ownApprovalRules.ts).
+                  const target: keyof Columns = finishes(card) ? "DONE" : "REVIEW";
                   if (target === card.column) return;
                   if (staysPut(card as BoardCard)) return onForMany();
                   if (target === "DONE") {
