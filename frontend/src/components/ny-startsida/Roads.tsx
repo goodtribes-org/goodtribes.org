@@ -20,33 +20,36 @@ function Walk({ curve, colors, from, scale = 0.85 }: { curve: Curve; colors: str
 }
 
 /** From the company to the nonprofit way: some of what is earned goes on there
- *  (Niklas, 2027-01-01). Between the two, sideways or, on a phone, down. */
+ *  (Niklas, 2027-01-01). Between the two, or, where there is no room for that,
+ *  out from under the one and up into the other. */
 function MoneyArrow({ label }: { label: string }) {
   return (
-    <div className="relative flex items-center justify-center gap-3 py-3 pr-12 lg:flex-col lg:gap-2 lg:p-0">
-      <p className={`${display} order-2 flex items-center gap-2 text-balance text-lg font-extrabold leading-tight lg:order-1 lg:flex-col lg:text-center lg:text-xl`}>
+    <div className="order-last col-span-2 lg:order-none lg:col-span-1 lg:flex lg:flex-col lg:justify-center lg:gap-2">
+      <div className="relative mx-auto h-11 w-[calc(50%+14px)] rounded-b-[20px] border-x-[9px] border-b-[9px] border-[#1B1F1D] lg:hidden" aria-hidden>
+        <svg viewBox="0 0 34 26" className="absolute -right-[21.5px] top-0 w-[34px]"><path d="M0 0H34V26H0Z" fill="#E6F2E4" /><path d="M17 3 33 26H1Z" fill="#1B1F1D" /></svg>
+      </div>
+      <p className={`${display} mt-2.5 flex items-center justify-center gap-2 text-balance text-lg font-extrabold leading-tight lg:mt-0 lg:flex-col lg:text-center lg:text-xl`}>
         <Coins className="h-7 w-7 shrink-0 lg:h-9 lg:w-9" aria-hidden /> {label}
       </p>
-      <svg viewBox="0 0 150 44" className="order-2 hidden w-full lg:block" aria-hidden><path d="M4 15H108V3L146 22 108 41V29H4Z" fill="#1B1F1D" /></svg>
-      <svg viewBox="0 0 44 72" className="order-1 h-[72px] w-11 shrink-0 lg:hidden" aria-hidden><path d="M15 2V38H3L22 70 41 38H29V2Z" fill="#1B1F1D" /></svg>
+      <svg viewBox="0 0 150 44" className="hidden w-full lg:block" aria-hidden><path d="M4 15H108V3L146 22 108 41V29H4Z" fill="#1B1F1D" /></svg>
     </div>
   );
 }
 
 /** Establish: the footprints part for the two ways a project can go on, one
  *  of three to the company and two to the nonprofit, and meet again at what
- *  they share. On a phone the two walk past the company card. */
+ *  they share. */
 export default async function Roads({ locale }: { locale: Locale }) {
   const t = await getTranslations({ locale, namespace: "NewHomePage.establish" });
   const [company, nonprofit] = WAYS.map((w) => (
-    <Link key={w.key} href="/how-it-works#establish" className={`group relative flex flex-col rounded-[22px] bg-white p-5 shadow-[0_4px_18px_rgba(27,31,29,.12)] transition-[transform,box-shadow] hover:-translate-y-1 hover:shadow-[0_12px_32px_rgba(27,31,29,.2)] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-[#1B1F1D] motion-reduce:transition-none sm:p-8 ${w.key === "company" ? "mr-12 lg:mr-0" : ""}`}>
-      <span className="flex items-center gap-3 sm:gap-4">
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white sm:h-16 sm:w-16" style={{ background: w.bg }}><w.icon className="h-6 w-6 sm:h-8 sm:w-8" aria-hidden /></span>
-        <span className={`${display} text-[22px] font-extrabold leading-tight sm:text-[34px] lg:text-[27px] xl:text-[34px]`}>{t(`${w.key}.title`)}</span>
-        <ArrowRight className="ml-auto h-6 w-6 shrink-0 sm:h-7 sm:w-7 transition-transform group-hover:translate-x-1 motion-reduce:transition-none" aria-hidden />
+    <Link key={w.key} href="/how-it-works#establish" className={`group relative flex min-w-0 flex-col rounded-[22px] bg-white p-3.5 shadow-[0_4px_18px_rgba(27,31,29,.12)] transition-[transform,box-shadow] hover:-translate-y-1 hover:shadow-[0_12px_32px_rgba(27,31,29,.2)] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-[#1B1F1D] motion-reduce:transition-none sm:p-6 lg:p-8`}>
+      <span className="flex flex-col items-start gap-2.5 sm:flex-row sm:items-center sm:gap-4">
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-white sm:h-16 sm:w-16" style={{ background: w.bg }}><w.icon className="h-6 w-6 sm:h-8 sm:w-8" aria-hidden /></span>
+        <span className={`${display} text-[18px] font-extrabold leading-tight sm:text-[27px] xl:text-[34px]`}>{t(`${w.key}.title`)}</span>
+        <ArrowRight className="ml-auto hidden h-7 w-7 shrink-0 lg:block transition-transform group-hover:translate-x-1 motion-reduce:transition-none" aria-hidden />
       </span>
-      <span className="mt-3 block divide-y divide-[#DADDD8] text-[17px] font-medium sm:mt-5 sm:text-lg">
-        {(["one", "two", "three"] as const).map((n) => <span key={n} className="block py-1.5 sm:py-2.5">{t(`${w.key}.${n}`)}</span>)}
+      <span className="mt-3 block divide-y divide-[#DADDD8] text-[15px] font-medium leading-snug sm:mt-5 sm:text-lg">
+        {(["one", "two", "three"] as const).map((n) => <span key={n} className="block py-2 sm:py-2.5">{t(`${w.key}.${n}`)}</span>)}
       </span>
     </Link>
   ));
@@ -57,22 +60,17 @@ export default async function Roads({ locale }: { locale: Locale }) {
         <Walk curve={[[593, 0], [630, 70], [890, 10], [910, 126]]} colors={[ORANGE, GREEN]} from={12} />
       </svg>
       <svg viewBox="0 0 300 76" className="block h-auto w-full overflow-visible sm:hidden" aria-hidden>
-        <Walk curve={[[133, 0], [133, 30], [122, 40], [122, 74]]} colors={[BLUE]} from={8} scale={0.6} />
-        <Walk curve={[[160, 0], [160, 62], [279, 8], [279, 74]]} colors={[ORANGE, GREEN]} from={8} scale={0.6} />
+        <Walk curve={[[132, 0], [132, 52], [72, 10], [72, 74]]} colors={[BLUE]} from={8} scale={0.6} />
+        <Walk curve={[[159, 0], [159, 52], [228, 10], [228, 74]]} colors={[ORANGE, GREEN]} from={8} scale={0.6} />
       </svg>
       <svg viewBox="0 0 650 90" className="hidden h-auto w-full overflow-visible sm:block lg:hidden" aria-hidden>
-        <Walk curve={[[307, 0], [307, 40], [270, 40], [270, 88]]} colors={[BLUE]} from={8} scale={0.6} />
-        <Walk curve={[[334, 0], [334, 84], [630, 0], [630, 88]]} colors={[ORANGE, GREEN]} from={8} scale={0.6} />
+        <Walk curve={[[307, 0], [307, 70], [160, 10], [160, 88]]} colors={[BLUE]} from={8} scale={0.6} />
+        <Walk curve={[[334, 0], [334, 70], [490, 10], [490, 88]]} colors={[ORANGE, GREEN]} from={8} scale={0.6} />
       </svg>
-      <div className="relative">
-        <svg className="absolute right-0 top-0 h-[calc(100%-80px)] w-10 overflow-hidden lg:hidden" aria-hidden>
-          <Walk curve={[[20, 0], [20, 200], [20, 400], [20, 700]]} colors={[ORANGE, GREEN]} from={14} scale={0.6} />
-        </svg>
-        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_150px_minmax(0,1fr)] lg:gap-5">
-          {company}
-          <MoneyArrow label={t("money")} />
-          {nonprofit}
-        </div>
+      <div className="grid grid-cols-2 gap-x-3 lg:grid-cols-[minmax(0,1fr)_150px_minmax(0,1fr)] lg:gap-x-5">
+        {company}
+        <MoneyArrow label={t("money")} />
+        {nonprofit}
       </div>
       <svg viewBox="0 0 1160 130" className="hidden h-auto w-full overflow-visible lg:block" aria-hidden>
         <Walk curve={[[250, 6], [270, 120], [535, 50], [555, 122]]} colors={[BLUE]} from={34} />

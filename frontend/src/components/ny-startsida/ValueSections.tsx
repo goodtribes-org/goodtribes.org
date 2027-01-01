@@ -137,9 +137,9 @@ export default async function ValueSections({ locale, data }: { locale: Locale; 
         </ValueSection>
 
         <Trail {...phase("establish", "ESTABLISH")} to="left" down />
-        <section className="relative overflow-hidden rounded-[24px] bg-[#E6F2E4] p-7 sm:p-9 lg:px-14 lg:py-12">
+        <section className="relative overflow-hidden rounded-[24px] bg-[#E6F2E4] px-4 py-7 sm:p-9 lg:px-14 lg:py-12">
           <div aria-hidden className="absolute inset-x-0 bottom-0 h-[260px] bg-repeat-x opacity-45 [background-position:center_bottom] [background-size:auto_100%] [mask-image:linear-gradient(to_bottom,transparent,black_60%)]" style={{ backgroundImage: "url(/img/arbetsyta/kullar.webp)" }} />
-          <div className="relative mb-4 lg:text-center">
+          <div className="relative mb-4 text-balance text-center">
             <h2 className={H2}>{t("establish.heading")}</h2>
             <p className="mt-3 text-lg leading-relaxed">{t("establish.body")}</p>
           </div>
