@@ -77,7 +77,7 @@ export default function MyJourney({ entries, wish, pageOpen, memberHref }: { ent
 
           <section className={card} aria-labelledby="har-gatt">
             <h2 id="har-gatt" className={`${display} m-0 text-[26px] font-bold`}>{t("soFar")}</h2>
-            {entries.length === 0 && <p className={`m-0 mt-2 text-lg leading-8 ${quiet}`}>{t("nothingYet")} <Link href="/micro-tasks" className="font-semibold text-[#115C43] underline underline-offset-4">{t("findTask")}</Link></p>}
+            {entries.length === 0 && <p className={`m-0 mt-2 text-lg leading-8 ${quiet}`}>{t("nothingYet")} <Link href="/forverkliga" className="font-semibold text-[#115C43] underline underline-offset-4">{t("findTask")}</Link></p>}
             <ol className="m-0 mt-5 list-none p-0">
               {(all ? entries : entries.slice(0, FIRST)).map((e, i, list) => <Row key={e.key} entry={e} last={i === list.length - 1} />)}
             </ol>
@@ -182,7 +182,7 @@ function Wishes({ wish, done }: { wish: Wish | null; done: number }) {
             {picked !== "LEARN" && <p className="m-0 mb-4">{t("wish.notYet")}</p>}
             <p className="m-0 font-bold">{t("wish.doneTitle")}</p>
             <p className={`m-0 mt-1 ${quiet}`}>{t("wish.done", { count: done })}</p>
-            {done > 0 ? <Link href="/my-goodtribes?tab=my-way#dela" className={link}>{t("wish.share")} <ArrowRight size={15} aria-hidden /></Link> : <Link href="/micro-tasks" className={link}>{t("findTask")} <ArrowRight size={15} aria-hidden /></Link>}
+            {done > 0 ? <Link href="/my-goodtribes?tab=my-way#dela" className={link}>{t("wish.share")} <ArrowRight size={15} aria-hidden /></Link> : <Link href="/forverkliga" className={link}>{t("findTask")} <ArrowRight size={15} aria-hidden /></Link>}
           </div>
         )}
       </div>

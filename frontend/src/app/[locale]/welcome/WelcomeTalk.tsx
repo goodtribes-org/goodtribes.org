@@ -17,7 +17,7 @@ const GO = `inline-flex min-h-12 items-center gap-2 rounded-full bg-[#115C43] px
 const QUIET = "min-h-11 px-2 text-base font-semibold text-[#115C43] underline underline-offset-4 disabled:opacity-40";
 const WAYS = [
   { key: "dream", href: "/projects/new", icon: MessageCircleHeart, bg: "bg-[#FFE5CC]" },
-  { key: "help", href: "/micro-tasks", icon: HandHeart, bg: "bg-[#DDF0CF]" },
+  { key: "help", href: "/forverkliga", icon: HandHeart, bg: "bg-[#DDF0CF]" },
   { key: "look", href: "/projects", icon: Compass, bg: "bg-[#D3E6F5]" },
 ] as const;
 

@@ -32,6 +32,7 @@ import { auth } from "@/auth";
 import { isSiteAdmin } from "@/lib/authz";
 import TestJourneyBox from "@/components/provresa/TestJourneyBox";
 import { hasMoney } from "@/lib/money";
+import { borrowPageOpen } from "@/lib/borrowOpen";
 import { getAgreementTexts, getFooterPages } from "@/lib/sitePages";
 
 const APP_URL = process.env.NEXTAUTH_URL ?? "https://goodtribes.org";
@@ -264,16 +265,19 @@ export default async function LocaleLayout({
                       {canEditFooter && (
                         <FooterPageManager
                           pages={footerPages}
-                          lockedLabels={[t("hallOfImpact"), tNav("orgs"), tNav("discoverMentors"), tNav("discoverSkills"), t("suggestions")]}
+                          lockedLabels={[t("howItWorks"), t("hallOfImpact"), t("fundingCalls"), ...(borrowPageOpen() ? [t("borrow")] : []), tNav("orgs"), tNav("discoverMentors"), tNav("discoverSkills"), t("suggestions")]}
                           locale={locale as Locale}
                         />
                       )}
                     </div>
+                    <Link href="/how-it-works" className="py-2 sm:py-0.5 hover:text-seagrass transition-colors">{t("howItWorks")}</Link>
                     <Link href="/hall-of-impact" className="py-2 sm:py-0.5 hover:text-seagrass transition-colors">{t("hallOfImpact")}</Link>
                     {/* Academy and Drömväggen are parked (målbilden, beslut 2): src/lib/parkedRoutes.ts. */}
                     {customFooterPages.map((p) => (
                       <Link key={p.slug} href={p.href} className="py-2 sm:py-0.5 hover:text-seagrass transition-colors">{p.title}</Link>
                     ))}
+                    <Link href="/utlysningar" className="py-2 sm:py-0.5 hover:text-seagrass transition-colors">{t("fundingCalls")}</Link>
+                    {borrowPageOpen() && <Link href="/lana-en-ide" className="py-2 sm:py-0.5 hover:text-seagrass transition-colors">{t("borrow")}</Link>}
                     <Link href="/org" className="py-2 sm:py-0.5 hover:text-seagrass transition-colors">{tNav("orgs")}</Link>
                     <Link href="/mentors" className="py-2 sm:py-0.5 hover:text-seagrass transition-colors">{tNav("discoverMentors")}</Link>
                     <Link href="/skill" className="py-2 sm:py-0.5 hover:text-seagrass transition-colors">{tNav("discoverSkills")}</Link>

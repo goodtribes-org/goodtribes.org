@@ -28,7 +28,7 @@ describe("drafts (#226)", () => {
 // project must filter through PUBLIC_PROJECT_WHERE, or a draft leaks. Add a
 // file here when it starts listing projects publicly.
 const PUBLIC_SURFACES = [
-  "src/lib/listCache.ts",
+  "src/lib/dreamList.ts",
   "src/lib/activityFeed.ts",
   "src/lib/partnershipMatching.ts",
   "src/lib/impactReports.ts",

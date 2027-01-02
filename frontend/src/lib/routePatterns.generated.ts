@@ -21,6 +21,7 @@ export const ROUTE_PATTERNS: readonly string[] = [
   "/f/[formSlug]/ta-bort",
   "/feed",
   "/fork/new",
+  "/forverkliga",
   "/gast/[token]",
   "/granskningsradet",
   "/granskningsradet/anmal",

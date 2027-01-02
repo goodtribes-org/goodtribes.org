@@ -1,15 +1,7 @@
-import { PROJECTS_PER_PAGE } from "@/lib/projectListUrl";
-import { PUBLIC_PROJECT_WHERE } from "@/lib/projectVisibility";
 import { unstable_cache, revalidateTag } from "next/cache"
-import type { NeedFilter } from "@/lib/projectNeedRules";
-import type { Prisma, ProjectPhase } from "@prisma/client"
 import { prisma } from "@/lib/prisma"
-import { countByCountry } from "@/lib/geo"
-import { resolveProjectContent } from "@/lib/contentTranslation"
-import { routing } from "@/i18n/routing"
-import type { Locale } from "next-intl"
 
-// Tags for the three public list pages (projects/ideas/members) — none of
+// Tags for the public list pages (the projects' rows are in lib/dreamList.ts) — none of
 // these queries are session-scoped (auth() on those pages only gates CTA
 // buttons, never the query itself), so caching the query result across all
 // visitors is safe. revalidate is a time-based safety net: this codebase has
@@ -19,7 +11,7 @@ import type { Locale } from "next-intl"
 // common site degrades to "up to 60s stale", not a permanent staleness bug.
 export const PROJECTS_LIST_TAG = "projects-list"
 export const MEMBERS_LIST_TAG = "members-list"
-const LIST_REVALIDATE_SECONDS = 60
+export const LIST_REVALIDATE_SECONDS = 60
 
 // Next.js 16 made the second (`profile`) argument to revalidateTag
 // effectively required — omitting it only warns, but is deprecated in favour
@@ -35,64 +27,6 @@ export function invalidateListCache(tag: string) {
 }
 
 const MEMBERS_PAGE_SIZE = 24;
-
-export const getCachedProjectsPage = unstable_cache(
-  async (
-    sort: "top" | "trending" | "new",
-    q: string | undefined,
-    phase: ProjectPhase | undefined,
-    category: string | undefined,
-    sdgNum: number | undefined,
-    page: number,
-    locale: Locale,
-    need?: NeedFilter,
-  ) => {
-    const where: Prisma.ProjectWhereInput = {
-      ...PUBLIC_PROJECT_WHERE,
-      ...(q ? { OR: [
-        { title: { contains: q, mode: "insensitive" } },
-        { description: { contains: q, mode: "insensitive" } },
-      ]} : {}),
-      // SPRINT is shown as Dröm everywhere, so Dröm finds both.
-      ...(phase ? { phase: phase === "IDEA" ? { in: ["IDEA", "SPRINT"] } : phase } : {}),
-      ...(category ? { category } : {}),
-      ...(sdgNum !== undefined && !isNaN(sdgNum) ? { sdgGoals: { has: sdgNum } } : {}),
-      // Behov (#708): looking for anyone, or for one form of help.
-      ...(need === "any" ? { neededSkills: { some: {} } } : need ? { neededSkills: { some: { form: need } } } : {}),
-    };
-
-    const orderBy =
-      sort === "top"      ? { members: { _count: "desc" as const } }
-      : sort === "trending" ? { updatedAt: "desc" as const }
-      : { createdAt: "desc" as const };
-
-    const [total, projects, ownerCountries] = await Promise.all([
-      prisma.project.count({ where }),
-      prisma.project.findMany({
-        where,
-        orderBy,
-        skip: (page - 1) * PROJECTS_PER_PAGE,
-        take: PROJECTS_PER_PAGE,
-        include: {
-          members: { where: { role: { not: "FOLLOWER" } }, select: { userId: true } },
-          neededSkills: { select: { skill: { select: { name: true } } } },
-          translations: locale !== routing.defaultLocale ? { where: { locale } } : false,
-        },
-      }),
-      prisma.project.findMany({ where, select: { owner: { select: { country: true } } } }),
-    ]);
-
-    const countryCounts = countByCountry(ownerCountries.map((p) => p.owner.country));
-
-    return {
-      total,
-      projects: projects.map((p) => ({ ...p, ...resolveProjectContent(p, p.translations, locale) })),
-      countryCounts,
-    };
-  },
-  ["projects-list-page-2"],
-  { tags: [PROJECTS_LIST_TAG], revalidate: LIST_REVALIDATE_SECONDS }
-);
 
 export const getCachedMembersPage = unstable_cache(
   async (skill: string | undefined, page: number) => {

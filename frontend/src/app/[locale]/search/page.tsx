@@ -52,7 +52,7 @@ export default async function SearchPage({
   const sections: { type: SearchResult["type"]; label: string; href: string }[] = [
     { type: "project", label: t("sectionProjects"),      href: "/projects" },
     { type: "org",     label: t("sectionOrganisations"), href: "/org" },
-    { type: "idea",    label: t("sectionIdeas"),         href: "/ideas" },
+    { type: "idea",    label: t("sectionIdeas"),         href: "/projects?behov=open" },
     { type: "member",  label: t("sectionMembers"),       href: "/members" },
   ];
 

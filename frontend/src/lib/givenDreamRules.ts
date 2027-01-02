@@ -29,13 +29,4 @@ export function lookTwice(text: string): Look[] {
   return ([["contact", CONTACT], ["address", ADDRESS], ["name", NAME], ["person", AT_SOMEONE]] as const).filter(([, r]) => r.test(text)).map(([k]) => k);
 }
 
-type Dated = { id: string; at: Date };
-/** Two lists as one, the newest first, and the part of it a page shows. */
-export function mixed<A extends Dated, B extends Dated>(a: A[], b: B[], skip: number, take: number): { kind: "open" | "given"; id: string }[] {
-  return [...a.map((x) => ({ kind: "open" as const, id: x.id, at: x.at })), ...b.map((x) => ({ kind: "given" as const, id: x.id, at: x.at }))]
-    .sort((x, y) => y.at.getTime() - x.at.getTime() || x.id.localeCompare(y.id))
-    .slice(skip, skip + take)
-    .map(({ kind, id }) => ({ kind, id }));
-}
-
 export type AdminDream = { id: string; text: string; original: string | null; status: GivenDreamStatus; hideReason: GivenDreamHideReason | null; createdAt: string; projects: number };

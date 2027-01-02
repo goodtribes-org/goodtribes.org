@@ -26,7 +26,7 @@ const LIGHT = {
 function lightFor(path: string): keyof typeof LIGHT {
   if (path === "/" || path === "/how-it-works") return "clear";
   if (isProjectPage(path) || isGivenDreamPage(path) || isMoneyPage(path) || isTestJourneyPage(path)) return "open";
-  if (/^\/(projects|ideas|ideaverkstad|micro-tasks|dashboard|my-goodtribes)(\/|$)/.test(path)) return "morning";
+  if (/^\/(projects|ideas|ideaverkstad|forverkliga|dashboard|my-goodtribes)(\/|$)/.test(path)) return "morning";
   if (/^\/(org|challenges|utlysningar)(\/|$)/.test(path)) return "evening";
   return "day";
 }

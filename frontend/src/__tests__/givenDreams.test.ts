@@ -1,5 +1,5 @@
 import { readFileSync } from "fs";
-import { cleanText, dreamTitle, isHideReason, lookTwice, mixed } from "@/lib/givenDreamRules";
+import { cleanText, dreamTitle, isHideReason, lookTwice } from "@/lib/givenDreamRules";
 import { isGivenDreamPage } from "@/lib/projectPagePath";
 
 test("nothing in the table can say who gave a dream away", () => {
@@ -30,14 +30,6 @@ test("says when a dream deserves a second look", () => {
   expect(lookTwice("Jag vill att Karin Ek får hjälp")).toEqual(["name"]);
   expect(lookTwice("Att min chef slutar skrika")).toEqual(["person"]);
   expect(lookTwice("Att ingen äldre i kvarteret ska behöva äta ensam. Alla får plats 2030.")).toEqual([]);
-});
-
-test("open dreams and given ones share one list, the newest first", () => {
-  const at = (d: number) => new Date(2026, 0, d);
-  const open = [{ id: "a", at: at(5) }, { id: "b", at: at(1) }];
-  const given = [{ id: "c", at: at(3) }];
-  expect(mixed(open, given, 0, 2)).toEqual([{ kind: "open", id: "a" }, { kind: "given", id: "c" }]);
-  expect(mixed(open, given, 2, 2)).toEqual([{ kind: "open", id: "b" }]);
 });
 
 test("reasons and addresses", () => {

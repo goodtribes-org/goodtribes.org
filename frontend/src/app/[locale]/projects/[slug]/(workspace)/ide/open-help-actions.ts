@@ -24,6 +24,6 @@ export async function setOpenForHelpAction(slug: string, open: boolean): Promise
   }
   invalidateListCache(PROJECTS_LIST_TAG);
   revalidatePath(`/projects/${slug}`, "layout");
-  revalidatePath("/ideas");
+  revalidatePath("/projects");
   return { ok: true };
 }

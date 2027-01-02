@@ -131,8 +131,8 @@ export default function SearchButton() {
     const all: { id: string; label: string; run: () => void; member?: boolean }[] = [
       { id: "my", label: t("cmdMyGoodTribes"), run: () => go("/my-goodtribes"), member: true },
       { id: "new", label: t("cmdNewProject"), run: () => go("/projects/new") },
-      { id: "first", label: t("cmdFirstTasks"), run: () => go("/micro-tasks") },
-      { id: "ideas", label: t("cmdIdeas"), run: () => go("/ideas") },
+      { id: "first", label: t("cmdFirstTasks"), run: () => go("/forverkliga") },
+      { id: "ideas", label: t("cmdIdeas"), run: () => go("/projects?behov=open") },
       { id: "challenges", label: t("cmdChallenges"), run: () => go("/challenges") },
       { id: "calls", label: t("cmdFundingCalls"), run: () => go("/utlysningar") },
       { id: "coach", label: loggedIn ? t("cmdCoach") : t("cmdHelp"), run: () => { close(); openCoachDock(); } },

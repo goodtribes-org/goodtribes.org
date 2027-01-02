@@ -12,7 +12,7 @@ export default async function FirstTasksSection({ locale, tasks }: { locale: Loc
   const t = await getTranslations({ locale, namespace: "FirstTasksDiscover" });
   return (
     <section id="forsta-uppgifter" className={`${wrap} flex flex-col gap-6 pt-[48px]`}>
-      <SectionHeader eyebrow={t("homeEyebrow")} heading={t("homeHeading")} link={{ href: "/micro-tasks", label: t("seeAll") }} accent={ACCENTS.tasks} />
+      <SectionHeader eyebrow={t("homeEyebrow")} heading={t("homeHeading")} link={{ href: "/forverkliga", label: t("seeAll") }} accent={ACCENTS.tasks} />
       {/* Same row as the start page's projects: five across, swipeable on phones. */}
       <div className={`${SWIPE_ROW} ${ACCENT_CARDS} sm:grid-cols-2 lg:grid-cols-5`} style={accentStyle(ACCENTS.tasks)}>
         {tasks.map((task) => (

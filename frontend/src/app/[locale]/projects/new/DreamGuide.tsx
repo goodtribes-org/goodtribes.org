@@ -49,6 +49,7 @@ export default function DreamGuide({
   forCall = null,
   models = [],
   model = null,
+  embedded = false,
 }: {
   // Whose answers in progress to keep (lib/guideProgress). Null: logged out.
   userId?: string | null;
@@ -74,10 +75,13 @@ export default function DreamGuide({
   // one picked on its own page ("Starta ett eget med det här som förebild").
   models?: ProjectModelOption[];
   model?: ProjectModelOption | null;
+  // On Förverkliga, under that page's own heading.
+  embedded?: boolean;
 }) {
   const t = useTranslations("DreamTalk");
   const tg = useTranslations("DreamGuide");
   const locale = useLocale();
+  const Heading = embedded ? "h2" : "h1";
   const target = !!challenge || !!forCall;
 
   const [msgs, setMsgs] = useState<TalkMsg[]>([]);
@@ -530,10 +534,10 @@ export default function DreamGuide({
       <div className="mx-auto max-w-[840px] px-4 pb-16 pt-10">
         <div role="status" className="rounded-[28px] bg-white p-7 text-center text-[#17302a] shadow-[0_12px_40px_rgba(20,60,90,.12)] sm:p-12">
           <Gift size={44} className="mx-auto text-[#B23C00]" aria-hidden />
-          <h1 ref={toTop} tabIndex={-1} className={`${newHomeDisplayFont.className} m-0 mt-4 text-3xl font-bold outline-none sm:text-4xl`}>{t("give.doneTitle")}</h1>
+          <Heading ref={toTop} tabIndex={-1} className={`${newHomeDisplayFont.className} m-0 mt-4 text-3xl font-bold outline-none sm:text-4xl`}>{t("give.doneTitle")}</Heading>
           <p className="mx-auto mb-0 mt-3 max-w-[46ch] text-lg leading-8 text-[#33504a]">{t("give.doneBody")}</p>
           <div className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
-            <Link href="/ideas" className={PRIMARY}>{t("give.seeDreams")}</Link>
+            <Link href="/projects?behov=open" className={PRIMARY}>{t("give.seeDreams")}</Link>
             <button type="button" onClick={startOver} className={QUIET}>{t("give.another")}</button>
           </div>
         </div>
@@ -571,6 +575,7 @@ export default function DreamGuide({
       {/* Nothing goes on until the person has chosen which dream (Codex, 0ffcf116). */}
       <div inert={!!(choice || lost)} aria-hidden={choice || lost ? true : undefined} className={choice || lost ? "opacity-40" : undefined}>
         <DreamTalk
+          embedded={embedded}
           msgs={msgs}
           setMsgs={setMsgs}
           draft={typed}

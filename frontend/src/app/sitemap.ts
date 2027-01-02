@@ -48,7 +48,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticRoutes: MetadataRoute.Sitemap = [
     ...localizedEntries("", { lastModified: new Date(), changeFrequency: "daily", priority: 1 }),
     ...localizedEntries("/projects", { lastModified: new Date(), changeFrequency: "hourly", priority: 0.9 }),
-    ...localizedEntries("/ideas", { lastModified: new Date(), changeFrequency: "hourly", priority: 0.8 }),
+    ...localizedEntries("/forverkliga", { lastModified: new Date(), changeFrequency: "hourly", priority: 0.8 }),
     ...localizedEntries("/challenges", { lastModified: new Date(), changeFrequency: "daily", priority: 0.7 }),
     ...(borrowPageOpen() ? ["", ...CLEARED_IDEAS.map((id) => `/${id}`)].flatMap((p) => localizedEntries(`/lana-en-ide${p}`, { changeFrequency: "monthly", priority: 0.7 })) : []),
     ...localizedEntries("/members", { lastModified: new Date(), changeFrequency: "daily", priority: 0.7 }),

@@ -96,7 +96,7 @@ export default async function ValueSections({ locale, data }: { locale: Locale; 
         <Trail {...phase("dream", "IDEA")} to="right" />
         <ValueSection
           value="dream"
-          href="/ideas"
+          href="/projects?behov=open"
           copy={copy("dream")}
           right
         >
@@ -132,7 +132,7 @@ export default async function ValueSections({ locale, data }: { locale: Locale; 
         </ValueSection>
 
         <Trail {...phase("launch", "PRODUCTION")} to="right" />
-        <ValueSection value="live" href="/micro-tasks" right copy={{ ...copy("live"), ...(tasks[0]?.time === "MIN15" ? {} : { heading: t("valueSections.live.headingAny") }) }}>
+        <ValueSection value="live" href="/forverkliga" right copy={{ ...copy("live"), ...(tasks[0]?.time === "MIN15" ? {} : { heading: t("valueSections.live.headingAny") }) }}>
           {tasks.length > 0 && <Deck tasks={tasks} album={album} />}
         </ValueSection>
 
@@ -222,7 +222,7 @@ export default async function ValueSections({ locale, data }: { locale: Locale; 
           <h2 className={H2}>{t("ending.heading")}</h2>
           <p className="mt-4 text-xl">{t("ending.body")}</p>
           <a href="#home-dream" className="mt-7 inline-flex rounded-full bg-action px-7 py-3.5 text-lg font-bold text-white transition-colors hover:bg-action-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B1F1D]">{t("ending.cta")}</a>
-          <p className="mt-5"><Link href="/micro-tasks" className={`text-lg font-semibold underline underline-offset-4 outline-[#1B1F1D] hover:text-action ${RING}`}>{t("ending.help")}</Link></p>
+          <p className="mt-5"><Link href="/forverkliga" className={`text-lg font-semibold underline underline-offset-4 outline-[#1B1F1D] hover:text-action ${RING}`}>{t("ending.help")}</Link></p>
         </section>
         </div>
         <HomewardTrail />

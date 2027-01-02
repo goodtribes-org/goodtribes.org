@@ -176,7 +176,8 @@ export const DOOR_PAGES = {
   start: "/",
   dreamBox: VISIT_EVENTS["dream-box-started"],
   guide: "/projects/new",
-  tasks: "/micro-tasks",
+  // Förverkliga opens on the tasks; they had a page of their own until #1117.
+  tasks: "/forverkliga",
 } as const;
 
 export type DoorRow = { week: Date } & Record<keyof typeof DOOR_PAGES, number>;
@@ -188,7 +189,7 @@ export function doorsByWeek(visits: { day: Date; page: string; count: number }[]
   for (const v of visits) {
     const row = byWeek.get(weekStart(v.day).getTime());
     if (!row) continue;
-    for (const k of keys) if (DOOR_PAGES[k] === v.page) row[k] += v.count;
+    for (const k of keys) if (DOOR_PAGES[k] === (v.page === "/micro-tasks" ? DOOR_PAGES.tasks : v.page)) row[k] += v.count;
   }
   return rows;
 }

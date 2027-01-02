@@ -420,7 +420,7 @@ export default async function OrgDetailPage({
           </aside>
         </div>
 
-        <ShareDream value="dream" heading={t("togetherHeading")} body={t("togetherBody")} cta={t("togetherCta")} href="/micro-tasks" />
+        <ShareDream value="dream" heading={t("togetherHeading")} body={t("togetherBody")} cta={t("togetherCta")} href="/forverkliga" />
 
         <div className="mt-14 grid gap-10 lg:grid-cols-2">
           <section>

@@ -2,84 +2,71 @@ export const dynamic = "force-dynamic";
 
 import type { Metadata } from "next";
 import type { Locale } from "next-intl";
-import type { ProjectPhase } from "@prisma/client";
-import { getLocale, getTranslations } from "next-intl/server";
-import { Hand } from "lucide-react";
+import { getTranslations } from "next-intl/server";
+import { ArrowRight } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import CountryMap from "@/components/CountryMap";
+import GivenDreamCard from "@/components/listsida/GivenDreamCard";
 import ListPage, { EmptyList, ListBar, PageNumbers, ShareDream } from "@/components/listsida/ListPage";
-import { CHIP, CHIP_ROW, GRID, chip } from "@/components/listsida/styles";
+import { GRID } from "@/components/listsida/styles";
 import { newHomeDisplayFont } from "@/components/ny-startsida/fonts";
-import { MoreChoices } from "@/components/projektlista/Filters";
 import ListCard from "@/components/projektlista/ListCard";
-import { getCachedProjectsPage } from "@/lib/listCache";
+import { loadDreamCards, loadDreamRows } from "@/lib/dreamList";
+import { chosen, parseGoal, parseNeedChoice, parsePhase, parseSort, sorted } from "@/lib/dreamListRules";
+import type { ListParams } from "@/lib/listUrl";
 import { buildMetadata } from "@/lib/metadata";
-import { PROJECTS_PER_PAGE, projectListUrl, type ProjectListParams } from "@/lib/projectListUrl";
-import { parseNeedFilter } from "@/lib/projectNeedRules";
-import { DISPLAY_PHASES, isValidProjectPhase } from "@/lib/projectPhase";
+import { REALIZE } from "@/lib/siteSections";
+
+// Upptäck (Niklas 2027-01-02, #1117): every dream in one list, whether it is a
+// project under way, an open dream or one given away. Choosing and sorting
+// belong to Förverkliga; older links with a choice in them (?phase=, ?sdg=,
+// ?category=, ?behov=, ?sort=) still work here.
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }): Promise<Metadata> {
   const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: "ProjectsPage" });
-  return buildMetadata({ locale, path: "/projects", title: t("heading"), description: t("metaDescription") });
+  const t = await getTranslations({ locale, namespace: "DiscoverDreams" });
+  return buildMetadata({ locale, path: "/projects", title: t("pageTitle"), description: t("intro") });
 }
 
-const display = newHomeDisplayFont.className;
+const BASE = "/projects";
+const PER_PAGE = 16;
 
-// Projects belong to "Må gott" on the start page, so the list has its colour,
-// its hiker and its words (Niklas's sketch, 2026-12-23).
-export default async function ProjectsPage({ searchParams }: { searchParams: Promise<ProjectListParams> }) {
-  const raw = await searchParams;
-  const { q, category, sdg } = raw;
-  const need = parseNeedFilter(raw.behov);
-  const sort = raw.sort === "top" ? "top" : raw.sort === "trending" ? "trending" : "new";
-  const phase = raw.phase && isValidProjectPhase(raw.phase) ? (raw.phase as ProjectPhase) : undefined;
-  const page = Math.max(1, parseInt(raw.page ?? "1") || 1);
-  const params: ProjectListParams = { sort: sort === "new" ? undefined : sort, q, phase, category, sdg, behov: need };
-  const locale = (await getLocale()) as Locale;
+export default async function DreamsPage({ params: routeParams, searchParams }: { params: Promise<{ locale: Locale }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const [{ locale }, sp] = await Promise.all([routeParams, searchParams]);
+  const one = (k: string) => (typeof sp[k] === "string" ? sp[k].trim().slice(0, 100) || undefined : undefined);
+  const q = one("q");
+  const category = one("category");
+  const f = { behov: parseNeedChoice(sp.behov), phase: parsePhase(sp.phase), sdg: parseGoal(sp.sdg) };
+  const sort = parseSort(sp.sort);
+  const page = Math.max(1, parseInt(one("page") ?? "1") || 1);
+  const params: ListParams = { q, category, behov: f.behov, phase: f.phase, sdg: f.sdg ? String(f.sdg) : undefined, sort: sort === "need" ? undefined : sort };
 
-  const [t, tPhase, tFilters, { total, projects, countryCounts }] = await Promise.all([
-    getTranslations("ProjectsPage"),
-    getTranslations("ProjectPhase"),
-    getTranslations("Filters"),
-    getCachedProjectsPage(sort, q, phase, category, sdg ? parseInt(sdg) : undefined, page, locale, need),
-  ]);
+  const [t, tPage, { rows, countries }] = await Promise.all([getTranslations("DiscoverDreams"), getTranslations("ProjectsPage"), loadDreamRows({ q, category }, locale)]);
+  const found = sorted(chosen(rows, f), sort, locale);
+  const cards = await loadDreamCards(found.slice((page - 1) * PER_PAGE, page * PER_PAGE), locale, f.behov);
+  const filtered = !!(q || category || f.behov || f.phase || f.sdg);
 
   return (
-    <ListPage value="feel" base="/projects" params={params} heading={t("hero")} body={t("heroBody")} searchLabel={t("searchLabel")}>
-      <nav aria-label={t("choicesLabel")} className={CHIP_ROW}>
-        <Link href={projectListUrl(params, { behov: need ? undefined : "any" })} aria-current={need ? "true" : undefined} className={`${CHIP} focus-visible:outline-navy ${need ? "bg-[#E25600] text-white" : "text-[#1B1F1D] bg-[#FFE5CC] hover:bg-[#FFD3AE]"}`}>
-          <Hand className="h-5 w-5" aria-hidden /> {t("seekingNow")}
-        </Link>
-        <Link href={projectListUrl(params, { phase: undefined })} aria-current={phase ? undefined : "true"} className={chip("feel", !phase)}>{tFilters("allStages")}</Link>
-        {DISPLAY_PHASES.map((p) => (
-          <Link key={p.value} href={projectListUrl(params, { phase: p.value })} aria-current={phase === p.value ? "true" : undefined} className={chip("feel", phase === p.value)}>{tPhase(p.value)}</Link>
-        ))}
-      </nav>
-
-      <ListBar value="feel" base="/projects" count={t("count", { count: total })} filtered={!!(q || phase || category || sdg || need)}>
-        <MoreChoices params={params} />
+    <ListPage value="live" base={BASE} params={params} heading={t("heading")} body={t("intro")} searchLabel={t("searchLabel")} more={<Link href={REALIZE} className="mt-4 inline-flex min-h-11 items-center gap-2 text-lg font-semibold underline underline-offset-4 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-current">{t("toTasks")} <ArrowRight className="h-5 w-5" aria-hidden /></Link>}>
+      <ListBar value="live" base={BASE} count={t("count", { count: found.length })} filtered={filtered}>
+        {!filtered && sort === "need" && found.length > 1 && <p className="w-full text-base text-[#4A514D] sm:w-auto">{t("order")}</p>}
       </ListBar>
 
-      {projects.length === 0 ? (
-        <EmptyList value="feel" person="dream" heading={t("emptyHeading")} body={t("emptyBody")} />
+      {cards.length === 0 ? (
+        <EmptyList value="live" person="dream" heading={t("emptyHeading")} body={t("emptyBody")} />
       ) : (
         <ul className={GRID}>
-          {projects.map((p, i) => (
-            <li key={p.slug}>
-              <ListCard index={i} project={{ ...p, people: new Set([p.ownerId, ...p.members.map((m) => m.userId)]).size }} />
-            </li>
-          ))}
+          {cards.map((c, i) => <li key={c.id}>{c.kind === "given" ? <GivenDreamCard dream={c.dream} /> : <ListCard index={i} project={c.project} />}</li>)}
         </ul>
       )}
 
-      <PageNumbers value="feel" base="/projects" params={params} page={page} pages={Math.ceil(total / PROJECTS_PER_PAGE)} />
-      <ShareDream value="dream" heading={t("ownHeading")} body={t("ownBody")} cta={t("ownCta")} />
+      <PageNumbers value="live" base={BASE} params={params} page={page} pages={Math.ceil(found.length / PER_PAGE)} />
+      <ShareDream value="dream" heading={t("helpHeading")} body={t("helpBody")} cta={t("helpCta")} href={REALIZE} />
 
-      {Object.keys(countryCounts).length > 0 && (
+      {Object.keys(countries).length > 0 && (
         <section className="mt-16">
-          <h2 className={`${display} mb-4 text-[32px] font-extrabold`}>{t("mapHeading")}</h2>
-          <CountryMap counts={countryCounts} unitLabel={t("unitLabel")} />
+          <h2 className={`${newHomeDisplayFont.className} mb-4 text-[32px] font-extrabold`}>{tPage("mapHeading")}</h2>
+          <CountryMap counts={countries} unitLabel={tPage("unitLabel")} />
         </section>
       )}
     </ListPage>

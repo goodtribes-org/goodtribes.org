@@ -3,9 +3,8 @@ import { prisma } from "@/lib/prisma";
 import { agentUserIds } from "@/lib/aiAgents";
 import { createProjectRecord } from "@/lib/createProject";
 import { soundsLikeCrisis } from "@/lib/dreamTalkRules";
-import { type AdminDream, MAX_THOUGHT, cleanText, dreamTitle, givenDreamHref, mixed } from "@/lib/givenDreamRules";
+import { type AdminDream, MAX_THOUGHT, cleanText, dreamTitle, givenDreamHref } from "@/lib/givenDreamRules";
 import { createNotification } from "@/lib/notify";
-import { OPEN_DREAM_CARD_SELECT, type OpenDreamCardData, listWhere } from "@/lib/openDreams";
 import { PUBLIC_PROJECT_WHERE } from "@/lib/projectVisibility";
 import { escapeHtml } from "@/lib/renderBody";
 
@@ -28,36 +27,11 @@ export async function giveAwayDream(raw: unknown, locale: string): Promise<GiveR
 }
 
 const VISIBLE_THOUGHTS = { hiddenAt: null } satisfies Prisma.GivenDreamThoughtWhereInput;
-const CARD_SELECT = {
+export const GIVEN_CARD_SELECT = {
   id: true, text: true, locale: true, createdAt: true,
   _count: { select: { thoughts: { where: VISIBLE_THOUGHTS }, projects: { where: PUBLIC_PROJECT_WHERE } } },
 } satisfies Prisma.GivenDreamSelect;
-export type GivenDreamCardData = Prisma.GivenDreamGetPayload<{ select: typeof CARD_SELECT }>;
-
-type ListOpts = { sdg?: number; q?: string; seeksDriver?: boolean; skip: number; take: number };
-export type MixedDream = { kind: "open"; dream: OpenDreamCardData } | { kind: "given"; dream: GivenDreamCardData };
-
-/** Open dreams and the ones given away in one list, the newest first. A dream given away has no global goals, so a goal leaves them out. */
-export async function listAllDreams({ skip, take, ...opts }: ListOpts): Promise<{ total: number; dreams: MixedDream[] }> {
-  const [open, given] = await Promise.all([
-    prisma.project.findMany({ where: listWhere(opts), select: { id: true, openForHelpAt: true } }),
-    opts.sdg ? [] : prisma.givenDream.findMany({
-      where: { status: "SHOWN", ...(opts.q ? { text: { contains: opts.q, mode: "insensitive" } } : {}), ...(opts.seeksDriver ? { projects: { none: PUBLIC_PROJECT_WHERE } } : {}) },
-      select: { id: true, createdAt: true },
-    }),
-  ]);
-  const page = mixed(open.map((p) => ({ id: p.id, at: p.openForHelpAt! })), given.map((g) => ({ id: g.id, at: g.createdAt })), skip, take);
-  const ids = (kind: string) => page.filter((x) => x.kind === kind).map((x) => x.id);
-  const [openRows, givenRows] = await Promise.all([
-    prisma.project.findMany({ where: { id: { in: ids("open") } }, select: OPEN_DREAM_CARD_SELECT }),
-    prisma.givenDream.findMany({ where: { id: { in: ids("given") } }, select: CARD_SELECT }),
-  ]);
-  const dreams = page.flatMap(({ kind, id }): MixedDream[] => {
-    if (kind === "open") return openRows.filter((r) => r.id === id).map((dream) => ({ kind: "open", dream }));
-    return givenRows.filter((r) => r.id === id).map((dream) => ({ kind: "given", dream }));
-  });
-  return { total: open.length + given.length, dreams };
-}
+export type GivenDreamCardData = Prisma.GivenDreamGetPayload<{ select: typeof GIVEN_CARD_SELECT }>;
 
 /** The dream's page: only one that is shown, with what others wrote and the projects everyone may see. */
 export async function loadGivenDream(id: string) {

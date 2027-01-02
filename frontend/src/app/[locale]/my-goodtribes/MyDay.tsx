@@ -188,7 +188,7 @@ export default function MyDay({ data, around, me, tabs }: { data: Data; around: 
             <section className="mt-5 rounded-[24px] bg-[#EEF2EF] p-6 sm:p-8">
               <h2 className={`${display} m-0 text-[24px] font-bold leading-tight ${INK}`}>{t(data.projects.length ? "emptyMineTitle" : "emptyTitle")}</h2>
               <p className={`m-0 mt-2 max-w-[60ch] text-[16px] leading-relaxed ${INK}`}>{t(data.projects.length ? "emptyMineText" : "emptyText")}</p>
-              <div className="mt-4 flex flex-wrap gap-2">{data.projects.slice(0, 6).map((p) => <Link key={p.slug} href={`/projects/${p.slug}/arbetsyta`} className={OUTLINE}><span aria-hidden style={{ background: p.color }} className="h-3 w-3 shrink-0 rounded-full" />{p.title}</Link>)}<Link href="/micro-tasks" className={SOLID}>{t("findTask")}</Link></div>
+              <div className="mt-4 flex flex-wrap gap-2">{data.projects.slice(0, 6).map((p) => <Link key={p.slug} href={`/projects/${p.slug}/arbetsyta`} className={OUTLINE}><span aria-hidden style={{ background: p.color }} className="h-3 w-3 shrink-0 rounded-full" />{p.title}</Link>)}<Link href="/forverkliga" className={SOLID}>{t("findTask")}</Link></div>
             </section>
           ) : (
             <DayBoxes all={all} projects={used} act={act}>

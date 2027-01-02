@@ -184,8 +184,8 @@ export type FirstTaskFilters = {
   sdg: number | null;
   form: "nonprofit" | "commercial" | null;
   phase: "IDEA" | "PILOT" | "PRODUCTION" | "ESTABLISH" | "SCALE" | "IMPACT" | null;
-  // "quarter" is MIN15 only.
-  time: "quarter" | "short" | "recurring" | null;
+  // "quarter" is MIN15 only, "half" up to 30 minutes, "short" up to an hour.
+  time: "quarter" | "half" | "short" | "recurring" | null;
   place: "remote" | "onsite" | null;
 };
 
@@ -202,7 +202,7 @@ export function parseFirstTaskFilters(sp: Record<string, string | string[] | und
     sdg: Number.isInteger(sdg) && sdg >= 1 && sdg <= 17 ? sdg : null,
     form: pick(one("form"), ["nonprofit", "commercial"] as const),
     phase: pick(one("phase"), PHASE_FILTERS),
-    time: pick(one("time"), ["quarter", "short", "recurring"] as const),
+    time: pick(one("time"), ["quarter", "half", "short", "recurring"] as const),
     place: pick(one("place"), ["remote", "onsite"] as const),
   };
 }
@@ -236,7 +236,7 @@ function firstTaskWhere(f: FirstTaskFilters, scope: FirstTaskScope = {}): Prisma
   return {
     ...FREE_FIRST_TASK,
     project,
-    ...(f.time === "quarter" ? { firstTaskTime: "MIN15" } : f.time === "short" ? { firstTaskTime: { in: ["MIN15", "MIN30", "HOUR1"] } } : f.time === "recurring" ? { firstTaskTime: "RECURRING" } : {}),
+    ...(f.time === "quarter" ? { firstTaskTime: "MIN15" } : f.time === "half" ? { firstTaskTime: { in: ["MIN15", "MIN30"] } } : f.time === "short" ? { firstTaskTime: { in: ["MIN15", "MIN30", "HOUR1"] } } : f.time === "recurring" ? { firstTaskTime: "RECURRING" } : {}),
     ...(f.place === "remote" ? { firstTaskPlace: null } : f.place === "onsite" ? { firstTaskPlace: { not: null } } : {}),
     ...(f.q
       ? {
@@ -251,13 +251,21 @@ function firstTaskWhere(f: FirstTaskFilters, scope: FirstTaskScope = {}): Prisma
   };
 }
 
-export async function searchFirstTasks(f: FirstTaskFilters, page: { take: number; skip?: number }, scope: FirstTaskScope = {}): Promise<{ total: number; items: FirstTaskListItem[] }> {
+export type FirstTaskSort = "quick" | "new" | "alpha";
+// The times are in order in the schema, the shortest first.
+const ORDER = {
+  quick: [{ firstTaskTime: { sort: "asc", nulls: "last" } }, { updatedAt: "desc" }],
+  new: [{ updatedAt: "desc" }],
+  alpha: [{ title: "asc" }],
+} satisfies Record<FirstTaskSort, Prisma.KanbanCardOrderByWithRelationInput[]>;
+
+export async function searchFirstTasks(f: FirstTaskFilters, page: { take: number; skip?: number; sort?: FirstTaskSort }, scope: FirstTaskScope = {}): Promise<{ total: number; items: FirstTaskListItem[] }> {
   const where = firstTaskWhere(f, scope);
   const [total, cards] = await Promise.all([
     prisma.kanbanCard.count({ where }),
     prisma.kanbanCard.findMany({
       where,
-      orderBy: { updatedAt: "desc" },
+      orderBy: [...ORDER[page.sort ?? "new"], { id: "asc" }],
       take: page.take,
       skip: page.skip ?? 0,
       select: {
@@ -288,13 +296,18 @@ export async function searchFirstTasks(f: FirstTaskFilters, page: { take: number
   };
 }
 
-// The global goals that open first tasks are about, for the filter row.
-export async function firstTaskSdgs(): Promise<number[]> {
-  const rows = await prisma.project.findMany({
-    where: { ...PUBLIC_PROJECT_WHERE, kanbanCards: { some: { openToPublic: true, assigneeId: null, column: { not: "DONE" }, ...NOT_BLOCKED } } },
-    select: { sdgGoals: true },
-  });
-  return [...new Set(rows.flatMap((r) => r.sdgGoals))].sort((a, b) => a - b);
+// What there is to choose between among all free first tasks (#1117).
+export async function firstTaskChoices(): Promise<{ total: number; times: FirstTaskTime[]; remote: boolean; onsite: boolean; goals: number[]; counts: Record<NonNullable<FirstTaskFilters["time"]>, number> }> {
+  const rows = await prisma.kanbanCard.findMany({ where: firstTaskWhere(parseFirstTaskFilters({})), select: { firstTaskTime: true, firstTaskPlace: true, project: { select: { sdgGoals: true } } } });
+  const upTo = (...times: FirstTaskTime[]) => rows.filter((r) => r.firstTaskTime && times.includes(r.firstTaskTime)).length;
+  return {
+    counts: { quarter: upTo("MIN15"), half: upTo("MIN15", "MIN30"), short: upTo("MIN15", "MIN30", "HOUR1"), recurring: upTo("RECURRING") },
+    total: rows.length,
+    times: FIRST_TASK_TIMES.filter((t) => rows.some((r) => r.firstTaskTime === t)),
+    remote: rows.some((r) => r.firstTaskPlace === null),
+    onsite: rows.some((r) => r.firstTaskPlace !== null),
+    goals: [...new Set(rows.flatMap((r) => r.project.sdgGoals))].sort((a, b) => a - b),
+  };
 }
 
 export type HelperToInvite = { userId: string; name: string | null; image: string | null; tasks: string[] };

@@ -35,7 +35,7 @@ export default function HomeWays() {
   function search(e: React.FormEvent) {
     e.preventDefault();
     const word = q.trim();
-    router.push(word ? `/micro-tasks?q=${encodeURIComponent(word)}` : "/micro-tasks");
+    router.push(word ? `/forverkliga?q=${encodeURIComponent(word)}` : "/forverkliga");
   }
 
   return (
@@ -65,15 +65,15 @@ export default function HomeWays() {
             </button>
           </form>
           <div className="flex flex-wrap gap-2">
-            <Link href="/micro-tasks?time=quarter" className={CHIP}>{t("quarter")}</Link>
-            <Link href="/micro-tasks?place=remote" className={CHIP}>{t("remote")}</Link>
-            <Link href="/micro-tasks" className={CHIP}>{t("all")}</Link>
+            <Link href="/forverkliga?time=quarter" className={CHIP}>{t("quarter")}</Link>
+            <Link href="/forverkliga?place=remote" className={CHIP}>{t("remote")}</Link>
+            <Link href="/forverkliga" className={CHIP}>{t("all")}</Link>
           </div>
         </div>
         <div className={`col-start-1 row-start-1 flex min-w-0 flex-col gap-3 ${way === "dream" ? "" : "invisible"}`}>
           <HomeDreamBox />
           <div className="flex flex-wrap gap-2">
-            <Link href="/ideas" className={CHIP}>{t("openDreams")}</Link>
+            <Link href="/projects?behov=open" className={CHIP}>{t("openDreams")}</Link>
           </div>
         </div>
       </div>

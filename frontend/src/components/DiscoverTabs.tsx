@@ -5,9 +5,9 @@ import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { useState } from "react";
 import { Search } from "lucide-react";
 import TabRow from "@/components/TabRow";
-import { activeTab, sectionFor, SITE_SECTIONS } from "@/lib/siteSections";
+import { activeTab, DISCOVER_TABS } from "@/lib/siteSections";
 
-// The row of pages under Upptäck or Skapa (#1115, lib/siteSections.ts): the
+// The row of pages under Upptäck (#1115, lib/siteSections.ts): the
 // pages stay where they are (their filters, sorting and addresses unchanged),
 // this bar on top of each makes them one place.
 // search: false on /search itself, which has its own box. large: the start
@@ -18,13 +18,12 @@ export default function DiscoverTabs({ query = "", search = true, large = false 
   const pathname = usePathname();
   const router = useRouter();
   const [q, setQ] = useState(query);
-  const section = SITE_SECTIONS.find((x) => x.key === sectionFor(pathname)) ?? SITE_SECTIONS[0];
   const tab = activeTab(pathname);
   const active = tab?.key ?? null;
-  const heading = tNav(section.key);
+  const heading = tNav("discover");
 
   if (large) {
-    return <TabRow entries={section.tabs.map((x) => ({ key: x.key, label: t(x.labelKey), href: x.href }))} active={active} label={heading} color={`var(--color-${tab?.color ?? "dark-slate"})`} />;
+    return <TabRow wrap entries={DISCOVER_TABS.map((x) => ({ key: x.key, label: t(x.labelKey), href: x.href }))} active={active} label={heading} color={`var(--color-${tab?.color ?? "dark-slate"})`} />;
   }
 
   return (
@@ -55,7 +54,7 @@ export default function DiscoverTabs({ query = "", search = true, large = false 
         )}
       </div>
       <nav aria-label={heading} className="mt-3 flex gap-1 overflow-x-auto border-b border-muted-teal/30">
-        {section.tabs.map((tab) => {
+        {DISCOVER_TABS.map((tab) => {
           const on = tab.key === active;
           return (
             <Link

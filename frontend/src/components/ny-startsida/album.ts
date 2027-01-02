@@ -6,11 +6,11 @@ const [ORANGE, BLUE, GREEN, RED] = ["#FF6500", "#12486C", "#0A7A0A", "#D30505"];
 
 export const DRAWN = [
   { id: "together", image: "/img/home/resa-alla.webp", tape: ORANGE, href: "#home-dream" },
-  { id: "spark", image: "/img/home/resa-gnista.webp", tape: GREEN, href: "/ideas" },
-  { id: "view", image: "/img/home/resa-utsikt.webp", tape: BLUE, href: "/ideas" },
-  { id: "sprout", image: "/img/home/resa-skott.webp", tape: GREEN, href: "/micro-tasks" },
+  { id: "spark", image: "/img/home/resa-gnista.webp", tape: GREEN, href: "/projects?behov=open" },
+  { id: "view", image: "/img/home/resa-utsikt.webp", tape: BLUE, href: "/projects?behov=open" },
+  { id: "sprout", image: "/img/home/resa-skott.webp", tape: GREEN, href: "/forverkliga" },
   { id: "coffee", image: "/img/home/resa-fika.webp", tape: RED, href: "/projects" },
-  { id: "boots", image: "/img/home/resa-kangor.webp", tape: BLUE, href: "/micro-tasks" },
+  { id: "boots", image: "/img/home/resa-kangor.webp", tape: BLUE, href: "/forverkliga" },
 ] as const;
 
 export type Snap = { id: (typeof DRAWN)[number]["id"] | "real"; image: string; tape: string; href: string };

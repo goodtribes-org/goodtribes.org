@@ -4,19 +4,11 @@ import { prisma } from "@/lib/prisma"
 import { htmlToPreviewText } from "@/lib/renderBody";
 import { getTranslations } from "next-intl/server";
 import { buildMetadata } from "@/lib/metadata";
+import DreamStart from "./DreamStart";
 import NewProjectGuide from "./NewProjectGuide";
-import DiscoverTabs from "@/components/DiscoverTabs";
-import DreamGuide from "./DreamGuide";
-import ProjectSky from "../[slug]/ProjectSky";
-import { isStashId, readStashedGuideInput } from "@/lib/dreamGuideStash";
-import { Link } from "@/i18n/navigation";
-import { isAiProjectStartAvailable } from "@/lib/aiProjectStart";
 import { listOwnDrafts } from "@/lib/projectVisibility";
-import { openChallengeBySlug } from "@/lib/challenges";
-import { openCallBySlug } from "@/lib/fundingCalls/public";
 import type { Metadata } from "next";
 import type { Locale } from "next-intl";
-import { listProjectModels, usableModelBySlug } from "@/lib/projectModels";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -50,62 +42,7 @@ export default async function NewProjectPage({
   // box start here. No login until "Skapa mitt projekt". Promoting a thread,
   // and Snabbstart (?manual=1), still use the form below.
   if (!fromThread && !manual) {
-    const [aiAvailable, inProgress, tg, stashed, ownDrafts, me] = await Promise.all([
-      userId ? isAiProjectStartAvailable(userId) : Promise.resolve(false),
-      userId
-        ? resumableDream(userId)
-        : Promise.resolve(null),
-      getTranslations({ locale, namespace: "DreamGuide" }),
-      // Back from logging in (?guide=<id>): the answers kept on the server.
-      isStashId(guide) ? readStashedGuideInput(guide) : Promise.resolve(null),
-      // The draft limit (#226) shown on the summary.
-      userId ? listOwnDrafts(userId) : Promise.resolve(null),
-      // #269: an account without a name is asked for one on the summary.
-      userId ? prisma.user.findUnique({ where: { id: userId }, select: { name: true } }) : Promise.resolve(null),
-    ]);
-    // "Dela en idé till utmaningen" (#228), also after the login round trip.
-    const challenge = await openChallengeBySlug(challengeParam ?? stashed?.challengeSlug);
-    // "Dela en idé till utlysningen" (#344), the same way.
-    const forCall = await openCallBySlug(callParam ?? stashed?.callSlug);
-    // Förebild (#481): "Starta ett eget med det här som förebild", and the
-    // list to pick from on the summary. Not for a challenge or call.
-    const [model, models] = challenge || forCall
-      ? [null, []]
-      : await Promise.all([usableModelBySlug(modelParam ?? stashed?.modelSlug), listProjectModels()]);
-    return (
-      <div>
-        <ProjectSky picture={null} />
-        <div className="relative px-5 sm:px-6"><DiscoverTabs large /></div>
-        {inProgress && (
-          <p className="mx-auto mt-4 max-w-2xl rounded-xl bg-white px-4 py-2 text-sm text-dark-slate/75">
-            {tg.rich("resume", {
-              link: (chunks) => (
-                <Link href={`/projects/new/samtal/${inProgress.roomId}`} className="font-medium text-seagrass hover:underline">
-                  {chunks}
-                </Link>
-              ),
-            })}
-          </p>
-        )}
-        <DreamGuide
-          // A new person in the same tab gets a fresh guide (Codex, afc00e78).
-          key={userId ?? "guest"}
-          userId={userId ?? null}
-          isLoggedIn={!!userId}
-          askName={!!userId && !me?.name?.trim()}
-          aiAvailable={aiAvailable}
-          withoutAi={ai === "off"}
-          stashed={stashed}
-          stashId={stashed ? guide : undefined}
-          lostId={!stashed && isStashId(guide) ? guide : undefined}
-          ownDrafts={ownDrafts}
-          challenge={challenge ? { slug: challenge.slug, title: challenge.translations.find((r) => r.locale === locale)?.title || challenge.title, organisation: challenge.organisation.name } : null}
-          forCall={forCall ? { slug: forCall.slug!, title: forCall.title, funder: forCall.fundingSource.name } : null}
-          model={model ? { slug: model.slug, title: model.title } : null}
-          models={models.map((m) => ({ slug: m.slug, title: m.title }))}
-        />
-      </div>
-    );
+    return <DreamStart locale={locale} query={{ guide, challenge: challengeParam, utlysning: callParam, forebild: modelParam, ai }} />;
   }
 
   if (!userId) {
@@ -151,18 +88,4 @@ export default async function NewProjectPage({
       />
     </div>
   );
-}
-
-// "Du har ett påbörjat Drömsamtal" (#268): only a conversation that is still
-// open, has no project, and that the person hasn't moved on from by making a
-// project some other way since.
-async function resumableDream(userId: string) {
-  const dream = await prisma.dreamConversation.findFirst({
-    where: { userId, status: "in_progress", projectId: null },
-    orderBy: { updatedAt: "desc" },
-    select: { roomId: true, updatedAt: true },
-  });
-  if (!dream) return null;
-  const madeSince = await prisma.project.count({ where: { ownerId: userId, createdAt: { gt: dream.updatedAt } } });
-  return madeSince ? null : dream;
 }

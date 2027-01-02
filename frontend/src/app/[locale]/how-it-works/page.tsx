@@ -1,4 +1,3 @@
-import DiscoverTabs from "@/components/DiscoverTabs";
 import type { Metadata } from "next";
 import type { Locale } from "next-intl";
 import { getTranslations } from "next-intl/server";
@@ -46,7 +45,6 @@ export default async function HowItWorksPage({ params }: { params: Promise<{ loc
       <div className="relative">
         <div aria-hidden className="pointer-events-none absolute inset-0 opacity-60 [mask-image:linear-gradient(black_calc(100%-260px),transparent)]" style={{ background: "url(/img/home/kartlinjer.webp) 50% 0 / 1000px" }} />
         <div data-under className="relative mx-auto max-w-7xl px-5 pb-20 sm:px-6">
-          <div className="pt-6"><DiscoverTabs large /></div>
           <header className="grid items-center gap-8 pt-10 lg:grid-cols-[1.05fr_1fr] lg:gap-14 lg:pt-16">
             <div>
               <h1 className={`${display} text-balance text-[42px] font-extrabold leading-[1.02] tracking-tight sm:text-[64px]`}>{t("title")}</h1>
@@ -57,7 +55,7 @@ export default async function HowItWorksPage({ params }: { params: Promise<{ loc
                   <span className={`${display} mt-3 block text-2xl font-extrabold leading-tight`}>{t("dream")}</span>
                   <span className="mt-1 flex items-center gap-2 text-base font-semibold">{t("dreamGo")} <ArrowRight className="h-5 w-5" aria-hidden /></span>
                 </Link>
-                <Link href="/micro-tasks" className={`rounded-[20px] bg-seagrass p-5 text-white hover:brightness-110 ${RING}`}>
+                <Link href="/forverkliga" className={`rounded-[20px] bg-seagrass p-5 text-white hover:brightness-110 ${RING}`}>
                   <HandHeart className="h-7 w-7" aria-hidden />
                   <span className={`${display} mt-3 block text-2xl font-extrabold leading-tight`}>{t("help")}</span>
                   <span className="mt-1 flex items-center gap-2 text-base font-semibold">{t("helpGo")} <ArrowRight className="h-5 w-5" aria-hidden /></span>
@@ -116,7 +114,7 @@ export default async function HowItWorksPage({ params }: { params: Promise<{ loc
             <h2 className={H2}>{t("where")}</h2>
             <div className="mt-7 flex flex-wrap justify-center gap-3">
               <Link href="/projects/new" className={`rounded-full bg-action px-7 py-3.5 text-lg font-bold text-white hover:bg-action-hover ${RING}`}>{t("tellDream")}</Link>
-              <Link href="/micro-tasks" className={`rounded-full border-2 border-[#1B1F1D] bg-white px-7 py-3 text-lg font-bold hover:bg-[#1B1F1D] hover:text-white ${RING}`}>{t("findTask")}</Link>
+              <Link href="/forverkliga" className={`rounded-full border-2 border-[#1B1F1D] bg-white px-7 py-3 text-lg font-bold hover:bg-[#1B1F1D] hover:text-white ${RING}`}>{t("findTask")}</Link>
             </div>
           </section>
         </div>

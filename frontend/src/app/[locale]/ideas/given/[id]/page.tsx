@@ -38,7 +38,7 @@ export default async function GivenDreamPage({ params }: Props) {
     <>
       <ProjectSky picture={null} />
       <div data-project-inner className="mx-auto w-full max-w-5xl px-4 pb-14 text-[#17302a]">
-        <Link href="/ideas" className="inline-flex min-h-11 items-center gap-2 text-base font-semibold text-[#0c4733]"><ArrowLeft className="h-5 w-5" aria-hidden />{t("back")}</Link>
+        <Link href="/projects?behov=open" className="inline-flex min-h-11 items-center gap-2 text-base font-semibold text-[#0c4733]"><ArrowLeft className="h-5 w-5" aria-hidden />{t("back")}</Link>
 
         <header className={`${PANEL} mt-2 sm:p-12`}>
           <p className="flex items-center gap-2 text-base font-semibold text-[#8A3300]"><Gift className="h-5 w-5" aria-hidden />{t("badge")}</p>
