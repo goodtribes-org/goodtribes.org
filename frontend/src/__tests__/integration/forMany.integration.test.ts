@@ -31,7 +31,7 @@ describe("a first task open to several", () => {
   let lead: string, writer: string, member: string, a: string, b: string, projectId: string;
   const user = async (name: string) => (await prisma.user.create({ data: { email: `${name}-${s}@test.goodtribes.org`, name, createdAt: new Date("2026-01-01") } })).id;
   const task = (data: object = {}) =>
-    prisma.kanbanCard.create({ data: { projectSlug: slug, title: "Gör en provresa", column: "TODO", createdById: writer, openToPublic: true, forMany: true, firstTaskTime: "MIN30", phase: "PILOT", stepKey: "x", subtasks: { create: [{ title: "Gå runt", order: 0 }, { title: "Berätta", order: 1 }] }, ...data } });
+    prisma.kanbanCard.create({ data: { projectSlug: slug, title: "Gör en provresa", description: "<p>Klart när du har gått runt.</p>", column: "TODO", createdById: writer, openToPublic: true, forMany: true, firstTaskTime: "MIN30", phase: "PILOT", stepKey: "x", subtasks: { create: [{ title: "Gå runt", order: 0 }, { title: "Berätta", order: 1 }] }, ...data } });
   const own = (id: string) => prisma.kanbanCard.findMany({ where: { forManyFromId: id }, include: { subtasks: { orderBy: { order: "asc" } } } });
   const tokens = async (userId: string) => (await prisma.tokenLedger.aggregate({ where: { userId, projectSlug: slug }, _sum: { tokens: true } }))._sum.tokens ?? 0;
 
@@ -73,7 +73,7 @@ describe("a first task open to several", () => {
     expect(await prisma.kanbanCard.findUnique({ where: { id: t.id } })).toMatchObject({ assigneeId: null, column: "TODO", forMany: true });
     const seen = await getOpenFirstTasks(slug, a);
     expect(seen.map((x) => x.id)).toEqual([t.id]);
-    expect(seen[0]).toMatchObject({ many: true, steps: ["Gå runt", "Berätta"], mine: { id: r1!.cardId, handedIn: false } });
+    expect(seen[0]).toMatchObject({ many: true, what: t.description, steps: ["Gå runt", "Berätta"], mine: { id: r1!.cardId, handedIn: false } });
     expect(await getWayInTask(slug, null)).toEqual({ id: t.id, time: "MIN30", mine: null });
   });
 

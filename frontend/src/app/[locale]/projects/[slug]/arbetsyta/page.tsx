@@ -320,7 +320,7 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
   const handedIn = isLeadRole(role)
     ? await prisma.kanbanCard.findMany({
         where: { projectSlug: slug, column: "REVIEW" },
-        select: { id: true, assigneeId: true, createdById: true, forManyFromId: true, openToPublic: true, column: true, handedInAt: true, handInCommentId: true, subtasks: { select: { id: true, completedById: true } }, comments: { where: { hiddenAt: null }, select: { id: true, body: true, author: { select: { id: true, name: true, image: true } } } } },
+        select: { id: true, description: true, assigneeId: true, createdById: true, forManyFromId: true, openToPublic: true, column: true, handedInAt: true, handInCommentId: true, subtasks: { select: { id: true, completedById: true } }, comments: { where: { hiddenAt: null }, select: { id: true, body: true, author: { select: { id: true, name: true, image: true } } } } },
       })
     : [];
   // Who of them is in the team already: the others join by it.
@@ -336,15 +336,19 @@ export default async function WorkspacePage({ params }: { params: Promise<{ slug
     const paid = { ...w, tokens: c.worth, steps: w.subtasks };
     // Shown as whoever wrote it. Someone else gets the pay by now: that is sorted out on the card.
     const own = !words || words.author.id === w.assigneeId;
-    return { by: person(words?.author ?? c.assignee), text: words ? htmlToPreviewText(words.body) : null, pays: own ? (onePayee(paid)?.tokens ?? null) : null, seen: handInSeen({ ...paid, handInCommentId: words?.id ?? null }), joins: own && w.openToPublic && !!w.assigneeId && !inTeam.has(w.assigneeId) };
+    return { by: person(words?.author ?? c.assignee), text: words ? htmlToPreviewText(words.body) : null, what: w.description, pays: own ? (onePayee(paid)?.tokens ?? null) : null, seen: handInSeen({ ...paid, handInCommentId: words?.id ?? null }), joins: own && w.openToPublic && !!w.assigneeId && !inTeam.has(w.assigneeId) };
   };
+  // What I am to do, read again when I hand it in.
+  const myText = isRealMember && userId
+    ? new Map((await prisma.kanbanCard.findMany({ where: { projectSlug: slug, assigneeId: userId, column: { notIn: ["REVIEW", "DONE"] }, description: { not: null } }, select: { id: true, description: true } })).map((c) => [c.id, c.description]))
+    : new Map<string, string | null>();
   // My cards that are finished on the card itself, where the steps show.
   const mineWithSteps = isRealMember && userId
     ? await prisma.kanbanCard.findMany({ where: { projectSlug: slug, assigneeId: userId, column: { notIn: ["REVIEW", "DONE"] }, subtasks: { some: {} } }, select: { id: true, assigneeId: true, createdById: true, forManyFromId: true, subtasks: { select: { done: true, completedById: true } } } })
     : [];
   const onCard = new Set(mineWithSteps.filter((c) => finishOnCard(c.subtasks, userId!, mayFinish(c, approver))).map((c) => c.id));
   const aloneWithSteps = new Map(mineWithSteps.map((c) => [c.id, mayFinish(c, approver)]));
-  const toPathCard = (c: TimelineCard): PathCard => ({ id: c.id, title: c.title, column: c.column, done: c.done, worth: c.worth, assignee: person(c.assignee), earned: c.earned, review: reviewOf(c), onCard: onCard.has(c.id), alone: aloneWithSteps.get(c.id) ?? !!approver?.mayOwn, extra: c.extra, open: c.open });
+  const toPathCard = (c: TimelineCard): PathCard => ({ id: c.id, title: c.title, column: c.column, done: c.done, worth: c.worth, assignee: person(c.assignee), earned: c.earned, review: reviewOf(c), what: myText.get(c.id), onCard: onCard.has(c.id), alone: aloneWithSteps.get(c.id) ?? !!approver?.mayOwn, extra: c.extra, open: c.open });
   const phases: PathData["phases"] = timeline.phases.map((p) => ({
     key: p.phase,
     label: tPhase(p.phase),

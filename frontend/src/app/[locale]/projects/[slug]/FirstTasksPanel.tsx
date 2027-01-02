@@ -7,6 +7,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Clock, MapPin } from "lucide-react";
 import { DISPLAY } from "./pageStyle";
+import TaskText, { hasTaskText } from "@/components/TaskText";
 import type { OpenFirstTask } from "@/lib/firstTasks";
 import { offerFirstTask, takeFirstTask, withdrawOffer } from "./first-task-actions";
 import { NEW_ACCOUNT_MAX_OPEN } from "@/lib/firstTaskLimits";
@@ -41,6 +42,7 @@ function TakeSheet({ task, slug, projectTitle, userId, textLang, onClose, onDone
   task: OpenFirstTask; slug: string; projectTitle: string; userId: string | null; textLang?: string; onClose: () => void; onDone: () => void;
 }) {
   const t = useTranslations("FirstTasks");
+  const tCard = useTranslations("TaskCard");
   const [answer, setAnswer] = useState("");
   const [message, setMessage] = useState("");
   const [sent, setSent] = useState(false);
@@ -92,8 +94,9 @@ function TakeSheet({ task, slug, projectTitle, userId, textLang, onClose, onDone
   }
 
   return (
-    <div className="fixed inset-0 z-[10000] flex items-end justify-center bg-black/40 sm:items-center" onClick={onClose}>
-      <div className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-white p-6 outline-none sm:rounded-3xl" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby={sent ? `take-sheet-done-${task.id}` : `take-sheet-${task.id}`} ref={dialogRef} tabIndex={-1}>
+    // The site's header stays above it, so it ends below that.
+    <div className="fixed inset-0 z-[10000] flex items-end justify-center bg-black/40 pt-[calc(var(--header-h)+8px)] sm:items-center sm:pb-3" onClick={onClose}>
+      <div className="max-h-full w-full max-w-lg overflow-y-auto rounded-t-3xl bg-white p-6 outline-none sm:rounded-3xl" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby={sent ? `take-sheet-done-${task.id}` : `take-sheet-${task.id}`} ref={dialogRef} tabIndex={-1}>
         {!sent ? (
           <div className="flex flex-col gap-4">
             <div className="flex items-start justify-between gap-3">
@@ -105,6 +108,12 @@ function TakeSheet({ task, slug, projectTitle, userId, textLang, onClose, onDone
             </div>
             {task.why && <p lang={textLang} className="text-sm text-dark-slate/70">{task.why}</p>}
             <TaskChips task={task} />
+            {hasTaskText(task.what) && (
+              <div>
+                <p className="text-[16px] font-bold text-dark-slate">{tCard("what")}</p>
+                <TaskText html={task.what} lang={textLang} className="mt-1 text-[16px]" />
+              </div>
+            )}
             {task.steps.length > 0 && (
               <ol lang={textLang} className="flex flex-col gap-2.5">
                 {task.steps.map((s, i) => (
