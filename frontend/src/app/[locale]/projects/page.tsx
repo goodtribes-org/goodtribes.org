@@ -7,7 +7,8 @@ import { ArrowRight } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import CountryMap from "@/components/CountryMap";
 import GivenDreamCard from "@/components/listsida/GivenDreamCard";
-import ListPage, { EmptyList, ListBar, PageNumbers, ShareDream } from "@/components/listsida/ListPage";
+import DiscoverPage from "@/components/listsida/DiscoverPage";
+import { EmptyList, ListBar, PageNumbers, ShareDream } from "@/components/listsida/ListPage";
 import { GRID } from "@/components/listsida/styles";
 import { newHomeDisplayFont } from "@/components/ny-startsida/fonts";
 import ListCard from "@/components/projektlista/ListCard";
@@ -47,7 +48,7 @@ export default async function DreamsPage({ params: routeParams, searchParams }: 
   const filtered = !!(q || category || f.behov || f.phase || f.sdg);
 
   return (
-    <ListPage value="live" base={BASE} params={params} heading={t("heading")} body={t("intro")} searchLabel={t("searchLabel")} more={<Link href={REALIZE} className="mt-4 inline-flex min-h-11 items-center gap-2 text-lg font-semibold underline underline-offset-4 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-current">{t("toTasks")} <ArrowRight className="h-5 w-5" aria-hidden /></Link>}>
+    <DiscoverPage here="dreams" locale={locale} person="live" base={BASE} params={params} heading={t("heading")} intro={t("intro")} searchLabel={t("searchLabel")} beside={<Link href={REALIZE} className="inline-flex min-h-11 items-center gap-2 text-[17px] font-semibold text-seagrass underline underline-offset-4 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-navy">{t("toTasks")} <ArrowRight className="h-5 w-5" aria-hidden /></Link>}>
       <ListBar value="live" base={BASE} count={t("count", { count: found.length })} filtered={filtered}>
         {!filtered && sort === "need" && found.length > 1 && <p className="w-full text-base text-[#4A514D] sm:w-auto">{t("order")}</p>}
       </ListBar>
@@ -69,6 +70,6 @@ export default async function DreamsPage({ params: routeParams, searchParams }: 
           <CountryMap counts={countries} unitLabel={tPage("unitLabel")} />
         </section>
       )}
-    </ListPage>
+    </DiscoverPage>
   );
 }

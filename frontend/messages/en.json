@@ -368,7 +368,7 @@
     "unitLabel": "organisations",
     "verifiedTooltip": "Verified by GoodTribes",
     "hero": "Together we get further",
-    "heroBody": "Associations, companies and municipalities that ask questions, start projects and help dreams along the way.",
+    "heroBody": "Associations and companies helping each other.",
     "searchLabel": "Search the organisations",
     "categoriesLabel": "Choose an area",
     "allCategories": "All areas",
@@ -1271,7 +1271,8 @@
     "emptyCta": "Share a dream",
     "askHeading": "Does your organisation have a question?",
     "askBody": "Ask it here, and we can think, dream and build the answer together.",
-    "askCta": "Go to organisations"
+    "askCta": "Go to organisations",
+    "heroBody": "An organisation asks, and we answer with dreams."
   },
   "ChallengeForm": {
     "newHeading": "New challenge",
@@ -3373,7 +3374,8 @@
     "emptyCta": "See the projects",
     "dreamHeading": "What do we make real next?",
     "dreamBody": "Every result here began as a dream. Share yours, and we'll build it together.",
-    "dreamCta": "Share a dream"
+    "dreamCta": "Share a dream",
+    "intro": "Dreams that turned into something, and what they meant."
   },
   "FeedPage": {
     "pageTitle": "Platform feed",
@@ -7802,7 +7804,7 @@
       "impact": "Impact"
     },
     "verified": "Verified impact",
-    "verifiedTitle": "What we have achieved",
+    "verifiedTitle": "What we have done",
     "cumulative": "total since start",
     "join": "Join us",
     "joinTitle": "We are looking for you",
@@ -8604,13 +8606,16 @@
     "inviteNote": "The Invite button is also always next to the project's name."
   },
   "DiscoverTabs": {
-    "heading": "Discover",
-    "searchLabel": "Search GoodTribes",
-    "searchPlaceholder": "Search projects, dreams, tasks …",
     "dreams": "Dreams",
     "challenges": "Challenges",
     "finished": "Results",
-    "orgs": "Organisations"
+    "orgs": "Organisations",
+    "notes": {
+      "dreams": "{count} on their way",
+      "challenges": "Questions to answer",
+      "orgs": "Who takes part",
+      "finished": "What we have done"
+    }
   },
   "AgentActionsAdminPage": {
     "heading": "The agents' log",
@@ -11286,7 +11291,7 @@
   "DiscoverDreams": {
     "pageTitle": "Discover dreams",
     "heading": "Discover dreams on their way",
-    "intro": "Some are new, some have come far. Each card says what the dream needs right now.",
+    "intro": "Each card says what the dream needs right now.",
     "searchLabel": "Search the dreams",
     "count": "{count, plural, one {# dream} other {# dreams}}",
     "order": "Those that need something right now come first.",

@@ -50,7 +50,7 @@ export default async function BorrowPage({ searchParams }: Props) {
   const found = visible.filter((x) => (!topic || x.topic === topic) && (!way || x.way === way)).sort((a, b) => rank(a) - rank(b));
   const shown = topic || way || search.all ? found : found.slice(0, FRONT.length);
   return (
-    <ListPage tabs={false} value="live" base={BASE} params={{}} heading={t("title")} body={t("intro")}>
+    <ListPage value="live" base={BASE} params={{}} heading={t("title")} body={t("intro")}>
       <nav aria-label={t("topicLabel")} className={CHIP_ROW}>
         <Link href={url(undefined, way)} scroll={false} aria-current={topic ? undefined : "page"} className={chip("live", !topic)}>{t("topic.all")}</Link>
         {topics.map((k) => <Link key={k} href={url(k, way)} scroll={false} aria-current={topic === k ? "page" : undefined} className={chip("live", topic === k)}>{t(`topic.${k}`)}</Link>)}

@@ -51,7 +51,7 @@ export default async function FundingCallsPage({ searchParams }: { searchParams:
   ]);
 
   return (
-    <ListPage tabs={false} value="live" base={BASE} params={params} heading={t("hero")} body={t("listIntro")} searchLabel={t("searchLabel")}>
+    <ListPage value="live" base={BASE} params={params} heading={t("hero")} body={t("listIntro")} searchLabel={t("searchLabel")}>
       {total === 0 && !filtered ? (
         <div className="mt-8"><EmptyList value="live" person="live" heading={t("noneOpen")} body={t("noneBody")} href="/projects?behov=open" cta={t("noneCta")} /></div>
       ) : (

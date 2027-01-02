@@ -1,72 +1,19 @@
-"use client";
-
 import { useTranslations } from "next-intl";
-import { Link, usePathname, useRouter } from "@/i18n/navigation";
-import { useState } from "react";
-import { Search } from "lucide-react";
-import TabRow from "@/components/TabRow";
-import { activeTab, DISCOVER_TABS } from "@/lib/siteSections";
+import { Link } from "@/i18n/navigation";
+import { DISCOVER_TABS } from "@/lib/siteSections";
 
-// The row of pages under Upptäck (#1115, lib/siteSections.ts): the
-// pages stay where they are (their filters, sorting and addresses unchanged),
-// this bar on top of each makes them one place.
-// search: false on /search itself, which has its own box. large: the start
-// page's look, on the lists that have it (/projects), which bring their own search.
-export default function DiscoverTabs({ query = "", search = true, large = false }: { query?: string; search?: boolean; large?: boolean }) {
+// The pages of Upptäck as a row, on /search, which belongs there. The pages
+// themselves have them as boxes (listsida/DiscoverPage.tsx).
+export default function DiscoverTabs() {
   const t = useTranslations("DiscoverTabs");
-  const tNav = useTranslations("Nav");
-  const pathname = usePathname();
-  const router = useRouter();
-  const [q, setQ] = useState(query);
-  const tab = activeTab(pathname);
-  const active = tab?.key ?? null;
-  const heading = tNav("discover");
-
-  if (large) {
-    return <TabRow wrap entries={DISCOVER_TABS.map((x) => ({ key: x.key, label: t(x.labelKey), href: x.href }))} active={active} label={heading} color={`var(--color-${tab?.color ?? "dark-slate"})`} />;
-  }
-
+  const heading = useTranslations("Nav")("discover");
   return (
     <div className="mb-6 w-full">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm font-bold uppercase tracking-[.12em] text-dark-slate/50">{heading}</p>
-        {search && (
-        <form
-          role="search"
-          className="flex min-w-0 flex-1 items-center gap-2 sm:max-w-sm"
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (q.trim()) router.push(`/search?q=${encodeURIComponent(q.trim())}`);
-          }}
-        >
-          <label className="relative flex-1">
-            <span className="sr-only">{t("searchLabel")}</span>
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-dark-slate/40" aria-hidden />
-            <input
-              type="search"
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-              placeholder={t("searchPlaceholder")}
-              className="w-full rounded-full border border-muted-teal/50 bg-white py-2 pl-9 pr-3 text-sm focus:border-seagrass focus:outline-none"
-            />
-          </label>
-        </form>
-        )}
-      </div>
+      <p className="text-sm font-bold uppercase tracking-[.12em] text-dark-slate/50">{heading}</p>
       <nav aria-label={heading} className="mt-3 flex gap-1 overflow-x-auto border-b border-muted-teal/30">
-        {DISCOVER_TABS.map((tab) => {
-          const on = tab.key === active;
-          return (
-            <Link
-              key={tab.key}
-              href={tab.href}
-              aria-current={on ? "page" : undefined}
-              className={`-mb-px shrink-0 border-b-2 px-3 py-2 text-sm ${on ? "border-coral font-semibold text-dark-slate" : "border-transparent text-dark-slate/60 hover:text-dark-slate"}`}
-            >
-              {t(tab.labelKey)}
-            </Link>
-          );
-        })}
+        {DISCOVER_TABS.map((tab) => (
+          <Link key={tab.key} href={tab.href} className="-mb-px shrink-0 border-b-2 border-transparent px-3 py-2 text-sm text-dark-slate/60 hover:text-dark-slate">{t(tab.labelKey)}</Link>
+        ))}
       </nav>
     </div>
   );

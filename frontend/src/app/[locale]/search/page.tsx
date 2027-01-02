@@ -58,7 +58,7 @@ export default async function SearchPage({
 
   return (
     <div className="max-w-2xl">
-      <DiscoverTabs search={false} />
+      <DiscoverTabs />
       {/* Search bar */}
       <form method="get" action="/search" className="flex gap-2 mb-8">
         <input

@@ -32,7 +32,7 @@ export function ReviewedResult({ project: p }: { project: ResultProject }) {
   const reviewedAt = p.impactReports.reduce<Date | null>((latest, r) => (r.verifiedAt && (!latest || r.verifiedAt > latest) ? r.verifiedAt : latest), null);
 
   return (
-    <article className={`flex flex-col overflow-hidden rounded-[24px] lg:flex-row ${tone("do").tint}`}>
+    <article className={`flex flex-col overflow-hidden rounded-[24px] lg:flex-row ${tone("live").tint}`}>
       {p.imageUrl && (
         <div className="relative h-[240px] shrink-0 sm:h-[340px] lg:h-auto lg:w-[44%]">
           <img src={toProxyUrl(p.imageUrl)} alt={t("photoAlt", { project: p.title })} className="absolute inset-0 h-full w-full object-cover object-[50%_60%]" />
@@ -40,7 +40,7 @@ export function ReviewedResult({ project: p }: { project: ResultProject }) {
       )}
       <div className="flex min-w-0 flex-1 flex-col p-7 sm:p-10">
         <h3 lang={p.lang} className="break-words text-xl font-semibold">{since ? t("since", { project: p.title, year: String(since) }) : p.title}</h3>
-        <p className={`${display} mt-4 text-[56px] font-extrabold leading-[.9] tracking-tight text-watermelon sm:text-[104px]`}>{headlineFigure(headline.metricValue, headline.valueQualifier, locale, t("approx"))}</p>
+        <p className={`${display} mt-4 text-[56px] font-extrabold leading-[.9] tracking-tight text-seagrass sm:text-[104px]`}>{headlineFigure(headline.metricValue, headline.valueQualifier, locale, t("approx"))}</p>
         <p lang={main.lang} className="mt-2 max-w-[34ch] text-xl font-semibold leading-snug">{main.text}</p>
         {facts.length > 0 && (
           <dl className="mt-8 grid gap-6 border-t border-[#1B1F1D]/20 pt-6 sm:grid-cols-2">
@@ -75,11 +75,11 @@ export function ResultCard({ project: p, index }: { project: ResultProject; inde
   const text = htmlToText(p.summary || p.description || "").replace(/\n/g, " ");
   const status = p.archivedAt ? t("finished", { year: String(p.archivedAt.getFullYear()) }) : t("ongoing");
   return (
-    <Link href={`/projects/${p.slug}`} className={`${CARD} ${tone("do").ring}`}>
-      <span className={`relative flex min-h-[170px] flex-col justify-end overflow-hidden p-4 ${tone("do").tint}`}>
+    <Link href={`/projects/${p.slug}`} className={`${CARD} ${tone("live").ring}`}>
+      <span className={`relative flex min-h-[170px] flex-col justify-end overflow-hidden p-4 ${tone("live").tint}`}>
         {figure ? (
           <>
-            <span className={`${display} break-words text-[52px] font-extrabold leading-none tracking-tight text-watermelon`}>{figure.currentValue.toLocaleString(locale)}</span>
+            <span className={`${display} break-words text-[52px] font-extrabold leading-none tracking-tight text-seagrass`}>{figure.currentValue.toLocaleString(locale)}</span>
             <span lang={p.lang} className="mt-1.5 line-clamp-3 text-base font-semibold leading-snug">{figureLabel(figure.unit, figure.label)}</span>
           </>
         ) : p.imageUrl ? (
@@ -89,9 +89,9 @@ export function ResultCard({ project: p, index }: { project: ResultProject; inde
         )}
       </span>
       <span className="flex flex-1 flex-col p-4 pb-5">
-        <span lang={p.lang} className={`${display} hyphens-auto break-words text-[21px] font-bold leading-tight group-hover:text-watermelon`}>{p.title}</span>
+        <span lang={p.lang} className={`${display} hyphens-auto break-words text-[21px] font-bold leading-tight group-hover:text-seagrass`}>{p.title}</span>
         {text && <span lang={p.lang} className="mt-1.5 line-clamp-3 text-base leading-snug text-[#4A514D]">{text}</span>}
-        <span className="mt-auto pt-3 text-[15px] font-semibold text-watermelon">{p.people > 1 ? t("cocreators", { status, count: p.people }) : status}</span>
+        <span className="mt-auto pt-3 text-[15px] font-semibold text-seagrass">{p.people > 1 ? t("cocreators", { status, count: p.people }) : status}</span>
       </span>
     </Link>
   );

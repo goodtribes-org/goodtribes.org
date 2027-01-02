@@ -4,7 +4,8 @@ import type { Metadata } from "next";
 import type { Locale } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
-import ListPage, { ShareDream } from "@/components/listsida/ListPage";
+import DiscoverPage from "@/components/listsida/DiscoverPage";
+import { ShareDream } from "@/components/listsida/ListPage";
 import { ResultCard, ReviewedResult } from "@/components/listsida/ResultCards";
 import { GRID, PILL, PILL_DARK, tone } from "@/components/listsida/styles";
 import { newHomeDisplayFont } from "@/components/ny-startsida/fonts";
@@ -31,7 +32,7 @@ export default async function ResultsPage({ params }: Props) {
   const { reviewed, others } = await getResults(locale);
 
   return (
-    <ListPage value="do" base="/hall-of-impact" params={{}} heading={t("heading")} body={t("body")}>
+    <DiscoverPage here="finished" locale={locale} person="do" base="/hall-of-impact" heading={t("heading")} intro={t("intro")}>
       {reviewed.length > 0 && (
         <section className="mt-12">
           <h2 className={H2}>{t("reviewedHeading")}</h2>
@@ -57,6 +58,6 @@ export default async function ResultsPage({ params }: Props) {
         )}
       </section>
       <ShareDream value="dream" heading={t("dreamHeading")} body={t("dreamBody")} cta={t("dreamCta")} />
-    </ListPage>
+    </DiscoverPage>
   );
 }
