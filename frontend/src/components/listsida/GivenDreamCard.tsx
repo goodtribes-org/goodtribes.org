@@ -4,8 +4,14 @@ import { Link } from "@/i18n/navigation";
 import { newHomeDisplayFont } from "@/components/ny-startsida/fonts";
 import type { GivenDreamCardData } from "@/lib/givenDreams";
 import { givenDreamHref } from "@/lib/givenDreamRules";
-import { titleSize } from "./DreamCard";
 import { CARD, tone } from "./styles";
+
+// A long word has to fit on one line: the browser can't always hyphenate Swedish.
+function titleSize(title: string): string {
+  const longest = Math.max(...title.split(/[\s-]+/).map((w) => w.length));
+  if (longest > 17) return "text-[21px]";
+  return longest > 13 || title.length > 40 ? "text-[25px]" : "text-[31px]";
+}
 
 // A dream given away without a name, among the open dreams: the whole of it is said large.
 export default function GivenDreamCard({ dream }: { dream: GivenDreamCardData }) {

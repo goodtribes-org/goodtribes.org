@@ -12,7 +12,7 @@ type Row = Pick<Journey, "id" | "number" | "token" | "watch" | "notes"> & { open
 const day = (iso: string) => new Date(iso).toLocaleDateString("sv-SE", { day: "numeric", month: "long", timeZone: "Europe/Stockholm" });
 const time = (s: number) => (s < 60 ? `${s} sek` : `${Math.floor(s / 60)} min${s % 60 ? ` ${s % 60} sek` : ""}`);
 const H = newHomeDisplayFont.className;
-const PAGES: Record<string, string> = { "/": "Startsidan", "/micro-tasks": "Uppgifter", "/projects": "Projekt", "/projects/new": "Berätta om drömmen", "/projects/[slug]": "Ett projekt", "/projects/[slug]/arbetsyta": "Projektets arbetsyta", "/projects/[slug]/borja": "Frågorna efter starten", "/ideas": "Öppna drömmar", "/login": "Logga in", "/welcome": "Välkommen", "/how-it-works": "Så fungerar det", "/about": "Om GoodTribes", "/my-goodtribes": "Mitt GoodTribes", "/org": "Organisationer", "/challenges": "Utmaningar", "/utlysningar": "Utlysningar" };
+const PAGES: Record<string, string> = { "/": "Startsidan", "/forverkliga": "Förverkliga", "/micro-tasks": "Uppgifter", "/projects": "Upptäck", "/projects/new": "Berätta om drömmen", "/projects/[slug]": "Ett projekt", "/projects/[slug]/arbetsyta": "Projektets arbetsyta", "/projects/[slug]/borja": "Frågorna efter starten", "/ideas": "Öppna drömmar", "/login": "Logga in", "/welcome": "Välkommen", "/how-it-works": "Så fungerar det", "/about": "Om GoodTribes", "/my-goodtribes": "Mitt GoodTribes", "/org": "Organisationer", "/challenges": "Utmaningar", "/utlysningar": "Utlysningar" };
 const nameOf = (p: string) => PAGES[p] ?? p;
 
 /** A page is told when it's left, often after the answer about it: the walk first, then what they said. The same page twice in a row is one. */

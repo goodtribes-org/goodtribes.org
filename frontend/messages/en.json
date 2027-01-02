@@ -5,7 +5,6 @@
     "shareImageAlt": "Four hikers on their way down a mountain with a flag that says Dream. Do you also dream of a better world?"
   },
   "Nav": {
-    "create": "Create",
     "createNewProject": "New project",
     "createNewIdea": "New idea",
     "yourDream": "Your dream",
@@ -81,7 +80,10 @@
     "footerCta": "Make a dream real",
     "backToTop": "Back to top",
     "contactDetailsTitle": "Contact details",
-    "how-it-works": "How it works"
+    "how-it-works": "How it works",
+    "fundingCalls": "Funding calls",
+    "howItWorks": "How it works",
+    "borrow": "Borrow an idea"
   },
   "Install": {
     "prompt": "Install GoodTribes for quicker access, even offline.",
@@ -8605,17 +8607,10 @@
     "heading": "Discover",
     "searchLabel": "Search GoodTribes",
     "searchPlaceholder": "Search projects, dreams, tasks …",
-    "projects": "Projects",
-    "tasks": "Tasks",
-    "dreams": "Open dreams",
+    "dreams": "Dreams",
     "challenges": "Challenges",
-    "borrow": "Borrow an idea",
-    "calls": "Funding calls",
     "finished": "Results",
-    "orgs": "Organisations",
-    "tell": "Tell your dream",
-    "how": "How it works",
-    "addOrg": "Add organisation"
+    "orgs": "Organisations"
   },
   "AgentActionsAdminPage": {
     "heading": "The agents' log",
@@ -11287,5 +11282,106 @@
       "vp": "The text is in the value proposition.",
       "impact": "The text is in the impact model."
     }
+  },
+  "DiscoverDreams": {
+    "pageTitle": "Discover dreams",
+    "heading": "Discover dreams on their way",
+    "intro": "Some are new, some have come far. Each card says what the dream needs right now.",
+    "searchLabel": "Search the dreams",
+    "count": "{count, plural, one {# dream} other {# dreams}}",
+    "order": "Those that need something right now come first.",
+    "emptyHeading": "No dream matches yet",
+    "emptyBody": "Try another word, or tell us about a new dream we can gather around.",
+    "helpHeading": "Want to be part of it?",
+    "helpBody": "Take a task, join a project or tell us what you dream of yourself.",
+    "helpCta": "Make a dream happen",
+    "toTasks": "See available tasks"
+  },
+  "DreamNeed": {
+    "tasksFrom": "{count, plural, one {# task} other {# tasks}}, from {time}",
+    "tasks": "{count, plural, one {# task to take} other {# tasks to take}}",
+    "from": {
+      "MIN15": "15 minutes",
+      "MIN30": "30 minutes",
+      "HOUR1": "an hour",
+      "HOURS2_4": "two hours"
+    },
+    "driver": "Looking for someone to lead",
+    "skills": "Looking for {skills}",
+    "open": "Open to thoughts and help",
+    "start": "Be there from the start",
+    "results": "Has reviewed results",
+    "none": "See how it's going"
+  },
+  "Realize": {
+    "title": "Make a dream come true together",
+    "intro": "You can help without a dream of your own.",
+    "waysLabel": "What do you want to do?",
+    "ways": {
+      "tasks": {
+        "title": "Take a task",
+        "noteQuarter": "{count, plural, one {# to take, 15 minutes} other {# to choose from, 15 minutes and up}}",
+        "note": "{count, plural, =0 {None right now} other {# to choose from}}"
+      },
+      "projects": {
+        "title": "Join a project",
+        "note": "{count, plural, =0 {None are looking right now} one {# is looking for someone} other {# are looking for someone}}"
+      },
+      "dream": {
+        "title": "Start a dream",
+        "note": "One sentence is enough"
+      }
+    },
+    "searchTasks": "Search tasks",
+    "searchProjects": "Search projects",
+    "searchButton": "Search",
+    "choose": "Choose",
+    "chooseCount": "Choose ({count})",
+    "clear": "Clear choices",
+    "showFirst": "Show first:",
+    "goal": "Global goal",
+    "phase": "How far has it come?",
+    "time": {
+      "label": "How much time?",
+      "quarter": "15 minutes",
+      "half": "Up to half an hour",
+      "short": "Up to an hour",
+      "recurring": "Ongoing"
+    },
+    "place": {
+      "label": "Where?",
+      "remote": "Remote",
+      "onsite": "On site"
+    },
+    "need": {
+      "label": "What is needed?",
+      "tasks": "Has tasks to take",
+      "any": "Looking for skills",
+      "driver": "Looking for someone to lead",
+      "open": "Open to thoughts and help",
+      "ADVICE": "Looking for advice",
+      "COCREATOR": "Looking for co-creators",
+      "TASK": "Looking for help with a task"
+    },
+    "sort": {
+      "quick": "Shortest time",
+      "new": "Newest",
+      "alpha": "A to Z",
+      "need": "Needs help first",
+      "far": "Come furthest"
+    },
+    "taskCount": "{count, plural, one {# task} other {# tasks}}",
+    "projectCount": "{count, plural, one {# project} other {# projects}}",
+    "more": "Show more",
+    "nothing": "Nothing fits those choices.",
+    "showAll": "Show everything again",
+    "noneFits": "No task that suits you?",
+    "toProjects": "Join a project and say what you can do",
+    "noDream": "No idea of your own?",
+    "borrow": "Borrow a good one",
+    "withCount": "{label} ({count})",
+    "toDreams": "Discover the dreams",
+    "noTasks": "No tasks are available right now.",
+    "noProjects": "No projects are looking for people right now."
   }
 }

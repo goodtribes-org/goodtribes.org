@@ -20,7 +20,7 @@ export default async function NotFound() {
           {t("projects")}
         </Link>
         <Link
-          href="/ideas"
+          href="/projects?behov=open"
           className="px-5 py-2 border border-muted-teal text-dark-slate/70 text-sm font-medium rounded hover:text-dark-slate hover:border-dark-slate/40 transition-colors"
         >
           {t("ideas")}

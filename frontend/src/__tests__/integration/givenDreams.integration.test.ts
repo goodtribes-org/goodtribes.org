@@ -5,10 +5,13 @@ jest.mock("next/cache", () => ({ revalidatePath: jest.fn(), revalidateTag: jest.
 jest.mock("../../lib/meili", () => ({ indexDocuments: jest.fn(), deleteDocument: jest.fn() }));
 
 import { hideTarget } from "@/lib/contentModeration";
-import { addThought, correctGivenDream, decideGivenDream, giveAwayDream, listAllDreams, loadGivenDream, sameDream, startFromGivenDream } from "@/lib/givenDreams";
+import { readDreamRows } from "@/lib/dreamList";
+import { chosen } from "@/lib/dreamListRules";
+import { addThought, correctGivenDream, decideGivenDream, giveAwayDream, loadGivenDream, sameDream, startFromGivenDream } from "@/lib/givenDreams";
 
 const s = `${process.pid}-given`;
 const text = `Att alla i kvarteret ${s} får äta tillsammans`;
+const listed = async () => (await readDreamRows({ q: s }, "sv")).rows.filter((r) => r.kind === "given");
 const row = () => prisma.givenDream.findFirstOrThrow({ where: { text: { contains: s } } });
 
 it("is read first, shown without a name, and can become several projects", async () => {
@@ -22,7 +25,7 @@ it("is read first, shown without a name, and can become several projects", async
 
     // Nobody sees it, writes on it or starts anything before it's been read.
     expect(await loadGivenDream(d.id)).toBeNull();
-    expect((await listAllDreams({ q: s, skip: 0, take: 16 })).total).toBe(0);
+    expect(await listed()).toEqual([]);
     expect(await addThought(d.id, ali, "Hej")).toBeNull();
     expect(await startFromGivenDream(d.id, ali.id)).toBeNull();
 
@@ -34,8 +37,8 @@ it("is read first, shown without a name, and can become several projects", async
     d = await row();
     expect(d).toMatchObject({ text, original: `${text}, säger Karin`, status: "SHOWN", reviewedById: admin.id });
     expect(JSON.stringify(await loadGivenDream(d.id))).not.toContain("Karin");
-    expect((await listAllDreams({ q: s, skip: 0, take: 16 })).dreams).toMatchObject([{ kind: "given", dream: { id: d.id } }]);
-    expect((await listAllDreams({ q: s, sdg: 2, skip: 0, take: 16 })).total).toBe(0);
+    expect(await listed()).toMatchObject([{ id: d.id }]);
+    expect(chosen(await listed(), { sdg: 2 })).toEqual([]);
 
     // Two people each start their own, private until they show it themselves.
     const a = (await startFromGivenDream(d.id, ali.id))!;
@@ -43,10 +46,10 @@ it("is read first, shown without a name, and can become several projects", async
     expect(a.slug).not.toBe(b.slug);
     expect(await prisma.project.count({ where: { givenDreamId: d.id, publishedAt: null } })).toBe(2);
     expect((await loadGivenDream(d.id))!.projects).toEqual([]);
-    expect((await listAllDreams({ q: s, seeksDriver: true, skip: 0, take: 16 })).dreams.some((x) => x.dream.id === d.id)).toBe(true);
+    expect(chosen(await listed(), { behov: "driver" }).length === 1).toBe(true);
     await prisma.project.update({ where: { id: a.id }, data: { publishedAt: new Date() } });
     expect((await loadGivenDream(d.id))!.projects).toMatchObject([{ slug: a.slug, people: 1 }]);
-    expect((await listAllDreams({ q: s, seeksDriver: true, skip: 0, take: 16 })).dreams.some((x) => x.dream.id === d.id)).toBe(false);
+    expect(chosen(await listed(), { behov: "driver" }).length === 1).toBe(false);
     expect((await sameDream(b.id))!.projects.map((p) => p.slug)).toEqual([a.slug]);
     expect((await sameDream(a.id))!.projects).toEqual([]);
 

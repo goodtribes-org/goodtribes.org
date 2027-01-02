@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useState, useEffect, useRef } from "react";
 import { useSession, signOut } from "next-auth/react";
 import { useTranslations } from "next-intl";
+import { UserRound } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { toProxyUrl } from "@/lib/storageUrl";
 import LocaleSwitcher from "@/components/LocaleSwitcher";
@@ -112,9 +113,10 @@ export default function AuthNav() {
     <div className="flex items-center">
       <Link
         href="/login"
-        className="whitespace-nowrap rounded-full bg-coral px-3.5 py-1.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-watermelon focus:outline-none focus-visible:ring-2 focus-visible:ring-coral focus-visible:ring-offset-2 sm:px-4"
+        className="whitespace-nowrap rounded-full bg-coral px-3.5 py-1.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-watermelon focus:outline-none focus-visible:ring-2 focus-visible:ring-coral focus-visible:ring-offset-2 max-[345px]:px-2 sm:px-4"
       >
-        {t("signIn")}
+        <UserRound aria-hidden className="hidden h-5 w-5 max-[345px]:block" />
+        <span className="max-[345px]:sr-only">{t("signIn")}</span>
       </Link>
     </div>
   );

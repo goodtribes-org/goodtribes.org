@@ -8,13 +8,6 @@ export type NeedForm = (typeof NEED_FORMS)[number];
 export type NeedDuration = (typeof NEED_DURATIONS)[number];
 export const NEED_NOTE_MAX = 200;
 
-/** The ?behov= filter on the project list (#708): any sought skill, or one form. */
-export type NeedFilter = "any" | NeedForm;
-export function parseNeedFilter(v: unknown): NeedFilter | undefined {
-  if (v === "any") return "any";
-  return typeof v === "string" && (NEED_FORMS as readonly string[]).includes(v) ? (v as NeedForm) : undefined;
-}
-
 export type NeedInput = { form: NeedForm | null; duration: NeedDuration | null; note: string | null };
 
 /** Reads a need from untrusted input. Unknown values become null; the note is trimmed and cut. */

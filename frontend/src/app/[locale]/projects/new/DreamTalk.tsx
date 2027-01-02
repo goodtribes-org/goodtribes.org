@@ -25,7 +25,7 @@ export const PRIMARY = "inline-flex min-h-12 items-center justify-center gap-2 r
 export const QUIET = "inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-[#115C43] underline underline-offset-4";
 const FIELD = "w-full rounded-2xl border border-[#7a938b] bg-white px-4 py-3 text-base leading-6 text-[#17302a]";
 
-export default function DreamTalk({ msgs, setMsgs, draft, setDraft, phase, setPhase, known, setKnown, coach, paused, target, onIntent, notice, below, final }: {
+export default function DreamTalk({ msgs, setMsgs, draft, setDraft, phase, setPhase, known, setKnown, coach, paused, target, onIntent, notice, below, final, embedded = false }: {
   msgs: TalkMsg[];
   setMsgs: (m: TalkMsg[]) => void;
   /** What stands in the box, not said yet. */
@@ -46,8 +46,11 @@ export default function DreamTalk({ msgs, setMsgs, draft, setDraft, phase, setPh
   notice: ReactNode;
   below: ReactNode;
   final: ReactNode;
+  /** On Förverkliga, under that page's own heading: smaller, and never the page's h1. */
+  embedded?: boolean;
 }) {
   const t = useTranslations("DreamTalk");
+  const Heading = embedded ? "h2" : "h1";
   const [editing, setEditing] = useState(false);
   const input = useRef<HTMLTextAreaElement>(null);
   const step = useRef<HTMLDivElement>(null);
@@ -166,9 +169,9 @@ export default function DreamTalk({ msgs, setMsgs, draft, setDraft, phase, setPh
 
   if (!msgs.length && phase === "talk") {
     return (
-      <section className="mx-auto max-w-2xl pt-4 text-center sm:pt-10">
-        <img src="/agents/coachen-figur.webp" alt="" width={699} height={468} className="mx-auto h-auto w-32 sm:w-36" />
-        <h1 className={`${newHomeDisplayFont.className} m-0 mt-4 text-3xl font-bold text-[#17302a] sm:text-5xl`}>{t("title")}</h1>
+      <section className={`mx-auto max-w-2xl text-center ${embedded ? "pt-2" : "pt-4 sm:pt-10"}`}>
+        {!embedded && <img src="/agents/coachen-figur.webp" alt="" width={699} height={468} className="mx-auto h-auto w-32 sm:w-36" />}
+        <Heading className={`${newHomeDisplayFont.className} m-0 mt-4 font-bold text-[#17302a] ${embedded ? "text-3xl sm:text-4xl" : "text-3xl sm:text-5xl"}`}>{t("title")}</Heading>
         <p className="mx-auto mb-0 mt-3 max-w-md text-lg leading-7 text-[#33504a]">{t("intro")}</p>
         {notice}
         <div className="mx-auto mt-6 max-w-lg">{steps}</div>
@@ -184,7 +187,7 @@ export default function DreamTalk({ msgs, setMsgs, draft, setDraft, phase, setPh
   const label = (a: TalkArea) => t(`parts.${a}`);
   return (
     <section aria-label={t("label")} className="mx-auto max-w-3xl rounded-[28px] bg-white p-5 shadow-[0_12px_40px_rgba(20,60,90,.12)] sm:p-9">
-      <h1 className="sr-only">{t("label")}</h1>
+      <Heading className="sr-only">{t("label")}</Heading>
       <div className="flex items-center gap-3 border-b border-[#17302a]/10 pb-4">
         <AgentFace role="coach" size={44} />
         <div>

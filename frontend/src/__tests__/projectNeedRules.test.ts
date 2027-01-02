@@ -1,4 +1,4 @@
-import { diffSkills, NEED_NOTE_MAX, parseNeed, parseNeedFilter } from "../lib/projectNeedRules";
+import { diffSkills, NEED_NOTE_MAX, parseNeed } from "../lib/projectNeedRules";
 
 describe("parseNeed (#708)", () => {
   it("keeps known values and a trimmed note", () => {
@@ -19,14 +19,5 @@ describe("diffSkills (#708)", () => {
   });
   it("does nothing when the list is the same", () => {
     expect(diffSkills(["a", "b"], ["b", "a"])).toEqual({ add: [], remove: [] });
-  });
-});
-
-describe("parseNeedFilter (#708)", () => {
-  it("accepts any or a known form, nothing else", () => {
-    expect(parseNeedFilter("any")).toBe("any");
-    expect(parseNeedFilter("TASK")).toBe("TASK");
-    expect(parseNeedFilter("task")).toBeUndefined();
-    expect(parseNeedFilter(undefined)).toBeUndefined();
   });
 });
