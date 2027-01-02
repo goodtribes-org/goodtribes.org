@@ -8,11 +8,12 @@ import { Clock, MessageCircleHeart, Users } from "lucide-react";
 import { auth } from "@/auth";
 import { Link } from "@/i18n/navigation";
 import Choices, { type Choice } from "@/components/listsida/Choices";
-import ListPage from "@/components/listsida/ListPage";
+import { ListFrame } from "@/components/listsida/ListPage";
 import MoreCards from "@/components/listsida/MoreCards";
 import { GRID } from "@/components/listsida/styles";
 import TaskCard from "@/components/listsida/TaskCard";
-import { newHomeDisplayFont } from "@/components/ny-startsida/fonts";
+import Top from "@/components/listsida/Top";
+import Ways from "@/components/listsida/Ways";
 import ListCard from "@/components/projektlista/ListCard";
 import { borrowPageOpen } from "@/lib/borrowOpen";
 import { loadDreamCards, loadDreamRows } from "@/lib/dreamList";
@@ -34,7 +35,6 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: L
   return buildMetadata({ locale, path: REALIZE, title: t("title"), description: t("intro") });
 }
 
-const display = newHomeDisplayFont.className;
 const LINK = "font-semibold text-[#9A3300] underline underline-offset-4";
 const STEP = 12;
 const MOST = 240;
@@ -50,38 +50,16 @@ export default async function RealizePage({ params, searchParams }: { params: Pr
   const quarter = tasks.times[0] === "MIN15";
 
   const ways = [
-    { key: "tasks", href: REALIZE, icon: Clock, note: t(quarter ? "ways.tasks.noteQuarter" : "ways.tasks.note", { count: tasks.total }) },
-    { key: "projects", href: REALIZE_PROJECTS, icon: Users, note: t("ways.projects.note", { count: projects }) },
-    { key: "dream", href: REALIZE_DREAM, icon: MessageCircleHeart, note: t("ways.dream.note") },
-  ] as const;
-
-  const top = (
-    <header className="flex flex-col overflow-hidden rounded-[24px] bg-[#E25600] text-white lg:min-h-[290px] lg:flex-row">
-      <div className="flex min-w-0 flex-1 flex-col justify-center p-5 pb-2 sm:p-8 lg:p-10">
-        <h1 className={`${display} text-balance text-[30px] font-extrabold leading-[1.03] tracking-tight sm:text-[54px]`}>{t("title")}</h1>
-        <p className="mt-2 max-w-[46ch] text-base leading-relaxed sm:mt-3 sm:text-lg">{t("intro")}</p>
-      </div>
-      {/* All four together, never one alone. */}
-      <div aria-hidden className="relative flex shrink-0 items-center justify-center overflow-hidden h-[104px] sm:h-[190px] lg:h-auto lg:w-[470px] xl:w-[560px]">
-        <span className="absolute left-1/2 top-0 aspect-square w-[130%] -translate-x-1/2 rounded-full bg-[#FFE9D6] lg:-top-[22%] lg:left-0 lg:w-[112%] lg:translate-x-0" />
-        <img src={`/img/home/vandrarna-berget-${locale === "en" ? "en" : "sv"}.webp`} alt="" width={1638} height={1001} className="relative h-[92px] w-auto select-none pt-1.5 sm:h-[178px] lg:ml-8 lg:h-auto lg:w-[400px] lg:pt-0 xl:w-[470px]" />
-      </div>
-    </header>
-  );
+    { key: "tasks", href: REALIZE, icon: Clock, title: t("ways.tasks.title"), note: t(quarter ? "ways.tasks.noteQuarter" : "ways.tasks.note", { count: tasks.total }) },
+    { key: "projects", href: REALIZE_PROJECTS, icon: Users, title: t("ways.projects.title"), note: t("ways.projects.note", { count: projects }) },
+    { key: "dream", href: REALIZE_DREAM, icon: MessageCircleHeart, title: t("ways.dream.title"), note: t("ways.dream.note") },
+  ];
 
   return (
-    <ListPage value="dream" base={REALIZE} params={{}} heading="" body="" tabs={false} header={top}>
-      <nav aria-label={t("waysLabel")} className="mt-4 grid grid-cols-3 gap-2 sm:mt-5 sm:gap-3.5">
-        {ways.map(({ key, href, icon: Icon, note }) => (
-          <Link key={key} href={href} scroll={false} aria-current={way === key ? "true" : undefined} className={`flex min-w-0 flex-col gap-1.5 rounded-[18px] border-2 p-3 transition-colors focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-navy motion-reduce:transition-none sm:flex-row sm:items-center sm:gap-4 sm:px-5 sm:py-4 ${way === key ? "border-[#B84300] bg-[#FFF1E5]" : "border-[#DEE1DD] bg-white hover:border-[#E25600]"}`}>
-            <Icon className="h-6 w-6 shrink-0 text-[#B84300] sm:h-8 sm:w-8" aria-hidden />
-            <span className="min-w-0">
-              <span className={`${display} block hyphens-auto text-[17px] font-bold leading-tight sm:text-[22px]`}>{t(`ways.${key}.title`)}</span>
-              <span className="mt-0.5 block text-[13px] leading-snug text-[#4A514D] sm:text-base">{note}</span>
-            </span>
-          </Link>
-        ))}
-      </nav>
+    <ListFrame>
+      {/* All four together, never one alone. */}
+      <Top group title={t("title")} intro={t("intro")} bg="bg-[#E25600]" tint="#FFE9D6" image={`/img/home/vandrarna-berget-${locale === "en" ? "en" : "sv"}.webp`} />
+      <Ways label={t("waysLabel")} color="orange" ways={ways} here={way} current="true" />
       {way === "tasks" && <Tasks sp={sp} choices={tasks} projects={projects} />}
       {way === "projects" && <Projects sp={sp} locale={locale} />}
       {way === "dream" && (
@@ -90,7 +68,7 @@ export default async function RealizePage({ params, searchParams }: { params: Pr
           {borrowPageOpen() && <p className="-mt-8 pb-8 text-center text-base">{t("noDream")} <Link href="/lana-en-ide" className={LINK}>{t("borrow")}</Link></p>}
         </section>
       )}
-    </ListPage>
+    </ListFrame>
   );
 }
 

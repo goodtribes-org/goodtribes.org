@@ -7,7 +7,8 @@ import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { Link } from "@/i18n/navigation";
 import CountryMap from "@/components/CountryMap";
-import ListPage, { EmptyList, ListBar, PageNumbers, ShareDream } from "@/components/listsida/ListPage";
+import DiscoverPage from "@/components/listsida/DiscoverPage";
+import { EmptyList, ListBar, PageNumbers, ShareDream } from "@/components/listsida/ListPage";
 import OrgCard from "@/components/listsida/OrgCard";
 import SkillSelect from "@/components/listsida/SkillSelect";
 import { CHIP_ROW, chip } from "@/components/listsida/styles";
@@ -30,7 +31,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: L
   return buildMetadata({ locale, path: BASE, title: t("heading"), description: t("heroBody") });
 }
 
-// Organisationer, in Må gott's blue: the people to do it with. What each one
+// Organisationer: the people to do it with. What each one
 // asks or looks for right now is on its card.
 export default async function OrgListPage({ searchParams }: { searchParams: Promise<{ q?: string; category?: string; skill?: string; page?: string }> }) {
   const { q, category, skill, page: pageStr } = await searchParams;
@@ -81,19 +82,19 @@ export default async function OrgListPage({ searchParams }: { searchParams: Prom
   const countryCounts = countByCountry(ownerCountries.map((o) => o.owner.country));
 
   return (
-    <ListPage value="feel" base={BASE} params={params} heading={t("hero")} body={t("heroBody")} searchLabel={t("searchLabel")}>
+    <DiscoverPage here="orgs" locale={locale} person="feel" base={BASE} params={params} heading={t("hero")} intro={t("heroBody")} searchLabel={t("searchLabel")}>
       <nav aria-label={t("categoriesLabel")} className={CHIP_ROW}>
-        <Link href={listUrl(BASE, params, { category: undefined })} aria-current={!category ? "true" : undefined} className={chip("feel", !category)}>{t("allCategories")}</Link>
+        <Link href={listUrl(BASE, params, { category: undefined })} aria-current={!category ? "true" : undefined} className={chip("live", !category)}>{t("allCategories")}</Link>
         {CATEGORIES.map((c) => (
-          <Link key={c} href={listUrl(BASE, params, { category: c })} aria-current={category === c ? "true" : undefined} className={chip("feel", category === c)}>{tCategories(CATEGORY_KEYS[c])}</Link>
+          <Link key={c} href={listUrl(BASE, params, { category: c })} aria-current={category === c ? "true" : undefined} className={chip("live", category === c)}>{tCategories(CATEGORY_KEYS[c])}</Link>
         ))}
       </nav>
-      <ListBar value="feel" base={BASE} count={t("count", { count: total })} filtered={!!(q || category || skill)}>
+      <ListBar value="live" base={BASE} count={t("count", { count: total })} filtered={!!(q || category || skill)}>
         {skillsSought.length > 0 && <SkillSelect base={BASE} params={params} skills={skillsSought.map((s) => ({ ...s, name: skillName(s.name, locale) }))} />}
       </ListBar>
 
       {orgs.length === 0 ? (
-        <EmptyList value="feel" person="feel" heading={t("emptyHeading")} body={t("emptyBody")} />
+        <EmptyList value="live" person="feel" heading={t("emptyHeading")} body={t("emptyBody")} />
       ) : (
         <ul className="grid gap-5 lg:grid-cols-2">
           {orgs.map((o, i) => {
@@ -115,7 +116,7 @@ export default async function OrgListPage({ searchParams }: { searchParams: Prom
           })}
         </ul>
       )}
-      <PageNumbers value="feel" base={BASE} params={params} page={page} pages={Math.ceil(total / PAGE_SIZE)} />
+      <PageNumbers value="live" base={BASE} params={params} page={page} pages={Math.ceil(total / PAGE_SIZE)} />
 
       {/* A map with a single country says nothing. */}
       {Object.keys(countryCounts).length > 1 && (
@@ -124,7 +125,7 @@ export default async function OrgListPage({ searchParams }: { searchParams: Prom
           <CountryMap counts={countryCounts} unitLabel={t("unitLabel")} />
         </section>
       )}
-      <ShareDream value="do" heading={t("joinHeading")} body={t("joinBody")} cta={t("joinCta")} href="/org/new" />
-    </ListPage>
+      <ShareDream value="live" heading={t("joinHeading")} body={t("joinBody")} cta={t("joinCta")} href="/org/new" />
+    </DiscoverPage>
   );
 }

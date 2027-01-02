@@ -1,15 +1,17 @@
 // The two ways in at the top of every page (Niklas 2027-01-02, #1117).
-// Upptäck: see what there is, with a row of pages on top. Förverkliga: one
+// Upptäck: see what there is, four pages, as boxes under the top (#1119). Förverkliga: one
 // page where everyone starts, with or without a dream of their own: take a
-// task, join a project or tell a dream. `color` is the line under the chosen page.
-type SitePageTab = { key: string; href: string; labelKey: string; color: string };
+// task, join a project or tell a dream.
+type SitePageTab = { key: string; href: string; labelKey: string };
 
 export const DISCOVER_TABS = [
-  { key: "dreams", href: "/projects", labelKey: "dreams", color: "seagrass" },
-  { key: "challenges", href: "/challenges", labelKey: "challenges", color: "watermelon" },
-  { key: "orgs", href: "/org", labelKey: "orgs", color: "navy" },
-  { key: "finished", href: "/hall-of-impact", labelKey: "finished", color: "watermelon" },
+  { key: "dreams", href: "/projects", labelKey: "dreams" },
+  { key: "challenges", href: "/challenges", labelKey: "challenges" },
+  { key: "orgs", href: "/org", labelKey: "orgs" },
+  { key: "finished", href: "/hall-of-impact", labelKey: "finished" },
 ] as const satisfies readonly SitePageTab[];
+
+export type DiscoverKey = (typeof DISCOVER_TABS)[number]["key"];
 
 export const REALIZE = "/forverkliga";
 export const REALIZE_PROJECTS = "/forverkliga?val=projekt";
@@ -21,9 +23,6 @@ export const SITE_SECTIONS = [
 ] as const;
 
 export type SiteSectionKey = (typeof SITE_SECTIONS)[number]["key"];
-
-/** The page itself, when it is one of the row's. */
-export const activeTab = (pathname: string) => DISCOVER_TABS.find((tab) => pathname === tab.href) ?? null;
 
 const under = (pathname: string, page: string) => pathname === page || pathname.startsWith(`${page}/`);
 

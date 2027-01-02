@@ -8,7 +8,8 @@ import { buildMetadata } from "@/lib/metadata";
 import { CHALLENGE_CARD_SELECT, PUBLIC_CHALLENGE_WHERE } from "@/lib/challenges";
 import { newHomeDisplayFont } from "@/components/ny-startsida/fonts";
 import { ChallengeListCard, FeaturedChallenge } from "@/components/listsida/ChallengeCards";
-import ListPage, { EmptyList, ShareDream } from "@/components/listsida/ListPage";
+import DiscoverPage from "@/components/listsida/DiscoverPage";
+import { EmptyList, ShareDream } from "@/components/listsida/ListPage";
 import { GRID } from "@/components/listsida/styles";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }): Promise<Metadata> {
@@ -20,8 +21,9 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: L
 const display = newHomeDisplayFont.className;
 
 // Utmaningar (#228): open ones first (closing soonest first), then the
-// most recently closed. Göra gott's red: organisations that want to change something.
-export default async function ChallengesPage() {
+// most recently closed.
+export default async function ChallengesPage({ params }: { params: Promise<{ locale: Locale }> }) {
+  const { locale } = await params;
   const t = await getTranslations("Challenges");
   const now = new Date();
   const [[first, ...open], closed] = await Promise.all([
@@ -30,9 +32,9 @@ export default async function ChallengesPage() {
   ]);
 
   return (
-    <ListPage value="do" base="/challenges" params={{}} heading={t("hero")} body={t("listIntro")}>
+    <DiscoverPage here="challenges" locale={locale} person="do" base="/challenges" heading={t("hero")} intro={t("heroBody")}>
       <h2 className={`${display} mb-5 mt-10 text-[32px] font-extrabold`}>{t("openHeading")}</h2>
-      {first ? <FeaturedChallenge challenge={first} /> : <EmptyList value="do" person="do" heading={t("emptyHeading")} body={t("emptyBody")} href="/projects/new" cta={t("emptyCta")} />}
+      {first ? <FeaturedChallenge challenge={first} /> : <EmptyList value="live" person="do" heading={t("emptyHeading")} body={t("emptyBody")} href="/projects/new" cta={t("emptyCta")} />}
       {open.length > 0 && <ul className={`${GRID} mt-5`}>{open.map((c) => <li key={c.slug}><ChallengeListCard challenge={c} /></li>)}</ul>}
 
       {closed.length > 0 && (
@@ -42,7 +44,7 @@ export default async function ChallengesPage() {
           <ul className={GRID}>{closed.map((c) => <li key={c.slug}><ChallengeListCard challenge={c} closed /></li>)}</ul>
         </>
       )}
-      <ShareDream value="feel" heading={t("askHeading")} body={t("askBody")} cta={t("askCta")} href="/org" />
-    </ListPage>
+      <ShareDream value="live" heading={t("askHeading")} body={t("askBody")} cta={t("askCta")} href="/org" />
+    </DiscoverPage>
   );
 }

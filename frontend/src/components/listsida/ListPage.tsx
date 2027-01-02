@@ -2,7 +2,6 @@ import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { ArrowRight } from "lucide-react";
 import { Link } from "@/i18n/navigation";
-import DiscoverTabs from "@/components/DiscoverTabs";
 import { newHomeDisplayFont } from "@/components/ny-startsida/fonts";
 import { VALUES, type ValueKey } from "@/components/ny-startsida/values";
 import { listUrl, type ListParams } from "@/lib/listUrl";
@@ -12,32 +11,37 @@ import { PILL, PILL_DARK, chip, tone } from "./styles";
 
 const display = newHomeDisplayFont.className;
 
-// A public list in the start page's style (Niklas's sketches, 2026-12-23):
-// the tabs, a top in the value's colour with its hiker and the search box.
-export default function ListPage({ value, base, params, heading, body, searchLabel, tabs = true, header, more, children }: { value: ValueKey; base: string; params: ListParams; heading: string; body: string; searchLabel?: string; tabs?: boolean; /** In place of the top with its hiker. */ header?: ReactNode; /** Under the search box. */ more?: ReactNode; children: ReactNode }) {
+// Wider than the site's content column, and larger on a very wide window, like the start page.
+export function ListFrame({ children }: { children: ReactNode }) {
+  return (
+    <>
+      <style>{`main:has([data-list-page]){max-width:none;padding:0}@media(min-width:2200px){[data-list-page]{zoom:1.3}}`}</style>
+      <div data-list-page className="mx-auto w-full max-w-7xl px-5 pb-6 pt-6 text-[#1B1F1D] sm:px-6">{children}</div>
+    </>
+  );
+}
+
+// A public list in the start page's style (Niklas's sketches, 2026-12-23): a
+// top in the value's colour with its hiker and the search box. The pages of
+// Upptäck have DiscoverPage.
+export default function ListPage({ value, base, params, heading, body, searchLabel, children }: { value: ValueKey; base: string; params: ListParams; heading: string; body: string; searchLabel?: string; children: ReactNode }) {
   const t = useTranslations("ProjectsPage");
   const v = VALUES[value];
   return (
-    <>
-      {/* Wider than the site's content column, and larger on a very wide window, like the start page. */}
-      <style>{`main:has([data-list-page]){max-width:none;padding:0}@media(min-width:2200px){[data-list-page]{zoom:1.3}}`}</style>
-      <div data-list-page className="mx-auto w-full max-w-7xl px-5 pb-6 pt-6 text-[#1B1F1D] sm:px-6">
-        {tabs && <DiscoverTabs large />}
-        {header ?? <header className={`${tabs ? "mt-5 " : ""}flex overflow-hidden rounded-[24px] md:min-h-[345px] ${v.bg} ${v.ink}`}>
-          <div className="flex min-w-0 flex-1 flex-col items-start justify-center p-7 sm:p-10">
-            <h1 className={`${display} text-balance text-[36px] font-extrabold leading-[1.03] tracking-tight sm:text-[54px]`}>{heading}</h1>
-            <p className="mt-3 max-w-[46ch] text-lg leading-relaxed">{body}</p>
-            {searchLabel && <div className="mt-7 w-full"><ListSearch key={params.q ?? ""} base={base} params={params} label={searchLabel} submitLabel={t("search")} /></div>}
-            {more}
-          </div>
-          <div aria-hidden className="relative hidden w-[400px] shrink-0 items-end justify-center md:flex lg:w-[460px]">
-            <span className="absolute -bottom-[62%] left-1/2 aspect-square w-[118%] -translate-x-1/2 rounded-full" style={{ background: v.tint }} />
-            <img src={v.person} alt="" className="relative h-[290px] w-auto select-none" />
-          </div>
-        </header>}
-        {children}
-      </div>
-    </>
+    <ListFrame>
+      <header className={`flex overflow-hidden rounded-[24px] md:min-h-[345px] ${v.bg} ${v.ink}`}>
+        <div className="flex min-w-0 flex-1 flex-col items-start justify-center p-7 sm:p-10">
+          <h1 className={`${display} text-balance text-[36px] font-extrabold leading-[1.03] tracking-tight sm:text-[54px]`}>{heading}</h1>
+          <p className="mt-3 max-w-[46ch] text-lg leading-relaxed">{body}</p>
+          {searchLabel && <div className="mt-7 w-full"><ListSearch key={params.q ?? ""} base={base} params={params} label={searchLabel} submitLabel={t("search")} /></div>}
+        </div>
+        <div aria-hidden className="relative hidden w-[400px] shrink-0 items-end justify-center md:flex lg:w-[460px]">
+          <span className="absolute -bottom-[62%] left-1/2 aspect-square w-[118%] -translate-x-1/2 rounded-full" style={{ background: v.tint }} />
+          <img src={v.person} alt="" className="relative h-[290px] w-auto select-none" />
+        </div>
+      </header>
+      {children}
+    </ListFrame>
   );
 }
 

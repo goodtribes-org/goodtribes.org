@@ -5,11 +5,10 @@ import { Link } from "@/i18n/navigation";
 
 export type TabEntry = { key: string; label: string; href: string; count?: number; divider?: boolean };
 
-// The one menu row on top of a public page: the lists (DiscoverTabs) and a
-// project's own pages (MenuRowNav) look and sit the same (Niklas, 2026-12-23).
+// The menu row on top of a project's own pages (MenuRowNav).
 // No box around it, so it scrolls away with the page instead of lying over
 // the text. On a phone the row scrolls, with the chosen entry in view.
-export default function TabRow({ entries, active, label, color, className = "w-full", wrap = false }: { entries: readonly TabEntry[]; active: string | null; label: string; color: string; className?: string; /** Few enough to all be seen on a phone, on two rows if needed. */ wrap?: boolean }) {
+export default function TabRow({ entries, active, label, color, className = "w-full" }: { entries: readonly TabEntry[]; active: string | null; label: string; color: string; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const row = ref.current;
@@ -20,7 +19,7 @@ export default function TabRow({ entries, active, label, color, className = "w-f
 
   return (
     <nav className={`mx-auto max-w-[980px] ${className}`} aria-label={label}>
-      <div ref={ref} className={`relative flex items-center gap-1 overflow-x-auto [scrollbar-width:none] ${wrap ? "flex-wrap sm:justify-center sm:gap-10" : "lg:justify-between"}`}>
+      <div ref={ref} className="relative flex items-center gap-1 overflow-x-auto [scrollbar-width:none] lg:justify-between">
         {entries.map((e) => {
           const on = e.key === active;
           return (

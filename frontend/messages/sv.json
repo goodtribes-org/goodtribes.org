@@ -368,7 +368,7 @@
     "unitLabel": "organisationer",
     "verifiedTooltip": "Verifierad av GoodTribes",
     "hero": "Tillsammans når vi längre",
-    "heroBody": "Föreningar, företag och kommuner som ställer frågor, startar projekt och hjälper drömmar på vägen.",
+    "heroBody": "Föreningar och företag som är med och hjälps åt.",
     "searchLabel": "Sök bland organisationerna",
     "categoriesLabel": "Välj område",
     "allCategories": "Alla områden",
@@ -1271,7 +1271,8 @@
     "emptyCta": "Dela en dröm",
     "askHeading": "Har ni en fråga i er organisation?",
     "askBody": "Ställ den här, så kan vi tänka, drömma och bygga svaret tillsammans.",
-    "askCta": "Till organisationerna"
+    "askCta": "Till organisationerna",
+    "heroBody": "En organisation frågar, och vi svarar med drömmar."
   },
   "ChallengeForm": {
     "newHeading": "Ny utmaning",
@@ -3373,7 +3374,8 @@
     "emptyCta": "Se projekten",
     "dreamHeading": "Vad gör vi verkligt härnäst?",
     "dreamBody": "Alla resultat här började som en dröm. Dela din, så hjälps vi åt.",
-    "dreamCta": "Dela en dröm"
+    "dreamCta": "Dela en dröm",
+    "intro": "Drömmar som blev till något, och vad de har betytt."
   },
   "FeedPage": {
     "pageTitle": "Plattformsflöde",
@@ -7802,7 +7804,7 @@
       "impact": "Impact"
     },
     "verified": "Verifierad impact",
-    "verifiedTitle": "Det vi har åstadkommit",
+    "verifiedTitle": "Det vi har gjort",
     "cumulative": "totalt sedan start",
     "join": "Var med",
     "joinTitle": "Vi söker dig",
@@ -8604,13 +8606,16 @@
     "inviteNote": "Knappen Bjud in finns också alltid vid projektets namn."
   },
   "DiscoverTabs": {
-    "heading": "Upptäck",
-    "searchLabel": "Sök på GoodTribes",
-    "searchPlaceholder": "Sök projekt, drömmar, uppgifter …",
     "dreams": "Drömmar",
     "challenges": "Utmaningar",
     "finished": "Resultat",
-    "orgs": "Organisationer"
+    "orgs": "Organisationer",
+    "notes": {
+      "dreams": "{count} på väg",
+      "challenges": "Frågor som söker svar",
+      "orgs": "De som är med",
+      "finished": "Det vi har gjort"
+    }
   },
   "AgentActionsAdminPage": {
     "heading": "Agenternas logg",
@@ -11286,7 +11291,7 @@
   "DiscoverDreams": {
     "pageTitle": "Upptäck drömmar",
     "heading": "Upptäck drömmar på väg",
-    "intro": "Några är nya, några har kommit långt. Varje kort säger vad drömmen behöver just nu.",
+    "intro": "Varje kort säger vad drömmen behöver just nu.",
     "searchLabel": "Sök bland drömmarna",
     "count": "{count, plural, one {# dröm} other {# drömmar}}",
     "order": "De som behöver något just nu visas först.",
