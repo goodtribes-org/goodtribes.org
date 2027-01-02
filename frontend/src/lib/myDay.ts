@@ -29,6 +29,8 @@ export type MyDayItem = DayItem & {
   /** A lead's own card is done at once; everyone else's waits for approval (#1000). */
   /** Done at once when I finish it; otherwise someone else approves it (#1113). */
   alone: boolean;
+  /** What is to be done, read again when it is handed in (#1121). */
+  what: string | null;
   /** For an answer: what kind of question it is, and how many it stands for. */
   answer?: { kind: WaitingKind; count: number };
   /** Finishing is asked on the card itself (finishOnCard). */
@@ -41,7 +43,7 @@ export async function getMyDay(userId: string, email: string | null | undefined,
   const [cards, points, notes, putOff, waiting, choiceRows, plan, memberships, doneCards, doneNotes] = await Promise.all([
     prisma.kanbanCard.findMany({
       where: { assigneeId: userId, column: { not: "DONE" }, project: live },
-      select: { id: true, title: true, dueDate: true, column: true, phase: true, stepKey: true, priority: true, lockedTokenValue: true, handedInAt: true, needsHelpAt: true, awaitingDecisionAt: true, source: true, assigneeId: true, createdById: true, forManyFromId: true, subtasks: { select: { done: true, completedById: true } }, project: { select: { ...projectSelect, ownerId: true, members: { where: { userId, role: { not: "FOLLOWER" } }, select: { role: true, mayApproveOwn: true } } } } },
+      select: { id: true, title: true, description: true, dueDate: true, column: true, phase: true, stepKey: true, priority: true, lockedTokenValue: true, handedInAt: true, needsHelpAt: true, awaitingDecisionAt: true, source: true, assigneeId: true, createdById: true, forManyFromId: true, subtasks: { select: { done: true, completedById: true } }, project: { select: { ...projectSelect, ownerId: true, members: { where: { userId, role: { not: "FOLLOWER" } }, select: { role: true, mayApproveOwn: true } } } } },
       orderBy: { updatedAt: "desc" },
       take: 1000,
     }),
@@ -88,7 +90,7 @@ export async function getMyDay(userId: string, email: string | null | undefined,
   const all = new Map<string, P>([...mine, ...[...cards, ...points, ...notes, ...doneCards, ...doneNotes].map((x) => x.project)].map((p) => [p.slug, p]));
   const colors = dayColors([...all.values()].map((p) => ({ slug: p.slug, color: pageColor(p) })));
   const project = (p: P) => ({ slug: p.slug, title: p.title, color: colors.get(p.slug)! });
-  const plain = { column: null, priority: null, needsHelp: false, awaiting: false, phaseNow: false, phase: null, stepKey: null, worth: 0, locked: false, alone: false, onCard: false };
+  const plain = { what: null, column: null, priority: null, needsHelp: false, awaiting: false, phaseNow: false, phase: null, stepKey: null, worth: 0, locked: false, alone: false, onCard: false };
   // Handed in today is done for me, even while it waits for someone else.
   const handedIn = cards.filter((c) => c.column === "REVIEW" && c.handedInAt && c.handedInAt >= midnight);
   const alone = (c: (typeof cards)[number]) => {
@@ -102,7 +104,7 @@ export async function getMyDay(userId: string, email: string | null | undefined,
       return { ...plain, kind: "answer" as const, id: r.key, title: r.title, due: null, project: p ? project(p) : { slug, title: r.project, color: "#12486C" }, href: `${r.href}${r.href.includes("?") ? "&" : "?"}fran=mitt`, answer: { kind: r.kind, count: r.count ?? 1 } };
     }),
     ...cards.filter((c) => !asked.has(c.id) && !handedIn.includes(c)).map((c) => ({
-      kind: "task" as const, id: c.id, title: c.title, due: c.dueDate, column: c.column, priority: c.priority,
+      kind: "task" as const, id: c.id, title: c.title, what: c.description, due: c.dueDate, column: c.column, priority: c.priority,
       needsHelp: !!c.needsHelpAt, awaiting: !!c.awaitingDecisionAt,
       phaseNow: !!c.phase && toDisplayPhase(c.phase as ProjectPhaseValue) === toDisplayPhase(c.project.phase as ProjectPhaseValue),
       phase: c.phase, stepKey: c.stepKey, worth: c.source === "github" ? 0 : cardWorth(c), locked: c.source === "github", alone: alone(c), onCard: finishOnCard(c.subtasks, userId, alone(c)),

@@ -33,7 +33,7 @@ import { stepHref } from "@/lib/phaseProgress";
 import { getPriorityTokenValue } from "@/lib/priorityTokens";
 import { DISPLAY_PHASES, getChecklistForPhase, type ProjectPhaseValue } from "@/lib/projectPhase";
 import { htmlToPreviewText } from "@/lib/renderBody";
-import { sanitizeHtml } from "@/lib/sanitizeHtml";
+import TaskText, { hasTaskText } from "@/components/TaskText";
 import { isLastStep, onePayee, resultComment, taskView } from "@/lib/taskCardRules";
 import { mayFinish } from "@/lib/ownApprovalRules";
 
@@ -295,7 +295,7 @@ function TaskCardImpl({ card, project, members, currentUserId, isMember, isLead,
                 <div data-task-main className="contents">
                 {result && <Block title={result.authorId === currentUserId ? t("resultYou") : t("result", { name: result.author.name ?? t("someone") })}><Bubble name={result.author.name ?? who} image={faces.get(result.authorId)}>{htmlToPreviewText(result.body)}</Bubble></Block>}
                 {c.firstTaskWhy && <Block title={t("why")}><p className={`m-0 text-[17px] leading-relaxed ${INK}`}>{c.firstTaskWhy}</p></Block>}
-                {c.description && <Block title={t("what")}><div className={`prose max-w-none break-words text-[17px] leading-relaxed ${INK}`} dangerouslySetInnerHTML={{ __html: sanitizeHtml(c.description) }} /></Block>}
+                {hasTaskText(c.description) && <Block title={t("what")}><TaskText html={c.description} className="text-[17px]" /></Block>}
                 {(steps.length > 0 || editSteps) && (
                   <Block title={t(view === "mine" ? "stepsYou" : view === "free" ? "steps" : "stepsOther")}>
                     {editSteps ? (

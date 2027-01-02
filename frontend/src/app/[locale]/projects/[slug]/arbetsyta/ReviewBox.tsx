@@ -5,6 +5,7 @@ import { flushSync } from "react-dom";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { newHomeDisplayFont } from "@/components/ny-startsida/fonts";
+import { TaskReminder } from "@/components/TaskText";
 import { approveHandIn, sendBackCard } from "../(workspace)/kanban/actions";
 import type { PathCard, PathPerson } from "./WorkspacePath";
 import { Faces } from "./ProjectMap";
@@ -14,7 +15,7 @@ const SOLID = "inline-flex min-h-12 items-center justify-center rounded-full bg-
 const LINK = "inline-flex min-h-11 items-center text-[15px] font-bold text-[var(--c)] underline underline-offset-4";
 
 /** What a lead sees of a card waiting for approval: what the person wrote, and who gets what when it is one person. */
-export type PathReview = { by: PathPerson | null; text: string | null; pays: number | null; seen: string; /** From outside the team: a first task approved lets them in. */ joins: boolean };
+export type PathReview = { by: PathPerson | null; text: string | null; /** What was asked for, to read the answer against (#1121). */ what: string | null; pays: number | null; seen: string; /** From outside the team: a first task approved lets them in. */ joins: boolean };
 
 // "Visa vad som gjorts" (#1000): the person's own words right above Godkänn.
 // Without words, or when several share the pay, the card itself is where to
@@ -53,6 +54,7 @@ export default function ReviewBox({ card, href, heading: H = "h2", onApproved, o
     <div>
       <H className={`${newHomeDisplayFont.className} m-0 break-words text-[22px] font-bold leading-tight ${INK}`}>{t("reviewHeading", { name })}</H>
       <p className={`m-0 mt-1 break-words text-[16px] ${INK}`}>{card.title}</p>
+      <TaskReminder html={card.review.what} className="mt-3 max-w-[620px]" />
       {said ? (
         <div className="mt-4 flex items-end gap-2.5">
           {by && <Faces who={[by]} size={40} />}

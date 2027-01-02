@@ -74,6 +74,8 @@ export type OpenFirstTask = {
   id: string;
   title: string;
   why: string | null;
+  /** What is to be done (rich text), read before one takes it (#1121). */
+  what: string | null;
   time: FirstTaskTime | null;
   place: string | null;
   choose: boolean;
@@ -96,7 +98,7 @@ export async function getOpenFirstTasks(projectSlug: string, userId: string | nu
     orderBy: [{ forMany: "desc" }, { updatedAt: "desc" }],
     take: 6,
     select: {
-      id: true, title: true, priority: true, lockedTokenValue: true,
+      id: true, title: true, description: true, priority: true, lockedTokenValue: true,
       firstTaskWhy: true, firstTaskTime: true, firstTaskPlace: true, firstTaskChoose: true, firstTaskQuestion: true, firstTaskMaxOffers: true, forMany: true,
       subtasks: { orderBy: { order: "asc" }, select: { title: true } },
       taskOffers: { where: { status: "PENDING" }, select: { userId: true } },
@@ -115,6 +117,7 @@ export async function getOpenFirstTasks(projectSlug: string, userId: string | nu
     id: c.id,
     title: c.title,
     why: c.firstTaskWhy,
+    what: c.description,
     time: c.firstTaskTime,
     place: c.firstTaskPlace,
     choose: c.firstTaskChoose,
